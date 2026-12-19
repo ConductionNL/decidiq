@@ -95,24 +95,50 @@ class MotionLinkResolver {
 	 * @return string|null The meeting UUID or null if not linked
 	 */
 	private function readMeetingLink(array $motion): ?string {
-		// Flat meeting property (canonical UI shape).
-		$meetingRef = ($motion['meeting'] ?? null);
-		if (is_string($meetingRef) === true && $meetingRef !== '') {
-			return $meetingRef;
+		// Flat meeting property (canonical UI shape), else the relations list.
+		return (self::referenceId(reference: ($motion['meeting'] ?? null))
+			?? self::meetingRelationId(relations: (array)($motion['relations'] ?? [])));
+	}//end readMeetingLink()
+
+	/**
+	 * The id a flat reference holds: the string itself, or an `{id}`/`{uuid}` object's id.
+	 *
+	 * @param mixed $reference The reference as stored.
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 *
+	 * @return string|null The id, or null when the reference names none.
+	 */
+	private static function referenceId(mixed $reference): ?string {
+		if (is_array($reference) === true) {
+			$reference = ($reference['id'] ?? $reference['uuid'] ?? '');
 		}
 
-		if (is_array($meetingRef) === true && (($meetingRef['id'] ?? $meetingRef['uuid'] ?? '') !== '')) {
-			return ($meetingRef['id'] ?? $meetingRef['uuid']);
+		if (is_string($reference) === true && $reference !== '') {
+			return $reference;
 		}
 
-		foreach (($motion['relations'] ?? []) as $relation) {
+		return null;
+	}//end referenceId()
+
+	/**
+	 * The id of the first meeting relation, or null when there is none.
+	 *
+	 * @param array<int, mixed> $relations The motion's relations.
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 *
+	 * @return string|null The meeting id.
+	 */
+	private static function meetingRelationId(array $relations): ?string {
+		foreach ($relations as $relation) {
 			if (($relation['schema'] ?? '') === 'meeting') {
 				return ($relation['id'] ?? null);
 			}
 		}
 
 		return null;
-	}//end readMeetingLink()
+	}//end meetingRelationId()
 
 	/**
 	 * Serialize an ObjectService result item (entity or array) to an array.

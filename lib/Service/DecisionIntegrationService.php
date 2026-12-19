@@ -438,11 +438,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			outcome: (string)($decision['outcome'] ?? '')
 		);
 
-		$decidedAt = null;
-		if ($status !== 'pending') {
-			$decidedAt = (string)($decision['decisionDate'] ?? ($decision['enactedAt'] ?? null));
-		}
-
 		// Resolve signing information from DecisionStage(s) with method=signature.
 		$signingInfo = $this->resolveSigningInfo(decisionId: $decisionId, objectService: $objectService);
 
@@ -450,18 +445,48 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			'decisionId' => $decisionId,
 			'decisionType' => (string)($decision['decisionType'] ?? ''),
 			'status' => $status,
-			'decidedAt' => $decidedAt,
+			'decidedAt' => self::decidedAtOf(decision: $decision, status: $status),
 			'signed' => $signingInfo['signed'],
 			'signingReference' => $signingInfo['signingReference'],
 			'signedAt' => $signingInfo['signedAt'],
 			'signers' => $signingInfo['signers'],
-			'subjectRegister' => ($decision['subjectRegister'] ?? null),
-			'subjectSchema' => ($decision['subjectSchema'] ?? null),
-			'subjectId' => ($decision['subjectId'] ?? null),
-			'externalReference' => ($decision['externalReference'] ?? null),
-		];
+		] + self::subjectFields(decision: $decision);
 
 	}//end getOutcomeEnvelope()
+
+	/**
+	 * When a concluded decision was decided: its decision date, else its
+	 * enactment date; null while the outcome is pending.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 * @param string               $status   Its derived outcome status.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
+	 */
+	private static function decidedAtOf(array $decision, string $status): ?string {
+		if ($status === 'pending') {
+			return null;
+		}
+
+		return (string)($decision['decisionDate'] ?? ($decision['enactedAt'] ?? null));
+	}//end decidedAtOf()
+
+	/**
+	 * The subject reference and external reference the envelope echoes, null when unset.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 *
+	 * @return array<string, mixed> subjectRegister, subjectSchema, subjectId, externalReference.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
+	 */
+	private static function subjectFields(array $decision): array {
+		$keys = ['subjectRegister', 'subjectSchema', 'subjectId', 'externalReference'];
+
+		return array_replace(array_fill_keys($keys, null), array_intersect_key($decision, array_flip($keys)));
+	}//end subjectFields()
 
 	/**
 	 * Derive the outcome status from the Decision lifecycle + outcome fields.
