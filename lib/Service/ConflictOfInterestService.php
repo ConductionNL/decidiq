@@ -215,83 +215,127 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 * @return array{success: bool, declaration: array|null, message: string}
 	 */
 	private function persistDeclaration(ConflictDeclaration $declaration): array {
-		$membershipId = $declaration->membershipId;
-		$agendaItemId = $declaration->agendaItemId;
-		$type = $declaration->type;
-		$severity = $declaration->severity();
-
 		try {
-			// The ConflictOfInterest schema declares 'boardMember'/'agendaItem'
-			// (decidesk_register.json); this previously wrote 'boardMemberKoppeling'/
-			// 'agendaItemKoppeling' instead, an undeclared pair no filter or reader
-			// ever matched — every declaration silently stored its member/agenda-item
-			// link nowhere the schema (or the model-debt-cleanup-code repair step)
-			// could find it. Fixed in the same edit that renames the parameter,
-			// since both touch this exact line.
-			$row = [
-				'boardMember' => $membershipId,
-				'agendaItem' => $agendaItemId,
-				'declarationType' => $type,
-				'description' => $declaration->description,
-				'severity' => $severity,
-				'actionTaken' => $declaration->actionTaken(),
-				'declarationTimestamp' => gmdate('Y-m-d\TH:i:s\Z'),
-			];
-
-			// _rbac: false — isAuthorizedForMember() above already enforced the
-			// per-object authorization rule (declaring member, chair/secretary, or
-			// admin); the schema's own authorization block declares only read/list
-			// (decidesk_register.json), so this consumer declares, per the
-			// ObjectServiceInterface RBAC contract, that authorization already ran
-			// (same convention as ProxyVoteService::transition()).
-			$saved = $this->objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest')),
-				_rbac: false
-			);
-
-			// OpenRegister's saveObject() returns ObjectEntityInterface (a real return type,
-			// enforced by PHP) and that interface extends JsonSerializable, so
-			// both probes were always true and `$row` was never the value used.
-			$serialized = $saved->jsonSerialize();
-
-			if ($severity === 'material') {
-				$this->auditLogService->append(
-					actor: $membershipId,
-					action: 'conflict-declaration',
-					objectUids: [(string)($serialized['id'] ?? $serialized['uuid'] ?? ''), $agendaItemId],
-					payload: ['type' => $type, 'severity' => $severity]
-				);
-			}
-
+			$serialized = $this->saveDeclaration(object: self::rowOf(declaration: $declaration));
+			$this->auditIfMaterial(declaration: $declaration, saved: $serialized);
 			$this->logger->info(
 				'Decidiq: conflict-of-interest declared',
 				[
-					'membershipId' => $membershipId,
-					'agendaItemId' => $agendaItemId,
-					'type' => $type,
-					'severity' => $severity,
+					'membershipId' => $declaration->membershipId,
+					'agendaItemId' => $declaration->agendaItemId,
+					'type'         => $declaration->type,
+					'severity'     => $declaration->severity(),
 				]
 			);
 
-			return [
-				'success' => true,
-				'declaration' => $serialized,
-				'message' => $this->translate(text: 'Declaration recorded.'),
-			];
+			return self::succeeded(declaration: $serialized, message: $this->translate(text: 'Declaration recorded.'));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to record conflict-of-interest declaration',
 				['exception' => $e->getMessage()]
 			);
-			return [
-				'success' => false,
-				'declaration' => null,
-				'message' => $this->translate(text: 'Failed to record declaration.'),
-			];
-		}//end try
+			return self::failed(message: $this->translate(text: 'Failed to record declaration.'));
+		}
 
 	}//end persistDeclaration()
+
+	/**
+	 * The conflict-of-interest row for a declaration.
+	 *
+	 * The ConflictOfInterest schema declares 'boardMember'/'agendaItem'
+	 * (decidesk_register.json); this previously wrote 'boardMemberKoppeling'/
+	 * 'agendaItemKoppeling' instead, an undeclared pair no filter or reader
+	 * ever matched, so every declaration stored its member/agenda-item link
+	 * nowhere the schema (or the model-debt-cleanup-code repair step) could find it.
+	 *
+	 * @param ConflictDeclaration $declaration The validated declaration
+	 *
+	 * @return array<string, string>
+	 */
+	private static function rowOf(ConflictDeclaration $declaration): array {
+		return [
+			'boardMember'          => $declaration->membershipId,
+			'agendaItem'           => $declaration->agendaItemId,
+			'declarationType'      => $declaration->type,
+			'description'          => $declaration->description,
+			'severity'             => $declaration->severity(),
+			'actionTaken'          => $declaration->actionTaken(),
+			'declarationTimestamp' => gmdate('Y-m-d\TH:i:s\Z'),
+		];
+	}//end rowOf()
+
+	/**
+	 * Save a conflict-of-interest row and return it as stored.
+	 *
+	 * _rbac: false: the caller already enforced the per-object authorization rule
+	 * (declaring member, chair/secretary, or admin); the schema's own authorization
+	 * block declares only read/list (decidesk_register.json), so this consumer
+	 * declares, per the ObjectServiceInterface RBAC contract, that authorization
+	 * already ran (same convention as ProxyVoteService::transition()).
+	 * OpenRegister's saveObject() returns ObjectEntityInterface, which extends
+	 * JsonSerializable, so the stored row is always what comes back.
+	 *
+	 * @param array<string, mixed> $object The row.
+	 * @param string|null          $uuid   The existing declaration to update, or null for a new one.
+	 *
+	 * @return array<string, mixed> The stored row
+	 */
+	private function saveDeclaration(array $object, ?string $uuid=null): array {
+		$saved = $this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest'),
+				uuid: $uuid
+			),
+			_rbac: false
+		);
+
+		return $saved->jsonSerialize();
+	}//end saveDeclaration()
+
+	/**
+	 * Mirror a material declaration to the audit log.
+	 *
+	 * @param ConflictDeclaration  $declaration The declaration.
+	 * @param array<string, mixed> $saved       The stored row.
+	 *
+	 * @return void
+	 */
+	private function auditIfMaterial(ConflictDeclaration $declaration, array $saved): void {
+		if ($declaration->severity() !== 'material') {
+			return;
+		}
+
+		$this->auditLogService->append(
+			actor: $declaration->membershipId,
+			action: 'conflict-declaration',
+			objectUids: [(string)($saved['id'] ?? $saved['uuid'] ?? ''), $declaration->agendaItemId],
+			payload: ['type' => $declaration->type, 'severity' => $declaration->severity()]
+		);
+	}//end auditIfMaterial()
+
+	/**
+	 * A successful outcome.
+	 *
+	 * @param array<string, mixed> $declaration The stored declaration.
+	 * @param string               $message     The message.
+	 *
+	 * @return array{success: true, declaration: array<string, mixed>, message: string}
+	 */
+	private static function succeeded(array $declaration, string $message): array {
+		return ['success' => true, 'declaration' => $declaration, 'message' => $message];
+	}//end succeeded()
+
+	/**
+	 * A failed outcome.
+	 *
+	 * @param string $message The message.
+	 *
+	 * @return array{success: false, declaration: null, message: string}
+	 */
+	private static function failed(string $message): array {
+		return ['success' => false, 'declaration' => null, 'message' => $message];
+	}//end failed()
 
 	/**
 	 * Update the action-taken on an existing declaration.
@@ -312,11 +356,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 */
 	public function recordAction(string $declarationId, string $actionTaken, ?string $callerUid = null): array {
 		if (in_array($actionTaken, self::ACTIONS, true) === false) {
-			return [
-				'success' => false,
-				'declaration' => null,
-				'message' => 'Unknown action-taken: ' . $actionTaken,
-			];
+			return self::failed(message: 'Unknown action-taken: ' . $actionTaken);
 		}
 
 		try {
@@ -326,11 +366,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			);
 
 			if ($entity === null) {
-				return [
-					'success' => false,
-					'declaration' => null,
-					'message' => $this->translate(text: 'Declaration not found.'),
-				];
+				return self::failed(message: $this->translate(text: 'Declaration not found.'));
 			}
 
 			// `getObject(): array` is on ObjectEntityInterface — the
@@ -338,46 +374,22 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			$current = $entity->getObject();
 
 			if ($this->deniesCaller(declaration: $current, callerUid: $callerUid) === true) {
-				return [
-					'success' => false,
-					'declaration' => null,
-					'message' => 'Forbidden: only a chair or secretary of the relevant governance '
-						. 'body, or an admin, may record the action taken on a conflict-of-interest declaration.',
-				];
+				return self::failed(
+					message: 'Forbidden: only a chair or secretary of the relevant governance '
+						. 'body, or an admin, may record the action taken on a conflict-of-interest declaration.'
+				);
 			}
 
-			$updated = array_merge($current, ['actionTaken' => $actionTaken]);
+			// isAuthorizedToRecordAction() above already enforced the chair/secretary-only rule.
+			$payload = $this->saveDeclaration(object: array_merge($current, ['actionTaken' => $actionTaken]), uuid: $declarationId);
 
-			// _rbac: false — isAuthorizedToRecordAction() above already enforced the
-			// chair/secretary-only rule; see the class docblock note on declare().
-			$saved = $this->objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest'),
-					uuid: $declarationId
-				),
-				_rbac: false
-			);
-
-			// OpenRegister's saveObject() returns ObjectEntityInterface — is_object() could
-			// never be false, so `$updated` was never the value used.
-			$payload = $saved->jsonSerialize();
-
-			return [
-				'success' => true,
-				'declaration' => $payload,
-				'message' => $this->translate(text: 'Action recorded.'),
-			];
+			return self::succeeded(declaration: $payload, message: $this->translate(text: 'Action recorded.'));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to update conflict action',
 				['declarationId' => $declarationId, 'exception' => $e->getMessage()]
 			);
-			return [
-				'success' => false,
-				'declaration' => null,
-				'message' => $this->translate(text: 'Failed to record action.'),
-			];
+			return self::failed(message: $this->translate(text: 'Failed to record action.'));
 		}//end try
 
 	}//end recordAction()
