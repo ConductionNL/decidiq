@@ -152,27 +152,8 @@ class OriPublicationService implements OriPublicationServiceInterface {
 
 			$roundData = $roundObject->getObject();
 
-			$body = $this->oriBody(votingRoundId: $votingRoundId, roundData: $roundData);
-			$headers = $this->oriHeaders();
-
-			$client = $this->clientService->newClient();
-			$client->post(
-				$endpoint,
-				[
-					'headers' => $headers,
-					'body' => $body,
-					'timeout' => 10,
-				]
-			);
-
-			// Stamp oriPublishedAt to distinguish "published" from merely "closed".
-			$this->objectService->saveObject(
-				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(\DateTimeInterface::ATOM)]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
-					uuid: $votingRoundId
-				)
-			);
+			$this->postRound(endpoint: $endpoint, round: ['id' => $votingRoundId, 'data' => $roundData]);
+			$this->stampPublished(votingRoundId: $votingRoundId, roundData: $roundData);
 
 			$this->logger->info("Decidiq ORI: VotingRound $votingRoundId published successfully to $endpoint");
 		} catch (Throwable $e) {
@@ -185,6 +166,43 @@ class OriPublicationService implements OriPublicationServiceInterface {
 		}//end try
 
 	}//end publish()
+
+	/**
+	 * Send one voting round to the ORI endpoint.
+	 *
+	 * @param string                                       $endpoint The publish endpoint.
+	 * @param array{id: string, data: array<string, mixed>} $round    The round's id and stored data.
+	 *
+	 * @return void
+	 */
+	private function postRound(string $endpoint, array $round): void {
+		$this->clientService->newClient()->post(
+			$endpoint,
+			[
+				'headers' => $this->oriHeaders(),
+				'body' => $this->oriBody(votingRoundId: $round['id'], roundData: $round['data']),
+				'timeout' => 10,
+			]
+		);
+	}//end postRound()
+
+	/**
+	 * Stamp oriPublishedAt to distinguish "published" from merely "closed".
+	 *
+	 * @param string               $votingRoundId The round's id.
+	 * @param array<string, mixed> $roundData     The round's stored data.
+	 *
+	 * @return void
+	 */
+	private function stampPublished(string $votingRoundId, array $roundData): void {
+		$this->objectService->saveObject(
+			object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(\DateTimeInterface::ATOM)]),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
+				uuid: $votingRoundId
+			)
+		);
+	}//end stampPublished()
 
 	/**
 	 * Whether the publication deny-list lets a voting round be published.
