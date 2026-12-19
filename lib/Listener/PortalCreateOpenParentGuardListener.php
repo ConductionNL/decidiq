@@ -223,8 +223,12 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			$row = (array)$entity->getObject();
 		}
 
-		$schema     = $this->identifySchema(entity: $entity, row: $row);
-		$constraint = ($schema === '') ? null : $this->parentConstraintFor(schema: $schema);
+		$schema = $this->identifySchema(entity: $entity, row: $row);
+		if ($schema === '') {
+			return;
+		}
+
+		$constraint = $this->parentConstraintFor(schema: $schema);
 		if ($constraint === null) {
 			return;
 		}
