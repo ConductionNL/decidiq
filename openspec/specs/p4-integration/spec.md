@@ -88,9 +88,13 @@ The system SHALL expose `GET /api/v1/health` as a public endpoint (no authentica
 - **WHEN** `GET /api/v1/health` is requested (no authentication)
 - **THEN** the response SHALL be HTTP 200 with `{ "status": "ok", "baseUrl": "https://...", "version": "x.y.z", "openregister": "connected" }`
 
+@e2e exclude an unauthenticated JSON endpoint with no screen: covered by tests/Unit/Controller/HealthControllerEngineTest.php::testAHealthyEngineIsConnected (phpunit), which asserts HTTP 200 and the exact status/baseUrl/version/openregister body
+
 #### Scenario: Health check shows degraded state
 - **WHEN** OpenRegister is unavailable
 - **THEN** `GET /api/v1/health` SHALL return HTTP 200 with `{ "status": "degraded", "openregister": "unavailable" }`
+
+@e2e exclude an unauthenticated JSON endpoint with no screen: covered by tests/Unit/Controller/HealthControllerStatusOptionsTest.php::testDegradedBodyReportsTheInstalledVersion (phpunit), which asserts HTTP 200, status degraded and openregister unavailable
 
 ---
 
@@ -454,6 +458,8 @@ The system SHALL support deployment behind HTTP reverse proxies by respecting Ne
 - **WHEN** the health check endpoint is called
 - **THEN** the `baseUrl` field SHALL return `"https://gemeente.amsterdam.nl/intranet"`
 
+@e2e exclude server configuration read by an API endpoint, no screen: covered by tests/Unit/Service/PublicBaseUrlTest.php::testHealthAndCorsFollowTheConfiguredBaseUrl (phpunit), which sets overwrite.cli.url to https://gemeente.amsterdam.nl/intranet and asserts the health baseUrl
+
 #### Scenario: CalDAV URLs use overridden base URL
 - **WHEN** a meeting's VEVENT is read from the calendar or the feed
 - **THEN** its `URL` SHALL be absolute and use the instance's public address (Nextcloud's `overwritehost`, `overwriteprotocol` and `overwrite.cli.url`)
@@ -472,6 +478,8 @@ The system SHALL configure CORS `Access-Control-Allow-Origin` to include the dom
 - **GIVEN** `overwrite.cli.url = "https://raad.gemeente.nl"`
 - **WHEN** a browser CORS preflight is received from `https://raad.gemeente.nl`
 - **THEN** `Access-Control-Allow-Origin: https://raad.gemeente.nl` SHALL be returned
+
+@e2e exclude a response header, not a page: covered by tests/Unit/Service/PublicBaseUrlTest.php::testHealthAndCorsFollowTheConfiguredBaseUrl (phpunit), which asserts Access-Control-Allow-Origin is the origin of the configured base URL (and of the admin override)
 
 ---
 
