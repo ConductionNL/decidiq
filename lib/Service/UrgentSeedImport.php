@@ -43,6 +43,8 @@ class UrgentSeedImport {
 	 *
 	 * @return mixed What the import returns.
 	 *
+	 * @psalm-suppress PossiblyUnusedReturnValue SeedProfileService needs only the side effect; tests read the result.
+	 *
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 */
 	public function run(ContainerInterface $container, array $descriptor, callable $import): mixed {
