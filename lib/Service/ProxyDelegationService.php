@@ -145,14 +145,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			'grantedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 		];
 
-		// Store proxy as a structured note on the VotingRound. Without the round
-		// the held proxies cannot be counted, so the grant is refused.
-		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
-		if ($roundEntity === null) {
-			throw new RuntimeException('Voting round not found.');
-		}
-
-		$round = $roundEntity->jsonSerialize();
+		// Store proxy as a structured note on the VotingRound.
+		$round = $this->votingRound(objectService: $objectService, votingRoundId: $votingRoundId);
 		$notes = ($round['notes'] ?? []);
 
 		$this->assertBelowProxyCap(
@@ -180,6 +174,26 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}
 
 	}//end grantProxy()
+
+	/**
+	 * The voting round a proxy is granted in. Without the round the held
+	 * proxies cannot be counted, so the grant is refused.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param string $votingRoundId The VotingRound UUID.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the round is not found.
+	 */
+	private function votingRound(object $objectService, string $votingRoundId): array {
+		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		if ($roundEntity === null) {
+			throw new RuntimeException('Voting round not found.');
+		}
+
+		return $roundEntity->jsonSerialize();
+	}//end votingRound()
 
 	/**
 	 * The receiving participant, or null when it does not exist. Refused when its
