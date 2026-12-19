@@ -40,6 +40,8 @@ use RuntimeException;
  * The open-a-voting-round path, extracted from VotingService.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class VotingRoundOpener {
 
@@ -263,7 +265,7 @@ class VotingRoundOpener {
 	 * @param VotingRoundRequest   $request The request.
 	 * @param array<string, mixed> $rules   The resolved rules.
 	 *
-	 * @return array<string, mixed> The round's options
+	 * @return array<int, array<string, string>> The round's options
 	 *
 	 * @throws RuntimeException When the revote guard or the amendment ordering refuses.
 	 */
