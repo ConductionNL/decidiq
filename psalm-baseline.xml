@@ -1039,16 +1039,6 @@
       <code><![CDATA[$store]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/AdvisoryVoteService.php">
-    <UnusedMethod>
-      <code><![CDATA[normaliseSaved]]></code>
-      <code><![CDATA[objectService]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$relationFilter]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/AgendaAccessibilityCheck.php">
     <UnusedMethod>
       <code><![CDATA[agendaDocuments]]></code>

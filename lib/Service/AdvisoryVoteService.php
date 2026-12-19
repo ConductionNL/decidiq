@@ -46,6 +46,8 @@ use RuntimeException;
  *
  * @spec openspec/specs/voting-system/spec.md
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class AdvisoryVoteService {
 
