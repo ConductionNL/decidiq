@@ -192,20 +192,11 @@ class ApprovalRouteRequestedListener implements IEventListener {
 			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
 		}
 
-		$named  = array_map('strval', $event->getActors());
-		$actors = array_values(array_unique(array_filter($named, static fn (string $actor): bool => trim($actor) !== '')));
-		$steps  = [];
-		foreach ($actors as $index => $actor) {
-			$steps[] = ['order' => ($index + 1), 'stageType' => 'endorsement', 'actorType' => 'person', 'actor' => $actor];
-		}
+		$steps = self::endorsementSteps(named: $event->getActors());
 
 		// One run per travel, as holdRoute() does for a template route: a
 		// subject whose route from named people is still open starts nothing.
-		$open = array_filter(
-			$this->engine->runStepsFor(subject: $event->getSubject()),
-			static fn (array $step): bool => ($step['status'] ?? '') === 'active'
-		);
-		if ($open === []) {
+		if ($this->hasOpenRun(subject: $event->getSubject()) === false) {
 			$this->flows->send(
 				route: ['name' => $routeName, 'origin' => 'adhoc', 'steps' => $steps],
 				request: [
@@ -237,5 +228,39 @@ class ApprovalRouteRequestedListener implements IEventListener {
 		);
 
 	}//end handleAdhoc()
+
+	/**
+	 * One endorsement step per distinct, non-empty named person, in order.
+	 *
+	 * @param array<int, mixed> $named The people the producer named.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function endorsementSteps(array $named): array {
+		$named  = array_map('strval', $named);
+		$actors = array_values(array_unique(array_filter($named, static fn (string $actor): bool => trim($actor) !== '')));
+		$steps  = [];
+		foreach ($actors as $index => $actor) {
+			$steps[] = ['order' => ($index + 1), 'stageType' => 'endorsement', 'actorType' => 'person', 'actor' => $actor];
+		}
+
+		return $steps;
+	}//end endorsementSteps()
+
+	/**
+	 * Whether a subject already has an active step of a run.
+	 *
+	 * @param string $subject The subject id.
+	 *
+	 * @return bool
+	 */
+	private function hasOpenRun(string $subject): bool {
+		$open = array_filter(
+			$this->engine->runStepsFor(subject: $subject),
+			static fn (array $step): bool => ($step['status'] ?? '') === 'active'
+		);
+
+		return $open !== [];
+	}//end hasOpenRun()
 
 }//end class
