@@ -14,6 +14,8 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Chair declares a college spoedbesluit
 
+@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testTheChairDeclaresAndTheRatificationFollows: the spec's decision and reason, isUrgent/urgencyReason/urgencyDeclaredBy/urgencyDeclaredAt saved through OpenRegister (which writes the audit entry), lifecycle stays proposed) (phpunit)
+
 - GIVEN a Decision "Noodopvang statushouders" in lifecycle `proposed` for a body whose `urgencyPolicy.allowedTriggerRoles` includes `chair`
 - WHEN the resolved chair declares it urgent with reason "Acute opvangcrisis; eerstvolgende raadsvergadering is pas over drie weken"
 - THEN `isUrgent` is true, `urgencyReason`, `urgencyDeclaredBy`, and `urgencyDeclaredAt` are stored
@@ -21,6 +23,8 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 - AND the decision's lifecycle state is unchanged
 
 #### Scenario: Unauthorised actor is rejected
+
+@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403, nothing saved so no audit entry) and tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testAnotherUserIsRefused) (phpunit)
 
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
@@ -36,6 +40,8 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 - THEN the request is rejected indicating the urgent procedure is not configured for this body
 
 #### Scenario: Declaration without justification is rejected
+
+@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnEmptyReasonIsRefused: 422 'urgencyReason is required.') (phpunit)
 
 - GIVEN an authorised chair on an eligible decision
 - WHEN they submit the urgency declaration with an empty `urgencyReason`
