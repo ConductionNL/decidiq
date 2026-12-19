@@ -226,16 +226,52 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			throw new RuntimeException('No example set is called "' . $profileId . '".');
 		}
 
-		$data = $this->readDescriptor(path: $path);
+		$data    = $this->readDescriptor(path: $path);
+		$objects = self::objectCount(data: $data);
+		$this->import(profileId: $profileId, data: $data);
 
-		$objects = 0;
-		$seeded  = ($data['x-openregister']['seedData']['objects'] ?? []);
-		if (is_array($seeded) === true) {
-			foreach ($seeded as $forSchema) {
-				$objects += count((array)$forSchema);
-			}
+		$this->logger->info(
+			'[SeedProfileService] imported example set "' . $profileId . '": ' . $objects . ' object(s).',
+			['app' => AppIdentity::APP_ID]
+		);
+
+		$this->pointMeetingsAtDossiers(profileId: $profileId);
+
+		return [
+			'objects' => $objects,
+			'profile' => $profileId,
+		];
+
+	}//end install()
+
+	/**
+	 * How many seed objects a descriptor carries.
+	 *
+	 * @param array<string, mixed> $data The descriptor.
+	 *
+	 * @return int The count over every schema
+	 */
+	private static function objectCount(array $data): int {
+		$seeded = ($data['x-openregister']['seedData']['objects'] ?? []);
+		if (is_array($seeded) === false) {
+			return 0;
 		}
 
+		return array_sum(array_map(static fn (mixed $forSchema): int => count((array)$forSchema), $seeded));
+	}//end objectCount()
+
+	/**
+	 * Import a descriptor as the profile's own configuration.
+	 *
+	 * The set's own urgent decisions pass the urgency field guard while it
+	 * is imported; without that service the import runs as is.
+	 *
+	 * @param string               $profileId The profile.
+	 * @param array<string, mixed> $data      The descriptor.
+	 *
+	 * @return void
+	 */
+	private function import(string $profileId, array $data): void {
 		$importer = $this->configurationService();
 		$version  = $this->appManager->getAppVersion(AppIdentity::APP_ID);
 		$import   = static fn (): mixed => $importer->importFromApp(
@@ -245,19 +281,22 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			force: true
 		);
 
-		// The set's own urgent decisions pass the urgency field guard while it
-		// is imported; without that service the import runs as is.
 		(new UrgentSeedImport())->run(container: $this->container, descriptor: $data, import: $import);
+	}//end import()
 
-		$this->logger->info(
-			'[SeedProfileService] imported example set "' . $profileId . '": ' . $objects . ' object(s).',
-			['app' => AppIdentity::APP_ID]
-		);
-
-		// An example set writes each archival dossier's `meeting` but not the
-		// meeting's `archivalDossier`, so its meetings are pointed at their
-		// dossiers now, as the app does when it forms one. A failure is logged
-		// and never fails the import.
+	/**
+	 * Point the set's meetings at their archival dossiers.
+	 *
+	 * An example set writes each archival dossier's `meeting` but not the
+	 * meeting's `archivalDossier`, so its meetings are pointed at their
+	 * dossiers now, as the app does when it forms one. A failure is logged
+	 * and never fails the import.
+	 *
+	 * @param string $profileId The profile, for the log line.
+	 *
+	 * @return void
+	 */
+	private function pointMeetingsAtDossiers(string $profileId): void {
 		try {
 			$this->container->get(MeetingDossierBackfill::class)->fill();
 		} catch (\Throwable $e) {
@@ -266,13 +305,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 				['app' => AppIdentity::APP_ID]
 			);
 		}
-
-		return [
-			'objects' => $objects,
-			'profile' => $profileId,
-		];
-
-	}//end install()
+	}//end pointMeetingsAtDossiers()
 
 	/**
 	 * Absolute paths of the shipped descriptors.
