@@ -38,6 +38,8 @@ use OCP\IUserSession;
  * Controller for own NotificationPreference (read/update).
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.2
+ *
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class NotificationPreferenceController extends Controller {
 	/**
