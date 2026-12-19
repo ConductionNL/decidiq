@@ -360,7 +360,8 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			}
 
 			$previousStatus = (string)($current['proxyStatus'] ?? '');
-			$saved = $this->saveProxy(proxyId: $proxyId, row: self::transitioned(current: $current, change: ['status' => $newStatus, 'actor' => $actor]));
+			$row   = self::transitioned(current: $current, change: ['status' => $newStatus, 'actor' => $actor]);
+			$saved = $this->saveProxy(proxyId: $proxyId, row: $row);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Decidiq: ProxyVoteService::transition failed',
