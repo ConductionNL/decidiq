@@ -139,6 +139,8 @@ While a substitution is active in a meeting, the system SHALL refuse votes from 
 
 #### Scenario: The quorum does not drop when a seat is filled
 
+@e2e exclude a quorum rule with no screen of its own; proven by tests/Unit/Service/SubstitutionResolverTest.php (testTheQuorumCountsAFilledSeatOnce) (phpunit)
+
 - GIVEN a meeting with quorum 3 and three members present, one of whom is substituted out
 - WHEN the chair opens a round
 - THEN the quorum check passes, because the substituted seat is counted through its substitute
@@ -163,6 +165,8 @@ The system SHALL refuse to start or end a substitution while a voting round of t
 - AND no substitution is created
 
 #### Scenario: The chair is not swapped
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testTheSeatPlanRefusals: swapping the chair answers 400) (phpunit)
 
 - GIVEN the chair of the meeting
 - WHEN `griffier1` tries to swap the chair for a substitute

@@ -140,6 +140,8 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 
 #### Scenario: A person outside the meeting
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testAWrongEntryRefusesTheWholeList: 400 naming the participant, nothing written) (phpunit)
+
 - GIVEN a list with three members of M and one participant of another meeting
 - WHEN `griffier1` posts it
 - THEN the response is 400 and names the one unknown participant

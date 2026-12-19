@@ -234,6 +234,8 @@ A governance body SHALL carry `publishVotingRecords`, default `false`. Only vote
 
 #### Scenario: A council publishes, a supervisory board does not
 
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testAPublicVoteNamesItsVoterOptionEventAndGroup for the council, testABodyWithoutTheSettingPublishesNoVotes for the board) (phpunit)
+
 - GIVEN Gemeenteraad Amsterdam with `publishVotingRecords: true` and Raad van Commissarissen ACME B.V. with the default
 - WHEN both hold an open, adopted and published vote
 - THEN the public API returns the council members' votes by name
@@ -244,6 +246,8 @@ A governance body SHALL carry `publishVotingRecords`, default `false`. Only vote
 `GET /api/ori/v1/votes` SHALL return, to anonymous callers, every vote whose round is closed and not secret, whose subject decision has `isPublished: public`, whose value is set, and whose body publishes voting records. Each vote SHALL name its voter as an ORI person, its option (`yes`, `no`, `abstain`), its vote event and the voter's party. The endpoint SHALL accept `?voter={personId}`. `GET /api/ori/v1/votes/{id}` SHALL return exactly the votes the collection returns and refuse every other id. `GET /api/ori/v1/voteevents` SHALL return closed rounds whose subject decision is published, with their totals and without per-member values.
 
 #### Scenario: A resident's portal reads a member's record
+
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testAPublicVoteNamesItsVoterOptionEventAndGroup) (phpunit)
 
 - GIVEN Marie Janssen voted for the published motion "Groen dak op het stadhuis" in a closed, open round of Gemeenteraad Amsterdam
 - WHEN an anonymous caller requests `/api/ori/v1/votes?voter={Marie's person id}`
@@ -256,6 +260,8 @@ A governance body SHALL carry `publishVotingRecords`, default `false`. Only vote
 - THEN neither vote is returned, and the request by id answers 404
 
 #### Scenario: Vote events publish totals only
+
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testAVoteEventCarriesTotalsAndNoMemberValues) (phpunit)
 
 - GIVEN the closed round on the published motion, with 23 for, 8 against and 1 abstain
 - WHEN an anonymous caller requests `/api/ori/v1/voteevents`

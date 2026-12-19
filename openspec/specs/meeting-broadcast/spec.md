@@ -103,6 +103,8 @@ recording address.
 
 #### Scenario: The council goes into a closed session
 
+@e2e exclude stored public windows, not a page; proven by tests/Unit/Service/MeetingBroadcastServiceTest.php (testAClosedSessionPausesTheBroadcastAndClosesTheWindow) (phpunit)
+
 - GIVEN a live broadcast with one open window that started at 0 seconds
 - WHEN the secretary presses "Pause for a closed session" at 5400 seconds and "Resume" at 6300 seconds
 - THEN the broadcast holds a closed window from 0 to 5400 and an open window from 6300
@@ -157,6 +159,8 @@ file, record it in `captionTracks` with `reviewedBy` and `releasedAt`, and ask
 the streaming service to attach the file to the recording when it can.
 
 #### Scenario: The clerk releases the reviewed subtitles
+
+@e2e exclude a service action and its portal call; proven by tests/Unit/Service/BroadcastCaptionServiceTest.php (testReleaseSharesTheTrackAndRecordsWhoReleasedIt: track, share link, reviewer, time, attach-captions to the portal) (phpunit)
 
 - GIVEN an ended broadcast of a public meeting and a derived Dutch caption file
 - WHEN the secretary presses "Release subtitles"
