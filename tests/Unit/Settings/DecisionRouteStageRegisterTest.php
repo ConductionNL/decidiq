@@ -204,4 +204,38 @@ class DecisionRouteStageRegisterTest extends TestCase {
 
 	}//end testASkippedStageHasNoOutcome()
 
+	/**
+	 * Scenarios: Municipal decision routed across ambtelijk and politiek bodies;
+	 * Corporate decision routed MT, RvB, RvC. Stages of the types preparatory,
+	 * advisory, decisive and ratifying each fit the schema with a different body.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-route/spec.md
+	 */
+	public function testARouteCanSpanSeveralBodiesWithDifferentStageTypes(): void {
+		$route = [
+			[1, 'preparatory', 'college'],
+			[2, 'advisory', 'commissie'],
+			[3, 'decisive', 'raad'],
+			[4, 'ratifying', 'rvc'],
+		];
+		$bodies = [];
+		foreach ($route as [$sequence, $stageType, $body]) {
+			$payload = [
+				'sequence'          => $sequence,
+				'stageType'         => $stageType,
+				'status'            => 'pending',
+				'decisionMakerType' => 'body',
+				'label'             => $body,
+				'assignedBody'      => '0b1c2d3e-0000-4000-8000-00000000000' . $sequence,
+			];
+			self::assertSame([], MergedRegisterSchema::violations(slug: 'decision-stage', payload: $payload), $stageType);
+			$bodies[] = $payload['assignedBody'];
+		}
+
+		self::assertCount(4, array_unique($bodies));
+
+	}//end testARouteCanSpanSeveralBodiesWithDifferentStageTypes()
+
 }//end class

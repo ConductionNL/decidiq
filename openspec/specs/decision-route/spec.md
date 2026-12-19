@@ -71,11 +71,15 @@ A single `Decision`'s route SHALL be able to span both organisational (ambtelijk
 
 #### Scenario: Municipal decision routed across ambtelijk and politiek bodies
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testARouteCanSpanSeveralBodiesWithDifferentStageTypes: preparatory, advisory, decisive and ratifying stages each fit with a different body) (phpunit)
+
 - **GIVEN** a municipal Decision with a route of three stages
 - **WHEN** stage 1 (`preparatory`) is assigned to an organisational body (college/directieteam), stage 2 (`advisory`) to a raadscommissie, and stage 3 (`decisive`) to the gemeenteraad
 - **THEN** the single decision records the full ambtelijk → politiek journey, each stage owned by a different body with its own status and outcome
 
 #### Scenario: Corporate decision routed MT → RvB → RvC
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testARouteCanSpanSeveralBodiesWithDifferentStageTypes: preparatory, advisory, decisive and ratifying stages each fit with a different body) (phpunit)
 
 - **GIVEN** a corporate Decision with `decisionType=management-point` and a route of three stages
 - **WHEN** stage 1 (`preparatory`) is assigned to the MT, stage 2 (`decisive`) to the executive board (RvB), and stage 3 (`ratifying`) to the supervisory board (RvC)
