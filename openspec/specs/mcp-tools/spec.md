@@ -232,6 +232,9 @@ no dead code paths.
 - **THEN** the return value is `{isError: true, error: 'forbidden', message: '...'}`
 
 #### Scenario: Admin can start any meeting
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testAdminStartsAScheduledMeetingThroughOneTransition: one transition to open as the admin, success + started) (phpunit)
+
 - **GIVEN** a meeting `<uuid>` in state `scheduled`
 - **AND** an authenticated caller with governance-body admin rights for the owning body
 - **WHEN** the admin invokes `decidesk.startMeeting` with `{meetingUuid: '<uuid>'}`
@@ -304,6 +307,9 @@ the truncation.
 - **AND** every element of `sources` has non-empty `type`, `uuid`, `url`, and `label` keys
 
 #### Scenario: getMeetingDetails sources include sub-objects
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testGetMeetingDetailsNamesEverySubObjectAsASource: 3+1+2 sub-objects -> 7 sources, typed per kind) (phpunit)
+
 - **GIVEN** a meeting `<uuid>` with 3 agenda items, 1 decision, and 2 action items
 - **WHEN** `getMeetingDetails` is invoked successfully
 - **THEN** the `sources` array contains 7 descriptors: 1 meeting, 3 agenda items, 1 decision, 2 action items
@@ -338,6 +344,9 @@ that does not leak existence by message text.
 - **AND** the underlying `MeetingService` is not queried
 
 #### Scenario: Valid UUID with no matching object returns not_found
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testAValidUuidWithoutAMeetingAnswersMeetingNotFound: isError, not_found, 'Meeting not found.') (phpunit)
+
 - **GIVEN** no meeting exists with uuid `00000000-0000-0000-0000-000000000000`
 - **WHEN** `invokeTool('decidesk.getMeetingDetails', ['meetingUuid' => '00000000-0000-0000-0000-000000000000'])` is called
 - **THEN** the return value is `{isError: true, error: 'not_found', message: 'Meeting not found.'}`
