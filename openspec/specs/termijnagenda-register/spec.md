@@ -19,6 +19,8 @@ The system SHALL define a `TermijnagendaItem` schema in the decidesk register vi
 
 #### Scenario: Portefeuillehouder owner requires a person reference
 
+@e2e exclude a save-guard contract; proven by tests/Unit/Listener/PlannedAgendaItemRulesGuardListenerTest.php (testAPortfolioHolderWithoutAPersonIsRefused, testClearingThePersonOnUpdateIsRefused; ownerType portfolio-holder is the English name of portefeuillehouder) (phpunit)
+
 - GIVEN a new termijnagenda item with ownerType `portefeuillehouder`
 - WHEN it is saved without an `owner` Person reference
 - THEN OpenRegister rejects the object per the schema's conditional requirement
@@ -42,6 +44,8 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Invalid period rejected
 
+@e2e exclude a register contract; proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAFreeFormPeriodDoesNotMatchThePattern: 'november 2026' fails the declared plannedPeriod pattern, 2026-11 / 2026-Q4 match) (phpunit)
+
 - GIVEN a termijnagenda item being saved with plannedPeriod `november 2026`
 - WHEN OpenRegister validates the object
 - THEN the save is rejected by the schema pattern
@@ -59,11 +63,15 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Item is shifted and later realised
 
+@e2e exclude a register contract; proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAShiftedItemCanLaterBeRealisedAndEndsTerminal: planned>postponed, postponed>realised declared, realised terminal) (phpunit)
+
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN the griffier reschedules it (per REQ-LTA-004) and later marks it `gerealiseerd` with a link to the actual agenda item
 - THEN both transitions are accepted per the declared transition map and the object ends terminal
 
 #### Scenario: Dropping an item requires a reason
+
+@e2e exclude a save-guard contract; proven by tests/Unit/Listener/PlannedAgendaItemRulesGuardListenerTest.php (testLapsingNeedsAReason: lapsed without reasonExpired refused, with 'Onderwerp opgegaan in omgevingsvisie' accepted; lapsed/reasonExpired are the English names of vervallen/redenVervallen) (phpunit)
 
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN a user sets it to `vervallen` without `redenVervallen`
@@ -71,6 +79,8 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 - AND with a reason ("Onderwerp opgegaan in omgevingsvisie") the transition is accepted
 
 #### Scenario: Terminal states are final
+
+@e2e exclude a register contract; proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testNoTransitionLeavesARealisedOrLapsedItem: no declared transition leaves realised or lapsed) (phpunit)
 
 - GIVEN a TermijnagendaItem in lifecycle `gerealiseerd`
 - WHEN any user attempts to set the lifecycle back to `gepland`
