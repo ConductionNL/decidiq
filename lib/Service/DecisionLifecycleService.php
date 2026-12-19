@@ -727,20 +727,10 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				return;
 			}
 
-			$event = new DecisionConcludedEvent(
-				decisionId: (string)($envelope['decisionId'] ?? ''),
-				decisionType: (string)($envelope['decisionType'] ?? ''),
-				status: (string)($envelope['status'] ?? 'pending'),
+			$event = DecisionConcludedEvent::fromEnvelope(
+				envelope: $envelope,
 				outcome: (string)($decision['outcome'] ?? ''),
-				signed: (bool)($envelope['signed'] ?? false),
-				signingReference: ($envelope['signingReference'] ?? null),
-				signers: (array)($envelope['signers'] ?? []),
-				decidedAt: ($envelope['decidedAt'] ?? null),
 				sourceApp: $sourceApp,
-				subjectRegister: ($envelope['subjectRegister'] ?? null),
-				subjectSchema: ($envelope['subjectSchema'] ?? null),
-				subjectId: ($envelope['subjectId'] ?? null),
-				externalReference: (string)($envelope['externalReference'] ?? ''),
 				correlationId: (string)($decision['externalReference'] ?? ''),
 			);
 
