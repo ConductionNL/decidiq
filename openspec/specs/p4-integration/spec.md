@@ -15,11 +15,17 @@ The system SHALL expose a versioned public REST API at `/index.php/apps/decidiq/
 **OCP interfaces used:** `OCP\AppFramework\Http\JSONResponse`, `OCP\IRequest`, `OCP\AppFramework\Controller`
 
 #### Scenario: Paginated list response
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/ApiControllerReadTest.php (testIndexReturnsEnvelopeWithOffset: total/page/pages/results envelope, _limit and the page's offset passed to OpenRegister) (phpunit)
+
 - **GIVEN** an authenticated request to any list endpoint
 - **WHEN** `?_page=2&_limit=10` is provided
 - **THEN** the response SHALL include `{ "total": N, "page": 2, "pages": M, "results": [...] }` with exactly 10 items (or fewer on the last page)
 
 #### Scenario: Unauthenticated request rejected
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/ApiControllerReadTest.php (testIndexUnauthenticatedIs401, testShowUnauthenticatedIs401) (phpunit)
+
 - **WHEN** a request is made to a protected endpoint without a valid Nextcloud session token
 - **THEN** the response SHALL be HTTP 401 with `{ "message": "Unauthorized" }`
 
@@ -30,6 +36,9 @@ The system SHALL expose a versioned public REST API at `/index.php/apps/decidiq/
 - **THEN** the response SHALL include `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, and `Access-Control-Allow-Headers` headers with HTTP 200
 
 #### Scenario: Invalid pagination parameter
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/ApiControllerReadTest.php (testIndexInvalidPaginationIs400: limit over 100, zero limit, zero page) (phpunit)
+
 - **WHEN** `_limit` exceeds 100 or is non-numeric
 - **THEN** the response SHALL be HTTP 400 with `{ "message": "Invalid pagination parameters" }`
 
@@ -53,6 +62,9 @@ The system SHALL expose read-only GET endpoints for all primary governance entit
 - `GET /api/v1/minutes` → `meeting:Report` (filter: `lifecycle`)
 
 #### Scenario: Filter meetings by lifecycle
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/ApiControllerReadTest.php (testIndexMeetingsPassesLifecycleAndDateRange: lifecycle=scheduled reaches the OpenRegister filter) (phpunit)
+
 - **WHEN** `GET /api/v1/meetings?lifecycle=scheduled` is requested with a valid session
 - **THEN** the response SHALL contain only Meeting objects where `lifecycle = "scheduled"`
 
@@ -67,6 +79,9 @@ The system SHALL expose read-only GET endpoints for all primary governance entit
 - **THEN** the response SHALL be HTTP 404 with `{ "message": "Not found" }`
 
 #### Scenario: Date range filter on meetings
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/ApiControllerReadTest.php (testIndexMeetingsPassesLifecycleAndDateRange: gte 2025-06-01, lte through 2025-06-30T23:59:59) (phpunit)
+
 - **WHEN** `GET /api/v1/meetings?scheduledDate[gte]=2025-06-01&scheduledDate[lte]=2025-06-30` is requested
 - **THEN** the response SHALL contain only meetings with `scheduledDate` within June 2025
 
@@ -76,10 +91,16 @@ The system SHALL expose read-only GET endpoints for all primary governance entit
 All API error responses SHALL use a consistent JSON envelope. HTTP 4xx responses SHALL include `{ "message": "<human-readable error>", "code": <HTTP status> }`. HTTP 5xx responses SHALL NOT include stack traces or internal exception details.
 
 #### Scenario: Server error without stack trace
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/ApiControllerReadTest.php (testIndexFailureIsLoggedAnd500, testShowFailureIsLoggedAnd500: 500 with only message and code) (phpunit)
+
 - **WHEN** an internal exception occurs during API request processing
 - **THEN** the response SHALL be HTTP 500 with `{ "message": "Internal server error", "code": 500 }` and SHALL NOT expose PHP exception messages or stack traces
 
 #### Scenario: Validation error with message
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/ApiControllerReadTest.php (testIndexMalformedFilterIs400: "Invalid value for parameter 'domain'", code 400) (phpunit)
+
 - **WHEN** a required filter parameter has an invalid format
 - **THEN** the response SHALL be HTTP 400 with `{ "message": "Invalid value for parameter 'domain'", "code": 400 }`
 
@@ -513,6 +534,9 @@ The system SHALL expose `GET /api/ori/v1/organizations` and `GET /api/ori/v1/org
 | `memberships` | linked Membership objects | |
 
 #### Scenario: ORI organizations endpoint returns JSON-LD
+
+@e2e exclude a public API answer with no screen; proven by tests/Unit/Controller/OriControllerTest.php (testOriOrganizationsEndpointReturnsJsonLd: application/ld+json, @context on the list and on each item, @type Organization with id and name) (phpunit)
+
 - **WHEN** `GET /api/ori/v1/organizations` is requested
 - **THEN** the response SHALL include `@context`, `@type: "Organization"`, and ORI-specified fields for each GovernanceBody
 - **THEN** the `Content-Type` header SHALL be `application/ld+json`
