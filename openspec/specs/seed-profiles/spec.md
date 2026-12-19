@@ -46,6 +46,8 @@ code, so a set that ships without being offered is impossible.
 
 #### Scenario: The generated set is offered only when it ships
 
+@e2e exclude the offered list is computed server-side and the wizard renders whatever it lists; proven by tests/Unit/Service/SeedProfileServiceTest.php (testTheGeneratedSetIsOfferedOnlyWhenItShips: absent descriptor, no generated entry) (phpunit)
+
 - **WHEN** `decidiq_mock_register.json` is absent
 - **THEN** the `generated` option is not offered
 - **AND** the wizard does not present an import that cannot run
