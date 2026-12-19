@@ -205,8 +205,8 @@ class AppointmentMemberships {
 	/**
 	 * The Membership row; absent values are left out.
 	 *
-	 * @param array{role: string, body: string|null, startDate: string} $appointment What the membership holds.
-	 * @param array{person: string|null, label: string|null}            $holder      Who holds it.
+	 * @param array{role: string, body: string|null, startDate: string, decision: string, position: string|null} $appointment What the membership holds.
+	 * @param array{person: string|null, label: string|null}                                                     $holder      Who holds it.
 	 *
 	 * @return array<string, string>
 	 */
