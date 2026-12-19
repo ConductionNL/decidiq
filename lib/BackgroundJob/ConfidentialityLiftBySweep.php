@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\BackgroundJob;
 
 use DateTimeImmutable;
+use OCA\Decidiq\Service\NextOpenMeeting;
 use OCA\Decidiq\Service\SystemObjectRows;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -79,13 +80,6 @@ class ConfidentialityLiftBySweep {
 	 * @var string
 	 */
 	public const STATUS_OVERDUE = 'overdue';
-
-	/**
-	 * The meeting states a new agenda item may go on.
-	 *
-	 * @var array<int, string>
-	 */
-	private const OPEN_MEETING_STATES = ['draft', 'scheduled'];
 
 	/**
 	 * The register.
@@ -276,22 +270,9 @@ class ConfidentialityLiftBySweep {
 			return null;
 		}
 
-		$next = null;
-		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $body]) as $meeting) {
-			$date = substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
-			if (($meeting['governanceBody'] ?? null) !== $body
-				|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
-				|| $date === '' || $date < $window['from'] || $date > $window['until']
-			) {
-				continue;
-			}
+		$scope = ['body' => $body, 'from' => $window['from'], 'until' => $window['until']];
 
-			if ($next === null || $date < substr((string)$next['scheduledDate'], 0, 10)) {
-				$next = $meeting;
-			}
-		}
-
-		return $next;
+		return NextOpenMeeting::pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $body]), scope: $scope);
 	}//end nextMeeting()
 
 	/**

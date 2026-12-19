@@ -61,13 +61,6 @@ class ConfidentialityRatifier {
 	private const SCHEMA = 'confidentiality-restriction';
 
 	/**
-	 * Meeting states that still take agenda items.
-	 *
-	 * @var list<string>
-	 */
-	private const OPEN_MEETING_STATES = ['draft', 'scheduled'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
@@ -241,23 +234,9 @@ class ConfidentialityRatifier {
 			return null;
 		}
 
-		$today = $this->time->getDateTime()->format('Y-m-d');
-		$next  = null;
-		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]) as $meeting) {
-			$date = substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
-			if (($meeting['governanceBody'] ?? null) !== $bodyId
-				|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
-				|| $date === '' || $date < $today
-			) {
-				continue;
-			}
+		$scope = ['body' => $bodyId, 'from' => $this->time->getDateTime()->format('Y-m-d'), 'until' => '9999-12-31'];
 
-			if ($next === null || $date < substr((string)$next['scheduledDate'], 0, 10)) {
-				$next = $meeting;
-			}
-		}
-
-		return $next;
+		return NextOpenMeeting::pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]), scope: $scope);
 	}//end nextMeeting()
 
 	/**

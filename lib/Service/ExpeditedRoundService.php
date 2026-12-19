@@ -212,18 +212,41 @@ class ExpeditedRoundService {
 
 		$found = null;
 		foreach ((array)$result as $item) {
-			$stage = (array)$item;
-			if (is_object($item) === true && method_exists($item, 'jsonSerialize') === true) {
-				$stage = (array)$item->jsonSerialize();
-			}
-
-			if (self::isOpenDecisive(stage: $stage) === true && ($found === null || (int)($stage['sequence'] ?? 0) < (int)($found['sequence'] ?? 0))) {
+			$stage = self::rowOf(item: $item);
+			if (self::isOpenDecisive(stage: $stage) === true && self::precedes(stage: $stage, found: $found) === true) {
 				$found = $stage;
 			}
 		}
 
 		return $found;
 	}//end decisiveStage()
+
+	/**
+	 * A findAll() item as an array, whether it came back as an entity or a row.
+	 *
+	 * @param mixed $item The item.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowOf(mixed $item): array {
+		if (is_object($item) === true && method_exists($item, 'jsonSerialize') === true) {
+			return (array)$item->jsonSerialize();
+		}
+
+		return (array)$item;
+	}//end rowOf()
+
+	/**
+	 * Whether a stage comes before the current pick (or there is no pick yet).
+	 *
+	 * @param array<string, mixed>      $stage The candidate.
+	 * @param array<string, mixed>|null $found The current pick.
+	 *
+	 * @return bool True when the candidate has the lower sequence.
+	 */
+	private static function precedes(array $stage, ?array $found): bool {
+		return $found === null || (int)($stage['sequence'] ?? 0) < (int)($found['sequence'] ?? 0);
+	}//end precedes()
 
 	/**
 	 * Whether a stage is decisive and can still take a round.
