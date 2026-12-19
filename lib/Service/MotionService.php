@@ -421,39 +421,10 @@ class MotionService implements MotionServiceInterface {
 		$objectService->setSchema('decision');
 
 		$motionData = $this->findMotionData(objectService: $objectService, motionId: $motionId);
-		$notes = $motionData['notes'] ?? [];
-
-		$budgetPayload = json_encode(
-			[
-				'budgetLine' => $budgetLine,
-				'amountDelta' => $amountDelta,
-				'rationale' => $rationale,
-			]
+		$notes = self::withBudgetNote(
+			notes: ($motionData['notes'] ?? []),
+			impact: ['budgetLine' => $budgetLine, 'amountDelta' => $amountDelta, 'rationale' => $rationale]
 		);
-		if ($budgetPayload === false) {
-			throw new RuntimeException('JSON encoding of budget impact failed: ' . json_last_error_msg());
-		}
-
-		$budgetNote = [
-			'title' => 'Budget impact',
-			'body' => $budgetPayload,
-		];
-
-		// Replace existing budget impact note or append.
-		$updated = false;
-		foreach ($notes as &$note) {
-			if (($note['title'] ?? '') === 'Budget impact') {
-				$note = $budgetNote;
-				$updated = true;
-				break;
-			}
-		}
-
-		unset($note);
-
-		if ($updated === false) {
-			$notes[] = $budgetNote;
-		}
 
 		$objectService->saveObject(
 			object: array_merge($motionData, ['notes' => $notes]),
@@ -464,6 +435,36 @@ class MotionService implements MotionServiceInterface {
 		);
 
 	}//end saveBudgetImpact()
+
+	/**
+	 * A motion's notes with its budget impact note replaced, or appended when it had none.
+	 *
+	 * @param array<int, array<string, mixed>>                                   $notes  The motion's notes
+	 * @param array{budgetLine: string, amountDelta: float, rationale: string} $impact The budget impact
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws RuntimeException When the impact cannot be encoded as JSON
+	 */
+	private static function withBudgetNote(array $notes, array $impact): array {
+		$budgetPayload = json_encode($impact);
+		if ($budgetPayload === false) {
+			throw new RuntimeException('JSON encoding of budget impact failed: ' . json_last_error_msg());
+		}
+
+		$budgetNote = ['title' => 'Budget impact', 'body' => $budgetPayload];
+
+		// Replace existing budget impact note or append.
+		foreach ($notes as $index => $note) {
+			if (($note['title'] ?? '') === 'Budget impact') {
+				$notes[$index] = $budgetNote;
+				return $notes;
+			}
+		}
+
+		$notes[] = $budgetNote;
+		return $notes;
+	}//end withBudgetNote()
 
 	/**
 	 * Load a motion decision by id, refusing anything that is not one.
