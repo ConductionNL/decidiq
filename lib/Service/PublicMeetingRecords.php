@@ -286,23 +286,33 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 		foreach ($entities as $entity) {
 			$payload = $entity->jsonSerialize();
 			$id = ($payload['id'] ?? ($payload['@self']['id'] ?? null));
-			if (is_string($id) === false || $id === '' || ($payload['oriType'] ?? null) !== $oriType) {
-				continue;
+			if (is_string($id) === true && $id !== '' && ($payload['oriType'] ?? null) === $oriType && self::isLive(payload: $payload, now: $now) === true) {
+				$live[$id] = $payload;
 			}
-
-			$published = strtotime((string)($payload['publicationDate'] ?? ''));
-			$withdrawn = strtotime((string)($payload['depublicationDate'] ?? ''));
-			if ($published === false || $published > $now || ($withdrawn !== false && $withdrawn <= $now)) {
-				continue;
-			}
-
-			$live[$id] = $payload;
 		}
 
 		uasort($live, static fn (array $a, array $b): int => strcmp((string)($b[$dateField] ?? ''), (string)($a[$dateField] ?? '')));
 
 		return $live;
 	}//end published()
+
+	/**
+	 * Whether a payload is published (publicationDate in the past) and not
+	 * withdrawn (no depublicationDate, or one still ahead).
+	 *
+	 * @param array<string, mixed> $payload The payload
+	 * @param int                  $now     The moment to test against
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
+	 */
+	private static function isLive(array $payload, int $now): bool {
+		$published = strtotime((string)($payload['publicationDate'] ?? ''));
+		$withdrawn = strtotime((string)($payload['depublicationDate'] ?? ''));
+
+		return $published !== false && $published <= $now && ($withdrawn === false || $withdrawn > $now);
+	}//end isLive()
 
 	/**
 	 * A date as the reader reads it ("9 oktober 2026" in Dutch), '' when empty.
