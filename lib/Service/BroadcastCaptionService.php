@@ -184,6 +184,28 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @return File The caption file
 	 */
 	private function releasableFile(array $broadcast, string $language): File {
+		$node = $this->folders->meetingFile(
+			meeting: $this->endedPublicMeeting(broadcast: $broadcast),
+			subfolder: self::SUBFOLDER,
+			fileName: $this->fileName(language: $language)
+		);
+		if ($node === null) {
+			throw new BroadcastRefusedException(message: 'Make the subtitles first', status: 409);
+		}
+
+		return $node;
+	}//end releasableFile()
+
+	/**
+	 * The meeting of an ended broadcast, refusing one that is not public or not ended.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 *
+	 * @throws BroadcastRefusedException 409 not ended, 422 meeting not public
+	 *
+	 * @return array<string, mixed> The meeting, with its id
+	 */
+	private function endedPublicMeeting(array $broadcast): array {
 		$meetingId = (string)($broadcast['meeting'] ?? '');
 		$meeting   = ($this->read(schema: 'meeting', id: $meetingId) ?? []);
 		if (($meeting['isPublic'] ?? false) !== true) {
@@ -194,17 +216,8 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 			throw new BroadcastRefusedException(message: 'Subtitles are released after the broadcast has ended', status: 409);
 		}
 
-		$node = $this->folders->meetingFile(
-			meeting: (['id' => $meetingId] + $meeting),
-			subfolder: self::SUBFOLDER,
-			fileName: $this->fileName(language: $language)
-		);
-		if ($node === null) {
-			throw new BroadcastRefusedException(message: 'Make the subtitles first', status: 409);
-		}
-
-		return $node;
-	}//end releasableFile()
+		return (['id' => $meetingId] + $meeting);
+	}//end endedPublicMeeting()
 
 	/**
 	 * The broadcast's caption tracks in every language but this one.

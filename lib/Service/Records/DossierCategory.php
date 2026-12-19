@@ -139,12 +139,7 @@ class DossierCategory implements DossierCategoryInterface {
 	 * @return string
 	 */
 	private function settableProperty(array $dossier, string $category): string {
-		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('The dossier is already on a list in OpenRegister, so its category is fixed.'),
-				reason: DossierRefusedException::ALREADY_PROPOSED
-			);
-		}
+		$this->assertNotOnList(dossier: $dossier);
 
 		$property = $this->categories->overrideProperty(schemaKey: self::SCHEMA_KEY);
 		if ($property === null || $this->categories->isKnown(category: $category) === false) {
@@ -156,6 +151,24 @@ class DossierCategory implements DossierCategoryInterface {
 
 		return $property;
 	}//end settableProperty()
+
+	/**
+	 * Refuse a dossier that is already on a transfer or destruction list.
+	 *
+	 * @param array<string, mixed> $dossier The dossier.
+	 *
+	 * @throws DossierRefusedException ALREADY_PROPOSED.
+	 *
+	 * @return void
+	 */
+	private function assertNotOnList(array $dossier): void {
+		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('The dossier is already on a list in OpenRegister, so its category is fixed.'),
+				reason: DossierRefusedException::ALREADY_PROPOSED
+			);
+		}
+	}//end assertNotOnList()
 
 	/**
 	 * Read the dossier in system context.

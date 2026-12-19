@@ -114,7 +114,7 @@ class StepDownScheduleExport {
 			window: $window,
 			published: $published,
 			depublished: $depublished,
-			lines: $this->lines(bodyId: $bodyId, body: $body, window: $window),
+			lines: $this->lines(bodyId: $bodyId, scope: ['body' => $body, 'window' => $window]),
 		);
 
 		$pdf = $this->pdf->fromHtml(html: $html, title: $this->l10n->t('Step-down schedule') . ' ' . $bodyName, context: 'step-down schedule');
@@ -146,6 +146,22 @@ class StepDownScheduleExport {
 		}
 
 		$depublished = $this->date(value: $depublicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
+		$this->assertInOrder(published: $published, depublished: $depublished);
+
+		return [$published, $depublished];
+	}//end publicationDates()
+
+	/**
+	 * Refuse a depublication date before the publication date.
+	 *
+	 * @param DateTimeImmutable $published   The publication date.
+	 * @param DateTimeImmutable $depublished The depublication date.
+	 *
+	 * @throws ExportBundleException 400 on a reversed pair.
+	 *
+	 * @return void
+	 */
+	private function assertInOrder(DateTimeImmutable $published, DateTimeImmutable $depublished): void {
 		if ($depublished < $published) {
 			throw new ExportBundleException(
 				message: $this->l10n->t(
@@ -155,20 +171,17 @@ class StepDownScheduleExport {
 				status: Http::STATUS_BAD_REQUEST
 			);
 		}
-
-		return [$published, $depublished];
-	}//end publicationDates()
+	}//end assertInOrder()
 
 	/**
 	 * The schedule lines of one body within one window, as of now.
 	 *
-	 * @param string               $bodyId The governance body id.
-	 * @param array<string, mixed> $body   The body record.
-	 * @param string               $window One of StepDownSchedule::WINDOWS.
+	 * @param string                                            $bodyId The governance body id.
+	 * @param array{body: array<string, mixed>, window: string} $scope  The body record and one of StepDownSchedule::WINDOWS.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function lines(string $bodyId, array $body, string $window): array {
+	private function lines(string $bodyId, array $scope): array {
 		$now         = new DateTimeImmutable('@' . $this->time->getDateTime()->getTimestamp());
 		$memberships = $this->rows(schema: 'membership', bodyId: $bodyId);
 
@@ -177,7 +190,7 @@ class StepDownScheduleExport {
 			holds: $this->rows(schema: 'position-hold', bodyId: $bodyId),
 			personsById: $this->people(memberships: $memberships),
 			positionTypesById: $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
-			until: $this->schedule->windowUntil(window: $window, body: $body, now: $now),
+			until: $this->schedule->windowUntil(window: $scope['window'], body: $scope['body'], now: $now),
 			now: $now,
 		);
 	}//end lines()

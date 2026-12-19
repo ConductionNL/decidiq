@@ -185,9 +185,9 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 			$response = self::anonymousResponse(
 				responseToken: $this->responseToken(participantId: $participantId, evaluationId: $evaluationId),
-				answers: $this->sanitiseAnswers(answers: $answers),
 				evaluationId: $evaluationId
 			);
+			$response['answers'] = $this->sanitiseAnswers(answers: $answers);
 
 			$objectService->setRegister('decidiq');
 			$objectService->setSchema('evaluation-response');
@@ -217,16 +217,16 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	 * Idempotent upsert: a resubmission overwrites rather than creating a
 	 * second row, mirroring VotingService's secret-round vote dedup.
 	 *
-	 * @param string                           $responseToken The opaque response token.
-	 * @param array<int, array<string, mixed>> $answers       The sanitised answers.
-	 * @param string                           $evaluationId  The BoardEvaluation UUID.
+	 * The caller adds the sanitised answers.
+	 *
+	 * @param string $responseToken The opaque response token.
+	 * @param string $evaluationId  The BoardEvaluation UUID.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function anonymousResponse(string $responseToken, array $answers, string $evaluationId): array {
+	private static function anonymousResponse(string $responseToken, string $evaluationId): array {
 		return [
 			'@self' => ['slug' => $responseToken],
-			'answers' => $answers,
 			'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'responseToken' => $responseToken,
 			'relations' => [

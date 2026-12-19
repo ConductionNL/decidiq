@@ -208,31 +208,37 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @return array{0: string, 1: array<string, mixed>}
 	 */
 	private function render(array $request, array $rows): array {
-		['boardId' => $boardId, 'scope' => $scope, 'format' => $format] = $request;
-
-		$generatedAt = gmdate('Y-m-d\TH:i:s\Z');
+		$request['generatedAt'] = gmdate('Y-m-d\TH:i:s\Z');
 		$body = $this->renderer->render(
-			format: $format,
-			title: 'Decidiq Regulator Export — ' . $scope . ' — board ' . $boardId,
-			generatedAt: $generatedAt,
-			scope: $scope,
+			format: $request['format'],
+			title: 'Decidiq Regulator Export — ' . $request['scope'] . ' — board ' . $request['boardId'],
+			generatedAt: $request['generatedAt'],
+			scope: $request['scope'],
 			rows: $rows
 		);
 
+		return [$body, self::exportRecord(export: $request + ['recordCount' => count($rows), 'sha256' => hash('sha256', $body)])];
+	}//end render()
+
+	/**
+	 * Describe a rendered export as an export record (without the actor).
+	 *
+	 * @param array{boardId: string, scope: string, format: string, generatedAt: string, recordCount: int, sha256: string} $export The export.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function exportRecord(array $export): array {
 		// The extension is always the format label ('csv' / 'pdf').
 		return [
-			$body,
-			[
-				'boardIntegration' => $boardId,
-				'scope' => $scope,
-				'format' => $format,
-				'recordCount' => count($rows),
-				'sha256' => hash('sha256', $body),
-				'filename' => sprintf('decidiq-%s-%s-%s.%s', $scope, $boardId, substr($generatedAt, 0, 10), $format),
-				'generatedAt' => $generatedAt,
-			],
+			'boardIntegration' => $export['boardId'],
+			'scope' => $export['scope'],
+			'format' => $export['format'],
+			'recordCount' => $export['recordCount'],
+			'sha256' => $export['sha256'],
+			'filename' => sprintf('decidiq-%s-%s-%s.%s', $export['scope'], $export['boardId'], substr($export['generatedAt'], 0, 10), $export['format']),
+			'generatedAt' => $export['generatedAt'],
 		];
-	}//end render()
+	}//end exportRecord()
 
 	/**
 	 * Collect the rows for a scope, logging and returning null on failure.

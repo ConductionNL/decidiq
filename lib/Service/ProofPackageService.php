@@ -555,22 +555,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	 * @return list<string>
 	 */
 	private function renderQuorumSection(array $quorum): array {
-		$withLabel = 'NEE / niet vastgesteld';
-		if ($quorum['met'] === true) {
-			$withLabel = 'JA';
-		}
-
-		$lines = [
-			'## 2. Quorum',
-			'',
-			sprintf(
-				'Aanwezig: %d van %d (vereist: %d) — quorum behaald: %s',
-				$quorum['present'],
-				$quorum['total'],
-				$quorum['required'],
-				$withLabel
-			),
-		];
+		$lines = ['## 2. Quorum', '', $this->quorumLine(quorum: $quorum)];
 		if ($quorum['attendanceRecorded'] === false) {
 			$lines[] = '';
 			$lines[] = '_Let op: er is geen aanwezigheidsregistratie vastgelegd voor deze vergadering._';
@@ -578,6 +563,28 @@ class ProofPackageService implements ProofPackageServiceInterface {
 
 		return $lines;
 	}//end renderQuorumSection()
+
+	/**
+	 * The one-line quorum summary: present, total, required and whether it was met.
+	 *
+	 * @param array<string,mixed> $quorum The quorum part of the package
+	 *
+	 * @return string
+	 */
+	private function quorumLine(array $quorum): string {
+		$withLabel = 'NEE / niet vastgesteld';
+		if ($quorum['met'] === true) {
+			$withLabel = 'JA';
+		}
+
+		return sprintf(
+			'Aanwezig: %d van %d (vereist: %d) — quorum behaald: %s',
+			$quorum['present'],
+			$quorum['total'],
+			$quorum['required'],
+			$withLabel
+		);
+	}//end quorumLine()
 
 	/**
 	 * The minutes and signatures section of the readable package.

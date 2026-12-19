@@ -275,24 +275,37 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 
 		$sent = 0;
 		foreach ($pending as $uid) {
-			try {
-				$notificationService->sendNotification(
-					userId: $uid,
-					title: 'Voting deadline approaching',
-					message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
-					deepLink: '/voting-rounds/' . $roundId
-				);
+			if ($this->remind(notificationService: $notificationService, target: ['uid' => $uid, 'roundId' => $roundId]) === true) {
 				$sent++;
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Decidiq: deadline reminder notification failed',
-					['roundId' => $roundId, 'uid' => $uid, 'exception' => $e->getMessage()]
-				);
 			}
 		}
 
 		return $sent;
 	}//end sendReminders()
+
+	/**
+	 * Notify one pending voter; a failing notification is logged.
+	 *
+	 * @param object                              $notificationService OpenRegister's notification service
+	 * @param array{uid: string, roundId: string} $target              The voter and the round
+	 *
+	 * @return bool Whether the notification was sent
+	 */
+	private function remind(object $notificationService, array $target): bool {
+		$context = ['roundId' => $target['roundId'], 'uid' => $target['uid']];
+		try {
+			$notificationService->sendNotification(
+				userId: $target['uid'],
+				title: 'Voting deadline approaching',
+				message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
+				deepLink: '/voting-rounds/' . $target['roundId']
+			);
+			return true;
+		} catch (\Throwable $e) {
+			$this->logger->warning('Decidiq: deadline reminder notification failed', $context + ['exception' => $e->getMessage()]);
+			return false;
+		}
+	}//end remind()
 
 	/**
 	 * Run a full reminder sweep (called by the hourly background job).

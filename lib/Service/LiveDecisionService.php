@@ -138,19 +138,31 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 	private function publishRecorded(array $decision, string $decisionSlug): void {
 		try {
 			$this->container->get(\OCA\Decidiq\Service\ActivityPublisherService::class)->publishGovernanceEvent(
-				activity: [
-					'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_DECISION_RECORDED,
-					'title' => (string)($decision['title'] ?? $decisionSlug),
-					'status' => (string)($decision['outcome'] ?? ''),
-					'objectType' => 'decision',
-					'objectUuid' => (string)($decision['id'] ?? ($decision['@self']['id'] ?? $decisionSlug)),
-					'segment' => 'decisions',
-				]
+				activity: self::recordedActivity(decision: $decision, decisionSlug: $decisionSlug)
 			);
 		} catch (\Throwable $activityError) {
 			$this->logger->debug('Decidiq: activity publish skipped', ['error' => $activityError->getMessage()]);
 		}
 	}//end publishRecorded()
+
+	/**
+	 * The activity entry for a recorded decision.
+	 *
+	 * @param array<string, mixed> $decision     The saved decision
+	 * @param string               $decisionSlug Its slug or id
+	 *
+	 * @return array<string, string>
+	 */
+	private static function recordedActivity(array $decision, string $decisionSlug): array {
+		return [
+			'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_DECISION_RECORDED,
+			'title' => (string)($decision['title'] ?? $decisionSlug),
+			'status' => (string)($decision['outcome'] ?? ''),
+			'objectType' => 'decision',
+			'objectUuid' => (string)($decision['id'] ?? ($decision['@self']['id'] ?? $decisionSlug)),
+			'segment' => 'decisions',
+		];
+	}//end recordedActivity()
 
 	/**
 	 * The decision as the Decision schema declares it: its meeting and, when

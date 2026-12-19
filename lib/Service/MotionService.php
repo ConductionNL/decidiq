@@ -262,21 +262,10 @@ class MotionService implements MotionServiceInterface {
 	private function notifyCoSigner(array $motion, string $participantId): ?string {
 		$nextcloudUserId = null;
 		try {
-			$nextcloudUserId = $this->coSignerUid(
-				objectService: $this->getObjectService(),
-				participantId: $participantId
-			);
-			if ($nextcloudUserId === null) {
-				return null;
+			$nextcloudUserId = $this->coSignerUid(objectService: $this->getObjectService(), participantId: $participantId);
+			if ($nextcloudUserId !== null) {
+				$this->sendCoSignRequest(userId: $nextcloudUserId, motion: $motion);
 			}
-
-			$this->getNotifier()->notify(
-				userId: $nextcloudUserId,
-				motionId: $motion['id'],
-				subject: 'co_sign_request',
-				parameters: ['motionTitle' => $motion['title'], 'motionId' => $motion['id']],
-				failureLog: "Decidiq: Could not send co-sign notification to $nextcloudUserId: "
-			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				"Decidiq: Could not send co-sign request to participant $participantId: {$e->getMessage()}"
@@ -285,6 +274,26 @@ class MotionService implements MotionServiceInterface {
 
 		return $nextcloudUserId;
 	}//end notifyCoSigner()
+
+	/**
+	 * Send one co-signature request notification.
+	 *
+	 * @param string                           $userId The Nextcloud UID to ask
+	 * @param array{id: string, title: string} $motion The motion's id and title
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 *
+	 * @return void
+	 */
+	private function sendCoSignRequest(string $userId, array $motion): void {
+		$this->getNotifier()->notify(
+			userId: $userId,
+			motionId: $motion['id'],
+			subject: 'co_sign_request',
+			parameters: ['motionTitle' => $motion['title'], 'motionId' => $motion['id']],
+			failureLog: "Decidiq: Could not send co-sign notification to $userId: "
+		);
+	}//end sendCoSignRequest()
 
 	/**
 	 * Resolve the Nextcloud UID of a participant invited to co-sign.
