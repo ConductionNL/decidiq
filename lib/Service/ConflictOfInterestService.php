@@ -380,7 +380,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 				);
 			}
 
-			// isAuthorizedToRecordAction() above already enforced the chair/secretary-only rule.
+			// The deniesCaller() check above already enforced the chair/secretary-only rule.
 			$payload = $this->saveDeclaration(object: array_merge($current, ['actionTaken' => $actionTaken]), uuid: $declarationId);
 
 			return self::succeeded(declaration: $payload, message: $this->translate(text: 'Action recorded.'));
