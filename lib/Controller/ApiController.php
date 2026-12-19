@@ -336,11 +336,7 @@ class ApiController extends CorsJsonController {
 
 		$range = [];
 		foreach ($value as $operator => $bound) {
-			if (in_array($operator, ['gte', 'lte'], true) === false
-				|| is_string($bound) === false
-				|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
-				|| checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4)) === false
-			) {
+			if (in_array($operator, ['gte', 'lte'], true) === false || $this->isDateBound(bound: $bound) === false) {
 				return null;
 			}
 
@@ -355,6 +351,19 @@ class ApiController extends CorsJsonController {
 
 		return $range;
 	}//end dateRange()
+
+	/**
+	 * Whether a query value is an ISO date or date-time naming a real calendar day.
+	 *
+	 * @param mixed $bound The raw bound.
+	 *
+	 * @return bool
+	 */
+	private function isDateBound(mixed $bound): bool {
+		return is_string($bound) === true
+			&& preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) === 1
+			&& checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4)) === true;
+	}//end isDateBound()
 
 	/**
 	 * The list filters for a resource.
