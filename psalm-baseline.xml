@@ -1373,19 +1373,11 @@
       <code><![CDATA[public function validateProposal(string $proposalId, bool $approve): array {]]></code>
     </MissingOverrideAttribute>
     <UnusedMethod>
-      <code><![CDATA[budgetIdFromRelations]]></code>
-      <code><![CDATA[compareProposals]]></code>
-      <code><![CDATA[fetchValidatedProposals]]></code>
       <code><![CDATA[normaliseSaved]]></code>
-      <code><![CDATA[objectService]]></code>
-      <code><![CDATA[persistAward]]></code>
-      <code><![CDATA[relatesToBudget]]></code>
-      <code><![CDATA[resolveBudgetId]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$advisoryVoteService]]></code>
       <code><![CDATA[$lifecycleService]]></code>
-      <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/CaseDocumentService.php">
@@ -2573,12 +2565,6 @@
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/Ori/OriExportMapper.php">
-    <UnusedMethod>
-      <code><![CDATA[reverse]]></code>
-      <code><![CDATA[withoutNulls]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/Ori/OriFeedService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function agendaItems(): string {]]></code>
@@ -2774,23 +2760,6 @@
       <code><![CDATA[public function publishEvaluationResults(string $evaluationId): array {]]></code>
       <code><![CDATA[public function publishReaction(string $reactionId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[loadSource]]></code>
-      <code><![CDATA[normaliseSaved]]></code>
-      <code><![CDATA[objectService]]></code>
-      <code><![CDATA[publishSummary]]></code>
-      <code><![CDATA[resolveGovernanceBodyId]]></code>
-      <code><![CDATA[routeToCatalog]]></code>
-      <code><![CDATA[routeToOpenCatalogi]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$appManager]]></code>
-      <code><![CDATA[$budgetService]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ParticipationResponder.php">
     <MissingOverrideAttribute>
@@ -3000,15 +2969,6 @@
       <code><![CDATA[public function meeting(string $id): ?array {]]></code>
       <code><![CDATA[public function meetings(): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[date]]></code>
-      <code><![CDATA[join]]></code>
-      <code><![CDATA[published]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$l10n]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/PublicVotingRecords.php">
     <MissingOverrideAttribute>

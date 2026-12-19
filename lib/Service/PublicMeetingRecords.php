@@ -39,6 +39,8 @@ use OCP\L10N\IFactory;
  * Lists the published meetings and decisions, and builds one of each as a record.
  *
  * @spec openspec/specs/portal-contribution/spec.md
+ *
+ * @psalm-api Reached through PublicMeetingRecordsInterface from the portal contribution provider, which psalm cannot see.
  */
 class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 

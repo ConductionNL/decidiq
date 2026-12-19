@@ -31,6 +31,8 @@ use Throwable;
  * so a drift between the two fails both suites. Pure: reads and writes nothing.
  *
  * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ *
+ * @psalm-api Built by StepDownScheduleExport for a routes.php controller, which psalm cannot see.
  */
 final class StepDownSchedule {
 	/**

@@ -42,6 +42,8 @@ namespace OCA\Decidiq\Service\Ori;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) One read and one render per ORI record type.
  *
  * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+ *
+ * @psalm-api Built by OriFeedService and OriImportService for the routes.php ORI controller, which psalm cannot see.
  */
 class OriExportMapper {
 

@@ -56,6 +56,8 @@ use RuntimeException;
  * read endpoint).
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through ParticipationPublicationServiceInterface from routes.php controllers, which psalm cannot see.
  */
 class ParticipationPublicationService implements ParticipationPublicationServiceInterface {
 	/**
