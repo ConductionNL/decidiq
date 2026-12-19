@@ -82,6 +82,8 @@ another participant's data or an error that discloses one.
 
 #### Scenario: Plain participant sees only their own record
 
+@e2e exclude a server-side read narrowing; proven by tests/Unit/Controller/EngagementControllerTest.php (testIndexNarrowsAPlainParticipantToTheirOwnRecord) (phpunit)
+
 - **GIVEN** an authenticated user linked to participant `P`, with no chair/secretary role on
   meeting `M` and no admin rights, and `M` has records for `P` and for `Q`
 - **WHEN** they call `GET /api/engagement?meeting=M`

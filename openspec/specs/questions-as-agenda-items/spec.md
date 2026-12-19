@@ -50,6 +50,8 @@ A row with no identifier SHALL be skipped, because without one there is no idemp
 
 #### Scenario: One council gets one kind
 
+@e2e exclude a migration step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testOneBodyGetsOneTypePerKind) (phpunit)
+
 - **WHEN** a body holds a hundred oral questions
 - **THEN** one `AgendaItemType` is created, not a hundred
 
