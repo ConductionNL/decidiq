@@ -140,6 +140,8 @@ The agenda copy dialog SHALL let the secretary copy every item of a chosen earli
 
 #### Scenario: The secretary copies last week's agenda
 
+@e2e exclude a server-side copy; proven by tests/Unit/Service/AgendaTemplatesAndCopyTest.php (testCopiedItemsKeepWhatTheyAreAndLandAfterTheLastItem: same titles in the same order with their descriptions, on the new meeting) (phpunit)
+
 - **GIVEN** the meeting of 7 October with five agenda items and an empty meeting of 14 October
 - **WHEN** the secretary chooses to copy all items from 7 October onto the agenda of 14 October
 - **THEN** the agenda of 14 October holds the same five items in the same order with their descriptions

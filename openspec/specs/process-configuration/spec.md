@@ -344,6 +344,8 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Malformed urgency policy is rejected
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testCreateRejectsInvertedUrgencyBounds: refused naming min 96 above max 12, nothing saved) (phpunit)
+
 - GIVEN an administrator editing a template's `urgencyPolicy`
 - WHEN they set `responseDeadlineHours={min: 96, max: 12}`
 - THEN the server refuses to save the template (HTTP 400) naming the inverted bounds

@@ -21,6 +21,8 @@ The open dialog of the voting round panel SHALL offer "Ranked preference (Borda 
 
 #### Scenario: One option is not a choice
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/VotingServiceRankedBallotTest.php (testARankedRoundWithBadOptionsIsRefused: one option is refused saying a ranked round needs at least two options, no round written) (phpunit)
+
 - GIVEN the open dialog with "Ranked preference (Borda count)" picked
 - WHEN `chair1` enters one option and opens the round
 - THEN the server answers 400 and says a ranked round needs at least two options
@@ -38,6 +40,8 @@ On an open ranked round the panel SHALL show a ranking ballot instead of the for
 - AND the panel says the vote has been recorded
 
 #### Scenario: Member cannot submit a partial ranking
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/VotingServiceRankedBallotTest.php (testABallotThatDoesNotFitTheRoundIsRefused: the partial ranking is refused, no vote stored) (phpunit)
 
 - GIVEN the same round
 - WHEN a client posts a ranking with only two of the three keys
