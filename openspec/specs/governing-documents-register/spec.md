@@ -11,6 +11,8 @@ The system MUST provide a `GoverningDocument` OpenRegister schema (Schema.org `D
 
 #### Scenario: Create the reglement van orde of a gemeenteraad
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/GoverningDocumentScenariosRegisterTest.php (testTheRulesOfProcedureOfACouncilFitAndStartInForce) (phpunit)
+
 - GIVEN a staff user and the governance body "Gemeenteraad Amsterdam"
 - WHEN they create a GoverningDocument with type `reglement-van-orde`, citeertitel "Reglement van orde gemeenteraad Amsterdam" and governingBody "Gemeenteraad Amsterdam"
 - THEN an OpenRegister object MUST be created in the decidesk register with the `governing-document` schema in lifecycle state `geldend`
@@ -24,6 +26,8 @@ The system MUST provide a `GoverningDocument` OpenRegister schema (Schema.org `D
 
 #### Scenario: Undeclared lifecycle transition rejected
 
+@e2e exclude a declared lifecycle, not a page; proven by tests/Unit/Settings/GoverningDocumentScenariosRegisterTest.php (testALapsedDocumentCannotComeBackIntoForce) (phpunit)
+
 - GIVEN a GoverningDocument in state `vervallen`
 - WHEN a transition back to `geldend` is attempted
 - THEN the transition MUST be rejected because it is not in the declared transition map
@@ -33,6 +37,8 @@ The system MUST provide a `GoverningDocument` OpenRegister schema (Schema.org `D
 The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma Ntoso expression level, mirroring the verordeningenregister `RegelingVersie` conventions) carrying: `document` (UUID reference to the parent GoverningDocument, required), `versienummer` (positive integer, unique per document), `vastgesteldDoor` (UUID reference to the Decision that enacted this version — besluit tot statutenwijziging, vaststellingsbesluit, ALV-besluit), `inwerkingtreding` (date, required before activation), `vervaldatum` (optional date), `toelichting` (summary of what this version changes), a consolidated-text document attached through OpenRegister's file abstraction, and optional plain notarial-deed metadata for notarially enacted documents (statuten, splitsingsakte): `aktedatum` (date) and `notaris` (string, name only). The trace rule MUST be: every version of a document that already has at least one sealed version MUST carry a resolvable `vastgesteldDoor` Decision reference — creating such an amendment version without one MUST be rejected; only the first (constitutive/historical) version of a document MAY omit `vastgesteldDoor`, in which case notarial-deed metadata or a `toelichting` documenting its origin SHOULD be recorded. The version lifecycle MUST be declared via `x-openregister-lifecycle` with states `concept → vastgesteld → in-werking → vervangen | vervallen` (`vervangen` and `vervallen` terminal).
 
 #### Scenario: Create a statutenwijziging version from an enacted decision
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/GoverningDocumentScenariosRegisterTest.php (testAnAmendmentVersionFromAnEnactedDecisionFitsAsADraft: payload fits, initial draft, document and decision by UUID); the file attachment is OpenRegister's file abstraction (phpunit)
 
 - GIVEN a GoverningDocument "Statuten Vereniging van Nederlandse Gemeenten" with a sealed version 1 and an enacted Decision "Besluit statutenwijziging VNG 2021"
 - WHEN staff create GoverningDocumentVersie 2 with vastgesteldDoor pointing at that Decision, inwerkingtreding 2022-01-01, aktedatum 2021-12-15, notaris "mr. A. de Wit", and an attached consolidated-text document
@@ -71,12 +77,16 @@ The system MUST seal a GoverningDocumentVersie when it transitions to `in-werkin
 
 #### Scenario: Correction happens as a new version
 
+@e2e exclude a save rule and a succession job, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAFrozenFieldOfASealedVersionCannotChange, testAnAmendmentWithoutItsEnactingDecisionIsRefused) and tests/Unit/Service/GoverningDocument/GoverningDocumentSuccessionTest.php (testThePredecessorIsSupersededOnceTheSuccessorHolds) (phpunit)
+
 - GIVEN a sealed GoverningDocumentVersie 2 containing a text error
 - WHEN staff process the correction
 - THEN they MUST create GoverningDocumentVersie 3 with vastgesteldDoor pointing at the rectifying decision
 - AND version 2 MUST remain unchanged and transition to `vervangen` when version 3 takes force
 
 #### Scenario: External capability references a sealed version
+
+@e2e exclude a save rule, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAFrozenFieldOfASealedVersionCannotChange: version number, effective date, decision, deed fields frozen) and tests/Unit/Listener/SealedObjectFileWriteListenerTest.php (phpunit)
 
 - GIVEN a sealed GoverningDocumentVersie referenced by UUID from another object (e.g. a Decision citation)
 - WHEN the referencing object is read at any later time
@@ -102,6 +112,8 @@ The system MUST resolve, for any GoverningDocument and any date X, which Governi
 
 #### Scenario: Out-of-order activation refused
 
+@e2e exclude a save rule, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testPuttingAVersionInEffectOutOfOrderIsRefused) (phpunit)
+
 - GIVEN a GoverningDocument whose latest sealed version has inwerkingtreding 2022-01-01
 - WHEN staff attempt to seal a new version with inwerkingtreding 2021-06-01
 - THEN the activation MUST be refused with an error naming the ordering conflict
@@ -118,6 +130,8 @@ The system MUST define one simple, canonical governing-document reference shape 
 - AND the Decision detail page renders the citation as a link navigating to the governing-document detail page
 
 #### Scenario: Existing decisions remain valid after the additive delta
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheDecisionCitationIsOptionalAndCarriesTheReferenceShape) (phpunit)
 
 - GIVEN Decisions created before this change with no `citesGoverningDocuments` set
 - WHEN the updated `decision` schema version is imported
@@ -166,6 +180,8 @@ Governing documents and their versions MUST be internal by default: readable by 
 
 #### Scenario: Public predicate without a sealed version exposes nothing
 
+@e2e exclude a service answer, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAPublicDocumentWithOnlyADraftVersionHasNoPublicView) (phpunit)
+
 - GIVEN a GoverningDocument with `isPublic=true` whose only version is in state `concept`
 - WHEN an anonymous visitor requests the public view
 - THEN the document MUST NOT be exposed (server-side eligibility)
@@ -176,11 +192,15 @@ The system MUST notify members of the owning governance body's organisation when
 
 #### Scenario: Members notified when a statutenwijziging takes effect
 
+@e2e exclude a notification declared in the register, not a page; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheNotificationFiresOnlyWhenAVersionTakesEffect) (phpunit)
+
 - GIVEN a GoverningDocumentVersie of the VNG statuten in state `vastgesteld`
 - WHEN it transitions to `in-werking`
 - THEN the notification rule fires an NC notification to `object-acl` readers and the `decidesk-members` group with the nl/en new-effective-version subject
 
 #### Scenario: No notification on non-effective transitions
+
+@e2e exclude a notification declared in the register, not a page; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheNotificationFiresOnlyWhenAVersionTakesEffect: the condition is status in-effect from adopted only) (phpunit)
 
 - GIVEN a GoverningDocumentVersie transitioning from `concept` to `vastgesteld`
 - WHEN the notification evaluation runs
