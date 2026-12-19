@@ -340,6 +340,8 @@ Pressing Send for approval on a decision MUST start exactly one run of the route
 
 #### Scenario: the same proposal is not sent twice
 
+@e2e exclude a service contract; proven by tests/Unit/Service/ApprovalRouteFlowStarterTest.php (testASecondSendWhileTheRouteIsOpenIsRefusedNamingTheOpenStep: refused naming 'step 2 (College van B&W)', no run started, nothing patched) (phpunit)
+
 - GIVEN a decision whose route run is still open
 - WHEN someone presses Send for approval again
 - THEN the request is refused with a message that names the open step
@@ -356,6 +358,8 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 - AND step 5, Gemeenteraad, shows "actief"
 
 #### Scenario: rejecting concludes the route
+
+@e2e exclude a flow-compiler contract; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testRejectingConcludesTheRoute: step 2 rejected leads to route-rejected and end-rejected, no later order node, status rejected) (phpunit)
 
 - GIVEN step 2 is open for College van B&W
 - WHEN the college completes the task with outcome rejected
