@@ -109,6 +109,8 @@ class PublicBaseUrlTest extends TestCase {
 	 * the admin override replaces overwrite.cli.url in both.
 	 *
 	 * @return void
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-api-urls-use-configured-base-url
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-cors-origin-uses-overridden-domain
 	 */
 	public function testHealthAndCorsFollowTheConfiguredBaseUrl(): void {
 		$request = $this->createMock(IRequest::class);
