@@ -57,6 +57,9 @@ The system SHALL provide an idempotent migration that, for each existing in-app 
 - **THEN** the legacy `Task` object is set to an archived state and remains queryable for audit
 
 #### Scenario: Migration is idempotent
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: marked objects skipped, an interrupted one reuses its VTODO, nothing created twice) (phpunit)
+
 - **GIVEN** the migration has already run
 - **WHEN** it runs again
 - **THEN** no duplicate VTODOs or deck cards are created and already-archived objects are skipped
@@ -179,11 +182,17 @@ and SHALL skip already-marked objects on re-run, creating no duplicate VTODOs. L
 soft-archived (never hard-deleted) and only AFTER their VTODO is confirmed created.
 
 #### Scenario: Re-run creates no duplicates
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: the marked object is skipped, no second VTODO created) (phpunit)
+
 - GIVEN a legacy object already migrated (marked)
 - WHEN the migration runs again
 - THEN no second VTODO is created for it and it is skipped.
 
 #### Scenario: Archive only after VTODO confirmed
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testAFailedWriteLeavesTheLegacyObjectIntact: nothing marked or archived on a failed write; testALegacyTaskBecomesAVtodoThenIsMarkedAndArchived: soft archive, permanent false) (phpunit)
+
 - GIVEN a legacy object being migrated
 - WHEN VTODO creation fails
 - THEN the legacy object is NOT archived and is left for retry
@@ -194,6 +203,9 @@ A legacy `delegation` SHALL be applied as the assignee (and an audit note) on th
 VTODO rather than creating a separate VTODO, preserving who the item is currently delegated to.
 
 #### Scenario: Delegation reassigns the VTODO
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testADelegationFoldsOntoTheAssignee: assignee set with an audit note, no VTODO created for the delegation) (phpunit)
+
 - GIVEN a legacy `delegation` retargeting action item A to person P
 - WHEN the migration runs
 - THEN A's VTODO assignee is set to P (with an audit note), and no standalone VTODO is created for the delegation.
