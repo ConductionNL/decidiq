@@ -313,6 +313,8 @@ The system SHALL compile an `ApprovalRoute` into an OpenRegister flow definition
 
 #### Scenario: a four-step route compiles
 
+@e2e exclude a flow-compiler contract; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAFourStepRouteCompilesToFourUserTasksInOrder: four user-task nodes in route order; testEachOfTheFourNodesListsTheOutcomesItsStepAllows: each node's outcomes per its step type) (phpunit)
+
 - GIVEN route "Raadscyclus Zuiddrecht" with steps Team Mobiliteit (advice), College van B&W (vote), Commissie Ruimte (advice) and Gemeenteraad (vote)
 - WHEN the secretary saves the route
 - THEN OpenRegister holds a flow with four user-task nodes in that order
