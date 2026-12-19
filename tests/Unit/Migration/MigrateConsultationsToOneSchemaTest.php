@@ -174,6 +174,42 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	}//end testBothWaysOfDecliningBecomeOneValue()
 
 	/**
+	 * Scenario: Answers point at their ask. A round with four views becomes one
+	 * consultation and four responses, each referencing that copied consultation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 */
+	public function testFourViewsAllPointAtTheCopiedRound(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+
+		$views = [];
+		foreach (['positive', 'negative', 'none', 'positive-with-reservations'] as $index => $position) {
+			$views[] = ['id' => 'zw-' . $index, 'ronde' => 'zr-1', 'position' => $position, 'status' => 'submitted'];
+		}
+
+		$service = $this->makeObjectService(
+			rounds: [['id' => 'zr-1', 'title' => 'Begroting 2027', 'sharedBody' => 'raad', 'deadline' => '2026-06-15']],
+			views: $views,
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->migration->run(output: $this->output);
+
+		$asks = $service->savedFor('governance-consultation');
+		self::assertCount(expectedCount: 1, haystack: $asks);
+		$responses = $service->savedFor('governance-consultation-response');
+		self::assertCount(expectedCount: 4, haystack: $responses);
+		self::assertSame(
+			expected: array_fill(0, 4, $asks[0]['id']),
+			actual: array_column($responses, 'consultation')
+		);
+		self::assertSame(expected: ['zw-0', 'zw-1', 'zw-2', 'zw-3'], actual: array_column($responses, 'migratedFromObject'));
+
+	}//end testFourViewsAllPointAtTheCopiedRound()
+
+	/**
 	 * An answer whose ask was not copied is skipped, not orphaned.
 	 *
 	 * @return void
