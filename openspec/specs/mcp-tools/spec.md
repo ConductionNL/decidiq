@@ -360,6 +360,9 @@ NOT duplicate business logic that already lives in `MeetingService`, `AgendaServ
 | `addActionItem` | `TaskService::saveTask([...])` | Map inputSchema fields onto the task array; delegate creation. |
 
 #### Scenario: Provider delegates startMeeting to MeetingService
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testStartMeetingDelegatesAndWritesNothingItself: transition once with the meeting, no saveObject or deleteObject; mutation on the transition call caught) (phpunit)
+
 - **GIVEN** the provider is invoked with a valid `decidesk.startMeeting` call
 - **WHEN** the provider passes authorisation and validation
 - **THEN** it calls `MeetingService::transition()` exactly once with the resolved meeting

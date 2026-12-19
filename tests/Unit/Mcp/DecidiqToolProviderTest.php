@@ -453,6 +453,30 @@ class DecidiqToolProviderTest extends TestCase {
 	}//end testStartMeetingWithoutMeetingUuidNamesTheMissingField()
 
 	/**
+	 * A valid startMeeting goes through MeetingService::transition() once and
+	 * writes no OpenRegister object itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md#requirement-req-dmcp-005-startmeeting-state-machine-guard
+	 */
+	public function testStartMeetingDelegatesAndWritesNothingItself(): void {
+		$this->setCurrentUser('alice');
+		$meeting = $this->makeMeeting($this->meetingUuid, 'scheduled', 'alice');
+		$this->mockObjectService(meetingEntity: $this->makeObjectEntityMock($meeting));
+		$this->objectService->expects(self::never())->method('saveObject');
+		$this->objectService->expects(self::never())->method('deleteObject');
+		$this->meetingService->expects(self::once())->method('transition')
+			->with($this->meetingUuid, 'open', 'alice')
+			->willReturn(['success' => true, 'meeting' => $meeting, 'message' => 'Opened.']);
+
+		$result = $this->provider->invokeTool('decidesk.startMeeting', ['meetingUuid' => $this->meetingUuid]);
+
+		self::assertTrue($result['success']);
+
+	}//end testStartMeetingDelegatesAndWritesNothingItself()
+
+	/**
 	 * addActionItem with invalid UUID returns invalid_arguments; service not called.
 	 *
 	 * @return void
