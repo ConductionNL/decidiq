@@ -55,6 +55,28 @@ final class StepDownScheduleDocument {
 		?DateTimeImmutable $depublished,
 		array $lines,
 	): string {
+		$facts = $this->facts(l10n: $l10n, window: $window, published: $published, depublished: $depublished);
+		$html  = $this->header(l10n: $l10n, bodyName: $bodyName, facts: $facts);
+		if ($lines === []) {
+			return $html . '<p>' . $this->escape(text: $l10n->t('No terms end in this period.')) . '</p></body></html>';
+		}
+
+		return $html . $this->table(l10n: $l10n, lines: $lines) . '</body></html>';
+	}//end html()
+
+	/**
+	 * The dated facts under the heading: period, publication and, when set, depublication date.
+	 *
+	 * @param IL10N                  $l10n        The reader's language.
+	 * @param string                 $window      The window shown.
+	 * @param DateTimeImmutable      $published   Publication date.
+	 * @param DateTimeImmutable|null $depublished Depublication date, or null.
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 *
+	 * @return array<int, array{0: string, 1: string}>
+	 */
+	private function facts(IL10N $l10n, string $window, DateTimeImmutable $published, ?DateTimeImmutable $depublished): array {
 		$windows = [
 			'next-12-months' => $l10n->t('Next 12 months'),
 			'this-term'      => $l10n->t('This term'),
@@ -69,6 +91,21 @@ final class StepDownScheduleDocument {
 			$facts[] = [$l10n->t('Depublication date'), $depublished->format('Y-m-d')];
 		}
 
+		return $facts;
+	}//end facts()
+
+	/**
+	 * The document head, the heading and the facts list.
+	 *
+	 * @param IL10N                                   $l10n     The reader's language.
+	 * @param string                                  $bodyName The body.
+	 * @param array<int, array{0: string, 1: string}> $facts    Label and value pairs.
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 *
+	 * @return string
+	 */
+	private function header(IL10N $l10n, string $bodyName, array $facts): string {
 		$html  = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'
 			. 'body{font-family:sans-serif;font-size:11pt}table{border-collapse:collapse;width:100%}'
 			. 'th,td{text-align:left;padding:4pt 6pt;border-bottom:1px solid #999}dl{margin:0 0 12pt}'
@@ -79,12 +116,21 @@ final class StepDownScheduleDocument {
 			$html .= '<dt>' . $this->escape(text: $label) . '</dt><dd data-fact>' . $this->escape(text: $value) . '</dd>';
 		}
 
-		$html .= '</dl>';
-		if ($lines === []) {
-			return $html . '<p>' . $this->escape(text: $l10n->t('No terms end in this period.')) . '</p></body></html>';
-		}
+		return $html . '</dl>';
+	}//end header()
 
-		$html .= '<table><thead><tr>';
+	/**
+	 * The schedule table: one row per line, in order.
+	 *
+	 * @param IL10N                            $l10n  The reader's language.
+	 * @param array<int, array<string, mixed>> $lines The schedule lines, in order.
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 *
+	 * @return string
+	 */
+	private function table(IL10N $l10n, array $lines): string {
+		$html    = '<table><thead><tr>';
 		$columns = [$l10n->t('Name'), $l10n->t('Position'), $l10n->t('Term'), $l10n->t('Term end date'), $l10n->t('Reappointable')];
 		foreach ($columns as $column) {
 			$html .= '<th>' . $this->escape(text: $column) . '</th>';
@@ -92,25 +138,39 @@ final class StepDownScheduleDocument {
 
 		$html .= '</tr></thead><tbody>';
 		foreach ($lines as $line) {
-			$name = (string) $line['name'];
-			if ($name === '') {
-				$name = $l10n->t('Unknown person');
-			}
-
-			$position = (string) $line['position'];
-			if ($position === '') {
-				$position = $l10n->t('Member');
-			}
-
-			$html .= '<tr><td>' . $this->escape(text: $name) . '</td>'
-				. '<td>' . $this->escape(text: $position) . '</td>'
-				. '<td>' . $this->escape(text: (string) ($line['termNumber'] ?? '')) . '</td>'
-				. '<td>' . $this->escape(text: gmdate('Y-m-d', (int) $line['time'])) . '</td>'
-				. '<td>' . $this->escape(text: $this->reappointable(l10n: $l10n, value: (string) $line['reappointable'])) . '</td></tr>';
+			$html .= $this->row(l10n: $l10n, line: $line);
 		}
 
-		return $html . '</tbody></table></body></html>';
-	}//end html()
+		return $html . '</tbody></table>';
+	}//end table()
+
+	/**
+	 * One table row; a blank name or position falls back to a translated placeholder.
+	 *
+	 * @param IL10N                $l10n The reader's language.
+	 * @param array<string, mixed> $line One schedule line.
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 *
+	 * @return string
+	 */
+	private function row(IL10N $l10n, array $line): string {
+		$name = (string) $line['name'];
+		if ($name === '') {
+			$name = $l10n->t('Unknown person');
+		}
+
+		$position = (string) $line['position'];
+		if ($position === '') {
+			$position = $l10n->t('Member');
+		}
+
+		return '<tr><td>' . $this->escape(text: $name) . '</td>'
+			. '<td>' . $this->escape(text: $position) . '</td>'
+			. '<td>' . $this->escape(text: (string) ($line['termNumber'] ?? '')) . '</td>'
+			. '<td>' . $this->escape(text: gmdate('Y-m-d', (int) $line['time'])) . '</td>'
+			. '<td>' . $this->escape(text: $this->reappointable(l10n: $l10n, value: (string) $line['reappointable'])) . '</td></tr>';
+	}//end row()
 
 	/**
 	 * The Herbenoembaar text of a line.
