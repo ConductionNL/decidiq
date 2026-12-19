@@ -122,41 +122,9 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 			return;
 		}
 
-		$subject = $ran['subject'];
-		$steps   = array_values(
-			array_filter(
-				$this->engine->runStepsFor(subject: $subject),
-				static fn (array $step): bool => ($step['run'] ?? '') === $run
-			)
-		);
-
-		$actions = [];
-		$routeId = '';
-		foreach ($steps as $step) {
-			$routeId = (string)($step['route'] ?? $routeId);
-			$status  = (string)($step['status'] ?? '');
-			if (in_array($status, ['active', 'pending', 'cancelled'], true) === true) {
-				continue;
-			}
-
-			$actions[] = [
-				'step'       => (int)($step['sequence'] ?? 0),
-				'action'     => $status,
-				'actor'      => (string)($step['decidedBy'] ?? ''),
-				'comment'    => (string)($step['comment'] ?? ''),
-				'recordedAt' => (string)($step['decidedAt'] ?? ''),
-			];
-		}//end foreach
-
+		[$actions, $routeId] = self::actionsOf(steps: $this->runSteps(subject: $ran['subject'], run: $run));
 		if ($actions === []) {
 			return;
-		}
-
-		usort($actions, static fn (array $a, array $b): int => strcmp($a['recordedAt'], $b['recordedAt']));
-		$last    = $actions[(count($actions) - 1)];
-		$outcome = $last['action'];
-		if ($outcome === 'niet-ontvankelijk') {
-			$outcome = 'ended-at-intake';
 		}
 
 		[$sourceApp, $externalReference] = $this->provenanceOf(routeId: $routeId);
@@ -165,33 +133,140 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 			return;
 		}
 
-		// OpenRegister may dispatch a run's terminal event more than once (its
-		// listeners are idempotent by contract); the producer hears of the
-		// conclusion once. Marked before dispatch, so a failing consumer does
-		// not turn into a second announcement.
-		$key = 'approval_run_announced_'.$run;
-		if ($this->appConfig !== null) {
-			if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
-				return;
-			}
-
-			$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $outcome);
+		$outcome = self::outcomeOf(last: $actions[(count($actions) - 1)]);
+		if ($this->claimAnnouncement(run: $run, outcome: $outcome) === false) {
+			return;
 		}
 
-		$this->dispatcher->dispatchTyped(
-			new ApprovalRouteConcludedEvent(
-				subject: $subject,
-				sourceApp: $sourceApp,
-				outcome: $outcome,
-				actor: $last['actor'],
-				correlationId: $externalReference,
-				subjectSchema: $ran['schema'],
-				externalReference: $externalReference,
-				actions: $actions,
-				clearance: $this->clearanceOf(subject: $subject),
-			)
+		$this->dispatchConclusion(
+			ran: $ran,
+			conclusion: ['sourceApp' => $sourceApp, 'reference' => $externalReference, 'outcome' => $outcome, 'actions' => $actions]
 		);
 	}//end announceRun()
+
+	/**
+	 * The engine's steps of one run on a subject.
+	 *
+	 * @param string $subject The subject uuid.
+	 * @param string $run     The run's uuid.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function runSteps(string $subject, string $run): array {
+		return array_values(
+			array_filter(
+				$this->engine->runStepsFor(subject: $subject),
+				static fn (array $step): bool => ($step['run'] ?? '') === $run
+			)
+		);
+	}//end runSteps()
+
+	/**
+	 * The decided steps as actions in the order they were recorded, and the route the steps belong to.
+	 *
+	 * @param list<array<string, mixed>> $steps The run's steps.
+	 *
+	 * @return array{0: list<array{step:int,action:string,actor:string,comment:string,recordedAt:string}>, 1: string}
+	 */
+	private static function actionsOf(array $steps): array {
+		$actions = [];
+		$routeId = '';
+		foreach ($steps as $step) {
+			$routeId = (string)($step['route'] ?? $routeId);
+			if (in_array((string)($step['status'] ?? ''), ['active', 'pending', 'cancelled'], true) === false) {
+				$actions[] = self::actionOf(step: $step);
+			}
+		}
+
+		usort($actions, static fn (array $a, array $b): int => strcmp($a['recordedAt'], $b['recordedAt']));
+
+		return [$actions, $routeId];
+	}//end actionsOf()
+
+	/**
+	 * One decided step as an action on the conclusion.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return array{step:int,action:string,actor:string,comment:string,recordedAt:string}
+	 */
+	private static function actionOf(array $step): array {
+		return [
+			'step'       => (int)($step['sequence'] ?? 0),
+			'action'     => (string)($step['status'] ?? ''),
+			'actor'      => (string)($step['decidedBy'] ?? ''),
+			'comment'    => (string)($step['comment'] ?? ''),
+			'recordedAt' => (string)($step['decidedAt'] ?? ''),
+		];
+	}//end actionOf()
+
+	/**
+	 * The run's outcome: the last action, with a refusal at intake named as such.
+	 *
+	 * @param array{action:string} $last The last recorded action.
+	 *
+	 * @return string The outcome
+	 */
+	private static function outcomeOf(array $last): string {
+		if ($last['action'] === 'niet-ontvankelijk') {
+			return 'ended-at-intake';
+		}
+
+		return $last['action'];
+	}//end outcomeOf()
+
+	/**
+	 * Mark the run as announced; false when it already was.
+	 *
+	 * OpenRegister may dispatch a run's terminal event more than once (its
+	 * listeners are idempotent by contract); the producer hears of the
+	 * conclusion once. Marked before dispatch, so a failing consumer does
+	 * not turn into a second announcement.
+	 *
+	 * @param string $run     The run's uuid.
+	 * @param string $outcome The outcome to record.
+	 *
+	 * @return bool True when this call may announce
+	 */
+	private function claimAnnouncement(string $run, string $outcome): bool {
+		if ($this->appConfig === null) {
+			return true;
+		}
+
+		$key = 'approval_run_announced_'.$run;
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
+			return false;
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $outcome);
+
+		return true;
+	}//end claimAnnouncement()
+
+	/**
+	 * Dispatch the conclusion to the producing app.
+	 *
+	 * @param array{subject:string,schema:string}                                                  $ran        The run's subject.
+	 * @param array{sourceApp:string,reference:string,outcome:string,actions:list<array{actor:string}>} $conclusion What the run concluded.
+	 *
+	 * @return void
+	 */
+	private function dispatchConclusion(array $ran, array $conclusion): void {
+		$actions = $conclusion['actions'];
+		$this->dispatcher->dispatchTyped(
+			new ApprovalRouteConcludedEvent(
+				subject: $ran['subject'],
+				sourceApp: $conclusion['sourceApp'],
+				outcome: $conclusion['outcome'],
+				actor: $actions[(count($actions) - 1)]['actor'],
+				correlationId: $conclusion['reference'],
+				subjectSchema: $ran['schema'],
+				externalReference: $conclusion['reference'],
+				actions: $actions,
+				clearance: $this->clearanceOf(subject: $ran['subject']),
+			)
+		);
+	}//end dispatchConclusion()
 
 	/**
 	 * The clearance answer to carry on the conclusion.
