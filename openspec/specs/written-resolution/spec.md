@@ -26,6 +26,8 @@ The system SHALL let a user in the body's `signatory` scope (chair, vice-chair o
 
 #### Scenario: A member who cannot answer
 
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/WrittenRoundOpenerTest.php (testAMemberWhoCannotAnswerBlocksTheOpen: names the member, nothing saved) and tests/Unit/Controller/VotingWrittenRoundTest.php (testWrittenOpenRefusals: 400 with that message) (phpunit)
+
 - GIVEN one of the three members has no Nextcloud account
 - WHEN Jan opens the written round
 - THEN the server answers 400 and names that member

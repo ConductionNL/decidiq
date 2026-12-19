@@ -63,6 +63,8 @@ and SHALL NOT create another. The same rule applies to each roster member: a
 
 #### Scenario: Dispatching the same command twice creates one seat per member
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testSecondIdenticalCommandCreatesOneSeatPerMember: three roster members, three persons and three memberships after two identical commands) (phpunit)
+
 - **GIVEN** a command whose roster names `alice` as chair, already handled
 - **WHEN** the identical command is dispatched again
 - **THEN** exactly one `Person` exists with `nextcloudUserId = alice`

@@ -228,6 +228,8 @@ Candidate C-decisions-16, `could`, one documented passer
 
 #### Scenario: A nomination outside the bound is refused
 
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ApprovalNominationTest.php (testANomineeOutsideTheGroupIsRefusedNamingTheBound) (phpunit)
+
 - **GIVEN** the same step
 - **WHEN** the requester nominates a user outside `tekenbevoegden`
 - **THEN** the nomination is refused and names the bound
