@@ -434,6 +434,25 @@ class DecidiqToolProviderTest extends TestCase {
 	}//end testInvalidUuidGetMeetingDetailsReturnsInvalidArguments()
 
 	/**
+	 * startMeeting without a meetingUuid returns invalid_arguments naming the
+	 * missing field, and the meeting is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md#requirement-req-dmcp-003-invoketool-dispatch-and-error-envelope
+	 */
+	public function testStartMeetingWithoutMeetingUuidNamesTheMissingField(): void {
+		$this->meetingService->expects(self::never())->method('transition');
+
+		$result = $this->provider->invokeTool('decidesk.startMeeting', []);
+
+		self::assertTrue($result['isError']);
+		self::assertSame('invalid_arguments', $result['error']);
+		self::assertStringContainsString('meetingUuid', $result['message']);
+
+	}//end testStartMeetingWithoutMeetingUuidNamesTheMissingField()
+
+	/**
 	 * addActionItem with invalid UUID returns invalid_arguments; service not called.
 	 *
 	 * @return void

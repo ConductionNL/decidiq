@@ -47,6 +47,9 @@ The class MUST implement three methods:
 - **THEN** the container returns an instance of `OCA\Decidiq\Mcp\DecidiqToolProvider`
 
 #### Scenario: getAppId returns the canonical slug
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testGetAppId: assertSame decidesk) (phpunit)
+
 - **WHEN** `getAppId()` is called on the provider
 - **THEN** it returns the string `"decidesk"` (case-sensitive, no whitespace)
 
@@ -162,6 +165,9 @@ with `error` drawn from the closed enum:
 - **AND** no exception is thrown
 
 #### Scenario: Missing required argument returns structured error
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testStartMeetingWithoutMeetingUuidNamesTheMissingField: invalid_arguments naming meetingUuid, transition never; mutation on the message caught) (phpunit)
+
 - **WHEN** `invokeTool('decidesk.startMeeting', [])` is called (no `meetingUuid`)
 - **THEN** the return value is `{isError: true, error: 'invalid_arguments', message: '...'}` mentioning the missing field
 
@@ -324,6 +330,9 @@ parse correctly but reference no existing object SHALL return
 that does not leak existence by message text.
 
 #### Scenario: Syntactically invalid UUID is rejected before lookup
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testInvalidUuidStartMeetingReturnsInvalidArguments: invalid_arguments, transition never) and tests/Unit/Mcp/McpMeetingGateTest.php (testAnInvalidUuidIsRefusedWithoutALookup: no find) (phpunit)
+
 - **WHEN** `invokeTool('decidesk.startMeeting', ['meetingUuid' => 'abc'])` is called
 - **THEN** the return value is `{isError: true, error: 'invalid_arguments', message: '...'}`
 - **AND** the underlying `MeetingService` is not queried
