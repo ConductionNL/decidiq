@@ -29,6 +29,8 @@ namespace OCA\Decidiq\Service;
 
 /**
  * The earliest open meeting of a body inside a `Y-m-d` window.
+ *
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
  */
 final class NextOpenMeeting {
 

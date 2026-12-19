@@ -316,11 +316,6 @@
       <code><![CDATA[public function resolveVotingRule(?array $template): ?array {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Lifecycle/UrgencyTriggerGuard.php">
-    <UnusedProperty>
-      <code><![CDATA[$participants]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Listener/AbstractRenderLeafListener.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function handle(Event $event): void {]]></code>
@@ -1777,12 +1772,7 @@
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/DecisionContextResolver.php">
-    <UnusedMethod>
-      <code><![CDATA[firstNonEmptyString]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
+    <UnusedMethod/>
   </file>
   <file src="lib/Service/DecisionIntegrationAuthorizationGuard.php">
     <MissingOverrideAttribute>
@@ -1968,30 +1958,6 @@
       <code><![CDATA[public function captureEngagement(]]></code>
       <code><![CDATA[public function findEngagementForMeeting(string $meetingId): array {]]></code>
     </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/ExpeditedRoundService.php">
-    <UnusedMethod>
-      <code><![CDATA[bounds]]></code>
-      <code><![CDATA[boundsMessage]]></code>
-      <code><![CDATA[deadlineHours]]></code>
-      <code><![CDATA[decisiveStage]]></code>
-      <code><![CDATA[envelope]]></code>
-      <code><![CDATA[isOpenDecisive]]></code>
-      <code><![CDATA[refusal]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$context]]></code>
-      <code><![CDATA[$guard]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$templates]]></code>
-      <code><![CDATA[$writer]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/ExpeditedRoundWriter.php">
-    <UnusedProperty>
-      <code><![CDATA[$timeFactory]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ExportBundleService.php">
     <MissingOverrideAttribute>
@@ -3201,15 +3167,10 @@
     <UnusedMethod>
       <code><![CDATA[assertValidStateMachine]]></code>
       <code><![CDATA[assertValidUrgencyPolicy]]></code>
-      <code><![CDATA[governanceBodyExists]]></code>
       <code><![CDATA[listFromErrors]]></code>
-      <code><![CDATA[loadBodyTemplate]]></code>
-      <code><![CDATA[loadTemplateByRef]]></code>
-      <code><![CDATA[urgencyPolicyErrors]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
       <code><![CDATA[$resolver]]></code>
     </UnusedProperty>
   </file>
@@ -3348,27 +3309,11 @@
       <code><![CDATA[public function checkSource(string $sourceType, string $sourceId): string {]]></code>
       <code><![CDATA[public function currentUid(): ?string {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[holdsStaffRole]]></code>
-      <code><![CDATA[incomingDocumentMeetingId]]></code>
-      <code><![CDATA[resolveMeetingId]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$participantResolver]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/RankedBallotRules.php">
     <UnusedMethod>
       <code><![CDATA[option]]></code>
     </UnusedMethod>
-  </file>
-  <file src="lib/Service/RatifyingBodyReport.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[mixed]]></code>
-    </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Service/ReactionIntakeService.php">
     <MissingOverrideAttribute>
@@ -3830,45 +3775,10 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/UrgencyDeclarationService.php">
-    <UnusedMethod>
-      <code><![CDATA[declaredBy]]></code>
-      <code><![CDATA[envelope]]></code>
-      <code><![CDATA[withRatification]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$context]]></code>
-      <code><![CDATA[$grant]]></code>
-      <code><![CDATA[$guard]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$ratification]]></code>
-      <code><![CDATA[$templates]]></code>
-      <code><![CDATA[$timeFactory]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/UrgentRatificationService.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[int]]></code>
     </PossiblyUnusedReturnValue>
-    <UnusedReturnValue>
-      <code><![CDATA[array{stage: array<string, mixed>, agendaItem: array<string, mixed>, meeting: array<string, mixed>}]]></code>
-    </UnusedReturnValue>
-  </file>
-  <file src="lib/Service/UrgentReportService.php">
-    <UnusedMethod>
-      <code><![CDATA[envelope]]></code>
-      <code><![CDATA[refusal]]></code>
-      <code><![CDATA[save]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$context]]></code>
-      <code><![CDATA[$guard]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$report]]></code>
-      <code><![CDATA[$templates]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/VoteBreakdownService.php">
     <MissingOverrideAttribute>

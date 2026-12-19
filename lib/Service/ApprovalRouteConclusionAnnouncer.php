@@ -134,7 +134,7 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 		}
 
 		$last    = $actions[(count($actions) - 1)];
-		$outcome = self::outcomeOf(last: $last);
+		$outcome = self::outcomeOf(action: $last['action']);
 		if ($this->claimAnnouncement(run: $run, outcome: $outcome) === false) {
 			return;
 		}
@@ -204,16 +204,16 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	/**
 	 * The run's outcome: the last action, with a refusal at intake named as such.
 	 *
-	 * @param array{action:string} $last The last recorded action.
+	 * @param string $action The last recorded action.
 	 *
 	 * @return string The outcome
 	 */
-	private static function outcomeOf(array $last): string {
-		if ($last['action'] === 'niet-ontvankelijk') {
+	private static function outcomeOf(string $action): string {
+		if ($action === 'niet-ontvankelijk') {
 			return 'ended-at-intake';
 		}
 
-		return $last['action'];
+		return $action;
 	}//end outcomeOf()
 
 	/**
@@ -247,7 +247,7 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	/**
 	 * Dispatch the conclusion to the producing app.
 	 *
-	 * @param array{subject:string,schema:string}                                                  $ran        The run's subject.
+	 * @param array{subject:string,schema:string,flow:string}                                      $ran        The run's subject.
 	 * @param array{sourceApp:string,reference:string,outcome:string,actor:string,actions:list<array<string, mixed>>} $conclusion What the run concluded.
 	 *
 	 * @return void

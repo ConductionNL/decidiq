@@ -53,6 +53,8 @@ use OCP\IUserSession;
  *   object itself.
  * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
  *   express.
+ *
+ * @psalm-api Reached through PublicationStaffGuardInterface from routes.php controllers, which psalm cannot see.
  */
 class PublicationStaffGuard implements PublicationStaffGuardInterface {
 
