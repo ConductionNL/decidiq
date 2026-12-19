@@ -61,6 +61,8 @@ A version whose parent could not be copied SHALL be skipped rather than written 
 
 #### Scenario: An orphan version is not written
 
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testAnOrphanVersionIsNotWritten) (phpunit)
+
 - **WHEN** a version's parent regulation could not be copied
 - **THEN** no version is written for it, and the source row is untouched
 

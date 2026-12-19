@@ -122,6 +122,8 @@ Publishing an agenda SHALL publish the non-confidential papers of its public ite
 - AND each publication names its document type (agenda, decision or minutes), and body and meeting date are facetable
 
 #### Scenario: Withdrawing the agenda takes its papers offline
+
+@e2e exclude server-side publication state of the papers; proven by tests/Unit/Service/PublicationPapersTest.php (testWithdrawingTheAgendaTakesItsPapersOffline) (phpunit)
 - GIVEN the agenda of 14 October was published with the papers of two items
 - WHEN the clerk withdraws the publication
 - THEN those papers are no longer public, and a rectified version keeps online the papers it still publishes
@@ -141,6 +143,8 @@ An agenda item under an imposed or ratified confidentiality restriction (scope i
 - THEN item 3 is on the published agenda with its papers
 
 #### Scenario: Unreadable restrictions stop the publication
+
+@e2e exclude a server-side publication refusal; proven by tests/Unit/Service/PublicationPapersTest.php (testRestrictionsThatCannotBeReadStopThePublication) (phpunit)
 - GIVEN the confidentiality restrictions cannot be read
 - WHEN the clerk publishes the agenda
 - THEN the publication is refused with a message, no payload is stored, nothing reaches the catalogue and no paper is made public

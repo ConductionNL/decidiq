@@ -73,6 +73,8 @@ another participant's data or an error that discloses one.
 
 #### Scenario: Chair lists the whole meeting
 
+@e2e exclude an API answer; proven by tests/Unit/Controller/EngagementControllerTest.php (testIndexReturnsTheWholeMeetingForTheChair) (phpunit)
+
 - **GIVEN** an authenticated user holding the `chair` role on meeting `M`, which has
   engagement records for five participants
 - **WHEN** they call `GET /api/engagement?meeting=M`

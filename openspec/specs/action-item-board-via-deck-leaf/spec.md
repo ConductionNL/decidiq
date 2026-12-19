@@ -167,6 +167,8 @@ repair step) and SHALL be resumable; absence of legacy data SHALL be a clean no-
 - AND it appears in the read-only `action-item` projection scoped to U.
 
 #### Scenario: No legacy data is a no-op
+
+@e2e exclude a migration step with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testNoLegacyDataIsANoOp) (phpunit)
 - GIVEN an instance with no legacy `task`/`delegation`/`ActionItem` objects
 - WHEN the migration runs
 - THEN it completes successfully creating nothing and logs a no-op result.

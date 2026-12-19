@@ -123,6 +123,8 @@ competence.
 
 #### Scenario: An incompetent body cannot take the decision
 
+@e2e exclude a save guard that refuses before persistence; proven by tests/Unit/Service/DecisionCompetenceGuardTest.php (testAnotherBodyMayNotTakeIt) (phpunit)
+
 - GIVEN a `DecisionType` whose `competentBody` is the Management team
 - WHEN a user attempts to record a decision of that type on a Development team meeting
 - THEN the write is refused
@@ -137,6 +139,8 @@ competence.
   which is why that suite alone is insufficient (decidesk#60)
 
 #### Scenario: An unavailable authorization service refuses, it does not permit
+
+@e2e exclude a save guard failure path, not drivable from a page; proven by tests/Unit/Service/DecisionCompetenceGuardTest.php (testAnUnreadableTypeRefusesItDoesNotPermit) (phpunit)
 
 - GIVEN the competence guard's dependency throws
 - WHEN a decision write is attempted

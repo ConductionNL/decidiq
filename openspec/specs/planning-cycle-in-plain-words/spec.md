@@ -26,6 +26,8 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 #### Scenario: A step points at the copied cycle
 
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigratePlanningCyclesTest.php (testAStepPointsAtTheCopiedCycleNotTheRetiredOne) (phpunit)
+
 - **WHEN** a cycle with five steps is migrated
 - **THEN** every copied step references the copied cycle, not the retired one
 

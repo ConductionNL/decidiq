@@ -77,6 +77,8 @@ A value that is not a scalar SHALL be refused with 400.
 
 #### Scenario: None alongside a set keeps the set
 
+@e2e exclude the setup API answer and stored config; proven by tests/Unit/Controller/SetupControllerTest.php (testPickingNoneAlongsideASetKeepsTheSet) (phpunit)
+
 - **WHEN** an administrator posts `["none", "municipality"]`
 - **THEN** `municipality` SHALL be stored
 
@@ -102,6 +104,8 @@ a set.
 - **AND** the message SHALL name the combined object count and 2 sets
 
 #### Scenario: A failure halfway through says what already landed
+
+@e2e exclude a server failure path, not drivable from a page; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailureHalfwayThroughSaysWhatAlreadyLanded) (phpunit)
 
 - **GIVEN** two sets are picked and the second import throws
 - **WHEN** the load action runs

@@ -24,6 +24,8 @@ The system SHALL expose a versioned public REST API at `/index.php/apps/decidiq/
 - **THEN** the response SHALL be HTTP 401 with `{ "message": "Unauthorized" }`
 
 #### Scenario: CORS preflight handled
+
+@e2e exclude a transport-level API answer with no screen; proven by tests/Unit/Controller/OriControllerTest.php (testPreflightReturnsCorsHeaders) asserting 200 and the three CORS headers (phpunit)
 - **WHEN** an HTTP OPTIONS request is sent to any `/api/v1/` endpoint
 - **THEN** the response SHALL include `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, and `Access-Control-Allow-Headers` headers with HTTP 200
 
@@ -59,6 +61,8 @@ The system SHALL expose read-only GET endpoints for all primary governance entit
 - **THEN** the response SHALL return the GovernanceBody serialized as `org:Organization` with all properties defined in ADR-000
 
 #### Scenario: Unknown resource returns 404
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/OriControllerTest.php (testUnknownResourceIs404) (phpunit)
 - **WHEN** `GET /api/v1/meetings/{nonexistent-uuid}` is requested
 - **THEN** the response SHALL be HTTP 404 with `{ "message": "Not found" }`
 

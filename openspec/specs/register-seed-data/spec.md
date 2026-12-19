@@ -24,6 +24,8 @@ annotation: neither spelling exists in OpenRegister's `Schema::ANNOTATION_VOCABU
   and skip the seed.
 
 #### Scenario: An out-of-vocabulary seed key is not reintroduced
+
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/RegisterJsonTest.php (testNoOutOfVocabularySeedAnnotation) (phpunit)
 - GIVEN the register configuration files
 - WHEN they are inspected for `x-openregister-seeds` or `x-openregister-seed`
 - THEN neither key is present.

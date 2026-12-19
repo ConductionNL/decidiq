@@ -141,6 +141,8 @@ The system SHALL provide `ApprovalRouteService::record()`, which appends an `App
 
 #### Scenario: The last step completes the route
 
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testTheLastStepCompletesTheRouteAndNamesItsOutcome) (phpunit)
+
 - GIVEN a subject on the final step
 - WHEN it is approved
 - THEN that stage is `decided`

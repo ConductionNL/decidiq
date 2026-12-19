@@ -12,12 +12,16 @@ The system SHALL scan uploaded meeting/agenda document attachments of MIME type 
 
 #### Scenario: Untagged scanned PDF fails the scan
 
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAnUntaggedScannedPdfFails) (phpunit)
+
 - GIVEN a secretary uploads a PDF that is a scanned image without a text layer and without a structure tree
 - WHEN the scan runs
 - THEN the resulting status is `fail`
 - AND the findings include `no-text-layer` and `not-tagged`, each with the evidence observed (e.g. "0 extractable characters across 12 pages")
 
 #### Scenario: Well-formed tagged PDF passes
+
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAWellFormedTaggedPdfPasses) (phpunit)
 
 - GIVEN an uploaded PDF with a structure tree, `/Lang` set to `nl`, a document title, and extractable text on every page
 - WHEN the scan runs

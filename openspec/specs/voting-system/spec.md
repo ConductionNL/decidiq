@@ -321,6 +321,8 @@ A governance body SHALL carry `chairHasVote` (boolean, default true). A membersh
 - THEN its chair is listed with the subtitle "Chair, Commissie ruimte", and its secretary is not
 
 #### Scenario: Every councillor of the example set shows named votes
+
+@e2e exclude the public records the example set seeds, asserted on the record data; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testTheExampleSetShowsEveryCouncillorsNamedVotes) (phpunit)
 - GIVEN the shipped example set is installed
 - WHEN portaliq reads the record of each voting councillor
 - THEN each record holds one named vote per public round, and the named votes add up to each round's totals

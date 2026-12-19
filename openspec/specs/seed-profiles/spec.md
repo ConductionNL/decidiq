@@ -38,6 +38,8 @@ code, so a set that ships without being offered is impossible.
 
 #### Scenario: Every shipped set is offered
 
+@e2e exclude the profiles API answer; proven by tests/Unit/Service/SeedProfileServiceTest.php (testEveryShippedSetIsOffered) (phpunit)
+
 - **WHEN** an administrator requests the setup status
 - **THEN** the response lists one entry per descriptor in `lib/Settings/profiles/`
 - **AND** each entry names a non-empty label and a positive object count

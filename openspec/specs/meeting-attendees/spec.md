@@ -145,6 +145,8 @@ While a substitution is active in a meeting, the system SHALL refuse votes from 
 
 #### Scenario: A voting group follows the swap
 
+@e2e exclude the server-side electorate of a round; proven by tests/Unit/Service/SubstitutionResolverTest.php (testAVotingGroupFollowsTheSwap) (phpunit)
+
 - GIVEN a voting group preset "Commissie audit" that lists Mr Bos
 - WHEN the chair opens a round with that preset during the substitution
 - THEN Mrs De Wit is an eligible voter of the round and Mr Bos is not

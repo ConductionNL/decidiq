@@ -141,6 +141,8 @@ subject, and the final outcome.
 
 #### Scenario: A non-final action announces nothing
 
+@e2e exclude an event listener with no screen; proven by tests/Unit/Listener/ApprovalRouteListenersTest.php (testNonFinalActionAnnouncesNothing) (phpunit)
+
 - **GIVEN** an approval on step 1 of three
 - **WHEN** it is handled
 - **THEN** no `ApprovalRouteConcludedEvent` is dispatched

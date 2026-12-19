@@ -910,6 +910,8 @@ The `decision` schema SHALL carry four additive optional urgency properties: `is
 
 #### Scenario: Urgency fields are additive and lifecycle-orthogonal
 
+@e2e exclude a property of the merged register file, not of a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testDecisionCarriesTheUrgencyFieldsAndLeavesTheLifecycleAlone) asserting the four optional fields and that the fragment declares no lifecycle (phpunit)
+
 - GIVEN the decidesk register definition after this change
 - WHEN the `decision` schema is inspected
 - THEN it contains `isUrgent`, `urgencyReason`, `urgencyDeclaredBy`, `urgencyDeclaredAt` as optional properties
@@ -938,6 +940,8 @@ The `decision` schema SHALL expose an `awaitingRatification` field derived decla
 - AND when the ratifying stage reaches `decided`, `awaitingRatification` derives to false
 
 #### Scenario: Non-urgent decisions never await ratification
+
+@e2e exclude a declared calculation, not a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage) asserting the awaitingRatification expression requires isUrgent true (phpunit)
 
 - GIVEN a decision with `isUrgent=false` that happens to carry a `ratifying` stage in its regular route (e.g. an MT → RvB → RvC route)
 - WHEN the decision is loaded
@@ -1040,6 +1044,8 @@ pair would look like tidying and would lose a distinction the BRC makes.
 
 #### Scenario: The merged register carries all five
 
+@e2e exclude a property of the merged register file, not of a page; proven by tests/Unit/Service/DecisionCarriesBrcFieldsTest.php (testTheMergedDecisionCarriesTheBrcFields) (phpunit)
+
 - **WHEN** the register JSON is read with every `register.d` fragment merged
   over it
 - **THEN** `Decision` carries `deliveryDate`, `expiryDate` and `publicationDate`
@@ -1054,11 +1060,15 @@ pair would look like tidying and would lose a distinction the BRC makes.
 
 #### Scenario: The base register does not carry them
 
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Service/DecisionCarriesBrcFieldsTest.php (testTheBaseRegisterDoesNotCarryThem) (phpunit)
+
 - **WHEN** the register JSON is read WITHOUT its fragments
 - **THEN** none of the five is present, so the assertion above cannot pass if
   the fragment stops being merged.
 
 #### Scenario: No case reference is added
+
+@e2e exclude a property of the merged register file, not of a page; proven by tests/Unit/Service/DecisionCarriesBrcFieldsTest.php (testNoCaseReferenceIsAdded) (phpunit)
 
 - **WHEN** the merged `Decision` is inspected
 - **THEN** it has no `case` property.
