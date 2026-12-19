@@ -118,4 +118,32 @@ class SeedProfilesRegisterTest extends TestCase {
 		self::assertGreaterThan(0, $checked);
 
 	}//end testEverySeedNamesTheDecidiqRegisterAndItsSchema()
+
+	/**
+	 * Scenario: Seed keys are schema slugs. Every seed block of every example set
+	 * is keyed by the slug of a declared schema, never by its PascalCase
+	 * component name, which would resolve to no schema and skip the seed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-seed-data/spec.md#requirement-req-seed-001-seed-data-is-declared-where-openregister-reads-it
+	 */
+	public function testEverySeedBlockIsKeyedByADeclaredSchemaSlug(): void {
+		$schemas = (SettingsService::shippedRegisterDescriptor()['components']['schemas'] ?? []);
+		$slugs   = array_flip(array_filter(array_column($schemas, 'slug')));
+		$wrong   = [];
+		$checked = 0;
+		foreach (self::profiles() as $file => $profile) {
+			foreach (array_keys($profile['x-openregister']['seedData']['objects']) as $key) {
+				$checked++;
+				if (isset($slugs[$key]) === false || isset($schemas[$key]) === true) {
+					$wrong[] = $file . ' ' . $key;
+				}
+			}
+		}
+
+		self::assertGreaterThan(0, $checked);
+		self::assertSame([], $wrong, 'seed blocks keyed by something other than a declared schema slug');
+
+	}//end testEverySeedBlockIsKeyedByADeclaredSchemaSlug()
 }//end class
