@@ -46,6 +46,7 @@ use OCA\Decidiq\Kernel\Contracts\BroadcastCaptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Constants;
+use OCP\Files\File;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Share\IManager;
@@ -140,6 +141,48 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 		$this->requireLanguage(language: $language);
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$meetingId = (string)($broadcast['meeting'] ?? '');
+		$node      = $this->releasableFile(broadcast: $broadcast, language: $language);
+
+		$user  = $this->userSession->getUser();
+		$share = $this->shares->newShare();
+		$share->setNode($node)
+			->setShareType(IShare::TYPE_LINK)
+			->setPermissions(Constants::PERMISSION_READ)
+			->setSharedBy((string)$user?->getUID());
+		$share = $this->shares->createShare($share);
+		$url   = $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
+
+		$tracks   = self::otherTracks(broadcast: $broadcast, language: $language);
+		$tracks[] = [
+			'language'   => $language,
+			'filePath'   => $node->getPath(),
+			'shareUrl'   => $url,
+			'reviewedBy' => $user?->getDisplayName() ?? '',
+			'releasedAt' => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
+		];
+		$broadcast['captionTracks'] = $tracks;
+		$stored = $this->write(broadcast: $broadcast);
+		$stored['attachedToRecording'] = $this->attach(
+			track: ['language' => $language, 'url' => $url],
+			meetingId: $meetingId,
+			recordingUrl: (string)($broadcast['recordingUrl'] ?? '')
+		);
+
+		return $stored;
+	}//end release()
+
+	/**
+	 * The caption file of an ended broadcast of a public meeting, ready to release.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 * @param string               $language  The track's language code
+	 *
+	 * @throws BroadcastRefusedException 409 not ended or no file yet, 422 meeting not public
+	 *
+	 * @return File The caption file
+	 */
+	private function releasableFile(array $broadcast, string $language): File {
+		$meetingId = (string)($broadcast['meeting'] ?? '');
 		$meeting   = ($this->read(schema: 'meeting', id: $meetingId) ?? []);
 		if (($meeting['isPublic'] ?? false) !== true) {
 			throw new BroadcastRefusedException(message: 'Only the subtitles of a public meeting can be released', status: 422);
@@ -158,38 +201,25 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 			throw new BroadcastRefusedException(message: 'Make the subtitles first', status: 409);
 		}
 
-		$user  = $this->userSession->getUser();
-		$share = $this->shares->newShare();
-		$share->setNode($node)
-			->setShareType(IShare::TYPE_LINK)
-			->setPermissions(Constants::PERMISSION_READ)
-			->setSharedBy((string)$user?->getUID());
-		$share = $this->shares->createShare($share);
-		$url   = $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
+		return $node;
+	}//end releasableFile()
 
-		$tracks = array_values(
+	/**
+	 * The broadcast's caption tracks in every language but this one.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 * @param string               $language  The language being (re)released
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function otherTracks(array $broadcast, string $language): array {
+		return array_values(
 			array_filter(
 				(array)($broadcast['captionTracks'] ?? []),
 				static fn (mixed $track): bool => is_array($track) === true && ($track['language'] ?? null) !== $language
 			)
 		);
-		$tracks[] = [
-			'language'   => $language,
-			'filePath'   => $node->getPath(),
-			'shareUrl'   => $url,
-			'reviewedBy' => $user?->getDisplayName() ?? '',
-			'releasedAt' => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
-		];
-		$broadcast['captionTracks'] = $tracks;
-		$stored = $this->write(broadcast: $broadcast);
-		$stored['attachedToRecording'] = $this->attach(
-			track: ['language' => $language, 'url' => $url],
-			meetingId: $meetingId,
-			recordingUrl: (string)($broadcast['recordingUrl'] ?? '')
-		);
-
-		return $stored;
-	}//end release()
+	}//end otherTracks()
 
 	/**
 	 * Ask the streaming service to attach a released track to this meeting's recording.
