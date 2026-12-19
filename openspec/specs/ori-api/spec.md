@@ -104,6 +104,9 @@ The ORI event endpoint SHALL be publicly accessible (no authentication required)
 - **THEN** the system returns HTTP 200 with event data
 
 #### Scenario: REQ-ORI-005-S2 — CORS preflight
+
+@e2e exclude an HTTP header answer, not a page; proven by tests/Unit/Controller/OriControllerTest.php (testPreflightReturnsCorsHeaders) (phpunit)
+
 - **GIVEN** an external client sends OPTIONS `/api/ori/v1/events`
 - **WHEN** the request is processed
 - **THEN** the system returns appropriate CORS headers allowing cross-origin access

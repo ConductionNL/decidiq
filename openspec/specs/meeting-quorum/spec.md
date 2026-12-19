@@ -60,6 +60,9 @@ The system SHALL validate quorum when a meeting transitions from "scheduled" to 
 - **THEN** the system returns HTTP 409 with `{ message: "Quorum not met", quorumRequired: 20, attendeeCount: 15, quorumMet: false }`
 
 #### Scenario: REQ-MQR-002-S2 — Transition allowed when quorum met
+
+@e2e exclude a transition guard with no screen of its own; proven by tests/Unit/Lifecycle/MeetingTransitionGuardTest.php (testOpenAllowedWhenQuorumMet: the open transition is allowed) (phpunit)
+
 - **GIVEN** a legislative meeting is in "scheduled" state with 25 of 20 required present
 - **WHEN** the user triggers action "open"
 - **THEN** the meeting transitions to "opened"
