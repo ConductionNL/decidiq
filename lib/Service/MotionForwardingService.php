@@ -46,6 +46,8 @@ use RuntimeException;
  * two audit notes and conditionally notified — five concerns in one body.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-3
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class MotionForwardingService {
 	/**

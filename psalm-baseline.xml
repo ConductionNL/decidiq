@@ -2421,19 +2421,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MotionForwardingService.php">
-    <UnusedMethod>
-      <code><![CDATA[buildForwardedMotion]]></code>
-      <code><![CDATA[noteForwarding]]></code>
-      <code><![CDATA[notifyApprovalRequired]]></code>
-      <code><![CDATA[nowIso]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$userManager]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/MotionLinkResolver.php">
     <UnusedMethod>
       <code><![CDATA[readMeetingLink]]></code>
