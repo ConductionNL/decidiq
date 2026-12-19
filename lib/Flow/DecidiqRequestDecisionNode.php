@@ -634,24 +634,70 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 */
 	private function subjectOf(array $items): array {
-		$first = ($items[0] ?? null);
-		$json = [];
-		if (is_array($first) === true) {
-			$json = (array)($first['json'] ?? []);
-		}
-
-		$self = ($json['@self'] ?? []);
-		if (is_array($self) === false) {
-			$self = [];
-		}
+		$json = self::itemJson(items: $items);
+		$self = self::selfOf(json: $json);
 
 		return [
 			'subjectRegister' => $this->nameOf(value: ($self['register'] ?? '')),
 			'subjectSchema' => $this->nameOf(value: ($self['schema'] ?? '')),
-			'subjectId' => $this->firstString(candidates: [($self['id'] ?? null), ($json['id'] ?? null), ($json['uuid'] ?? null)]),
-			'subjectLabel' => $this->firstString(candidates: [($json['title'] ?? null), ($json['name'] ?? null), ($self['name'] ?? null)]),
+			'subjectId' => $this->firstString(
+				candidates: [...self::valuesOf(from: $self, keys: ['id']), ...self::valuesOf(from: $json, keys: ['id', 'uuid'])]
+			),
+			'subjectLabel' => $this->firstString(
+				candidates: [...self::valuesOf(from: $json, keys: ['title', 'name']), ...self::valuesOf(from: $self, keys: ['name'])]
+			),
 		];
 	}//end subjectOf()
+
+	/**
+	 * The object the first input item carries; empty when there is none.
+	 *
+	 * @param array $items The input items
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function itemJson(array $items): array {
+		$first = ($items[0] ?? null);
+		if (is_array($first) === false) {
+			return [];
+		}
+
+		return (array)($first['json'] ?? []);
+	}//end itemJson()
+
+	/**
+	 * The object's `@self` metadata; empty when it has none.
+	 *
+	 * @param array<string, mixed> $json The object
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function selfOf(array $json): array {
+		$self = ($json['@self'] ?? []);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		return $self;
+	}//end selfOf()
+
+	/**
+	 * The values of the keys, in order, null where a key is unset.
+	 *
+	 * @param array<string, mixed> $from The array to read
+	 * @param list<string>         $keys The keys
+	 *
+	 * @return list<mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function valuesOf(array $from, array $keys): array {
+		return array_map(static fn (string $key): mixed => ($from[$key] ?? null), $keys);
+	}//end valuesOf()
 
 	/**
 	 * A register or schema reference as a string, expanded or not.
