@@ -16,12 +16,16 @@ The system SHALL add an optional `active` boolean property (default `true`, with
 
 #### Scenario: A suspended committee within its term
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testABodyInsideItsTermCanBeSuspended) (phpunit)
+
 - GIVEN a `GovernanceBody` with `termStart` in the past and `termEnd` in the future
 - WHEN `active` is set to `false`
 - THEN the body reads as unavailable for new work
 - AND its term dates are unchanged
 
 #### Scenario: Absent active reads as available
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ObjectionAdvisoryCommitteeFieldsTest.php (testGovernanceBodyCarriesTheCommitteeFields: active defaults to true) (phpunit)
 
 - GIVEN a `GovernanceBody` created without `active`
 - WHEN it is read
@@ -38,12 +42,16 @@ The existing `quorumRule` string SHALL be retained unchanged. The two answer dif
 
 #### Scenario: Awb 7:13 minimum expressed
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testAQuorumOfThreeSitsBesideTheQuorumRule) (phpunit)
+
 - GIVEN an objection advisory committee that must sit with at least three members
 - WHEN `quorum` is set to `3`
 - THEN the requirement is stored as a number and can be compared against an attendance count
 - AND `quorumRule` may independently record how a majority is computed
 
 #### Scenario: A quorum below the legal floor is rejected
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testAQuorumOfOneIsBelowTheDeclaredMinimum) and tests/Unit/Settings/ObjectionAdvisoryCommitteeFieldsTest.php (testGovernanceBodyCarriesTheCommitteeFields: minimum 2) (phpunit)
 
 - GIVEN a create or update setting `quorum` to `1`
 - WHEN it is saved
@@ -60,6 +68,8 @@ The system SHALL add two optional string properties (each with a `title`) to the
 
 #### Scenario: Three Dutch committee regimes distinguished without an enum
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testThreeRegimesStayDistinguishable) and tests/Unit/Settings/ObjectionAdvisoryCommitteeFieldsTest.php (testStatutoryBasisIsNotAClosedVocabulary) (phpunit)
+
 - GIVEN three committees constituted under different instruments
 - WHEN each records its instrument in `statutoryBasis`
 - THEN the three remain distinguishable
@@ -73,12 +83,16 @@ The system SHALL add an optional `external` boolean property (default `false`, w
 
 #### Scenario: An Awb 7:13(2) chair
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testAnExternalChairLeavesIndependenceUnknown) (phpunit)
+
 - GIVEN a `Membership` with `role: chair` on an objection advisory committee
 - WHEN `external` is `true`
 - THEN the record asserts the chair is not employed by the administrative organ
 - AND `independenceStatus` is unaffected and may be `unknown`
 
 #### Scenario: The two fields disagree without contradiction
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testExternalAndNonIndependentStandTogether) and tests/Unit/Settings/ObjectionAdvisoryCommitteeFieldsTest.php (testMembershipRecordsExternalSeparatelyFromIndependence) (phpunit)
 
 - GIVEN a membership with `external: true` and `independenceStatus: non-independent`
 - WHEN it is read
@@ -99,6 +113,8 @@ The posture SHALL match the existing cross-app write (`integration#createDecisio
 
 #### Scenario: An authenticated create
 
+@e2e exclude an API rule with no screen of its own; proven by tests/Unit/Controller/ApiControllerWriteTest.php (testItCreatesAGovernanceBody: 201, one save on governance-body; testItRefusesAnEmptyBody) (phpunit)
+
 - GIVEN an authenticated caller whose OpenRegister permissions allow writing the register
 - WHEN it POSTs a governance body with `name`, `bodyType` and `domain`
 - THEN the body is created and returned
@@ -106,12 +122,16 @@ The posture SHALL match the existing cross-app write (`integration#createDecisio
 
 #### Scenario: Unauthenticated writes are refused
 
+@e2e exclude an API rule with no screen of its own; proven by tests/Unit/Controller/ApiControllerWriteTest.php (testItRefusesAnUnauthenticatedWrite: 401, nothing saved) (phpunit)
+
 - GIVEN no signed-in user
 - WHEN a governance body is POSTed
 - THEN the request is refused
 - AND no object is created
 
 #### Scenario: The write path is not opened for other resources
+
+@e2e exclude an API rule with no screen of its own; proven by tests/Unit/Controller/ApiControllerWriteTest.php (testItRefusesEveryOtherResource, testItRefusesAnUnknownResource: 404 Unknown resource, nothing saved) (phpunit)
 
 - GIVEN an authenticated caller
 - WHEN it POSTs to a resource other than `governance-body`
@@ -133,6 +153,8 @@ A route `name` is the route IDENTIFIER. Two entries sharing one name do not fail
 
 #### Scenario: The whole table survives adding a route
 
+@e2e exclude a route table property, not a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testTheDecisionHubPostStaysAheadOfTheGenericWriter) and tests/Unit/AppInfo/RouteNameUniquenessTest.php (testEveryDeclaredRouteRegistersUnderItsOwnName) (phpunit)
+
 - GIVEN the write routes are declared
 - WHEN the app's route table is built
 - THEN every pre-existing route still resolves
@@ -143,6 +165,8 @@ A route `name` is the route IDENTIFIER. Two entries sharing one name do not fail
 The system SHALL seed one objection advisory committee demonstrating the new fields, and SHALL surface `active`, `quorum`, `jurisdiction` and `statutoryBasis` on the governance-body detail page.
 
 #### Scenario: The seeded committee demonstrates the fields
+
+@e2e exclude seed data, not a page; proven by tests/Unit/Settings/ObjectionCommitteeScenariosRegisterTest.php (testTheMunicipalityExampleSeedsAnAwbCommittee) (phpunit)
 
 - GIVEN a fresh install
 - WHEN the register is seeded
