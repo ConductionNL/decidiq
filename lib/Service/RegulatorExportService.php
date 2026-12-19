@@ -153,13 +153,8 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			return $this->failure(message: $rejection);
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService unable to resolve ObjectService',
-				['exception' => $e->getMessage()]
-			);
+		$objectService = $this->objectService();
+		if ($objectService === null) {
 			return $this->failure(message: $this->translate(text: 'The data is not available right now.'));
 		}
 
@@ -167,6 +162,53 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		if ($rows === null) {
 			return $this->failure(message: $this->translate(text: 'The data for this export could not be collected.'));
 		}
+
+		[$body, $record] = $this->render(request: ['boardId' => $boardId, 'scope' => $scope, 'format' => $format], rows: $rows);
+		$record['generatedBy'] = $actor;
+
+		$exportRecord = $this->persistExportRecord(objectService: $objectService, exportRecord: $record);
+		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $record['sha256']), record: $record);
+
+		return [
+			'success' => true,
+			'export' => $exportRecord,
+			'body' => $body,
+			'contentType' => self::CONTENT_TYPES[$format],
+			'filename' => $record['filename'],
+			'message' => $this->translate(text: 'Export generated.'),
+		];
+
+	}//end generate()
+
+	/**
+	 * Resolve OpenRegister's ObjectService, logging and returning null when it
+	 * is not available.
+	 *
+	 * @return object|null
+	 */
+	private function objectService(): ?object {
+		try {
+			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Decidiq: RegulatorExportService unable to resolve ObjectService',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end objectService()
+
+	/**
+	 * Render the export body and describe it as an export record (without
+	 * the actor, which the caller adds).
+	 *
+	 * @param array{boardId: string, scope: string, format: string} $request The validated request.
+	 * @param array<int, array<string, mixed>>                       $rows    The collected rows.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>}
+	 */
+	private function render(array $request, array $rows): array {
+		['boardId' => $boardId, 'scope' => $scope, 'format' => $format] = $request;
 
 		$generatedAt = gmdate('Y-m-d\TH:i:s\Z');
 		$body = $this->renderer->render(
@@ -178,32 +220,19 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		);
 
 		// The extension is always the format label ('csv' / 'pdf').
-		$checksum = hash('sha256', $body);
-		$filename = sprintf('decidiq-%s-%s-%s.%s', $scope, $boardId, substr($generatedAt, 0, 10), $format);
-
-		$record = [
-			'boardIntegration' => $boardId,
-			'scope' => $scope,
-			'format' => $format,
-			'recordCount' => count($rows),
-			'sha256' => $checksum,
-			'filename' => $filename,
-			'generatedAt' => $generatedAt,
-			'generatedBy' => $actor,
-		];
-		$exportRecord = $this->persistExportRecord(objectService: $objectService, exportRecord: $record);
-		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $checksum), record: $record);
-
 		return [
-			'success' => true,
-			'export' => $exportRecord,
-			'body' => $body,
-			'contentType' => self::CONTENT_TYPES[$format],
-			'filename' => $filename,
-			'message' => $this->translate(text: 'Export generated.'),
+			$body,
+			[
+				'boardIntegration' => $boardId,
+				'scope' => $scope,
+				'format' => $format,
+				'recordCount' => count($rows),
+				'sha256' => hash('sha256', $body),
+				'filename' => sprintf('decidiq-%s-%s-%s.%s', $scope, $boardId, substr($generatedAt, 0, 10), $format),
+				'generatedAt' => $generatedAt,
+			],
 		];
-
-	}//end generate()
+	}//end render()
 
 	/**
 	 * Collect the rows for a scope, logging and returning null on failure.
