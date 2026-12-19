@@ -109,53 +109,11 @@ class AppointmentMemberships {
 		}
 
 		try {
-			$targetPosts = (array)($decision['targetPosts'] ?? []);
-			$targetRole = (string)($decision['targetRole'] ?? '');
-			$targetBody = $this->contextResolver->resolveRelationId(value: ($decision['targetBody'] ?? null));
-			$enactedAt = (string)($decision['enactedAt'] ?? '');
-
+			$appointment   = $this->appointmentOf(decision: $decision, decisionId: $decisionId);
 			$membershipIds = [];
 			foreach (array_values($candidates) as $index => $candidate) {
-				$candidate = (array)$candidate;
-
-				// D1 pairing: an empty `targetPosts` never has index 0, so the
-				// null-coalesce below is what makes the empty case a role-only
-				// Membership (no position hold) without a separate branch for it.
-				$position = $this->contextResolver->resolveRelationId(
-					value: ($targetPosts[($index % max(count($targetPosts), 1))] ?? null)
-				);
-
-				$personId = $this->contextResolver->resolveRelationId(value: ($candidate['person'] ?? null));
-
-				$label = null;
-				if ($personId === null) {
-					$label = (string)($candidate['externalName'] ?? '');
-				}
-
-				$membership = array_filter(
-					[
-						'role' => $targetRole,
-						'startDate' => $enactedAt,
-						'governanceBody' => $targetBody,
-						'person' => $personId,
-						'label' => $label,
-					],
-					static fn (mixed $value): bool => $value !== null
-				);
-
-				$created = $this->objectService->saveObject(
-					object: $membership,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'membership'))
-				);
-
-				$membershipId = (string)($created->jsonSerialize()['id'] ?? '');
-				$membershipIds[] = $membershipId;
-
-				$this->positionHolds->write(
-					membershipId: $membershipId,
-					positionId: $position,
-					appointment: ['body' => $targetBody, 'startDate' => $enactedAt, 'decision' => $decisionId]
-				);
+				$position        = $this->positionAt(posts: (array)($decision['targetPosts'] ?? []), index: $index);
+				$membershipIds[] = $this->appoint(candidate: (array)$candidate, appointment: ($appointment + ['position' => $position]));
 			}
 
 			// The appointed memberships go back onto the decision they came from.
@@ -170,4 +128,98 @@ class AppointmentMemberships {
 		}//end try
 
 	}//end materialize()
+
+	/**
+	 * What every appointed membership shares: role, body, start date and the deciding decision.
+	 *
+	 * @param array<string, mixed> $decision   The enacted decision.
+	 * @param string               $decisionId Its UUID.
+	 *
+	 * @return array{role: string, body: string|null, startDate: string, decision: string}
+	 */
+	private function appointmentOf(array $decision, string $decisionId): array {
+		return [
+			'role'      => (string)($decision['targetRole'] ?? ''),
+			'body'      => $this->contextResolver->resolveRelationId(value: ($decision['targetBody'] ?? null)),
+			'startDate' => (string)($decision['enactedAt'] ?? ''),
+			'decision'  => $decisionId,
+		];
+	}//end appointmentOf()
+
+	/**
+	 * The post the candidate at this index holds, or null for a role-only membership.
+	 *
+	 * D1 pairing: an empty `targetPosts` never has index 0, so the null-coalesce
+	 * is what makes the empty case a role-only Membership (no position hold)
+	 * without a separate branch for it.
+	 *
+	 * @param array<int, mixed> $posts The decision's target posts.
+	 * @param int               $index The candidate's index.
+	 *
+	 * @return string|null The position UUID
+	 */
+	private function positionAt(array $posts, int $index): ?string {
+		return $this->contextResolver->resolveRelationId(value: ($posts[($index % max(count($posts), 1))] ?? null));
+	}//end positionAt()
+
+	/**
+	 * Create one candidate's Membership and its position hold.
+	 *
+	 * @param array<string, mixed>                                                                     $candidate   The candidate.
+	 * @param array{role: string, body: string|null, startDate: string, decision: string, position: string|null} $appointment What the membership holds.
+	 *
+	 * @return string The new Membership's UUID
+	 */
+	private function appoint(array $candidate, array $appointment): string {
+		$created = $this->objectService->saveObject(
+			object: self::membershipRow(appointment: $appointment, holder: $this->holderOf(candidate: $candidate)),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'membership'))
+		);
+
+		$membershipId = (string)($created->jsonSerialize()['id'] ?? '');
+		$this->positionHolds->write(
+			membershipId: $membershipId,
+			positionId: $appointment['position'],
+			appointment: ['body' => $appointment['body'], 'startDate' => $appointment['startDate'], 'decision' => $appointment['decision']]
+		);
+
+		return $membershipId;
+	}//end appoint()
+
+	/**
+	 * Who holds the membership: a person, or an external name when the candidate is no person.
+	 *
+	 * @param array<string, mixed> $candidate The candidate.
+	 *
+	 * @return array{person: string|null, label: string|null}
+	 */
+	private function holderOf(array $candidate): array {
+		$personId = $this->contextResolver->resolveRelationId(value: ($candidate['person'] ?? null));
+		if ($personId !== null) {
+			return ['person' => $personId, 'label' => null];
+		}
+
+		return ['person' => null, 'label' => (string)($candidate['externalName'] ?? '')];
+	}//end holderOf()
+
+	/**
+	 * The Membership row; absent values are left out.
+	 *
+	 * @param array{role: string, body: string|null, startDate: string} $appointment What the membership holds.
+	 * @param array{person: string|null, label: string|null}            $holder      Who holds it.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function membershipRow(array $appointment, array $holder): array {
+		return array_filter(
+			[
+				'role'           => $appointment['role'],
+				'startDate'      => $appointment['startDate'],
+				'governanceBody' => $appointment['body'],
+				'person'         => $holder['person'],
+				'label'          => $holder['label'],
+			],
+			static fn (mixed $value): bool => $value !== null
+		);
+	}//end membershipRow()
 }//end class
