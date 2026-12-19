@@ -21,6 +21,8 @@
  * @spec openspec/specs/confidentiality-in-plain-words/spec.md#requirement-the-superseded-schemas-are-kept-not-deleted
  * @spec openspec/specs/commitment-in-plain-words/spec.md#requirement-the-superseded-schema-is-kept-not-deleted
  * @spec openspec/specs/generic-body-configuration/spec.md#requirement-the-superseded-schema-is-kept-not-deleted
+ * @spec openspec/specs/retire-the-unbuilt-rooster/spec.md
+ * @spec openspec/specs/retire-vve-template-surfaces/spec.md
  */
 
 declare(strict_types=1);
@@ -28,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\SettingsService;
+use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -79,4 +82,38 @@ class SupersededSchemasKeptRegisterTest extends TestCase {
 		}
 
 	}//end testTheSupersededSchemasStillHoldTheirRows()
+
+	/**
+	 * The retired schemas per change, by slug.
+	 *
+	 * @return array<string, array{0: list<string>}>
+	 */
+	public static function retiredSlugs(): array {
+		return [
+			'retire-the-unbuilt-rooster'   => [['rooster-van-aftreden', 'rooster-regel']],
+			'retire-vve-template-surfaces' => [['vve-decision-template', 'modelreglement-preset']],
+		];
+
+	}//end retiredSlugs()
+
+	/**
+	 * Scenarios "The old rows remain readable" and "Superseded data survives":
+	 * the retired schemas stay declared by slug, inactive and never hard-deleted,
+	 * so their rows stay readable after their pages are removed.
+	 *
+	 * @param list<string> $slugs The retired schema slugs.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('retiredSlugs')]
+	public function testTheRetiredSlugsStillHoldTheirRows(array $slugs): void {
+		foreach ($slugs as $slug) {
+			$schema = MergedRegisterSchema::forSlug(slug: $slug);
+			self::assertNotSame([], $schema, $slug . ' is still declared');
+			self::assertNotSame([], ($schema['properties'] ?? []), $slug . ' keeps its properties');
+			self::assertFalse($schema['x-openregister']['active'], $slug . ' is inactive');
+			self::assertFalse($schema['x-openregister']['hardDelete'], $slug . ' keeps its rows');
+		}
+
+	}//end testTheRetiredSlugsStillHoldTheirRows()
 }//end class
