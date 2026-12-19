@@ -270,16 +270,10 @@ class OriExportMapper {
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
 	public function readVote(array $record): array {
-		$parties = [];
-		foreach ((array)($record['politicalGroupResults'] ?? []) as $result) {
-			$result = (array)$result;
-			$parties[] = [
-				'party' => self::optionalText(value: ($result['fractie'] ?? null)),
-				'value' => self::translate(map: self::PARTY_VOTES, value: ($result['stem'] ?? null)),
-				'valueSource' => ($result['stem'] ?? null),
-				'seatCount' => self::integer(value: ($result['zetels'] ?? null)),
-			];
-		}
+		$parties = array_map(
+			static fn (mixed $result): array => self::readPartyResult(result: (array)$result),
+			array_values((array)($record['politicalGroupResults'] ?? []))
+		);
 
 		return [
 			'subject' => self::text(value: ($record['subject'] ?? null)),
@@ -294,6 +288,24 @@ class OriExportMapper {
 			'partyResults' => $parties,
 		];
 	}//end readVote()
+
+	/**
+	 * Read one political-group result of a vote record.
+	 *
+	 * @param array<string, mixed> $result The ORI political-group result.
+	 *
+	 * @return array<string, mixed> party, value, valueSource, seatCount.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+	 */
+	private static function readPartyResult(array $result): array {
+		return [
+			'party' => self::optionalText(value: ($result['fractie'] ?? null)),
+			'value' => self::translate(map: self::PARTY_VOTES, value: ($result['stem'] ?? null)),
+			'valueSource' => ($result['stem'] ?? null),
+			'seatCount' => self::integer(value: ($result['zetels'] ?? null)),
+		];
+	}//end readPartyResult()
 
 	/**
 	 * Render a stored Meeting as an ORI meeting record.
