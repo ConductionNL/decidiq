@@ -40,6 +40,8 @@ A row with no identifier SHALL be skipped, because without one there is no idemp
 
 #### Scenario: Rows survive the collapse
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testAnOralQuestionBecomesATypedAgendaItem: number, submitter, political group and lifecycle carried onto the agenda item) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding oral questions
 - **THEN** each is an agenda item carrying its number, submitter, fraction and lifecycle
 

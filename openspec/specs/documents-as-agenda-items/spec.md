@@ -39,6 +39,8 @@ A title SHALL be truncated to fit while the full text is kept in `typeFields`.
 
 #### Scenario: Rows survive the collapse
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateDocumentsToAgendaItemsTest.php (testAnIncomingDocumentBecomesAnAgendaItem: sender, category and lifecycle carried onto the agenda item) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding incoming documents
 - **THEN** each is an agenda item carrying its sender, category and lifecycle
 
