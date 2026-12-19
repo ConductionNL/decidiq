@@ -323,18 +323,49 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * @throws RuntimeException When the actor is not the named person or the verb is not offered.
 	 */
 	private function assertMayComplete(array $step, array $action): string {
-		$actor = (string)($action['actor'] ?? '');
+		self::assertNamesActor(step: $step, actor: (string)($action['actor'] ?? ''));
 
-		// The seam's rule, as on the old engine: only the person a step names
-		// acts on it (REQ-ARE-004). OpenRegister would also let an administrator
-		// complete somebody else's task, which a producer must not be able to
-		// do in somebody's name. A step for a group or role names no person
-		// here; OpenRegister decides who of them may.
+		return self::assertVerbOffered(step: $step, action: $action);
+	}//end assertMayComplete()
+
+	/**
+	 * Refuse an actor who is not the person the step names.
+	 *
+	 * The seam's rule, as on the old engine: only the person a step names
+	 * acts on it (REQ-ARE-004). OpenRegister would also let an administrator
+	 * complete somebody else's task, which a producer must not be able to
+	 * do in somebody's name. A step for a group or role names no person
+	 * here; OpenRegister decides who of them may.
+	 *
+	 * @param array<string, mixed> $step  The step.
+	 * @param string               $actor The acting user.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the actor is not the named person.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private static function assertNamesActor(array $step, string $actor): void {
 		$named = (string)($step['assignedPerson'] ?? '') !== '' || ((array)($step['candidates'] ?? [])) !== [];
 		if ($named === true && self::names(step: $step, actor: $actor) === false) {
 			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
 		}
+	}//end assertNamesActor()
 
+	/**
+	 * Refuse a verb the step does not offer, or an advice without its text, and return the verb.
+	 *
+	 * @param array<string, mixed> $step   The step.
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return string The verb.
+	 *
+	 * @throws RuntimeException When the verb is not offered or an advice has no text.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private static function assertVerbOffered(array $step, array $action): string {
 		// REQ-PRR-001: the verb is one the step's stage type offers, and an
 		// advice carries its text. OpenRegister records the offered outcomes on
 		// the task for its inbox but does not refuse another one, so the seam
@@ -345,15 +376,31 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
 		}
 
+		self::assertAdviceHasText(verb: $verb, action: $action);
+
+		return $verb;
+	}//end assertVerbOffered()
+
+	/**
+	 * Refuse an advice that carries no text.
+	 *
+	 * @param string               $verb   The verb.
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When an advice has neither advice nor comment text.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private static function assertAdviceHasText(string $verb, array $action): void {
 		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED
 			&& trim((string)($action['advice'] ?? '')) === ''
 			&& trim((string)($action['comment'] ?? '')) === ''
 		) {
 			throw new RuntimeException('An advice needs its text.');
 		}
-
-		return $verb;
-	}//end assertMayComplete()
+	}//end assertAdviceHasText()
 
 	/**
 	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).
