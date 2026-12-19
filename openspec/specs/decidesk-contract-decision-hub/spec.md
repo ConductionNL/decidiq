@@ -137,6 +137,8 @@ avoiding imperative leaf-app dispatch.
 - WHEN that Decision becomes `decided` with `outcome=adopted`
 - THEN decidiq dispatches the outcome envelope to shillinq's registry callback
 
+@e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testDecidedAndEnactedEachPostToTheSubscribersCallback: the decided and the enacted rule each post to the decision's outcomeCallbackUrl) (phpunit)
+
 #### Scenario: Callback to a non-registry URL is rejected
 
 @e2e exclude an API refusal with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeRejectsUnregisteredCallbackWith403) and tests/Unit/Service/DecisionIntegrationServiceCoverageTest.php (testRegisterCallbackFollowsRegistryRefusal) (phpunit)
@@ -357,6 +359,8 @@ When a decision with a stored `outcomeCallbackUrl` reaches `decided`, `enacted` 
 - WHEN the decision moves to `decided`
 - THEN one POST with the outcome envelope reaches shillinq's callback URL
 - AND moving the same decision to `enacted` later sends a second POST
+
+@e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testDecidedAndEnactedEachPostToTheSubscribersCallback: the decided and the enacted rule each post to the decision's outcomeCallbackUrl) (phpunit)
 
 #### Scenario: A decision nobody subscribed to
 
