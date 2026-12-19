@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
+ * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-003.
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The schema slug and notification key a preference is for, and the scope it
  * is pinned to (`<kind>:<id>`), or null for the unscoped value.
  *
- * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
+ * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-003.
  */
 final class PreferenceAddress {
 

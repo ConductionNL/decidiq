@@ -163,6 +163,14 @@ class ApiController extends CorsJsonController {
 	];
 
 	/**
+	 * The OpenRegister objects behind the resources, read and written as the
+	 * acting user so OpenRegister's RBAC decides access.
+	 *
+	 * @var ApiObjects
+	 */
+	private readonly ApiObjects $objects;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object
@@ -178,11 +186,12 @@ class ApiController extends CorsJsonController {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		IConfig $config,
-		private readonly ContainerInterface $container,
+		ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		?IAppConfig $baseUrlConfig=null,
 	) {
 		parent::__construct(request: $request, config: $config, baseUrlConfig: $baseUrlConfig);
+		$this->objects = new ApiObjects(container: $container);
 
 	}//end __construct()
 
@@ -228,7 +237,7 @@ class ApiController extends CorsJsonController {
 		// request fell into the catch below and returned a 500. Register/schema
 		// are read from inside `filters`; limit/offset are top-level config keys.
 		try {
-			$objectService = (new ApiObjects(container: $this->container))->objectService();
+			$objectService = $this->objects->objectService();
 			$offset = (($page - 1) * $limit);
 			$results = $objectService->findAll(
 				[
@@ -447,7 +456,7 @@ class ApiController extends CorsJsonController {
 		}
 
 		try {
-			$object = (new ApiObjects(container: $this->container))->find(id: $id, schema: $schema);
+			$object = $this->objects->find(id: $id, schema: $schema);
 
 			// ADR-005: /motions/{id} and /amendments/{id} resolve through the
 			// unified decision schema, so the id alone no longer proves the
@@ -563,7 +572,7 @@ class ApiController extends CorsJsonController {
 		}
 
 		try {
-			$outcome = (new ApiObjects(container: $this->container))->save(body: $body, schema: $schema, id: $id);
+			$outcome = $this->objects->save(body: $body, schema: $schema, id: $id);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
 			// the same way here, so the message says which fields were rejected

@@ -195,8 +195,10 @@ class AnnotationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function counts(string $meetingId): JSONResponse {
-		return $this->respond(
-			status: self::STATUS_OK,
+		$userId = $this->userSession->getUser()?->getUID();
+
+		return $this->respondFor(
+			userId: $userId,
 			action: fn (string $userId): array => ['counts' => (object)$this->annotations->countsForMeeting(meetingId: $meetingId, userId: $userId)]
 		);
 	}//end counts()
@@ -251,8 +253,10 @@ class AnnotationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroyOwn(): JSONResponse {
-		return $this->respond(
-			status: self::STATUS_OK,
+		$userId = $this->userSession->getUser()?->getUID();
+
+		return $this->respondFor(
+			userId: $userId,
 			action: fn (string $userId): array => ['deleted' => $this->annotations->deleteOwn(userId: $userId)]
 		);
 	}//end destroyOwn()
@@ -302,4 +306,22 @@ class AnnotationController extends Controller {
 			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
+
+	/**
+	 * Run an annotation action for the session user the routed method read
+	 * itself, so the scope it hands the service is visible there: 401 when
+	 * signed out, else mapped as in respond() with a 200 on success.
+	 *
+	 * @param string|null                              $userId The session user, null when signed out
+	 * @param callable(string): array<string, mixed> $action The action, given the user id
+	 *
+	 * @return JSONResponse
+	 */
+	private function respondFor(?string $userId, callable $action): JSONResponse {
+		if ($userId === null) {
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
+		}
+
+		return $this->respond(status: self::STATUS_OK, action: static fn (): array => $action($userId));
+	}//end respondFor()
 }//end class

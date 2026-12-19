@@ -622,13 +622,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ClearableField.php">
-    <PossiblyUnusedProperty>
-      <code><![CDATA[$errorMsg]]></code>
-      <code><![CDATA[$isValid]]></code>
-      <code><![CDATA[$param]]></code>
-    </PossiblyUnusedProperty>
-  </file>
   <file src="lib/Service/ClosedAgendaItemNumbers.php">
     <UnusedMethod>
       <code><![CDATA[hiddenClosedEntry]]></code>
@@ -934,13 +927,6 @@
       <code><![CDATA[$groups]]></code>
       <code><![CDATA[$store]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/DelegationRequest.php">
-    <PossiblyUnusedProperty>
-      <code><![CDATA[$delegate]]></code>
-      <code><![CDATA[$from]]></code>
-      <code><![CDATA[$until]]></code>
-    </PossiblyUnusedProperty>
   </file>
   <file src="lib/Service/DemoDataService.php">
     <UnusedMethod>
@@ -1591,47 +1577,6 @@
       <code><![CDATA[statusSummary]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/NotificationDelegationValidator.php">
-    <UnusedMethod>
-      <code><![CDATA[clearDelegation]]></code>
-      <code><![CDATA[collectDelegation]]></code>
-      <code><![CDATA[collectDelegationBound]]></code>
-      <code><![CDATA[delegationError]]></code>
-      <code><![CDATA[delegationRequest]]></code>
-      <code><![CDATA[isUserId]]></code>
-      <code><![CDATA[periodBound]]></code>
-      <code><![CDATA[periodIsReversed]]></code>
-      <code><![CDATA[periodShapeError]]></code>
-      <code><![CDATA[validateDelegate]]></code>
-      <code><![CDATA[validateDelegationPeriod]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$request]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/NotificationPreferenceRequestValidator.php">
-    <UnusedMethod>
-      <code><![CDATA[allKnownReminderTimes]]></code>
-      <code><![CDATA[collectClearableField]]></code>
-      <code><![CDATA[collectToggles]]></code>
-      <code><![CDATA[communicationLanguageField]]></code>
-      <code><![CDATA[governanceEmailField]]></code>
-      <code><![CDATA[isNonEmptyArray]]></code>
-      <code><![CDATA[urgentPhoneField]]></code>
-      <code><![CDATA[validateCommunication]]></code>
-      <code><![CDATA[validateDeliveryMethod]]></code>
-      <code><![CDATA[validateReminderTimes]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$delegation]]></code>
-      <code><![CDATA[$request]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/NotificationPreferenceService.php">
-    <UnusedProperty>
-      <code><![CDATA[$openRegisterSync]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/OnboardingChecklistService.php">
     <UnusedMethod>
       <code><![CDATA[advance]]></code>
@@ -1687,15 +1632,6 @@
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/OpenRegisterNotificationPreferenceSync.php">
-    <UnusedMethod>
-      <code><![CDATA[apply]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/Ori/OriExportMapper.php">
