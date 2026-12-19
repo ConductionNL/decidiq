@@ -29,6 +29,8 @@ The schema already declares grounds to be data rather than code, and an enum of 
 
 #### Scenario: Existing values stay valid
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsVocabulariesRegisterTest.php (testEveryRetiredValueStillValidates with data set 'confidentiality ground category': each of the four retired categories validates unchanged) (phpunit)
+
 - **WHEN** a ground recorded under one of the four retired categories is read
 - **THEN** it validates, and its value is unchanged
 
