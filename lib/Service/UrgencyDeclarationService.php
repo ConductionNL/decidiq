@@ -127,18 +127,9 @@ class UrgencyDeclarationService {
 			return self::envelope(status: Http::STATUS_NOT_FOUND, message: sprintf('Decision "%s" not found.', $decisionId));
 		}
 
-		$meeting = $this->context->resolveLinkedMeeting(objectService: $objectService, decision: $decision);
-		$bodyId  = $this->context->resolveGovernanceBodyId(decision: $decision, meeting: $meeting);
-		$policy  = $this->templates->resolveUrgencyPolicyForBody(governanceBodyId: $bodyId);
-		$refusal = $this->guard->refusal(
-			policy: $policy,
-			meetingId: $this->context->resolveRelationId(value: $this->context->readMeetingReference(decision: $decision)),
-			chairUserId: $this->context->resolveChairUserId(objectService: $objectService, meeting: $meeting),
-			userId: $userId,
-			reason: $reason
-		);
-		if ($refusal !== null) {
-			return self::envelope(status: $refusal['status'], message: $refusal['message']);
+		$checked = $this->authorise(objectService: $objectService, ask: ['decision' => $decision, 'userId' => $userId, 'reason' => $reason]);
+		if ($checked['refusal'] !== null) {
+			return self::envelope(status: $checked['refusal']['status'], message: $checked['refusal']['message']);
 		}
 
 		$declaredBy = self::declaredBy(declarer: $declarer);
@@ -150,25 +141,16 @@ class UrgencyDeclarationService {
 			return self::envelope(status: Http::STATUS_CONFLICT, message: 'This decision has already been declared urgent.');
 		}
 
-		$urgent = $decision;
-		unset($urgent['@self']);
-		$urgent['isUrgent']          = true;
-		$urgent['urgencyReason']     = trim($reason);
-		$urgent['urgencyDeclaredBy'] = $userId;
-		$urgent['urgencyDeclaredAt'] = $this->timeFactory->getDateTime()->format(DATE_ATOM);
-		$urgent = array_merge($urgent, $declaredBy);
-
-		$this->grant->grant(decisionId: $decisionId);
-		try {
-			$saved = $objectService->saveObject(
-				object: $urgent,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $decisionId)
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: declaring a decision urgent failed', ['decision' => $decisionId, 'reason' => $e->getMessage()]);
+		$marks = [
+			'isUrgent'          => true,
+			'urgencyReason'     => trim($reason),
+			'urgencyDeclaredBy' => $userId,
+			'urgencyDeclaredAt' => $this->timeFactory->getDateTime()->format(DATE_ATOM),
+		];
+		$row   = self::urgentRow(decision: $decision, marks: array_merge($marks, $declaredBy));
+		$saved = $this->saveUrgent(objectService: $objectService, write: ['id' => $decisionId, 'row' => $row]);
+		if ($saved === null) {
 			return self::envelope(status: Http::STATUS_INTERNAL_SERVER_ERROR, message: 'The urgency declaration could not be saved.');
-		} finally {
-			$this->grant->revoke(decisionId: $decisionId);
 		}
 
 		return [
@@ -177,11 +159,72 @@ class UrgencyDeclarationService {
 				objectService: $objectService,
 				decisionId: $decisionId,
 				saved: (array)$saved->jsonSerialize(),
-				policy: (array)$policy,
+				policy: (array)$checked['policy'],
 				bodyOverride: $bodyOverride
 			),
 		];
 	}//end declare()
+
+	/**
+	 * The body's urgency policy and the guard's refusal (null when the user may declare).
+	 *
+	 * @param object                                                         $objectService OpenRegister's object service.
+	 * @param array{decision: array<string, mixed>, userId: string, reason: string} $ask           The decision, the acting user and the reason.
+	 *
+	 * @return array{policy: mixed, refusal: array{status: int, message: string}|null}
+	 */
+	private function authorise(object $objectService, array $ask): array {
+		$decision = $ask['decision'];
+		$meeting  = $this->context->resolveLinkedMeeting(objectService: $objectService, decision: $decision);
+		$bodyId   = $this->context->resolveGovernanceBodyId(decision: $decision, meeting: $meeting);
+		$policy   = $this->templates->resolveUrgencyPolicyForBody(governanceBodyId: $bodyId);
+		$refusal  = $this->guard->refusal(
+			policy: $policy,
+			meetingId: $this->context->resolveRelationId(value: $this->context->readMeetingReference(decision: $decision)),
+			chairUserId: $this->context->resolveChairUserId(objectService: $objectService, meeting: $meeting),
+			userId: $ask['userId'],
+			reason: $ask['reason']
+		);
+
+		return ['policy' => $policy, 'refusal' => $refusal];
+	}//end authorise()
+
+	/**
+	 * The decision as it is written back: without `@self`, with the urgency marks.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 * @param array<string, mixed> $marks    The urgency fields and who declared it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function urgentRow(array $decision, array $marks): array {
+		unset($decision['@self']);
+
+		return array_merge($decision, $marks);
+	}//end urgentRow()
+
+	/**
+	 * Save the urgent decision under a one-write grant; null (logged) when the save fails.
+	 *
+	 * @param object                                         $objectService OpenRegister's object service.
+	 * @param array{id: string, row: array<string, mixed>} $write         The decision's id and its new row.
+	 *
+	 * @return object|null The saved entity
+	 */
+	private function saveUrgent(object $objectService, array $write): ?object {
+		$this->grant->grant(decisionId: $write['id']);
+		try {
+			return $objectService->saveObject(
+				object: $write['row'],
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $write['id'])
+			);
+		} catch (Throwable $e) {
+			$this->logger->error('Decidiq: declaring a decision urgent failed', ['decision' => $write['id'], 'reason' => $e->getMessage()]);
+			return null;
+		} finally {
+			$this->grant->revoke(decisionId: $write['id']);
+		}
+	}//end saveUrgent()
 
 	/**
 	 * The response body: the saved decision with its appended ratification stage,
