@@ -100,5 +100,7 @@ Each set's advertised `objectCount` SHALL equal the number of objects it carries
 
 #### Scenario: The old schemas still hold their rows
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set questions-as-agenda-items: declared, inactive, never hard-deleted) (phpunit)
+
 - **WHEN** the change is applied to an instance holding questions
 - **THEN** every source row is still readable under its original schema
