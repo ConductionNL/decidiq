@@ -159,6 +159,8 @@ The system SHALL refuse to start or end a substitution while a voting round of t
 
 #### Scenario: Not during a vote
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testNotDuringAVote: 409 while a round of the meeting is open) (phpunit)
+
 - GIVEN an open voting round in the meeting
 - WHEN `griffier1` tries to swap Mrs Kaya for a substitute
 - THEN the server answers 409 and says a vote is in progress

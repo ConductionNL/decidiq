@@ -293,11 +293,17 @@ decidiq's portal contribution SHALL offer residents signed in at trust level sub
 - THEN her vote is recorded and the portal lists it under My votes
 
 #### Scenario: Voting twice
+
+@e2e exclude a save guard OpenRegister's create event runs; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testSecondMotionAdviceBySameResidentRejected: refused with the exact message) (phpunit)
+
 - GIVEN the same resident already voted on this motion
 - WHEN she tries to vote again
 - THEN the vote is refused with "You have already given your advice on this motion"
 
 #### Scenario: Too late
+
+@e2e exclude a save guard OpenRegister's create event runs; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testMotionAdviceWhenNotOpenRejected) (phpunit)
+
 - GIVEN the griffier closed the advisory vote
 - WHEN a vote for that motion reaches OpenRegister
 - THEN it is refused
