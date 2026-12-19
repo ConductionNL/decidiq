@@ -326,14 +326,27 @@ class SubmissionDeadlineListener implements IEventListener {
 		}
 
 		if (is_array($ref) === true) {
-			$refId = ($ref['id'] ?? $ref['uuid'] ?? '');
-			if ($refId !== '') {
-				return (string)$refId;
-			}
+			return self::arrayId(ref: $ref);
 		}
 
 		return null;
 	}//end idOf()
+
+	/**
+	 * The `id` (or else `uuid`) of an array reference, or null when both are empty.
+	 *
+	 * @param array<string, mixed> $ref The reference.
+	 *
+	 * @return string|null The id, or null
+	 */
+	private static function arrayId(array $ref): ?string {
+		$refId = ($ref['id'] ?? $ref['uuid'] ?? '');
+		if ($refId === '') {
+			return null;
+		}
+
+		return (string)$refId;
+	}//end arrayId()
 
 	/**
 	 * The id of a relations entry when it points at the given schema.
