@@ -254,52 +254,8 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
 	public function publishEvaluationResults(string $evaluationId): array {
-		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
-		if ($entity === null) {
-			throw new RuntimeException('The board evaluation was not found.');
-		}
-
-		$evaluation = $entity->jsonSerialize();
-		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
-			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
-		}
-
-		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
-		// schema declares it as a `string` holding JSON and BoardEvaluationScoreService
-		// writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
-		// measured on a live instance and documented on the Vue side, which had the
-		// identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
-		// `JSON.parse()` on the object turned every real summary into null).
-		// Here `(string)` on an array yields the literal "Array", `json_decode`
-		// returns null, and EVERY aggregate below silently fell back to null — so a
-		// published board evaluation carried `overallScore: null` while the stored
-		// object held a perfectly good score. Same defect class, other language.
-		$rawSummary = ($evaluation['scoreSummary'] ?? null);
-		$scoreSummary = [];
-		if (is_array($rawSummary) === true) {
-			$scoreSummary = $rawSummary;
-		} elseif (is_string($rawSummary) === true && $rawSummary !== '') {
-			$decoded = json_decode($rawSummary, true);
-			if (is_array($decoded) === true) {
-				$scoreSummary = $decoded;
-			}
-		}
-
-		$summary = [
-			'summaryType' => 'board-evaluation-results',
-			'title' => sprintf('Board evaluation %s', (string)($evaluation['cycleLabel'] ?? '')),
-			'cycleLabel' => (string)($evaluation['cycleLabel'] ?? ''),
-			// Aggregate-only: overallScore + (already-suppressed) breakdowns.
-			// No participant identity, no raw EvaluationResponse, ever.
-			'overallScore' => $scoreSummary['overallScore'] ?? null,
-			'respondentCount' => $scoreSummary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0),
-			'dimensionScores' => $scoreSummary['dimensionScores'] ?? null,
-			'themes' => $scoreSummary['themes'] ?? null,
-			'suppressed' => $scoreSummary['suppressed'] ?? true,
-			'sourceId' => $evaluationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-		];
+		$evaluation = $this->closedEvaluation(evaluationId: $evaluationId);
+		$summary    = $this->evaluationSummary(evaluation: $evaluation, evaluationId: $evaluationId);
 
 		// Mark the evaluation as published.
 		$evaluation['lifecycle'] = 'published';
@@ -325,6 +281,105 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		);
 
 	}//end publishEvaluationResults()
+
+	/**
+	 * A board evaluation that may be published: found, and closed (or published).
+	 *
+	 * @param string $evaluationId The BoardEvaluation UUID.
+	 *
+	 * @return array<string, mixed> The evaluation.
+	 *
+	 * @throws RuntimeException When the evaluation is not found or not closed.
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
+	 */
+	private function closedEvaluation(string $evaluationId): array {
+		$entity = $this->objectService()->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		if ($entity === null) {
+			throw new RuntimeException('The board evaluation was not found.');
+		}
+
+		$evaluation = $entity->jsonSerialize();
+		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
+			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
+		}
+
+		return $evaluation;
+	}//end closedEvaluation()
+
+	/**
+	 * The aggregate-only summary of a board evaluation: overallScore and the
+	 * already-suppressed breakdowns. No participant identity, no raw
+	 * EvaluationResponse, ever.
+	 *
+	 * @param array<string, mixed> $evaluation   The evaluation.
+	 * @param string               $evaluationId The BoardEvaluation UUID.
+	 *
+	 * @return array<string, mixed> The summary.
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
+	 */
+	private function evaluationSummary(array $evaluation, string $evaluationId): array {
+		$cycleLabel = (string)($evaluation['cycleLabel'] ?? '');
+		$scores     = array_filter(self::scoreSummaryOf(evaluation: $evaluation), static fn (mixed $value): bool => $value !== null) + [
+			'overallScore' => null,
+			'respondentCount' => ($evaluation['respondedCount'] ?? 0),
+			'dimensionScores' => null,
+			'themes' => null,
+			'suppressed' => true,
+		];
+
+		return [
+			'summaryType' => 'board-evaluation-results',
+			'title' => sprintf('Board evaluation %s', $cycleLabel),
+			'cycleLabel' => $cycleLabel,
+			'overallScore' => $scores['overallScore'],
+			'respondentCount' => $scores['respondentCount'],
+			'dimensionScores' => $scores['dimensionScores'],
+			'themes' => $scores['themes'],
+			'suppressed' => $scores['suppressed'],
+			'sourceId' => $evaluationId,
+			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+		];
+	}//end evaluationSummary()
+
+	/**
+	 * The evaluation's materialised scoreSummary as an array; empty when absent or unreadable.
+	 *
+	 * Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
+	 * schema declares it as a `string` holding JSON and BoardEvaluationScoreService
+	 * writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
+	 * measured on a live instance and documented on the Vue side, which had the
+	 * identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
+	 * `JSON.parse()` on the object turned every real summary into null).
+	 * Here `(string)` on an array yields the literal "Array", `json_decode`
+	 * returns null, and EVERY aggregate below silently fell back to null — so a
+	 * published board evaluation carried `overallScore: null` while the stored
+	 * object held a perfectly good score. Same defect class, other language.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation.
+	 *
+	 * @return array<string, mixed> The score summary.
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
+	 */
+	private static function scoreSummaryOf(array $evaluation): array {
+		$rawSummary = ($evaluation['scoreSummary'] ?? null);
+		if (is_array($rawSummary) === true) {
+			return $rawSummary;
+		}
+
+		if (is_string($rawSummary) === false || $rawSummary === '') {
+			return [];
+		}
+
+		$decoded = json_decode($rawSummary, true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end scoreSummaryOf()
 
 	/**
 	 * Build a PII-free digest of approved reactions for a consultation.
