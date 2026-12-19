@@ -117,29 +117,11 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 			return null;
 		}
 
-		$items = array_values(
-			array_filter(
-				(array)($meeting['agendaItems'] ?? []),
-				static fn ($item): bool => is_array($item) === true && trim((string)($item['title'] ?? '')) !== ''
-			)
-		);
-		usort($items, static fn (array $a, array $b): int => ((int)($a['order'] ?? 0) <=> (int)($b['order'] ?? 0)));
-		$rows = array_map(static fn (array $item): array => ['order' => (string)($item['order'] ?? ''), 'item' => (string)$item['title']], $items);
-
-		$time = strtotime((string)($meeting['meetingDate'] ?? ''));
-		$summary = [['label' => $this->l10n->t('Date'), 'value' => $this->date(value: (string)($meeting['meetingDate'] ?? ''))]];
-		if ($time !== false) {
-			$summary[] = ['label' => $this->l10n->t('Time'), 'value' => (string)$this->l10n->l('time', $time, ['width' => 'short'])];
-		}
-
-		if (trim((string)($meeting['location'] ?? '')) !== '') {
-			$summary[] = ['label' => $this->l10n->t('Location'), 'value' => (string)$meeting['location']];
-		}
-
+		$rows   = $this->agendaRows(meeting: $meeting);
 		$record = [
 			'title' => (string)($meeting['title'] ?? ''),
 			'subtitle' => (string)($meeting['bodyName'] ?? ''),
-			'summary' => $summary,
+			'summary' => $this->meetingSummary(meeting: $meeting),
 			'columns' => [
 				['key' => 'order', 'label' => $this->l10n->t('No.')],
 				['key' => 'item', 'label' => $this->l10n->t('Agenda item')],
@@ -152,6 +134,50 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 
 		return $record;
 	}//end meeting()
+
+	/**
+	 * A meeting's titled agenda items as table rows, in agenda order.
+	 *
+	 * @param array<string, mixed> $meeting The meeting payload
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
+	 */
+	private function agendaRows(array $meeting): array {
+		$items = array_values(
+			array_filter(
+				(array)($meeting['agendaItems'] ?? []),
+				static fn ($item): bool => is_array($item) === true && trim((string)($item['title'] ?? '')) !== ''
+			)
+		);
+		usort($items, static fn (array $a, array $b): int => ((int)($a['order'] ?? 0) <=> (int)($b['order'] ?? 0)));
+
+		return array_map(static fn (array $item): array => ['order' => (string)($item['order'] ?? ''), 'item' => (string)$item['title']], $items);
+	}//end agendaRows()
+
+	/**
+	 * A meeting's date, time and location as summary lines.
+	 *
+	 * @param array<string, mixed> $meeting The meeting payload
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
+	 */
+	private function meetingSummary(array $meeting): array {
+		$time    = strtotime((string)($meeting['meetingDate'] ?? ''));
+		$summary = [['label' => $this->l10n->t('Date'), 'value' => $this->date(value: (string)($meeting['meetingDate'] ?? ''))]];
+		if ($time !== false) {
+			$summary[] = ['label' => $this->l10n->t('Time'), 'value' => (string)$this->l10n->l('time', $time, ['width' => 'short'])];
+		}
+
+		if (trim((string)($meeting['location'] ?? '')) !== '') {
+			$summary[] = ['label' => $this->l10n->t('Location'), 'value' => (string)$meeting['location']];
+		}
+
+		return $summary;
+	}//end meetingSummary()
 
 	/**
 	 * The published decisions as `{id, title, subtitle}`, the latest first.
@@ -200,23 +226,47 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 			$summary[] = ['label' => $this->l10n->t('Outcome'), 'value' => $this->l10n->t($outcome)];
 		}
 
-		// The flow always writes totals; all zero means the decision had no vote.
-		$totals = $decision['voteTotals'] ?? null;
-		if (is_array($totals) === true && ((int)($totals['for'] ?? 0) + (int)($totals['against'] ?? 0) + (int)($totals['abstain'] ?? 0)) > 0) {
-			$summary[] = ['label' => $this->l10n->t('For'), 'value' => (string)(int)($totals['for'] ?? 0)];
-			$summary[] = ['label' => $this->l10n->t('Against'), 'value' => (string)(int)($totals['against'] ?? 0)];
-			$summary[] = ['label' => $this->l10n->t('Abstained'), 'value' => (string)(int)($totals['abstain'] ?? 0)];
-		}
-
 		return [
 			'title' => (string)($decision['title'] ?? ''),
 			'subtitle' => (string)($decision['bodyName'] ?? ''),
-			'summary' => $summary,
+			'summary' => array_merge($summary, $this->voteLines(totals: ($decision['voteTotals'] ?? null))),
 			'columns' => [],
 			'rows' => [],
 			'note' => (string)($decision['text'] ?? ''),
 		];
 	}//end decision()
+
+	/**
+	 * The vote totals as summary lines; none when the decision had no vote.
+	 *
+	 * The flow always writes totals, so all zero means there was no vote.
+	 *
+	 * @param mixed $totals The payload's voteTotals
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-002-a-visitor-reads-the-published-decisions-with-their-outcome
+	 */
+	private function voteLines(mixed $totals): array {
+		if (is_array($totals) === false) {
+			return [];
+		}
+
+		$counts = [
+			'For' => (int)($totals['for'] ?? 0),
+			'Against' => (int)($totals['against'] ?? 0),
+			'Abstained' => (int)($totals['abstain'] ?? 0),
+		];
+		if (array_sum($counts) <= 0) {
+			return [];
+		}
+
+		return [
+			['label' => $this->l10n->t('For'), 'value' => (string)$counts['For']],
+			['label' => $this->l10n->t('Against'), 'value' => (string)$counts['Against']],
+			['label' => $this->l10n->t('Abstained'), 'value' => (string)$counts['Abstained']],
+		];
+	}//end voteLines()
 
 	/**
 	 * The live payloads of one ORI type by id, the latest first: published
