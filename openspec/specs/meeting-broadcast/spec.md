@@ -53,6 +53,8 @@ with its date and author.
 
 #### Scenario: The clerk records what the test showed
 
+@e2e exclude a service contract; proven by tests/Unit/Service/MeetingBroadcastServiceTest.php (testTheClerkRecordsWhatTheTestShowed: problems + note + testedBy + testedAt stored, back in planned; the widget reads these fields) (phpunit)
+
 - GIVEN a broadcast in `testing`
 - WHEN the secretary chooses "There were problems", types "Microphone 4 had no sound, replaced" and saves
 - THEN the widget shows the result, the note, the secretary's name and the time, and the broadcast is back in `planned`
@@ -88,6 +90,8 @@ buttons.
 
 #### Scenario: Going live makes the stream public
 
+@e2e exclude a service contract; proven by tests/Unit/Service/MeetingBroadcastServiceTest.php (testGoingLiveMakesTheStreamPublic: live, playerUrl, publicationDate, one open public window) (phpunit)
+
 - GIVEN a public meeting with a planned broadcast and a connected service
 - WHEN the chair presses "Go live"
 - THEN the broadcast is `live`, carries `playerUrl` and `publicationDate`, and has one open public window
@@ -122,6 +126,8 @@ captions and record `liveCaptions` as `requested` when the service accepts and
 `unavailable` when it cannot. decidiq SHALL NOT produce live captions itself.
 
 #### Scenario: A service without live captions
+
+@e2e exclude a service contract; proven by tests/Unit/Service/MeetingBroadcastServiceTest.php (testAServiceWithoutLiveCaptions: refused or 501 captions give liveCaptions unavailable while the broadcast goes live; the widget text follows that value) (phpunit)
 
 - GIVEN a connected streaming service that does not offer live captions
 - WHEN the broadcast goes live

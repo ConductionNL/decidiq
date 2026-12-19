@@ -80,6 +80,8 @@ The system SHALL support an expedited written round for an urgent decision by re
 
 #### Scenario: Deadline outside the configured bounds is rejected
 
+@e2e exclude a service contract; proven by tests/Unit/Service/ExpeditedRoundServiceTest.php (testHoursOutsideTheBoundsAreRefused: 1 hour (and 73, fractions, text) answers 422 naming 4 and 72, and no round is saved) (phpunit)
+
 - GIVEN a body whose `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair attempts to open an expedited round with a 1-hour deadline
 - THEN the request is rejected naming the configured bounds

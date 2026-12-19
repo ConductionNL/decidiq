@@ -104,6 +104,9 @@ The live meeting view SHALL indicate which AgendaItem is currently active (being
 The chair or secretary SHALL be able to mark agenda items as formalities, and the live screen SHALL adopt all formalities in one step, recording the outcome on each item.
 
 #### Scenario: The chair adopts the formalities
+
+@e2e exclude a service contract; proven by tests/Unit/Service/AgendaServiceTest.php (testFormalitiesAreAdoptedWithoutDebate: items 3, 4 and 7 patched adopted-without-debate with adoptedAt) (phpunit)
+
 - GIVEN items 3, 4 and 7 are marked as formalities
 - WHEN the chair presses Adopt formalities on the live screen
 - THEN each of the three shows adopted without debate with the time
