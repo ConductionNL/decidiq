@@ -250,17 +250,8 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		$policy    = $this->policyOf(bodyId: $bodyId);
 		$itemId    = $this->checkAgendaItem(policy: $policy, meetingId: $meetingId, itemId: trim((string)($input['agendaItem'] ?? '')));
 
-		$topic = $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS);
-		if (trim((string)($topic['speakerName'] ?? '')) === '' || trim((string)($topic['topicText'] ?? '')) === '') {
-			throw new SpeakingRequestRefusedException(
-				message: $this->translate(text: 'A speaking request needs the speaker\'s name and the topic.'),
-				status: 400
-			);
-		}
-
-		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->defaultMinutes(policy: $policy));
-
-		$late = $this->deadlinePassed(meeting: $meeting, policy: $policy);
+		$topic = $this->requestTopic(input: $input, policy: $policy);
+		$late  = $this->deadlinePassed(meeting: $meeting, policy: $policy);
 		if ($late === true && $override === false) {
 			throw new SpeakingRequestRefusedException(
 				message: sprintf('Registration for this meeting closed %d hours before it starts.', $this->deadlineHours(policy: $policy)),
@@ -275,16 +266,55 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 			'contactDetails' => $this->pick(value: ($input['contactDetails'] ?? []), keys: self::CONTACT_KEYS),
 			'lifecycle'      => 'registered',
 		];
-		if ($itemId !== null) {
-			$request['agendaItem'] = $itemId;
-		}
 
-		if ($late === true) {
-			$request['registeredAfterDeadline'] = true;
-		}
-
-		return $this->write(request: $request);
+		// Only an agenda item that was named, and only a late registration, are written.
+		return $this->write(
+			request: $request + array_filter(
+				['agendaItem' => $itemId, 'registeredAfterDeadline' => $late],
+				static fn (mixed $value): bool => $value !== null && $value !== false
+			)
+		);
 	}//end register()
+
+	/**
+	 * The request's topic: its known fields, complete, with a speaking time.
+	 *
+	 * @param array<string, mixed> $input  The registration input.
+	 * @param array<string, mixed> $policy The body's speaking policy.
+	 *
+	 * @return array<string, mixed> The topic.
+	 *
+	 * @throws SpeakingRequestRefusedException 400 when the speaker's name or the topic is missing.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-004-registration-api-enforces-policy-and-closes-at-the-deadline
+	 */
+	private function requestTopic(array $input, array $policy): array {
+		$topic = $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS);
+		$this->assertTopicComplete(topic: $topic);
+		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->defaultMinutes(policy: $policy));
+
+		return $topic;
+	}//end requestTopic()
+
+	/**
+	 * Refuse a topic without the speaker's name or the topic text.
+	 *
+	 * @param array<string, mixed> $topic The topic.
+	 *
+	 * @return void
+	 *
+	 * @throws SpeakingRequestRefusedException 400 when either is missing.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-004-registration-api-enforces-policy-and-closes-at-the-deadline
+	 */
+	private function assertTopicComplete(array $topic): void {
+		if (trim((string)($topic['speakerName'] ?? '')) === '' || trim((string)($topic['topicText'] ?? '')) === '') {
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'A speaking request needs the speaker\'s name and the topic.'),
+				status: 400
+			);
+		}
+	}//end assertTopicComplete()
 
 	/**
 	 * Approve a registered request with a speaking time and a place in the order.
