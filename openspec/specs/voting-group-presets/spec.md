@@ -27,12 +27,18 @@ The app SHALL let the secretariat create, edit and deactivate named voting group
 When opening a voting round, the panel SHALL let the chair choose who may vote: all members of the body (the default) or one of the body's active voting groups. When a group is chosen, the server SHALL resolve its persons to the meeting's participants and only those participants SHALL be eligible to vote.
 
 #### Scenario: Chair selects the "Commissie AZ" preset when opening a round
+
+@e2e exclude a round-open rule with no screen of its own; proven by tests/Unit/Service/VotingGroupRoundTest.php (testARoundOpenedWithAGroupIsLimitedToItsMembers: eligibility limited to the group's members); a vote outside the eligible list is refused by the existing cast guard (phpunit)
+
 - **GIVEN** the open-round panel with the groups "Voltallige raad" (32) and "Commissie AZ" (11)
 - **WHEN** the chair chooses "Commissie AZ" and opens the round
 - **THEN** the round's eligible participants are the 11 members of that group present as participants of the meeting
 - **AND** a vote cast by a participant outside the group is refused with 403
 
 #### Scenario: No preset is required — chair leaves selection blank
+
+@e2e exclude a round-open rule; proven by tests/Unit/Service/VotingGroupRoundTest.php (testWithoutAGroupNothingChanges: no eligibility limit, every active member eligible) (phpunit)
+
 - **GIVEN** the open-round panel
 - **WHEN** the chair keeps "all members of the body" and opens the round
 - **THEN** every active member of the body is eligible, as before
