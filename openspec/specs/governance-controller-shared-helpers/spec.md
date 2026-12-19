@@ -19,11 +19,17 @@ Nextcloud admin membership. No controller under `lib/Controller/` MAY define its
   the `RequiresOrAdmin` trait (`lib/Controller/RequiresOrAdmin.php`) and returns its result directly; no local re-implementation exists
 
 #### Scenario: Non-admin caller is rejected with 403
+
+@e2e exclude an API refusal; proven by tests/Unit/Controller/RequiresOrAdminTest.php (testNonAdminIsRefusedWith403: 403 'Administrator role required.') (phpunit)
+
 - **GIVEN** an authenticated non-admin user
 - **WHEN** they call an admin-gated endpoint on any of the four controllers above
 - **THEN** the response is `403 Forbidden` with message `"Administrator role required."`
 
 #### Scenario: Unauthenticated caller is rejected with 401
+
+@e2e exclude an API refusal; proven by tests/Unit/Controller/RequiresOrAdminTest.php (testAnonymousIsRefusedWith401: 401 'Authentication required.') (phpunit)
+
 - **GIVEN** a request with no authenticated session
 - **WHEN** it reaches an admin-gated endpoint on any of the four controllers above
 - **THEN** the response is `401 Unauthorized` with message `"Authentication required."`
