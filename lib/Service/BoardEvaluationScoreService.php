@@ -266,20 +266,12 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 		// already happened once.
 		$relationFilter = $this->container->get(ObjectRelationFilter::class);
 		$responseEntities = $relationFilter->matching(
-			entities: $objectService->findAll(
-				['filters' => $relationFilter->filterFor(targetId: $evaluationId)],
-				_rbac: false
-			),
+			entities: $objectService->findAll(['filters' => $relationFilter->filterFor(targetId: $evaluationId)], _rbac: false),
 			schema: 'board-evaluation',
 			targetId: $evaluationId
 		);
 
-		return array_values(
-			array_map(
-				static fn ($e) => $e->jsonSerialize(),
-				$responseEntities
-			)
-		);
+		return array_values(array_map(static fn ($e) => $e->jsonSerialize(), $responseEntities));
 	}//end responsesFor()
 
 	/**
