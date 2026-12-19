@@ -189,6 +189,10 @@ class AnnotationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt Scoped in the service: respond() passes the session user's uid and
+	 *   AnnotationService::countsForMeeting() counts only annotations AnnotationVisibility::canRead() allows that
+	 *   user.
+	 *
 	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
 	 *
 	 * @return JSONResponse
@@ -244,6 +248,9 @@ class AnnotationController extends Controller {
 	 * Delete every annotation the caller wrote, shared ones included.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Scoped in the service: respond() passes the session user's uid and
+	 *   AnnotationService::deleteOwn() deletes only annotations that user wrote.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 	 *
