@@ -191,12 +191,25 @@ class MoveAgendaItemStatusToPhase implements IRepairStep {
 		}
 
 		$status = ($item['status'] ?? null);
-		if (is_string($status) === false || in_array($status, AgendaRules::PHASES, true) === false) {
+		if (self::isPhase(status: $status) === false) {
 			return null;
 		}
 
 		return $status;
 	}//end phaseToMove()
+
+	/**
+	 * Whether a `status` value is one of the declared phases.
+	 *
+	 * @param mixed $status The value.
+	 *
+	 * @return bool True for a phase
+	 *
+	 * @psalm-assert-if-true string $status
+	 */
+	private static function isPhase(mixed $status): bool {
+		return is_string($status) === true && in_array($status, AgendaRules::PHASES, true) === true;
+	}//end isPhase()
 
 	/**
 	 * Whether the item has an id and no `phase` yet.

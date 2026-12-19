@@ -101,32 +101,66 @@ class ParticipantResolver implements ParticipantResolverInterface {
 			return null;
 		}
 
-		$meeting = $meetingEntity->jsonSerialize();
+		return self::governanceBodyIn(meeting: $meetingEntity->jsonSerialize());
+	}//end resolveGovernanceBodyId()
 
+	/**
+	 * The governance-body UUID in a serialised meeting's relations, or null.
+	 *
+	 * @param array<string, mixed> $meeting The serialised meeting.
+	 *
+	 * @return string|null The governance-body UUID or null
+	 */
+	private static function governanceBodyIn(array $meeting): ?string {
 		// OpenRegister serialises relations in two shapes: a structured list
 		// ([{ 'schema' => ..., 'id' => ... }, ...]) and a flat object keyed by the
 		// source field name ({ 'governanceBody' => '<id>', ... }). Meetings carry
 		// the body link in the flat form, so both must be honoured.
 		$relations = ($meeting['@self']['relations'] ?? ($meeting['relations'] ?? []));
-		if (is_array($relations) === true) {
-			foreach ($relations as $key => $relation) {
-				if (is_array($relation) === true) {
-					if (($relation['schema'] ?? '') === 'governance-body') {
-						return ($relation['id'] ?? null);
-					}
+		if (is_array($relations) === false) {
+			return null;
+		}
 
-					continue;
-				}
-
-				// Flat form: the field name is the relation target (e.g. 'governanceBody').
-				if (is_string($relation) === true && $key === 'governanceBody') {
-					return $relation;
-				}
+		foreach ($relations as $key => $relation) {
+			if (self::isBodyRelation(key: $key, relation: $relation) === true) {
+				return self::bodyIdOf(relation: $relation);
 			}
 		}
 
 		return null;
-	}//end resolveGovernanceBodyId()
+	}//end governanceBodyIn()
+
+	/**
+	 * Whether one relations entry is the governance-body link, in either shape.
+	 *
+	 * @param int|string $key      The entry's key (the field name in the flat form).
+	 * @param mixed      $relation The entry.
+	 *
+	 * @return bool True for the governance-body link
+	 */
+	private static function isBodyRelation(int|string $key, mixed $relation): bool {
+		if (is_array($relation) === true) {
+			return ($relation['schema'] ?? '') === 'governance-body';
+		}
+
+		// Flat form: the field name is the relation target (e.g. 'governanceBody').
+		return is_string($relation) === true && $key === 'governanceBody';
+	}//end isBodyRelation()
+
+	/**
+	 * The UUID of a governance-body link: the structured entry's id, or the flat string itself.
+	 *
+	 * @param mixed $relation The entry, already known to be the governance-body link.
+	 *
+	 * @return string|null The UUID, or null when a structured entry has no id
+	 */
+	private static function bodyIdOf(mixed $relation): ?string {
+		if (is_array($relation) === true) {
+			return ($relation['id'] ?? null);
+		}
+
+		return $relation;
+	}//end bodyIdOf()
 
 	/**
 	 * Return all participant objects for a meeting.

@@ -192,7 +192,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	private function resolveMeetingId(string $sourceType, string $sourceId): ?string {
-		if ($sourceType === 'agenda' || $sourceType === 'activity') {
+		if (in_array($sourceType, ['agenda', 'activity'], true) === true) {
 			return $sourceId;
 		}
 
@@ -210,7 +210,17 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 			return null;
 		}
 
-		$data = $entity->jsonSerialize();
+		return self::meetingIdOf(data: $entity->jsonSerialize());
+	}//end resolveMeetingId()
+
+	/**
+	 * The meeting UUID a decision or minutes object points at, from its relations map or its own field.
+	 *
+	 * @param array<string, mixed> $data The serialised object.
+	 *
+	 * @return string|null The meeting UUID, or null when it has none
+	 */
+	private static function meetingIdOf(array $data): ?string {
 		$meetingRelation = ($data['relations']['meeting'] ?? $data['relations']['Meeting'] ?? $data['meeting'] ?? null);
 		if (is_array($meetingRelation) === true) {
 			$meetingRelation = ($meetingRelation['id'] ?? ($meetingRelation[0] ?? null));
@@ -221,7 +231,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 		}
 
 		return null;
-	}//end resolveMeetingId()
+	}//end meetingIdOf()
 
 	/**
 	 * The meeting of the "lijst ingekomen stukken" agenda item an incoming document is placed on.
