@@ -355,23 +355,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 		$motion = $this->accessibleMotion(motionId: $motionId, callerUid: $callerUid);
 		$previousText = (string)($motion['text'] ?? '');
 		$previousHistory = ($motion['versionHistory'] ?? []);
-
-		$conflict = $this->detectParagraphConflict(
-			previousText: $previousText,
-			newText: $newText,
-			history: $previousHistory,
-			currentAuthor: $author,
-		);
-
-		if ($conflict !== null) {
-			$this->logger->warning(
-				'Decidiq: Motion edit conflict detected',
-				['motionId' => $motionId, 'paragraph' => $conflict]
-			);
-			throw new RuntimeException(
-				"Overlapping edit conflict on paragraph: $conflict"
-			);
-		}
+		$this->assertNoConflict(motion: $motion, edit: ['motionId' => $motionId, 'newText' => $newText, 'author' => $author]);
 
 		$previousHistory[] = [
 			'author' => $author,
@@ -392,6 +376,31 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 
 		return $motion;
 	}//end updateMotionText()
+
+	/**
+	 * Refuse an edit that overlaps a paragraph another author changed.
+	 *
+	 * @param array<string, mixed>                                   $motion The motion as stored
+	 * @param array{motionId: string, newText: string, author: string} $edit   The edit
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException On an overlapping edit
+	 */
+	private function assertNoConflict(array $motion, array $edit): void {
+		$conflict = $this->detectParagraphConflict(
+			previousText: (string)($motion['text'] ?? ''),
+			newText: $edit['newText'],
+			history: ($motion['versionHistory'] ?? []),
+			currentAuthor: $edit['author'],
+		);
+		if ($conflict === null) {
+			return;
+		}
+
+		$this->logger->warning('Decidiq: Motion edit conflict detected', ['motionId' => $edit['motionId'], 'paragraph' => $conflict]);
+		throw new RuntimeException("Overlapping edit conflict on paragraph: $conflict");
+	}//end assertNoConflict()
 
 	/**
 	 * Detect paragraph-level conflicts between previous and new text.
