@@ -20,6 +20,8 @@ The system MUST provide a `GoverningDocument` OpenRegister schema (Schema.org `D
 
 #### Scenario: Citeertitel and governing body are required
 
+@e2e exclude a register contract; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testADocumentNeedsItsCitationTitleAndGoverningBody: citationTitle and governingBody required on governing-document) (phpunit)
+
 - GIVEN a staff user creating a GoverningDocument
 - WHEN they submit without a citeertitel or without a governingBody reference
 - THEN OpenRegister schema validation MUST reject the request and no object is created
@@ -47,6 +49,8 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 
 #### Scenario: Amendment version without enacting decision refused
 
+@e2e exclude a save-guard contract; proven by tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testAnAmendmentWithoutItsDecisionIsStoppedBeforeItIsSaved: create stopped, message names the enacting decision) and tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAnAmendmentWithoutItsEnactingDecisionIsRefused: refusal names determinedBy) (phpunit)
+
 - GIVEN a GoverningDocument with one sealed version
 - WHEN staff attempt to create a second GoverningDocumentVersie without a `vastgesteldDoor` Decision reference
 - THEN the request MUST be rejected with a validation error naming the missing enacting-decision link
@@ -54,11 +58,15 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 
 #### Scenario: Constitutive first version may omit the decision link
 
+@e2e exclude a service contract; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAConstitutiveFirstVersionMayOmitTheDecision: version 1 with a deed date and no determinedBy is accepted) and tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheDeedOfDivisionAndTheRulesOfProcedureAreSeeded: the splitsingsakte version stores deedDate) (phpunit)
+
 - GIVEN a new GoverningDocument "Splitsingsakte VvE Parkstaete" with no versions
 - WHEN staff create version 1 without `vastgesteldDoor` but with aktedatum 2005-06-01 and notaris "mr. B. Jansen"
 - THEN the version MUST be accepted and stored with the notarial-deed metadata
 
 #### Scenario: Version numbers are unique per document
+
+@e2e exclude a service contract; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testADuplicateVersionNumberIsRefused: a second version 2 of the same document is refused, 'already has a version 2') (phpunit)
 
 - GIVEN a GoverningDocument whose latest version has versienummer 2
 - WHEN staff attempt to create another version with versienummer 2 for the same document
@@ -69,6 +77,8 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 The system MUST seal a GoverningDocumentVersie when it transitions to `in-werking`: from that moment its `versienummer`, `vastgesteldDoor`, `inwerkingtreding`, notarial-deed metadata, and consolidated-text document reference MUST be immutable, enforced server-side independent of UI state. Corrections MUST be made as a new GoverningDocumentVersie traced to its own (rectification) decision — never by editing a sealed version. Sealed versions form the stable, immutable reference target that consuming capabilities (urgent-decision-procedure's statutes-permit-urgency reference, vve-alv-pack's splitsingsakte reference, decision citations per REQ-GDR-005) MUST be able to reference by UUID with the guarantee that the referenced content never changes.
 
 #### Scenario: Editing a sealed version refused
+
+@e2e exclude a save-guard contract; proven by tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testEditingTheEffectiveDateOfASealedVersionIsStopped: the update is stopped before save, message names the sealed in-effect state) (phpunit)
 
 - GIVEN a GoverningDocumentVersie in state `in-werking`
 - WHEN any user (including an admin) attempts to change its inwerkingtreding date or replace its consolidated-text document
@@ -97,6 +107,8 @@ The system MUST seal a GoverningDocumentVersie when it transitions to `in-werkin
 The system MUST resolve, for any GoverningDocument and any date X, which GoverningDocumentVersie is in force on that date: the version with the latest `inwerkingtreding` less than or equal to X whose state is `in-werking`, or `vervangen` by a version taking force after X, and whose `vervaldatum` (if set) is after X; if the document itself is `vervallen` on X or no version qualifies, the resolution MUST return "no version in force". The resolution MUST be deterministic and exposed as a service method other capabilities can call, as a GET endpoint, and in the UI as a version timeline with a "geldend op" date control. Activation validation MUST refuse sealing a version whose `inwerkingtreding` is not after the inwerkingtreding of the currently latest sealed version, so in-force resolution can never be ambiguous.
 
 #### Scenario: Resolve the version in force on a historical date
+
+@e2e exclude a service contract; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAHistoricalDateResolvesTheVersionThenInForce: versions 1990-05-01 and 2022-01-01, date 2021-06-15 resolves v1) (phpunit)
 
 - GIVEN a GoverningDocument with sealed versions 1 (inwerkingtreding 1990-05-01) and 2 (2022-01-01)
 - WHEN the in-force resolution is asked for date 2021-06-15
