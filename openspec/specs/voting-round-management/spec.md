@@ -63,6 +63,8 @@ The app SHALL allow the chair to close an open VotingRound. On close, `VotingSer
 - **THEN** `VotingService::tallyResults()` is called, `VotingRound.votesFor = 23`, `votesAgainst = 8`, `votesAbstain = 1`, `result = "adopted"`, `closedAt` = now — and the Motion `lifecycle` transitions to `adopted`
 
 #### Scenario: Tied vote results in "tied" outcome
+
+@e2e exclude a server-side tally and close; proven by tests/Unit/Service/VotingServiceTallyMatrixTest.php (testTieScenarios: equal for and against is tied) and tests/Unit/Service/VotingRoundCloserTest.php (testTiedResultLeavesTheSubjectAlone: no lifecycle transition) (phpunit)
 - **GIVEN** a VotingRound with equal for and against votes
 - **WHEN** the round is closed
 - **THEN** `VotingRound.result` is set to `"tied"` and the Motion lifecycle does NOT automatically advance — the chair must decide the tie-breaking procedure manually

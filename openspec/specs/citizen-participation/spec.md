@@ -274,6 +274,8 @@ All citizen-participation objects SHALL be stored in the decidesk OpenRegister r
 A motion SHALL carry `citizenVotingStatus` (not open, open, closed). The secretariat, or the chair or secretary of the motion's meeting, SHALL be able to open it when the motion is published, allows citizen voting and uses the simple method, and SHALL be able to close it. Any other caller or state SHALL be refused with a reason.
 
 #### Scenario: The griffier opens the advice round
+
+@e2e exclude a state change; proven by tests/Unit/Service/CitizenAdviceServiceTest.php (testOpenSetsTheStatusToOpen: citizenVotingStatus open on the motion) (phpunit)
 - GIVEN the published motion "Motie meer groen in de wijk" allows citizen voting
 - WHEN the griffier chooses Open advisory vote on the motion page
 - THEN the motion's advisory vote is open

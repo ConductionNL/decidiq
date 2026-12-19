@@ -30,6 +30,8 @@ The system SHALL scan uploaded meeting/agenda document attachments of MIME type 
 
 #### Scenario: Malformed PDF yields not-scanned, not a crash
 
+@e2e exclude a scan job, not a page; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAMalformedPdfIsNotScanned: returns not-scanned with a parse-failure finding, nothing thrown) (phpunit)
+
 - GIVEN an uploaded file with a `.pdf` extension whose content the parser cannot read
 - WHEN the scan runs
 - THEN no exception escapes the scan job

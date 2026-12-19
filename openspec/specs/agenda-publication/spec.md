@@ -35,6 +35,8 @@ The app SHALL allow the secretary or chair to publish the agenda for a Meeting. 
 Upon agenda publication, all active Participants (leftAt is null) of the GovernanceBody SHALL receive a Nextcloud notification linking directly to the Meeting detail page.
 
 #### Scenario: Notification sent to all active participants
+
+@e2e exclude a server-side notice; proven by tests/Unit/Service/AgendaServiceTest.php (testPublishAgendaNotifiesOnlyActiveParticipants: one notice per active participant, none for the one with leftAt) (phpunit)
 - **GIVEN** a GovernanceBody with 5 active Participants and 1 former Participant (leftAt set)
 - **WHEN** the agenda is published
 - **THEN** exactly 5 Nextcloud notifications are sent via `NotificationService`

@@ -348,6 +348,8 @@ The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached thr
 - THEN it is refused
 
 #### Scenario: A meeting of a governing body takes no guests from outside
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/GuestInvitationServiceTest.php (testAMeetingOfAGoverningBodyTakesNoGuests) (phpunit)
 - GIVEN a council meeting whose folder can hold confidential papers
 - WHEN the organiser tries to invite a guest by email
 - THEN it is refused, because a public link to that folder must never reach confidential papers

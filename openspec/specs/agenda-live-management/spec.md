@@ -157,6 +157,8 @@ The `AgendaItem` schema SHALL declare a `phase` property, an enum of `voorstel`,
 
 #### Scenario: An item from before the upgrade keeps its phase
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Repair/MoveAgendaItemStatusToPhaseTest.php (testAPhaseInStatusIsMovedToPhase: status besluitvorming becomes phase besluitvorming) (phpunit)
+
 - GIVEN an agenda item with the undeclared `status` value `besluitvorming`
 - WHEN the upgrade runs
 - THEN the item's `phase` reads `besluitvorming`

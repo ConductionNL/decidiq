@@ -47,6 +47,8 @@ A row with no identifier SHALL be skipped, because without one there is no idemp
 
 #### Scenario: Running twice changes nothing
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testASecondRunCopiesNothing: no agenda item saved on the second run) (phpunit)
+
 - **WHEN** the repair step runs a second time
 - **THEN** no additional agenda item is created
 
@@ -70,10 +72,14 @@ The submission window SHALL apply to every kind of question. The support thresho
 
 #### Scenario: The window applies to both kinds
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: both types take submissionWindowHours 24) (phpunit)
+
 - **WHEN** a body's configuration sets a 24 hour window
 - **THEN** both its question kinds take that window
 
 #### Scenario: The threshold applies to one kind
+
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: only one type carries the support threshold) (phpunit)
 
 - **WHEN** a body's configuration sets a support threshold
 - **THEN** only the kind requiring support carries it
@@ -88,10 +94,14 @@ Each set's advertised `objectCount` SHALL equal the number of objects it carries
 
 #### Scenario: A retired schema is refused
 
+@e2e exclude a test-suite guard; proven by tests/Unit/RegisterJsonTest.php (testNoExampleSetSeedsARetiredSchema: fails naming the seeded retired schema) (phpunit)
+
 - **WHEN** a schema is retired and an example set still seeds it
 - **THEN** the test suite fails, naming the schema
 
 #### Scenario: A drifted count is refused
+
+@e2e exclude a test-suite guard; proven by tests/Unit/RegisterJsonTest.php (testExampleSetsCountTheirOwnObjects: fails naming the set whose objectCount does not match) (phpunit)
 
 - **WHEN** a set's seeds change and its `objectCount` does not
 - **THEN** the test suite fails, naming the set

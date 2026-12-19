@@ -253,6 +253,8 @@ The register SHALL declare a notification to the body's secretary group a number
 
 #### Scenario: a reminder 90 days ahead
 
+@e2e exclude a declared scheduled notification, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testABodyCarriesItsReminderDays: 90 by default; testTheReminderFiresNinetyDaysBeforeTheEndDate: endDate withinNext P90D; testTheReminderGoesToTheSecretariat; testTheReminderNamesExistingProperties) (phpunit)
+
 - GIVEN a body without its own reminder setting
 - AND a position hold ending on 1 January 2027
 - WHEN the notification sweep runs on 3 October 2026
@@ -307,6 +309,8 @@ A user in a body's signatory scope SHALL be able to create, edit and deactivate 
 - THEN the competence exists for that body and appears as a column in the skills matrix
 
 #### Scenario: A member cannot change the profile
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/MemberCompetenceServiceTest.php (testOnlyASignatoryChangesTheBodysCompetences: mark is refused, nothing saved) (phpunit)
 
 - GIVEN Mark van den Berg is an ordinary member of the board
 - WHEN Mark tries to edit the required holders of "Legal"

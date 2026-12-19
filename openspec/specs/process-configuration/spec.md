@@ -350,6 +350,8 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Absent policy means the procedure is unavailable
 
+@e2e exclude a server refusal; proven by tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testWithoutAPolicyTheProcedureIsUnavailable: 422 not configured, for the chair too) (phpunit)
+
 - GIVEN a body whose assigned template has no `urgencyPolicy` (including all unmodified built-in templates)
 - WHEN any actor attempts to declare a decision of that body urgent
 - THEN the trigger is rejected as not configured — the absence of configuration never falls back to permissive defaults
