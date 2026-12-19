@@ -1659,34 +1659,6 @@
       <code><![CDATA[$time]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ConflictDeclaration.php">
-    <PossiblyUnusedProperty>
-      <code><![CDATA[$agendaItemId]]></code>
-      <code><![CDATA[$description]]></code>
-      <code><![CDATA[$membershipId]]></code>
-      <code><![CDATA[$type]]></code>
-    </PossiblyUnusedProperty>
-    <UnusedProperty>
-      <code><![CDATA[$actionTaken]]></code>
-      <code><![CDATA[$severity]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/ConflictOfInterestAuthorizationGuard.php">
-    <UnusedMethod>
-      <code><![CDATA[isCallerThisMember]]></code>
-      <code><![CDATA[isChairOrSecretary]]></code>
-      <code><![CDATA[meetingIdFromRelations]]></code>
-      <code><![CDATA[readMeetingLink]]></code>
-      <code><![CDATA[resolveMeetingIdFromAgendaItem]]></code>
-      <code><![CDATA[resolveParticipantUuid]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$participantCrosswalk]]></code>
-      <code><![CDATA[$participantResolver]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/ConflictOfInterestService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function declare(ConflictDeclaration $declaration, ?string $callerUid = null): array {]]></code>
@@ -1695,15 +1667,6 @@
       <code><![CDATA[public function membershipForUser(string $uid): ?string {]]></code>
       <code><![CDATA[public function recordAction(string $declarationId, string $actionTaken, ?string $callerUid = null): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[deniesCaller]]></code>
-      <code><![CDATA[persistDeclaration]]></code>
-      <code><![CDATA[validateDeclarationInput]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$auditLogService]]></code>
-      <code><![CDATA[$authorizationGuard]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ConnectionReportService.php">
     <MissingOverrideAttribute>
@@ -2983,9 +2946,6 @@
     <UnusedMethod>
       <code><![CDATA[belongsToBody]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ParticipationLifecycleService.php">
     <MissingOverrideAttribute>

@@ -59,6 +59,8 @@ use RuntimeException;
  * read/vote access to specific agenda items.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.2
+ *
+ * @psalm-api Reached through ConflictOfInterestServiceInterface from routes.php controllers, which psalm cannot see.
  */
 class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 
