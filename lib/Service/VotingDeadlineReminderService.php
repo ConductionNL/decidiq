@@ -231,27 +231,9 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$notificationService = $this->container->get('OpenRegisterNotificationService');
 
 			$pending = $this->audience->pendingUserIds(objectService: $objectService, round: $round, roundId: $roundId);
-
-			$sent = 0;
-			foreach ($pending as $uid) {
-				try {
-					$notificationService->sendNotification(
-						userId: $uid,
-						title: 'Voting deadline approaching',
-						message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
-						deepLink: '/voting-rounds/' . $roundId
-					);
-					$sent++;
-				} catch (\Throwable $e) {
-					$this->logger->warning(
-						'Decidiq: deadline reminder notification failed',
-						['roundId' => $roundId, 'uid' => $uid, 'exception' => $e->getMessage()]
-					);
-				}
-			}
+			$sent    = $this->sendReminders(pending: $pending, roundId: $roundId);
 
 			// Stamp the marker even when the audience was empty — the round was
 			// evaluated and must not be re-scanned every hour until the deadline.
@@ -279,6 +261,38 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 		}//end try
 
 	}//end remindRound()
+
+	/**
+	 * Notify every pending voter of one round; a failing notification is logged and skipped.
+	 *
+	 * @param array<int, string> $pending The Nextcloud UIDs that have not voted yet
+	 * @param string             $roundId The round id (deep link and log context)
+	 *
+	 * @return int Number of reminder notifications sent
+	 */
+	private function sendReminders(array $pending, string $roundId): int {
+		$notificationService = $this->container->get('OpenRegisterNotificationService');
+
+		$sent = 0;
+		foreach ($pending as $uid) {
+			try {
+				$notificationService->sendNotification(
+					userId: $uid,
+					title: 'Voting deadline approaching',
+					message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
+					deepLink: '/voting-rounds/' . $roundId
+				);
+				$sent++;
+			} catch (\Throwable $e) {
+				$this->logger->warning(
+					'Decidiq: deadline reminder notification failed',
+					['roundId' => $roundId, 'uid' => $uid, 'exception' => $e->getMessage()]
+				);
+			}
+		}
+
+		return $sent;
+	}//end sendReminders()
 
 	/**
 	 * Run a full reminder sweep (called by the hourly background job).
