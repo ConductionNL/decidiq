@@ -195,7 +195,10 @@ class AnnotationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function counts(string $meetingId): JSONResponse {
-		return $this->respond(
+		$userId = $this->userSession->getUser()?->getUID();
+
+		return $this->respondAs(
+			userId: $userId,
 			status: self::STATUS_OK,
 			action: fn (string $userId): array => ['counts' => (object)$this->annotations->countsForMeeting(meetingId: $meetingId, userId: $userId)]
 		);
@@ -251,7 +254,10 @@ class AnnotationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroyOwn(): JSONResponse {
-		return $this->respond(
+		$userId = $this->userSession->getUser()?->getUID();
+
+		return $this->respondAs(
+			userId: $userId,
 			status: self::STATUS_OK,
 			action: fn (string $userId): array => ['deleted' => $this->annotations->deleteOwn(userId: $userId)]
 		);
@@ -284,7 +290,21 @@ class AnnotationController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function respond(int $status, callable $action): JSONResponse {
-		$userId = $this->userSession->getUser()?->getUID();
+		return $this->respondAs(userId: $this->userSession->getUser()?->getUID(), status: $status, action: $action);
+	}//end respond()
+
+	/**
+	 * Run an annotation action for the given session user; the outcome is
+	 * mapped as in respond(). Used where the routed method reads the session
+	 * identity itself, so the scope it hands the service is visible there.
+	 *
+	 * @param string|null                              $userId The session user, null when signed out
+	 * @param int                                      $status The success status
+	 * @param callable(string): array<string, mixed> $action The action, given the user id
+	 *
+	 * @return JSONResponse
+	 */
+	private function respondAs(?string $userId, int $status, callable $action): JSONResponse {
 		if ($userId === null) {
 			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 		}
@@ -301,5 +321,5 @@ class AnnotationController extends Controller {
 			$this->logger->error('Decidiq: annotation request failed', ['exception' => $e]);
 			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
-	}//end respond()
+	}//end respondAs()
 }//end class
