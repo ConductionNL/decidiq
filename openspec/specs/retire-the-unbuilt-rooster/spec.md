@@ -49,6 +49,8 @@ Both were a projection whose generator was never written, and `position-hold` re
 
 #### Scenario: The old rows remain readable
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheRetiredSlugsStillHoldTheirRows with data set retire-the-unbuilt-rooster) (phpunit)
+
 - **WHEN** the change is applied
 - **THEN** every rooster row is still readable under its original schema
 

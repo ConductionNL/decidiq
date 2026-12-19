@@ -104,6 +104,9 @@ The ORI event endpoint SHALL be publicly accessible (no authentication required)
 - **THEN** the system returns HTTP 200 with event data
 
 #### Scenario: REQ-ORI-005-S2 — CORS preflight
+
+@e2e exclude an HTTP header answer, not a page; proven by tests/Unit/Controller/OriControllerTest.php (testPreflightReturnsCorsHeaders) (phpunit)
+
 - **GIVEN** an external client sends OPTIONS `/api/ori/v1/events`
 - **WHEN** the request is processed
 - **THEN** the system returns appropriate CORS headers allowing cross-origin access
@@ -234,6 +237,8 @@ A governance body SHALL carry `publishVotingRecords`, default `false`. Only vote
 
 #### Scenario: A council publishes, a supervisory board does not
 
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testAPublicVoteNamesItsVoterOptionEventAndGroup for the council, testABodyWithoutTheSettingPublishesNoVotes for the board) (phpunit)
+
 - GIVEN Gemeenteraad Amsterdam with `publishVotingRecords: true` and Raad van Commissarissen ACME B.V. with the default
 - WHEN both hold an open, adopted and published vote
 - THEN the public API returns the council members' votes by name
@@ -245,17 +250,23 @@ A governance body SHALL carry `publishVotingRecords`, default `false`. Only vote
 
 #### Scenario: A resident's portal reads a member's record
 
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testAPublicVoteNamesItsVoterOptionEventAndGroup) (phpunit)
+
 - GIVEN Marie Janssen voted for the published motion "Groen dak op het stadhuis" in a closed, open round of Gemeenteraad Amsterdam
 - WHEN an anonymous caller requests `/api/ori/v1/votes?voter={Marie's person id}`
 - THEN the response contains that vote with `option: yes`, the vote event, and group "D66"
 
 #### Scenario: A secret or unpublished vote stays private
 
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testABrokenConditionWithholdsTheVote with data sets 'secret round' and 'decision not published': not listed, 404 by id) (phpunit)
+
 - GIVEN a secret round in the same council, and an open round on a decision that is not published
 - WHEN an anonymous caller requests `/api/ori/v1/votes` or either vote by id
 - THEN neither vote is returned, and the request by id answers 404
 
 #### Scenario: Vote events publish totals only
+
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testAVoteEventCarriesTotalsAndNoMemberValues) (phpunit)
 
 - GIVEN the closed round on the published motion, with 23 for, 8 against and 1 abstain
 - WHEN an anonymous caller requests `/api/ori/v1/voteevents`

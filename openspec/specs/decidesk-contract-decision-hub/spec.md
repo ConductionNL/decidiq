@@ -74,6 +74,8 @@ optional route/method) and returns its id.
 
 #### Scenario: Unauthenticated create is rejected
 
+@e2e exclude an API refusal with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerResponsesTest.php (testCreateWithoutSessionIs401: 401 with the error envelope, the request is never read) (phpunit)
+
 - WHEN a request to `/api/v1/decisions` carries no valid Nextcloud session/registry credential
 - THEN the response is HTTP 401 with the standard error envelope and no Decision is created
 
@@ -92,6 +94,8 @@ echoed subject reference + `externalReference`. `status` SHALL be DERIVED, intro
 machine (ADR-031).
 
 #### Scenario: Approved + signed contract reports a complete outcome
+
+@e2e exclude an API envelope with no screen of its own; proven by tests/Unit/Service/DecisionIntegrationServiceCoverageTest.php (testGetOutcomeEnvelopeCarriesResolvedSignatureStage) (phpunit)
 
 - GIVEN a `decisionType=contract` Decision whose route is decided with `outcome=adopted` and whose
   `method=signature` stage is resolved
@@ -134,6 +138,8 @@ avoiding imperative leaf-app dispatch.
 - THEN decidiq dispatches the outcome envelope to shillinq's registry callback
 
 #### Scenario: Callback to a non-registry URL is rejected
+
+@e2e exclude an API refusal with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeRejectsUnregisteredCallbackWith403) and tests/Unit/Service/DecisionIntegrationServiceCoverageTest.php (testRegisterCallbackFollowsRegistryRefusal) (phpunit)
 
 - WHEN a subscription request supplies a callback URL not matching any registry consumer entry
 - THEN the subscription is rejected and no callback is ever dispatched to that URL

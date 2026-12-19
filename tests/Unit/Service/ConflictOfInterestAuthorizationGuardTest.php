@@ -174,6 +174,46 @@ class ConflictOfInterestAuthorizationGuardTest extends TestCase {
 	}//end testChairOfMeetingIsAuthorizedForAnotherMember()
 
 	/**
+	 * Scenario "The declaring member cannot record their own action": Anna filed
+	 * the declaration and holds no chair or secretary role, so recording its
+	 * action is refused; her own membership is never accepted for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
+	 */
+	public function testTheDeclaringMemberCannotRecordTheirOwnAction(): void {
+		$this->objects['agenda-item']['ai-1'] = ['id' => 'ai-1', 'meeting' => 'meeting-1'];
+		$this->crosswalk->method('resolve')->willReturn(['person' => 'person-anna', 'membership' => 'M-anna']);
+		$this->participantResolver->expects($this->once())
+			->method('hasRole')
+			->with('meeting-1', 'anna', ['chair', 'secretary'])
+			->willReturn(false);
+
+		$this->assertFalse($this->guard->isAuthorizedToRecordAction(declaration: ['boardMember' => 'M-anna', 'agendaItem' => 'ai-1'], callerUid: 'anna'));
+	}//end testTheDeclaringMemberCannotRecordTheirOwnAction()
+
+	/**
+	 * Scenarios "Secretary records the action taken on a declaration" and
+	 * "Unrelated authenticated user cannot record an action": the secretary of
+	 * the meeting's body may, a caller without the role may not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
+	 */
+	public function testOnlyThePresidingRolesRecordAnAction(): void {
+		$this->objects['agenda-item']['ai-1'] = ['id' => 'ai-1', 'meeting' => 'meeting-1'];
+		$this->participantResolver->method('hasRole')->willReturnCallback(
+			static fn (string $meetingId, string $uid, array $roles): bool => $meetingId === 'meeting-1' && $uid === 'secretary1' && in_array('secretary', $roles, true)
+		);
+
+		$declaration = ['boardMember' => 'M-anna', 'agendaItem' => 'ai-1'];
+		$this->assertTrue($this->guard->isAuthorizedToRecordAction(declaration: $declaration, callerUid: 'secretary1'));
+		$this->assertFalse($this->guard->isAuthorizedToRecordAction(declaration: $declaration, callerUid: 'mallory'));
+	}//end testOnlyThePresidingRolesRecordAnAction()
+
+	/**
 	 * Another member without a role on the meeting is refused.
 	 *
 	 * @return void

@@ -11,11 +11,17 @@ that set matches no dispatch branch, so the notification is inert — declared, 
 firing.
 
 #### Scenario: Every declared trigger is dispatchable
+
+@e2e exclude a property of the register, not of a page; proven by tests/Unit/RegisterJsonTest.php (testNotificationTriggersUseCanonicalVocabulary) (phpunit)
+
 - GIVEN the register declares notifications across its schemas
 - WHEN each `trigger.type` is checked against OpenRegister's valid triggers
 - THEN every declared trigger type is a member of that set.
 
 #### Scenario: A drifted trigger fails the build
+
+@e2e exclude a property of the register, not of a page; proven by tests/Unit/RegisterJsonTest.php (testNotificationTriggersUseCanonicalVocabulary: the failure names the schema, the notification and the trigger.type) (phpunit)
+
 - GIVEN a notification declares `trigger.type: "create"` instead of `"created"`
 - WHEN the register test suite runs
 - THEN it fails, naming the schema, the notification, and the offending value
@@ -28,18 +34,27 @@ to-one relation, or under `items` for a to-many relation. The bespoke per-schema
 engine reads it, so a relation declared there is inert.
 
 #### Scenario: Core relations are materialised as properties
+
+@e2e exclude a property of the register, not of a page; proven by tests/Unit/RegisterJsonTest.php (testRelationsAreConfigured) (phpunit)
+
 - GIVEN the core schemas (Meeting, Participant, AgendaItem, VotingRound, Vote, Decision,
   DecisionStage, ActionItem, Minutes)
 - WHEN each expected relation is resolved
 - THEN the relation exists as a property carrying a `$ref`, or as an array whose `items` carries one.
 
 #### Scenario: The retired dialect cannot return
+
+@e2e exclude a property of the register, not of a page; proven by tests/Unit/RegisterJsonTest.php (testRelationsAreConfigured: no schema declares x-openregister-relations) (phpunit)
+
 - GIVEN any schema in the register
 - WHEN it is inspected for an `x-openregister-relations` block
 - THEN no schema declares one
 - AND reintroducing one fails the register test suite.
 
 #### Scenario: A declared relation has somewhere to live
+
+@e2e exclude a property of the register, not of a page; proven by tests/Unit/RegisterJsonTest.php (testRelationsAreConfigured: each relation is a property carrying the $ref) (phpunit)
+
 - GIVEN a schema declares a relation to another schema
 - WHEN the schema's properties are inspected
 - THEN a property of that name exists to hold the reference.

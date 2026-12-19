@@ -96,6 +96,9 @@ The system SHALL provide a POST `/api/meetings/{id}/actions/{action}` endpoint f
 - **THEN** the system returns HTTP 409 with message "Quorum not met: 15 of 20 required members present"
 
 #### Scenario: REQ-MWF-003-S4 — Resume a paused meeting
+
+@e2e exclude a lifecycle action with no screen of its own; proven by tests/Unit/Service/MeetingPauseResumeAdjournTest.php (testResumeAPausedMeeting: saved and returned as opened) (phpunit)
+
 - **GIVEN** a meeting is in "paused" state
 - **WHEN** POST `/api/meetings/abc-123/actions/resume` is called
 - **THEN** the lifecycle transitions to "opened"

@@ -12,6 +12,9 @@ meeting's GovernanceBody, or a Nextcloud admin. `#[NoAdminRequired]` alone (any 
 user) MUST NOT be sufficient authorization for recording a declaration about another member.
 
 #### Scenario: Member declares their own conflict of interest
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testDeclaringMemberIsAuthorized) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testDeclareSucceedsReturns201) (phpunit)
+
 - **GIVEN** an authenticated user whose Nextcloud account resolves to Membership A
 - **WHEN** the user calls `POST /api/conflicts` with `membershipId = A`
 - **THEN** the declaration is recorded (`201 Created`)
@@ -25,6 +28,9 @@ user) MUST NOT be sufficient authorization for recording a declaration about ano
 - **THEN** the declaration is recorded (`201 Created`)
 
 #### Scenario: Unrelated authenticated user is rejected
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testOtherMemberWithoutRoleIsRefused) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testDeclareMapsForbiddenMessageTo403) (phpunit)
+
 - **GIVEN** an authenticated user who is neither Membership B, nor chair/secretary of the
   relevant meeting's GovernanceBody, nor an admin
 - **WHEN** the user calls `POST /api/conflicts` with `membershipId = B`
@@ -38,16 +44,25 @@ IS the Membership named by the `id` route parameter, a chair or secretary of the
 meeting's GovernanceBody, or a Nextcloud admin.
 
 #### Scenario: Member reads their own conflict declarations
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testDeclaringMemberIsAuthorized) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testForMemberReturnsConflict) (phpunit)
+
 - **GIVEN** an authenticated user whose Nextcloud account resolves to Membership A
 - **WHEN** the user calls `GET /api/members/A/conflicts?agendaItemId=...`
 - **THEN** the active conflict (if any) is returned (`200 OK`)
 
 #### Scenario: Secretary reads another member's conflict declarations
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testChairOfMeetingIsAuthorizedForAnotherMember: the chair or secretary role is asked) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testForMemberReturnsConflict) (phpunit)
+
 - **GIVEN** an authenticated user who is secretary of the relevant meeting's GovernanceBody
 - **WHEN** the secretary calls `GET /api/members/B/conflicts?agendaItemId=...` (not the secretary)
 - **THEN** the active conflict (if any) is returned (`200 OK`)
 
 #### Scenario: Unrelated authenticated user cannot read another member's declarations
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/ConflictOfInterestControllerTest.php (testForMemberRejectsUnauthorizedCallerWith403: 403, no declarations read) and tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testOtherMemberWithoutRoleIsRefused) (phpunit)
+
 - **GIVEN** an authenticated user who is neither Membership B, nor chair/secretary of the
   relevant meeting's GovernanceBody, nor an admin
 - **WHEN** the user calls `GET /api/members/B/conflicts?agendaItemId=...` by guessing or
@@ -64,17 +79,26 @@ member themselves MUST NOT be authorized to record it merely by having filed the
 declaration.
 
 #### Scenario: Secretary records the action taken on a declaration
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testOnlyThePresidingRolesRecordAnAction) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testRecordActionSucceedsReturns200) (phpunit)
+
 - **GIVEN** an authenticated user who is secretary of the relevant meeting's GovernanceBody
 - **WHEN** the secretary calls `PUT /api/conflicts/{id}/action` with `actionTaken = recused-from-vote`
 - **THEN** the declaration's `actionTaken` is updated (`200 OK`)
 
 #### Scenario: The declaring member cannot record their own action
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testTheDeclaringMemberCannotRecordTheirOwnAction) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testRecordActionMapsForbiddenMessageTo403) (phpunit)
+
 - **GIVEN** an authenticated user whose Membership filed declaration `{id}`, and who holds no
   chair/secretary role
 - **WHEN** the user calls `PUT /api/conflicts/{id}/action`
 - **THEN** the request is rejected with `403 Forbidden`; `actionTaken` is unchanged
 
 #### Scenario: Unrelated authenticated user cannot record an action
+
+@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/ConflictOfInterestAuthorizationGuardTest.php (testOnlyThePresidingRolesRecordAnAction) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testRecordActionMapsForbiddenMessageTo403) (phpunit)
+
 - **GIVEN** an authenticated user who is neither chair/secretary of the relevant GovernanceBody
   nor an admin
 - **WHEN** the user calls `PUT /api/conflicts/{id}/action` by guessing or enumerating the

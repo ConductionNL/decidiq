@@ -513,6 +513,9 @@ In the simple structure the proposals list and the decisions list MUST show five
 A decision SHALL carry `decidingBody`, a reference to a governance body. When a decision is saved with a meeting and no deciding body, the app SHALL set it to the meeting's governance body. A body set by hand SHALL not be overwritten. Existing decisions with a meeting SHALL be filled once by a repair step.
 
 #### Scenario: A decision taken in a council meeting
+
+@e2e exclude a save listener with no screen of its own; proven by tests/Unit/Listener/DecisionDecidingBodyListenerTest.php (testADecisionTakenInACouncilMeetingNamesTheCouncil: decidingBody set to the council) (phpunit)
+
 - GIVEN the griffier records a decision from the Decisions widget of the council meeting of 14 October
 - WHEN the decision is saved
 - THEN its deciding body is the municipal council

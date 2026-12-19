@@ -40,6 +40,8 @@ A row with no identifier SHALL be skipped, because without one there is no idemp
 
 #### Scenario: Rows survive the collapse
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testAnOralQuestionBecomesATypedAgendaItem: number, submitter, political group and lifecycle carried onto the agenda item) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding oral questions
 - **THEN** each is an agenda item carrying its number, submitter, fraction and lifecycle
 
@@ -99,6 +101,8 @@ Each set's advertised `objectCount` SHALL equal the number of objects it carries
 `MondelingeVraag`, `Interpellatieverzoek` and `VragenuurConfiguratie` SHALL remain declared with `active: false` and `hardDelete: false`, so their rows persist and a rollback finds its data.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set questions-as-agenda-items: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the change is applied to an instance holding questions
 - **THEN** every source row is still readable under its original schema

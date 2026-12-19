@@ -36,5 +36,7 @@ Their rows SHALL NOT be deleted and their schema definitions SHALL remain declar
 
 #### Scenario: Superseded data survives
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheRetiredSlugsStillHoldTheirRows with data set retire-vve-template-surfaces) (phpunit)
+
 - **WHEN** the pages are removed
 - **THEN** the `vve-decision-template` and `modelreglement-preset` rows still exist

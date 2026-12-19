@@ -12,6 +12,8 @@ The system SHALL let a user in the body's `signatory` scope (chair, vice-chair o
 
 #### Scenario: The secretary sends a resolution to the supervisory board
 
+@e2e exclude a service write with no screen of its own; proven by tests/Unit/Service/WrittenRoundOpenerTest.php (testTheSecretaryOpensAWrittenRound: procedure written, the body, the deadline, an electorate of three) (phpunit)
+
 - GIVEN Jan de Vries is secretary of "Raad van Commissarissen Waterschap Amstel, Gooi en Vecht", which has three active members with Nextcloud accounts
 - AND decision "Appoint the external auditor for 2026" is in lifecycle `proposed` and has no meeting
 - WHEN Jan opens the decision page, clicks "Decide in writing", picks the board and a deadline of Friday 17:00, and confirms
@@ -19,6 +21,8 @@ The system SHALL let a user in the body's `signatory` scope (chair, vice-chair o
 - AND the decision page shows "0 of 3 answered"
 
 #### Scenario: Someone outside the body's presiding roles
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/WrittenRoundOpenerTest.php (testAMemberOutsideTheSignatoryScopeIsRefused) (phpunit)
 
 - GIVEN Mark van den Berg is an ordinary member of that board
 - WHEN Mark tries to decide the same decision in writing

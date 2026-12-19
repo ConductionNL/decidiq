@@ -166,6 +166,9 @@ The system SHALL record on an urgent decision the date it was first reported to 
 - AND the list line reads "Burgemeester · gemeld aan de raad op 6 okt"
 
 #### Scenario: The agenda item comes later
+
+@e2e exclude a listener rule with no screen of its own; proven by tests/Unit/Listener/RatificationPlacedReportListenerTest.php (testAnEarlierReportDateStays) (phpunit)
+
 - GIVEN a decision reported on 6 October
 - WHEN the ratification agenda item is placed on 15 October
 - THEN the report date stays 6 October
@@ -178,6 +181,9 @@ The system SHALL record on an urgent decision the date it was first reported to 
 - AND a later letter naming it leaves 8 October
 
 #### Scenario: A member without the role
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/UrgentReportServiceTest.php (testAMemberWithoutTheRoleIsRefused: 403, nothing saved) (phpunit)
+
 - GIVEN a council member who may not declare urgency
 - WHEN they call the report action
 - THEN the request is refused and nothing changes

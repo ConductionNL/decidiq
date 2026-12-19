@@ -286,6 +286,8 @@ For a meeting with `meetingType=extraordinary` that is linked to an urgent decis
 
 #### Scenario: Deviation recorded on an emergency convocation
 
+@e2e exclude a service write, not a page; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testTheDeviationIsRecordedWithTheConvocation: every member notified, shortenedNotice, actualNoticeHours 72 and the reason saved) (phpunit)
+
 - GIVEN an `extraordinary` meeting for an urgent decision, a body with `noticePeriodDays=15` and `urgencyPolicy.minimumNoticeFloorHours=48`, and a meeting scheduled 72 hours out
 - WHEN the secretary sends the convocation confirming the shortened notice
 - THEN the notice is delivered to all members with per-recipient delivery entries

@@ -72,6 +72,8 @@ The system SHALL define an `Integriteitsbeleid` schema (slug `integriteitsbeleid
 
 #### Scenario: Admin sets a stricter gift threshold
 
+@e2e exclude a threshold lookup on the object event, no screen; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testTheBodysConfiguredThresholdApplies: EUR 25 configured puts EUR 30 above, exactly 25 above, 24.99 below) (phpunit)
+
 - GIVEN an Integriteitsbeleid object for the gemeenteraad with geschenkDrempelbedrag 25
 - WHEN a geschenk with estimated value EUR 30 is registered for a member of that body
 - THEN the above-threshold handling of REQ-INT-006 applies using the configured EUR 25
@@ -172,6 +174,8 @@ The annual review prompt SHALL be declared exclusively via the canonical `x-open
 - THEN the holder receives a Nextcloud notification prompting review of their declarations
 
 #### Scenario: Reviewed and ended declarations stay quiet
+
+@e2e exclude a declarative notification trigger, no screen; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testTheAnnualReviewReminderHasItsTwelveMonthCutoff: only reported, public or internal declarations not reviewed within 12 months match, an ended one never does) (phpunit)
 
 - GIVEN one Nevenfunctie reviewed 2 months ago and one in lifecycle `beëindigd`
 - WHEN the scheduled trigger evaluates

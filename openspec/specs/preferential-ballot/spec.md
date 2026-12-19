@@ -50,6 +50,8 @@ Closing a ranked round SHALL count its ballots with a Borda count: with N option
 
 #### Scenario: Borda count tallying on close
 
+@e2e exclude a tally with no screen of its own; proven by tests/Unit/Service/VotingServiceRankedBallotTest.php (testClosingARankedRoundCountsTheBallots) (phpunit)
+
 - GIVEN ballots `[renoveren, nieuwbouw, huren]`, `[nieuwbouw, renoveren, huren]` and `[renoveren, huren, nieuwbouw]`
 - WHEN `chair1` closes the round
 - THEN renoveren has 5 points, nieuwbouw 3 and huren 1
