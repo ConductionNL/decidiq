@@ -66,6 +66,8 @@ optional route/method) and returns its id.
 
 #### Scenario: Idempotent re-raise returns the same decision
 
+@e2e exclude an app-to-app API call with no screen; proven by tests/Unit/Service/DecisionIntegrationServiceTest.php (testCreateDecisionIdempotentHitReturnsExistingId) (phpunit)
+
 - GIVEN a Decision already exists for `(shillinq, shillinq, Contract, <uuid>, REF-42)`
 - WHEN shillinq POSTs the same subject tuple again
 - THEN the existing `decisionId` is returned and no duplicate Decision is created
@@ -151,6 +153,8 @@ does not handle the request; it SHALL NOT silently mark a document signed. decid
 its own document e-signature engine.
 
 #### Scenario: A signature stage asks filinq to sign
+
+@e2e exclude a cross-app event dispatch with no screen; proven by tests/Unit/Service/EIDASSignatureServiceTest.php (testSignatureStageAsksFilinqToSign) (phpunit)
 
 - GIVEN a `method=signature` stage on a contract Decision with a `signedDocument` and signatories
 - WHEN the signature method runs with filinq installed
@@ -419,11 +423,15 @@ A DecisionTemplate MAY carry a `kind` (proposal, advice or decision); its `conte
 
 #### Scenario: a silent body takes the template's domain
 
+@e2e exclude server-side lifecycle resolution; proven by tests/Unit/Service/DecisionContextResolverTest.php (testSilentBodyTakesTheTemplatesLifecycleDomain) (phpunit)
+
 - GIVEN the Commissie Ruimte has no domain and the decision's template has context legislative
 - WHEN the decision's lifecycle resolves its domain
 - THEN the domain is legislative
 
 #### Scenario: an unreadable body stays restricted
+
+@e2e exclude server-side lifecycle resolution, failure path; proven by tests/Unit/Service/DecisionContextResolverTest.php (testUnreadableBodyFallsBackToRestricted) (phpunit)
 
 - GIVEN the caller cannot read the decision's governance body
 - WHEN the decision's lifecycle resolves its domain

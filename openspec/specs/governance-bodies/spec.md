@@ -274,11 +274,15 @@ The griffier SHALL be able to export a body's step-down schedule for the chosen 
 
 #### Scenario: a depublication date before the publication date is refused
 
+@e2e exclude a refusal of the export request, before anything is read; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testDepublicationBeforePublicationIsRefused) (phpunit)
+
 - GIVEN the griffier exports with publication date 15 January 2027
 - WHEN the depublication date is 1 January 2027
 - THEN the export is refused with a message naming both dates
 
 #### Scenario: an export stores nothing
+
+@e2e exclude a property of the export service, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testExportCarriesDatesAndLinesAndStoresNothing) (phpunit)
 
 - GIVEN the griffier exported the schedule
 - WHEN the register is searched for a schedule or export object
@@ -312,6 +316,8 @@ A member SHALL be able to record their own competence against their membership w
 - AND after chair Janneke de Bruin confirms it, the cell shows "expert" and names her as confirmer
 
 #### Scenario: A member cannot confirm their own competence
+
+@e2e exclude an authorisation refusal in the service; proven by tests/Unit/Service/MemberCompetenceServiceTest.php (testTheMemberCannotConfirmTheirOwn) (phpunit)
 
 - GIVEN Mark's unconfirmed competence
 - WHEN Mark tries to confirm it
