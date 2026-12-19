@@ -22,6 +22,8 @@ The app SHALL NOT declare a schema, or a property, named in one country's word f
 
 #### Scenario: A value lands on a declared property
 
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateTheLastTwoDutchNamesTest.php (testTheDutchPropertiesLandOnTheirPlainNames: values on delegatingBody, delegatingDescription, delegateBody and restrictions, no Dutch key, no schema violation) (phpunit)
+
 - **WHEN** a delegation naming a delegans is migrated
 - **THEN** its `delegatingBody` carries that value, and no property the target does not declare is written
 
@@ -32,6 +34,8 @@ The app SHALL NOT declare a schema, or a property, named in one country's word f
 They fixed four council document kinds and three council roles; what an organisation plans to handle, and who owns it, is its own vocabulary.
 
 #### Scenario: Existing values stay valid
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/TheLastTwoDutchNamesRegisterTest.php (testExistingValuesStayValid: every retired expectedType/ownerType value validates unchanged) (phpunit)
 
 - **WHEN** an item recorded under one of the retired enum values is read
 - **THEN** it validates, and its value is unchanged
@@ -44,10 +48,14 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 #### Scenario: Rows survive the rename
 
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateTheLastTwoDutchNamesTest.php (testTheDutchPropertiesLandOnTheirPlainNames, testAPlannedItemKeepsItsValues, testASubDelegationPointsAtItsCopiedParent) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding these records
 - **THEN** each is readable under the new schema with the same values, under the new property names
 
 #### Scenario: Running twice changes nothing
+
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateTheLastTwoDutchNamesTest.php (testASecondRunCopiesNothing) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional record is created
@@ -57,6 +65,8 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 `TermijnagendaItem` and `Bevoegdheidstoedeling` SHALL remain declared with `active: false` and `hardDelete: false`.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/TheLastTwoDutchNamesRegisterTest.php (testTheOldSchemasStillHoldTheirRows: both superseded schemas declared, active false, hardDelete false) (phpunit)
 
 - **WHEN** the change is applied
 - **THEN** every source row is still readable under its original schema
