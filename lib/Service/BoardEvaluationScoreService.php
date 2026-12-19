@@ -310,41 +310,12 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	private function computeDimensionScores(array $responses): array {
-		$sums = [];
-		$counts = [];
-
-		foreach ($responses as $response) {
-			$answers = [];
-			if (is_array($response['answers'] ?? null) === true) {
-				$answers = $response['answers'];
-			}
-
-			foreach ($answers as $answer) {
-				if (is_array($answer) === false) {
-					continue;
-				}
-
-				$likertValue = $answer['likertValue'] ?? null;
-				if (is_numeric($likertValue) === false) {
-					continue;
-				}
-
-				$dimension = (string)($answer['dimension'] ?? '');
-				if ($dimension === '') {
-					continue;
-				}
-
-				$sums[$dimension] = ($sums[$dimension] ?? 0.0) + (float)$likertValue;
-				$counts[$dimension] = ($counts[$dimension] ?? 0) + 1;
-			}
-		}//end foreach
-
 		$dimensionScores = [];
-		foreach ($sums as $dimension => $sum) {
-			$dimensionScores[$dimension] = round($sum / $counts[$dimension], 2);
+		foreach (self::likertByDimension(responses: $responses) as $dimension => $values) {
+			$dimensionScores[$dimension] = round(array_sum($values) / count($values), 2);
 		}
 
-		if (empty($dimensionScores) === true) {
+		if ($dimensionScores === []) {
 			return [$dimensionScores, null];
 		}
 
@@ -352,6 +323,68 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		return [$dimensionScores, $overallScore];
 	}//end computeDimensionScores()
+
+	/**
+	 * Every numeric Likert answer, grouped by the dimension it scores.
+	 *
+	 * @param array<int, array<string, mixed>> $responses The response payloads
+	 *
+	 * @return array<string, list<float>> Dimension => its answers' values.
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 */
+	private static function likertByDimension(array $responses): array {
+		$values = [];
+		foreach ($responses as $response) {
+			foreach (self::answersOf(response: $response) as $answer) {
+				$scored = self::scoredAnswer(answer: $answer);
+				if ($scored !== null) {
+					$values[$scored[0]][] = $scored[1];
+				}
+			}
+		}
+
+		return $values;
+	}//end likertByDimension()
+
+	/**
+	 * A response's answers; none when it carries no list.
+	 *
+	 * @param array<string, mixed> $response The response payload
+	 *
+	 * @return array<int|string, mixed>
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 */
+	private static function answersOf(array $response): array {
+		if (is_array($response['answers'] ?? null) === false) {
+			return [];
+		}
+
+		return $response['answers'];
+	}//end answersOf()
+
+	/**
+	 * An answer's dimension and Likert value, or null when it scores nothing.
+	 *
+	 * @param mixed $answer One answer
+	 *
+	 * @return array{0: string, 1: float}|null
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 */
+	private static function scoredAnswer(mixed $answer): ?array {
+		if (is_array($answer) === false || is_numeric($answer['likertValue'] ?? null) === false) {
+			return null;
+		}
+
+		$dimension = (string)($answer['dimension'] ?? '');
+		if ($dimension === '') {
+			return null;
+		}
+
+		return [$dimension, (float)$answer['likertValue']];
+	}//end scoredAnswer()
 
 	/**
 	 * Group free-text answers by dimension and extract a lightweight
