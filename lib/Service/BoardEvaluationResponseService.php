@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * Anonymous response collection + completion tracking for a BoardEvaluation.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class BoardEvaluationResponseService implements BoardEvaluationResponseServiceInterface {
 

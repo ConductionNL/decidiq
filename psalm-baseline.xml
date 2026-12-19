@@ -1092,12 +1092,6 @@
       <code><![CDATA[$shortenedNotice]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/AmendmentTextMerger.php">
-    <UnusedMethod>
-      <code><![CDATA[applyChange]]></code>
-      <code><![CDATA[isApplied]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/AnnotationInput.php">
     <UnusedMethod>
       <code><![CDATA[bounded]]></code>
@@ -1304,22 +1298,6 @@
       <code><![CDATA[public function resolveResponder(string $evaluationId, string $nextcloudUid): ?string {]]></code>
       <code><![CDATA[public function submitResponse(string $evaluationId, string $participantId, array $answers): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[evaluationRefusal]]></code>
-      <code><![CDATA[missingInput]]></code>
-      <code><![CDATA[normaliseSaved]]></code>
-      <code><![CDATA[objectService]]></code>
-      <code><![CDATA[recordCompletion]]></code>
-      <code><![CDATA[responseToken]]></code>
-      <code><![CDATA[sanitiseAnswers]]></code>
-      <code><![CDATA[tokenSecret]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$participants]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/BoardEvaluationScoreService.php">
     <InvalidOperand>
@@ -1344,26 +1322,6 @@
       <code><![CDATA[public function derive(string $broadcastId, string $language): array {]]></code>
       <code><![CDATA[public function release(string $broadcastId, string $language): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[attach]]></code>
-      <code><![CDATA[clock]]></code>
-      <code><![CDATA[fileName]]></code>
-      <code><![CDATA[finishedTranscript]]></code>
-      <code><![CDATA[load]]></code>
-      <code><![CDATA[read]]></code>
-      <code><![CDATA[requireLanguage]]></code>
-      <code><![CDATA[windowAt]]></code>
-      <code><![CDATA[write]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$folders]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$shares]]></code>
-      <code><![CDATA[$streaming]]></code>
-      <code><![CDATA[$time]]></code>
-      <code><![CDATA[$urls]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/BudgetVotingService.php">
     <MissingOverrideAttribute>
@@ -1371,13 +1329,6 @@
       <code><![CDATA[public function submitProposal(]]></code>
       <code><![CDATA[public function validateProposal(string $proposalId, bool $approve): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[normaliseSaved]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$advisoryVoteService]]></code>
-      <code><![CDATA[$lifecycleService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/CaseDocumentService.php">
     <MissingOverrideAttribute>
@@ -2047,18 +1998,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function recordDecision(string $meetingId, array $decisionData): string {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[createDraftMinutes]]></code>
-      <code><![CDATA[decisionFor]]></code>
-      <code><![CDATA[ensureDraftMinutes]]></code>
-      <code><![CDATA[existingMinutesSlug]]></code>
-      <code><![CDATA[linksMeeting]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/LogEIDASSignatureService.php">
     <MissingOverrideAttribute>
@@ -2347,15 +2286,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MotionAmendmentService.php">
-    <UnusedMethod>
-      <code><![CDATA[hasTextOverlap]]></code>
-      <code><![CDATA[significantWords]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/MotionCoauthorService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function addCoauthor(]]></code>
@@ -2392,19 +2322,6 @@
       <code><![CDATA[public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {]]></code>
       <code><![CDATA[public function transitionLifecycle(]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[coSignerUid]]></code>
-      <code><![CDATA[findMotionData]]></code>
-      <code><![CDATA[getLinkResolver]]></code>
-      <code><![CDATA[getNotifier]]></code>
-      <code><![CDATA[getObjectService]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$forwarding]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$userManager]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/MotionStages.php">
     <MissingOverrideAttribute>
@@ -2724,19 +2641,11 @@
       <code><![CDATA[public function resolve(string $participantId): ?array {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Service/ParticipantUuidLookup.php">
-    <UnusedMethod>
-      <code><![CDATA[belongsToBody]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/ParticipationLifecycleService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function transitionBudgetRound(string $budgetId, string $newStatus): array {]]></code>
       <code><![CDATA[public function transitionConsultation(string $consultationId, string $newStatus): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[deadlineInFuture]]></code>
-    </UnusedMethod>
   </file>
   <file src="lib/Service/ParticipationPublicationService.php">
     <MissingOverrideAttribute>
@@ -3051,12 +2960,6 @@
       <code><![CDATA[public function parse(?string $header, int $size): array|null|false {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Service/Records/ArchivistGuard.php">
-    <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/Records/DestructionCertificateRenderer.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function render(string $dossierId): array {]]></code>
@@ -3082,15 +2985,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function set(string $dossierId, string $category): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[dossier]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$categories]]></code>
-      <code><![CDATA[$guard]]></code>
-      <code><![CDATA[$l10n]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/Records/DossierDisposition.php">
     <MissingOverrideAttribute>
@@ -3125,14 +3019,6 @@
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
       <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/Records/SelectionCategoryReader.php">
-    <UnusedMethod>
-      <code><![CDATA[row]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$settings]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/RegulatorExportService.php">

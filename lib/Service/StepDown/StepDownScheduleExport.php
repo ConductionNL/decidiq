@@ -42,6 +42,8 @@ use Throwable;
  * the export writes no object (REQ-TOS-002, REQ-TOS-006).
  *
  * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ *
+ * @psalm-api Reached from StepDownScheduleController, a routes.php entry point psalm cannot see.
  */
 class StepDownScheduleExport {
 	/**

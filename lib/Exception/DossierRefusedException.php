@@ -32,6 +32,8 @@ use RuntimeException;
  * A dossier action refused by the dossier's state.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ *
+ * @psalm-api Read by routes.php controllers (reason, gaps), which psalm cannot see.
  */
 class DossierRefusedException extends RuntimeException {
 	/**

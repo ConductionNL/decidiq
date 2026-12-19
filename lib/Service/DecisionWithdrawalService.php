@@ -62,6 +62,8 @@ use InvalidArgumentException;
  * Withdraws a decision without losing what it decided.
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+ *
+ * @psalm-api Reached from DecisionWithdrawFlow, whose own entry is a routes.php controller psalm cannot see.
  */
 final class DecisionWithdrawalService {
 	/**

@@ -56,6 +56,8 @@ use OCP\Share\IShare;
  * Derive and release the caption track of a meeting's broadcast.
  *
  * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	/**

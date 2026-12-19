@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * auto-creates draft Minutes if needed, and links decisions to minutes.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class LiveDecisionService implements LiveDecisionServiceInterface {
 	/**

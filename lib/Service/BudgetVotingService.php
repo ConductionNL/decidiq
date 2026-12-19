@@ -46,6 +46,8 @@ use RuntimeException;
  * tallies.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class BudgetVotingService implements BudgetVotingServiceInterface {
 	/**

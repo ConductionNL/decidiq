@@ -42,6 +42,8 @@ use OCP\IL10N;
  * An archivist's per-dossier Selectielijst category.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class DossierCategory implements DossierCategoryInterface {
 	/**
