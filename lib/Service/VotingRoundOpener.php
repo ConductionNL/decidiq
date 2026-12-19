@@ -180,56 +180,18 @@ class VotingRoundOpener {
 	 * @spec openspec/changes/archive/2026-11-20-capability-rows-get-requirements/specs/meeting-management/spec.md#requirement-a-body-limits-which-voting-methods-its-meetings-may-use
 	 */
 	public function openVotingRound(VotingRoundRequest $request): array {
-		$roundRules = $request->rules();
-		$subjectType = $roundRules->subjectType;
-		$meetingId = $request->meetingId;
-		$motionId = $request->motionId;
-		$revoteOfRoundId = $request->revoteOfRoundId();
-
-		// Resolution order per rule: the chair's pick (non-null), then the meeting
-		// type's threshold, then the template of the body (named, else the
-		// meeting's), then the built-in default. Unknown values are rejected.
-		$bodyId = ($roundRules->governanceBodyId ?? $this->ruleSource->bodyIdOf(meetingId: $meetingId));
-		$rules = $this->preflight->resolveRules(
-			governanceBodyId: $bodyId,
-			voteThreshold: ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $meetingId)),
-			abstentionHandling: $roundRules->abstentionHandling,
-			tieBreakRule: $roundRules->tieBreakRule,
-			subjectType: $subjectType
-		);
-
-		// The body may limit the methods its meetings use; checked before anything is written.
-		$this->preflight->assertMethodAllowed(governanceBodyId: $bodyId, votingMethod: $request->votingMethod);
-
+		$meetingId  = $request->meetingId;
+		$rules      = $this->resolvedRules(request: $request);
 		$quorumWith = $this->quorumOrRefuse(meetingId: $meetingId);
-
-		// Revote-once guard: the referenced round must be a tied revote-rule round
-		// that has not been revoted before (fail closed on every mismatch).
-		if ($revoteOfRoundId !== null) {
-			$this->preflight->assertRevoteAllowed(revoteOfRoundId: $revoteOfRoundId);
-		}
-
-		// Checked before anything is written, so a refusal leaves no round.
-		$options = $this->roundOptions(request: $request, tieBreakRule: (string)$rules['tieBreakRule']);
-
-		// Parliamentary ordering (motion-amendment spec) and the lifecycle
-		// transition below apply to fresh rounds only: a revote re-opens a
-		// question that was already in order and never left 'voting'.
-		if ($request->isFreshRound() === true) {
-			$this->amendmentOrder->assertOrdering(subjectId: $motionId, subjectType: $subjectType);
-		}
+		$options    = $this->openingChecks(request: $request, rules: $rules);
 
 		// A voting group stands for its members who are participants of this
 		// meeting (REQ-VGP-002); refused before anything is written when it
 		// cannot be used. Its left-out members are reported (REQ-VGP-005).
-		$group = $this->groupParticipants(request: $request, governanceBodyId: $roundRules->governanceBodyId);
+		$group = $this->groupParticipants(request: $request, governanceBodyId: $request->rules()->governanceBodyId);
 
-		// Preset UUIDs are validated against active memberships; the eligible
-		// ones become participant relations, a substituted seat as its substitute (REQ-MSW-002).
-		$chosen = ($group['participantIds'] ?? $request->presetParticipantIds());
-		$presetIds = $this->ruleSource->seatHoldersFor(meetingId: $meetingId, participantIds: $chosen);
-		$presets = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
-		$resolution = new VotingRoundResolution(rules: $rules, quorumWith: $quorumWith, participantIds: $presets['eligible']);
+		$presets     = $this->presetsFor(request: $request, group: $group);
+		$resolution  = new VotingRoundResolution(rules: $rules, quorumWith: $quorumWith, participantIds: $presets['eligible']);
 		$votingRound = $this->withOptions(votingRound: $resolution->roundPayload(request: $request), options: $options);
 
 		$created = $this->objectService()->saveObject(
@@ -238,7 +200,7 @@ class VotingRoundOpener {
 		);
 
 		if ($request->isFreshRound() === true) {
-			$this->preflight->transitionSubjectToVoting(subjectId: $motionId, subjectType: $subjectType);
+			$this->preflight->transitionSubjectToVoting(subjectId: $request->motionId, subjectType: $request->rules()->subjectType);
 		}
 
 		// ObjectService::saveObject() returns an ObjectEntity; normalise to an array so the
@@ -254,14 +216,95 @@ class VotingRoundOpener {
 		// fanned out to each participant's active absence delegate.
 		$this->notifier->announce(
 			round: $result,
-			motionId: $motionId,
+			motionId: $request->motionId,
 			meetingId: $meetingId,
 			closedAt: $request->closedAt(),
-			subjectType: $subjectType
+			subjectType: $request->rules()->subjectType
 		);
 
 		return $result;
 	}//end openVotingRound()
+
+	/**
+	 * The round's rules, resolved, with the body's allowed voting methods enforced.
+	 *
+	 * Resolution order per rule: the chair's pick (non-null), then the meeting
+	 * type's threshold, then the template of the body (named, else the
+	 * meeting's), then the built-in default. Unknown values are rejected.
+	 *
+	 * @param VotingRoundRequest $request The request.
+	 *
+	 * @return array<string, mixed> The resolved rules
+	 *
+	 * @throws \InvalidArgumentException When a rule value is outside its enum.
+	 * @throws RuntimeException          When the body does not allow the voting method.
+	 */
+	private function resolvedRules(VotingRoundRequest $request): array {
+		$roundRules = $request->rules();
+		$meetingId  = $request->meetingId;
+		$bodyId     = ($roundRules->governanceBodyId ?? $this->ruleSource->bodyIdOf(meetingId: $meetingId));
+		$rules      = $this->preflight->resolveRules(
+			governanceBodyId: $bodyId,
+			voteThreshold: ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $meetingId)),
+			abstentionHandling: $roundRules->abstentionHandling,
+			tieBreakRule: $roundRules->tieBreakRule,
+			subjectType: $roundRules->subjectType
+		);
+
+		// The body may limit the methods its meetings use; checked before anything is written.
+		$this->preflight->assertMethodAllowed(governanceBodyId: $bodyId, votingMethod: $request->votingMethod);
+
+		return $rules;
+	}//end resolvedRules()
+
+	/**
+	 * The revote guard, the round's options and the parliamentary ordering, all checked before anything is written.
+	 *
+	 * @param VotingRoundRequest   $request The request.
+	 * @param array<string, mixed> $rules   The resolved rules.
+	 *
+	 * @return array<string, mixed> The round's options
+	 *
+	 * @throws RuntimeException When the revote guard or the amendment ordering refuses.
+	 */
+	private function openingChecks(VotingRoundRequest $request, array $rules): array {
+		// Revote-once guard: the referenced round must be a tied revote-rule round
+		// that has not been revoted before (fail closed on every mismatch).
+		$revoteOfRoundId = $request->revoteOfRoundId();
+		if ($revoteOfRoundId !== null) {
+			$this->preflight->assertRevoteAllowed(revoteOfRoundId: $revoteOfRoundId);
+		}
+
+		$options = $this->roundOptions(request: $request, tieBreakRule: (string)$rules['tieBreakRule']);
+
+		// Parliamentary ordering (motion-amendment spec) and the lifecycle
+		// transition apply to fresh rounds only: a revote re-opens a
+		// question that was already in order and never left 'voting'.
+		if ($request->isFreshRound() === true) {
+			$this->amendmentOrder->assertOrdering(subjectId: $request->motionId, subjectType: $request->rules()->subjectType);
+		}
+
+		return $options;
+	}//end openingChecks()
+
+	/**
+	 * The preset participants split into eligible and excluded.
+	 *
+	 * Preset UUIDs (the group's members, else the request's) are validated against
+	 * active memberships; the eligible ones become participant relations, a
+	 * substituted seat as its substitute (REQ-MSW-002).
+	 *
+	 * @param VotingRoundRequest        $request The request.
+	 * @param array<string, mixed>|null $group   The voting group's participants, or null without a group.
+	 *
+	 * @return array{eligible: list<string>, excluded: list<string>}
+	 */
+	private function presetsFor(VotingRoundRequest $request, ?array $group): array {
+		$chosen    = ($group['participantIds'] ?? $request->presetParticipantIds());
+		$presetIds = $this->ruleSource->seatHoldersFor(meetingId: $request->meetingId, participantIds: $chosen);
+
+		return $this->preflight->splitPresetParticipants(meetingId: $request->meetingId, presetIds: $presetIds);
+	}//end presetsFor()
 
 	/**
 	 * The quorum outcome; refused when the meeting has no quorum.
