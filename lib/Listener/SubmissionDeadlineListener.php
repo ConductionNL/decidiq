@@ -298,7 +298,29 @@ class SubmissionDeadlineListener implements IEventListener {
 	 * @return string|null The referenced id, or null
 	 */
 	private function extractReference(array $row, string $property, string $relationSchema): ?string {
-		$ref = ($row[$property] ?? null);
+		$ref = self::idOf(ref: ($row[$property] ?? null));
+		if ($ref !== null) {
+			return $ref;
+		}
+
+		foreach (($row['relations'] ?? []) as $relation) {
+			$relId = self::relationId(relation: $relation, schema: $relationSchema);
+			if ($relId !== null) {
+				return $relId;
+			}
+		}
+
+		return null;
+	}//end extractReference()
+
+	/**
+	 * The id in a reference: a non-empty string, or an array's `id` / `uuid`.
+	 *
+	 * @param mixed $ref The reference.
+	 *
+	 * @return string|null The id, or null
+	 */
+	private static function idOf(mixed $ref): ?string {
 		if (is_string($ref) === true && $ref !== '') {
 			return $ref;
 		}
@@ -310,17 +332,24 @@ class SubmissionDeadlineListener implements IEventListener {
 			}
 		}
 
-		foreach (($row['relations'] ?? []) as $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === $relationSchema) {
-				$relId = ($relation['id'] ?? $relation['uuid'] ?? '');
-				if ($relId !== '') {
-					return (string)$relId;
-				}
-			}
+		return null;
+	}//end idOf()
+
+	/**
+	 * The id of a relations entry when it points at the given schema.
+	 *
+	 * @param mixed  $relation The relations entry.
+	 * @param string $schema   Relations schema slug to match.
+	 *
+	 * @return string|null The id, or null for another schema or no id
+	 */
+	private static function relationId(mixed $relation, string $schema): ?string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== $schema) {
+			return null;
 		}
 
-		return null;
-	}//end extractReference()
+		return self::idOf(ref: $relation);
+	}//end relationId()
 
 	/**
 	 * Resolve the meeting's submission window as unix timestamps, in one lookup.
