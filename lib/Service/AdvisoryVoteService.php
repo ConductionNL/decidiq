@@ -103,52 +103,10 @@ class AdvisoryVoteService {
 		}
 
 		$objectService = $this->objectService();
+		$ballot        = ['proposalId' => $proposalId, 'voterId' => $voterId, 'value' => $value];
+		$this->assertFirstVote(objectService: $objectService, ballot: $ballot);
 
-		// Duplicate detection — reuse the relation filter (the statutory dedup path):
-		// scope to the proposal, then to the voterId.
-		//
-		// The filter key comes from ObjectRelationFilter::filterFor(), NOT from the
-		// schema slug. `_relations.budget-proposal` — what this call site used to
-		// hand-write — can never match: OpenRegister keys the `_relations` JSONB by
-		// the property path it walked (`relations.0.id`), never by the related
-		// schema's slug, so the query returned ZERO rows on a healthy HTTP 200 and
-		// this guard let every duplicate through. Measured on a live instance:
-		// voting twice as the same user produced two CitizenVote rows sharing one
-		// idempotency slug, both answered 201.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('citizen-vote');
-		$existing = $this->relationFilter->matching(
-			entities: $objectService->findAll(
-				[
-					'filters' => ($this->relationFilter->filterFor(targetId: $proposalId) + ['voterId' => $voterId]),
-				]
-			),
-			schema: 'budget-proposal',
-			targetId: $proposalId
-		);
-		foreach ($existing as $existingEntity) {
-			$existingVote = $existingEntity->jsonSerialize();
-			if ((string)($existingVote['voterId'] ?? '') === $voterId) {
-				throw new RuntimeException('Citizen has already voted on this proposal');
-			}
-		}
-
-		// Atomic upsert via deterministic slug (same idempotency strategy as castVote()).
-		$idempotencySlug = 'cvote-' . substr($proposalId, 0, 8) . '-' . substr(hash('sha256', $voterId), 0, 16);
-
-		$vote = [
-			'@self' => ['slug' => $idempotencySlug],
-			'voteValue' => $value,
-			'voterId' => $voterId,
-			'proposalId' => $proposalId,
-			'weight' => 1,
-			'isProxy' => false,
-			'castAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'relations' => [
-				['register' => 'decidiq', 'schema' => 'budget-proposal', 'id' => $proposalId],
-			],
-		];
-
+		$vote  = self::voteRow(ballot: $ballot);
 		$saved = $objectService->saveObject(
 			object: $vote,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'citizen-vote'))
@@ -166,6 +124,84 @@ class AdvisoryVoteService {
 		];
 
 	}//end applyAdvisoryTally()
+
+	/**
+	 * Refuse a second advisory vote by the same citizen on the same proposal.
+	 *
+	 * @param object                                                $objectService OpenRegister's object service.
+	 * @param array{proposalId: string, voterId: string, value: string} $ballot        The ballot.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the citizen has already voted.
+	 */
+	private function assertFirstVote(object $objectService, array $ballot): void {
+		foreach ($this->existingVotes(objectService: $objectService, ballot: $ballot) as $existingEntity) {
+			$existingVote = $existingEntity->jsonSerialize();
+			if ((string)($existingVote['voterId'] ?? '') === $ballot['voterId']) {
+				throw new RuntimeException('Citizen has already voted on this proposal');
+			}
+		}
+	}//end assertFirstVote()
+
+	/**
+	 * The citizen's earlier votes on the proposal.
+	 *
+	 * Duplicate detection — reuse the relation filter (the statutory dedup path):
+	 * scope to the proposal, then to the voterId.
+	 *
+	 * The filter key comes from ObjectRelationFilter::filterFor(), NOT from the
+	 * schema slug. `_relations.budget-proposal` — what this call site used to
+	 * hand-write — can never match: OpenRegister keys the `_relations` JSONB by
+	 * the property path it walked (`relations.0.id`), never by the related
+	 * schema's slug, so the query returned ZERO rows on a healthy HTTP 200 and
+	 * this guard let every duplicate through. Measured on a live instance:
+	 * voting twice as the same user produced two CitizenVote rows sharing one
+	 * idempotency slug, both answered 201.
+	 *
+	 * @param object                                                $objectService OpenRegister's object service.
+	 * @param array{proposalId: string, voterId: string, value: string} $ballot        The ballot.
+	 *
+	 * @return array<int, object>
+	 */
+	private function existingVotes(object $objectService, array $ballot): array {
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('citizen-vote');
+
+		return $this->relationFilter->matching(
+			entities: $objectService->findAll(
+				[
+					'filters' => ($this->relationFilter->filterFor(targetId: $ballot['proposalId']) + ['voterId' => $ballot['voterId']]),
+				]
+			),
+			schema: 'budget-proposal',
+			targetId: $ballot['proposalId']
+		);
+	}//end existingVotes()
+
+	/**
+	 * The CitizenVote row, with a deterministic slug for an atomic upsert (same idempotency strategy as castVote()).
+	 *
+	 * @param array{proposalId: string, voterId: string, value: string} $ballot The ballot.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function voteRow(array $ballot): array {
+		$proposalId = $ballot['proposalId'];
+
+		return [
+			'@self' => ['slug' => 'cvote-' . substr($proposalId, 0, 8) . '-' . substr(hash('sha256', $ballot['voterId']), 0, 16)],
+			'voteValue' => $ballot['value'],
+			'voterId' => $ballot['voterId'],
+			'proposalId' => $proposalId,
+			'weight' => 1,
+			'isProxy' => false,
+			'castAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'relations' => [
+				['register' => 'decidiq', 'schema' => 'budget-proposal', 'id' => $proposalId],
+			],
+		];
+	}//end voteRow()
 
 	/**
 	 * Recount advisory CitizenVotes for a BudgetProposal and persist the tally.
