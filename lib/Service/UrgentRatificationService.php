@@ -115,21 +115,18 @@ class UrgentRatificationService {
 			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
 		}
 
-		$stages = $this->rows(
-			result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
+		$stages = self::stageScan(
+			stages: $this->rows(
+				result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
+			)
 		);
-		$last   = 0;
-		foreach ($stages as $stage) {
-			if (($stage['stageType'] ?? '') === 'ratifying') {
-				return ['stage' => $stage, 'agendaItem' => null, 'meeting' => null];
-			}
-
-			$last = max($last, (int)($stage['sequence'] ?? 0));
+		if ($stages['ratifying'] !== null) {
+			return ['stage' => $stages['ratifying'], 'agendaItem' => null, 'meeting' => null];
 		}
 
 		$stage = $this->save(objectService: $objectService, schema: 'decision-stage', object: [
 			'decision'          => $decisionId,
-			'sequence'          => ($last + 1),
+			'sequence'          => ($stages['last'] + 1),
 			'stageType'         => 'ratifying',
 			'status'            => 'pending',
 			'mandatory'         => true,
@@ -146,6 +143,28 @@ class UrgentRatificationService {
 
 		return $this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
 	}//end appendRatification()
+
+	/**
+	 * A decision's ratifying stage if it has one, and the highest sequence among its stages.
+	 *
+	 * @param array<int, array<string, mixed>> $stages The decision's stages.
+	 *
+	 * @return array{ratifying: array<string, mixed>|null, last: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
+	 */
+	private static function stageScan(array $stages): array {
+		$last = 0;
+		foreach ($stages as $stage) {
+			if (($stage['stageType'] ?? '') === 'ratifying') {
+				return ['ratifying' => $stage, 'last' => $last];
+			}
+
+			$last = max($last, (int)($stage['sequence'] ?? 0));
+		}
+
+		return ['ratifying' => null, 'last' => $last];
+	}//end stageScan()
 
 	/**
 	 * Place every pending ratification of a meeting's body on that meeting.
