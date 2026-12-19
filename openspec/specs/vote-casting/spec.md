@@ -147,6 +147,8 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 
 #### Scenario: A member's own vote is not overwritten
 
+@e2e exclude a server-side refusal (409) that writes nothing; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testAMembersOwnVoteIsNotOverwritten) (phpunit)
+
 - GIVEN Bakker cast a vote `for` from their own account before the round became a paper vote
 - WHEN `griffier1` posts a list that records Bakker as `against`
 - THEN the response is 409 and names Bakker
@@ -159,6 +161,8 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 - THEN the response is 400 and says a secret ballot cannot be recorded by name
 
 #### Scenario: Only the round's own chair or secretary
+
+@e2e exclude an API refusal (403) that writes nothing; proven by tests/Unit/Controller/NamedVotesControllerTest.php (testOnlyTheRoundsOwnChairOrSecretary) (phpunit)
 
 - GIVEN `member1` is a member of M without a presiding role
 - WHEN `member1` posts recorded votes to a round in M

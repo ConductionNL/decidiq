@@ -265,6 +265,8 @@ The proof package of a meeting SHALL hold the approved minutes, the result of ev
 
 #### Scenario: Minutes not yet approved
 
+@e2e exclude the server-built proof package; proven by tests/Unit/Service/ProofPackageServiceTest.php (testMinutesNotYetApprovedAreNamedWithTheirState) (phpunit)
+
 - **GIVEN** a meeting whose minutes are still a draft
 - **WHEN** the secretary makes the proof package
 - **THEN** the package says the minutes are not approved and names their current state, instead of leaving them out silently

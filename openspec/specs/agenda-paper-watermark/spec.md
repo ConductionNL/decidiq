@@ -11,6 +11,8 @@ The rule for this pass says a row covered by an archived change and still `none`
 A meeting SHALL carry `watermarkPapers` with the values `automatic`, `on` and `off`, and an optional `watermarkText`. With `automatic`, papers SHALL be stamped when the meeting is not public or when an active confidentiality restriction targets the agenda item or the paper.
 
 #### Scenario: A closed session stamps by default
+
+@e2e exclude the stamping policy of the seeded closed session; proven by tests/Unit/Service/PaperWatermarkPolicyTest.php (testTheExampleClosedSessionStampsItsPapers) (phpunit)
 - GIVEN the griffier creates a meeting that is not public and leaves watermarking on automatic
 - WHEN a member opens one of its papers
 - THEN the paper is stamped
@@ -39,6 +41,8 @@ When a paper must be stamped, decidiq SHALL serve it only as a PDF with the read
 When decidiq assembles the meeting package for a user and a paper must be stamped, each such paper in the package SHALL be stamped for that user.
 
 #### Scenario: A member takes the package of a closed session
+
+@e2e exclude the server-built package; proven by tests/Unit/Service/MeetingPackageServiceTest.php (testTheClosedSessionPackageIsStampedForWhoTakesIt) (phpunit)
 - GIVEN the closed session Besloten vergadering grondzaken with three papers
 - WHEN council member Jan assembles the meeting package
 - THEN the three papers in his package carry his name and the date

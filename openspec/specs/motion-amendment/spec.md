@@ -193,6 +193,8 @@ Built after the fact (spec written 2026-10-07, matrix row mot-20, #1394): `lib/S
 
 #### Scenario: An adopted amendment replaces its passage
 
+@e2e exclude the server-side motion text; proven by tests/Unit/Service/MotionServiceTest.php (testApplyAmendmentReplacesTheTargetPassage) (phpunit)
+
 - GIVEN the motion "Verlichting fietspaden 2027" with the text "Een krediet van 640.000 euro beschikbaar stellen."
 - AND an amendment with `targetPassage` "640.000 euro" and `proposedText` "735.000 euro"
 - WHEN the amendment's voting round closes as adopted

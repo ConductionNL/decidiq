@@ -143,6 +143,8 @@ An agenda item under an imposed or ratified confidentiality restriction (scope i
 - THEN item 3 is on the published agenda with its papers
 
 #### Scenario: Unreadable restrictions stop the publication
+
+@e2e exclude a server-side publication refusal; proven by tests/Unit/Service/PublicationPapersTest.php (testRestrictionsThatCannotBeReadStopThePublication) (phpunit)
 - GIVEN the confidentiality restrictions cannot be read
 - WHEN the clerk publishes the agenda
 - THEN the publication is refused with a message, no payload is stored, nothing reaches the catalogue and no paper is made public

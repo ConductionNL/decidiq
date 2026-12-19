@@ -90,6 +90,8 @@ Candidate C-decisions-13, `must`, one driven passer (dimpact-zac).
 
 #### Scenario: A verdict without a ground is refused
 
+@e2e exclude a validation refusal; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAnInadmissibleVerdictWithNoGroundIsRefused) (phpunit)
+
 - **GIVEN** the same intake step
 - **WHEN** `niet-ontvankelijk` is recorded with no ground
 - **THEN** validation refuses it and names the missing ground
@@ -111,6 +113,8 @@ Candidate C-decisions-2, `must`, one driven passer (dimpact-zac).
 - **THEN** the decision reads as withdrawn, names the party, and still shows the original outcome
 
 #### Scenario: A withdrawal without an actor kind is refused
+
+@e2e exclude a validation refusal; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAWithdrawalWithNoActorKindIsRefused) (phpunit)
 
 - **GIVEN** a granted decision
 - **WHEN** a withdrawal is saved with no `withdrawnBy`
@@ -160,6 +164,8 @@ Candidate C-decisions-25, `must`, matrix hole, two driven passers
 - **THEN** the decision carries the clause naming bezwaar, six weeks and the college
 
 #### Scenario: A type with no remedy declaration cannot be published
+
+@e2e exclude a publication refusal; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testATypeWithNoDeclarationCannotBePublished) (phpunit)
 
 - **GIVEN** a decision type with `legalRemedies` unset
 - **WHEN** an administrator publishes it
