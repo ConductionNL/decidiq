@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
  *  - create-decision is IDEMPOTENT on (sourceApp, subjectRegister, subjectSchema, subjectId, externalReference).
  *
  * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class DecisionIntegrationService implements DecisionIntegrationServiceInterface {
 

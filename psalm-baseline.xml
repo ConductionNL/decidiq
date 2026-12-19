@@ -1705,10 +1705,6 @@
       <code><![CDATA[public function getOutcomeEnvelope(string $decisionId): ?array {]]></code>
       <code><![CDATA[public function registerOutcomeCallback(string $decisionId, string $callbackUrl, string $actorId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[isPrivateHost]]></code>
-      <code><![CDATA[isRegistryConsumer]]></code>
-    </UnusedMethod>
   </file>
   <file src="lib/Service/DecisionLifecycleService.php">
     <MissingOverrideAttribute>
