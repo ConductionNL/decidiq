@@ -158,19 +158,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 			return ['success' => false, 'message' => $result['message']];
 		}
 
-		$this->objectService->saveObject(
-			object: array_merge(
-				$data,
-				[
-					'signingRequestId' => (string)($result['requestId'] ?? ''),
-					'signingStatus' => 'sent',
-				]
-			),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-				uuid: $subjectId
-			)
-		);
+		$this->markSent(record: ['schema' => $schema, 'id' => $subjectId, 'data' => $data], requestId: (string)($result['requestId'] ?? ''));
 
 		return [
 			'success' => true,
@@ -179,6 +167,24 @@ class SigningRoundService implements SigningRoundServiceInterface {
 			'signingUrl' => $result['signingUrl'],
 		];
 	}//end send()
+
+	/**
+	 * Record on the subject that it was sent for signature.
+	 *
+	 * @param array{schema: string, id: string, data: array<string, mixed>} $record    The subject's schema, id and stored data
+	 * @param string                                                       $requestId The signing request id
+	 *
+	 * @return void
+	 */
+	private function markSent(array $record, string $requestId): void {
+		$this->objectService->saveObject(
+			object: array_merge($record['data'], ['signingRequestId' => $requestId, 'signingStatus' => 'sent']),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: $record['schema']),
+				uuid: $record['id']
+			)
+		);
+	}//end markSent()
 
 	/**
 	 * Ask the signing service about a record that is out for signature and,
