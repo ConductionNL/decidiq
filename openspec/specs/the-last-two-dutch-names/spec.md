@@ -13,6 +13,8 @@ The app SHALL NOT declare a schema, or a property, named in one country's word f
 
 #### Scenario: A company records a delegation
 
+@e2e exclude the declared schema is the whole behaviour, there is no screen to drive; proven by tests/Unit/Settings/TheLastTwoDutchNamesRegisterTest.php (testACompanyRecordsADelegationInPlainWords) (phpunit)
+
 - **WHEN** a board delegates spending authority to a director
 - **THEN** it is an authority delegation, with a delegating body and a delegate, in those words
 
