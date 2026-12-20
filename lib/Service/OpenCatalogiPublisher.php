@@ -123,24 +123,59 @@ class OpenCatalogiPublisher {
 	private function referenceOf(mixed $publication): string {
 		// A declared getUuid() (a typed wrapper) still wins; ObjectEntity itself
 		// answers it only through __call(), so it is read from jsonSerialize().
-		if (is_object($publication) === true && method_exists($publication, 'getUuid') === true) {
-			$uuid = $publication->getUuid();
-			if (is_string($uuid) === true && $uuid !== '') {
-				return $uuid;
-			}
+		$reference = $this->declaredUuidOf(publication: $publication);
+		if ($reference === '') {
+			$reference = $this->serializedIdOf(publication: $publication);
 		}
 
-		if (is_object($publication) === true && method_exists($publication, 'jsonSerialize') === true) {
-			$data = $publication->jsonSerialize();
-			$id = ($data['id'] ?? $data['uuid'] ?? ($data['@self']['id'] ?? null));
-			if (is_string($id) === true && $id !== '') {
-				return $id;
-			}
+		if ($reference !== '') {
+			return $reference;
 		}
 
 		$this->logger->warning('Decidiq publication: OpenCatalogi publication has no derivable reference', ['type' => get_debug_type($publication)]);
 		return '';
 	}//end referenceOf()
+
+	/**
+	 * The uuid a publication declares through its own getUuid(), or ''.
+	 *
+	 * @param mixed $publication The saveObject() return value.
+	 *
+	 * @return string
+	 */
+	private function declaredUuidOf(mixed $publication): string {
+		if (is_object($publication) === false || method_exists($publication, 'getUuid') === false) {
+			return '';
+		}
+
+		$uuid = $publication->getUuid();
+		if (is_string($uuid) === false) {
+			return '';
+		}
+
+		return $uuid;
+	}//end declaredUuidOf()
+
+	/**
+	 * The id, uuid or @self.id a publication serialises, or ''.
+	 *
+	 * @param mixed $publication The saveObject() return value.
+	 *
+	 * @return string
+	 */
+	private function serializedIdOf(mixed $publication): string {
+		if (is_object($publication) === false || method_exists($publication, 'jsonSerialize') === false) {
+			return '';
+		}
+
+		$data = $publication->jsonSerialize();
+		$id   = ($data['id'] ?? $data['uuid'] ?? ($data['@self']['id'] ?? null));
+		if (is_string($id) === false) {
+			return '';
+		}
+
+		return $id;
+	}//end serializedIdOf()
 
 	/**
 	 * Retract a previously-created catalog publication.
