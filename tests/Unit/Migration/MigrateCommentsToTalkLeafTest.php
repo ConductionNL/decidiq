@@ -249,6 +249,42 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	}//end testRunArchivesCommentWhenTalkAbsent()
 
 	/**
+	 * The closing summary counts a fresh comment as migrated and an
+	 * already-migrated one as skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 */
+	public function testRunSummaryCountsMigratedAndSkippedComments(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(false);
+
+		$objectService = $this->makeRecordingObjectService(
+			legacyComments: [
+				['id' => 'comment-1', 'text' => 'Fresh.', 'target' => 'decidesk:motion:motion-1'],
+				['id' => 'comment-2', 'text' => 'Done.', 'target' => 'decidesk:motion:motion-1', '_migratedToTalkLeaf' => true],
+			]
+		);
+		$this->container->method('get')->willReturn($objectService);
+
+		$infos = [];
+		$this->output->method('info')->willReturnCallback(
+			function (string $message) use (&$infos): void {
+				$infos[] = $message;
+			}
+		);
+
+		$this->migration->run(output: $this->output);
+
+		self::assertContains(
+			needle: 'Decidiq Comment migration complete: 1 migrated, 1 skipped.',
+			haystack: $infos
+		);
+
+	}//end testRunSummaryCountsMigratedAndSkippedComments()
+
+	/**
 	 * When OR ObjectService cannot be resolved, the migration exits cleanly.
 	 *
 	 * @return void
