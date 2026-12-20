@@ -95,15 +95,10 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 			$policy = $body['policy'];
 		}
 
-		$attendance = ($body['attendance'] ?? 'counts');
-		if (in_array($attendance, self::ATTENDANCE_POLICIES, true) === false) {
-			$attendance = 'counts';
-		}
-
 		return [
 			'catalog' => (string)($body['catalog'] ?? ''),
 			'policy' => $policy,
-			'attendance' => $attendance,
+			'attendance' => $this->attendanceOf(body: $body),
 		];
 
 	}//end getForBody()
@@ -168,15 +163,10 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	private function cleanBody(array $body): array {
-		$attendance = ($body['attendance'] ?? 'counts');
-		if (in_array($attendance, self::ATTENDANCE_POLICIES, true) === false) {
-			$attendance = 'counts';
-		}
-
 		return [
 			'catalog' => (string)($body['catalog'] ?? ''),
 			'policy' => $this->cleanPolicy(rawPolicy: ($body['policy'] ?? [])),
-			'attendance' => $attendance,
+			'attendance' => $this->attendanceOf(body: $body),
 		];
 	}//end cleanBody()
 
@@ -204,4 +194,22 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 
 		return $policy;
 	}//end cleanPolicy()
+
+	/**
+	 * The body's attendance policy, 'counts' unless it names a known one.
+	 *
+	 * @param array<string,mixed> $body The body's configuration.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/public-publication/spec.md
+	 */
+	private function attendanceOf(array $body): string {
+		$attendance = ($body['attendance'] ?? 'counts');
+		if (in_array($attendance, self::ATTENDANCE_POLICIES, true) === false) {
+			return 'counts';
+		}
+
+		return $attendance;
+	}//end attendanceOf()
 }//end class
