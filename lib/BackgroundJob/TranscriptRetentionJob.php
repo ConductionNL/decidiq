@@ -164,36 +164,15 @@ class TranscriptRetentionJob extends TimedJob {
 			return 'purged';
 		}
 
-		$meetingId = $this->resolveMeetingId(transcript: $transcript);
-		if ($meetingId === null) {
-			return $currentState;
-		}
-
-		$meeting = $this->fetchObject(objectService: $objectService, id: $meetingId, schema: 'meeting');
-		if ($meeting === null) {
-			return $currentState;
-		}
-
-		$approvedAt = $this->resolveMinutesApprovedAt(objectService: $objectService, meetingId: $meetingId);
-		if ($approvedAt === null) {
-			// Minutes not approved yet — retention window has not started.
-			return $currentState;
-		}
-
-		[$policy, $days] = $this->resolveBodyPolicy(objectService: $objectService, meeting: $meeting);
-		if ($policy === 'keep') {
-			return $currentState;
-		}
-
-		$threshold = $approvedAt->modify('+' . $days . ' days');
-		if ($now < $threshold) {
+		$retention = $this->retentionOf(objectService: $objectService, transcript: $transcript);
+		if ($this->isDue(retention: $retention, now: $now) === false) {
 			return $currentState;
 		}
 
 		[$transcript, $currentState, $deleted] = $this->applyDeletions(
 			transcript: $transcript,
 			state: $currentState,
-			policy: $policy
+			policy: $retention['policy']
 		);
 
 		if ($deleted === []) {
@@ -201,6 +180,66 @@ class TranscriptRetentionJob extends TimedJob {
 		}
 
 		$transcript['retentionState'] = $currentState;
+		$this->saveTranscript(objectService: $objectService, transcript: $transcript);
+		$this->appendAudit(meetingId: $retention['meetingId'], deleted: $deleted, policy: $retention['policy']);
+
+		return $currentState;
+	}//end enforceForTranscript()
+
+	/**
+	 * The retention a transcript falls under: its meeting, the body's policy
+	 * and the moment that policy takes effect; [] while the meeting is
+	 * unknown or its minutes are not approved.
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $transcript    The Transcript object.
+	 *
+	 * @return array{meetingId: string, policy: string, threshold: DateTimeImmutable}|array{}
+	 */
+	private function retentionOf(object $objectService, array $transcript): array {
+		$meetingId = $this->resolveMeetingId(transcript: $transcript);
+		if ($meetingId === null) {
+			return [];
+		}
+
+		$meeting = $this->fetchObject(objectService: $objectService, id: $meetingId, schema: 'meeting');
+		if ($meeting === null) {
+			return [];
+		}
+
+		// Minutes not approved yet: the retention window has not started.
+		$approvedAt = $this->resolveMinutesApprovedAt(objectService: $objectService, meetingId: $meetingId);
+		if ($approvedAt === null) {
+			return [];
+		}
+
+		[$policy, $days] = $this->resolveBodyPolicy(objectService: $objectService, meeting: $meeting);
+
+		return ['meetingId' => $meetingId, 'policy' => $policy, 'threshold' => $approvedAt->modify('+' . $days . ' days')];
+	}//end retentionOf()
+
+	/**
+	 * Whether a retention calls for deleting now: it is known, not 'keep',
+	 * and its moment has come.
+	 *
+	 * @param array<string,mixed> $retention The retention from retentionOf().
+	 * @param DateTimeImmutable   $now       Current time.
+	 *
+	 * @return bool
+	 */
+	private function isDue(array $retention, DateTimeImmutable $now): bool {
+		return $retention !== [] && $retention['policy'] !== 'keep' && $now >= $retention['threshold'];
+	}//end isDue()
+
+	/**
+	 * Save a transcript with its new retention state.
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $transcript    The Transcript object.
+	 *
+	 * @return void
+	 */
+	private function saveTranscript(object $objectService, array $transcript): void {
 		$objectService->saveObject(
 			object: $transcript,
 			options: new ObjectSaveOptions(
@@ -208,11 +247,7 @@ class TranscriptRetentionJob extends TimedJob {
 				uuid: $this->objectId(object: $transcript)
 			)
 		);
-
-		$this->appendAudit(meetingId: $meetingId, deleted: $deleted, policy: $policy);
-
-		return $currentState;
-	}//end enforceForTranscript()
+	}//end saveTranscript()
 
 	/**
 	 * Delete the files the policy calls for and advance the retention state.
