@@ -57,6 +57,7 @@ The system SHALL provide an idempotent migration that, for each existing in-app 
 - **THEN** the legacy `Task` object is set to an archived state and remains queryable for audit
 
 #### Scenario: Migration is idempotent
+@e2e exclude a data migration with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: a re-run creates no second VTODO for an already-migrated object) (phpunit)
 - **GIVEN** the migration has already run
 - **WHEN** it runs again
 - **THEN** no duplicate VTODOs or deck cards are created and already-archived objects are skipped
@@ -179,11 +180,13 @@ and SHALL skip already-marked objects on re-run, creating no duplicate VTODOs. L
 soft-archived (never hard-deleted) and only AFTER their VTODO is confirmed created.
 
 #### Scenario: Re-run creates no duplicates
+@e2e exclude a data migration with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: a legacy object already marked finds its VTODO and no second one is created) (phpunit)
 - GIVEN a legacy object already migrated (marked)
 - WHEN the migration runs again
 - THEN no second VTODO is created for it and it is skipped.
 
 #### Scenario: Archive only after VTODO confirmed
+@e2e exclude a data migration with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testAFailedWriteLeavesTheLegacyObjectIntact: a failed VTODO write neither marks nor archives; testALegacyTaskBecomesAVtodoThenIsMarkedAndArchived: after success the legacy object is soft-deleted with permanent false) (phpunit)
 - GIVEN a legacy object being migrated
 - WHEN VTODO creation fails
 - THEN the legacy object is NOT archived and is left for retry
