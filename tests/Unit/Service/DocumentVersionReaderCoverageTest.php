@@ -178,6 +178,25 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	}//end testARootFileLooksInTheVersionsRoot()
 
 	/**
+	 * A file outside files/ or without an owner has no versions folder, so
+	 * none is looked up, even where one would hold matching versions.
+	 *
+	 * @return void
+	 */
+	public function testAFileOutsideFilesOrWithoutOwnerLooksUpNoVersions(): void {
+		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder->method('getDirectoryListing')->willReturn([$this->named(name: 'Nota.pdf.v1')]);
+
+		foreach ([$this->file(internal: 'appdata/Nota.pdf'), $this->file(internal: 'files/Nota.pdf', owned: false)] as $file) {
+			$asked   = null;
+			$current = $this->reader(node: $file, versions: $folder, asked: $asked)->current(userId: 'carol', fileId: 5);
+
+			self::assertNull(actual: $asked);
+			self::assertSame(expected: 'v1', actual: $current['versionLabel']);
+		}
+	}//end testAFileOutsideFilesOrWithoutOwnerLooksUpNoVersions()
+
+	/**
 	 * No versions folder, a versions path that is a file, no owner or a
 	 * file outside files/ all mean no earlier version.
 	 *
