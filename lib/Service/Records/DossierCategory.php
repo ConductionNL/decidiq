@@ -97,35 +97,55 @@ class DossierCategory implements DossierCategoryInterface {
 			$dossier[$property] = $category;
 		}
 
+		return $this->store(dossier: $dossier, change: ['dossierId' => $dossierId, 'category' => $category]);
+	}//end set()
+
+	/**
+	 * Save the dossier with its new category and answer it as stored.
+	 *
+	 * @param array<string, mixed>                       $dossier The dossier with the category applied.
+	 * @param array{dossierId: string, category: string} $change  The dossier UUID and the category set.
+	 *
+	 * @return array<string, mixed> The stored dossier, its id first.
+	 *
+	 * @throws DossierRefusedException When OpenRegister has no Selectielijst row for the category.
+	 */
+	private function store(array $dossier, array $change): array {
+		$target  = new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA);
+		$options = new ObjectSaveOptions(target: $target, uuid: $change['dossierId']);
 		try {
-			$saved = $this->objectService->saveObject(
-				object: $dossier,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-					uuid: $dossierId
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$saved = $this->objectService->saveObject(object: $dossier, options: $options, _rbac: false, _multitenancy: false);
 		} catch (ValidationException $e) {
-			// OpenRegister resolves the category against its own selectielijst
-			// table. It holds decidiq's rows only once an administrator has
-			// configured that table (Retention settings), so on an instance
-			// without one every own category is refused there: a refusal, not
-			// a server error.
-			throw new DossierRefusedException(
-				message: $this->l10n->t(
-					'OpenRegister has no Selectielijst row for category %1$s: set its selectielijst register in the retention settings.',
-					[$category]
-				),
-				reason: DossierRefusedException::NO_CATEGORY
-			);
-		}//end try
+			throw $this->noCategory(category: $change['category']);
+		}
 
 		$stored = $saved->jsonSerialize();
 		unset($stored['@self']);
 		return ['id' => (string)$saved->getUuid()] + $stored;
-	}//end set()
+	}//end store()
+
+	/**
+	 * The refusal for a category OpenRegister cannot resolve.
+	 *
+	 * OpenRegister resolves the category against its own selectielijst
+	 * table. It holds decidiq's rows only once an administrator has
+	 * configured that table (Retention settings), so on an instance
+	 * without one every own category is refused there: a refusal, not
+	 * a server error.
+	 *
+	 * @param string $category The category that was refused.
+	 *
+	 * @return DossierRefusedException
+	 */
+	private function noCategory(string $category): DossierRefusedException {
+		return new DossierRefusedException(
+			message: $this->l10n->t(
+				'OpenRegister has no Selectielijst row for category %1$s: set its selectielijst register in the retention settings.',
+				[$category]
+			),
+			reason: DossierRefusedException::NO_CATEGORY
+		);
+	}//end noCategory()
 
 	/**
 	 * The dossier property that carries a category override, refusing a
