@@ -150,12 +150,8 @@ class ProcessTemplateStore {
 	 * @return array<string, mixed>|null The template object, or null
 	 */
 	public function bodyTemplate(?string $governanceBodyId): ?array {
-		if ($governanceBodyId === null || $governanceBodyId === '') {
-			return null;
-		}
-
 		try {
-			$templateRef = $this->templateRefOfBody(governanceBodyId: $governanceBodyId);
+			$templateRef = $this->templateRefOfBody(governanceBodyId: (string)$governanceBodyId);
 			if ($templateRef === '') {
 				return null;
 			}
@@ -171,13 +167,17 @@ class ProcessTemplateStore {
 
 	/**
 	 * The process-template reference a governance body carries, or '' when
-	 * the body is missing or names none.
+	 * no body is named, the body is missing or it names none.
 	 *
 	 * @param string $governanceBodyId The governance-body id
 	 *
 	 * @return string
 	 */
 	private function templateRefOfBody(string $governanceBodyId): string {
+		if ($governanceBodyId === '') {
+			return '';
+		}
+
 		$bodyEntity = $this->objectService->find(
 			id: $governanceBodyId,
 			options: (new RegisterOptions())->find(schema: 'governance-body')
