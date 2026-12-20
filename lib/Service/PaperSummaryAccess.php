@@ -128,14 +128,28 @@ class PaperSummaryAccess {
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-003-a-confidential-paper-is-not-summarised-outside-its-circle
 	 */
 	private function keepsOut(array $restriction, string $agendaItemId, array $documentIds, array $bodies): bool {
-		$scope = ($restriction['scope'] ?? '');
-		$targetsPaper = ($scope === 'item' && ($restriction['targetAgendaItem'] ?? '') === $agendaItemId)
-			|| ($scope === 'document' && in_array(($restriction['targetDocument'] ?? ''), $documentIds, true) === true);
-
-		return $targetsPaper === true
+		return $this->targetsPaper(restriction: $restriction, agendaItemId: $agendaItemId, documentIds: $documentIds) === true
 			&& in_array(($restriction['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === true
 			&& in_array(($restriction['imposedByBody'] ?? ''), $bodies, true) === false;
 	}//end keepsOut()
+
+	/**
+	 * Whether a restriction is aimed at the paper's agenda item or one of its documents.
+	 *
+	 * @param array<string, mixed> $restriction  The restriction
+	 * @param string               $agendaItemId The agenda item
+	 * @param array<int, mixed>    $documentIds  The ids of the paper's document records
+	 *
+	 * @return bool True when it targets the paper.
+	 */
+	private function targetsPaper(array $restriction, string $agendaItemId, array $documentIds): bool {
+		$scope = ($restriction['scope'] ?? '');
+		if ($scope === 'item') {
+			return ($restriction['targetAgendaItem'] ?? '') === $agendaItemId;
+		}
+
+		return $scope === 'document' && in_array(($restriction['targetDocument'] ?? ''), $documentIds, true) === true;
+	}//end targetsPaper()
 
 	/**
 	 * Whether the signed-in user may ask for summaries at all, for the page

@@ -63,23 +63,33 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 	public function normalise(array $mapping): array {
 		$clean = [];
 		foreach (array_keys(self::ROLES) as $role) {
-			$groups = $mapping[$role] ?? [];
-			if (is_array($groups) === false) {
-				$groups = [];
-			}
-
-			$names = [];
-			foreach ($groups as $group) {
-				if (is_string($group) === true && trim($group) !== '') {
-					$names[] = trim($group);
-				}
-			}
-
-			$clean[$role] = array_values(array_unique($names));
+			$clean[$role] = $this->namesOf(groups: ($mapping[$role] ?? []));
 		}
 
 		return $clean;
 	}//end normalise()
+
+	/**
+	 * The non-empty group names of one role, trimmed and unique.
+	 *
+	 * @param mixed $groups The stored value for one role.
+	 *
+	 * @return list<string> The names.
+	 */
+	private function namesOf(mixed $groups): array {
+		if (is_array($groups) === false) {
+			return [];
+		}
+
+		$names = [];
+		foreach ($groups as $group) {
+			if (is_string($group) === true && trim($group) !== '') {
+				$names[] = trim($group);
+			}
+		}
+
+		return array_values(array_unique($names));
+	}//end namesOf()
 
 	/**
 	 * Decode the stored mapping.

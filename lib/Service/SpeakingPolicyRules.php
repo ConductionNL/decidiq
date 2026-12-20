@@ -79,11 +79,7 @@ class SpeakingPolicyRules {
 			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'The meeting belongs to another body.'), status: 400);
 		}
 
-		$body = $supplied;
-		if ($own !== '') {
-			$body = $own;
-		}
-
+		$body = $this->chosenBody(own: $own, supplied: $supplied);
 		if ($body === '') {
 			throw new SpeakingRequestRefusedException(
 				message: $this->translate(text: 'A speaking request needs the body whose meeting it is.'),
@@ -93,6 +89,22 @@ class SpeakingPolicyRules {
 
 		return $body;
 	}//end bodyOf()
+
+	/**
+	 * The meeting's own body when it has one, else the supplied one.
+	 *
+	 * @param string $own      The body on the meeting.
+	 * @param string $supplied The body the caller named.
+	 *
+	 * @return string The body, empty when neither is known.
+	 */
+	private function chosenBody(string $own, string $supplied): string {
+		if ($own !== '') {
+			return $own;
+		}
+
+		return $supplied;
+	}//end chosenBody()
 
 	/**
 	 * The body's speaking policy when it offers speaking rights.
