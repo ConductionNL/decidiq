@@ -291,24 +291,37 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	 * @return Closure(string): int
 	 */
 	private function reminderSender(object $notificationService, string $roundId): Closure {
-		return function (string $uid) use ($notificationService, $roundId): int {
-			try {
-				$notificationService->sendNotification(
-					userId: $uid,
-					title: 'Voting deadline approaching',
-					message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
-					deepLink: '/voting-rounds/' . $roundId
-				);
-				return 1;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Decidiq: deadline reminder notification failed',
-					['roundId' => $roundId, 'uid' => $uid, 'exception' => $e->getMessage()]
-				);
-				return 0;
-			}
-		};
+		return fn (string $uid): int => $this->tryReminder(
+			send: static fn () => $notificationService->sendNotification(
+				userId: $uid,
+				title: 'Voting deadline approaching',
+				message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
+				deepLink: '/voting-rounds/' . $roundId
+			),
+			logContext: ['roundId' => $roundId, 'uid' => $uid]
+		);
 	}//end reminderSender()
+
+	/**
+	 * Send one reminder: 1 when it went out, 0 (logged) when it failed.
+	 *
+	 * @param Closure              $send       Sends the notification
+	 * @param array<string, mixed> $logContext Round and user, for the failure log
+	 *
+	 * @return int
+	 */
+	private function tryReminder(Closure $send, array $logContext): int {
+		try {
+			$send();
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: deadline reminder notification failed',
+				$logContext + ['exception' => $e->getMessage()]
+			);
+			return 0;
+		}
+	}//end tryReminder()
 
 	/**
 	 * Save the round with its reminder marker.
