@@ -124,17 +124,10 @@ class UrgentRatificationService {
 			return ['stage' => $stages['ratifying'], 'agendaItem' => null, 'meeting' => null];
 		}
 
-		$stage = $this->save(objectService: $objectService, schema: 'decision-stage', object: [
-			'decision'          => $decisionId,
-			'sequence'          => ($stages['last'] + 1),
-			'stageType'         => 'ratifying',
-			'status'            => 'pending',
-			'mandatory'         => true,
-			'decisionMakerType' => 'body',
-			'assignedBody'      => $body,
-			'label'             => 'Ratification',
-			'placementPending'  => true,
-		]);
+		$stage = $this->saveRatifyingStage(
+			objectService: $objectService,
+			placement: ['decision' => $decisionId, 'body' => $body, 'sequence' => ($stages['last'] + 1)]
+		);
 
 		$meeting = $this->nextRegularMeeting(objectService: $objectService, bodyId: $body);
 		if ($meeting === null) {
@@ -143,6 +136,31 @@ class UrgentRatificationService {
 
 		return $this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
 	}//end appendRatification()
+
+	/**
+	 * Save a pending, mandatory ratifying stage for the body, awaiting placement.
+	 *
+	 * @param object                                                $objectService OpenRegister's object service.
+	 * @param array{decision: string, body: string, sequence: int} $placement     The decision, ratifying body and stage sequence.
+	 *
+	 * @return array<string, mixed> The saved stage.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function saveRatifyingStage(object $objectService, array $placement): array {
+		return $this->save(objectService: $objectService, schema: 'decision-stage', object: [
+			'decision'          => $placement['decision'],
+			'sequence'          => $placement['sequence'],
+			'stageType'         => 'ratifying',
+			'status'            => 'pending',
+			'mandatory'         => true,
+			'decisionMakerType' => 'body',
+			'assignedBody'      => $placement['body'],
+			'label'             => 'Ratification',
+			'placementPending'  => true,
+		]);
+
+	}//end saveRatifyingStage()
 
 	/**
 	 * A decision's ratifying stage if it has one, and the highest sequence among its stages.
