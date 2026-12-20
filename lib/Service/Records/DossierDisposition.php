@@ -145,19 +145,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	public function propose(string $dossierId): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);
-		if (($dossier['lifecycle'] ?? '') !== 'closed') {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('Only a closed dossier goes to the archive or to destruction.'),
-				reason: DossierRefusedException::NOT_CLOSED
-			);
-		}
-
-		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('The dossier is already on a list in OpenRegister.'),
-				reason: DossierRefusedException::ALREADY_PROPOSED
-			);
-		}
+		$this->assertProposable(dossier: $dossier);
 
 		$route = $this->route(category: $this->categories->forObject(schemaKey: self::SCHEMA_KEY, object: $dossier));
 		if ($route === null) {
@@ -173,6 +161,33 @@ class DossierDisposition implements DossierDispositionInterface {
 
 		return $this->write(dossier: $this->proposeDestruction(dossier: $dossier), uuid: $dossierId);
 	}//end propose()
+
+	/**
+	 * Refuse a dossier that is not closed or is already on a list.
+	 *
+	 * @param array<string, mixed> $dossier The dossier
+	 *
+	 * @return void
+	 *
+	 * @throws DossierRefusedException When it is not closed or already proposed
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 */
+	private function assertProposable(array $dossier): void {
+		if (($dossier['lifecycle'] ?? '') !== 'closed') {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('Only a closed dossier goes to the archive or to destruction.'),
+				reason: DossierRefusedException::NOT_CLOSED
+			);
+		}
+
+		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('The dossier is already on a list in OpenRegister.'),
+				reason: DossierRefusedException::ALREADY_PROPOSED
+			);
+		}
+	}//end assertProposable()
 
 	/**
 	 * Read what OpenRegister did with the dossier's list: a completed transfer
