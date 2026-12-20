@@ -88,8 +88,80 @@ class MotionForwardingService {
 			throw new RuntimeException('The person forwarding the motion was not found.');
 		}
 
-		// Fetch the source motion. ADR-005: motions are `decision` objects
-		// discriminated by decisionType=motion.
+		$sourceMotionData = $this->readSourceMotion(motionId: $motionId);
+
+		$forwardedMotion = $this->buildForwardedMotion(
+			sourceMotionData: $sourceMotionData,
+			motionId: $motionId,
+			targetBodyId: $targetBodyId,
+			actorId: $actorId,
+			justification: $justification
+		);
+
+		$created = $this->saveForwardedMotion(forwardedMotion: $forwardedMotion);
+
+		$sourceMotionData = $this->noteForwarding(
+			objectService: $this->objectService,
+			sourceMotionData: $sourceMotionData,
+			motionId: $motionId,
+			targetBodyId: $targetBodyId,
+			forwardedMotionId: ($created['id'] ?? $created['uuid'] ?? null)
+		);
+
+		if ($this->approvalRequired(appConfig: $appConfig) === true) {
+			$this->notifyApprovalRequired(
+				actorId: $actorId,
+				forwardedMotionId: $this->idOf(object: $created),
+				targetBodyId: $targetBodyId,
+				title: (string)($sourceMotionData['title'] ?? '')
+			);
+		}
+
+		return $created;
+	}//end forward()
+
+	/**
+	 * Persist the forwarded copy.
+	 *
+	 * Under ADR-084 saveObject() hands back an ObjectEntityInterface, and
+	 * everything after reads the created motion as an array, so normalise once
+	 * here rather than array-accessing an entity.
+	 *
+	 * @param array<string,mixed> $forwardedMotion The payload to save
+	 *
+	 * @return array<string,mixed> The created motion
+	 */
+	private function saveForwardedMotion(array $forwardedMotion): array {
+		$this->objectService->setRegister('decidiq');
+		$this->objectService->setSchema('decision');
+		return $this->objectService->saveObject(
+			object: $forwardedMotion,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
+		)->jsonSerialize();
+	}//end saveForwardedMotion()
+
+	/**
+	 * The id of a created object, empty when it has none.
+	 *
+	 * @param array<string,mixed> $object The object
+	 *
+	 * @return string
+	 */
+	private function idOf(array $object): string {
+		return (string)($object['id'] ?? $object['uuid'] ?? '');
+	}//end idOf()
+
+	/**
+	 * Fetch the source motion. ADR-005: motions are `decision` objects
+	 * discriminated by decisionType=motion.
+	 *
+	 * @param string $motionId The motion UUID
+	 *
+	 * @return array<string,mixed> The motion data
+	 *
+	 * @throws RuntimeException When the motion is not found
+	 */
+	private function readSourceMotion(string $motionId): array {
 		$this->objectService->setRegister('decidiq');
 		$this->objectService->setSchema('decision');
 		$sourceMotionObject = $this->objectService->find($motionId);
@@ -104,47 +176,23 @@ class MotionForwardingService {
 			throw new RuntimeException('Motion not found.');
 		}
 
-		$forwardedMotion = $this->buildForwardedMotion(
-			sourceMotionData: $sourceMotionData,
-			motionId: $motionId,
-			targetBodyId: $targetBodyId,
-			actorId: $actorId,
-			justification: $justification
-		);
+		return $sourceMotionData;
+	}//end readSourceMotion()
 
-		$this->objectService->setRegister('decidiq');
-		$this->objectService->setSchema('decision');
-		// Under ADR-084 saveObject() hands back an ObjectEntityInterface, and
-		// everything below this line reads the created motion as an array, so
-		// normalise once here rather than array-accessing an entity.
-		$created = $this->objectService->saveObject(
-			object: $forwardedMotion,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
-		)->jsonSerialize();
-
-		$sourceMotionData = $this->noteForwarding(
-			objectService: $this->objectService,
-			sourceMotionData: $sourceMotionData,
-			motionId: $motionId,
-			targetBodyId: $targetBodyId,
-			forwardedMotionId: ($created['id'] ?? $created['uuid'] ?? null)
-		);
-
-		// Send notification if approval is required.
-		// Stored as a string by SettingsService; reading it as a bool would
-		// conflict with the stored type.
+	/**
+	 * Whether forwarding needs the target body's approval.
+	 *
+	 * Stored as a string by SettingsService; reading it as a bool would
+	 * conflict with the stored type.
+	 *
+	 * @param IAppConfig $appConfig The app config
+	 *
+	 * @return bool
+	 */
+	private function approvalRequired(IAppConfig $appConfig): bool {
 		$requiresApproval = $appConfig->getValueString(AppIdentity::APP_ID, 'motion_forwarding_requires_approval', 'false');
-		if (in_array(strtolower(trim($requiresApproval)), ['true', '1'], true) === true) {
-			$this->notifyApprovalRequired(
-				actorId: $actorId,
-				forwardedMotionId: (string)($created['id'] ?? $created['uuid'] ?? ''),
-				targetBodyId: $targetBodyId,
-				title: (string)($sourceMotionData['title'] ?? '')
-			);
-		}
-
-		return $created;
-	}//end forward()
+		return in_array(strtolower(trim($requiresApproval)), ['true', '1'], true);
+	}//end approvalRequired()
 
 	/**
 	 * Build the copy of the motion that lands in the target body.
