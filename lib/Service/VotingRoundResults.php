@@ -259,6 +259,20 @@ class VotingRoundResults {
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
 	 */
 	private function rankedTally(array $round, string $votingRoundId): array {
+		$outcome = (new BordaCount())->count(options: (array)($round['options'] ?? []), ballots: $this->rankingsIn(votingRoundId: $votingRoundId));
+		$this->saveRankedOutcome(round: $round, outcome: $outcome);
+
+		return self::rankedTallyOf(round: $round, outcome: $outcome);
+	}//end rankedTally()
+
+	/**
+	 * The rankings of the round's ranked ballots.
+	 *
+	 * @param string $votingRoundId The round's UUID.
+	 *
+	 * @return list<array<mixed>> One ranking per ranked ballot.
+	 */
+	private function rankingsIn(string $votingRoundId): array {
 		$ballots = [];
 		foreach ($this->ballotsInRound(votingRoundId: $votingRoundId) as $voteEntity) {
 			$vote = $voteEntity->jsonSerialize();
@@ -267,8 +281,18 @@ class VotingRoundResults {
 			}
 		}
 
-		$outcome = (new BordaCount())->count(options: (array)($round['options'] ?? []), ballots: $ballots);
+		return $ballots;
+	}//end rankingsIn()
 
+	/**
+	 * Save the Borda outcome on the round; the for, against and abstain counts stay at zero.
+	 *
+	 * @param array<string, mixed> $round   The round.
+	 * @param array<string, mixed> $outcome The Borda count's outcome.
+	 *
+	 * @return void
+	 */
+	private function saveRankedOutcome(array $round, array $outcome): void {
 		$round['votesFor'] = 0;
 		$round['votesAgainst'] = 0;
 		$round['votesAbstain'] = 0;
@@ -280,11 +304,20 @@ class VotingRoundResults {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
 			_rbac: false
 		);
+	}//end saveRankedOutcome()
 
-		return [
-			'votesFor' => 0,
-			'votesAgainst' => 0,
-			'votesAbstain' => 0,
+	/**
+	 * The tally a ranked round answers with.
+	 *
+	 * @param array<string, mixed> $round   The round.
+	 * @param array<string, mixed> $outcome The Borda count's outcome.
+	 *
+	 * @return array<string,mixed> The tally, with rankingResult and winningOption.
+	 */
+	private static function rankedTallyOf(array $round, array $outcome): array {
+		$none = ['votesFor' => 0, 'votesAgainst' => 0, 'votesAbstain' => 0];
+
+		return $none + [
 			'total' => $outcome['counted'],
 			'base' => $outcome['counted'],
 			'voteThreshold' => ($round['voteThreshold'] ?? null),
@@ -295,7 +328,7 @@ class VotingRoundResults {
 			'winningOption' => $outcome['winningOption'],
 			'tiedOptions' => $outcome['tiedOptions'],
 		];
-	}//end rankedTally()
+	}//end rankedTallyOf()
 
 	/**
 	 * Record a show-of-hands tally for an open VotingRound.
