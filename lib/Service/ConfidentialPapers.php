@@ -144,14 +144,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 			return false;
 		}
 
-		$paper = null;
-		foreach ($this->papersOf(item: $item) as $candidate) {
-			if (in_array($documentId, self::idsOf(row: $candidate), true) === true) {
-				$paper = $candidate;
-				break;
-			}
-		}
-
+		$paper = $this->paperOf(item: $item, documentId: $documentId);
 		if ($paper === null) {
 			return false;
 		}
@@ -162,16 +155,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 				actor: 'portal:' . $subjectRef,
 				action: 'material-access',
 				objectUids: [self::idOf(row: $item), self::idOf(row: $paper)],
-				payload: [
-					'kind' => 'portal-confidential-paper',
-					'channel' => 'portal',
-					'trust' => (string)($subject['trust'] ?? ''),
-					'identityType' => (string)($subject['identityType'] ?? ''),
-					'subjectRef' => $subjectRef,
-					'person' => $this->personOf(subjectRef: $subjectRef),
-					'agendaItem' => self::idOf(row: $item),
-					'document' => self::idOf(row: $paper),
-				]
+				payload: $this->accessPayload(subject: $subject, opened: ['agendaItem' => self::idOf(row: $item), 'document' => self::idOf(row: $paper)])
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: the portal opening of a confidential paper could not be logged', ['exception' => $e->getMessage()]);
@@ -180,6 +164,48 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 
 		return ($result['success'] ?? false) === true;
 	}//end opened()
+
+	/**
+	 * The item's paper with the given id, or null.
+	 *
+	 * @param array<string, mixed> $item       The confidential agenda item.
+	 * @param string               $documentId The paper id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
+	 */
+	private function paperOf(array $item, string $documentId): ?array {
+		foreach ($this->papersOf(item: $item) as $candidate) {
+			if (in_array($documentId, self::idsOf(row: $candidate), true) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end paperOf()
+
+	/**
+	 * The `material-access` payload for one portal opening.
+	 *
+	 * @param array<string, mixed>                       $subject The portal session.
+	 * @param array{agendaItem: string, document: string} $opened  The opened item and paper ids.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
+	 */
+	private function accessPayload(array $subject, array $opened): array {
+		$subjectRef = (string)($subject['subjectRef'] ?? '');
+		return [
+			'kind' => 'portal-confidential-paper',
+			'channel' => 'portal',
+			'trust' => (string)($subject['trust'] ?? ''),
+			'identityType' => (string)($subject['identityType'] ?? ''),
+			'subjectRef' => $subjectRef,
+			'person' => $this->personOf(subjectRef: $subjectRef),
+		] + $opened;
+	}//end accessPayload()
 
 	/**
 	 * The agenda item when it exists and is not public, else null.
