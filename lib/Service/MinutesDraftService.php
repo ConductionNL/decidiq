@@ -132,14 +132,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 			$segments = [];
 		}
 
-		$agendaItems = [];
-		$votingRounds = [];
-		$decisions = [];
-		if ($meetingId !== null) {
-			$agendaItems = $this->fetchRelated(meetingId: $meetingId, schema: 'agenda-item');
-			$votingRounds = $this->fetchRelated(meetingId: $meetingId, schema: 'voting-round');
-			$decisions = $this->fetchRelated(meetingId: $meetingId, schema: 'decision');
-		}
+		[$agendaItems, $votingRounds, $decisions] = $this->meetingRecords(meetingId: $meetingId);
 
 		$provenance = DraftProvenance::now(providerId: $this->preferredProviderId())->toArray();
 		$sections = $this->buildSections(
@@ -163,6 +156,28 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 
 		return $draft;
 	}//end generate()
+
+	/**
+	 * The meeting's agenda items, voting rounds and decisions; three empty
+	 * lists when the transcript names no meeting.
+	 *
+	 * @param string|null $meetingId The transcript's meeting, if any
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>, 2: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	private function meetingRecords(?string $meetingId): array {
+		if ($meetingId === null) {
+			return [[], [], []];
+		}
+
+		return [
+			$this->fetchRelated(meetingId: $meetingId, schema: 'agenda-item'),
+			$this->fetchRelated(meetingId: $meetingId, schema: 'voting-round'),
+			$this->fetchRelated(meetingId: $meetingId, schema: 'decision'),
+		];
+	}//end meetingRecords()
 
 	/**
 	 * Build the per-section draft (or a flat whole-meeting section).
