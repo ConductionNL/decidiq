@@ -180,14 +180,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 			return;
 		}
 
-		$this->clientService->newClient()->post(
-			$endpoint,
-			[
-				'headers' => $this->oriHeaders(),
-				'body' => $this->oriBody(votingRoundId: $votingRoundId, roundData: $roundData),
-				'timeout' => 10,
-			]
-		);
+		$this->post(endpoint: $endpoint, body: $this->oriBody(votingRoundId: $votingRoundId, roundData: $roundData));
 
 		// Stamp oriPublishedAt to distinguish "published" from merely "closed".
 		$this->objectService->saveObject(
@@ -197,6 +190,25 @@ class OriPublicationService implements OriPublicationServiceInterface {
 
 		$this->logger->info("Decidiq ORI: VotingRound $votingRoundId published successfully to $endpoint");
 	}//end publishTo()
+
+	/**
+	 * Post a JSON-LD body to the ORI endpoint.
+	 *
+	 * @param string $endpoint The ORI endpoint
+	 * @param string $body     The JSON-LD body
+	 *
+	 * @return void
+	 */
+	private function post(string $endpoint, string $body): void {
+		$this->clientService->newClient()->post(
+			$endpoint,
+			[
+				'headers' => $this->oriHeaders(),
+				'body' => $body,
+				'timeout' => 10,
+			]
+		);
+	}//end post()
 
 	/**
 	 * A voting round's data, or null when it does not exist.
