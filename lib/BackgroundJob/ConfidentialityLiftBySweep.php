@@ -159,6 +159,8 @@ class ConfidentialityLiftBySweep {
 	 * @param array{from:string,until:string} $window     Today and its end date, `Y-m-d`.
 	 *
 	 * @return bool True when an item was placed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-022-the-planned-end-date-puts-the-lifting-on-the-agenda
 	 */
 	private function place(array $restriction, array $window): bool {
 		$liftBy = $window['until'];

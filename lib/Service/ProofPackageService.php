@@ -740,6 +740,8 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	 * @param string $meetingId The meeting UUID
 	 *
 	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
 	private function fetchRelated(object $objectService, string $schema, string $meetingId): array {
 		$pageSize = 100;
