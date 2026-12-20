@@ -133,11 +133,31 @@ class MigrateSchemaApplicationId implements IRepairStep {
 			return;
 		}
 
-		$moved = 0;
-		$refused = 0;
+		$counts = $this->moveAll(candidates: $candidates, taken: $taken);
+
+		$output->info(
+			sprintf(
+				'MigrateSchemaApplicationId: %d schema(s) moved to %s, %d refused as duplicates.',
+				$counts['moved'],
+				self::NEW_APP_ID,
+				$counts['refused']
+			)
+		);
+	}//end run()
+
+	/**
+	 * Repoint every candidate slug that is not already taken under the new id.
+	 *
+	 * @param array<int, string> $candidates Slugs still on the old application id.
+	 * @param array<int, string> $taken      Lower-cased slugs under the new id.
+	 *
+	 * @return array{moved: int, refused: int} How many moved and how many were refused.
+	 */
+	private function moveAll(array $candidates, array $taken): array {
+		$counts = ['moved' => 0, 'refused' => 0];
 		foreach ($candidates as $slug) {
 			if (in_array(strtolower($slug), $taken, true) === true) {
-				$refused++;
+				$counts['refused']++;
 				$this->logger->warning(
 					'MigrateSchemaApplicationId: schema slug already exists under the new application id; '
 					. 'refusing to create a duplicate (application, slug) pair. Merge them by hand.',
@@ -147,19 +167,13 @@ class MigrateSchemaApplicationId implements IRepairStep {
 			}
 
 			if ($this->repoint(slug: $slug) === true) {
-				$moved++;
+				$counts['moved']++;
 			}
 		}
 
-		$output->info(
-			sprintf(
-				'MigrateSchemaApplicationId: %d schema(s) moved to %s, %d refused as duplicates.',
-				$moved,
-				self::NEW_APP_ID,
-				$refused
-			)
-		);
-	}//end run()
+		return $counts;
+
+	}//end moveAll()
 
 	/**
 	 * Slugs already claimed under the NEW application id.
