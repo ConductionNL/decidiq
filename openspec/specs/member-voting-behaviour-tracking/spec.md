@@ -28,11 +28,17 @@ The app SHALL compute per-Participant voting statistics across all closed Voting
 The app SHALL expose voting behaviour data at `GET /api/voting-behaviour/{participantId}` and render it at the frontend route `/members/:id/voting-history`.
 
 #### Scenario: API returns aggregated stats for a participant
+
+@e2e exclude an API answer with no screen of its own; proven by tests/Unit/Controller/VotingBehaviourControllerTest.php (testGetStatsReturns200ForOwnStats) and tests/Unit/Service/VotingBehaviourServiceTest.php (participation rate and proxy counts) (phpunit)
+
 - **GIVEN** a GET request to `/api/voting-behaviour/{participantId}?governanceBodyId={bodyId}`
 - **WHEN** the request is authenticated and the participantId exists
 - **THEN** the response is 200 with body `{ "participantId": "...", "governanceBodyId": "...", "totalRounds": 40, "participated": 38, "participationRate": 0.95, "votesFor": 24, "votesAgainst": 10, "votesAbstain": 4, "proxiesGiven": 2, "proxiesReceived": 1 }`
 
 #### Scenario: 403 returned when non-admin requests another member's stats
+
+@e2e exclude an API refusal; proven by tests/Unit/Controller/VotingBehaviourControllerTest.php (testGetStatsForbiddenForNonAdminAccessingOtherStats: 403, stats never read) (phpunit)
+
 - **GIVEN** a user with role `member` who is NOT the subject participant
 - **WHEN** the user calls `GET /api/voting-behaviour/{otherParticipantId}`
 - **THEN** the API returns `403 Forbidden` with body `{ "message": "Access denied" }`

@@ -108,6 +108,8 @@ Candidate C-decisions-2, `must`, one driven passer (dimpact-zac).
 
 #### Scenario: The interested party withdraws their own request
 
+@e2e exclude a service rule with no screen of its own; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAWithdrawnDecisionStillShowsItsOriginalOutcome: withdrawn, withdrawnBy belanghebbende, outcome granted kept) (phpunit)
+
 - **GIVEN** a granted decision
 - **WHEN** it is withdrawn with `withdrawnBy = belanghebbende` and a reason
 - **THEN** the decision reads as withdrawn, names the party, and still shows the original outcome

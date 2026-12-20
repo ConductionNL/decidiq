@@ -211,6 +211,8 @@ The system SHALL expose a public, read-only endpoint `GET /api/ori/v1/reports` t
 
 ---
 
+@e2e exclude a public API read with no screen; proven by tests/Unit/Controller/OriControllerTest.php (testReportsListIsLifecycleFiltered: the reports list asks the minutes store for lifecycle published only; testShowWithholdsDraftMinutes: a draft report answers 404 while testShowServesPublishedMinutesAndWithholdsDrafts serves the published one; both fail when the published check is turned round) (phpunit)
+
 ### Requirement: REQ-DPO-002 ORI endpoint for published decisions (adopted motions)
 The system SHALL expose `GET /api/ori/v1/motions?isPublished=true` returning adopted Motions with `isPublished: true` serialized to ORI Motion format with decision outcome fields (`decisionText`, `decisionDate`, `legalBasis`). The `opengov:Motion` type annotation SHALL be used. The endpoint SHALL be public and paginated.
 

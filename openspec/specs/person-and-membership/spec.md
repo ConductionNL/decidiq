@@ -59,12 +59,18 @@ set: `name` (required), `familyName`, `givenName`, `gender`, `birthDate` (date),
 votingWeight, or governance-body relationship fields — those belong to Membership.
 
 #### Scenario: Person holds identity only
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PersonAndMembershipRegisterTest.php (testAPersonHoldsIdentityOnly) (phpunit)
+
 - GIVEN the decidesk register is imported
 - WHEN the `Person` schema is inspected
 - THEN it exposes `name`/`familyName`/`givenName`/`gender`/`birthDate`/`image`/`biography`/`email`
 - AND it does NOT define `role`, `party`, or `votingWeight`
 
 #### Scenario: One person, multiple bodies
+
+@e2e exclude seed data, not a page; proven by tests/Unit/Settings/PersonAndMembershipRegisterTest.php (testOnePersonHoldsMembershipsOfSeveralBodies) (phpunit)
+
 - GIVEN a Person "Marie Janssen" exists
 - WHEN she is a member of both "Gemeenteraad Amsterdam" and "Ledenraad VNG"
 - THEN she has a single `Person` record linked by two separate `Membership` records (no duplicated identity)
@@ -78,6 +84,9 @@ set: `role` (required enum: chair, vice-chair, secretary, treasurer, member, obs
 `GovernanceBody`, and `Post`, each `many-to-one`.
 
 #### Scenario: Membership links person to body with role
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PersonAndMembershipRegisterTest.php (testAMembershipLinksAPersonToABodyWithARole) (phpunit)
+
 - GIVEN a Person and a GovernanceBody exist
 - WHEN a Membership is created with role "chair" linking them
 - THEN the Membership resolves its `Person` and `GovernanceBody` relations
@@ -107,6 +116,9 @@ association), including chair/secretary/treasurer Posts, reusing existing demo p
 (e.g. wieteke-doornbos, marie-janssen, jan-de-vries) where sensible.
 
 #### Scenario: Seeded demo across org types
+
+@e2e exclude seed data, not a page; proven by tests/Unit/Settings/PersonAndMembershipRegisterTest.php (testEveryOrganisationTypeSeedsPersonsWithMemberships) (phpunit)
+
 - GIVEN the register is imported on a clean instance
 - WHEN persons and memberships are listed
 - THEN council members, corporate board members, and association members appear as Person + Membership pairs
@@ -166,6 +178,8 @@ The profile page SHALL show the member's votes in closed rounds that were not se
 
 #### Scenario: A person without participants
 
+@e2e exclude a service contract; proven by tests/Unit/Service/VotingRecordServiceTest.php (testAPersonMatchingNoParticipantHasAnEmptyRecordAndNothingIsCreated: empty voting record, no person or participant created, no save) (phpunit)
+
 - GIVEN a person whose Nextcloud user id and email match no participant
 - WHEN their profile opens
 - THEN the voting record says there are no recorded votes
@@ -183,6 +197,8 @@ Holds, memberships and persons SHALL be read regardless of the caller, as a task
 only user ids leave the resolver.
 
 #### Scenario: The chair changes hands
+
+@e2e exclude a flow principal resolver with no screen of its own; proven by tests/Unit/Flow/PositionPrincipalResolverTest.php (testTheHolderFollowsTheDay: on 4 December both answer; testTodaysHolderAnswers: on 5 December only Fatima) (phpunit)
 
 - GIVEN the chair held by Joost until 4 December 2026 and by Fatima since 1 January 2026
 - WHEN a step names `{type: 'position', id: <the chair>}` on 4 December

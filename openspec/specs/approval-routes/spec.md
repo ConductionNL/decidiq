@@ -66,6 +66,8 @@ A route SHALL be independent of any one subject. It describes a sequence to be t
 
 #### Scenario: A route without steps is rejected
 
+@e2e exclude a schema validation refusal, no screen; proven by tests/Unit/Settings/ApprovalRouteProvenanceRegisterTest.php (testARouteWithoutStepsOrNameIsRefused: the merged approval-route schema refuses the seeded route without steps or without name) (phpunit)
+
 - GIVEN a create omitting `steps` or `name`
 - WHEN it is saved
 - THEN OpenRegister schema validation rejects it
@@ -123,6 +125,8 @@ Instantiating a route twice for the same subject SHALL NOT produce a second set 
 - GIVEN a subject that already has stages from this route
 - WHEN instantiate is called again
 - THEN no additional stages are created
+
+@e2e exclude a server-side rule with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: holding the route again while its run is open sends nothing, so no extra stages) (phpunit)
 
 ### Requirement: REQ-AR-005 Recording an action advances the route
 
@@ -193,17 +197,23 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 - THEN the request is refused
 - AND no ApprovalAction is created and no stage changes
 
+@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: an actor the step does not name is refused and completeTask is never called, so no action and no stage change) (phpunit)
+
 #### Scenario: An unassigned step accepts any actor
 
 - GIVEN an active stage naming no person or body
 - WHEN any authenticated actor approves
 - THEN the action is recorded and the route advances
 
+@e2e exclude a server-side rule with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAStepNamingNobodyAcceptsAnyActor: a step with no person and no candidates completes its task for any actor; mutation of the named check fails it) (phpunit)
+
 #### Scenario: An action with no active stage is refused
 
 - GIVEN a subject whose route is complete
 - WHEN a further action is recorded
 - THEN it is refused
+
+@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testAnActionWithNothingOpenIsRefused: a subject with no open step refuses the action and completeTask is never called) (phpunit)
 
 ### Requirement: REQ-AR-008 A route can be held from named users
 
@@ -313,6 +323,8 @@ The system SHALL compile an `ApprovalRoute` into an OpenRegister flow definition
 
 #### Scenario: a four-step route compiles
 
+@e2e exclude a flow-compiler contract; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAFourStepRouteCompilesToFourUserTasksInOrder: four user-task nodes in route order; testEachOfTheFourNodesListsTheOutcomesItsStepAllows: each node's outcomes per its step type) (phpunit)
+
 - GIVEN route "Raadscyclus Zuiddrecht" with steps Team Mobiliteit (advice), College van B&W (vote), Commissie Ruimte (advice) and Gemeenteraad (vote)
 - WHEN the secretary saves the route
 - THEN OpenRegister holds a flow with four user-task nodes in that order
@@ -340,6 +352,8 @@ Pressing Send for approval on a decision MUST start exactly one run of the route
 
 #### Scenario: the same proposal is not sent twice
 
+@e2e exclude a service contract; proven by tests/Unit/Service/ApprovalRouteFlowStarterTest.php (testASecondSendWhileTheRouteIsOpenIsRefusedNamingTheOpenStep: refused naming 'step 2 (College van B&W)', no run started, nothing patched) (phpunit)
+
 - GIVEN a decision whose route run is still open
 - WHEN someone presses Send for approval again
 - THEN the request is refused with a message that names the open step
@@ -356,6 +370,8 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 - AND step 5, Gemeenteraad, shows "actief"
 
 #### Scenario: rejecting concludes the route
+
+@e2e exclude a flow-compiler contract; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testRejectingConcludesTheRoute: step 2 rejected leads to route-rejected and end-rejected, no later order node, status rejected) (phpunit)
 
 - GIVEN step 2 is open for College van B&W
 - WHEN the college completes the task with outcome rejected

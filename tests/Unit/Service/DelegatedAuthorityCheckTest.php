@@ -162,6 +162,24 @@ class DelegatedAuthorityCheckTest extends TestCase {
 	}//end testAnUncoveredActIsRefused()
 
 	/**
+	 * Scenario: An empty act list covers nothing. The only in-force row names
+	 * alice but lists no acts, so alice holds no act at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md
+	 */
+	public function testAnEmptyActListCoversNothing(): void {
+		$check = $this->check(rows: [$this->row(['acts' => []])]);
+
+		foreach (['sign-fixture-letter', 'other-act'] as $act) {
+			$answer = $check->check(actor: 'alice', act: $act);
+			self::assertFalse($answer['authorised'], $act);
+			self::assertSame(DelegatedAuthorityCheck::REASON_NO_ALLOCATION, $answer['reason'], $act);
+		}
+	}//end testAnEmptyActListCoversNothing()
+
+	/**
 	 * A withdrawn row, a row outside its window and an unreadable date cover nothing.
 	 *
 	 * @return void

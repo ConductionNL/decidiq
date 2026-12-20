@@ -46,6 +46,8 @@ A version whose parent could not be copied SHALL be skipped rather than written 
 
 #### Scenario: Rows survive the fold
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testARegulationBecomesAGoverningDocument: title, governing body, status, statutory basis) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding regulations
 - **THEN** each is a governing document carrying its title, body, status and legal basis
 
@@ -80,6 +82,8 @@ A version whose parent could not be copied SHALL be skipped rather than written 
 `Regeling` and `RegelingVersie` SHALL remain declared with `active: false` and `hardDelete: false`.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set fold-regulations-into-governing-documents: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the change is applied to an instance holding regulations
 - **THEN** every source row is still readable under its original schema

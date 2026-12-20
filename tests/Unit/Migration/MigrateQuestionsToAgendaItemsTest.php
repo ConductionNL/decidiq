@@ -80,6 +80,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 					'subject' => 'Opvangcapaciteit',
 					'rationale' => 'Graag inzicht.',
 					'questionNumber' => 'MV-2026-004',
+					'submitter' => 'Marie Janssen',
 					'politicalGroup' => 'fractie-a',
 					'governanceBody' => 'raad',
 					'targetMeeting' => 'meeting-1',
@@ -111,6 +112,8 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 		// schema is only non-destructive if what made it distinctive survives.
 		self::assertSame(expected: 'MV-2026-004', actual: $item['typeFields']['questionNumber']);
 		self::assertSame(expected: 'fractie-a', actual: $item['typeFields']['politicalGroup']);
+		// Scenario "Rows survive the collapse": number, submitter, fraction and lifecycle are carried.
+		self::assertSame(expected: 'Marie Janssen', actual: $item['typeFields']['submitter']);
 		self::assertSame(expected: 'answered', actual: $item['typeFields']['lifecycle']);
 		self::assertSame(expected: 'mv-1', actual: $item['typeFields']['migratedFromObject']);
 

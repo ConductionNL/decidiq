@@ -57,6 +57,9 @@ The system SHALL provide an idempotent migration that, for each existing in-app 
 - **THEN** the legacy `Task` object is set to an archived state and remains queryable for audit
 
 #### Scenario: Migration is idempotent
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: marked objects skipped, an interrupted one reuses its VTODO, nothing created twice) (phpunit)
+
 - **GIVEN** the migration has already run
 - **WHEN** it runs again
 - **THEN** no duplicate VTODOs or deck cards are created and already-archived objects are skipped
@@ -74,10 +77,14 @@ app-side writes to it SHALL be rejected.
 - THEN a CalDAV VTODO ActionItem is created (title / assignee / dueDate / status)
 - AND no app-local `ActionItem` object is written as the authoritative record.
 
+@e2e exclude a server-side write path with no screen; proven by tests/Unit/Service/ActionItemExtractionServiceTest.php (testSaveExtractedWritesEachConfirmedCandidate: title, assignee, due date and status go to ActionItemWriter, the service holds no ObjectService) and tests/Unit/Service/ActionItemWriterTest.php (testCreateMapsTheItemOntoATask: the VTODO is created through TaskService) (phpunit)
+
 #### Scenario: Projection rejects writes
 - GIVEN the read-only `ActionItem` projection
 - WHEN any code path attempts to write/update an `ActionItem` object directly
 - THEN the write is rejected (the VTODO remains the only authoritative write path).
+
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/ActionItemProjectionRegisterTest.php (testTheProjectionIsDeclaredReadOnly: the action-item object source is readOnly, OpenRegister refuses the write) (phpunit)
 
 #### Scenario: Deck leaf is registered and renders the board
 - GIVEN the Deck app is installed and a meeting has action-item VTODOs
@@ -106,6 +113,8 @@ adding it.
 - WHEN it is queried (e.g. by the dashboard KPI)
 - THEN it resolves via the OpenRegister virtual-schema-over-leaf capability bound to the VTODO source,
   not via decidiq-local copy/sync code.
+
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/ActionItemProjectionRegisterTest.php (testTheProjectionIsBoundToTheVtodoSource: provider caldav-vtodo, nothing else declared, no local lifecycle) (phpunit)
 
 ### Requirement: REQ-AI-DECK-007 Deck-board surface for action items
 The meeting and decision detail SHALL offer a Deck-board view of that object's action items when the
@@ -179,11 +188,17 @@ and SHALL skip already-marked objects on re-run, creating no duplicate VTODOs. L
 soft-archived (never hard-deleted) and only AFTER their VTODO is confirmed created.
 
 #### Scenario: Re-run creates no duplicates
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: the marked object is skipped, no second VTODO created) (phpunit)
+
 - GIVEN a legacy object already migrated (marked)
 - WHEN the migration runs again
 - THEN no second VTODO is created for it and it is skipped.
 
 #### Scenario: Archive only after VTODO confirmed
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testAFailedWriteLeavesTheLegacyObjectIntact: nothing marked or archived on a failed write; testALegacyTaskBecomesAVtodoThenIsMarkedAndArchived: soft archive, permanent false) (phpunit)
+
 - GIVEN a legacy object being migrated
 - WHEN VTODO creation fails
 - THEN the legacy object is NOT archived and is left for retry
@@ -194,6 +209,9 @@ A legacy `delegation` SHALL be applied as the assignee (and an audit note) on th
 VTODO rather than creating a separate VTODO, preserving who the item is currently delegated to.
 
 #### Scenario: Delegation reassigns the VTODO
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testADelegationFoldsOntoTheAssignee: assignee set with an audit note, no VTODO created for the delegation) (phpunit)
+
 - GIVEN a legacy `delegation` retargeting action item A to person P
 - WHEN the migration runs
 - THEN A's VTODO assignee is set to P (with an audit note), and no standalone VTODO is created for the delegation.

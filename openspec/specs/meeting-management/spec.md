@@ -205,6 +205,9 @@ universal `meeting`; its CalDAV sync uses the universal `meeting` path
 When a meeting is created, fields left empty SHALL be filled from its meeting type and then from its governance body.
 
 #### Scenario: The clerk plans a committee meeting
+
+@e2e exclude a save-listener contract; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testTheClerkPlansACommitteeMeeting: a Commissie meeting saved without either gets quorumRequired 5 and an end date 90 minutes after the start; the meeting page reads these fields) (phpunit)
+
 - GIVEN meeting type Commissie sets 90 minutes and quorum 5
 - WHEN the clerk creates a meeting of type Commissie without entering either
 - THEN the meeting page shows 90 minutes and quorum 5
@@ -286,6 +289,8 @@ For a meeting with `meetingType=extraordinary` that is linked to an urgent decis
 
 #### Scenario: Deviation recorded on an emergency convocation
 
+@e2e exclude a service write, not a page; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testTheDeviationIsRecordedWithTheConvocation: every member notified, shortenedNotice, actualNoticeHours 72 and the reason saved) (phpunit)
+
 - GIVEN an `extraordinary` meeting for an urgent decision, a body with `noticePeriodDays=15` and `urgencyPolicy.minimumNoticeFloorHours=48`, and a meeting scheduled 72 hours out
 - WHEN the secretary sends the convocation confirming the shortened notice
 - THEN the notice is delivered to all members with per-recipient delivery entries
@@ -346,6 +351,8 @@ The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached thr
 - THEN it is refused
 
 #### Scenario: A meeting of a governing body takes no guests from outside
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/GuestInvitationServiceTest.php (testAMeetingOfAGoverningBodyTakesNoGuests) (phpunit)
 - GIVEN a council meeting whose folder can hold confidential papers
 - WHEN the organiser tries to invite a guest by email
 - THEN it is refused, because a public link to that folder must never reach confidential papers

@@ -695,6 +695,8 @@ existing quorum-before-`voting` and outcome-before-`enact` gates.
 
 #### Scenario: A mismatched posts/candidates count blocks enactment
 
+@e2e exclude a service contract; proven by tests/Unit/Service/DecisionLifecycleServiceTest.php (testEnactRejectsMismatchedPostsCandidatesCount: 2 posts, 3 candidates, enact refused naming targetPosts and candidates, nothing saved) (phpunit)
+
 - GIVEN a `decisionType = appointment` decision with 3 candidates and
   `targetPosts` containing 2 Post references
 - WHEN the `enact` transition is attempted
@@ -919,10 +921,14 @@ The `decision` schema SHALL carry four additive optional urgency properties: `is
 
 #### Scenario: Direct client write to isUrgent rejected
 
+@e2e exclude a guard on the object update event, no screen; proven by tests/Unit/Listener/UrgencyFieldGuardListenerTest.php (testADirectUrgencyWriteIsRefused: isUrgent on a direct update stops propagation with the refusal message) (phpunit)
+
 - WHEN a client sends an object update setting `isUrgent: true` on a decision outside the urgency-trigger flow
 - THEN the write to the urgency fields is rejected and the stored values are unchanged
 
 #### Scenario: Unrelated update preserves urgency fields
+
+@e2e exclude a guard on the object update event, no screen; proven by tests/Unit/Listener/UrgencyFieldGuardListenerTest.php (testAnUnrelatedEditCarriesTheUrgencyForward: all four urgency fields carried forward) (phpunit)
 
 - GIVEN an urgent decision with `isUrgent=true` and a stored `urgencyReason`
 - WHEN a user updates only the decision's `title`
@@ -933,6 +939,8 @@ The `decision` schema SHALL carry four additive optional urgency properties: `is
 The `decision` schema SHALL expose an `awaitingRatification` field derived declaratively (`x-openregister-calculations`, ADR-031) from the decision's own fields and its related DecisionStage objects: true if and only if `isUrgent` is true AND at least one related stage has `stageType=ratifying` with a non-terminal `status` (neither `decided` nor `skipped`). No imperative Service SHALL compute this value; list, detail, and dashboard consumers SHALL read the materialised field and SHALL NOT recompute it (mirroring the existing `currentStage`/`routeComplete` pattern).
 
 #### Scenario: Derivation over the route
+
+@e2e exclude a declarative calculation of the merged register, not a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage: urgent and ratifying stages exceed decided plus skipped ones) (phpunit)
 
 - GIVEN an urgent decision with a ratifying stage in `status=pending`
 - WHEN the decision is loaded
@@ -1053,6 +1061,8 @@ pair would look like tidying and would lose a distinction the BRC makes.
   as unformatted strings.
 
 #### Scenario: The bestuursorgaan is not the appointment target
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionGoverningBodyRegisterTest.php (testGoverningBodyIsFreeTextAndTargetBodyIsAUuid: governingBody has no format, targetBody is a uuid) (phpunit)
 
 - **WHEN** the merged `Decision` is inspected
 - **THEN** `governingBody` carries no `format`, and `targetBody` is still a

@@ -51,7 +51,7 @@ class ApprovalRouteProvenanceRegisterTest extends TestCase {
 			(string)file_get_contents(__DIR__ . '/../../../lib/Settings/profiles/municipality.json'),
 			true
 		);
-		$seeded  = array_values(
+		$seeded = array_values(
 			array_filter(
 				($profile['x-openregister']['seedData']['objects']['approval-route'] ?? []),
 				static fn (array $route): bool => ($route['slug'] ?? null) === 'collegeadvies-standaard'
@@ -66,5 +66,34 @@ class ApprovalRouteProvenanceRegisterTest extends TestCase {
 		self::assertSame([], MergedRegisterSchema::violations(slug: 'approval-route', payload: $payload));
 
 	}//end testThePairIsAdditive()
+
+	/**
+	 * Scenario: A route without steps is rejected. The seeded route passes the
+	 * schema; the same route without `steps`, or without `name`, does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md
+	 */
+	public function testARouteWithoutStepsOrNameIsRefused(): void {
+		$profile = json_decode(
+			(string)file_get_contents(__DIR__ . '/../../../lib/Settings/profiles/municipality.json'),
+			true
+		);
+		$seeded = array_values(
+			array_filter(
+				($profile['x-openregister']['seedData']['objects']['approval-route'] ?? []),
+				static fn (array $route): bool => ($route['slug'] ?? null) === 'collegeadvies-standaard'
+			)
+		);
+		$payload = array_diff_key($seeded[0], array_flip(['@self', 'slug']));
+		self::assertSame([], MergedRegisterSchema::violations(slug: 'approval-route', payload: $payload));
+
+		foreach (['steps', 'name'] as $field) {
+			$without = array_diff_key($payload, [$field => true]);
+			self::assertContains('missing required property ' . $field, MergedRegisterSchema::violations(slug: 'approval-route', payload: $without));
+		}
+
+	}//end testARouteWithoutStepsOrNameIsRefused()
 
 }//end class

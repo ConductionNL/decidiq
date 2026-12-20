@@ -42,6 +42,8 @@ The system MUST support assembling an `ArchivalDossier` OpenRegister object (Sch
 
 #### Scenario: Assemble a dossier for a completed meeting
 
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testFormingGathersTheMeetingsRecords: forming, body, meeting, minutes, decisions, rounds, documents) (phpunit)
+
 - GIVEN a completed council meeting with approved minutes, two enacted decisions, their voting rounds, and three attachments
 - WHEN the secretary triggers "Form archival dossier" on the meeting
 - THEN an `ArchivalDossier` object MUST be created in the decidesk register in state `forming`
@@ -50,12 +52,16 @@ The system MUST support assembling an `ArchivalDossier` OpenRegister object (Sch
 
 #### Scenario: Closing freezes the member list
 
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testAClosedDossierIsFrozen) (phpunit)
+
 - GIVEN an `ArchivalDossier` in state `forming`
 - WHEN the secretary closes the dossier
 - THEN the lifecycle MUST transition to `closed`
 - AND any subsequent attempt to add or remove a member MUST be rejected with an error naming the frozen state
 
 #### Scenario: Close of an incomplete dossier requires an override
+
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testClosingWithGapsNeedsAReason) (phpunit)
 
 - GIVEN a meeting dossier whose minutes are not yet `approved`
 - WHEN the secretary attempts to close the dossier
@@ -94,6 +100,8 @@ The system MUST express Selectielijst gemeenten 2020 categories as OpenRegister 
 
 #### Scenario: Permanent-retention category routes to transfer
 
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/Records/DossierDispositionTest.php (testAKeptCategoryProposesATransferListOverTheMembers: disposition transfer, never destruction); the dashboard counter is a page read of that field (phpunit)
+
 - GIVEN a closed dossier whose resolved `retention.archiefnominatie` marks it for permanent retention (bewaren)
 - WHEN the dossier's disposition is evaluated
 - THEN the dossier MUST be routed to transfer (overbrenging) rather than destruction
@@ -121,6 +129,8 @@ The system MUST transfer dossiers by creating an OpenRegister transfer list over
 
 #### Scenario: Transfer a dossier through OpenRegister
 
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/Records/DossierDispositionTest.php (testAKeptCategoryProposesATransferListOverTheMembers, testTheOutcomeFollowsOpenRegister: transferred on OR's success) (phpunit)
+
 - GIVEN a closed dossier routed to transfer and a configured OR e-depot transport
 - WHEN staff trigger transfer
 - THEN decidiq MUST create an OR transfer list over the dossier's member UUIDs
@@ -128,6 +138,8 @@ The system MUST transfer dossiers by creating an OpenRegister transfer list over
 - AND on OR reporting success the dossier MUST transition to `transferred`
 
 #### Scenario: Unconfigured e-depot degrades honestly
+
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/Records/DossierDispositionTest.php (testAnUnconfiguredEdepotRefusesTheTransferAndSaysWhere: transferAvailable false, settingsUrl to OR, nothing saved) (phpunit)
 
 - GIVEN an instance where OR's e-depot transport is not configured
 - WHEN staff open a transfer-routed dossier
@@ -140,6 +152,8 @@ The system MUST perform destruction by consuming OpenRegister's destruction stac
 
 #### Scenario: Dossier destruction routed to OpenRegister
 
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/Records/DossierDispositionTest.php (testADestroyCategoryProposesADestructionListAndKeepsTheRefusals) (phpunit)
+
 - GIVEN dossiers whose resolved `retention.archiefactiedatum` has passed with a destruction nominatie
 - WHEN destruction is proposed
 - THEN the proposal MUST be an OpenRegister destruction list enumerating the dossiers' member UUIDs
@@ -147,6 +161,8 @@ The system MUST perform destruction by consuming OpenRegister's destruction stac
 - AND decidiq MUST NOT implement its own approval or deletion path
 
 #### Scenario: Dossier reflects OR execution
+
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/Records/DossierDispositionTest.php (testTheOutcomeFollowsOpenRegister: destroyed; testADestroyCategoryProposesADestructionListAndKeepsTheRefusals: legal-hold refusals kept) (phpunit)
 
 - GIVEN an approved OR destruction list covering a dossier's members
 - WHEN OR's destruction execution completes
@@ -159,6 +175,8 @@ The system MUST perform destruction by consuming OpenRegister's destruction stac
 The system MUST render OpenRegister's destruction certificate rather than compose its own. OR's `DestructionService::generateCertificate()` already produces a `type: 'verklaring_van_vernietiging'` record — approvers, destroyed/skipped counts, skipped objects, `objectsBySchema`, `objectsBySelectielijst`, a `complianceStatement` citing Archiefwet/Archiefbesluit, and `immutable: true` — exposed via OR's certificates route (`GET /api/archival/certificates`). Decidiq MUST fetch that certificate and render it to PDF via Docudesk with a markdown fallback (the established minutes pattern), and MUST persist the rendered verklaring as a permanently-retained object that is never destruction-eligible. Decidiq MUST NOT duplicate, re-derive, or re-state the certificate's field list; the certificate shape is OR's.
 
 #### Scenario: Render OR's certificate
+
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/Records/DestructionCertificateRendererTest.php (testTheCertificateIsRenderedAsMarkdownWithTheSkippedRecords, testWithFilinqTheCertificateIsAPdf) (phpunit)
 
 - GIVEN an OR destruction execution has completed and produced a `verklaring_van_vernietiging` certificate
 - WHEN decidiq renders the verklaring
@@ -190,6 +208,8 @@ The system MUST support a `securityClassification` label on `ArchivalDossier` an
 
 #### Scenario: Classification is a documented subset of OR's ordinal
 
+@e2e exclude a mapping with no screen of its own; proven by tests/Unit/Service/Records/SecurityClassificationTest.php (testTheLabelsAreAnOrderedSubsetOfOpenRegistersOrdinal) (phpunit)
+
 - GIVEN a dossier classified `vertrouwelijk`
 - WHEN its classification is compared to OpenRegister's confidentiality ordinal
 - THEN the value MUST map onto `VERTROUWELIJKHEIDAANDUIDING_LEVELS` at the same relative position
@@ -197,11 +217,15 @@ The system MUST support a `securityClassification` label on `ArchivalDossier` an
 
 #### Scenario: Dossier classification is at least as restrictive as its members
 
+@e2e exclude a records service with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testALessRestrictiveDossierWarnsNamingTheMember: the stored classificationWarning names the member) (phpunit)
+
 - GIVEN a dossier classified `openbaar` containing a decision classified `vertrouwelijk`
 - WHEN the dossier is viewed
 - THEN the computed-classification warning MUST surface naming the more restrictive member
 
 #### Scenario: Classified record refused for public publication
+
+@e2e exclude a publication refusal; proven by tests/Unit/Service/PublicationEligibilityServiceTest.php (testAClassifiedRecordIsRefusedBeforeEligibility) (phpunit)
 
 - GIVEN minutes classified `vertrouwelijk`
 - WHEN a publish request targets those minutes
