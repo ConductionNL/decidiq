@@ -163,28 +163,13 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			];
 		}
 
-		// Additive provenance fields (REQ-DCDH-001) — empty/absent values are omitted.
-		$provenance = array_filter(
-			array_map(
-				static fn (mixed $value): string => (string)($value ?? ''),
-				array_intersect_key($decisionData, array_flip(self::PROVENANCE_FIELDS))
-			),
-			static fn (string $value): bool => ($value !== '')
-		);
+		$provenance = $this->provenanceOf(decisionData: $decisionData);
+		$sourceApp  = ($provenance['sourceApp'] ?? '');
+		$subjectId  = ($provenance['subjectId'] ?? '');
 
-		$sourceApp = ($provenance['sourceApp'] ?? '');
-		$subjectId = ($provenance['subjectId'] ?? '');
-
-		// Idempotency: search for an existing decision with the same provenance tuple.
-		if ($sourceApp !== '' && $subjectId !== '') {
-			$existingId = $this->findExistingDecisionId(
-				objectService: $objectService,
-				filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
-			);
-
-			if ($existingId !== null) {
-				return ['success' => true, 'decisionId' => $existingId, 'created' => false];
-			}
+		$existingId = $this->existingDecisionId(objectService: $objectService, provenance: $provenance);
+		if ($existingId !== null) {
+			return ['success' => true, 'decisionId' => $existingId, 'created' => false];
 		}
 
 		// Build the Decision object with provenance fields. `title` and `text`
@@ -221,6 +206,44 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		);
 
 	}//end createDecision()
+
+	/**
+	 * The additive provenance fields of a request (REQ-DCDH-001), empty or absent ones omitted.
+	 *
+	 * @param array<string, mixed> $decisionData Request body.
+	 *
+	 * @return array<string, string> The provenance fields that carry a value.
+	 */
+	private function provenanceOf(array $decisionData): array {
+		return array_filter(
+			array_map(
+				static fn (mixed $value): string => (string)($value ?? ''),
+				array_intersect_key($decisionData, array_flip(self::PROVENANCE_FIELDS))
+			),
+			static fn (string $value): bool => ($value !== '')
+		);
+
+	}//end provenanceOf()
+
+	/**
+	 * Idempotency: the id of an existing decision with the same provenance tuple, if any.
+	 *
+	 * @param object                $objectService OpenRegister's object service.
+	 * @param array<string, string> $provenance    The request's provenance fields.
+	 *
+	 * @return string|null The existing decision id, or null when none matches.
+	 */
+	private function existingDecisionId(object $objectService, array $provenance): ?string {
+		if (($provenance['sourceApp'] ?? '') === '' || ($provenance['subjectId'] ?? '') === '') {
+			return null;
+		}
+
+		return $this->findExistingDecisionId(
+			objectService: $objectService,
+			filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
+		);
+
+	}//end existingDecisionId()
 
 	/**
 	 * The decision with the optional fields the caller supplied: its decision
