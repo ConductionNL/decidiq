@@ -160,28 +160,62 @@ class DecisionWithdrawFlow {
 			return $this->failure(message: $rejection);
 		}
 
+		$withdrawn = $this->stampWithdrawal(decision: $decision, request: $request);
+		if (is_string($withdrawn) === true) {
+			return $this->failure(message: $withdrawn);
+		}
+
+		$run = $this->withdrawalRun(
+			request: $request,
+			entering: ['comment' => $withdrawn['withdrawnBy'] . ': ' . $withdrawn['withdrawnReason'], 'lifecycle' => $currentLifecycle]
+		);
+		return $this->persistWithdrawal(decision: $decision, withdrawn: $withdrawn, run: $run);
+	}//end withdrawLoaded()
+
+	/**
+	 * The decision stamped as withdrawn, or the refusal's message.
+	 *
+	 * @param array<string, mixed>      $decision The decision
+	 * @param DecisionWithdrawalRequest $request  The actor kind and reason
+	 *
+	 * @return array<string, mixed>|string
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+	 */
+	private function stampWithdrawal(array $decision, DecisionWithdrawalRequest $request): array|string {
 		try {
-			$withdrawn = $this->withdrawalService->withdraw(
+			return $this->withdrawalService->withdraw(
 				decision: $decision,
 				withdrawnBy: $request->withdrawnBy,
 				reason: $request->reason
 			);
 		} catch (InvalidArgumentException $e) {
-			return $this->failure(message: $e->getMessage());
+			return $e->getMessage();
 		}
+	}//end stampWithdrawal()
 
-		$run = (new DecisionTransitionRun(
+	/**
+	 * The transition run of a withdrawal, entering `withdrawn` from where the
+	 * decision was.
+	 *
+	 * @param DecisionWithdrawalRequest                 $request  The decision and requesting user
+	 * @param array{comment: string, lifecycle: string} $entering The run's comment and the lifecycle left
+	 *
+	 * @return DecisionTransitionRun
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+	 */
+	private function withdrawalRun(DecisionWithdrawalRequest $request, array $entering): DecisionTransitionRun {
+		return (new DecisionTransitionRun(
 			decisionId: $request->decisionId,
 			action: 'withdraw',
 			currentUserId: $request->currentUserId,
-			comment: $withdrawn['withdrawnBy'] . ': ' . $withdrawn['withdrawnReason']
+			comment: $entering['comment']
 		))->entering(
 			transition: ['from' => DecisionTransitionGuard::WITHDRAWABLE_STATES, 'to' => 'withdrawn'],
-			currentLifecycle: $currentLifecycle
+			currentLifecycle: $entering['lifecycle']
 		);
-
-		return $this->persistWithdrawal(decision: $decision, withdrawn: $withdrawn, run: $run);
-	}//end withdrawLoaded()
+	}//end withdrawalRun()
 
 	/**
 	 * Resolve why a withdrawal must be refused, or null when it may proceed.
