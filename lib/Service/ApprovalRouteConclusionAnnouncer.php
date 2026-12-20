@@ -124,76 +124,185 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalConclusionAnnouncerInt
 			return;
 		}
 
-		$subject = $ran['subject'];
-		$steps   = array_values(
+		$conclusion = $this->conclusionOf(ran: $ran, run: $run);
+		if ($conclusion === null || $this->alreadyAnnounced(run: $run, outcome: $conclusion['outcome']) === true) {
+			return;
+		}
+
+		$this->dispatcher->dispatchTyped($this->eventFor(ran: $ran, conclusion: $conclusion));
+	}//end announceRun()
+
+	/**
+	 * What a run concluded with, or null when there is nothing to announce.
+	 *
+	 * Nothing to announce: no step was decided yet, or the route is internal
+	 * and no producer is waiting on an event.
+	 *
+	 * @param array<string, mixed> $ran The run's subject, as the flow gateway gives it.
+	 * @param string               $run The run's uuid.
+	 *
+	 * @return array{actions: list<array<string, mixed>>, outcome: string, actor: string, sourceApp: string, externalReference: string}|null
+	 */
+	private function conclusionOf(array $ran, string $run): ?array {
+		$steps   = $this->stepsOfRun(subject: $ran['subject'], run: $run);
+		$actions = $this->actionsOf(steps: $steps);
+		if ($actions === []) {
+			return null;
+		}
+
+		$last = $actions[(count($actions) - 1)];
+		[$sourceApp, $externalReference] = $this->provenanceOf(routeId: $this->routeIdOf(steps: $steps));
+		if ($sourceApp === '') {
+			return null;
+		}
+
+		return [
+			'actions'           => $actions,
+			'outcome'           => $this->outcomeOf(action: $last['action']),
+			'actor'             => $last['actor'],
+			'sourceApp'         => $sourceApp,
+			'externalReference' => $externalReference,
+		];
+	}//end conclusionOf()
+
+	/**
+	 * The steps of one run of a subject.
+	 *
+	 * @param string $subject The subject uuid.
+	 * @param string $run     The run's uuid.
+	 *
+	 * @return list<array<string, mixed>> The run's steps.
+	 */
+	private function stepsOfRun(string $subject, string $run): array {
+		return array_values(
 			array_filter(
 				$this->engine->runStepsFor(subject: $subject),
 				static fn (array $step): bool => ($step['run'] ?? '') === $run
 			)
 		);
+	}//end stepsOfRun()
 
-		$actions = [];
+	/**
+	 * The outcome the producer hears: a refusal at intake reads as `ended-at-intake`.
+	 *
+	 * @param string $action The last action's verb.
+	 *
+	 * @return string The outcome.
+	 */
+	private function outcomeOf(string $action): string {
+		if ($action === 'niet-ontvankelijk') {
+			return 'ended-at-intake';
+		}
+
+		return $action;
+	}//end outcomeOf()
+
+	/**
+	 * The route a run's steps belong to: the last route any of them names.
+	 *
+	 * @param list<array<string, mixed>> $steps The run's steps.
+	 *
+	 * @return string The route id, or '' when no step names one.
+	 */
+	private function routeIdOf(array $steps): string {
 		$routeId = '';
 		foreach ($steps as $step) {
 			$routeId = (string)($step['route'] ?? $routeId);
-			$status  = (string)($step['status'] ?? '');
+		}
+
+		return $routeId;
+	}//end routeIdOf()
+
+	/**
+	 * The decided steps as actions, oldest first; open and cancelled steps are not actions.
+	 *
+	 * @param list<array<string, mixed>> $steps The run's steps.
+	 *
+	 * @return list<array<string, mixed>> The actions.
+	 */
+	private function actionsOf(array $steps): array {
+		$actions = [];
+		foreach ($steps as $step) {
+			$status = (string)($step['status'] ?? '');
 			if (in_array($status, ['active', 'pending', 'cancelled'], true) === true) {
 				continue;
 			}
 
-			$actions[] = [
-				'step'       => (int)($step['sequence'] ?? 0),
-				'action'     => $status,
-				'actor'      => (string)($step['decidedBy'] ?? ''),
-				'comment'    => (string)($step['comment'] ?? ''),
-				'recordedAt' => (string)($step['decidedAt'] ?? ''),
-			];
-		}//end foreach
-
-		if ($actions === []) {
-			return;
+			$actions[] = $this->actionOf(step: $step, status: $status);
 		}
 
 		usort($actions, static fn (array $a, array $b): int => strcmp($a['recordedAt'], $b['recordedAt']));
-		$last    = $actions[(count($actions) - 1)];
-		$outcome = $last['action'];
-		if ($outcome === 'niet-ontvankelijk') {
-			$outcome = 'ended-at-intake';
+
+		return $actions;
+	}//end actionsOf()
+
+	/**
+	 * One decided step as an action.
+	 *
+	 * @param array<string, mixed> $step   The step.
+	 * @param string               $status The step's status, which is the action taken.
+	 *
+	 * @return array<string, mixed> The action.
+	 */
+	private function actionOf(array $step, string $status): array {
+		return [
+			'step'       => (int)($step['sequence'] ?? 0),
+			'action'     => $status,
+			'actor'      => (string)($step['decidedBy'] ?? ''),
+			'comment'    => (string)($step['comment'] ?? ''),
+			'recordedAt' => (string)($step['decidedAt'] ?? ''),
+		];
+	}//end actionOf()
+
+	/**
+	 * Whether the producer already heard of this run's conclusion; marks it as heard if not.
+	 *
+	 * OpenRegister may dispatch a run's terminal event more than once (its
+	 * listeners are idempotent by contract); the producer hears of the
+	 * conclusion once. Marked before dispatch, so a failing consumer does
+	 * not turn into a second announcement.
+	 *
+	 * @param string $run     The run's uuid.
+	 * @param string $outcome The outcome to record.
+	 *
+	 * @return bool True when it was announced before.
+	 */
+	private function alreadyAnnounced(string $run, string $outcome): bool {
+		if ($this->appConfig === null) {
+			return false;
 		}
 
-		[$sourceApp, $externalReference] = $this->provenanceOf(routeId: $routeId);
-		if ($sourceApp === '') {
-			// Internal route: no producer is waiting on an event.
-			return;
-		}
-
-		// OpenRegister may dispatch a run's terminal event more than once (its
-		// listeners are idempotent by contract); the producer hears of the
-		// conclusion once. Marked before dispatch, so a failing consumer does
-		// not turn into a second announcement.
 		$key = 'approval_run_announced_'.$run;
-		if ($this->appConfig !== null) {
-			if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
-				return;
-			}
-
-			$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $outcome);
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
+			return true;
 		}
 
-		$this->dispatcher->dispatchTyped(
-			new ApprovalRouteConcludedEvent(
-				subject: $subject,
-				sourceApp: $sourceApp,
-				outcome: $outcome,
-				actor: $last['actor'],
-				correlationId: $externalReference,
-				subjectSchema: $ran['schema'],
-				externalReference: $externalReference,
-				actions: $actions,
-				clearance: $this->clearanceOf(subject: $subject),
-			)
+		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $outcome);
+
+		return false;
+	}//end alreadyAnnounced()
+
+	/**
+	 * The event that tells the producer its route concluded.
+	 *
+	 * @param array<string, mixed> $ran        The run's subject, as the flow gateway gives it.
+	 * @param array<string, mixed> $conclusion What the run concluded with.
+	 *
+	 * @return ApprovalRouteConcludedEvent The event.
+	 */
+	private function eventFor(array $ran, array $conclusion): ApprovalRouteConcludedEvent {
+		return new ApprovalRouteConcludedEvent(
+			subject: $ran['subject'],
+			sourceApp: $conclusion['sourceApp'],
+			outcome: $conclusion['outcome'],
+			actor: $conclusion['actor'],
+			correlationId: $conclusion['externalReference'],
+			subjectSchema: $ran['schema'],
+			externalReference: $conclusion['externalReference'],
+			actions: $conclusion['actions'],
+			clearance: $this->clearanceOf(subject: $ran['subject']),
 		);
-	}//end announceRun()
+	}//end eventFor()
 
 	/**
 	 * The clearance answer to carry on the conclusion.
