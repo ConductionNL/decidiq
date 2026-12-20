@@ -97,43 +97,21 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			);
 		}
 
-		$payload = $this->buildTemplate(
-			sourceApp: $sourceApp,
-			externalReference: $externalReference,
-			template: $template,
-		);
-
+		$payload  = $this->buildTemplate(sourceApp: $sourceApp, externalReference: $externalReference, template: $template);
 		$existing = $this->findRoute(sourceApp: $sourceApp, externalReference: $externalReference);
-		$created = ($existing === null);
-
-		$stored = $this->store->save(
-			schema: self::SCHEMA_ROUTE,
-			object: $payload,
-			uuid: $this->idOf(row: ($existing ?? [])),
-		);
+		$stored   = $this->store->save(schema: self::SCHEMA_ROUTE, object: $payload, uuid: $this->idOf(row: ($existing ?? [])));
 
 		$routeId = $this->idOf(row: $stored);
 		if ($routeId === null) {
 			throw new RuntimeException('OpenRegister returned an approval route with no id');
 		}
 
-		$stageCount = 0;
-		if ($subject !== '' && $this->flows !== null) {
-			// On the flow (retire-the-stage-approval-engine 2.1): one run per
-			// travel, and a re-run of the same command while that run is still
-			// open starts nothing, as instantiate() never doubled the stages.
-			$stageCount = $this->travelAsFlow(route: $stored, routeId: $routeId, subject: $subject, subjectSchema: $subjectSchema);
-		} else if ($subject !== '') {
-			// The stage engine that travelled a route without OpenRegister's
-			// flows was retired (retire-the-stage-approval-engine 9.1).
-			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
-		}
+		$stageCount = $this->travel(
+			route: $stored,
+			travel: ['routeId' => $routeId, 'subject' => $subject, 'subjectSchema' => $subjectSchema]
+		);
 
-		return [
-			'id' => $routeId,
-			'created' => $created,
-			'stageCount' => $stageCount,
-		];
+		return ['id' => $routeId, 'created' => ($existing === null), 'stageCount' => $stageCount];
 
 	}//end holdRoute()
 
@@ -189,6 +167,39 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		return $outcome;
 
 	}//end finalOutcomeOf()
+
+	/**
+	 * Start the subject travelling the held route, when a subject was named.
+	 *
+	 * @param array<string, mixed>                                         $route  The stored route.
+	 * @param array{routeId: string, subject: string, subjectSchema: string} $travel The route's id, the subject's uuid and its schema slug.
+	 *
+	 * @return int The number of steps the route travels; 0 without a subject.
+	 *
+	 * @throws RuntimeException When a subject is named but this installation offers no flows.
+	 */
+	private function travel(array $route, array $travel): int {
+		if ($travel['subject'] === '') {
+			return 0;
+		}
+
+		if ($this->flows === null) {
+			// The stage engine that travelled a route without OpenRegister's
+			// flows was retired (retire-the-stage-approval-engine 9.1).
+			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+		}
+
+		// On the flow (retire-the-stage-approval-engine 2.1): one run per
+		// travel, and a re-run of the same command while that run is still
+		// open starts nothing, as instantiate() never doubled the stages.
+		return $this->travelAsFlow(
+			route: $route,
+			routeId: $travel['routeId'],
+			subject: $travel['subject'],
+			subjectSchema: $travel['subjectSchema']
+		);
+
+	}//end travel()
 
 	/**
 	 * Send a held route on a subject as a flow run, unless one of its runs is still open there.
