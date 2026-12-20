@@ -181,26 +181,53 @@ export function stepDownLines(
 	{ memberships = [], holds = [], personsById = {}, positionTypesById = {} },
 	{ until = null, now = new Date() } = {},
 ) {
+	const lines = scheduleLines({
+		memberships,
+		holds,
+		personsById,
+		positionTypesById,
+	})
+	const from = startOfLocalDay(now)
+	return lines
+		.map((line) => ({ ...line, time: timeOf(line.endDate) }))
+		.filter((line) => isInWindow(line.time, from, until))
+		.sort((a, b) => a.time - b.time || a.name.localeCompare(b.name))
+}
+
+/**
+ * The unfiltered schedule lines of a body: one per membership and per hold.
+ *
+ * @param {object} sources The body's objects.
+ * @param {Array<object>} sources.memberships The body's memberships.
+ * @param {Array<object>} sources.holds The body's position holds.
+ * @param {Object<string, object>} sources.personsById People by id.
+ * @param {Object<string, object>} sources.positionTypesById Position types by id.
+ * @return {Array<object>} The lines, in source order.
+ */
+function scheduleLines({ memberships, holds, personsById, positionTypesById }) {
 	const membershipsById = Object.fromEntries(
 		(memberships || []).map((membership) => [membership.id, membership]),
 	)
 	const lookups = { membershipsById, personsById, positionTypesById }
-	const from = startOfLocalDay(now)
-	const lines = [
+	return [
 		...(memberships || []).map((membership) =>
 			membershipLine(membership, personsById),
 		),
 		...(holds || []).map((hold) => holdLine(hold, lookups)),
 	]
-	return lines
-		.map((line) => ({ ...line, time: timeOf(line.endDate) }))
-		.filter(
-			(line) =>
-				!Number.isNaN(line.time)
-				&& line.time >= from
-				&& (until === null || line.time <= until),
-		)
-		.sort((a, b) => a.time - b.time || a.name.localeCompare(b.name))
+}
+
+/**
+ * Whether an end time lies from today up to the window's end.
+ *
+ * @param {number} time The end time in milliseconds, NaN for none.
+ * @param {number} from The start of today in milliseconds.
+ * @param {number|null} until Last moment included, null for no bound.
+ * @return {boolean} True when the line belongs on the schedule.
+ */
+function isInWindow(time, from, until) {
+	if (Number.isNaN(time) || time < from) return false
+	return until === null || time <= until
 }
 
 /**
