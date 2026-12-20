@@ -110,27 +110,7 @@ class SubmissionDeadlineListener implements IEventListener {
 		}
 
 		try {
-			$entity = $this->eventObject(event: $event);
-			if (is_object($entity) === false) {
-				return;
-			}
-
-			$row = $this->extractRow(entity: $entity);
-			$slug = $this->resolveSchemaSlug(entity: $entity, row: $row);
-			if ($slug === 'meeting') {
-				if ($this->window->isInverted(meeting: $row) === true) {
-					$event->setErrors(['message' => self::INVERTED_WINDOW_MESSAGE]);
-					$event->stopPropagation();
-				}
-
-				return;
-			}
-
-			// Motions and amendments are only checked when they are created:
-			// a motion submitted inside the window may be edited afterwards.
-			if ($slug === 'decision' && $event instanceof ObjectCreatingEvent) {
-				$this->checkSubmission(event: $event, row: $row);
-			}
+			$this->guard(event: $event);
 		} catch (Throwable $e) {
 			// Fail soft on infrastructure errors: the deadline rule must never
 			// break the OR write path (deliberate — see class docblock).
@@ -138,9 +118,53 @@ class SubmissionDeadlineListener implements IEventListener {
 				'Decidiq: submission deadline listener failed',
 				['exception' => $e->getMessage()]
 			);
-		}//end try
+		}
 
 	}//end handle()
+
+	/**
+	 * Check the object being written: a meeting's window, or a new motion or amendment's submission.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write
+	 *
+	 * @return void
+	 */
+	private function guard(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$entity = $this->eventObject(event: $event);
+		if (is_object($entity) === false) {
+			return;
+		}
+
+		$row = $this->extractRow(entity: $entity);
+		$slug = $this->resolveSchemaSlug(entity: $entity, row: $row);
+		if ($slug === 'meeting') {
+			$this->guardWindow(event: $event, meeting: $row);
+			return;
+		}
+
+		// Motions and amendments are only checked when they are created:
+		// a motion submitted inside the window may be edited afterwards.
+		if ($slug === 'decision' && $event instanceof ObjectCreatingEvent) {
+			$this->checkSubmission(event: $event, row: $row);
+		}
+
+	}//end guard()
+
+	/**
+	 * Refuse a meeting whose submission window closes before it opens.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event   The write
+	 * @param array<string, mixed>                    $meeting The meeting row
+	 *
+	 * @return void
+	 */
+	private function guardWindow(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $meeting): void {
+		if ($this->window->isInverted(meeting: $meeting) === true) {
+			$event->setErrors(['message' => self::INVERTED_WINDOW_MESSAGE]);
+			$event->stopPropagation();
+		}
+
+	}//end guardWindow()
 
 	/**
 	 * The object an event carries: getObject() on a creating event, the NEW
