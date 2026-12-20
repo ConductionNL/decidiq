@@ -109,20 +109,54 @@ class PortalLabelTranslator {
 	 * @spec openspec/changes/archive/2026-11-25-council-calendar-meeting-type-in-the-readers-language/specs/activity-calendar/spec.md#requirement-the-council-calendar-names-the-meeting-type-in-the-readers-language
 	 */
 	private function translateEntry(int|string $key, mixed $value): mixed {
-		if ($key === self::VALUE_LABELS_KEY && is_array($value) === true) {
-			return $this->translateLabels(labels: $value);
+		if (is_array($value) === true) {
+			return $this->translateNested(key: $key, value: $value);
 		}
 
-		if (is_array($value) === true && in_array($key, self::MACHINE_KEYS, true) === false) {
-			return $this->translate(manifest: $value);
-		}
-
-		if (is_string($value) === true && $value !== '' && $this->l10n !== null && in_array($key, self::VISIBLE_KEYS, true) === true) {
-			return $this->l10n->t($value);
+		if (is_string($value) === true) {
+			return $this->translateText(key: $key, text: $value);
 		}
 
 		return $value;
 	}//end translateEntry()
+
+	/**
+	 * A nested entry: a value-labels map has its labels translated, a machine
+	 * key is kept as it is, anything else is walked as part of the manifest.
+	 *
+	 * @param int|string              $key   The entry's key.
+	 * @param array<array-key, mixed> $value The entry's value.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	private function translateNested(int|string $key, array $value): array {
+		if ($key === self::VALUE_LABELS_KEY) {
+			return $this->translateLabels(labels: $value);
+		}
+
+		if (in_array($key, self::MACHINE_KEYS, true) === true) {
+			return $value;
+		}
+
+		return $this->translate(manifest: $value);
+	}//end translateNested()
+
+	/**
+	 * A text entry: translated when its key is a visible one and a translator
+	 * is present, kept as it is otherwise.
+	 *
+	 * @param int|string $key  The entry's key.
+	 * @param string     $text The entry's text.
+	 *
+	 * @return string
+	 */
+	private function translateText(int|string $key, string $text): string {
+		if ($text === '' || $this->l10n === null || in_array($key, self::VISIBLE_KEYS, true) === false) {
+			return $text;
+		}
+
+		return $this->l10n->t($text);
+	}//end translateText()
 
 	/**
 	 * A value-labels map with every label translated and every value kept.

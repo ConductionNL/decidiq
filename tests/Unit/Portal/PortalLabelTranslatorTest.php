@@ -34,7 +34,8 @@ use PHPUnit\Framework\TestCase;
 class PortalLabelTranslatorTest extends TestCase {
 	/**
 	 * A flat map and a map per field are both translated; keys, empty and
-	 * non-string labels stay as they are.
+	 * non-string labels stay as they are, and an empty visible label is not
+	 * sent to the catalogue.
 	 *
 	 * @return void
 	 */
@@ -45,6 +46,7 @@ class PortalLabelTranslatorTest extends TestCase {
 		$translated = (new PortalLabelTranslator(l10n: $l10n))->translate(
 			manifest: [
 				'label' => 'Calendar',
+				'group' => '',
 				'filter' => ['label' => 'machine'],
 				'valueLabels' => [
 					'meetingType' => ['regular' => 'Regular meeting', 'empty' => ''],
@@ -57,6 +59,7 @@ class PortalLabelTranslatorTest extends TestCase {
 		self::assertSame(
 			expected: [
 				'label' => 'nl:Calendar',
+				'group' => '',
 				'filter' => ['label' => 'machine'],
 				'valueLabels' => [
 					'meetingType' => ['regular' => 'nl:Regular meeting', 'empty' => ''],
