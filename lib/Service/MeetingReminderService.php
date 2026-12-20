@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\MeetingReminderServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use OCP\L10N\IFactory;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -184,18 +185,31 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 		}
 
 		if ($patch !== []) {
-			$this->objectService->saveObject(
-				object: array_merge($meeting, $patch),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
-					uuid: $meetingId
-				)
-			);
+			$this->saveMeeting(meetingId: $meetingId, meeting: array_merge($meeting, $patch));
 		}
 
 		return $sent;
 
 	}//end remindMeeting()
+
+	/**
+	 * Save the meeting with its sent-at stamps.
+	 *
+	 * @param string               $meetingId The meeting UUID
+	 * @param array<string, mixed> $meeting   The meeting with the stamps merged in
+	 *
+	 * @return void
+	 */
+	private function saveMeeting(string $meetingId, array $meeting): void {
+		$this->objectService->saveObject(
+			object: $meeting,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
+				uuid: $meetingId
+			)
+		);
+
+	}//end saveMeeting()
 
 	/**
 	 * Whether the meeting is scheduled and has not started.
@@ -287,29 +301,7 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-mrd-002-a-reminder-before-the-submission-deadline
 	 */
 	private function tell(array $members, string $meetingId, array $meeting, string $kind): int {
-		$l10n = $this->l10nFactory->get('decidiq');
-		$title = (string)($meeting['title'] ?? '');
-		$startsAt = $this->local(value: ($meeting['scheduledDate'] ?? null));
-		$deadline = $this->local(value: ($meeting['submissionDeadline'] ?? null));
-
-		$texts = [
-			'meeting_scheduled' => [
-				'meetingCreated',
-				$l10n->t('The meeting %s was scheduled', [$title]),
-				$l10n->t('It starts on %s.', [$startsAt]),
-			],
-			'meeting_reminder' => [
-				'meetingReminder',
-				$l10n->t('The meeting %s is coming up', [$title]),
-				$l10n->t('It starts on %s.', [$startsAt]),
-			],
-			'submission_deadline' => [
-				'meetingReminder',
-				$l10n->t('The submission deadline of %s is coming up', [$title]),
-				$l10n->t('Motions and amendments can be submitted until %s.', [$deadline]),
-			],
-		];
-		[$eventType, $subject, $message] = $texts[$kind];
+		[$eventType, $subject, $message, $facts] = $this->notice(meeting: $meeting, kind: $kind);
 
 		$sent = 0;
 		foreach ($members as $uid) {
@@ -321,7 +313,7 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 				deepLink: '/meetings/' . $meetingId,
 				inApp: [
 					'subject' => $kind,
-					'parameters' => ['meetingId' => $meetingId, 'meetingTitle' => $title, 'startsAt' => $startsAt, 'deadline' => $deadline],
+					'parameters' => (['meetingId' => $meetingId] + $facts),
 					'objectType' => 'meeting',
 					'objectId' => $meetingId,
 				]
@@ -331,6 +323,47 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 		return $sent;
 
 	}//end tell()
+
+	/**
+	 * One kind of notice for a meeting: its event type, subject and message,
+	 * and the facts they name.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param string               $kind    meeting_scheduled, meeting_reminder or submission_deadline
+	 *
+	 * @return array{0: string, 1: string, 2: string, 3: array{meetingTitle: string, startsAt: string, deadline: string}}
+	 */
+	private function notice(array $meeting, string $kind): array {
+		$facts = [
+			'meetingTitle' => (string)($meeting['title'] ?? ''),
+			'startsAt' => $this->local(value: ($meeting['scheduledDate'] ?? null)),
+			'deadline' => $this->local(value: ($meeting['submissionDeadline'] ?? null)),
+		];
+		[$eventType, $subject, $message] = self::noticeTexts(l10n: $this->l10nFactory->get('decidiq'), facts: $facts)[$kind];
+
+		return [$eventType, $subject, $message, $facts];
+	}//end notice()
+
+	/**
+	 * The event type, subject and message of every kind of notice.
+	 *
+	 * @param IL10N                                                         $l10n  The reader's language
+	 * @param array{meetingTitle: string, startsAt: string, deadline: string} $facts The facts they name
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private static function noticeTexts(IL10N $l10n, array $facts): array {
+		['meetingTitle' => $title, 'startsAt' => $startsAt, 'deadline' => $deadline] = $facts;
+		return [
+			'meeting_scheduled' => ['meetingCreated', $l10n->t('The meeting %s was scheduled', [$title]), $l10n->t('It starts on %s.', [$startsAt])],
+			'meeting_reminder' => ['meetingReminder', $l10n->t('The meeting %s is coming up', [$title]), $l10n->t('It starts on %s.', [$startsAt])],
+			'submission_deadline' => [
+				'meetingReminder',
+				$l10n->t('The submission deadline of %s is coming up', [$title]),
+				$l10n->t('Motions and amendments can be submitted until %s.', [$deadline]),
+			],
+		];
+	}//end noticeTexts()
 
 	/**
 	 * The meeting's active members, by Nextcloud user id.

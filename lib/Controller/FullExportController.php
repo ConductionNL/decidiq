@@ -26,6 +26,7 @@ use OCA\Decidiq\BackgroundJob\FullExportJob;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
 use OCA\Decidiq\Settings\AdminSettings;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -44,6 +45,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
  */
 class FullExportController extends Controller {
+	use TranslatesText;
 	use HttpStatuses;
 	/**
 	 * Constructor.
@@ -65,17 +67,6 @@ class FullExportController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Queue the export; the administrator is notified when it is ready.

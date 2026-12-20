@@ -31,6 +31,8 @@ use Throwable;
  * so a drift between the two fails both suites. Pure: reads and writes nothing.
  *
  * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ *
+ * @psalm-api Built by StepDownScheduleExport for a routes.php controller, which psalm cannot see.
  */
 final class StepDownSchedule {
 	/**
@@ -72,18 +74,45 @@ final class StepDownSchedule {
 	 * @return string yes, no or last-term.
 	 */
 	public function holdReappointable(array $hold, ?array $positionType): string {
-		if (($positionType['reappointable'] ?? null) === false || ($hold['reappointable'] ?? null) === false) {
+		if ($this->reappointmentOff(hold: $hold, positionType: $positionType) === true) {
 			return 'no';
 		}
 
-		$max  = $positionType['maxConsecutiveTerms'] ?? null;
-		$term = (int) ($hold['termNumber'] ?? 1);
-		if (is_numeric($max) === true && (float) (int) $max === (float) $max && (int) $max > 0 && $term >= (int) $max) {
+		if ($this->atLastTerm(hold: $hold, positionType: $positionType) === true) {
 			return 'last-term';
 		}
 
 		return 'yes';
 	}//end holdReappointable()
+
+	/**
+	 * Whether the position type or the hold itself switches reappointment off.
+	 *
+	 * @param array<string, mixed>      $hold         The hold.
+	 * @param array<string, mixed>|null $positionType Its position type.
+	 *
+	 * @return bool
+	 */
+	private function reappointmentOff(array $hold, ?array $positionType): bool {
+		return ($positionType['reappointable'] ?? null) === false || ($hold['reappointable'] ?? null) === false;
+	}//end reappointmentOff()
+
+	/**
+	 * Whether the hold's term number has reached the position type's whole, positive maximum.
+	 *
+	 * @param array<string, mixed>      $hold         The hold.
+	 * @param array<string, mixed>|null $positionType Its position type.
+	 *
+	 * @return bool
+	 */
+	private function atLastTerm(array $hold, ?array $positionType): bool {
+		$max = $positionType['maxConsecutiveTerms'] ?? null;
+		if (is_numeric($max) === false || (float) (int) $max !== (float) $max) {
+			return false;
+		}
+
+		return (int) $max > 0 && (int) ($hold['termNumber'] ?? 1) >= (int) $max;
+	}//end atLastTerm()
 
 	/**
 	 * Every membership and position hold whose end date falls from today up
@@ -108,24 +137,22 @@ final class StepDownSchedule {
 		?int $until,
 		DateTimeImmutable $now,
 	): array {
+		$membershipsById = [];
+		foreach ($memberships as $membership) {
+			$membershipsById[(string) ($membership['id'] ?? '')] = $membership;
+		}
+
 		$lines = [];
 		foreach ($memberships as $membership) {
 			$lines[] = $this->membershipLine(membership: $membership, personsById: $personsById);
 		}
 
-		$membershipsById = $this->indexById(rows: $memberships);
+		$lookups = ['memberships' => $membershipsById, 'persons' => $personsById, 'positionTypes' => $positionTypesById];
 		foreach ($holds as $hold) {
-			$lines[] = $this->holdLine(
-				hold: $hold,
-				context: [
-					'membership'   => ($membershipsById[(string) ($hold['membership'] ?? '')] ?? []),
-					'positionType' => ($positionTypesById[(string) ($hold['position'] ?? '')] ?? null),
-					'personsById'  => $personsById,
-				]
-			);
+			$lines[] = $this->holdLine(hold: $hold, lookups: $lookups);
 		}
 
-		$kept = $this->withinWindow(lines: $lines, window: [$now->setTime(0, 0)->getTimestamp(), $until]);
+		$kept = $this->inWindow(lines: $lines, window: ['from' => $now->setTime(0, 0)->getTimestamp(), 'until' => $until]);
 		usort(
 			$kept,
 			fn (array $a, array $b): int => $this->compare(a: $a, b: $b)
@@ -135,38 +162,24 @@ final class StepDownSchedule {
 	}//end lines()
 
 	/**
-	 * Rows keyed by their id.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The rows.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private function indexById(array $rows): array {
-		$byId = [];
-		foreach ($rows as $row) {
-			$byId[(string) ($row['id'] ?? '')] = $row;
-		}
-
-		return $byId;
-	}//end indexById()
-
-	/**
 	 * The line of a position hold.
 	 *
-	 * @param array<string, mixed> $hold    The hold.
-	 * @param array<string, mixed> $context Its membership (empty when unknown), its position type (or null) and the people by id.
+	 * @param array<string, mixed>                               $hold    The position hold.
+	 * @param array<string, array<string, array<string, mixed>>> $lookups Memberships, persons and position types by id.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function holdLine(array $hold, array $context): array {
-		$person       = (string) ($context['membership']['person'] ?? '');
-		$positionType = $context['positionType'];
+	private function holdLine(array $hold, array $lookups): array {
+		$positionType = ($lookups['positionTypes'][(string) ($hold['position'] ?? '')] ?? null);
+		$person       = (string) (($lookups['memberships'][(string) ($hold['membership'] ?? '')] ?? [])['person'] ?? '');
 		return [
 			'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
 			'kind'          => 'position-hold',
 			'objectId'      => (string) ($hold['id'] ?? ''),
 			'person'        => $person,
-			'name'          => (string) ($context['personsById'][$person]['name'] ?? ''),
+			'name'          => (string) ($lookups['persons'][$person]['name'] ?? ''),
 			'position'      => (string) ($positionType['name'] ?? ''),
 			'termNumber'    => ($hold['termNumber'] ?? 1),
 			'endDate'       => ($hold['endDate'] ?? null),
@@ -175,39 +188,41 @@ final class StepDownSchedule {
 	}//end holdLine()
 
 	/**
-	 * The lines ending inside the window, each with its time.
+	 * The lines whose end date falls inside the window, each with its `time`.
 	 *
-	 * @param array<int, array<string, mixed>> $lines  The lines.
-	 * @param array{0: int, 1: int|null}       $window First moment included, last moment included (null for none).
+	 * @param array<int, array<string, mixed>>   $lines  The lines.
+	 * @param array{from: int, until: int|null} $window First and last moment included; until null for none.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function withinWindow(array $lines, array $window): array {
+	private function inWindow(array $lines, array $window): array {
 		$kept = [];
 		foreach ($lines as $line) {
 			$time = $this->timeOf(value: $line['endDate']);
-			if ($time === null || $this->outside(time: $time, window: $window) === true) {
-				continue;
+			if ($this->inside(time: $time, window: $window) === true) {
+				$line['time'] = $time;
+				$kept[]       = $line;
 			}
-
-			$line['time'] = $time;
-			$kept[]       = $line;
 		}
 
 		return $kept;
-	}//end withinWindow()
+	}//end inWindow()
 
 	/**
-	 * Whether a moment falls before the window starts or after it ends.
+	 * Whether a moment falls inside the window; an unreadable one never does.
 	 *
-	 * @param int                        $time   The moment.
-	 * @param array{0: int, 1: int|null} $window The window.
+	 * @param int|null                          $time   Epoch seconds, or null.
+	 * @param array{from: int, until: int|null} $window First and last moment included; until null for none.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return bool
 	 */
-	private function outside(int $time, array $window): bool {
-		return $time < $window[0] || ($window[1] !== null && $time > $window[1]);
-	}//end outside()
+	private function inside(?int $time, array $window): bool {
+		return $time !== null && $time >= $window['from'] && ($window['until'] === null || $time <= $window['until']);
+	}//end inside()
 
 	/**
 	 * Soonest end first, equal end dates by name.
@@ -263,12 +278,13 @@ final class StepDownSchedule {
 			return null;
 		}
 
-		try {
-			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
-				return (new DateTimeImmutable($value . 'T00:00:00Z'))->getTimestamp();
-			}
+		$text = $value;
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+			$text = $value . 'T00:00:00Z';
+		}
 
-			return (new DateTimeImmutable($value))->getTimestamp();
+		try {
+			return (new DateTimeImmutable($text))->getTimestamp();
 		} catch (Throwable) {
 			return null;
 		}

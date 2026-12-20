@@ -44,6 +44,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -58,6 +59,8 @@ use Throwable;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ParticipationResponder implements ParticipationResponderInterface {
+	use TranslatesText;
+
 	/**
 	 * Constructor for ParticipationResponder.
 	 *
@@ -74,17 +77,6 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	) {
 
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Run a staff-guarded service call and map its outcome to a response.

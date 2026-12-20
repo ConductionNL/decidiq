@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\SigningRoundServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -49,6 +50,8 @@ use Throwable;
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
  */
 class SigningRoundService implements SigningRoundServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -67,17 +70,6 @@ class SigningRoundService implements SigningRoundServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * The schema slug that holds a subject type, or null when it is not signable.
@@ -161,18 +153,9 @@ class SigningRoundService implements SigningRoundServiceInterface {
 			return ['success' => false, 'message' => $result['message']];
 		}
 
-		$this->objectService->saveObject(
-			object: array_merge(
-				$data,
-				[
-					'signingRequestId' => (string)($result['requestId'] ?? ''),
-					'signingStatus' => 'sent',
-				]
-			),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-				uuid: $subjectId
-			)
+		$this->saveSubject(
+			record: ['schema' => $schema, 'id' => $subjectId, 'data' => $data],
+			changes: ['signingRequestId' => (string)($result['requestId'] ?? ''), 'signingStatus' => 'sent']
 		);
 
 		return [
@@ -182,6 +165,24 @@ class SigningRoundService implements SigningRoundServiceInterface {
 			'signingUrl' => $result['signingUrl'],
 		];
 	}//end send()
+
+	/**
+	 * Save changed signing fields on the subject.
+	 *
+	 * @param array{schema: string, id: string, data: array<string, mixed>} $record  The subject's schema, id and stored data
+	 * @param array<string, mixed>                                          $changes The fields to set
+	 *
+	 * @return void
+	 */
+	private function saveSubject(array $record, array $changes): void {
+		$this->objectService->saveObject(
+			object: array_merge($record['data'], $changes),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: $record['schema']),
+				uuid: $record['id']
+			)
+		);
+	}//end saveSubject()
 
 	/**
 	 * Ask the signing service about a record that is out for signature and,
@@ -253,19 +254,12 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 */
 	private function applySigningResult(object $entity, array $job): array {
 		$data = $job['data'];
-		$schema = $job['schema'];
-		$subjectType = $job['subjectType'];
 		$subjectId = $job['subjectId'];
+		$record = ['schema' => $job['schema'], 'id' => $subjectId, 'data' => $data];
 
 		$result = $this->signatureService->fetchSigningResult((string)($data['signingRequestId'] ?? ''));
 		if ($result['status'] === 'failed') {
-			$this->objectService->saveObject(
-				object: array_merge($data, ['signingStatus' => 'failed']),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-					uuid: $subjectId
-				)
-			);
+			$this->saveSubject(record: $record, changes: ['signingStatus' => 'failed']);
 			return ['status' => 'failed', 'message' => $result['message']];
 		}
 
@@ -273,25 +267,19 @@ class SigningRoundService implements SigningRoundServiceInterface {
 			return ['status' => 'pending', 'message' => $result['message']];
 		}
 
-		$fileName = $this->fileName(proposed: (string)($result['fileName'] ?? ''), subjectType: $subjectType, subjectId: $subjectId);
+		$fileName = $this->fileName(proposed: (string)($result['fileName'] ?? ''), subjectType: $job['subjectType'], subjectId: $subjectId);
 		$this->fileService->addFile(objectEntity: $entity, fileName: $fileName, content: $result['document']);
 
 		$now = gmdate('Y-m-d\TH:i:s\Z');
-		$this->objectService->saveObject(
-			object: array_merge(
-				$data,
-				[
-					'signers' => $this->markSigned(signers: (array)($data['signers'] ?? []), signedAt: $now),
-					'signingStatus' => 'signed',
-					'signedCopy' => $fileName,
-					'signedCopyHash' => hash('sha256', $result['document']),
-					'signedAt' => $now,
-				]
-			),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-				uuid: $subjectId
-			)
+		$this->saveSubject(
+			record: $record,
+			changes: [
+				'signers' => $this->markSigned(signers: (array)($data['signers'] ?? []), signedAt: $now),
+				'signingStatus' => 'signed',
+				'signedCopy' => $fileName,
+				'signedCopyHash' => hash('sha256', $result['document']),
+				'signedAt' => $now,
+			]
 		);
 
 		return ['status' => 'signed', 'message' => $this->translate(text: 'The signed copy is stored.'), 'signedCopy' => $fileName];

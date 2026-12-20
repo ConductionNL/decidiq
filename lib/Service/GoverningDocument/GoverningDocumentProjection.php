@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service\GoverningDocument;
 
+use OCA\Decidiq\Support\PicksFirstSet;
+
 /**
  * Builds the public payload of a document and its version in force, and reads a decision's citations.
  *
@@ -30,6 +32,7 @@ namespace OCA\Decidiq\Service\GoverningDocument;
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 class GoverningDocumentProjection {
+	use PicksFirstSet;
 
 	/**
 	 * Constructor.
@@ -71,43 +74,56 @@ class GoverningDocumentProjection {
 	 * The public payload of a document and its version in force, built only
 	 * from the fields that may be public.
 	 *
-	 * @param array<string, mixed>     $document The document.
-	 * @param array<string, mixed>     $version  The version in force.
-	 * @param string                   $bodyName The governing body's name.
-	 * @param array<int|string, mixed> $files    The version's files.
+	 * @param array<string, mixed> $source Keys: document, version (in force), bodyName (governing body), files (of the version).
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	public function publicPayload(array $document, array $version, string $bodyName, array $files): array {
-		$texts = [];
-		foreach ($files as $file) {
-			if (is_array($file) === false) {
-				continue;
-			}
-
-			$texts[] = [
-				'title' => (string)($file['title'] ?? ($file['name'] ?? ($file['filename'] ?? ''))),
-				'type' => ($file['type'] ?? ($file['mimeType'] ?? null)),
-				'accessUrl' => ($file['accessUrl'] ?? null),
-				'downloadUrl' => ($file['downloadUrl'] ?? null),
-			];
-		}
+	public function publicPayload(array $source): array {
+		$document = (array)$source['document'];
 
 		return [
 			'id' => $this->rules->idOf(row: $document),
 			'citationTitle' => (string)($document['citationTitle'] ?? ''),
 			'type' => ($document['type'] ?? null),
-			'governingBody' => $bodyName,
-			'currentVersion' => [
-				'versionNumber' => ($version['versionNumber'] ?? null),
-				'effectiveDate' => $this->rules->date(value: ($version['effectiveDate'] ?? null)),
-				'expiryDate' => $this->dateOrNull(value: ($version['expiryDate'] ?? null)),
-				'consolidatedText' => $texts,
-			],
+			'governingBody' => (string)$source['bodyName'],
+			'currentVersion' => $this->versionPayload(version: (array)$source['version'], files: (array)$source['files']),
 		];
 	}//end publicPayload()
+
+	/**
+	 * The public part of the version in force, with its files' texts.
+	 *
+	 * @param array<string, mixed>     $version The version in force.
+	 * @param array<int|string, mixed> $files   The version's files.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function versionPayload(array $version, array $files): array {
+		return [
+			'versionNumber' => ($version['versionNumber'] ?? null),
+			'effectiveDate' => $this->rules->date(value: ($version['effectiveDate'] ?? null)),
+			'expiryDate' => $this->dateOrNull(value: ($version['expiryDate'] ?? null)),
+			'consolidatedText' => array_values(array_map(self::fileText(...), array_filter($files, is_array(...)))),
+		];
+	}//end versionPayload()
+
+	/**
+	 * The public fields of one attached file.
+	 *
+	 * @param array<string, mixed> $file The file.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function fileText(array $file): array {
+		return [
+			'title' => (string)self::firstSet(from: $file, keys: ['title', 'name', 'filename']),
+			'type' => self::firstSet(from: $file, keys: ['type', 'mimeType']),
+			'accessUrl' => ($file['accessUrl'] ?? null),
+			'downloadUrl' => ($file['downloadUrl'] ?? null),
+		];
+	}//end fileText()
 
 	/**
 	 * A stored date as Y-m-d, or null when there is none.

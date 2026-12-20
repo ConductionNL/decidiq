@@ -124,41 +124,57 @@ class ParticipantToPersonMembershipResolver implements ParticipantMembershipReso
 			return null;
 		}
 
-		$person = $this->resolvePerson(participant: $participant);
-		$personId = (string)($person['id'] ?? $person['uuid'] ?? '');
+		$personId = $this->personIdFor(participant: $participant);
 		if ($personId === '') {
-			$this->logger->warning(
-				'Decidiq: ParticipantToPersonMembershipResolver could not resolve or create a Person',
-				['participantId' => $participantId]
-			);
+			$this->logUnresolved(what: 'Person', context: ['participantId' => $participantId]);
 			return null;
 		}
 
 		$governanceBodyId = (string)($participant['governanceBody'] ?? '');
 		$membershipId = $this->resolveMembership(personId: $personId, governanceBodyId: $governanceBodyId, participant: $participant);
 		if ($membershipId === '') {
-			$this->logger->warning(
-				'Decidiq: ParticipantToPersonMembershipResolver could not resolve or create a Membership',
-				['participantId' => $participantId, 'personId' => $personId]
-			);
+			$this->logUnresolved(what: 'Membership', context: ['participantId' => $participantId, 'personId' => $personId]);
 			return null;
 		}
 
 		$this->logger->info(
 			'Decidiq: resolved Participant to Person/Membership',
-			[
-				'participantId' => $participantId,
-				'personId' => $personId,
-				'membershipId' => $membershipId,
-			]
+			['participantId' => $participantId, 'personId' => $personId, 'membershipId' => $membershipId]
 		);
 
-		return [
-			'person' => $personId,
-			'membership' => $membershipId,
-		];
+		return ['person' => $personId, 'membership' => $membershipId];
 
 	}//end resolve()
+
+	/**
+	 * The id of the Person the Participant resolves to (found or created); '' when there is none.
+	 *
+	 * @param array<string, mixed> $participant The Participant row.
+	 *
+	 * @return string The Person id.
+	 */
+	private function personIdFor(array $participant): string {
+		$person = $this->resolvePerson(participant: $participant);
+
+		return (string)($person['id'] ?? $person['uuid'] ?? '');
+
+	}//end personIdFor()
+
+	/**
+	 * Log that a Person or Membership could not be resolved or created.
+	 *
+	 * @param string               $what    `Person` or `Membership`.
+	 * @param array<string, mixed> $context The ids known so far.
+	 *
+	 * @return void
+	 */
+	private function logUnresolved(string $what, array $context): void {
+		$this->logger->warning(
+			'Decidiq: ParticipantToPersonMembershipResolver could not resolve or create a ' . $what,
+			$context
+		);
+
+	}//end logUnresolved()
 
 	/**
 	 * Load the source Participant row.
@@ -350,22 +366,10 @@ class ParticipantToPersonMembershipResolver implements ParticipantMembershipReso
 			}
 		}
 
-		$payload = [
-			'person' => $personId,
-			'role' => (string)($participant['role'] ?? 'member'),
-		];
-
-		if ($governanceBodyId !== '') {
-			$payload['governanceBody'] = $governanceBodyId;
-		}
-
-		if (isset($participant['party']) === true) {
-			$payload['party'] = $participant['party'];
-		}
-
-		if (isset($participant['votingWeight']) === true) {
-			$payload['votingWeight'] = $participant['votingWeight'];
-		}
+		$payload = $this->membershipPayload(
+			ids: ['person' => $personId, 'governanceBody' => $governanceBodyId],
+			participant: $participant
+		);
 
 		try {
 			$saved = $this->objectService->saveObject(
@@ -383,6 +387,34 @@ class ParticipantToPersonMembershipResolver implements ParticipantMembershipReso
 		$membership = ($this->toArray(entity: $saved) ?? $payload);
 		return (string)($membership['id'] ?? $membership['uuid'] ?? '');
 	}//end resolveMembership()
+
+	/**
+	 * The new Membership: the person, their role, and the body, party and weight when known.
+	 *
+	 * @param array{person: string, governanceBody: string} $ids         The Person UUID and GovernanceBody UUID (may be empty)
+	 * @param array<string, mixed>                          $participant The source Participant row
+	 *
+	 * @return array<string, mixed> The Membership payload
+	 */
+	private function membershipPayload(array $ids, array $participant): array {
+		$payload = [
+			'person' => $ids['person'],
+			'role' => (string)($participant['role'] ?? 'member'),
+		];
+
+		if ($ids['governanceBody'] !== '') {
+			$payload['governanceBody'] = $ids['governanceBody'];
+		}
+
+		foreach (['party', 'votingWeight'] as $key) {
+			if (isset($participant[$key]) === true) {
+				$payload[$key] = $participant[$key];
+			}
+		}
+
+		return $payload;
+
+	}//end membershipPayload()
 
 	/**
 	 * Find an existing Membership for a Person in a GovernanceBody.

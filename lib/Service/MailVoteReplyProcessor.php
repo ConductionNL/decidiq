@@ -184,12 +184,8 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
 	private function processEntry(object $objectService, array $entry, array $round, string $roundId): ?array {
-		$participantId = ($entry['participantId'] ?? null);
-		if ((bool)($entry['processed'] ?? false) === true || $participantId === null) {
-			return null;
-		}
-
-		if ($this->isAuthentic(entry: $entry, roundId: $roundId, participantId: $participantId) === false) {
+		$participantId = $this->pendingParticipantId(entry: $entry);
+		if ($participantId === '' || $this->isAuthentic(entry: $entry, roundId: $roundId, participantId: $participantId) === false) {
 			return null;
 		}
 
@@ -223,6 +219,23 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 		);
 
 	}//end processEntry()
+
+	/**
+	 * The participant of a mail entry that still awaits processing, or ''
+	 * when it was processed already or names no participant.
+	 *
+	 * @param array<string,mixed> $entry The _mail entry
+	 *
+	 * @return string
+	 */
+	private function pendingParticipantId(array $entry): string {
+		$participantId = ($entry['participantId'] ?? null);
+		if ((bool)($entry['processed'] ?? false) === true || $participantId === null) {
+			return '';
+		}
+
+		return $participantId;
+	}//end pendingParticipantId()
 
 	/**
 	 * Reject any _mail entry that lacks a valid HMAC signature.

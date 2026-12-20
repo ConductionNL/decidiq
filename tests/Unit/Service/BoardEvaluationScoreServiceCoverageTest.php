@@ -159,6 +159,59 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 	}//end testAFailureWhileClosingIsLoggedAndAnswered()
 
 	/**
+	 * A draft evaluation is not open either, so it cannot be closed.
+	 *
+	 * @return void
+	 */
+	public function testADraftEvaluationCannotBeClosed(): void {
+		$this->objects->method('find')->willReturn($this->entity(data: ['lifecycle' => 'draft']));
+		$this->objects->expects($this->never())->method('saveObject');
+
+		self::assertSame(
+			expected: ['success' => false, 'message' => 'Only an open evaluation can be closed.'],
+			actual: $this->service()->closeCycle(evaluationId: 'eval-1')
+		);
+	}//end testADraftEvaluationCannotBeClosed()
+
+	/**
+	 * Closing scores the evaluation's own responses and saves it as closed,
+	 * with the respondent count and the score summary on it.
+	 *
+	 * @return void
+	 */
+	public function testClosingSavesTheEvaluationClosedWithItsScores(): void {
+		$responses = [$this->entity(data: ['answers' => []]), $this->entity(data: ['answers' => []])];
+		$filter = $this->createMock(originalClassName: ObjectRelationFilter::class);
+		$filter->method('filterFor')->willReturn(['relations.0.id' => 'eval-1']);
+		$filter->expects($this->once())->method('matching')
+			->with($responses, 'board-evaluation', 'eval-1')
+			->willReturn($responses);
+		$this->container->method('get')->willReturn($filter);
+		$this->objects->method('find')->willReturn(
+			$this->entity(data: ['id' => 'eval-1', 'lifecycle' => 'open', 'invitedMemberCount' => 5, 'minRespondentThreshold' => 2])
+		);
+		$this->objects->method('findAll')->willReturn($responses);
+		$saved = null;
+		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): ObjectEntity {
+				$saved = $object;
+				return $this->entity(data: $object);
+			}
+		);
+
+		$result = $this->service()->closeCycle(evaluationId: 'eval-1');
+
+		self::assertTrue($result['success']);
+		self::assertSame('closed', $saved['lifecycle']);
+		self::assertSame(2, $saved['respondedCount']);
+		self::assertNotEmpty($saved['closedAt']);
+		$summary = json_decode($saved['scoreSummary'], true);
+		self::assertSame(2, $summary['respondentCount']);
+		self::assertSame(5, $summary['invitedMemberCount']);
+		self::assertTrue($summary['thresholdMet']);
+	}//end testClosingSavesTheEvaluationClosedWithItsScores()
+
+	/**
 	 * Answers that are not a list entry, lack a dimension or a numeric value
 	 * are left out of the scores and themes.
 	 *
@@ -188,4 +241,37 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 			actual: $summary['themes']
 		);
 	}//end testMalformedAnswersAreIgnored()
+
+	/**
+	 * A response whose answers are missing or not a list counts for nothing,
+	 * without a PHP warning.
+	 *
+	 * @return void
+	 */
+	public function testAResponseWithoutAnAnswerListCountsForNothing(): void {
+		$warnings = [];
+		set_error_handler(
+			static function (int $errno, string $errstr) use (&$warnings): bool {
+				$warnings[] = $errstr;
+				return true;
+			}
+		);
+		try {
+			$summary = $this->service()->computeScoreSummary(
+				responses: [
+					['answers' => 'none'],
+					['submittedAt' => '2026-12-01'],
+					['answers' => [['dimension' => 'chair', 'likertValue' => 5, 'freeText' => 'Voorzitter helder']]],
+				],
+				invitedMemberCount: 3,
+				minRespondents: 1
+			);
+		} finally {
+			restore_error_handler();
+		}
+
+		self::assertSame(expected: [], actual: $warnings);
+		self::assertSame(expected: ['chair' => 5.0], actual: $summary['dimensionScores']);
+		self::assertSame(expected: 5.0, actual: $summary['overallScore']);
+	}//end testAResponseWithoutAnAnswerListCountsForNothing()
 }//end class

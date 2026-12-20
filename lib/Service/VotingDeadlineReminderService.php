@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Closure;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\VotingDeadlineReminderServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -226,133 +227,122 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	 * @return int Number of reminder notifications sent
 	 */
 	public function remindRound(array $round, int $now): int {
-		$roundId = $this->roundIdOf(round: $round);
+		$roundId = self::roundIdOf(round: $round);
 		if ($roundId === '') {
 			return 0;
 		}
 
 		try {
-			return $this->remindAndStamp(round: $round, now: $now);
+			return $this->remindLoaded(round: $round, now: $now);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: deadline reminder failed for round',
 				['roundId' => $roundId, 'exception' => $e->getMessage()]
 			);
 			return 0;
-		}
+		}//end try
+
 	}//end remindRound()
 
 	/**
-	 * Notify the pending users of a round, then stamp its reminder marker.
+	 * The id of a voting round row.
 	 *
-	 * @param array<string, mixed> $round Round payload
-	 * @param int                  $now   Current unix timestamp (marker value)
+	 * @param array<string, mixed> $round The round row
 	 *
-	 * @return int Number of reminder notifications sent
+	 * @return string The id, or '' when it has none
 	 */
-	private function remindAndStamp(array $round, int $now): int {
-		$roundId       = $this->roundIdOf(round: $round);
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$uids          = $this->audience->pendingUserIds(objectService: $objectService, round: $round, roundId: $roundId);
-		$sent          = $this->sendReminders(job: ['roundId' => $roundId, 'uids' => $uids]);
-
-		// Stamp the marker even when the audience was empty — the round was
-		// evaluated and must not be re-scanned every hour until the deadline.
-		$round['deadlineReminderSentAt'] = gmdate('Y-m-d\TH:i:s\Z', $now);
-		$this->saveRound(objectService: $objectService, round: $round);
-
-		$this->logger->info(
-			'Decidiq: voting deadline reminders sent',
-			['roundId' => $roundId, 'sent' => $sent, 'pending' => count($uids)]
-		);
-
-		return $sent;
-	}//end remindAndStamp()
-
-	/**
-	 * The round's id, or an empty string when it carries none.
-	 *
-	 * @param array<string, mixed> $round Round payload
-	 *
-	 * @return string The round id
-	 */
-	private function roundIdOf(array $round): string {
+	private static function roundIdOf(array $round): string {
 		return (string)($round['id'] ?? ($round['@self']['id'] ?? ''));
 	}//end roundIdOf()
 
 	/**
-	 * Notify each pending user; one failed notification does not stop the rest.
+	 * Remind a round's pending voters and stamp the round as reminded.
 	 *
-	 * @param array<string, mixed> $job The round id (`roundId`) and the user ids (`uids`)
+	 * @param array<string, mixed> $round The voting round row (with an id)
+	 * @param int                  $now   Current unix timestamp
 	 *
-	 * @return int Number of reminder notifications sent
+	 * @return int Notifications successfully sent
 	 */
-	private function sendReminders(array $job): int {
-		$notifications = $this->container->get('OpenRegisterNotificationService');
-		$sent          = 0;
-		foreach ($job['uids'] as $uid) {
-			if ($this->notifyOne(notifications: $notifications, target: ['roundId' => $job['roundId'], 'uid' => $uid]) === true) {
-				$sent++;
-			}
-		}
+	private function remindLoaded(array $round, int $now): int {
+		$roundId = self::roundIdOf(round: $round);
+		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$notificationService = $this->container->get('OpenRegisterNotificationService');
+
+		$pending = $this->audience->pendingUserIds(objectService: $objectService, round: $round, roundId: $roundId);
+		$sent = array_sum(array_map($this->reminderSender(notificationService: $notificationService, roundId: $roundId), $pending));
+
+		$this->stampReminded(objectService: $objectService, round: array_replace($round, ['deadlineReminderSentAt' => gmdate('Y-m-d\TH:i:s\Z', $now)]));
+
+		$this->logger->info(
+			'Decidiq: voting deadline reminders sent',
+			['roundId' => $roundId, 'sent' => $sent, 'pending' => count($pending)]
+		);
 
 		return $sent;
-	}//end sendReminders()
+	}//end remindLoaded()
 
 	/**
-	 * Send one user's reminder; a failure is logged, not thrown.
+	 * A sender that reminds one voter of the round and answers 1 when the
+	 * notification went out, 0 (logged) when it failed.
 	 *
-	 * @param object               $notifications OpenRegister's notification service
-	 * @param array<string, mixed> $target        The round id (`roundId`) and the user id (`uid`)
+	 * @param object $notificationService OpenRegister's notification service
+	 * @param string $roundId             UUID of the round
 	 *
-	 * @return bool Whether the notification was sent
+	 * @return Closure(string): int
 	 */
-	private function notifyOne(object $notifications, array $target): bool {
+	private function reminderSender(object $notificationService, string $roundId): Closure {
+		return fn (string $uid): int => $this->tryReminder(
+			send: static fn () => $notificationService->sendNotification(
+				userId: $uid,
+				title: 'Voting deadline approaching',
+				message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
+				deepLink: '/voting-rounds/' . $roundId
+			),
+			logContext: ['roundId' => $roundId, 'uid' => $uid]
+		);
+	}//end reminderSender()
+
+	/**
+	 * Send one reminder: 1 when it went out, 0 (logged) when it failed.
+	 *
+	 * @param Closure              $send       Sends the notification
+	 * @param array<string, mixed> $logContext Round and user, for the failure log
+	 *
+	 * @return int
+	 */
+	private function tryReminder(Closure $send, array $logContext): int {
 		try {
-			$notifications->sendNotification(...$this->reminderFor(target: $target));
-			return true;
+			$send();
+			return 1;
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: deadline reminder notification failed',
-				$target + ['exception' => $e->getMessage()]
+				$logContext + ['exception' => $e->getMessage()]
 			);
-			return false;
+			return 0;
 		}
-	}//end notifyOne()
-
-	/**
-	 * The notification arguments for one user's reminder.
-	 *
-	 * @param array<string, mixed> $target The round id (`roundId`) and the user id (`uid`)
-	 *
-	 * @return array<string, string> The named arguments of sendNotification
-	 */
-	private function reminderFor(array $target): array {
-		return [
-			'userId'   => $target['uid'],
-			'title'    => 'Voting deadline approaching',
-			'message'  => 'A voting round closes within 24 hours and your vote has not been cast yet.',
-			'deepLink' => '/voting-rounds/' . $target['roundId'],
-		];
-	}//end reminderFor()
+	}//end tryReminder()
 
 	/**
 	 * Save the round with its reminder marker.
 	 *
-	 * @param object               $objectService OpenRegister's object service
-	 * @param array<string, mixed> $round         The round to save
+	 * The marker is stamped even when the audience was empty: the round was
+	 * evaluated and must not be re-scanned every hour until the deadline.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService
+	 * @param array<string, mixed> $round         The round with its marker
 	 *
 	 * @return void
 	 */
-	private function saveRound(object $objectService, array $round): void {
+	private function stampReminded(object $objectService, array $round): void {
 		$objectService->saveObject(
 			object: $round,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
-				uuid: $this->roundIdOf(round: $round)
+				uuid: self::roundIdOf(round: $round)
 			)
 		);
-	}//end saveRound()
+	}//end stampReminded()
 
 	/**
 	 * Run a full reminder sweep (called by the hourly background job).

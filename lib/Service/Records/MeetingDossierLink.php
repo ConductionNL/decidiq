@@ -94,25 +94,12 @@ class MeetingDossierLink {
 		}
 
 		try {
-			$entity = $this->objectService->find(
-				id: $meetingId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: 'meeting'),
-				_rbac: false,
-				_multitenancy: false
-			);
-			$meeting = (array)$entity?->getObject();
-			if ($entity === null || ($meeting[self::PROPERTY] ?? null) === $dossierId) {
+			$meeting = $this->linkedMeeting(meetingId: $meetingId, dossierId: $dossierId);
+			if ($meeting === null) {
 				return false;
 			}
 
-			unset($meeting['id'], $meeting['@self']);
-			$meeting[self::PROPERTY] = $dossierId;
-			$this->objectService->saveObject(
-				object: $meeting,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'meeting'), uuid: $meetingId),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveMeeting(meetingId: $meetingId, meeting: $meeting);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: a meeting could not be linked to its archival dossier',
@@ -123,4 +110,51 @@ class MeetingDossierLink {
 
 		return true;
 	}//end link()
+
+	/**
+	 * The meeting's data with the dossier written on it, or null when the
+	 * meeting is gone or already names that dossier.
+	 *
+	 * @param string $meetingId The meeting
+	 * @param string $dossierId The meeting's dossier
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+	 */
+	private function linkedMeeting(string $meetingId, string $dossierId): ?array {
+		$entity  = $this->objectService->find(
+			id: $meetingId,
+			options: new ObjectFindOptions(register: self::REGISTER, schema: 'meeting'),
+			_rbac: false,
+			_multitenancy: false
+		);
+		$meeting = (array)$entity?->getObject();
+		if ($entity === null || ($meeting[self::PROPERTY] ?? null) === $dossierId) {
+			return null;
+		}
+
+		unset($meeting['id'], $meeting['@self']);
+		$meeting[self::PROPERTY] = $dossierId;
+		return $meeting;
+	}//end linkedMeeting()
+
+	/**
+	 * Save the meeting's data under its own id.
+	 *
+	 * @param string               $meetingId The meeting
+	 * @param array<string, mixed> $meeting   Its data
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+	 */
+	private function saveMeeting(string $meetingId, array $meeting): void {
+		$this->objectService->saveObject(
+			object: $meeting,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'meeting'), uuid: $meetingId),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveMeeting()
 }//end class

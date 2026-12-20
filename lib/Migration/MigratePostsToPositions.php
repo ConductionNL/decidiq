@@ -21,15 +21,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Service\AppointmentPositionHolds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -37,7 +33,7 @@ use Throwable;
  *
  * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
-class MigratePostsToPositions implements IRepairStep {
+class MigratePostsToPositions extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -62,35 +58,6 @@ class MigratePostsToPositions implements IRepairStep {
 	private const LIMIT = 10000;
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface       $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface          $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
@@ -104,24 +71,6 @@ class MigratePostsToPositions implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
-	 */
-	#[Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-
-	}//end run()
-
-	/**
 	 * Copy positions, then holds, then repoint appointments, inside the caller's system scope.
 	 *
 	 * @param object  $objectService The OR ObjectService.
@@ -131,7 +80,8 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$posts     = $this->postsById(objectService: $objectService);
 		$positions = $this->copyPositions(objectService: $objectService, output: $output, posts: $posts);
 		$holds     = $this->copyHolds(objectService: $objectService, output: $output, posts: $posts, positions: $positions);

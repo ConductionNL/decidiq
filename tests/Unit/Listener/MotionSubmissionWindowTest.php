@@ -52,7 +52,7 @@ class MotionSubmissionWindowTest extends TestCase {
 	 *
 	 * @return SubmissionDeadlineListener
 	 */
-	private function buildListener(array $store): SubmissionDeadlineListener {
+	private function buildListener(array $store, ?\Psr\Log\LoggerInterface $logger = null): SubmissionDeadlineListener {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id) use ($store): ?ObjectEntity {
@@ -65,7 +65,7 @@ class MotionSubmissionWindowTest extends TestCase {
 			}
 		);
 
-		return new SubmissionDeadlineListener(logger: new NullLogger(), objectService: $objectService);
+		return new SubmissionDeadlineListener(logger: ($logger ?? new NullLogger()), objectService: $objectService);
 
 	}//end buildListener()
 
@@ -336,4 +336,45 @@ class MotionSubmissionWindowTest extends TestCase {
 		self::assertContains([ObjectUpdatingEvent::class, SubmissionDeadlineListener::class], $subscribed);
 
 	}//end testRegistrarSubscribesTheListenerToMeetingSaves()
+	/**
+	 * A motion edited after the window closed is not refused: only creation is checked.
+	 *
+	 * @return void
+	 */
+	public function testAnEditedMotionOutsideTheWindowIsNotRefused(): void {
+		$listener = $this->buildListener(
+			[
+				'meeting-1' => ['id' => 'meeting-1', 'submissionOpensAt' => $this->at('-5 days'), 'submissionDeadline' => $this->at('-1 day')],
+			],
+			$this->quietLogger()
+		);
+
+		$event = new ObjectUpdatingEvent($this->entity(row: ['_schemaSlug' => 'decision', 'decisionType' => 'motion', 'meeting' => 'meeting-1']));
+		$listener->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getErrors());
+	}//end testAnEditedMotionOutsideTheWindowIsNotRefused()
+
+	/**
+	 * An event that is no object write is ignored without a failure to log.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNoObjectWriteIsIgnored(): void {
+		$listener = new SubmissionDeadlineListener(logger: $this->quietLogger(), objectService: $this->createMock(ObjectServiceInterface::class));
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+		self::assertTrue(true);
+	}//end testAnEventThatIsNoObjectWriteIsIgnored()
+	/**
+	 * A logger that fails the test when a warning is logged.
+	 *
+	 * @return \Psr\Log\LoggerInterface
+	 */
+	private function quietLogger(): \Psr\Log\LoggerInterface {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::never())->method('warning');
+		return $logger;
+	}//end quietLogger()
 }//end class

@@ -38,6 +38,59 @@ use RuntimeException;
  */
 final class OpenApprovalGuard {
 	/**
+	 * Step-row text fields, and the task field each is read from.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STEP_TEXT = [
+		'task'           => 'uuid',
+		'run'            => 'run',
+		'label'          => 'title',
+		'assignedPerson' => 'assignee',
+		'dueAt'          => 'dueAt',
+		'decidedBy'      => 'decidedBy',
+		'decidedAt'      => 'decidedAt',
+		'comment'        => 'comment',
+		'createdAt'      => 'createdAt',
+		'waitingOn'      => 'waitingOn',
+		'agendaItem'     => 'agendaItem',
+	];
+
+	/**
+	 * Step-row list fields, read from the task field of the same name.
+	 *
+	 * @var list<string>
+	 */
+	private const STEP_LISTS = ['candidates', 'outcomes'];
+
+	/**
+	 * The keys of a step row, in the order the surfaces have always received them.
+	 *
+	 * @var list<string>
+	 */
+	private const STEP_KEYS = [
+		'task',
+		'run',
+		'route',
+		'sequence',
+		'slot',
+		'label',
+		'assignedPerson',
+		'dueAt',
+		'status',
+		'decidedBy',
+		'decidedAt',
+		'comment',
+		'lapsed',
+		'createdAt',
+		'candidates',
+		'outcomes',
+		'waitingOn',
+		'agendaItem',
+		'order',
+	];
+
+	/**
 	 * The state an approval is in while it is still awaited.
 	 *
 	 * @var string
@@ -115,81 +168,26 @@ final class OpenApprovalGuard {
 	public function routesFromOpenTasks(array $tasks): array {
 		$routes = [];
 		foreach ($tasks as $task) {
-			$open = self::openStageOf(task: $task);
-			if ($open !== null) {
-				$routes = self::withStage(routes: $routes, open: $open);
+			if (is_array($task) === false
+				|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
+			) {
+				continue;
 			}
-		}
 
-		return self::stagesInOrder(routes: $routes);
-	}//end routesFromOpenTasks()
+			$run = (string)($task['run'] ?? '');
+			if (isset($routes[$run]) === false) {
+				$routes[$run] = ['id' => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')), 'run' => $run, 'stages' => []];
+			}
 
-	/**
-	 * The open stage a step task stands for, with the run and flow it belongs to.
-	 *
-	 * @param mixed $task An open task.
-	 *
-	 * @return array{run: string, flow: string, stage: array<string, mixed>}|null Null when the task is not a step.
-	 */
-	private static function openStageOf(mixed $task): ?array {
-		if (is_array($task) === false
-			|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
-		) {
-			return null;
-		}
+			$routes[$run]['stages'][] = [
+				'sequence'       => (int)$match[1],
+				'label'          => (string)($task['title'] ?? ''),
+				'assignedPerson' => (string)($task['assignee'] ?? ''),
+				'dueAt'          => (string)($task['dueAt'] ?? ''),
+				'status'         => 'active',
+			];
+		}//end foreach
 
-		return [
-			'run'   => (string)($task['run'] ?? ''),
-			'flow'  => (string)($task['flow'] ?? ''),
-			'stage' => self::activeStageOf(task: $task, sequence: (int)$match[1]),
-		];
-	}//end openStageOf()
-
-	/**
-	 * The active stage row of an open step task.
-	 *
-	 * @param array<string, mixed> $task     The task.
-	 * @param int                  $sequence The step's order in its route.
-	 *
-	 * @return array<string, mixed> The stage.
-	 */
-	private static function activeStageOf(array $task, int $sequence): array {
-		return [
-			'sequence'       => $sequence,
-			'label'          => (string)($task['title'] ?? ''),
-			'assignedPerson' => (string)($task['assignee'] ?? ''),
-			'dueAt'          => (string)($task['dueAt'] ?? ''),
-			'status'         => 'active',
-		];
-	}//end activeStageOf()
-
-	/**
-	 * The routes with one more open stage on the route of its run.
-	 *
-	 * @param array<string, array<string, mixed>>                        $routes The routes so far, by run.
-	 * @param array{run: string, flow: string, stage: array<string, mixed>} $open   The stage to add.
-	 *
-	 * @return array<string, array<string, mixed>> The routes.
-	 */
-	private static function withStage(array $routes, array $open): array {
-		$run = $open['run'];
-		if (isset($routes[$run]) === false) {
-			$routes[$run] = ['id' => self::routeIdOfFlow(flow: $open['flow']), 'run' => $run, 'stages' => []];
-		}
-
-		$routes[$run]['stages'][] = $open['stage'];
-
-		return $routes;
-	}//end withStage()
-
-	/**
-	 * The routes as a list, each route's stages in sequence order.
-	 *
-	 * @param array<string, array<string, mixed>> $routes The routes, by run.
-	 *
-	 * @return list<array<string, mixed>> The routes.
-	 */
-	private static function stagesInOrder(array $routes): array {
 		foreach ($routes as $run => $route) {
 			usort(
 				$route['stages'],
@@ -199,7 +197,7 @@ final class OpenApprovalGuard {
 		}
 
 		return array_values($routes);
-	}//end stagesInOrder()
+	}//end routesFromOpenTasks()
 
 	/**
 	 * A subject's route steps, read from its approval runs' tasks, oldest run first.
@@ -221,120 +219,94 @@ final class OpenApprovalGuard {
 	public function stepsFromRunTasks(array $tasks): array {
 		$steps = [];
 		foreach ($tasks as $index => $task) {
-			$step = self::stepOf(task: $task, index: $index);
-			if ($step !== null) {
-				$steps[] = $step;
+			$position = self::stepPosition(task: $task);
+			if ($position !== null) {
+				$steps[] = self::stepRow(task: $task, position: $position + ['order' => $index]);
 			}
 		}
 
-		return self::inRouteOrder(steps: $steps);
+		return self::inRunOrder(steps: $steps);
 	}//end stepsFromRunTasks()
 
 	/**
-	 * One step row for a task, or null when the task is not a step.
+	 * Where a step task sits in its route, or null for a task that is not a step.
 	 *
-	 * @param mixed $task  A task as ApprovalFlowGateway::routeTasksOn() gives it.
-	 * @param int   $index The task's position in the list (kept to order a re-opened step).
+	 * @param mixed $task One task as the gateway gives it.
 	 *
-	 * @return array<string, mixed>|null The step, with its `order`.
+	 * @return array{sequence: int, slot: int}|null The step's sequence and slot.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	private static function stepOf(mixed $task, int $index): ?array {
+	private static function stepPosition(mixed $task): ?array {
 		if (is_array($task) === false
 			|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
 		) {
 			return null;
 		}
 
-		return self::headOf(task: $task, match: $match)
-			+ ['status' => self::statusOf(task: $task)]
-			+ self::decisionOf(task: $task)
-			+ self::extrasOf(task: $task)
-			+ ['order' => $index];
-	}//end stepOf()
+		return ['sequence' => (int)$match[1], 'slot' => (int)$match[2]];
+	}//end stepPosition()
 
 	/**
-	 * Which task and which step of which route a row is.
+	 * One step task as the row the route surfaces render.
 	 *
-	 * @param array<string, mixed> $task  The task.
-	 * @param array<int, string>   $match The `step-<order>-<slot>` match of its node name.
+	 * @param array<string, mixed> $task     The step task.
+	 * @param array<string, mixed> $position Its sequence, slot and order of appearance.
 	 *
-	 * @return array<string, mixed> The identifying fields, with who it is assigned to and when it is due.
+	 * @return array<string, mixed> The row, keys in STEP_KEYS order.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	private static function headOf(array $task, array $match): array {
-		return [
-			'task'           => (string)($task['uuid'] ?? ''),
-			'run'            => (string)($task['run'] ?? ''),
-			'route'          => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')),
-			'sequence'       => (int)$match[1],
-			'slot'           => (int)$match[2],
-			'label'          => (string)($task['title'] ?? ''),
-			'assignedPerson' => (string)($task['assignee'] ?? ''),
-			'dueAt'          => (string)($task['dueAt'] ?? ''),
+	private static function stepRow(array $task, array $position): array {
+		$row = $position + [
+			'route'  => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')),
+			'status' => self::stepStatus(task: $task),
+			'lapsed' => (($task['lapsed'] ?? false) === true),
 		];
-	}//end headOf()
+		foreach (self::STEP_TEXT as $key => $source) {
+			$row[$key] = (string)($task[$source] ?? '');
+		}
+
+		foreach (self::STEP_LISTS as $key) {
+			$row[$key] = array_values((array)($task[$key] ?? []));
+		}
+
+		return array_replace(array_fill_keys(self::STEP_KEYS, null), $row);
+	}//end stepRow()
 
 	/**
-	 * `active` while the task is open, its outcome once it concluded with one, else `cancelled`.
+	 * A step's status: `active` while open, its outcome once concluded, else `cancelled`.
 	 *
-	 * @param array<string, mixed> $task The task.
+	 * @param array<string, mixed> $task The step task.
 	 *
-	 * @return string The step status.
+	 * @return string The status.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	private static function statusOf(array $task): string {
+	private static function stepStatus(array $task): string {
 		if (($task['terminal'] ?? false) !== true) {
 			return 'active';
 		}
 
-		$outcome = trim((string)($task['outcome'] ?? ''));
-		if ($outcome === '') {
+		$status = trim((string)($task['outcome'] ?? ''));
+		if ($status === '') {
 			return 'cancelled';
 		}
 
-		return $outcome;
-	}//end statusOf()
+		return $status;
+	}//end stepStatus()
 
 	/**
-	 * Who decided the step, when, and with what comment.
+	 * The steps with runs in the order their first task appeared, steps in
+	 * route order inside a run, and a re-opened step after its earlier attempt.
 	 *
-	 * @param array<string, mixed> $task The task.
+	 * @param list<array<string, mixed>> $steps The rows, each with its `order`.
 	 *
-	 * @return array<string, mixed> The decision fields.
+	 * @return list<array<string, mixed>> The sorted rows, without `order`.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	private static function decisionOf(array $task): array {
-		return [
-			'decidedBy' => (string)($task['decidedBy'] ?? ''),
-			'decidedAt' => (string)($task['decidedAt'] ?? ''),
-			'comment'   => (string)($task['comment'] ?? ''),
-			'lapsed'    => (($task['lapsed'] ?? false) === true),
-			'createdAt' => (string)($task['createdAt'] ?? ''),
-		];
-	}//end decisionOf()
-
-	/**
-	 * The candidates, outcomes and waiting-on fields of a step.
-	 *
-	 * @param array<string, mixed> $task The task.
-	 *
-	 * @return array<string, mixed> The remaining fields.
-	 */
-	private static function extrasOf(array $task): array {
-		return [
-			'candidates' => array_values((array)($task['candidates'] ?? [])),
-			'outcomes'   => array_values((array)($task['outcomes'] ?? [])),
-			'waitingOn'  => (string)($task['waitingOn'] ?? ''),
-			'agendaItem' => (string)($task['agendaItem'] ?? ''),
-		];
-	}//end extrasOf()
-
-	/**
-	 * Runs in the order their first task appeared, steps in route order inside
-	 * a run, and a re-opened step after its earlier attempt; `order` is dropped.
-	 *
-	 * @param list<array<string, mixed>> $steps The steps, each with its `order`.
-	 *
-	 * @return list<array<string, mixed>> The steps in display order.
-	 */
-	private static function inRouteOrder(array $steps): array {
+	private static function inRunOrder(array $steps): array {
 		$firstSeen = [];
 		foreach ($steps as $step) {
 			$firstSeen[$step['run']] = ($firstSeen[$step['run']] ?? $step['order']);
@@ -342,12 +314,27 @@ final class OpenApprovalGuard {
 
 		usort(
 			$steps,
-			static fn (array $first, array $second): int => [$firstSeen[$first['run']], $first['sequence'], $first['slot'], $first['order']]
-				<=> [$firstSeen[$second['run']], $second['sequence'], $second['slot'], $second['order']]
+			static fn (array $first, array $second): int => self::sortKey(step: $first, firstSeen: $firstSeen)
+				<=> self::sortKey(step: $second, firstSeen: $firstSeen)
 		);
 
 		return array_map(static fn (array $step): array => array_diff_key($step, ['order' => true]), $steps);
-	}//end inRouteOrder()
+	}//end inRunOrder()
+
+	/**
+	 * What a step row sorts on: its run's first appearance, sequence, slot, order.
+	 *
+	 * @param array<string, mixed> $step      The row.
+	 * @param array<string, int>   $firstSeen Per run, the order its first task appeared in.
+	 *
+	 * @return list<int> The sort key.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	private static function sortKey(array $step, array $firstSeen): array {
+		return [$firstSeen[$step['run']], $step['sequence'], $step['slot'], $step['order']];
+	}//end sortKey()
+
 
 	/**
 	 * The route id a compiled flow's name carries, or '' for any other name.

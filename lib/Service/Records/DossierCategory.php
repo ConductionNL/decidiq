@@ -43,6 +43,8 @@ use Override;
  * An archivist's per-dossier Selectielijst category.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class DossierCategory implements DossierCategoryInterface {
 	/**
@@ -90,29 +92,54 @@ class DossierCategory implements DossierCategoryInterface {
 	public function set(string $dossierId, string $category): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);
-		$this->requireUnlisted(dossier: $dossier);
-		$dossier = $this->withCategory(dossier: $dossier, category: $category);
+		$property = $this->settableProperty(dossier: $dossier, category: $category);
 
-		try {
-			return $this->persist(dossier: $dossier, dossierId: $dossierId);
-		} catch (ValidationException $e) {
-			throw $this->noSelectielijstRow(category: $category);
+		unset($dossier[$property]);
+		if ($category !== ($this->categories->forSchema(schemaKey: self::SCHEMA_KEY)['category'] ?? null)) {
+			$dossier[$property] = $category;
 		}
+
+		return $this->store(dossier: $dossier, change: ['dossierId' => $dossierId, 'category' => $category]);
 	}//end set()
 
 	/**
-	 * The refusal for a category OpenRegister has no Selectielijst row for.
+	 * Save the dossier with its new category and answer it as stored.
 	 *
-	 * OpenRegister resolves the category against its own selectielijst table.
-	 * It holds decidiq's rows only once an administrator has configured that
-	 * table (Retention settings), so on an instance without one every own
-	 * category is refused there: a refusal, not a server error.
+	 * @param array<string, mixed>                       $dossier The dossier with the category applied.
+	 * @param array{dossierId: string, category: string} $change  The dossier UUID and the category set.
 	 *
-	 * @param string $category The refused category
+	 * @return array<string, mixed> The stored dossier, its id first.
 	 *
-	 * @return DossierRefusedException The exception to throw
+	 * @throws DossierRefusedException When OpenRegister has no Selectielijst row for the category.
 	 */
-	private function noSelectielijstRow(string $category): DossierRefusedException {
+	private function store(array $dossier, array $change): array {
+		$target  = new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA);
+		$options = new ObjectSaveOptions(target: $target, uuid: $change['dossierId']);
+		try {
+			$saved = $this->objectService->saveObject(object: $dossier, options: $options, _rbac: false, _multitenancy: false);
+		} catch (ValidationException $e) {
+			throw $this->noCategory(category: $change['category']);
+		}
+
+		$stored = $saved->jsonSerialize();
+		unset($stored['@self']);
+		return ['id' => (string)$saved->getUuid()] + $stored;
+	}//end store()
+
+	/**
+	 * The refusal for a category OpenRegister cannot resolve.
+	 *
+	 * OpenRegister resolves the category against its own selectielijst
+	 * table. It holds decidiq's rows only once an administrator has
+	 * configured that table (Retention settings), so on an instance
+	 * without one every own category is refused there: a refusal, not
+	 * a server error.
+	 *
+	 * @param string $category The category that was refused.
+	 *
+	 * @return DossierRefusedException
+	 */
+	private function noCategory(string $category): DossierRefusedException {
 		return new DossierRefusedException(
 			message: $this->l10n->t(
 				'OpenRegister has no Selectielijst row for category %1$s: set its selectielijst register in the retention settings.',
@@ -120,36 +147,22 @@ class DossierCategory implements DossierCategoryInterface {
 			),
 			reason: DossierRefusedException::NO_CATEGORY
 		);
-	}//end noSelectielijstRow()
+	}//end noCategory()
 
 	/**
-	 * Refuse a dossier that is already on a transfer or destruction list.
+	 * The dossier property that carries a category override, refusing a
+	 * dossier already on a list or a category the register does not ship.
 	 *
-	 * @param array<string, mixed> $dossier The dossier
+	 * @param array<string, mixed> $dossier  The dossier.
+	 * @param string               $category The Selectielijst category.
 	 *
-	 * @return void
+	 * @throws DossierRefusedException ALREADY_PROPOSED or NO_CATEGORY.
 	 *
-	 * @throws DossierRefusedException When the dossier is already proposed
+	 * @return string
 	 */
-	private function requireUnlisted(array $dossier): void {
-		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('The dossier is already on a list in OpenRegister, so its category is fixed.'),
-				reason: DossierRefusedException::ALREADY_PROPOSED
-			);
-		}
-	}//end requireUnlisted()
+	private function settableProperty(array $dossier, string $category): string {
+		$this->assertNotOnList(dossier: $dossier);
 
-	/**
-	 * The dossier property that carries a category override.
-	 *
-	 * @param string $category The Selectielijst category
-	 *
-	 * @return string The property name
-	 *
-	 * @throws DossierRefusedException When the register ships no such category
-	 */
-	private function propertyFor(string $category): string {
 		$property = $this->categories->overrideProperty(schemaKey: self::SCHEMA_KEY);
 		if ($property === null || $this->categories->isKnown(category: $category) === false) {
 			throw new DossierRefusedException(
@@ -159,53 +172,25 @@ class DossierCategory implements DossierCategoryInterface {
 		}
 
 		return $property;
-	}//end propertyFor()
+	}//end settableProperty()
 
 	/**
-	 * The dossier with its category override set; the schema's own category is stored as no override.
+	 * Refuse a dossier that is already on a transfer or destruction list.
 	 *
-	 * @param array<string, mixed> $dossier  The dossier
-	 * @param string               $category The category to set
+	 * @param array<string, mixed> $dossier The dossier.
 	 *
-	 * @return array<string, mixed> The dossier to save
+	 * @throws DossierRefusedException ALREADY_PROPOSED.
 	 *
-	 * @throws DossierRefusedException When the register ships no such category
+	 * @return void
 	 */
-	private function withCategory(array $dossier, string $category): array {
-		$property = $this->propertyFor(category: $category);
-		unset($dossier[$property]);
-		if ($category !== ($this->categories->forSchema(schemaKey: self::SCHEMA_KEY)['category'] ?? null)) {
-			$dossier[$property] = $category;
+	private function assertNotOnList(array $dossier): void {
+		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('The dossier is already on a list in OpenRegister, so its category is fixed.'),
+				reason: DossierRefusedException::ALREADY_PROPOSED
+			);
 		}
-
-		return $dossier;
-	}//end withCategory()
-
-	/**
-	 * Save the dossier and return it with its id.
-	 *
-	 * @param array<string, mixed> $dossier   The dossier to save
-	 * @param string               $dossierId The dossier's uuid
-	 *
-	 * @return array<string, mixed> The dossier, with its id
-	 *
-	 * @throws ValidationException When OpenRegister refuses the category
-	 */
-	private function persist(array $dossier, string $dossierId): array {
-		$saved = $this->objectService->saveObject(
-			object: $dossier,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-				uuid: $dossierId
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		$stored = $saved->jsonSerialize();
-		unset($stored['@self']);
-		return ['id' => (string)$saved->getUuid()] + $stored;
-	}//end persist()
+	}//end assertNotOnList()
 
 	/**
 	 * Read the dossier in system context.

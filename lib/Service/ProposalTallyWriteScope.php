@@ -35,6 +35,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+
 /**
  * A request-scoped marker for the trusted budget-proposal tally writes.
  *
@@ -67,6 +70,21 @@ final class ProposalTallyWriteScope {
 		}
 
 	}//end run()
+
+	/**
+	 * Save a budget proposal as a trusted tally write.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $proposal      The proposal to save.
+	 *
+	 * @return mixed What the save returned.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	public static function saveProposal(object $objectService, array $proposal): mixed {
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'));
+		return self::run(write: fn (): mixed => $objectService->saveObject(object: $proposal, options: $options));
+	}//end saveProposal()
 
 	/**
 	 * Whether a trusted tally write is running right now.

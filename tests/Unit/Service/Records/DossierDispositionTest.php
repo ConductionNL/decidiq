@@ -636,6 +636,22 @@ class DossierDispositionTest extends TestCase {
 	}//end testOnlyAClosedDossierOnceAndOnlyAnArchivist()
 
 	/**
+	 * A closed dossier that already sits on a destruction list is not proposed again.
+	 *
+	 * @return void
+	 */
+	public function testAClosedDossierOnADestructionListIsNotProposedAgain(): void {
+		$this->store['archival-dossier'][self::DOSSIER]['lifecycle']       = 'closed';
+		$this->store['archival-dossier'][self::DOSSIER]['destructionList'] = 'list-1';
+		try {
+			$this->disposition()->propose(dossierId: self::DOSSIER);
+			self::fail('a dossier already on a destruction list is refused');
+		} catch (DossierRefusedException $e) {
+			self::assertSame(DossierRefusedException::ALREADY_PROPOSED, $e->getReason());
+		}
+	}//end testAClosedDossierOnADestructionListIsNotProposedAgain()
+
+	/**
 	 * A dossier schema without a category, or OpenRegister without its
 	 * archival services, is refused rather than guessed.
 	 *

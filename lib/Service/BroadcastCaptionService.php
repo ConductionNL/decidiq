@@ -46,6 +46,7 @@ use OCA\Decidiq\Kernel\Contracts\BroadcastCaptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Constants;
+use OCP\Files\File;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Share\IManager;
@@ -56,6 +57,8 @@ use Override;
  * Derive and release the caption track of a meeting's broadcast.
  *
  * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	/**
@@ -143,23 +146,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 		$this->requireLanguage(language: $language);
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$meetingId = (string)($broadcast['meeting'] ?? '');
-		$meeting   = ($this->read(schema: 'meeting', id: $meetingId) ?? []);
-		if (($meeting['isPublic'] ?? false) !== true) {
-			throw new BroadcastRefusedException(message: 'Only the subtitles of a public meeting can be released', status: 422);
-		}
-
-		if (($broadcast['lifecycle'] ?? '') !== 'ended') {
-			throw new BroadcastRefusedException(message: 'Subtitles are released after the broadcast has ended', status: 409);
-		}
-
-		$node = $this->folders->meetingFile(
-			meeting: (['id' => $meetingId] + $meeting),
-			subfolder: self::SUBFOLDER,
-			fileName: $this->fileName(language: $language)
-		);
-		if ($node === null) {
-			throw new BroadcastRefusedException(message: 'Make the subtitles first', status: 409);
-		}
+		$node      = $this->releasableFile(broadcast: $broadcast, language: $language);
 
 		$user  = $this->userSession->getUser();
 		$share = $this->shares->newShare();
@@ -170,12 +157,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 		$share = $this->shares->createShare($share);
 		$url   = $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
 
-		$tracks = array_values(
-			array_filter(
-				(array)($broadcast['captionTracks'] ?? []),
-				static fn (mixed $track): bool => is_array($track) === true && ($track['language'] ?? null) !== $language
-			)
-		);
+		$tracks   = self::otherTracks(broadcast: $broadcast, language: $language);
 		$tracks[] = [
 			'language'   => $language,
 			'filePath'   => $node->getPath(),
@@ -193,6 +175,69 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 
 		return $stored;
 	}//end release()
+
+	/**
+	 * The caption file of an ended broadcast of a public meeting, ready to release.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 * @param string               $language  The track's language code
+	 *
+	 * @throws BroadcastRefusedException 409 not ended or no file yet, 422 meeting not public
+	 *
+	 * @return File The caption file
+	 */
+	private function releasableFile(array $broadcast, string $language): File {
+		$node = $this->folders->meetingFile(
+			meeting: $this->endedPublicMeeting(broadcast: $broadcast),
+			subfolder: self::SUBFOLDER,
+			fileName: $this->fileName(language: $language)
+		);
+		if ($node === null) {
+			throw new BroadcastRefusedException(message: 'Make the subtitles first', status: 409);
+		}
+
+		return $node;
+	}//end releasableFile()
+
+	/**
+	 * The meeting of an ended broadcast, refusing one that is not public or not ended.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 *
+	 * @throws BroadcastRefusedException 409 not ended, 422 meeting not public
+	 *
+	 * @return array<string, mixed> The meeting, with its id
+	 */
+	private function endedPublicMeeting(array $broadcast): array {
+		$meetingId = (string)($broadcast['meeting'] ?? '');
+		$meeting   = ($this->read(schema: 'meeting', id: $meetingId) ?? []);
+		if (($meeting['isPublic'] ?? false) !== true) {
+			throw new BroadcastRefusedException(message: 'Only the subtitles of a public meeting can be released', status: 422);
+		}
+
+		if (($broadcast['lifecycle'] ?? '') !== 'ended') {
+			throw new BroadcastRefusedException(message: 'Subtitles are released after the broadcast has ended', status: 409);
+		}
+
+		return (['id' => $meetingId] + $meeting);
+	}//end endedPublicMeeting()
+
+	/**
+	 * The broadcast's caption tracks in every language but this one.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 * @param string               $language  The language being (re)released
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function otherTracks(array $broadcast, string $language): array {
+		return array_values(
+			array_filter(
+				(array)($broadcast['captionTracks'] ?? []),
+				static fn (mixed $track): bool => is_array($track) === true && ($track['language'] ?? null) !== $language
+			)
+		);
+	}//end otherTracks()
 
 	/**
 	 * Ask the streaming service to attach a released track to this meeting's recording.

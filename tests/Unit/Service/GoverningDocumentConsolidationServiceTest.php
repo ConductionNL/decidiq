@@ -414,18 +414,19 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 * @param array<string, mixed>             $document The document.
 	 * @param array<int, array<string, mixed>> $versions Its versions.
 	 * @param array<int, array{0: string, 1: bool, 2: bool}> $finds Every find: [schema, files, rbac].
+	 * @param array<string, mixed>             $body     The governing body's fields.
 	 *
 	 * @return GoverningDocumentConsolidationService
 	 */
-	private function publicService(array $document, array $versions, array &$finds = []): GoverningDocumentConsolidationService {
+	private function publicService(array $document, array $versions, array &$finds = [], array $body = ['name' => 'Vereniging van Nederlandse Gemeenten']): GoverningDocumentConsolidationService {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn(['results' => $versions]);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($document, $versions, &$finds): ?ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($document, $versions, &$finds, $body): ?ObjectEntity {
 				$schema = $options?->schema;
 				$finds[] = [(string)$schema, $options?->files ?? false, $_rbac];
 				if ($schema === 'governance-body') {
-					return $this->document(['id' => $id, 'name' => 'Vereniging van Nederlandse Gemeenten']);
+					return $this->document(['id' => $id] + $body);
 				}
 
 				if ($schema === 'governing-document-versie') {
@@ -484,6 +485,18 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 
 		self::assertContains(['governing-document-versie', true, false], $finds, 'the files are read from the version in force');
 	}//end testThePublicViewHoldsOnlyThePublicFieldsOfTheVersionInForce()
+
+	/**
+	 * A governing body without a name is named by its title.
+	 *
+	 * @return void
+	 */
+	public function testThePublicViewNamesAnUnnamedBodyByItsTitle(): void {
+		$finds = [];
+		$view  = $this->publicService(self::publicStatuten(), self::statutenChain(), $finds, ['title' => 'VNG'])->publicView(self::DOC, new DateTimeImmutable('2025-03-01'));
+
+		self::assertSame('VNG', $view['governingBody']);
+	}//end testThePublicViewNamesAnUnnamedBodyByItsTitle()
 
 	public function testAnInternalDocumentHasNoPublicView(): void {
 		$versions = self::statutenChain();

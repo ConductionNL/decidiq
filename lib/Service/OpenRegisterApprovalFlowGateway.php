@@ -65,6 +65,32 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const STATUS_FAILED = 'failed';
 
 	/**
+	 * The task-row shape of a step that waits on a committee, not a person.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const UNTASKED_ROW = [
+		'uuid'       => '',
+		'run'        => '',
+		'flow'       => '',
+		'node'       => '',
+		'title'      => '',
+		'assignee'   => '',
+		'dueAt'      => '',
+		'terminal'   => false,
+		'outcome'    => '',
+		'decidedBy'  => '',
+		'decidedAt'  => '',
+		'comment'    => '',
+		'lapsed'     => false,
+		'createdAt'  => '',
+		'candidates' => [],
+		'outcomes'   => [],
+		'waitingOn'  => 'committee',
+		'agendaItem' => '',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container   Resolves OpenRegister's flow services.
@@ -336,45 +362,119 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		$openNodes = $this->openNodeKeys(rows: $rows);
 		$waiting   = [];
 		foreach ($this->service(name: self::RUN_MAPPER)->findActive(new $scopeClass(subject: $subject)) as $run) {
-			$runId = (string)$run->getUuid();
-			$flow  = $this->flowOfRun(flowId: (string)$run->getFlowId());
-			if ($flow === null || str_starts_with((string)$flow->getName(), ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
-				continue;
-			}
-
-			$labels = $this->nodeLabels(nodes: (array)($flow->getNodes() ?? []));
-			$resume = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
-			foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
-				$node = (string)$node;
-				if (preg_match('/^step-\d+-\d+$/', $node) !== 1 || isset($openNodes[$runId.'|'.$node]) === true) {
-					continue;
-				}
-
-				$waiting[] = [
-					'uuid'       => '',
-					'run'        => $runId,
-					'flow'       => (string)$flow->getName(),
-					'node'       => $node,
-					'title'      => ($labels[$node] ?? ''),
-					'assignee'   => '',
-					'dueAt'      => '',
-					'terminal'   => false,
-					'outcome'    => '',
-					'decidedBy'  => '',
-					'decidedAt'  => '',
-					'comment'    => '',
-					'lapsed'     => false,
-					'createdAt'  => '',
-					'candidates' => [],
-					'outcomes'   => [],
-					'waitingOn'  => 'committee',
-					'agendaItem' => (string)(((array)($resume[$node] ?? []))['agendaItem'] ?? ''),
-				];
-			}//end foreach
-		}//end foreach
+			$waiting = [...$waiting, ...$this->waitingStepsOfRun(run: $run, openNodes: $openNodes)];
+		}
 
 		return $waiting;
 	}//end waitingWithoutTask()
+
+	/**
+	 * The steps one approval run holds a token on without an open task.
+	 *
+	 * @param object             $run       The flow run.
+	 * @param array<string,bool> $openNodes The `run|node` keys that have an open task.
+	 *
+	 * @return list<array<string, mixed>> The waiting steps, as task rows.
+	 */
+	private function waitingStepsOfRun(object $run, array $openNodes): array {
+		$flow = $this->approvalFlowOf(run: $run);
+		if ($flow === null) {
+			return [];
+		}
+
+		$at = $this->runAt(run: $run, flow: $flow);
+		return array_map(
+			fn (string $node): array => self::committeeRow(at: $at, node: $node),
+			self::untaskedSteps(run: $run, openNodes: $openNodes)
+		);
+	}//end waitingStepsOfRun()
+
+	/**
+	 * What every committee row of one run shares: its id, its flow's name, the node labels and the resume state.
+	 *
+	 * @param object $run  The flow run.
+	 * @param object $flow The run's approval-route flow.
+	 *
+	 * @return array<string, mixed> The shared fields.
+	 */
+	private function runAt(object $run, object $flow): array {
+		return [
+			'run'    => (string)$run->getUuid(),
+			'flow'   => (string)$flow->getName(),
+			'labels' => $this->nodeLabels(nodes: (array)($flow->getNodes() ?? [])),
+			'resume' => (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []),
+		];
+	}//end runAt()
+
+	/**
+	 * The approval steps a run holds a token on that have no open task.
+	 *
+	 * @param object             $run       The flow run.
+	 * @param array<string,bool> $openNodes The `run|node` keys that have an open task.
+	 *
+	 * @return list<string> The step node ids.
+	 */
+	private static function untaskedSteps(object $run, array $openNodes): array {
+		$runId = (string)$run->getUuid();
+		$steps = [];
+		foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
+			if (self::isUntaskedStep(node: (string)$node, hasTask: isset($openNodes[$runId.'|'.$node])) === true) {
+				$steps[] = (string)$node;
+			}
+		}
+
+		return $steps;
+	}//end untaskedSteps()
+
+	/**
+	 * The run's flow when it is an approval-route flow, else null.
+	 *
+	 * @param object $run The flow run.
+	 *
+	 * @return object|null The flow.
+	 */
+	private function approvalFlowOf(object $run): ?object {
+		$flow = $this->flowOfRun(flowId: (string)$run->getFlowId());
+		if ($flow === null || str_starts_with((string)$flow->getName(), ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+			return null;
+		}
+
+		return $flow;
+	}//end approvalFlowOf()
+
+	/**
+	 * Whether a marked node is an approval step that waits without a task.
+	 *
+	 * @param string $node    The node id.
+	 * @param bool   $hasTask Whether the run has an open task on it.
+	 *
+	 * @return bool True for a `step-<n>-<m>` node with no open task.
+	 */
+	private static function isUntaskedStep(string $node, bool $hasTask): bool {
+		return $hasTask === false && preg_match('/^step-\d+-\d+$/', $node) === 1;
+	}//end isUntaskedStep()
+
+	/**
+	 * One waiting committee step, in the shape of a task row.
+	 *
+	 * @param array<string, mixed> $at   The run, its flow name, node labels and resume state.
+	 * @param string               $node The step's node id.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function committeeRow(array $at, string $node): array {
+		$resume = (array)($at['resume'][$node] ?? []);
+		return array_replace(
+			self::UNTASKED_ROW,
+			[
+				'run'        => $at['run'],
+				'flow'       => $at['flow'],
+				'node'       => $node,
+				'title'      => (string)($at['labels'][$node] ?? ''),
+				'agendaItem' => (string)($resume['agendaItem'] ?? ''),
+			]
+		);
+	}//end committeeRow()
 
 	/**
 	 * A run's flow entity, or null when it is gone.

@@ -62,6 +62,8 @@ use InvalidArgumentException;
  * Withdraws a decision without losing what it decided.
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+ *
+ * @psalm-api Reached from DecisionWithdrawFlow, whose own entry is a routes.php controller psalm cannot see.
  */
 final class DecisionWithdrawalService {
 	/**
@@ -105,7 +107,7 @@ final class DecisionWithdrawalService {
 		string $reason = '',
 		string $withdrawnAt = '',
 	): array {
-		$this->assertWithdrawable(decision: $decision, withdrawnBy: $withdrawnBy);
+		self::assertWithdrawable(decision: $decision, withdrawnBy: $withdrawnBy);
 
 		$when = $withdrawnAt;
 		if ($when === '') {
@@ -119,28 +121,32 @@ final class DecisionWithdrawalService {
 		$decision['withdrawnBy'] = $withdrawnBy;
 		$decision['withdrawnReason'] = trim($reason);
 
-		$history = ($decision['history'] ?? []);
-		if (is_array($history) === false) {
-			$history = [];
-		}
-
-		$history[] = $this->historyEntry(decision: $decision, when: $when);
-		$decision['history'] = $history;
+		$decision['history'] = self::withEvent(
+			history: ($decision['history'] ?? []),
+			event: [
+				'event' => 'withdrawn',
+				'at' => $when,
+				'by' => $withdrawnBy,
+				'reason' => trim($reason),
+				'outcomeAtWithdrawal' => self::outcomeAtWithdrawal(decision: $decision),
+			]
+		);
 
 		return $decision;
 	}//end withdraw()
 
 	/**
-	 * Refuse an unknown actor kind and a decision that is already withdrawn.
+	 * Refuse a withdrawal that does not say who withdrew, or of a decision
+	 * that is already withdrawn.
 	 *
 	 * @param array<string, mixed> $decision    The decision.
-	 * @param string               $withdrawnBy Who withdraws it.
+	 * @param string               $withdrawnBy One of self::ACTOR_KINDS.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the actor kind is missing or unknown, or the decision is already withdrawn.
+	 * @throws InvalidArgumentException When the actor kind is unknown or the decision is already withdrawn.
 	 */
-	private function assertWithdrawable(array $decision, string $withdrawnBy): void {
+	private static function assertWithdrawable(array $decision, string $withdrawnBy): void {
 		if (in_array($withdrawnBy, self::ACTOR_KINDS, true) === false) {
 			throw new InvalidArgumentException(
 				sprintf(
@@ -156,31 +162,41 @@ final class DecisionWithdrawalService {
 	}//end assertWithdrawable()
 
 	/**
-	 * The history line of a withdrawal, from the already-updated decision.
+	 * The outcome the decision had when it was withdrawn.
 	 *
 	 * A decision still in flight has no outcome; it is withdrawn without
 	 * acquiring one (null), never with a placeholder.
 	 *
-	 * @param array<string, mixed> $decision The decision, with its withdrawal fields set.
-	 * @param string               $when     When it was withdrawn.
+	 * @param array<string, mixed> $decision The decision.
 	 *
-	 * @return array<string, mixed>
+	 * @return string|null
 	 */
-	private function historyEntry(array $decision, string $when): array {
+	private static function outcomeAtWithdrawal(array $decision): ?string {
 		$outcome = (string)($decision['outcome'] ?? '');
-		$outcomeAtWithdrawal = null;
-		if ($outcome !== '') {
-			$outcomeAtWithdrawal = $outcome;
+		if ($outcome === '') {
+			return null;
 		}
 
-		return [
-			'event' => 'withdrawn',
-			'at' => $when,
-			'by' => $decision['withdrawnBy'],
-			'reason' => $decision['withdrawnReason'],
-			'outcomeAtWithdrawal' => $outcomeAtWithdrawal,
-		];
-	}//end historyEntry()
+		return $outcome;
+	}//end outcomeAtWithdrawal()
+
+	/**
+	 * A decision's history with one event appended; a history that is not a
+	 * list starts over.
+	 *
+	 * @param mixed                $history The stored history.
+	 * @param array<string, mixed> $event   The event to append.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function withEvent(mixed $history, array $event): array {
+		if (is_array($history) === false) {
+			$history = [];
+		}
+
+		$history[] = $event;
+		return $history;
+	}//end withEvent()
 
 	/**
 	 * How a withdrawn decision reads: withdrawn, by whom, and still showing what

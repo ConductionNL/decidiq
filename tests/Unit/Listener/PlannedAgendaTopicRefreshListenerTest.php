@@ -16,6 +16,9 @@ namespace OCA\Decidiq\Tests\Unit\Listener;
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Decidiq\Listener\PlannedAgendaTopicRefreshListener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -71,4 +74,38 @@ class PlannedAgendaTopicRefreshListenerTest extends TestCase {
 		);
 		self::assertSame(expected: [], actual: $listener->affectedTopics(new: ['subject' => 'A topic'], old: null));
 	}//end testAMoveRefreshesBothAndNoChangeRefreshesNothing()
+
+	/**
+	 * A created track re-saves its topic as the system, without the topic's @self, so OpenRegister rewrites the counts.
+	 *
+	 * @return void
+	 */
+	public function testACreatedTrackResavesItsTopicAsTheSystem(): void {
+		$track = new ObjectEntity();
+		$track->setUuid('track-1');
+		$track->setObject(['parentItem' => 'topic-1', 'lifecycle' => 'planned']);
+
+		$topic = new ObjectEntity();
+		$topic->setUuid('topic-1');
+		$topic->setObject(['subject' => 'Housing', '@self' => ['id' => 'topic-1']]);
+
+		$saved         = [];
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn($topic);
+		$objectService->expects($this->once())->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
+		$objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			static function (array $object, ObjectSaveOptions $options) use (&$saved, $topic): ObjectEntity {
+				$saved = ['object' => $object, 'uuid' => $options->uuid];
+				return $topic;
+			}
+		);
+
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver->method('matchesSchema')->willReturn(true);
+
+		$listener = new PlannedAgendaTopicRefreshListener(objectService: $objectService, schemaResolver: $resolver, logger: new NullLogger());
+		$listener->handle(new ObjectCreatedEvent($track));
+
+		self::assertSame(expected: ['object' => ['id' => 'topic-1', 'subject' => 'Housing'], 'uuid' => 'topic-1'], actual: $saved);
+	}//end testACreatedTrackResavesItsTopicAsTheSystem()
 }//end class

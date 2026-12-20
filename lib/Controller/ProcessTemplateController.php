@@ -33,6 +33,7 @@ use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Settings\AdminSettings;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -50,6 +51,8 @@ use Throwable;
  * @spec openspec/specs/process-configuration/spec.md
  */
 class ProcessTemplateController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor for ProcessTemplateController.
 	 *
@@ -69,17 +72,6 @@ class ProcessTemplateController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * List all process templates.

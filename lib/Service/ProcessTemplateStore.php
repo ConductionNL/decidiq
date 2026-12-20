@@ -150,22 +150,9 @@ class ProcessTemplateStore {
 	 * @return array<string, mixed>|null The template object, or null
 	 */
 	public function bodyTemplate(?string $governanceBodyId): ?array {
-		if ($governanceBodyId === null || $governanceBodyId === '') {
-			return null;
-		}
-
 		try {
-			$bodyEntity = $this->objectService->find(
-				id: $governanceBodyId,
-				options: (new RegisterOptions())->find(schema: 'governance-body')
-			);
-			if ($bodyEntity === null) {
-				return null;
-			}
-
-			$body = $this->toArray(row: $bodyEntity);
-			$templateRef = ($body['processTemplate'] ?? null);
-			if (is_string($templateRef) === false || $templateRef === '') {
+			$templateRef = $this->templateRefOfBody(governanceBodyId: (string)$governanceBodyId);
+			if ($templateRef === '') {
 				return null;
 			}
 
@@ -176,6 +163,34 @@ class ProcessTemplateStore {
 		}
 
 	}//end bodyTemplate()
+
+
+	/**
+	 * The process-template reference a governance body carries, or '' when
+	 * no body is named, the body is missing or it names none.
+	 *
+	 * @param string $governanceBodyId The governance-body id
+	 *
+	 * @return string
+	 */
+	private function templateRefOfBody(string $governanceBodyId): string {
+		if ($governanceBodyId === '') {
+			return '';
+		}
+
+		$bodyEntity = $this->objectService->find(
+			id: $governanceBodyId,
+			options: (new RegisterOptions())->find(schema: 'governance-body')
+		);
+		// A missing body (null) normalises to an empty array, so it names no template.
+		$templateRef = ($this->toArray(row: $bodyEntity)['processTemplate'] ?? null);
+		if (is_string($templateRef) === false) {
+			return '';
+		}
+
+		return $templateRef;
+
+	}//end templateRefOfBody()
 
 
 	/**

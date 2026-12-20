@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCP\IL10N;
 use Override;
 use RuntimeException;
@@ -63,6 +64,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class ApprovalRouteService implements ApprovalRouteServiceInterface {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Shapes a run's open step tasks as the routes the clearance answer reads.
 	 *
@@ -86,18 +89,6 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	) {
 		$this->openGuard = new OpenApprovalGuard();
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Refuse a caller who cannot reach the subject.

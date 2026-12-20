@@ -98,6 +98,32 @@ class DemoDataService {
 	 * @spec exclude Demo-data import; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
 	public function install(): array {
+		$data   = $this->readDescriptor();
+		$result = $this->configurationService()->importFromApp(
+			appId: self::CONFIG_APP_ID,
+			data: $data,
+			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
+			force: true
+		);
+
+		$imported = [
+			'objects'   => self::objectsAskedFor(data: $data),
+			'registers' => count((array)($result['registers'] ?? [])),
+			'schemas'   => count((array)($result['schemas'] ?? [])),
+		];
+		$this->logImported(imported: $imported);
+
+		return $imported;
+	}//end install()
+
+	/**
+	 * The shipped demo dataset, decoded.
+	 *
+	 * @return array<string, mixed> The dataset.
+	 *
+	 * @throws RuntimeException When the descriptor is missing, unreadable or not valid JSON.
+	 */
+	private function readDescriptor(): array {
 		$path = $this->descriptorPath();
 		if (is_file($path) === false) {
 			throw new RuntimeException('No demo dataset ships with this app (' . self::DESCRIPTOR . ' not found).');
@@ -113,29 +139,38 @@ class DemoDataService {
 			throw new RuntimeException('The demo dataset is not valid JSON: ' . $path);
 		}
 
-		// Counted from the FILE, not the importer's reply, so the number reported
-		// is the number ASKED FOR. An object whose schema does not resolve is
-		// SKIPPED rather than errored, so a discrepancy here is a real condition
-		// an operator should be able to see.
-		$objects = 0;
+		return $data;
+	}//end readDescriptor()
+
+	/**
+	 * How many objects the dataset asks for.
+	 *
+	 * Counted from the FILE, not the importer's reply, so the number reported
+	 * is the number ASKED FOR. An object whose schema does not resolve is
+	 * SKIPPED rather than errored, so a discrepancy here is a real condition
+	 * an operator should be able to see.
+	 *
+	 * @param array<string, mixed> $data The dataset.
+	 *
+	 * @return integer The number of objects in it.
+	 */
+	private static function objectsAskedFor(array $data): int {
 		$components = ($data['components'] ?? []);
 		if (is_array($components) === true && is_array(($components['objects'] ?? null)) === true) {
-			$objects = count($components['objects']);
+			return count($components['objects']);
 		}
 
-		$result = $this->configurationService()->importFromApp(
-			appId: self::CONFIG_APP_ID,
-			data: $data,
-			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
-		);
+		return 0;
+	}//end objectsAskedFor()
 
-		$imported = [
-			'objects'   => $objects,
-			'registers' => count((array)($result['registers'] ?? [])),
-			'schemas'   => count((array)($result['schemas'] ?? [])),
-		];
-
+	/**
+	 * Log what the import brought in.
+	 *
+	 * @param array{objects: integer, registers: integer, schemas: integer} $imported The counts.
+	 *
+	 * @return void
+	 */
+	private function logImported(array $imported): void {
 		$this->logger->info(
 			'[DemoDataService] imported demo data: '
 			. $imported['objects'] . ' object(s), '
@@ -143,9 +178,7 @@ class DemoDataService {
 			. $imported['schemas'] . ' schema(s).',
 			['app' => AppIdentity::APP_ID]
 		);
-
-		return $imported;
-	}//end install()
+	}//end logImported()
 
 	/**
 	 * Absolute path to the shipped descriptor.

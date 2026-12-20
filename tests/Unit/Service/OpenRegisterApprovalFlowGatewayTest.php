@@ -276,4 +276,58 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 		$this->assertCount(1, $rows);
 		$this->assertSame(['', 'run-1', 'step-2-1', 'Commissie Ruimte', false, 'committee', 'item-4'], [$rows[0]['uuid'], $rows[0]['run'], $rows[0]['node'], $rows[0]['title'], $rows[0]['terminal'], $rows[0]['waitingOn'], $rows[0]['agendaItem']]);
 	}//end testAStepWaitingWithoutATaskIsAnOpenStep()
+
+	/**
+	 * A step that already has an open task is listed once, as that task, not again as a committee wait.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAStepWithAnOpenTaskIsNotAlsoACommitteeWait(): void {
+		$tasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapper::class);
+		$tasks->method('findByObjectUuid')->willReturn([self::task(run: 'run-1', node: 'step-2-1')]);
+
+		$run = new class {
+			public function getUuid(): string {
+				return 'run-1';
+			}
+
+			public function getFlowId(): string {
+				return 'flow-1';
+			}
+
+			public function getMarking(): array {
+				return ['step-2-1' => 1];
+			}
+
+			public function getContext(): array {
+				return [];
+			}
+		};
+		$runs = $this->createMock(\OCA\OpenRegister\Db\FlowRunMapper::class);
+		$runs->method('findActive')->willReturn([$run]);
+		$runs->method('findByUuid')->willReturnCallback(static function (string $uuid): FlowRun {
+			$found = new FlowRun();
+			$found->setUuid($uuid);
+			$found->setFlowId('flow-1');
+			return $found;
+		});
+
+		$flows = $this->createMock(\OCA\OpenRegister\Db\FlowMapper::class);
+		$flows->method('findByUuid')->willReturn(
+			FlowDoubles::flow(name: 'decidiq-approval-route:route-7:v1', uuid: 'flow-1', nodes: [['id' => 'step-2-1', 'label' => 'Wethouder']])
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([
+			['OCA\\OpenRegister\\Db\\TaskMapper', $tasks],
+			['OCA\\OpenRegister\\Db\\FlowRunMapper', $runs],
+			['OCA\\OpenRegister\\Db\\FlowMapper', $flows],
+		]);
+
+		$rows = (new OpenRegisterApprovalFlowGateway($container, $this->createMock(IUserSession::class)))->routeTasksOn('dec-1');
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('', $rows[0]['waitingOn'] ?? '');
+		$this->assertSame('j.jansen', $rows[0]['assignee']);
+	}//end testAStepWithAnOpenTaskIsNotAlsoACommitteeWait()
 }//end class
