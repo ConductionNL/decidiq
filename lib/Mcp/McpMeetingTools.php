@@ -240,33 +240,38 @@ class McpMeetingTools {
 			$filters['lifecycle'] = $statusFilter;
 		}
 
-		$rawMeetings = $this->objectService->findAll(['filters' => $filters]);
+		return $this->visibleMeetings(rawMeetings: $this->objectService->findAll(['filters' => $filters]));
 
+	}//end collectRecentMeetings()
+
+	/**
+	 * The meetings the caller may see, each with its source.
+	 *
+	 * @param iterable<mixed> $rawMeetings The meetings findAll() returned
+	 *
+	 * @return array<string, mixed> The tool payload with its sources
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	private function visibleMeetings(iterable $rawMeetings): array {
 		$allowedUuids = $this->gate->callerMeetingUuids(userId: $this->gate->currentUserId());
 
 		$meetings = [];
-		$sources = [];
+		$sources  = [];
 		foreach ($rawMeetings as $raw) {
-			$meeting = $this->formatter->toArray(item: $raw);
+			$meeting     = $this->formatter->toArray(item: $raw);
 			$meetingUuid = $this->formatter->extractUuid(item: $meeting);
-
 			if ($allowedUuids !== null && in_array($meetingUuid, $allowedUuids, true) === false) {
 				continue;
 			}
 
 			$meetings[] = $meeting;
-			$sources[] = $this->formatter->meetingSource(meetingUuid: $meetingUuid, meeting: $meeting);
-		}//end foreach
+			$sources[]  = $this->formatter->meetingSource(meetingUuid: $meetingUuid, meeting: $meeting);
+		}
 
-		return $this->formatter->withSources(
-			payload: [
-				'success' => true,
-				'meetings' => $meetings,
-			],
-			sources: $sources
-		);
+		return $this->formatter->withSources(payload: ['success' => true, 'meetings' => $meetings], sources: $sources);
 
-	}//end collectRecentMeetings()
+	}//end visibleMeetings()
 
 	/**
 	 * Inline a meeting's agenda items, decisions and action items.
