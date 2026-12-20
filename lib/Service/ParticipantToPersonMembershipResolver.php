@@ -122,41 +122,57 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 			return null;
 		}
 
-		$person = $this->resolvePerson(participant: $participant);
-		$personId = (string)($person['id'] ?? $person['uuid'] ?? '');
+		$personId = $this->personIdFor(participant: $participant);
 		if ($personId === '') {
-			$this->logger->warning(
-				'Decidiq: ParticipantToPersonMembershipResolver could not resolve or create a Person',
-				['participantId' => $participantId]
-			);
+			$this->logUnresolved(what: 'Person', context: ['participantId' => $participantId]);
 			return null;
 		}
 
 		$governanceBodyId = (string)($participant['governanceBody'] ?? '');
 		$membershipId = $this->resolveMembership(personId: $personId, governanceBodyId: $governanceBodyId, participant: $participant);
 		if ($membershipId === '') {
-			$this->logger->warning(
-				'Decidiq: ParticipantToPersonMembershipResolver could not resolve or create a Membership',
-				['participantId' => $participantId, 'personId' => $personId]
-			);
+			$this->logUnresolved(what: 'Membership', context: ['participantId' => $participantId, 'personId' => $personId]);
 			return null;
 		}
 
 		$this->logger->info(
 			'Decidiq: resolved Participant to Person/Membership',
-			[
-				'participantId' => $participantId,
-				'personId' => $personId,
-				'membershipId' => $membershipId,
-			]
+			['participantId' => $participantId, 'personId' => $personId, 'membershipId' => $membershipId]
 		);
 
-		return [
-			'person' => $personId,
-			'membership' => $membershipId,
-		];
+		return ['person' => $personId, 'membership' => $membershipId];
 
 	}//end resolve()
+
+	/**
+	 * The id of the Person the Participant resolves to (found or created); '' when there is none.
+	 *
+	 * @param array<string, mixed> $participant The Participant row.
+	 *
+	 * @return string The Person id.
+	 */
+	private function personIdFor(array $participant): string {
+		$person = $this->resolvePerson(participant: $participant);
+
+		return (string)($person['id'] ?? $person['uuid'] ?? '');
+
+	}//end personIdFor()
+
+	/**
+	 * Log that a Person or Membership could not be resolved or created.
+	 *
+	 * @param string               $what    `Person` or `Membership`.
+	 * @param array<string, mixed> $context The ids known so far.
+	 *
+	 * @return void
+	 */
+	private function logUnresolved(string $what, array $context): void {
+		$this->logger->warning(
+			'Decidiq: ParticipantToPersonMembershipResolver could not resolve or create a ' . $what,
+			$context
+		);
+
+	}//end logUnresolved()
 
 	/**
 	 * Load the source Participant row.
