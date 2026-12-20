@@ -218,12 +218,9 @@ class McpActionItemTools {
 				continue;
 			}
 
-			$items[] = $item;
-			$sources[] = $this->formatter->source(
-				type: 'decidesk.actionItem',
-				uuid: $this->formatter->extractUuid(item: $item),
-				label: (string)($item['title'] ?? $item['name'] ?? 'Action item'),
-			);
+			$items[]   = $item;
+			$label     = (string)($item['title'] ?? $item['name'] ?? 'Action item');
+			$sources[] = $this->formatter->source(type: 'decidesk.actionItem', uuid: $this->formatter->extractUuid(item: $item), label: $label);
 		}//end foreach
 
 		return [$items, $sources];
