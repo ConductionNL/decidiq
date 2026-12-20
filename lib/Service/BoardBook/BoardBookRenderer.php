@@ -142,16 +142,36 @@ class BoardBookRenderer {
 
 		$unmergeable = $this->unmergeable(parts: $flat['parts']);
 		if (count($unmergeable) < $flat['pdfs']) {
-			$flat = $this->plan(agenda: $agenda, limits: ['unmergeable' => $unmergeable]);
-			$merged = $this->merged(parts: $flat['parts'], title: $title);
-			if ($merged !== null || $flat['pdfs'] === 0) {
-				return [$flat, $merged];
+			$retry = $this->mergedWithout(agenda: $agenda, title: $title, unmergeable: $unmergeable);
+			if ($retry !== null) {
+				return $retry;
 			}
 		}
 
 		// The engine cannot merge: one document with a placeholder for every attachment.
 		return [$this->plan(agenda: $agenda, limits: ['notMerged' => self::NOT_MERGED]), null];
 	}//end mergedPack()
+
+	/**
+	 * Plan again without the PDFs the engine cannot import, and merge that.
+	 *
+	 * @param array<string, mixed> $agenda      The meeting, bodyName, items and attachments.
+	 * @param string               $title       The document title.
+	 * @param array<string, true>  $unmergeable The PDFs to leave out, by sha1.
+	 *
+	 * @return array|null The plan and the merged PDF, or null when that did not work either.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 */
+	private function mergedWithout(array $agenda, string $title, array $unmergeable): ?array {
+		$flat   = $this->plan(agenda: $agenda, limits: ['unmergeable' => $unmergeable]);
+		$merged = $this->merged(parts: $flat['parts'], title: $title);
+		if ($merged !== null || $flat['pdfs'] === 0) {
+			return [$flat, $merged];
+		}
+
+		return null;
+	}//end mergedWithout()
 
 	/**
 	 * The attachment PDFs the merge engine cannot import on their own, by sha1.
@@ -223,19 +243,7 @@ class BoardBookRenderer {
 	 */
 	private function place(BoardBookPlan $run, array $item, array $file, ?object $node, array $limits): void {
 		$name = (string)($file['name'] ?? '');
-		$reason = ($limits['notMerged'] ?? null);
-		if ($reason === null) {
-			$reason = $this->composer->unmergeableReason(file: $file, maxBytes: self::MAX_ATTACHMENT_BYTES);
-		}
-
-		$content = null;
-		if ($reason === null) {
-			$content = $this->pdfContent(node: $node);
-			$reason = $this->contentRefusal(content: $content, run: $run);
-			if ($reason === null && isset($limits['unmergeable'][sha1((string)$content)]) === true) {
-				$reason = self::UNPARSABLE;
-			}
-		}
+		[$reason, $content] = $this->screen(run: $run, file: $file, node: $node, limits: $limits);
 
 		if ($reason !== null || $content === null) {
 			$line = sprintf('%02d - %s/%s (%s)', (int)($item['orderNumber'] ?? 0), (string)($item['title'] ?? ''), $name, ($reason ?? 'unreadable'));
@@ -245,6 +253,35 @@ class BoardBookRenderer {
 
 		$run->addPdf(pdf: $content);
 	}//end place()
+
+	/**
+	 * Whether an attachment can go into the pack: the reason it cannot (or null) and its bytes.
+	 *
+	 * @param BoardBookPlan        $run    The pack being planned.
+	 * @param array<string, mixed> $file   The attachment row.
+	 * @param object|null          $node   The file node it was read from.
+	 * @param array<string, mixed> $limits Why nothing is merged, and the PDFs the engine cannot import.
+	 *
+	 * @return array{0: string|null, 1: string|null}
+	 */
+	private function screen(BoardBookPlan $run, array $file, ?object $node, array $limits): array {
+		$reason = ($limits['notMerged'] ?? null);
+		if ($reason === null) {
+			$reason = $this->composer->unmergeableReason(file: $file, maxBytes: self::MAX_ATTACHMENT_BYTES);
+		}
+
+		if ($reason !== null) {
+			return [$reason, null];
+		}
+
+		$content = $this->pdfContent(node: $node);
+		$reason  = $this->contentRefusal(content: $content, run: $run);
+		if ($reason === null && isset($limits['unmergeable'][sha1((string)$content)]) === true) {
+			$reason = self::UNPARSABLE;
+		}
+
+		return [$reason, $content];
+	}//end screen()
 
 	/**
 	 * Why read content cannot go into the pack, or null when it can.
