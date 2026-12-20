@@ -98,17 +98,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 		}
 
 		$listUuid = $dossier['destructionList'] ?? null;
-		$certificate = null;
-		if (is_string($listUuid) === true && $listUuid !== '') {
-			$certificate = $this->certificate(listUuid: $listUuid);
-		}
-
-		if ($certificate === null) {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('OpenRegister has no destruction certificate for this dossier yet.'),
-				reason: DossierRefusedException::CERTIFICATE_MISSING
-			);
-		}
+		$certificate = $this->requireCertificate(listUuid: $listUuid);
 
 		$skipped = $this->skipped(list: (array)$this->archive->destructionList(uuid: (string)$listUuid));
 		$markdown = $this->markdown(certificate: $certificate, skipped: $skipped);
@@ -123,6 +113,47 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 			'skipped' => $skipped,
 		];
 
+		return $this->saveDossier(dossier: $dossier, dossierId: $dossierId);
+	}//end render()
+
+	/**
+	 * OpenRegister's certificate for the dossier's destruction list, required.
+	 *
+	 * @param mixed $listUuid The dossier's destructionList value
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws DossierRefusedException When there is no certificate yet
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 */
+	private function requireCertificate(mixed $listUuid): array {
+		$certificate = null;
+		if (is_string($listUuid) === true && $listUuid !== '') {
+			$certificate = $this->certificate(listUuid: $listUuid);
+		}
+
+		if ($certificate === null) {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('OpenRegister has no destruction certificate for this dossier yet.'),
+				reason: DossierRefusedException::CERTIFICATE_MISSING
+			);
+		}
+
+		return $certificate;
+	}//end requireCertificate()
+
+	/**
+	 * Save the dossier (system write) and answer it as stored.
+	 *
+	 * @param array<string, mixed> $dossier   The dossier with its certificate record
+	 * @param string               $dossierId The dossier UUID
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 */
+	private function saveDossier(array $dossier, string $dossierId): array {
 		$saved = $this->objectService->saveObject(
 			object: $dossier,
 			options: new ObjectSaveOptions(
@@ -135,7 +166,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 		$stored = $saved->jsonSerialize();
 		unset($stored['@self']);
 		return ['id' => $dossierId] + $stored;
-	}//end render()
+	}//end saveDossier()
 
 	/**
 	 * OpenRegister's certificate for the list.
