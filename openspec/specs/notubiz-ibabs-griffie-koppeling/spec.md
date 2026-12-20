@@ -18,11 +18,13 @@ An `ExternalIdentifier` MUST bind one decidiq object (`localObjectType`, `localO
 - **GIVEN** integriq imported NOTUBIZ meeting `nb-4411` as decidiq meeting M
 - **WHEN** the griffier looks up the binding of M
 - **THEN** one `ExternalIdentifier` names `localObjectType: meeting`, `localObjectId: M`, `provider: notubiz`, `externalId: nb-4411` and its `lastSyncedAt`
+@e2e exclude a register binding with no screen; proven by tests/Unit/Settings/SyncBindingsRegisterTest.php (testTheBindingAndTheConflictCarryTheirFields: localObjectType, localObjectId, provider notubiz|ibabs, externalId required, lastSyncedAt a date-time) (phpunit)
 
 #### Scenario: A council member does not see bindings
 - **GIVEN** a council member who is not in the secretariat
 - **WHEN** they list external identifiers
 - **THEN** none are returned
+@e2e exclude an RBAC rule with no screen; proven by tests/Unit/Settings/SyncBindingsRegisterTest.php (testBothSchemasAreDeclaredAndListed: external-identifier reads only for the secretariat and admin groups, OpenRegister RBAC returns nothing to anyone else) (phpunit)
 
 ### Requirement: REQ-NIK-004: Conflict detection for simultaneous edits
 
@@ -54,3 +56,4 @@ When a sync finds the same field changed in decidiq and in the provider since th
 - **GIVEN** a SyncConflict remains `open` for more than 7 days
 - **WHEN** the daily check runs
 - **THEN** a notification MUST be sent to the secretariat and the admins, once for that conflict
+@e2e exclude a daily sweep with no screen of its own; proven by tests/Unit/Service/SyncConflictEscalationTest.php (testAConflictOpenForMoreThanSevenDaysRemindsEachRecipientOnce: the secretariat member and the admin are notified, escalatedAt is stamped; testTheNextSweepDoesNotRemindAgain: once per conflict) (phpunit)
