@@ -69,19 +69,31 @@ class ConfidentialityRestrictions {
 	 * @return bool True when the decision may not be published.
 	 */
 	public function isDecisionRestricted(string $decisionId): bool {
+		// The filter narrows the read; the check below decides, so a filter
+		// OpenRegister ignores can only make the read wider, never let a
+		// restricted decision through.
+		foreach ($this->restrictionRows(decisionId: $decisionId) as $row) {
+			if (self::isActiveRestrictionOf(row: $row, decisionId: $decisionId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isDecisionRestricted()
+
+	/**
+	 * The decision-scope restriction rows that name the decision.
+	 *
+	 * @param string $decisionId The decision UUID
+	 *
+	 * @return iterable<mixed> The rows.
+	 *
+	 * @throws ConfidentialityUnreadableException When the restrictions cannot be read.
+	 */
+	private function restrictionRows(string $decisionId): iterable {
+		$filters = ['register' => 'decidiq', 'schema' => 'confidentiality-restriction', 'scope' => 'decision', 'targetDecision' => $decisionId];
 		try {
-			$rows = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => 'decidiq',
-						'schema' => 'confidentiality-restriction',
-						'scope' => 'decision',
-						'targetDecision' => $decisionId,
-					],
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$rows = $this->objectService->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			throw new ConfidentialityUnreadableException(
 				message: 'The decision was not published: its confidentiality could not be checked. Try again in a moment.',
@@ -89,24 +101,27 @@ class ConfidentialityRestrictions {
 			);
 		}
 
-		// The filter narrows the read; the check below decides, so a filter
-		// OpenRegister ignores can only make the read wider, never let a
-		// restricted decision through.
-		foreach (($rows['results'] ?? $rows) as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$data = $row->jsonSerialize();
-			}
+		return ($rows['results'] ?? $rows);
+	}//end restrictionRows()
 
-			if (is_array($data) === false || (string)($data['targetDecision'] ?? '') !== $decisionId) {
-				continue;
-			}
-
-			if (in_array(($data['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === true) {
-				return true;
-			}
+	/**
+	 * Whether a row is an active restriction on the decision.
+	 *
+	 * @param mixed  $row        A restriction row, as an array or an entity.
+	 * @param string $decisionId The decision UUID
+	 *
+	 * @return bool
+	 */
+	private static function isActiveRestrictionOf(mixed $row, string $decisionId): bool {
+		$data = $row;
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$data = $row->jsonSerialize();
 		}
 
-		return false;
-	}//end isDecisionRestricted()
+		if (is_array($data) === false || (string)($data['targetDecision'] ?? '') !== $decisionId) {
+			return false;
+		}
+
+		return in_array(($data['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === true;
+	}//end isActiveRestrictionOf()
 }//end class
