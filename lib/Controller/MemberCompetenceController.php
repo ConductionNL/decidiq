@@ -217,11 +217,10 @@ class MemberCompetenceController extends Controller {
 	 * @return int
 	 */
 	private function successStatus(bool $created): int {
-		if ($created === true) {
-			return Http::STATUS_CREATED;
-		}
-
-		return Http::STATUS_OK;
+		return match ($created) {
+			true => Http::STATUS_CREATED,
+			false => Http::STATUS_OK,
+		};
 
 	}//end successStatus()
 
@@ -234,16 +233,14 @@ class MemberCompetenceController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function failure(Throwable $error): JSONResponse {
-		if ($error instanceof AccessDeniedException) {
-			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_FORBIDDEN);
-		}
-
-		if ($error instanceof MissingObjectException) {
-			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($error instanceof CompetenceRefusedException) {
-			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		$status = match (true) {
+			$error instanceof AccessDeniedException => Http::STATUS_FORBIDDEN,
+			$error instanceof MissingObjectException => Http::STATUS_NOT_FOUND,
+			$error instanceof CompetenceRefusedException => Http::STATUS_UNPROCESSABLE_ENTITY,
+			default => null,
+		};
+		if ($status !== null) {
+			return new JSONResponse(['message' => $error->getMessage()], $status);
 		}
 
 		$this->logger->error('Decidiq: competence write failed', ['exception' => $error]);
