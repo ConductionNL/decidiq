@@ -198,31 +198,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 		}
 
 		try {
-			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
-			if ($entity === null) {
-				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
-			}
-
-			$evaluation = $entity->jsonSerialize();
-			if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
-				return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
-			}
-
-			$evaluation = $this->closedEvaluation(
-				evaluation: $evaluation,
-				responses: $this->responsesFor(objectService: $objectService, evaluationId: $evaluationId)
-			);
-
-			$saved = $objectService->saveObject(
-				object: $evaluation,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
-			);
-
-			return [
-				'success' => true,
-				'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation),
-			];
+			return $this->closeOpenCycle(evaluationId: $evaluationId);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: closing board evaluation cycle failed',
@@ -232,6 +208,42 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 		}//end try
 
 	}//end closeCycle()
+
+	/**
+	 * Close one open evaluation: score its responses and save it closed.
+	 *
+	 * @param string $evaluationId UUID of the BoardEvaluation.
+	 *
+	 * @return array{success: bool, message?: string, evaluation?: array}
+	 */
+	private function closeOpenCycle(string $evaluationId): array {
+		$objectService = $this->objectService();
+		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		if ($entity === null) {
+			return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
+		}
+
+		$evaluation = $entity->jsonSerialize();
+		if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
+			return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
+		}
+
+		$evaluation = $this->closedEvaluation(
+			evaluation: $evaluation,
+			responses: $this->responsesFor(objectService: $objectService, evaluationId: $evaluationId)
+		);
+
+		$saved = $objectService->saveObject(
+			object: $evaluation,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
+		);
+
+		return [
+			'success' => true,
+			'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation),
+		];
+
+	}//end closeOpenCycle()
 
 	/**
 	 * The responses of one evaluation cycle, as plain arrays.
