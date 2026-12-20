@@ -36,6 +36,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Kernel\Contracts\CitizenAdviceServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -55,6 +56,8 @@ use Override;
  * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
  */
 class CitizenAdviceService implements CitizenAdviceServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * The register every object here lives in.
@@ -99,17 +102,6 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Open the advisory vote on a motion.

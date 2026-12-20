@@ -49,6 +49,8 @@ use Throwable;
  * Accept or reject a change recommendation.
  *
  * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
+ *
+ * @psalm-api Reached through its interface from ChangeRecommendationController, a routes.php entry point psalm cannot see.
  */
 class ChangeRecommendationService implements ChangeRecommendationServiceInterface {
 	/**
@@ -131,27 +133,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	#[Override]
 	public function accept(string $recommendationId, string $deciderUid): array {
 		[$recommendation, $motionId, $motion] = $this->decidable(recommendationId: $recommendationId);
-		if (trim((string) ($recommendation['targetPassage'] ?? '')) === '') {
-			throw new ChangeRecommendationRefusedException(message: 'This recommendation names no passage to replace', status: 422);
-		}
-
-		try {
-			$merged = $this->merger->merge(
-				motionData: $motion,
-				amendmentData: [
-					'targetPassage' => (string) $recommendation['targetPassage'],
-					'proposedText'  => (string) ($recommendation['proposedText'] ?? ''),
-				],
-				amendmentId: $recommendationId,
-				kind: AmendmentTextMerger::KIND_RECOMMENDATION
-			);
-		} catch (RuntimeException $e) {
-			throw new ChangeRecommendationRefusedException(message: 'The passage has changed since this recommendation was made');
-		}
-
-		if ($merged === null) {
-			throw new ChangeRecommendationRefusedException(message: 'This recommendation is already in the motion text');
-		}
+		$merged = $this->mergedText(recommendation: ['id' => $recommendationId] + $recommendation, motion: $motion);
 
 		$savedMotion = $this->objectService->saveObject(
 			object: array_merge($motion, $merged),
@@ -171,6 +153,52 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 			'motion'         => $savedMotion->getObject(),
 		];
 	}//end accept()
+
+	/**
+	 * The motion fields after a recommendation's passage is replaced.
+	 *
+	 * @param array<string, mixed> $recommendation The recommendation, with its uuid under `id`
+	 * @param array<string, mixed> $motion         The motion
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws ChangeRecommendationRefusedException 422 without a passage, 409 when the passage changed or is already in the text
+	 */
+	private function mergedText(array $recommendation, array $motion): array {
+		if (trim((string) ($recommendation['targetPassage'] ?? '')) === '') {
+			throw new ChangeRecommendationRefusedException(message: 'This recommendation names no passage to replace', status: 422);
+		}
+
+		$merged = $this->merge(recommendation: $recommendation, motion: $motion);
+		if ($merged === null) {
+			throw new ChangeRecommendationRefusedException(message: 'This recommendation is already in the motion text');
+		}
+
+		return $merged;
+	}//end mergedText()
+
+	/**
+	 * Replace the recommendation's passage in the motion text.
+	 *
+	 * @param array<string, mixed> $recommendation The recommendation, with its uuid under `id`
+	 * @param array<string, mixed> $motion         The motion
+	 *
+	 * @return array<string, mixed>|null Null when the recommendation is already in the text
+	 *
+	 * @throws ChangeRecommendationRefusedException 409 when the passage changed
+	 */
+	private function merge(array $recommendation, array $motion): ?array {
+		try {
+			return $this->merger->merge(
+				motionData: $motion,
+				amendmentData: ['targetPassage' => (string) $recommendation['targetPassage'], 'proposedText' => (string) ($recommendation['proposedText'] ?? '')],
+				amendmentId: (string) $recommendation['id'],
+				kind: AmendmentTextMerger::KIND_RECOMMENDATION
+			);
+		} catch (RuntimeException $e) {
+			throw new ChangeRecommendationRefusedException(message: 'The passage has changed since this recommendation was made');
+		}
+	}//end merge()
 
 	/**
 	 * Mark a pending recommendation rejected; the motion is not touched.

@@ -116,18 +116,54 @@ class ConfidentialityLifter {
 	 */
 	public function lift(string $userId, string $restrictionId, array $params): array {
 		$restriction = $this->readable(id: $restrictionId);
+		$this->requireMayLift(userId: $userId, restriction: $restriction);
 
+		$request = self::request(params: $params);
+		$this->requireLiftable(restriction: $restriction);
+		$this->requireDecision(decisionId: $request['dissolutionDecision']);
+
+		$lifted = $this->liftedRow(restriction: $restriction, request: $request);
+		$saved  = $this->objectService->saveObject(
+			object: $lifted,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $restrictionId),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return [
+			'restriction' => (new EntityPayloadReader())->payloadOf(entity: $saved),
+			'classifier'  => $this->reopenTarget(restriction: $lifted, restrictionId: $restrictionId),
+		];
+	}//end lift()
+
+	/**
+	 * Refuse a caller who may not lift the restriction.
+	 *
+	 * @param string               $userId      The caller.
+	 * @param array<string, mixed> $restriction The restriction.
+	 *
+	 * @return void
+	 *
+	 * @throws ConfidentialityImposeRefusedException When the caller may not (403).
+	 */
+	private function requireMayLift(string $userId, array $restriction): void {
 		if ($this->imposer->mayImpose(userId: $userId, bodyId: (string)($restriction['imposedByBody'] ?? '')) === false) {
 			throw new ConfidentialityImposeRefusedException(
 				message: 'Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.',
 				status: Http::STATUS_FORBIDDEN
 			);
 		}
+	}//end requireMayLift()
 
-		$request = self::request(params: $params);
-		$this->requireLiftable(restriction: $restriction);
-		$this->requireDecision(decisionId: $request['dissolutionDecision']);
-
+	/**
+	 * The restriction as it is stored once lifted.
+	 *
+	 * @param array<string, mixed>                                            $restriction The restriction.
+	 * @param array{dissolutionDecision: string, liftingConditions: string|null} $request     The validated request.
+	 *
+	 * @return array<string, mixed> The lifted restriction.
+	 */
+	private function liftedRow(array $restriction, array $request): array {
 		$lifted = array_merge(
 			$restriction,
 			[
@@ -141,18 +177,8 @@ class ConfidentialityLifter {
 			$lifted['liftingConditions'] = $request['liftingConditions'];
 		}
 
-		$saved = $this->objectService->saveObject(
-			object: $lifted,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $restrictionId),
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		return [
-			'restriction' => (new EntityPayloadReader())->payloadOf(entity: $saved),
-			'classifier'  => $this->reopenTarget(restriction: $lifted, restrictionId: $restrictionId),
-		];
-	}//end lift()
+		return $lifted;
+	}//end liftedRow()
 
 	/**
 	 * The validated request.
@@ -278,43 +304,105 @@ class ConfidentialityLifter {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
 	 */
 	private function reopenTarget(array $restriction, string $restrictionId): string {
-		$scope = (string)($restriction['scope'] ?? '');
-		if (isset(self::REOPENED[$scope]) === false) {
+		if (isset(self::REOPENED[(string)($restriction['scope'] ?? '')]) === false) {
 			return 'not-needed';
 		}
 
-		[$field, $value] = self::REOPENED[$scope];
-		$targetField     = ConfidentialityImposer::TARGETS[$scope]['field'];
-		$schema          = ConfidentialityImposer::TARGETS[$scope]['schema'];
-		$targetId        = (string)($restriction[$targetField] ?? '');
 		try {
-			if ($this->otherActive(scope: $scope, targetField: $targetField, targetId: $targetId, restrictionId: $restrictionId) === true) {
-				return 'still-restricted';
-			}
-
-			$target = $this->load(id: $targetId, schema: $schema, asCaller: false);
-			if ($target === null) {
-				return 'not-updated';
-			}
-
-			if (($target[$field] ?? null) !== 'confidential') {
-				return 'not-needed';
-			}
-
-			$this->objectService->saveObject(
-				object: array_merge($target, [$field => $value]),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $schema), uuid: $targetId),
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->reopen(target: self::targetOf(restriction: $restriction, restrictionId: $restrictionId));
 		} catch (Throwable $e) {
 			// Fail closed: the target stays confidential.
 			$this->logger->warning('Decidiq: the classifier of a lifted restriction\'s target was not reopened', ['exception' => $e->getMessage()]);
 			return 'not-updated';
 		}
-
-		return 'reopened';
 	}//end reopenTarget()
+
+	/**
+	 * What reopening a restriction's target needs: the target, its schema, and
+	 * the classifier field with the value it reopens to.
+	 *
+	 * @param array<string, mixed> $restriction   The restriction (its scope is a REOPENED key)
+	 * @param string               $restrictionId UUID of the restriction
+	 *
+	 * @return array<string, string> scope, field, value, targetField, schema, targetId, restrictionId
+	 */
+	private static function targetOf(array $restriction, string $restrictionId): array {
+		$scope = (string)$restriction['scope'];
+		[$field, $value] = self::REOPENED[$scope];
+		$targetField     = ConfidentialityImposer::TARGETS[$scope]['field'];
+
+		return [
+			'scope' => $scope,
+			'field' => $field,
+			'value' => $value,
+			'targetField' => $targetField,
+			'schema' => ConfidentialityImposer::TARGETS[$scope]['schema'],
+			'targetId' => (string)($restriction[$targetField] ?? ''),
+			'restrictionId' => $restrictionId,
+		];
+	}//end targetOf()
+
+	/**
+	 * Reopen the target's classifier unless another restriction still holds it
+	 * or it is no longer confidential.
+	 *
+	 * @param array<string, string> $target What to reopen (see targetOf())
+	 *
+	 * @return string 'reopened', 'still-restricted', 'not-needed' or 'not-updated'
+	 */
+	private function reopen(array $target): string {
+		if ($this->stillHeld(target: $target) === true) {
+			return 'still-restricted';
+		}
+
+		$row = $this->load(id: $target['targetId'], schema: $target['schema'], asCaller: false);
+		if ($row === null) {
+			return 'not-updated';
+		}
+
+		if (($row[$target['field']] ?? null) !== 'confidential') {
+			return 'not-needed';
+		}
+
+		$this->saveReopened(target: $target, row: $row);
+		return 'reopened';
+	}//end reopen()
+
+	/**
+	 * Whether another active restriction still holds the target.
+	 *
+	 * @param array<string, string> $target What to reopen (see targetOf())
+	 *
+	 * @return bool
+	 */
+	private function stillHeld(array $target): bool {
+		return $this->otherActive(
+			scope: $target['scope'],
+			targetField: $target['targetField'],
+			targetId: $target['targetId'],
+			restrictionId: $target['restrictionId']
+		);
+	}//end stillHeld()
+
+	/**
+	 * Save the target with its classifier reopened.
+	 *
+	 * @param array<string, string> $target What to reopen (see targetOf())
+	 * @param array<string, mixed>  $row    The target row
+	 *
+	 * @return void
+	 */
+	private function saveReopened(array $target, array $row): void {
+		$this->objectService->saveObject(
+			object: array_merge($row, [$target['field'] => $target['value']]),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: $target['schema']),
+				uuid: $target['targetId']
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveReopened()
 
 	/**
 	 * Whether another active restriction targets the same object.

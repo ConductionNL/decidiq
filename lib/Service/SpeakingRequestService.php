@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use Exception;
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
 use OCA\Decidiq\Kernel\Contracts\SpeakingRequestServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -45,6 +46,8 @@ use Override;
  * Checks a request against the body's speaking policy and moderates it.
  */
 class SpeakingRequestService implements SpeakingRequestServiceInterface {
+	use TranslatesText;
+
 
 	private const REGISTER = 'decidiq';
 
@@ -77,17 +80,6 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	) {
 		$this->policies = new SpeakingPolicyRules(objectService: $objectService, time: $time, l10n: $l10n);
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * The internal agenda view of a meeting's speaking requests: per agenda

@@ -118,18 +118,29 @@ class ChecklistProgress {
 	public function nextDue(array $record): array {
 		$next = ['nextStepDueDate' => null, 'nextStepTitle' => null];
 		foreach ($this->steps(record: $record) as $step) {
-			$due = trim((string)($step['dueDate'] ?? ''));
-			if ($due === '' || in_array(($step['status'] ?? 'open'), self::OPEN, true) === false) {
-				continue;
-			}
-
-			if ($next['nextStepDueDate'] === null || strcmp($due, $next['nextStepDueDate']) < 0) {
+			$due = $this->openDueDate(step: $step);
+			if ($due !== '' && ($next['nextStepDueDate'] === null || strcmp($due, $next['nextStepDueDate']) < 0)) {
 				$next = ['nextStepDueDate' => $due, 'nextStepTitle' => (string)($step['title'] ?? '')];
 			}
 		}
 
 		return $next;
 	}//end nextDue()
+
+	/**
+	 * The due date of an open step, or an empty string when it has none or is not open.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return string
+	 */
+	private function openDueDate(array $step): string {
+		if (in_array(($step['status'] ?? 'open'), self::OPEN, true) === false) {
+			return '';
+		}
+
+		return trim((string)($step['dueDate'] ?? ''));
+	}//end openDueDate()
 
 	/**
 	 * Whether a step must be completed before the record is.

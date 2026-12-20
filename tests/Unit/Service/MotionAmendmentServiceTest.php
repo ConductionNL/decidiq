@@ -395,4 +395,30 @@ class MotionAmendmentServiceTest extends TestCase {
 		$this->assertCount(0, $this->saves);
 
 	}//end testApplyAmendmentIsANoOpWhenAlreadyApplied()
+
+	/**
+	 * An amendment found through both stored shapes is listed once, as the
+	 * flat-property copy; an amendment carrying only a uuid is keyed by it.
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnAmendmentInBothShapesKeepsItsFlatCopyAndAUuidKeys(): void {
+		$service = $this->buildService(
+			[],
+			[
+				['id' => 'am-1', 'decisionType' => 'amendment', 'amends' => 'motion-1', 'title' => 'flat copy'],
+				['uuid' => 'am-2', 'decisionType' => 'amendment', 'amends' => 'motion-1', 'title' => 'uuid only'],
+			],
+			[
+				['id' => 'am-1', 'decisionType' => 'amendment', 'relations' => [['id' => 'motion-1']], 'title' => 'relation copy'],
+				['uuid' => 'am-3', 'decisionType' => 'amendment', 'relations' => [['id' => 'motion-1']], 'title' => 'second uuid'],
+			]
+		);
+
+		$titles = array_map(static fn (array $a): string => (string)$a['title'], $service->getAmendmentsForMotion(motionId: 'motion-1'));
+
+		self::assertSame(['flat copy', 'uuid only', 'second uuid'], $titles);
+	}//end testAnAmendmentInBothShapesKeepsItsFlatCopyAndAUuidKeys()
 }//end class

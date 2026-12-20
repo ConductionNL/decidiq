@@ -188,25 +188,19 @@ class PublicationRepository {
 		}
 
 		try {
-			$objectService = $this->objectService();
+			$source ??= $this->decisionRow(sourceId: $sourceId);
 			if ($source === null) {
-				$entity = $objectService->find(id: $sourceId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-				if ($entity === null) {
-					return;
-				}
-
-				$source = $entity->jsonSerialize();
+				return;
 			}
 
-			$isPublished = 'internal';
+			$source['isPublished'] = 'internal';
 			if ($publishedAt !== null) {
-				$isPublished = 'public';
+				$source['isPublished'] = 'public';
 			}
 
-			$source['isPublished'] = $isPublished;
 			$source['publishedAt'] = $publishedAt;
 
-			$objectService->saveObject(
+			$this->objectService()->saveObject(
 				object: $source,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $sourceId)
 			);
@@ -215,6 +209,23 @@ class PublicationRepository {
 		}//end try
 
 	}//end markSourcePublished()
+
+	/**
+	 * Re-fetch a decision's data, or null when it no longer exists.
+	 *
+	 * @param string $sourceId UUID of the decision.
+	 *
+	 * @return array<string,mixed>|null The decision data.
+	 */
+	private function decisionRow(string $sourceId): ?array {
+		$entity = $this->objectService()->find(id: $sourceId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		if ($entity === null) {
+			return null;
+		}
+
+		return $entity->jsonSerialize();
+
+	}//end decisionRow()
 
 	/**
 	 * Lazily resolve the OpenRegister ObjectService.

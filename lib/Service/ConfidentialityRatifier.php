@@ -49,6 +49,8 @@ use Throwable;
  * restriction, and the ratifying body's agenda is not the caller's to write.
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ *
+ * @psalm-api Reached from ConfidentialityRestrictionController, a routes.php entry point psalm cannot see.
  */
 class ConfidentialityRatifier {
 	use ReadsRestrictionObjects;
@@ -61,13 +63,6 @@ class ConfidentialityRatifier {
 	 * @var string
 	 */
 	private const SCHEMA = 'confidentiality-restriction';
-
-	/**
-	 * Meeting states that still take agenda items.
-	 *
-	 * @var list<string>
-	 */
-	private const OPEN_MEETING_STATES = ['draft', 'scheduled'];
 
 	/**
 	 * Constructor.
@@ -168,13 +163,7 @@ class ConfidentialityRatifier {
 			);
 		}
 
-		if (($restriction['lifecycle'] ?? null) !== 'imposed') {
-			throw new ConfidentialityImposeRefusedException(message: 'Only an imposed restriction can be ratified.', status: Http::STATUS_CONFLICT);
-		}
-
-		if ($this->needsRatification(restriction: $restriction) === false) {
-			throw new ConfidentialityImposeRefusedException(message: 'The ground of this restriction needs no ratification.', status: Http::STATUS_CONFLICT);
-		}
+		$this->assertRatifiable(restriction: $restriction);
 
 		if ($this->load(id: $decision, schema: 'decision', asCaller: true) === null) {
 			throw new ConfidentialityImposeRefusedException(message: 'The ratifying decision was not found.');
@@ -191,6 +180,25 @@ class ConfidentialityRatifier {
 			)
 		);
 	}//end ratify()
+
+	/**
+	 * Refuse a restriction that is not imposed, or whose ground needs no ratification.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 *
+	 * @return void
+	 *
+	 * @throws ConfidentialityImposeRefusedException 409.
+	 */
+	private function assertRatifiable(array $restriction): void {
+		if (($restriction['lifecycle'] ?? null) !== 'imposed') {
+			throw new ConfidentialityImposeRefusedException(message: 'Only an imposed restriction can be ratified.', status: Http::STATUS_CONFLICT);
+		}
+
+		if ($this->needsRatification(restriction: $restriction) === false) {
+			throw new ConfidentialityImposeRefusedException(message: 'The ground of this restriction needs no ratification.', status: Http::STATUS_CONFLICT);
+		}
+	}//end assertRatifiable()
 
 	/**
 	 * Whether the restriction's ground requires ratification. A ground that cannot be read counts as requiring it.
@@ -243,23 +251,9 @@ class ConfidentialityRatifier {
 			return null;
 		}
 
-		$today = $this->time->getDateTime()->format('Y-m-d');
-		$next  = null;
-		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]) as $meeting) {
-			$date = substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
-			if (($meeting['governanceBody'] ?? null) !== $bodyId
-				|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
-				|| $date === '' || $date < $today
-			) {
-				continue;
-			}
+		$scope = ['body' => $bodyId, 'from' => $this->time->getDateTime()->format('Y-m-d'), 'until' => '9999-12-31'];
 
-			if ($next === null || $date < substr((string)$next['scheduledDate'], 0, 10)) {
-				$next = $meeting;
-			}
-		}
-
-		return $next;
+		return NextOpenMeeting::pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]), scope: $scope);
 	}//end nextMeeting()
 
 	/**

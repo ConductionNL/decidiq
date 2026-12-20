@@ -269,22 +269,50 @@ class OriVotePublicationRule implements OriVotePublicationRuleInterface {
 	 */
 	private function publicContext(array $vote): ?array {
 		$round = $this->context->roundOf(vote: $vote);
-		if ($round === null || ($round[1]['isSecret'] ?? true) !== false || empty($round[1]['closedAt']) === true) {
+		if ($round === null || $this->isClosedOpenRound(round: $round[1]) === false) {
 			return null;
 		}
 
-		$decision = $this->context->decisionOf(roundId: $round[0], round: $round[1]);
-		if ($decision === null || ($decision[1]['isPublished'] ?? null) !== 'public') {
-			return null;
-		}
-
-		$bodyId = $this->context->bodyOfRound(roundId: $round[0], round: $round[1], decision: $decision[1]);
-		if ($bodyId === null || ($this->context->object(schema: 'governance-body', id: $bodyId)['publishVotingRecords'] ?? false) !== true) {
+		$bodyId = $this->publishingBodyOf(round: $round);
+		if ($bodyId === '') {
 			return null;
 		}
 
 		return [$round, $bodyId];
 	}//end publicContext()
+
+	/**
+	 * Whether a round was an open (not secret) vote that has closed.
+	 *
+	 * @param array<string, mixed> $round The voting round
+	 *
+	 * @return bool
+	 */
+	private function isClosedOpenRound(array $round): bool {
+		return ($round['isSecret'] ?? true) === false && empty($round['closedAt']) === false;
+	}//end isClosedOpenRound()
+
+	/**
+	 * The body of a round's decision when that decision is public and the
+	 * body publishes its voting records, or ''.
+	 *
+	 * @param array{0: string, 1: array<string, mixed>} $round The round id and the round
+	 *
+	 * @return string
+	 */
+	private function publishingBodyOf(array $round): string {
+		$decision = $this->context->decisionOf(roundId: $round[0], round: $round[1]);
+		if ($decision === null || ($decision[1]['isPublished'] ?? null) !== 'public') {
+			return '';
+		}
+
+		$bodyId = $this->context->bodyOfRound(roundId: $round[0], round: $round[1], decision: $decision[1]);
+		if ($bodyId === null || ($this->context->object(schema: 'governance-body', id: $bodyId)['publishVotingRecords'] ?? false) !== true) {
+			return '';
+		}
+
+		return $bodyId;
+	}//end publishingBodyOf()
 
 	/**
 	 * Objects of one schema, read in system context, by id.

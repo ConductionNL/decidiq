@@ -198,29 +198,52 @@ class AnnotationVisibilityService {
 			return $this->factions[$userId];
 		}
 
-		$today = $this->timeFactory->getDateTime()->format('Y-m-d');
 		$factions = [];
-		foreach ($this->rows(schema: 'person', filters: ['nextcloudUserId' => $userId]) as $person) {
-			$personId = (string)($person['id'] ?? '');
-			if ($personId === '') {
-				continue;
-			}
-
-			foreach ($this->rows(schema: 'membership', filters: ['person' => $personId]) as $membership) {
-				$faction = (string)($membership['faction'] ?? '');
-				$end = substr((string)($membership['endDate'] ?? ''), 0, 10);
-				if ($faction === '' || ($end !== '' && $end < $today)) {
-					continue;
-				}
-
-				$factions[$faction] = true;
-			}
+		foreach ($this->personIdsOf(userId: $userId) as $personId) {
+			$factions += $this->currentFactionsOf(personId: $personId);
 		}
 
 		$this->factions[$userId] = array_keys($factions);
 
 		return $this->factions[$userId];
 	}//end factionsOf()
+
+	/**
+	 * The ids of the persons a user is.
+	 *
+	 * @param string $userId The user
+	 *
+	 * @return list<string> Person ids
+	 */
+	private function personIdsOf(string $userId): array {
+		$ids = array_map(
+			static fn (array $person): string => (string)($person['id'] ?? ''),
+			$this->rows(schema: 'person', filters: ['nextcloudUserId' => $userId])
+		);
+
+		return array_values(array_filter($ids, static fn (string $id): bool => $id !== ''));
+	}//end personIdsOf()
+
+	/**
+	 * The factions a person's memberships name that have not ended, as keys.
+	 *
+	 * @param string $personId The person
+	 *
+	 * @return array<string, true> Faction ids
+	 */
+	private function currentFactionsOf(string $personId): array {
+		$today    = $this->timeFactory->getDateTime()->format('Y-m-d');
+		$factions = [];
+		foreach ($this->rows(schema: 'membership', filters: ['person' => $personId]) as $membership) {
+			$faction = (string)($membership['faction'] ?? '');
+			$end     = substr((string)($membership['endDate'] ?? ''), 0, 10);
+			if ($faction !== '' && ($end === '' || $end >= $today)) {
+				$factions[$faction] = true;
+			}
+		}
+
+		return $factions;
+	}//end currentFactionsOf()
 
 	/**
 	 * Whether a user is a participant of a meeting's body.

@@ -110,27 +110,7 @@ class SubmissionDeadlineListener implements IEventListener {
 		}
 
 		try {
-			$entity = $this->eventObject(event: $event);
-			if (is_object($entity) === false) {
-				return;
-			}
-
-			$row = $this->extractRow(entity: $entity);
-			$slug = $this->resolveSchemaSlug(entity: $entity, row: $row);
-			if ($slug === 'meeting') {
-				if ($this->window->isInverted(meeting: $row) === true) {
-					$event->setErrors(['message' => self::INVERTED_WINDOW_MESSAGE]);
-					$event->stopPropagation();
-				}
-
-				return;
-			}
-
-			// Motions and amendments are only checked when they are created:
-			// a motion submitted inside the window may be edited afterwards.
-			if ($slug === 'decision' && $event instanceof ObjectCreatingEvent) {
-				$this->checkSubmission(event: $event, row: $row);
-			}
+			$this->guard(event: $event);
 		} catch (Throwable $e) {
 			// Fail soft on infrastructure errors: the deadline rule must never
 			// break the OR write path (deliberate — see class docblock).
@@ -138,9 +118,53 @@ class SubmissionDeadlineListener implements IEventListener {
 				'Decidiq: submission deadline listener failed',
 				['exception' => $e->getMessage()]
 			);
-		}//end try
+		}
 
 	}//end handle()
+
+	/**
+	 * Check the object being written: a meeting's window, or a new motion or amendment's submission.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write
+	 *
+	 * @return void
+	 */
+	private function guard(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$entity = $this->eventObject(event: $event);
+		if (is_object($entity) === false) {
+			return;
+		}
+
+		$row = $this->extractRow(entity: $entity);
+		$slug = $this->resolveSchemaSlug(entity: $entity, row: $row);
+		if ($slug === 'meeting') {
+			$this->guardWindow(event: $event, meeting: $row);
+			return;
+		}
+
+		// Motions and amendments are only checked when they are created:
+		// a motion submitted inside the window may be edited afterwards.
+		if ($slug === 'decision' && $event instanceof ObjectCreatingEvent) {
+			$this->checkSubmission(event: $event, row: $row);
+		}
+
+	}//end guard()
+
+	/**
+	 * Refuse a meeting whose submission window closes before it opens.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event   The write
+	 * @param array<string, mixed>                    $meeting The meeting row
+	 *
+	 * @return void
+	 */
+	private function guardWindow(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $meeting): void {
+		if ($this->window->isInverted(meeting: $meeting) === true) {
+			$event->setErrors(['message' => self::INVERTED_WINDOW_MESSAGE]);
+			$event->stopPropagation();
+		}
+
+	}//end guardWindow()
 
 	/**
 	 * The object an event carries: getObject() on a creating event, the NEW
@@ -301,29 +325,71 @@ class SubmissionDeadlineListener implements IEventListener {
 	 * @return string|null The referenced id, or null
 	 */
 	private function extractReference(array $row, string $property, string $relationSchema): ?string {
-		$ref = ($row[$property] ?? null);
-		if (is_string($ref) === true && $ref !== '') {
+		$ref = self::idOf(ref: ($row[$property] ?? null));
+		if ($ref !== null) {
 			return $ref;
 		}
 
-		if (is_array($ref) === true) {
-			$refId = ($ref['id'] ?? $ref['uuid'] ?? '');
-			if ($refId !== '') {
-				return (string)$refId;
-			}
-		}
-
 		foreach (($row['relations'] ?? []) as $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === $relationSchema) {
-				$relId = ($relation['id'] ?? $relation['uuid'] ?? '');
-				if ($relId !== '') {
-					return (string)$relId;
-				}
+			$relId = self::relationId(relation: $relation, schema: $relationSchema);
+			if ($relId !== null) {
+				return $relId;
 			}
 		}
 
 		return null;
 	}//end extractReference()
+
+	/**
+	 * The id in a reference: a non-empty string, or an array's `id` / `uuid`.
+	 *
+	 * @param mixed $ref The reference.
+	 *
+	 * @return string|null The id, or null
+	 */
+	private static function idOf(mixed $ref): ?string {
+		if (is_string($ref) === true && $ref !== '') {
+			return $ref;
+		}
+
+		if (is_array($ref) === true) {
+			return self::arrayId(ref: $ref);
+		}
+
+		return null;
+	}//end idOf()
+
+	/**
+	 * The `id` (or else `uuid`) of an array reference, or null when both are empty.
+	 *
+	 * @param array<string, mixed> $ref The reference.
+	 *
+	 * @return string|null The id, or null
+	 */
+	private static function arrayId(array $ref): ?string {
+		$refId = ($ref['id'] ?? $ref['uuid'] ?? '');
+		if ($refId === '') {
+			return null;
+		}
+
+		return (string)$refId;
+	}//end arrayId()
+
+	/**
+	 * The id of a relations entry when it points at the given schema.
+	 *
+	 * @param mixed  $relation The relations entry.
+	 * @param string $schema   Relations schema slug to match.
+	 *
+	 * @return string|null The id, or null for another schema or no id
+	 */
+	private static function relationId(mixed $relation, string $schema): ?string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== $schema) {
+			return null;
+		}
+
+		return self::idOf(ref: $relation);
+	}//end relationId()
 
 	/**
 	 * Resolve the meeting's submission window as unix timestamps, in one lookup.

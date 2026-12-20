@@ -108,31 +108,55 @@ class RestrictedPaperViews {
 			return 'This paper is not shown: its confidentiality could not be checked. Try again in a moment.';
 		}
 
+		$opening = ['reader' => $readerUid, 'agendaItem' => (string)$agendaItemId, 'fileId' => $fileId];
 		foreach ($restrictions as $restriction) {
-			$document = (string)($restriction['targetDocument'] ?? '');
-			$uids     = array_values(
-				array_filter([(string)($restriction['id'] ?? ''), $document, (string)$agendaItemId], static fn (string $uid): bool => $uid !== '')
-			);
-			$result   = $this->auditLog->append(
-				actor: $readerUid,
-				action: self::ACTION,
-				objectUids: $uids,
-				payload: [
-					'kind'        => self::KIND,
-					'channel'     => 'app',
-					'restriction' => (string)($restriction['id'] ?? ''),
-					'document'    => $document,
-					'agendaItem'  => (string)$agendaItemId,
-					'fileId'      => $fileId,
-				]
-			);
-			if (($result['success'] ?? false) !== true) {
+			if ($this->appendOpening(opening: $opening, restriction: $restriction) === false) {
 				return 'This paper is not shown: the opening of a confidential paper could not be recorded. Try again in a moment.';
 			}
 		}
 
 		return null;
 	}//end record()
+
+	/**
+	 * Append one opening of a paper under one restriction to the audit log.
+	 *
+	 * @param array{reader: string, agendaItem: string, fileId: int} $opening     Who opened which paper, on which item.
+	 * @param array<string, mixed>                                    $restriction The active restriction.
+	 *
+	 * @return bool Whether the audit log took the entry.
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 */
+	private function appendOpening(array $opening, array $restriction): bool {
+		$payload = $this->openingPayload(opening: $opening, restriction: $restriction);
+		$uids    = array_values(
+			array_filter([$payload['restriction'], $payload['document'], $payload['agendaItem']], static fn (string $uid): bool => $uid !== '')
+		);
+		$result  = $this->auditLog->append(actor: $opening['reader'], action: self::ACTION, objectUids: $uids, payload: $payload);
+		return ($result['success'] ?? false) === true;
+	}//end appendOpening()
+
+	/**
+	 * The audit payload of one opening under one restriction.
+	 *
+	 * @param array{reader: string, agendaItem: string, fileId: int} $opening     Who opened which paper, on which item.
+	 * @param array<string, mixed>                                    $restriction The active restriction.
+	 *
+	 * @return array{kind: string, channel: string, restriction: string, document: string, agendaItem: string, fileId: int}
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 */
+	private function openingPayload(array $opening, array $restriction): array {
+		return [
+			'kind'        => self::KIND,
+			'channel'     => 'app',
+			'restriction' => (string)($restriction['id'] ?? ''),
+			'document'    => (string)($restriction['targetDocument'] ?? ''),
+			'agendaItem'  => $opening['agendaItem'],
+			'fileId'      => $opening['fileId'],
+		];
+	}//end openingPayload()
 
 	/**
 	 * The openings recorded for one restriction, newest first.

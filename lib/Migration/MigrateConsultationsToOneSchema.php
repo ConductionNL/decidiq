@@ -23,14 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -38,7 +34,7 @@ use Throwable;
  *
  * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md
  */
-class MigrateConsultationsToOneSchema implements IRepairStep {
+class MigrateConsultationsToOneSchema extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -201,35 +197,6 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
@@ -243,23 +210,6 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
-	 */
-	#[Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
-
-	/**
 	 * Copy the asks first, then the answers that hang off them.
 	 *
 	 * @param object  $objectService The OR ObjectService.
@@ -269,7 +219,8 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	 *
 	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$asks    = $this->copyAsks(objectService: $objectService, output: $output);
 		$answers = $this->copyAnswers(objectService: $objectService, output: $output, asks: $asks);
 

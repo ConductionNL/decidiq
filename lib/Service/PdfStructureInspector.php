@@ -102,6 +102,8 @@ class PdfStructureInspector {
 	 * @param string $bytes The file's content.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
 	 */
 	private function inflatedStreams(string $bytes): array {
 		$streams = [];
@@ -129,15 +131,8 @@ class PdfStructureInspector {
 				continue;
 			}
 
-			// A corrupt stream makes gzuncompress() warn and return false; it is skipped.
-			set_error_handler(static fn (): bool => true);
-			try {
-				$decoded = gzuncompress($raw, $budget);
-			} finally {
-				restore_error_handler();
-			}
-
-			if ($decoded === false) {
+			$decoded = self::inflate(raw: $raw, budget: $budget);
+			if ($decoded === null) {
 				continue;
 			}
 
@@ -147,6 +142,32 @@ class PdfStructureInspector {
 
 		return $streams;
 	}//end inflatedStreams()
+
+	/**
+	 * One FlateDecode stream inflated within the budget, or null when it is
+	 * corrupt (gzuncompress() warns and returns false; the stream is skipped).
+	 *
+	 * @param string $raw    The stream's raw bytes.
+	 * @param int    $budget The bytes it may inflate to.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
+	 */
+	private static function inflate(string $raw, int $budget): ?string {
+		set_error_handler(static fn (): bool => true);
+		try {
+			$decoded = gzuncompress($raw, $budget);
+		} finally {
+			restore_error_handler();
+		}
+
+		if ($decoded === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end inflate()
 
 	/**
 	 * The document language from the catalog's /Lang, or null.
@@ -178,30 +199,86 @@ class PdfStructureInspector {
 	 * @return string|null
 	 */
 	private function title(string $body): ?string {
+		return ($this->infoTitle(body: $body) ?? $this->xmpTitle(body: $body));
+	}//end title()
+
+	/**
+	 * The /Title of the Info dictionary, as a literal or a hex string, or null.
+	 *
+	 * @param string $body The file with its inflated streams.
+	 *
+	 * @return string|null
+	 */
+	private function infoTitle(string $body): ?string {
+		$info = self::infoDictionary(body: $body);
+		if ($info === null) {
+			return null;
+		}
+
+		return ($this->literalTitle(info: $info) ?? $this->hexTitle(info: $info));
+	}//end infoTitle()
+
+	/**
+	 * The content of the object the trailer names as /Info, or null.
+	 *
+	 * @param string $body The file with its inflated streams.
+	 *
+	 * @return string|null
+	 */
+	private static function infoDictionary(string $body): ?string {
 		if (preg_match('/\/Info\s+(\d+)\s+(\d+)\s+R/', $body, $ref) === 1
 			&& preg_match('/(?<!\d)' . $ref[1] . '\s+' . $ref[2] . '\s+obj\s*<<(.*?)>>\s*endobj/s', $body, $info) === 1
 		) {
-			if (preg_match('/\/Title\s*\(((?:\\\\.|[^\\\\)])*)\)/s', $info[1], $match) === 1) {
-				$title = $this->nonEmpty(value: $match[1]);
-				if ($title !== null) {
-					return $title;
-				}
-			}
-
-			if (preg_match('/\/Title\s*<([0-9A-Fa-f\s]*)>/', $info[1], $match) === 1) {
-				$title = $this->nonEmpty(value: $this->hexText(hex: $match[1]));
-				if ($title !== null) {
-					return $title;
-				}
-			}
+			return $info[1];
 		}
 
+		return null;
+	}//end infoDictionary()
+
+	/**
+	 * A literal-string /Title in the Info dictionary, or null.
+	 *
+	 * @param string $info The Info dictionary.
+	 *
+	 * @return string|null
+	 */
+	private function literalTitle(string $info): ?string {
+		if (preg_match('/\/Title\s*\(((?:\\\\.|[^\\\\)])*)\)/s', $info, $match) === 1) {
+			return $this->nonEmpty(value: $match[1]);
+		}
+
+		return null;
+	}//end literalTitle()
+
+	/**
+	 * A hex-string /Title in the Info dictionary, or null.
+	 *
+	 * @param string $info The Info dictionary.
+	 *
+	 * @return string|null
+	 */
+	private function hexTitle(string $info): ?string {
+		if (preg_match('/\/Title\s*<([0-9A-Fa-f\s]*)>/', $info, $match) === 1) {
+			return $this->nonEmpty(value: $this->hexText(hex: $match[1]));
+		}
+
+		return null;
+	}//end hexTitle()
+
+	/**
+	 * The XMP dc:title, or null.
+	 *
+	 * @param string $body The file with its inflated streams.
+	 *
+	 * @return string|null
+	 */
+	private function xmpTitle(string $body): ?string {
 		if (preg_match('/<dc:title>(.*?)<\/dc:title>/s', $body, $match) === 1) {
 			return $this->nonEmpty(value: strip_tags($match[1]));
 		}
 
 		return null;
-	}//end title()
+	}//end xmpTitle()
 
 	/**
 	 * How many characters the text-showing operators of the content streams show.

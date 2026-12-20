@@ -287,20 +287,34 @@ class AnnotationInput {
 				throw new AnnotationRefusedException(message: 'Each entry of ' . $label . ' must hold ' . $size . ' numbers.');
 			}
 
-			$numbers = [];
-			foreach ($entry as $number) {
-				if ($this->normalised(value: $number) === false) {
-					throw new AnnotationRefusedException(message: 'Positions in ' . $label . ' must lie between 0 and 1.');
-				}
-
-				$numbers[] = (float)$number;
-			}
-
-			$points[] = $numbers;
+			$points[] = $this->numbersOf(entry: $entry, label: $label);
 		}
 
 		return $points;
 	}//end points()
+
+	/**
+	 * The positions of one entry as floats, each between 0 and 1.
+	 *
+	 * @param array  $entry The entry's positions
+	 * @param string $label The field label used in refusals
+	 *
+	 * @return float[]
+	 *
+	 * @throws AnnotationRefusedException When a position lies outside 0..1
+	 */
+	private function numbersOf(array $entry, string $label): array {
+		$numbers = [];
+		foreach ($entry as $number) {
+			if ($this->normalised(value: $number) === false) {
+				throw new AnnotationRefusedException(message: 'Positions in ' . $label . ' must lie between 0 and 1.');
+			}
+
+			$numbers[] = (float)$number;
+		}
+
+		return $numbers;
+	}//end numbersOf()
 
 	/**
 	 * Whether a value is a number between 0 and 1.

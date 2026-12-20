@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use Override;
@@ -56,6 +57,8 @@ use Override;
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Constructor.
@@ -68,18 +71,6 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Return the configured decisionType vocabulary.

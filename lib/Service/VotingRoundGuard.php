@@ -28,6 +28,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingRoundGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -56,6 +57,8 @@ use Throwable;
  *   express.
  */
 class VotingRoundGuard implements VotingRoundGuardInterface {
+	use TranslatesText;
+
 	/**
 	 * Resolves a round's subject and meeting.
 	 *
@@ -85,17 +88,6 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	) {
 		$this->subjects = new VotingRoundSubjectResolver();
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Require the current user to hold the chair/secretary role for a specific meeting.

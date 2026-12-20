@@ -31,6 +31,7 @@ use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\BudgetVotingServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Override;
@@ -47,6 +48,8 @@ use RuntimeException;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class BudgetVotingService implements BudgetVotingServiceInterface {
+	use TranslatesText;
+
 	/**
 	 * Constructor for BudgetVotingService.
 	 *
@@ -66,17 +69,6 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -140,26 +132,8 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			throw new InvalidArgumentException($this->translate(text: 'Proposal title must not be empty'));
 		}
 
-		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
-		if ($roundEntity === null) {
-			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
-		}
-
-		$round = $roundEntity->jsonSerialize();
-
-		if ($this->lifecycleService->budgetAcceptsProposals(round: $round) === false) {
-			throw new ParticipationWindowClosedException(message: $this->translate(text: 'This budget round is not open for proposal submission'));
-		}
-
-		if ($requested <= 0) {
-			throw new ParticipationValidationException(message: 'requestedAmount must be a positive number');
-		}
-
-		$total = (float)($round['totalAmount'] ?? 0);
-		if ($total > 0 && $requested > $total) {
-			throw new ParticipationValidationException(message: 'requestedAmount exceeds the round total amount');
-		}
+		$round = $this->roundOpenForProposals(budgetId: $budgetId);
+		$this->assertRequestedAmount(requested: $requested, round: $round);
 
 		$proposal = [
 			'title' => $title,
@@ -184,13 +158,58 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			$proposal['category'] = $category;
 		}
 
-		$saved = $objectService->saveObject(
+		$saved = $this->objectService()->saveObject(
 			object: $proposal,
 			options: (new RegisterOptions())->save(schema: 'budget-proposal')
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
 	}//end submitProposal()
+
+	/**
+	 * A participatory budget round that accepts proposals.
+	 *
+	 * @param string $budgetId The participatory-budget UUID.
+	 *
+	 * @return array<string, mixed> The round.
+	 *
+	 * @throws RuntimeException When the round is not found.
+	 * @throws ParticipationWindowClosedException When the round is not accepting proposals.
+	 */
+	private function roundOpenForProposals(string $budgetId): array {
+		$roundEntity = $this->objectService()->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
+		if ($roundEntity === null) {
+			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
+		}
+
+		$round = $roundEntity->jsonSerialize();
+		if ($this->lifecycleService->budgetAcceptsProposals(round: $round) === false) {
+			throw new ParticipationWindowClosedException(message: $this->translate(text: 'This budget round is not open for proposal submission'));
+		}
+
+		return $round;
+	}//end roundOpenForProposals()
+
+	/**
+	 * Refuse a requested amount that is not positive or exceeds the round total.
+	 *
+	 * @param float                $requested The requested amount.
+	 * @param array<string, mixed> $round     The round.
+	 *
+	 * @return void
+	 *
+	 * @throws ParticipationValidationException When the amount is not positive or exceeds the round.
+	 */
+	private function assertRequestedAmount(float $requested, array $round): void {
+		if ($requested <= 0) {
+			throw new ParticipationValidationException(message: 'requestedAmount must be a positive number');
+		}
+
+		$total = (float)($round['totalAmount'] ?? 0);
+		if ($total > 0 && $requested > $total) {
+			throw new ParticipationValidationException(message: 'requestedAmount exceeds the round total amount');
+		}
+	}//end assertRequestedAmount()
 
 	/**
 	 * Staff-validate a submitted proposal (submitted -> validated | rejected).

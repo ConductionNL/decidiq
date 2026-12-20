@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -56,6 +57,8 @@ use Throwable;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ParticipationPublicationService implements ParticipationPublicationServiceInterface {
+	use TranslatesParameterisedText;
+
 	/**
 	 * This app's id, used below as the `oc_appconfig` namespace.
 	 *
@@ -95,18 +98,6 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -255,52 +246,8 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 */
 	#[Override]
 	public function publishEvaluationResults(string $evaluationId): array {
-		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
-		if ($entity === null) {
-			throw new RuntimeException('The board evaluation was not found.');
-		}
-
-		$evaluation = $entity->jsonSerialize();
-		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
-			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
-		}
-
-		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
-		// schema declares it as a `string` holding JSON and BoardEvaluationScoreService
-		// writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
-		// measured on a live instance and documented on the Vue side, which had the
-		// identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
-		// `JSON.parse()` on the object turned every real summary into null).
-		// Here `(string)` on an array yields the literal "Array", `json_decode`
-		// returns null, and EVERY aggregate below silently fell back to null — so a
-		// published board evaluation carried `overallScore: null` while the stored
-		// object held a perfectly good score. Same defect class, other language.
-		$rawSummary = ($evaluation['scoreSummary'] ?? null);
-		$scoreSummary = [];
-		if (is_array($rawSummary) === true) {
-			$scoreSummary = $rawSummary;
-		} elseif (is_string($rawSummary) === true && $rawSummary !== '') {
-			$decoded = json_decode($rawSummary, true);
-			if (is_array($decoded) === true) {
-				$scoreSummary = $decoded;
-			}
-		}
-
-		$summary = [
-			'summaryType' => 'board-evaluation-results',
-			'title' => sprintf('Board evaluation %s', (string)($evaluation['cycleLabel'] ?? '')),
-			'cycleLabel' => (string)($evaluation['cycleLabel'] ?? ''),
-			// Aggregate-only: overallScore + (already-suppressed) breakdowns.
-			// No participant identity, no raw EvaluationResponse, ever.
-			'overallScore' => $scoreSummary['overallScore'] ?? null,
-			'respondentCount' => $scoreSummary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0),
-			'dimensionScores' => $scoreSummary['dimensionScores'] ?? null,
-			'themes' => $scoreSummary['themes'] ?? null,
-			'suppressed' => $scoreSummary['suppressed'] ?? true,
-			'sourceId' => $evaluationId,
-			'generatedAt' => date(DATE_ATOM),
-		];
+		$evaluation = $this->loadPublishableEvaluation(evaluationId: $evaluationId);
+		$summary    = $this->evaluationSummary(evaluationId: $evaluationId, evaluation: $evaluation);
 
 		// Mark the evaluation as published.
 		$evaluation['lifecycle'] = 'published';
@@ -326,6 +273,119 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		);
 
 	}//end publishEvaluationResults()
+
+	/**
+	 * Load a board evaluation that may be published: it exists and is closed (or already published).
+	 *
+	 * @param string $evaluationId The BoardEvaluation UUID.
+	 *
+	 * @return array<string, mixed> The evaluation object.
+	 *
+	 * @throws RuntimeException When the evaluation is not found or not closed.
+	 */
+	private function loadPublishableEvaluation(string $evaluationId): array {
+		$entity = $this->objectService()->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
+		if ($entity === null) {
+			throw new RuntimeException('The board evaluation was not found.');
+		}
+
+		$evaluation = $entity->jsonSerialize();
+		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
+			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
+		}
+
+		return $evaluation;
+
+	}//end loadPublishableEvaluation()
+
+	/**
+	 * The aggregate-only publication summary of a board evaluation.
+	 *
+	 * No participant identity, no raw EvaluationResponse, ever: only the
+	 * overall score and the (already suppressed) breakdowns.
+	 *
+	 * @param string               $evaluationId The BoardEvaluation UUID.
+	 * @param array<string, mixed> $evaluation   The evaluation object.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private function evaluationSummary(string $evaluationId, array $evaluation): array {
+		$cycleLabel = (string)($evaluation['cycleLabel'] ?? '');
+
+		return array_merge(
+			[
+				'summaryType' => 'board-evaluation-results',
+				'title' => sprintf('Board evaluation %s', $cycleLabel),
+				'cycleLabel' => $cycleLabel,
+			],
+			$this->evaluationAggregates(evaluation: $evaluation),
+			[
+				'sourceId' => $evaluationId,
+				'generatedAt' => date(DATE_ATOM),
+			]
+		);
+
+	}//end evaluationSummary()
+
+	/**
+	 * The aggregate figures of a board evaluation's score summary.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation object.
+	 *
+	 * @return array<string, mixed> overallScore, respondentCount, dimensionScores, themes, suppressed.
+	 */
+	private function evaluationAggregates(array $evaluation): array {
+		$defaults = [
+			'overallScore' => null,
+			'respondentCount' => ($evaluation['respondedCount'] ?? 0),
+			'dimensionScores' => null,
+			'themes' => null,
+			'suppressed' => true,
+		];
+		$present  = array_filter(
+			array_intersect_key($this->scoreSummaryOf(evaluation: $evaluation), $defaults),
+			static fn (mixed $value): bool => $value !== null
+		);
+
+		return array_merge($defaults, $present);
+
+	}//end evaluationAggregates()
+
+	/**
+	 * Read the materialised scoreSummary, whichever shape it arrives in.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation object.
+	 *
+	 * @return array<string, mixed> The decoded summary, or an empty array.
+	 */
+	private function scoreSummaryOf(array $evaluation): array {
+		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
+		// schema declares it as a `string` holding JSON and BoardEvaluationScoreService
+		// writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
+		// measured on a live instance and documented on the Vue side, which had the
+		// identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
+		// `JSON.parse()` on the object turned every real summary into null).
+		// Here `(string)` on an array yields the literal "Array", `json_decode`
+		// returns null, and EVERY aggregate below silently fell back to null — so a
+		// published board evaluation carried `overallScore: null` while the stored
+		// object held a perfectly good score. Same defect class, other language.
+		$rawSummary = ($evaluation['scoreSummary'] ?? null);
+		if (is_array($rawSummary) === true) {
+			return $rawSummary;
+		}
+
+		$decoded = null;
+		if (is_string($rawSummary) === true && $rawSummary !== '') {
+			$decoded = json_decode($rawSummary, true);
+		}
+
+		if (is_array($decoded) === true) {
+			return $decoded;
+		}
+
+		return [];
+
+	}//end scoreSummaryOf()
 
 	/**
 	 * Build a PII-free digest of approved reactions for a consultation.
@@ -664,11 +724,9 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 */
 	private function resolveGovernanceBodyId(array $object): ?string {
 		foreach (($object['relations'] ?? []) as $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === 'governance-body') {
-				$id = ($relation['id'] ?? null);
-				if ($id !== null && $id !== '') {
-					return (string)$id;
-				}
+			$id = $this->bodyIdOfRelation(relation: $relation);
+			if ($id !== '') {
+				return $id;
 			}
 		}
 
@@ -679,4 +737,20 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		return null;
 	}//end resolveGovernanceBodyId()
+
+	/**
+	 * The governance-body id a relation points at, or '' when it points
+	 * elsewhere or carries no id.
+	 *
+	 * @param mixed $relation One relation entry
+	 *
+	 * @return string
+	 */
+	private function bodyIdOfRelation(mixed $relation): string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== 'governance-body') {
+			return '';
+		}
+
+		return (string)($relation['id'] ?? '');
+	}//end bodyIdOfRelation()
 }//end class

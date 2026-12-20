@@ -27,6 +27,7 @@ use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\NotFoundException;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use Throwable;
@@ -40,6 +41,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
  */
 class WrittenRoundAnswerer {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The answers a written round accepts; `objection` is "discuss this in a meeting".
@@ -63,18 +66,6 @@ class WrittenRoundAnswerer {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * The round when it is held in writing, else null.

@@ -163,28 +163,13 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			];
 		}
 
-		// Additive provenance fields (REQ-DCDH-001) — empty/absent values are omitted.
-		$provenance = array_filter(
-			array_map(
-				static fn (mixed $value): string => (string)($value ?? ''),
-				array_intersect_key($decisionData, array_flip(self::PROVENANCE_FIELDS))
-			),
-			static fn (string $value): bool => ($value !== '')
-		);
+		$provenance = $this->provenanceOf(decisionData: $decisionData);
+		$sourceApp  = ($provenance['sourceApp'] ?? '');
+		$subjectId  = ($provenance['subjectId'] ?? '');
 
-		$sourceApp = ($provenance['sourceApp'] ?? '');
-		$subjectId = ($provenance['subjectId'] ?? '');
-
-		// Idempotency: search for an existing decision with the same provenance tuple.
-		if ($sourceApp !== '' && $subjectId !== '') {
-			$existingId = $this->findExistingDecisionId(
-				objectService: $objectService,
-				filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
-			);
-
-			if ($existingId !== null) {
-				return ['success' => true, 'decisionId' => $existingId, 'created' => false];
-			}
+		$existingId = $this->existingDecisionId(objectService: $objectService, provenance: $provenance);
+		if ($existingId !== null) {
+			return ['success' => true, 'decisionId' => $existingId, 'created' => false];
 		}
 
 		// Build the Decision object with provenance fields. `title` and `text`
@@ -221,6 +206,44 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		);
 
 	}//end createDecision()
+
+	/**
+	 * The additive provenance fields of a request (REQ-DCDH-001), empty or absent ones omitted.
+	 *
+	 * @param array<string, mixed> $decisionData Request body.
+	 *
+	 * @return array<string, string> The provenance fields that carry a value.
+	 */
+	private function provenanceOf(array $decisionData): array {
+		return array_filter(
+			array_map(
+				static fn (mixed $value): string => (string)($value ?? ''),
+				array_intersect_key($decisionData, array_flip(self::PROVENANCE_FIELDS))
+			),
+			static fn (string $value): bool => ($value !== '')
+		);
+
+	}//end provenanceOf()
+
+	/**
+	 * Idempotency: the id of an existing decision with the same provenance tuple, if any.
+	 *
+	 * @param object                $objectService OpenRegister's object service.
+	 * @param array<string, string> $provenance    The request's provenance fields.
+	 *
+	 * @return string|null The existing decision id, or null when none matches.
+	 */
+	private function existingDecisionId(object $objectService, array $provenance): ?string {
+		if (($provenance['sourceApp'] ?? '') === '' || ($provenance['subjectId'] ?? '') === '') {
+			return null;
+		}
+
+		return $this->findExistingDecisionId(
+			objectService: $objectService,
+			filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
+		);
+
+	}//end existingDecisionId()
 
 	/**
 	 * The decision with the optional fields the caller supplied: its decision
@@ -502,31 +525,13 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return ['success' => false, 'message' => 'OpenRegister is not available.'];
 		}
 
-		// Load and guard the target Decision.
-		try {
-			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (Throwable $e) {
-			$entity = null;
-		}
-
+		$entity = $this->loadDecision(objectService: $objectService, decisionId: $decisionId);
 		if ($entity === null) {
 			return ['success' => false, 'code' => 'not_found', 'message' => "Decision '{$decisionId}' not found."];
 		}
 
-		// Persist the callback URL on the Decision object (declarative delivery
-		// is then handled by the x-openregister-notifications outcomeDecided,
-		// outcomeEnacted and outcomeWithdrawn rules).
-		$updated = $this->toArray(value: $entity);
-		$updated['outcomeCallbackUrl'] = $callbackUrl;
-
 		try {
-			$objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $decisionId
-				)
-			);
+			$this->storeCallbackUrl(objectService: $objectService, entity: $entity, callbackUrl: $callbackUrl, decisionId: $decisionId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'DecisionIntegrationService: registerOutcomeCallback saveObject failed',
@@ -552,6 +557,57 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		];
 
 	}//end registerOutcomeCallback()
+
+	/**
+	 * Load a decision, or null when it is unknown or cannot be read.
+	 *
+	 * @param mixed  $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return mixed The decision entity, or null.
+	 */
+	private function loadDecision(mixed $objectService, string $decisionId): mixed {
+		try {
+			return $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		} catch (Throwable) {
+			return null;
+		}
+
+	}//end loadDecision()
+
+	/**
+	 * Persist the callback URL on the decision. Delivery is then handled by the
+	 * x-openregister-notifications outcomeDecided, outcomeEnacted and
+	 * outcomeWithdrawn rules.
+	 *
+	 * @param mixed  $objectService OpenRegister's object service.
+	 * @param mixed  $entity        The decision entity.
+	 * @param string $callbackUrl   The subscriber's callback URL.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the save fails.
+	 */
+	private function storeCallbackUrl(mixed $objectService, mixed $entity, string $callbackUrl, string $decisionId): void {
+		$updated = $this->toArray(value: $entity);
+		$updated['outcomeCallbackUrl'] = $callbackUrl;
+
+		$objectService->saveObject(object: $updated, options: $this->decisionSaveOptions(uuid: $decisionId));
+
+	}//end storeCallbackUrl()
+
+	/**
+	 * The save options that update an existing decision.
+	 *
+	 * @param string $uuid The decision's id.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function decisionSaveOptions(string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $uuid);
+
+	}//end decisionSaveOptions()
 
 	/**
 	 * Validate that a callback URL belongs to a known ADR-019 integration

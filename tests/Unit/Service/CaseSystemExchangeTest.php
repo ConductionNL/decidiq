@@ -544,6 +544,7 @@ class CaseSystemExchangeTest extends TestCase {
 		}
 
 		$this->assertSame('Z-2026-00500', $records[1]['targetLabel']);
+		$this->assertSame($this->itemLinked, $records[0]['agendaItem'] ?? null);
 		$this->assertSame([], $this->world->invalid);
 	}//end testTheGriffierSendsTheFileAfterTheCouncilMeeting()
 

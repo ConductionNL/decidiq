@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Service\Pathway\PathwaySteps;
 use OCA\Decidiq\Service\Pathway\RosterMatcher;
 use OCA\Decidiq\Service\Pathway\TurnoverPathwayWriter;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -58,6 +59,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
  */
 class RosterTurnoverService {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The trigger written on every record the run creates.
@@ -127,18 +130,6 @@ class RosterTurnoverService {
 		$this->matcher      = new RosterMatcher();
 		$this->writer       = new TurnoverPathwayWriter(objectService: $objectService);
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Whether the governance body exists (and the caller may read it).

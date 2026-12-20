@@ -314,15 +314,40 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 			return null;
 		}
 
+		return $this->publicPayloadOf(document: $document, version: $version);
+	}//end publicView()
+
+	/**
+	 * The public payload of a document and its version in force.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 * @param array<string, mixed> $version  The version in force.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function publicPayloadOf(array $document, array $version): array {
+		return $this->projection->publicPayload(
+			source: [
+				'document' => $document,
+				'version' => $version,
+				'bodyName' => $this->bodyNameOf(document: $document),
+				'files' => $this->versionFiles(version: $version),
+			]
+		);
+	}//end publicPayloadOf()
+
+	/**
+	 * The name of the body a document belongs to, read without the reader's RBAC.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return string The body's name or title, or ''.
+	 */
+	private function bodyNameOf(array $document): string {
 		$body = $this->systemRead(id: $this->rules->reference(value: ($document['governingBody'] ?? null)), schema: 'governance-body');
 
-		return $this->projection->publicPayload(
-			document: $document,
-			version: $version,
-			bodyName: (string)($body['name'] ?? ($body['title'] ?? '')),
-			files: $this->versionFiles(version: $version)
-		);
-	}//end publicView()
+		return (string)($body['name'] ?? ($body['title'] ?? ''));
+	}//end bodyNameOf()
 
 	/**
 	 * The files attached to a version, read without the reader's RBAC.
