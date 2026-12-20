@@ -217,6 +217,26 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 			throw new CompetenceRefusedException(message: 'A competence needs a name.');
 		}
 
+		$competence = $this->withCheckedHolders(competence: $competence);
+
+		if (isset($competence['active']) === true) {
+			$competence['active'] = filter_var($competence['active'], FILTER_VALIDATE_BOOL);
+		}
+
+		return $competence;
+	}//end checkedCompetence()
+
+	/**
+	 * A competence with its numeric fields as integers and at least one
+	 * required holder when it states a number of holders.
+	 *
+	 * @param array<string, mixed> $competence The competence to write
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws CompetenceRefusedException When it states fewer than one required holder
+	 */
+	private function withCheckedHolders(array $competence): array {
 		foreach (['requiredHolders', 'order'] as $field) {
 			if (isset($competence[$field]) === true && is_numeric($competence[$field]) === true) {
 				$competence[$field] = (int)$competence[$field];
@@ -227,12 +247,8 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 			throw new CompetenceRefusedException(message: 'A competence needs at least one required holder.');
 		}
 
-		if (isset($competence['active']) === true) {
-			$competence['active'] = filter_var($competence['active'], FILTER_VALIDATE_BOOL);
-		}
-
 		return $competence;
-	}//end checkedCompetence()
+	}//end withCheckedHolders()
 
 	/**
 	 * The signed-in account.
