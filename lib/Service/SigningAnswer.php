@@ -95,26 +95,46 @@ class SigningAnswer {
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
 	public function result(array $response): array {
-		$raw = strtolower((string)($response['status'] ?? ''));
-		$status = 'pending';
-		if (in_array($raw, self::SIGNED, true) === true) {
-			$status = 'signed';
-		} elseif (in_array($raw, self::FAILED, true) === true) {
-			$status = 'failed';
-		}
-
+		$status = $this->statusOf(response: $response);
 		if ($status !== 'signed') {
 			return ['status' => $status, 'document' => null, 'fileName' => null, 'message' => 'The signing request is ' . $status . '.'];
 		}
 
+		return $this->signedResult(response: $response);
+	}//end result()
+
+	/**
+	 * The signing service's status, folded to signed, failed or pending.
+	 *
+	 * @param array<string, mixed> $response The service's answer
+	 *
+	 * @return string signed, failed or pending
+	 */
+	private function statusOf(array $response): string {
+		$raw = strtolower((string)($response['status'] ?? ''));
+		if (in_array($raw, self::SIGNED, true) === true) {
+			return 'signed';
+		}
+
+		if (in_array($raw, self::FAILED, true) === true) {
+			return 'failed';
+		}
+
+		return 'pending';
+	}//end statusOf()
+
+	/**
+	 * A signed answer with its document, or pending when the document is unreadable.
+	 *
+	 * @param array<string, mixed> $response The service's answer, reported signed
+	 *
+	 * @return array{status: string, document: ?string, fileName: ?string, message: string}
+	 */
+	private function signedResult(array $response): array {
 		$document = base64_decode((string)($response['document'] ?? ''), true);
 		if ($document === false || $document === '') {
-			return [
-				'status' => 'pending',
-				'document' => null,
-				'fileName' => null,
-				'message' => 'The signing service reported signed but sent no readable document.',
-			];
+			$message = 'The signing service reported signed but sent no readable document.';
+			return ['status' => 'pending', 'document' => null, 'fileName' => null, 'message' => $message];
 		}
 
 		$fileName = (string)($response['fileName'] ?? '');
@@ -122,13 +142,8 @@ class SigningAnswer {
 			$fileName = null;
 		}
 
-		return [
-			'status' => 'signed',
-			'document' => $document,
-			'fileName' => $fileName,
-			'message' => 'Signed.',
-		];
-	}//end result()
+		return ['status' => 'signed', 'document' => $document, 'fileName' => $fileName, 'message' => 'Signed.'];
+	}//end signedResult()
 
 	/**
 	 * The signer of each signature tuple, as the list of names `signedBy` holds.
