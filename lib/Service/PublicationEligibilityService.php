@@ -186,40 +186,63 @@ class PublicationEligibilityService {
 	 * @return bool True when publication must be structurally refused.
 	 */
 	public function isDeniedType(string $schema, array $objectData): bool {
-		$candidates = [strtolower($schema)];
+		// A record labelled above public (records-management-archiving,
+		// REQ-RMA-008) is never published, whatever its lifecycle.
+		return self::hasDeniedType(schema: $schema, objectData: $objectData)
+			|| $this->isClassified(objectData: $objectData)
+			|| self::isConfidentialResolution(objectData: $objectData);
+	}//end isDeniedType()
 
-		// Object-level discriminators that can flip an otherwise-allowed schema
-		// into the deny-list (e.g. a confidential Resolution-type decision).
+	/**
+	 * Whether the schema, or one of the object's type discriminators, is on the deny-list.
+	 *
+	 * @param string              $schema     Source schema slug.
+	 * @param array<string,mixed> $objectData The object payload.
+	 *
+	 * @return bool
+	 */
+	private static function hasDeniedType(string $schema, array $objectData): bool {
+		$candidates = array_merge([strtolower($schema)], self::discriminatorsOf(objectData: $objectData));
+
+		return array_intersect($candidates, self::DENY_TYPES) !== [];
+	}//end hasDeniedType()
+
+	/**
+	 * The object's type discriminators, lower-cased.
+	 *
+	 * Object-level discriminators can flip an otherwise-allowed schema into
+	 * the deny-list (e.g. a confidential Resolution-type decision).
+	 *
+	 * @param array<string,mixed> $objectData The object payload.
+	 *
+	 * @return list<string>
+	 */
+	private static function discriminatorsOf(array $objectData): array {
+		$values = [];
 		foreach (['type', 'objectType', 'decisionType', 'meetingType'] as $key) {
 			$value = ($objectData[$key] ?? null);
 			if (is_string($value) === true && $value !== '') {
-				$candidates[] = strtolower($value);
+				$values[] = strtolower($value);
 			}
 		}
 
-		foreach ($candidates as $candidate) {
-			if (in_array($candidate, self::DENY_TYPES, true) === true) {
-				return true;
-			}
-		}
+		return $values;
+	}//end discriminatorsOf()
 
-		// A record labelled above public (records-management-archiving,
-		// REQ-RMA-008) is never published, whatever its lifecycle.
-		if ($this->isClassified(objectData: $objectData) === true) {
-			return true;
-		}
-
-		// Confidential Resolution: a resolution carrying a confidentiality
-		// classification is never publishable (board confidentiality wins).
+	/**
+	 * Whether the object is a resolution carrying a confidentiality classification:
+	 * never publishable, board confidentiality wins.
+	 *
+	 * @param array<string,mixed> $objectData The object payload.
+	 *
+	 * @return bool
+	 */
+	private static function isConfidentialResolution(array $objectData): bool {
 		$classification = strtolower((string)($objectData['confidentiality'] ?? $objectData['classification'] ?? ''));
-		if (($objectData['decisionType'] ?? '') === 'resolution'
-			&& in_array($classification, ['confidential', 'secret', 'restricted'], true) === true
-		) {
-			return true;
-		}
 
-		return false;
-	}//end isDeniedType()
+		return ($objectData['decisionType'] ?? '') === 'resolution'
+			&& in_array($classification, ['confidential', 'secret', 'restricted'], true) === true;
+	}//end isConfidentialResolution()
 
 	/**
 	 * Whether the record carries a security label above public
