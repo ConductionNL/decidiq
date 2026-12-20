@@ -32,7 +32,9 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Pre-save hook on OpenRegister's ObjectCreatingEvent: when a motion or
@@ -101,6 +103,7 @@ class SubmissionDeadlineListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -128,7 +131,7 @@ class SubmissionDeadlineListener implements IEventListener {
 			if ($slug === 'decision' && $event instanceof ObjectCreatingEvent) {
 				$this->checkSubmission(event: $event, row: $row);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail soft on infrastructure errors: the deadline rule must never
 			// break the OR write path (deliberate — see class docblock).
 			$this->logger->warning(

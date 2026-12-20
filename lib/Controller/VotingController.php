@@ -38,14 +38,10 @@ use OCA\Decidiq\Kernel\Contracts\VotingOpenRequestHandlerInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingRoundGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundServiceInterface;
-use OCA\Decidiq\Exception\AccessDeniedException;
-use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Service\VoteCast;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -55,6 +51,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/voting-system/spec.md
  */
 class VotingController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor for VotingController.
 	 *
@@ -67,7 +64,6 @@ class VotingController extends Controller {
 	 * @param ProxyDelegationServiceInterface $proxyService Proxy (volmacht) grant / revoke
 	 * @param VotingErrorResponderInterface $errors Exception-to-status mapping
 	 * @param WrittenRoundServiceInterface $written Rounds held in writing, without a meeting
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -83,20 +79,10 @@ class VotingController extends Controller {
 		private readonly ProxyDelegationServiceInterface $proxyService,
 		private readonly VotingErrorResponderInterface $errors,
 		private readonly WrittenRoundServiceInterface $written,
-		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * The refusal for a signed-in user without a participant profile.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function noParticipantMessage(): string {
-		return ($this->l10n?->t('No participant profile was found for you.') ?? 'No participant profile was found for you.');
-	}//end noParticipantMessage()
 
 	/**
 	 * Open a new VotingRound.
@@ -167,7 +153,7 @@ class VotingController extends Controller {
 		// Derive participant identity from the authenticated session — never trust client input.
 		$nextcloudUid = $this->userSession->getUser()?->getUID() ?? '';
 		if ($nextcloudUid === '') {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated'], self::STATUS_UNAUTHORIZED);
 		}
 
 		// A written round answers against its electorate snapshot, never the
@@ -179,7 +165,7 @@ class VotingController extends Controller {
 		// Resolve the OpenRegister participant UUID for this Nextcloud user.
 		$participantId = $this->votingService->resolveParticipantUuid($nextcloudUid);
 		if ($participantId === null) {
-			return new JSONResponse(['message' => $this->noParticipantMessage()], Http::STATUS_FORBIDDEN);
+			return $this->errors->noParticipant();
 		}
 
 		$params = $this->request->getParams();
@@ -199,7 +185,7 @@ class VotingController extends Controller {
 
 				return new JSONResponse(
 					$this->votingService->castVote(cast: $cast, callerUid: $nextcloudUid),
-					Http::STATUS_CREATED
+					self::STATUS_CREATED
 				);
 			}
 		);
@@ -218,11 +204,11 @@ class VotingController extends Controller {
 	private function openWritten(array $params): JSONResponse {
 		$userId = $this->userSession->getUser()?->getUID() ?? '';
 		if ($userId === '') {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated'], self::STATUS_UNAUTHORIZED);
 		}
 
 		return $this->writtenResponse(
-			operation: fn (): JSONResponse => new JSONResponse($this->written->open(params: $params, userId: $userId), Http::STATUS_CREATED)
+			operation: fn (): JSONResponse => new JSONResponse($this->written->open(params: $params, userId: $userId), self::STATUS_CREATED)
 		);
 	}//end openWritten()
 
@@ -239,7 +225,7 @@ class VotingController extends Controller {
 	 */
 	private function answerWritten(string $id, string $userId, string $value): JSONResponse {
 		return $this->writtenResponse(
-			operation: fn (): JSONResponse => new JSONResponse($this->written->answer(roundId: $id, userId: $userId, value: $value), Http::STATUS_CREATED)
+			operation: fn (): JSONResponse => new JSONResponse($this->written->answer(roundId: $id, userId: $userId, value: $value), self::STATUS_CREATED)
 		);
 	}//end answerWritten()
 
@@ -253,15 +239,7 @@ class VotingController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
 	 */
 	private function writtenResponse(callable $operation): JSONResponse {
-		try {
-			return $operation();
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\InvalidArgumentException | \RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->errors->forbiddenMissingOrRefused(operation: $operation);
 	}//end writtenResponse()
 
 	/**
@@ -309,11 +287,11 @@ class VotingController extends Controller {
 	 */
 	private static function ballotRefusal(array $ballot): ?JSONResponse {
 		if ($ballot['value'] === '') {
-			return new JSONResponse(['message' => 'value is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'value is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		if ($ballot['ranking'] === null && in_array($ballot['value'], ['for', 'against', 'abstain'], true) === false) {
-			return new JSONResponse(['message' => 'value must be for, against, or abstain'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'value must be for, against, or abstain'], self::STATUS_BAD_REQUEST);
 		}
 
 		return null;
@@ -361,7 +339,7 @@ class VotingController extends Controller {
 
 			$chairCasting = (string)$params['chairCasting'];
 			if (in_array($chairCasting, ['for', 'against'], true) === false) {
-				return new JSONResponse(['message' => 'chairCasting must be for or against'], Http::STATUS_BAD_REQUEST);
+				return new JSONResponse(['message' => 'chairCasting must be for or against'], self::STATUS_BAD_REQUEST);
 			}
 		}
 
@@ -424,19 +402,19 @@ class VotingController extends Controller {
 		// the proxy record must reference the same identifier type as castVote() uses.
 		$nextcloudUid = $this->userSession->getUser()?->getUID() ?? '';
 		if ($nextcloudUid === '') {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$fromParticipantId = $this->votingService->resolveParticipantUuid($nextcloudUid);
 		if ($fromParticipantId === null) {
-			return new JSONResponse(['message' => $this->noParticipantMessage()], Http::STATUS_FORBIDDEN);
+			return $this->errors->noParticipant();
 		}
 
 		$params = $this->request->getParams();
 		$toParticipantId = ($params['toParticipantId'] ?? '');
 
 		if ($toParticipantId === '') {
-			return new JSONResponse(['message' => 'toParticipantId is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'toParticipantId is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		return $this->errors->invalidOrMissing(
@@ -517,12 +495,12 @@ class VotingController extends Controller {
 		// the identifier type stored by proxy() when the grant was created.
 		$nextcloudUid = $this->userSession->getUser()?->getUID() ?? '';
 		if ($nextcloudUid === '') {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$fromParticipantId = $this->votingService->resolveParticipantUuid($nextcloudUid);
 		if ($fromParticipantId === null) {
-			return new JSONResponse(['message' => $this->noParticipantMessage()], Http::STATUS_FORBIDDEN);
+			return $this->errors->noParticipant();
 		}
 
 		return $this->errors->badRequest(
@@ -626,7 +604,7 @@ class VotingController extends Controller {
 	 */
 	private function permissionsFor(?string $meetingId): JSONResponse {
 		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$presides = ($this->guard->requireChairOrSecretary(meetingId: $meetingId) === null);

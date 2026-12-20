@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\PortalCreateOpenParentGuardListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -32,6 +33,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Listener\PortalCreateSchemaIdentifier;
+use OCA\Decidiq\Portal\PortalActions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\Listener\PortalCreateOpenParentGuardListener
@@ -41,6 +45,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @spec openspec/specs/portal-citizen-create-actions/spec.md
  */
+#[UsesClass(PortalCreateSchemaIdentifier::class)]
+#[UsesClass(PortalActions::class)]
 class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 
 	/**
@@ -112,12 +118,13 @@ class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 				/**
 				 * Constructor.
 				 *
-				 * @param array<string, mixed> $row  The payload.
-				 * @param string               $slug The schema slug.
+				 * @param array<string, mixed> $row             The payload.
+				 * @param string               $schemaSlugValue The schema slug; not `$slug`, which
+				 *                                               ObjectEntity declares protected.
 				 */
 				public function __construct(
 					private array $row,
-					private string $slug,
+					private string $schemaSlugValue,
 				) {
 				}//end __construct()
 
@@ -136,7 +143,7 @@ class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 				 * @return string
 				 */
 				public function getSchemaSlug(): string {
-					return $this->slug;
+					return $this->schemaSlugValue;
 				}//end getSchemaSlug()
 			};
 		}//end if
@@ -214,12 +221,11 @@ class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 	public function testAnEventWithoutAnEntityIsLetThrough(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects(self::never())->method('get');
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		(new PortalCreateOpenParentGuardListener($container, $this->createMock(LoggerInterface::class)))->handle($event);
 
 		self::assertFalse($event->isPropagationStopped());
-		self::assertSame([], $event->getErrors());
 	}//end testAnEventWithoutAnEntityIsLetThrough()
 
 	/**

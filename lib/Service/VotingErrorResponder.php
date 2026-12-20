@@ -29,10 +29,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Exception\AccessDeniedException;
+use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\VotingErrorResponderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -82,6 +85,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[Override]
 	public function badRequest(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -105,6 +109,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[Override]
 	public function badRequestOrNotFound(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -127,6 +132,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[Override]
 	public function invalidOrMissing(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -153,6 +159,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[Override]
 	public function internalError(callable $operation, string $logMessage, array $context, string $response): JSONResponse {
 		try {
 			return $operation();
@@ -163,4 +170,40 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 		}
 
 	}//end internalError()
+	/**
+	 * Run the operation, mapping an access refusal to 403, a missing object to
+	 * 404 and any other refusal to 400, each with the exception's own message.
+	 *
+	 * @param callable(): JSONResponse $operation The endpoint body
+	 *
+	 * @return JSONResponse The operation's response, or a 403 / 404 / 400
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
+	 */
+	#[Override]
+	public function forbiddenMissingOrRefused(callable $operation): JSONResponse {
+		try {
+			return $operation();
+		} catch (AccessDeniedException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (NotFoundException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (InvalidArgumentException | RuntimeException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+	}//end forbiddenMissingOrRefused()
+
+	/**
+	 * The 403 for a signed-in user without a participant profile, in the reader's language.
+	 *
+	 * @return JSONResponse The 403 refusal
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	#[Override]
+	public function noParticipant(): JSONResponse {
+		$message = ($this->l10n?->t('No participant profile was found for you.') ?? 'No participant profile was found for you.');
+		return new JSONResponse(['message' => $message], Http::STATUS_FORBIDDEN);
+	}//end noParticipant()
 }//end class

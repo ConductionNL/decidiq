@@ -29,7 +29,9 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\SigningRoundServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Collect signed copies of records out for signature.
@@ -68,10 +70,11 @@ class SignedCopyCollectorJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$stored = $this->rounds->collectAllSent();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: collecting signed copies failed', ['reason' => $e->getMessage()]);
 			return;
 		}

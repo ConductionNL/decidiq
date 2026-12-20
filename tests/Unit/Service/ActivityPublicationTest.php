@@ -28,6 +28,7 @@ use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
@@ -205,14 +206,13 @@ class ActivityPublicationTest extends TestCase {
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => '']);
 
 		return new PublicationService(
-			$logger,
 			$apps,
 			new PublicationEligibilityService($logger, $objects),
 			new PublicationPayloadService($container, $logger, new PublicationConfigService($appConfig), new AgendaPapers($objects, $container, $logger)),
 			new PublicationConfigService($appConfig),
 			$this->createMock(OpenCatalogiPublisher::class),
 			$audit,
-			$objects,
+			new PublicationRepository($logger, $objects),
 			eventRecorder: $this->createMock(\OCA\Decidiq\Service\PublicationEventRecorder::class),
 		);
 	}//end service()

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,6 +32,7 @@
  *
  * @e2e openspec/changes/every-index-route-resolves/specs/every-index-route-resolves/spec.md#requirement-every-declared-index-route-opens
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import { expect, test } from '@playwright/test'
 import fs from 'fs'

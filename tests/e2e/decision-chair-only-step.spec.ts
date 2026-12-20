@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -94,8 +94,12 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e decision-management::a-member-tries-a-chair-only-step
-test('a member who is not the chair chooses Open voting and reads the refusal', async ({ page }) => {
-	await page.goto(`/index.php/apps/decidiq/decisions/${decisionId}`, { waitUntil: 'domcontentloaded' })
+test('a member who is not the chair chooses Open voting and reads the refusal', async ({
+	page,
+}) => {
+	await page.goto(`/index.php/apps/decidiq/decisions/${decisionId}`, {
+		waitUntil: 'domcontentloaded',
+	})
 	await expect(page.getByText(title).first()).toBeVisible({ timeout: 60_000 })
 	const open = page.getByTestId('lifecycle-action-openVoting')
 	await scrollUntil(page, open)
@@ -107,7 +111,9 @@ test('a member who is not the chair chooses Open voting and reads the refusal', 
 	const refusal = page.locator('[title="Transition rejected"]')
 	await expect(refusal).toBeVisible({ timeout: 30_000 })
 	await expect(refusal).toHaveClass(/notecard--error/)
-	await expect(refusal).toContainText('Only the meeting chair may perform this transition.')
+	await expect(refusal).toContainText(
+		'Only the meeting chair may perform this transition.',
+	)
 
 	// The server kept it in deliberation.
 	const stored = await getObject(page, 'decision', decisionId)

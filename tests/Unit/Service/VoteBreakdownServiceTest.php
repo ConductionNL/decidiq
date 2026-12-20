@@ -107,6 +107,11 @@ class VoteBreakdownServiceTest extends TestCase {
 			$entity = new ObjectEntity();
 			$entity->setUuid('vote-' . $index);
 			$entity->setObject($ballot);
+			// The real entity serialises its own relations, so hand them over too.
+			if (is_array($ballot['relations'] ?? null) === true) {
+				$entity->setRelations($ballot['relations']);
+			}
+
 			$voteEntities[] = $entity;
 		}
 

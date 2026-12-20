@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\Settings\IDelegatedSettings;
+use Override;
 
 /**
  * Provides the admin settings form for the Decidiq application.
@@ -70,6 +71,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 * @spec openspec/specs/app-navigation/spec.md#requirement-req-ssp-004-the-structure-is-an-app-setting-and-simple-is-the-default
 	 */
+	#[Override]
 	public function getForm(): TemplateResponse {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 		$this->initialState->provideInitialState('version', $version);
@@ -144,6 +146,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[Override]
 	public function getSection(): string {
 		return AppIdentity::APP_ID;
 	}//end getSection()
@@ -157,6 +160,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[Override]
 	public function getPriority(): int {
 		return 10;
 	}//end getPriority()
@@ -168,6 +172,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @return string|null The section name, or null to use the section default.
 	 */
+	#[Override]
 	public function getName(): ?string {
 		return null;
 	}//end getName()
@@ -183,6 +188,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @return array<string,string[]> Map of appId to allowed config keys.
 	 */
+	#[Override]
 	public function getAuthorizedAppConfig(): array {
 		return [];
 	}//end getAuthorizedAppConfig()

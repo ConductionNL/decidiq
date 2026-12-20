@@ -28,6 +28,7 @@ namespace OCA\Decidiq\Service;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Resolves the candidate transcription sources for a meeting.
@@ -119,7 +120,7 @@ class TranscriptionSourceResolver {
 		try {
 			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
 			$folderNode = $fileService->createFolder($meetingPath);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptionSourceResolver: cannot open meeting folder',
 				['path' => $meetingPath, 'error' => $e->getMessage()]
@@ -141,7 +142,7 @@ class TranscriptionSourceResolver {
 					'name' => $name,
 				];
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptionSourceResolver: directory listing failed',
 				['path' => $meetingPath, 'error' => $e->getMessage()]

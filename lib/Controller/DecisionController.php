@@ -28,7 +28,6 @@ use OCA\Decidiq\Service\DecisionPublicationService;
 use OCA\Decidiq\Service\DecisionWithdrawFlow;
 use OCA\Decidiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -49,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
  */
 class DecisionController extends Controller {
+	use HttpStatuses;
 	use GovernanceControllerTrait;
 
 	/**
@@ -126,14 +126,14 @@ class DecisionController extends Controller {
 	public function transition(string $decisionId): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Authentication required'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$action = (string)$this->request->getParam('action', '');
 		if ($action === '') {
 			return new JSONResponse(
 				['message' => "Missing required parameter 'action'."],
-				Http::STATUS_UNPROCESSABLE_ENTITY
+				self::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
@@ -204,7 +204,7 @@ class DecisionController extends Controller {
 	public function transitions(string $decisionId): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Authentication required'], self::STATUS_UNAUTHORIZED);
 		}
 
 		// The read goes through ObjectService with RBAC + multitenancy at their
@@ -214,7 +214,7 @@ class DecisionController extends Controller {
 		$result = $this->lifecycleService->getAvailableTransitions(decisionId: $decisionId);
 
 		if ($result['success'] === false) {
-			return $this->refused(result: $result, status: Http::STATUS_NOT_FOUND);
+			return $this->refused(result: $result, status: self::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($result);
@@ -264,7 +264,7 @@ class DecisionController extends Controller {
 		if ($user === null) {
 			return new JSONResponse(
 				['message' => 'Unauthenticated.'],
-				Http::STATUS_UNAUTHORIZED
+				self::STATUS_UNAUTHORIZED
 			);
 		}
 
@@ -272,7 +272,7 @@ class DecisionController extends Controller {
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
 			return new JSONResponse(
 				['message' => $this->translate(text: 'Forbidden: only administrators may publish decisions.')],
-				Http::STATUS_FORBIDDEN
+				self::STATUS_FORBIDDEN
 			);
 		}
 
@@ -307,11 +307,11 @@ class DecisionController extends Controller {
 	public function withdraw(string $decisionId): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated.'], self::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'Forbidden: only administrators may withdraw decisions.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden: only administrators may withdraw decisions.')], self::STATUS_FORBIDDEN);
 		}
 
 		$result = $this->container->get(DecisionWithdrawFlow::class)->withdraw(
@@ -322,7 +322,7 @@ class DecisionController extends Controller {
 		);
 
 		if ($result['success'] === false) {
-			return new JSONResponse(['message' => $result['message']], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $result['message']], self::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return new JSONResponse($result);

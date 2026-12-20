@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -106,14 +107,38 @@ test('governance health draws quorum and action-item completion from the meeting
 	page,
 }) => {
 	const seeds = [
-		{ title: 'Raad februari', date: '2099-02-11T19:00:00Z', present: 3, total: 4, quorum: 75 },
-		{ title: 'Raad maart', date: '2099-03-11T19:00:00Z', present: 1, total: 2, quorum: 50 },
-		{ title: 'Raad april', date: '2099-04-15T19:00:00Z', present: 2, total: 5, quorum: 40 },
+		{
+			title: 'Raad februari',
+			date: '2099-02-11T19:00:00Z',
+			present: 3,
+			total: 4,
+			quorum: 75,
+		},
+		{
+			title: 'Raad maart',
+			date: '2099-03-11T19:00:00Z',
+			present: 1,
+			total: 2,
+			quorum: 50,
+		},
+		{
+			title: 'Raad april',
+			date: '2099-04-15T19:00:00Z',
+			present: 2,
+			total: 5,
+			quorum: 40,
+		},
 	]
 	// Created out of date order: the chart orders them, not the seed.
 	const stored: Record<string, Record<string, any>> = {}
 	for (const p of [seeds[2], seeds[0], seeds[1]]) {
-		stored[p.title] = await healthMeeting(page, p.title, p.date, p.present, p.total)
+		stored[p.title] = await healthMeeting(
+			page,
+			p.title,
+			p.date,
+			p.present,
+			p.total,
+		)
 	}
 	const points = seeds.map((p) => {
 		const m = stored[p.title]
@@ -155,12 +180,19 @@ test('governance health draws quorum and action-item completion from the meeting
 			const label = await xLabels.nth(count - 3 + i).boundingBox()
 			expect(plot).not.toBeNull()
 			expect(label).not.toBeNull()
-			await page.mouse.move(label!.x + label!.width / 2, plot!.y + plot!.height / 2)
-			await expect(tooltip.locator('.apexcharts-tooltip-title')).toHaveText(labels[i], { timeout: 2_000 })
-			await expect(tooltip.locator('.apexcharts-tooltip-text-y-value')).toHaveText([
-				String(p.quorum),
-				String(p.completion),
-			], { timeout: 2_000 })
+			await page.mouse.move(
+				label!.x + label!.width / 2,
+				plot!.y + plot!.height / 2,
+			)
+			await expect(tooltip.locator('.apexcharts-tooltip-title')).toHaveText(
+				labels[i],
+				{ timeout: 2_000 },
+			)
+			await expect(
+				tooltip.locator('.apexcharts-tooltip-text-y-value'),
+			).toHaveText([String(p.quorum), String(p.completion)], {
+				timeout: 2_000,
+			})
 		}).toPass({ timeout: 20_000 })
 	}
 })

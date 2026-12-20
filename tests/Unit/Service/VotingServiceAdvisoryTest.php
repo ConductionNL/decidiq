@@ -153,7 +153,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 		$inScope = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (...$a) use (&$inScope) {
-				$inScope[] = \OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen();
+				$inScope[] = (new \OCA\Decidiq\Service\ProposalTallyWriteScope())->isOpen();
 				return $this->entity($a[0] ?? []);
 			}
 		);

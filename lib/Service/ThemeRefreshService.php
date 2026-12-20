@@ -34,6 +34,7 @@ use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ThemeRefreshServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -80,6 +81,7 @@ class ThemeRefreshService implements ThemeRefreshServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
 	 */
+	#[Override]
 	public function refresh(): array {
 		$outcome = ['republished' => [], 'unchanged' => [], 'failed' => []];
 		foreach ($this->rows(schema: 'governance-theme', filters: ['status' => 'active']) as $theme) {

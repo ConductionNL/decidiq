@@ -32,6 +32,10 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Through the listener and the real rules; deleting the call site or the
@@ -43,6 +47,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Decidiq\Listener\EntityPayloadReader
  * @uses \OCA\Decidiq\Listener\SaveGuardEvent
  */
+#[UsesClass(GoverningDocumentProjection::class)]
+#[UsesClass(GoverningDocumentRules::class)]
 class GoverningDocumentVersionGuardListenerTest extends TestCase {
 
 	/**
@@ -180,6 +186,7 @@ class GoverningDocumentVersionGuardListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, GoverningDocumentVersionGuardListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, GoverningDocumentVersionGuardListener::class], $subscribed);

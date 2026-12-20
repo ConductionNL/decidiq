@@ -38,6 +38,7 @@ use OCA\Decidiq\Service\BoardBook\BoardBookComposer;
 use OCA\Decidiq\Service\BoardBook\BoardBookDelivery;
 use OCA\Decidiq\Service\BoardBook\BoardBookRenderer;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -105,6 +106,7 @@ class BoardBookService implements BoardBookServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
 	 */
+	#[Override]
 	public function precheck(string $meetingId, string $changeNote): array {
 		if ($this->agenda->meeting(meetingId: $meetingId) === null) {
 			return $this->verdict(code: 'not_found', message: 'Meeting not found.');
@@ -134,6 +136,7 @@ class BoardBookService implements BoardBookServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
 	 */
+	#[Override]
 	public function compile(string $meetingId, string $userId, string $changeNote=''): array {
 		$check = $this->precheck(meetingId: $meetingId, changeNote: $changeNote);
 		if ($check['ok'] === false) {
@@ -198,6 +201,7 @@ class BoardBookService implements BoardBookServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
+	#[Override]
 	public function freshness(string $meetingId): ?array {
 		if ($this->agenda->meeting(meetingId: $meetingId) === null) {
 			return null;

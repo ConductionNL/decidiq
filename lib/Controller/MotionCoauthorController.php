@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MotionCoauthorServiceInterface;
 use OCP\AppFramework\Controller;
@@ -35,6 +36,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * Controller for motion co-authoring endpoints.
@@ -264,9 +266,9 @@ class MotionCoauthorController extends Controller {
 	private function serviceAnswer(callable $call, int $runtimeStatus): JSONResponse {
 		try {
 			return new JSONResponse($call());
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $runtimeStatus);
 		}
 	}//end serviceAnswer()

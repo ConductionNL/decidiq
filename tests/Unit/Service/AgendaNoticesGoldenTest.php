@@ -48,6 +48,8 @@ use RuntimeException;
 use Stringable;
 use Throwable;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for the agenda notices of AgendaService.
@@ -59,6 +61,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Decidiq\Exception\NotFoundException
  * @uses   \OCA\Decidiq\Service\DateValueParser
  */
+#[UsesClass(RegisterOptions::class)]
 class AgendaNoticesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/agenda-notices-golden.json';

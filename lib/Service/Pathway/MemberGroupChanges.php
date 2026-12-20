@@ -27,6 +27,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Every change is checked against the group manager afterwards; a failed
@@ -93,7 +94,7 @@ final class MemberGroupChanges {
 			try {
 				$group->addUser($user);
 				$added[] = $group;
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: adding a member to a group failed', ['exception' => $e, 'group' => $group->getGID()]);
 			}
 		}
@@ -136,7 +137,7 @@ final class MemberGroupChanges {
 		foreach ($groups as $group) {
 			try {
 				$group->removeUser($user);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: undoing a partial group assignment failed', ['exception' => $e, 'group' => $group->getGID()]);
 			}
 		}
@@ -163,7 +164,7 @@ final class MemberGroupChanges {
 			try {
 				$group->removeUser($user);
 				$removed[] = $name;
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: removing a member from a group failed', ['exception' => $e, 'group' => $name]);
 			}
 		}

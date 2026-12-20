@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Repair;
 
-use OCA\Decidiq\Kernel\Contracts\ParticipantToPersonMembershipResolverInterface;
+use OCA\Decidiq\Kernel\Contracts\ParticipantMembershipResolverInterface;
 use OCA\Decidiq\Service\ObjectResultNormaliser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -82,12 +83,12 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param ParticipantToPersonMembershipResolverInterface $resolver Shared crosswalk resolver
+	 * @param ParticipantMembershipResolverInterface $resolver Shared crosswalk resolver
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ParticipantToPersonMembershipResolverInterface $resolver,
+		private readonly ParticipantMembershipResolverInterface $resolver,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -99,6 +100,7 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Repoint ConflictOfInterest.boardMember from Participant to Membership';
 	}//end getName()
@@ -112,6 +114,7 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			// See ParticipantToPersonMembershipResolver::findOnePersonBy() for the

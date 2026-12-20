@@ -32,11 +32,14 @@ use OCA\Decidiq\Service\RegisterObjectStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Decidiq\Service\RouteActionRules;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\Service\ApprovalRouteCommandService
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
  */
+#[UsesClass(RouteActionRules::class)]
 class ApprovalRouteCommandServiceCoverageTest extends TestCase {
 	/** @var RegisterObjectStore&MockObject */
 	private RegisterObjectStore&MockObject $store;

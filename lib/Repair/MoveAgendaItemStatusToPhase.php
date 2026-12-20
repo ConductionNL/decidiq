@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -86,6 +87,7 @@ class MoveAgendaItemStatusToPhase implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md#requirement-req-liv-010-the-agenda-item-declares-its-phase
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move the agenda item phase from status to phase';
 	}//end getName()
@@ -99,6 +101,7 @@ class MoveAgendaItemStatusToPhase implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md#requirement-req-liv-010-the-agenda-item-declares-its-phase
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$moved = 0;
 		$failed = 0;

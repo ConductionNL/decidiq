@@ -61,6 +61,9 @@ use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\VoteCastParts;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for casting a vote.
@@ -81,6 +84,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Decidiq\Service\MeetingScopedRecords
  * @uses \OCA\Decidiq\Service\ReferenceId
  */
+#[UsesClass(VoteCastParts::class)]
+#[UsesClass(RegisterOptions::class)]
 class VoteCastGoldenTest extends TestCase {
 	use VotingFacadeCalls;
 

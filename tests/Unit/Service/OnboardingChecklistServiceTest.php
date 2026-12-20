@@ -55,10 +55,11 @@ final class OnboardingChecklistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBodyOfReadsTheFieldForTheKind(): void {
-		self::assertSame('body-raad', OnboardingChecklistService::bodyOf(kind: 'onboarding', record: ['targetBody' => 'body-raad', 'body' => 'other']));
-		self::assertSame('body-rvc', OnboardingChecklistService::bodyOf(kind: 'offboarding', record: ['targetBody' => 'other', 'body' => 'body-rvc']));
-		self::assertSame('', OnboardingChecklistService::bodyOf(kind: 'onboarding', record: ['targetBody' => ['id' => 'body-raad']]));
-		self::assertSame('', OnboardingChecklistService::bodyOf(kind: 'offboarding', record: ['targetBody' => 'body-raad']));
+		$checklist = $this->service();
+		self::assertSame('body-raad', $checklist->bodyOf(kind: 'onboarding', record: ['targetBody' => 'body-raad', 'body' => 'other']));
+		self::assertSame('body-rvc', $checklist->bodyOf(kind: 'offboarding', record: ['targetBody' => 'other', 'body' => 'body-rvc']));
+		self::assertSame('', $checklist->bodyOf(kind: 'onboarding', record: ['targetBody' => ['id' => 'body-raad']]));
+		self::assertSame('', $checklist->bodyOf(kind: 'offboarding', record: ['targetBody' => 'body-raad']));
 	}//end testBodyOfReadsTheFieldForTheKind()
 
 	/**

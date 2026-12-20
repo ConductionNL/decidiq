@@ -27,6 +27,7 @@ use OCA\Decidiq\Flow\PositionPrincipalResolver;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -169,10 +170,25 @@ class PositionPrincipalResolverTest extends TestCase {
 		$resolver = $this->resolver();
 		$listener = new DecidiqPrincipalResolverListener(resolver: $resolver, logger: new NullLogger());
 
-		$event = new RegisterPrincipalResolversEvent();
+		// OpenRegister's real event takes its registry and hands every
+		// contribution to it; the test stub keeps them in its own $resolvers.
+		$registryClass = 'OCA\\OpenRegister\\Service\\Flow\\Principal\\PrincipalResolverRegistry';
+		$registry      = null;
+		if (property_exists(object_or_class: RegisterPrincipalResolversEvent::class, property: 'resolvers') === false) {
+			$registry = new $registryClass($this->createMock(IEventDispatcher::class), new NullLogger());
+			$event    = new RegisterPrincipalResolversEvent(registry: $registry);
+		} else {
+			$event = new RegisterPrincipalResolversEvent();
+		}
+
 		$listener->handle(event: new Event());
 		$listener->handle(event: $event);
 		$listener->handle(event: $event);
+
+		if ($registry !== null) {
+			$this->assertSame(expected: ['position'], actual: $registry->types());
+			return;
+		}
 
 		$this->assertSame(expected: ['position' => $resolver], actual: $event->resolvers);
 	}//end testTheListenerContributesThePositionType()

@@ -178,14 +178,6 @@ class CommitteeMeetingAgenda {
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public static function refOf(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['@self']['id'] ?? null));
-		}
-
-		if (is_string($value) === true || is_int($value) === true) {
-			return trim((string)$value);
-		}
-
-		return '';
+		return (new ObjectRef())->idOf(value: $value);
 	}//end refOf()
 }//end class

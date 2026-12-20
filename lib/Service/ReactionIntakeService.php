@@ -25,16 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -139,11 +137,12 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[Override]
 	public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {
 		$body = $this->validBody(body: $body);
 
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
+		$entity = $objectService->find(id: $consultationId, options: (new RegisterOptions())->find(schema: 'public-consultation'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
@@ -169,7 +168,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			'body' => $body,
 			'moderationStatus' => $moderationStatus,
 			'submitterId' => $submitterId,
-			'submittedAt' => (new DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+			'submittedAt' => date(DATE_ATOM),
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
 			],
@@ -182,7 +181,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		// this every citizen and anonymous reaction failed with 409.
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			options: (new RegisterOptions())->save(schema: 'consultation-reaction'),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -218,12 +217,12 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		$body = $this->validBody(body: $body);
 
 		$objectService = $this->objectService();
-		if ($objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation')) === null) {
+		if ($objectService->find(id: $consultationId, options: (new RegisterOptions())->find(schema: 'public-consultation')) === null) {
 			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
 
 		$uuid = self::importedReactionId(consultationId: $consultationId, sourceKey: $sourceKey);
-		if ($objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction')) !== null) {
+		if ($objectService->find(id: $uuid, options: (new RegisterOptions())->find(schema: 'consultation-reaction')) !== null) {
 			return null;
 		}
 
@@ -240,7 +239,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'), uuid: $uuid)
+			options: (new RegisterOptions())->save(schema: 'consultation-reaction', uuid: $uuid)
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
@@ -295,10 +294,10 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 */
 	private static function atomOf(int $epoch): string {
 		if ($epoch <= 0) {
-			return (new DateTimeImmutable())->format(\DateTimeInterface::ATOM);
+			return date(DATE_ATOM);
 		}
 
-		return (new DateTimeImmutable('@' . $epoch))->format(\DateTimeInterface::ATOM);
+		return gmdate(DATE_ATOM, $epoch);
 	}//end atomOf()
 
 	/**
@@ -364,9 +363,10 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[Override]
 	public function approveReaction(string $reactionId, ?string $reason = null): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
+		$entity = $objectService->find(id: $reactionId, options: (new RegisterOptions())->find(schema: 'consultation-reaction'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
@@ -380,7 +380,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			options: (new RegisterOptions())->save(schema: 'consultation-reaction'),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -425,7 +425,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		try {
 			$consultationEntity = $objectService->find(
 				id: $consultationId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation')
+				options: (new RegisterOptions())->find(schema: 'public-consultation')
 			);
 			if ($consultationEntity === null) {
 				return;
@@ -435,7 +435,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			$consultation['submissionCount'] = ((int)($consultation['submissionCount'] ?? 0)) + 1;
 			$objectService->saveObject(
 				object: $consultation,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation')),
+				options: (new RegisterOptions())->save(schema: 'public-consultation'),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -464,6 +464,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[Override]
 	public function rejectReaction(string $reactionId, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {
@@ -471,7 +472,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		}
 
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
+		$entity = $objectService->find(id: $reactionId, options: (new RegisterOptions())->find(schema: 'consultation-reaction'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
@@ -482,7 +483,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			options: (new RegisterOptions())->save(schema: 'consultation-reaction'),
 			_rbac: false,
 			_multitenancy: false
 		);

@@ -72,9 +72,15 @@
 				data-testid="series-preview"
 				aria-live="polite">
 				{{
-					n('decidiq', 'This pattern creates {n} meeting.', 'This pattern creates {n} meetings.', preview.dates.length, {
-						n: preview.dates.length,
-					})
+					n(
+						'decidiq',
+						'This pattern creates {n} meeting.',
+						'This pattern creates {n} meetings.',
+						preview.dates.length,
+						{
+							n: preview.dates.length,
+						},
+					)
 				}}
 				<span v-if="preview.truncated">
 					{{ t('decidiq', 'The series is capped at 52 instances.') }}
@@ -124,14 +130,13 @@ import { CnDataTable, CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { expandRecurrence } from '../../services/agendaRules.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'MeetingSeriesTab',
 	components: { CnDataTable, CnNoteCard, NcButton, NcSelect, NcTextField },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -185,16 +190,6 @@ export default {
 				return { dates: [], truncated: false, error: 'date' }
 			}
 			return expandRecurrence(this.meeting.scheduledDate, this.pattern)
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/meeting-management/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

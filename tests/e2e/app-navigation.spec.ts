@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -67,7 +67,9 @@ async function openApp(page: Page, path: string): Promise<Locator> {
  */
 async function primaryIds(nav: Locator): Promise<string[]> {
 	return nav.evaluate((root) => {
-		const dashboard = root.querySelector('[data-testid="cn-nav-entry-Dashboard"]')
+		const dashboard = root.querySelector(
+			'[data-testid="cn-nav-entry-Dashboard"]',
+		)
 		const list = dashboard?.parentElement
 		if (!list) {
 			return []
@@ -138,7 +140,7 @@ async function seededObject(
 	playwright: PlaywrightWorkerArgs['playwright'],
 	schema: string,
 	filter = '',
-): Promise<{ id: string, title: string }> {
+): Promise<{ id: string; title: string }> {
 	const admin = await adminActor(playwright)
 	const answer = await admin.ctx.get(`${OR}/${schema}?_limit=50${filter}`)
 	expect(answer.status(), `GET ${schema}`).toBe(200)
@@ -164,7 +166,9 @@ test.describe('The full navigation', () => {
 		}
 		expect(await primaryIds(nav)).toEqual(PRIMARY)
 		// The router view renders next to the menu: the dashboard's own content.
-		await expect(page.locator('#app-content-vue, .app-content').first()).toBeVisible()
+		await expect(
+			page.locator('#app-content-vue, .app-content').first(),
+		).toBeVisible()
 	})
 
 	// @e2e app-navigation::organisation-item-is-present-and-routes-to-governancebodies
@@ -174,15 +178,14 @@ test.describe('The full navigation', () => {
 		const nav = await openApp(page, '/')
 		const bodies = nav.getByTestId('cn-nav-entry-GovernanceBodies')
 		await expect(bodies).toBeVisible()
-		await expect(bodies.locator('.app-navigation-entry-link').first()).toHaveAttribute(
-			'href',
-			/\/governance-bodies$/,
-		)
+		await expect(
+			bodies.locator('.app-navigation-entry-link').first(),
+		).toHaveAttribute('href', /\/governance-bodies$/)
 		await bodies.locator('.app-navigation-entry-link').first().click()
 		await expect(page).toHaveURL(/\/governance-bodies$/, { timeout: 30_000 })
-		await expect(
-			bodies.locator('.app-navigation-entry').first(),
-		).toHaveClass(/active/)
+		await expect(bodies.locator('.app-navigation-entry').first()).toHaveClass(
+			/active/,
+		)
 	})
 
 	// @e2e app-navigation::registers-is-a-route-less-expandable-group
@@ -222,7 +225,10 @@ test.describe('The full navigation', () => {
 			meetings.locator('.app-navigation-entry-link').first(),
 		).toHaveAttribute('aria-current', 'page')
 		await expect(
-			nav.getByTestId('cn-nav-entry-Decisions').locator('.app-navigation-entry').first(),
+			nav
+				.getByTestId('cn-nav-entry-Decisions')
+				.locator('.app-navigation-entry')
+				.first(),
 		).not.toHaveClass(/active/)
 	})
 
@@ -231,7 +237,10 @@ test.describe('The full navigation', () => {
 		const nav = await openApp(page, '/no-such-page-anywhere')
 		await expect(page).toHaveURL(/\/apps\/decidiq\/$/, { timeout: 30_000 })
 		await expect(
-			nav.getByTestId('cn-nav-entry-Dashboard').locator('.app-navigation-entry').first(),
+			nav
+				.getByTestId('cn-nav-entry-Dashboard')
+				.locator('.app-navigation-entry')
+				.first(),
 		).toHaveClass(/active/)
 	})
 
@@ -263,32 +272,50 @@ test.describe('The full navigation', () => {
 		page,
 		playwright,
 	}) => {
-		const motion = await seededObject(playwright, 'decision', '&decisionType=motion')
+		const motion = await seededObject(
+			playwright,
+			'decision',
+			'&decisionType=motion',
+		)
 		await openApp(page, '/motions')
 		const rows = page.locator('tbody tr')
-		await expect(
-			rows.filter({ hasText: motion.title }).first(),
-		).toBeVisible({ timeout: 60_000 })
+		await expect(rows.filter({ hasText: motion.title }).first()).toBeVisible({
+			timeout: 60_000,
+		})
 		// ci-seed.sh also seeds an amendment and a meeting outcome; neither is a motion.
-		await expect(page.getByText('e2e-seed Amendement op de motie')).toHaveCount(0)
-		await expect(page.getByText('e2e-seed Vaststelling begroting 2026')).toHaveCount(0)
+		await expect(page.getByText('e2e-seed Amendement op de motie')).toHaveCount(
+			0,
+		)
+		await expect(
+			page.getByText('e2e-seed Vaststelling begroting 2026'),
+		).toHaveCount(0)
 
-		await page.getByRole('button', { name: `Actions for ${motion.title}` }).click()
+		await page
+			.getByRole('button', { name: `Actions for ${motion.title}` })
+			.click()
 		await page.getByRole('menuitem', { name: 'View' }).click()
 		await expect(page).toHaveURL(new RegExp(`/motions/${motion.id}$`), {
 			timeout: 30_000,
 		})
-		await expect(page.getByText(motion.title, { exact: true }).first()).toBeVisible({
+		await expect(
+			page.getByText(motion.title, { exact: true }).first(),
+		).toBeVisible({
 			timeout: 60_000,
 		})
 	})
 
 	// @e2e app-navigation::motion-detail-deep-link-still-resolves
 	test('a motion address opens that motion', async ({ page, playwright }) => {
-		const motion = await seededObject(playwright, 'decision', '&decisionType=motion')
+		const motion = await seededObject(
+			playwright,
+			'decision',
+			'&decisionType=motion',
+		)
 		await openApp(page, `/motions/${motion.id}`)
 		await expect(page).toHaveURL(new RegExp(`/motions/${motion.id}$`))
-		await expect(page.getByText(motion.title, { exact: true }).first()).toBeVisible({
+		await expect(
+			page.getByText(motion.title, { exact: true }).first(),
+		).toBeVisible({
 			timeout: 60_000,
 		})
 	})
@@ -298,18 +325,27 @@ test.describe('The full navigation', () => {
 		page,
 		playwright,
 	}) => {
-		const motion = await seededObject(playwright, 'decision', '&decisionType=motion')
+		const motion = await seededObject(
+			playwright,
+			'decision',
+			'&decisionType=motion',
+		)
 		await openApp(page, '/decisions')
 		await expect(
 			page.getByText('e2e-seed Vaststelling begroting 2026').first(),
 		).toBeVisible({ timeout: 60_000 })
 		// The chip filters the Decisions list in place (the library reads the
 		// chip's filter; its page and route keys only name the Motions page).
-		await page.getByRole('button', { name: /^Motions\b/ }).first().click()
+		await page
+			.getByRole('button', { name: /^Motions\b/ })
+			.first()
+			.click()
 		await expect(page.getByText(motion.title).first()).toBeVisible({
 			timeout: 60_000,
 		})
-		await expect(page.getByText('e2e-seed Vaststelling begroting 2026')).toHaveCount(0)
+		await expect(
+			page.getByText('e2e-seed Vaststelling begroting 2026'),
+		).toHaveCount(0)
 	})
 
 	// @e2e app-navigation::a-fragment-leaf-renders-as-a-child-of-its-target-group
@@ -328,7 +364,9 @@ test.describe('The full navigation', () => {
 		await expect(urgent).toBeVisible()
 		await urgent.getByRole('link').first().click()
 		await expect(page).toHaveURL(/\/urgent-decisions$/, { timeout: 30_000 })
-		await expect(urgent.locator('.app-navigation-entry').first()).toHaveClass(/active/)
+		await expect(urgent.locator('.app-navigation-entry').first()).toHaveClass(
+			/active/,
+		)
 	})
 
 	// @e2e app-navigation::a-listed-entry-renders-inside-the-settings-gear-not-the-primary-nav
@@ -397,7 +435,9 @@ test.describe('Mode labels', () => {
 	 * @param id The menu entry.
 	 */
 	async function labelIn(page: Page, mode: string, id: string): Promise<string> {
-		expect(await storeSetting(page.request, 'organisatie_modus', mode)).toBe(mode)
+		expect(await storeSetting(page.request, 'organisatie_modus', mode)).toBe(
+			mode,
+		)
 		const nav = await openApp(page, '/')
 		const name = nav
 			.getByTestId(`cn-nav-entry-${id}`)
@@ -437,7 +477,10 @@ test.describe('Mode labels', () => {
 				.first(),
 		).toHaveText('Bodies')
 		await expect(
-			nav.getByTestId('cn-nav-entry-Decisions').locator('.app-navigation-entry__name').first(),
+			nav
+				.getByTestId('cn-nav-entry-Decisions')
+				.locator('.app-navigation-entry__name')
+				.first(),
 		).toHaveText('Decisions')
 	})
 })
@@ -461,7 +504,9 @@ test.describe('The settings page', () => {
 		const title = headings.lastIndexOf('Administration')
 		expect(title, `headings: ${headings.join(' | ')}`).toBeGreaterThan(-1)
 		const cards = headings.slice(title + 1).filter(Boolean)
-		expect(cards[0], `headings: ${headings.join(' | ')}`).toBe('Version information')
+		expect(cards[0], `headings: ${headings.join(' | ')}`).toBe(
+			'Version information',
+		)
 		expect(cards).toContain('Organisation')
 	})
 
@@ -472,7 +517,9 @@ test.describe('The settings page', () => {
 		await page.goto('/index.php/settings/admin/decidiq', {
 			waitUntil: 'domcontentloaded',
 		})
-		const button = page.getByRole('button', { name: 'Import configuration again' })
+		const button = page.getByRole('button', {
+			name: 'Import configuration again',
+		})
 		await expect(button).toBeVisible({ timeout: 60_000 })
 		const posted = page.waitForResponse(
 			(response) =>
@@ -485,8 +532,12 @@ test.describe('The settings page', () => {
 		expect(response.status()).toBe(200)
 		const body = await response.json()
 		expect(body.success, JSON.stringify(body).slice(0, 300)).not.toBe(false)
-		const message = String(body.message || 'Configuration re-imported successfully')
-		await expect(page.getByText(message).first()).toBeVisible({ timeout: 30_000 })
+		const message = String(
+			body.message || 'Configuration re-imported successfully',
+		)
+		await expect(page.getByText(message).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(button).toBeEnabled({ timeout: 30_000 })
 	})
 })

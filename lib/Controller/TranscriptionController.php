@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use DomainException;
+use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MinutesDraftServiceInterface;
@@ -162,7 +164,7 @@ class TranscriptionController extends Controller {
 			);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
@@ -195,7 +197,7 @@ class TranscriptionController extends Controller {
 			$this->transcriptionService->submit(transcriptId: $transcriptId);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\DomainException $e) {
+		} catch (DomainException $e) {
 			$code = (int)$e->getCode();
 			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
 			if ($code === 503) {
@@ -263,7 +265,7 @@ class TranscriptionController extends Controller {
 			$draft = $this->minutesDraftService->generate(transcriptId: $transcriptId);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\DomainException $e) {
+		} catch (DomainException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 

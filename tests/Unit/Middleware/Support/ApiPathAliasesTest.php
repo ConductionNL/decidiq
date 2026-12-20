@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Decidiq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Decidiq\Middleware\Support\StandardProtocolPaths
+ * @uses   \OCA\Decidiq\Middleware\Support\ApiRouteFolding
  */
 class ApiPathAliasesTest extends TestCase {
 

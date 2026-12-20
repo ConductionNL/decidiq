@@ -178,7 +178,6 @@ class RatificationPlacedReportListenerTest extends TestCase {
 		$this->logger->expects(self::never())->method('warning');
 
 		$this->listener->handle(new \OCP\EventDispatcher\Event());
-		$this->listener->handle(new ObjectCreatedEvent(null));
 		$item = $this->entity(uuid: 'item-1', schemaId: '41', payload: ['meeting' => 'meet-raad', 'ratifiesDecision' => 'dec-1']);
 		$this->listener->handle(new ObjectCreatedEvent($item));
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -63,8 +63,13 @@ async function signIn(page: Page): Promise<void> {
 	await page.goto(`${BASE}/index.php/login`)
 	await page.locator('#user').fill(member)
 	await page.locator('#password').fill(password)
-	await page.locator('form[name="login"] [type="submit"], button[type="submit"]').first().click()
-	await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000 })
+	await page
+		.locator('form[name="login"] [type="submit"], button[type="submit"]')
+		.first()
+		.click()
+	await page.waitForURL((url) => !url.pathname.includes('/login'), {
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -122,7 +127,9 @@ test.afterAll(async ({ playwright }) => {
 test.describe.configure({ mode: 'serial' })
 
 // @e2e p4-collaboration::default-preferences-created-on-first-access
-test('a new account sees every event on and Nextcloud notification as the only channel', async ({ page }) => {
+test('a new account sees every event on and Nextcloud notification as the only channel', async ({
+	page,
+}) => {
 	await signIn(page)
 	await openSettings(page)
 
@@ -132,12 +139,19 @@ test('a new account sees every event on and Nextcloud notification as the only c
 			`${event} defaults to on`,
 		).toBeChecked()
 	}
-	await expect(page.locator('[data-testid="channel-in-app"]').first()).toBeChecked()
-	await expect(page.locator('[data-testid="channel-email"]').first()).not.toBeChecked()
+	await expect(
+		page.locator('[data-testid="channel-in-app"]').first(),
+	).toBeChecked()
+	await expect(
+		page.locator('[data-testid="channel-email"]').first(),
+	).not.toBeChecked()
 
 	// The server serves the same defaults for this account (deliveryMethod in-app).
 	const pref = await (
-		await page.request.get(`${BASE}/index.php/apps/decidiq/api/notification-preference`, { headers: { 'OCS-APIRequest': 'true' } })
+		await page.request.get(
+			`${BASE}/index.php/apps/decidiq/api/notification-preference`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
 	).json()
 	expect(pref).toMatchObject({
 		meetingCreated: true,
@@ -150,7 +164,9 @@ test('a new account sees every event on and Nextcloud notification as the only c
 })
 
 // @e2e p4-collaboration::user-saves-notification-preferences
-test('switching New meeting off and delivery to email only is saved and shown after a reload', async ({ page }) => {
+test('switching New meeting off and delivery to email only is saved and shown after a reload', async ({
+	page,
+}) => {
 	await signIn(page)
 	await openSettings(page)
 
@@ -165,13 +181,22 @@ test('switching New meeting off and delivery to email only is saved and shown af
 		.getByRole('dialog')
 		.locator('[data-testid="notification-preferences-section"]')
 		.waitFor({ state: 'visible', timeout: 30_000 })
-	await expect(page.locator('[data-testid="notification-toggle-meetingCreated"]').first()).not.toBeChecked()
-	await expect(page.locator('[data-testid="notification-toggle-votingOpened"]').first()).toBeChecked()
+	await expect(
+		page.locator('[data-testid="notification-toggle-meetingCreated"]').first(),
+	).not.toBeChecked()
+	await expect(
+		page.locator('[data-testid="notification-toggle-votingOpened"]').first(),
+	).toBeChecked()
 	await expect(page.locator('[data-testid="channel-email"]').first()).toBeChecked()
-	await expect(page.locator('[data-testid="channel-in-app"]').first()).not.toBeChecked()
+	await expect(
+		page.locator('[data-testid="channel-in-app"]').first(),
+	).not.toBeChecked()
 
 	const pref = await (
-		await page.request.get(`${BASE}/index.php/apps/decidiq/api/notification-preference`, { headers: { 'OCS-APIRequest': 'true' } })
+		await page.request.get(
+			`${BASE}/index.php/apps/decidiq/api/notification-preference`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
 	).json()
 	expect(pref).toMatchObject({ meetingCreated: false, deliveryMethod: 'email' })
 })

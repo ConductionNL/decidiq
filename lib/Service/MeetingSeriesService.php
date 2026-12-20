@@ -33,8 +33,10 @@ use Generator;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MeetingSeriesServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Owns recurring-meeting series generation.
@@ -171,7 +173,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	private function parseStart(string $startDate): DateTimeImmutable {
 		try {
 			return new DateTimeImmutable($startDate);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			throw new InvalidArgumentException('Invalid start date: ' . $startDate);
 		}
 
@@ -193,7 +195,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		try {
 			// `until` is inclusive and compared on the date part in the template's timezone.
 			return new DateTimeImmutable($untilRaw . ' 23:59:59', $start->getTimezone());
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			throw new InvalidArgumentException('Invalid until date: ' . $untilRaw);
 		}
 
@@ -351,6 +353,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 *
 	 * @return array{success: bool, series: string|null, instances: array<int, array<string, mixed>>, truncated: bool, message: string}
 	 */
+	#[Override]
 	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
 		$run = $this->loadTemplate(meetingId: $meetingId);
 		if (isset($run['failure']) === false) {
@@ -384,7 +387,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$entity = $objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: MeetingSeriesService::generateSeries lookup failed', ['meetingId' => $meetingId, 'exception' => $e->getMessage()]);
 			return ['failure' => $this->failure(message: 'Failed to load template meeting.')];
 		}
@@ -479,7 +482,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 			$writer->stampTemplate(run: $run);
 			$instances = $writer->createInstances(run: $run);
 			$writer->copyAgenda(run: $run, instances: $instances);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: MeetingSeriesService::generateSeries failed', ['meetingId' => $run['meetingId'], 'exception' => $e->getMessage()]);
 			return null;
 		}

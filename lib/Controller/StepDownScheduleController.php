@@ -40,6 +40,8 @@ use OCP\IRequest;
  * Export a governance body's step-down schedule as a dated PDF.
  *
  * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ *
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class StepDownScheduleController extends Controller {
 	/**

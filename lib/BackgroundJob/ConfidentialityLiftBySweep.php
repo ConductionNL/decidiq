@@ -278,21 +278,49 @@ class ConfidentialityLiftBySweep {
 
 		$next = null;
 		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $body]) as $meeting) {
-			$date = substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
-			if (($meeting['governanceBody'] ?? null) !== $body
-				|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
-				|| $date === '' || $date < $window['from'] || $date > $window['until']
-			) {
+			$date = $this->dayOf(meeting: $meeting);
+			if ($this->takesItems(meeting: $meeting, body: $body, date: $date, window: $window) === false) {
 				continue;
 			}
 
-			if ($next === null || $date < substr((string)$next['scheduledDate'], 0, 10)) {
+			if ($next === null || $date < $this->dayOf(meeting: $next)) {
 				$next = $meeting;
 			}
 		}
 
 		return $next;
 	}//end nextMeeting()
+
+	/**
+	 * The meeting's scheduled day, `Y-m-d`, or an empty string.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return string
+	 */
+	private function dayOf(array $meeting): string {
+		return substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
+	}//end dayOf()
+
+	/**
+	 * Whether the meeting belongs to the body, is still open and falls inside the window.
+	 *
+	 * @param array<string, mixed>            $meeting The meeting.
+	 * @param string                          $body    The body.
+	 * @param string                          $date    The meeting's date, `Y-m-d`.
+	 * @param array{from:string,until:string} $window  Today and the end date, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private function takesItems(array $meeting, string $body, string $date, array $window): bool {
+		if (($meeting['governanceBody'] ?? null) !== $body
+			|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
+		) {
+			return false;
+		}
+
+		return $date !== '' && $date >= $window['from'] && $date <= $window['until'];
+	}//end takesItems()
 
 	/**
 	 * The order number after the meeting's last item.

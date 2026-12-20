@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -26,6 +26,7 @@
  *
  * @spec exclude Bootstrap wiring for the manifest permission gate; no behavioural spec yet.
  */
+
 import { describe, expect, it } from 'vitest'
 import {
 	permissionGuard,

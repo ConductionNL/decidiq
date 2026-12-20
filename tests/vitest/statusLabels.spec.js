@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,8 +8,12 @@
  *
  * @spec openspec/specs/agenda-builder/spec.md
  */
+
 import { describe, expect, it } from 'vitest'
-import { itemTypeLabel, meetingLifecycleLabel } from '../../src/utils/statusLabels.js'
+import {
+	itemTypeLabel,
+	meetingLifecycleLabel,
+} from '../../src/utils/statusLabels.js'
 
 describe('itemTypeLabel', () => {
 	it('names each agenda item type', () => {

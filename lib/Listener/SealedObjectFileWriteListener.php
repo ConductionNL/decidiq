@@ -39,9 +39,9 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Folder;
 use OCP\Files\Node;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * The file write path's check against the owning object's sealed state.

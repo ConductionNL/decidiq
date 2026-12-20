@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use InvalidArgumentException;
+
 /**
  * A participation value that fails validation. ParticipationResponder answers
  * it with HTTP 422. It extends \InvalidArgumentException so every caller that
@@ -33,5 +35,5 @@ namespace OCA\Decidiq\Exception;
  *
  * @spec openspec/specs/p3-citizen-participation/spec.md
  */
-class ParticipationValidationException extends \InvalidArgumentException {
+class ParticipationValidationException extends InvalidArgumentException {
 }//end class

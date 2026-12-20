@@ -91,6 +91,8 @@ export default {
 		 * Pending rounds tagged with a `_urgent` flag (deadline < 24h).
 		 *
 		 * @return {Array<object>} Decorated pending rounds.
+		 *
+		 * @spec openspec/specs/dashboard/spec.md#requirement-pending-votes-list-widget
 		 */
 		rows() {
 			const now = Date.now()
@@ -150,20 +152,38 @@ export default {
 		 * one read per decision. A decision that cannot be read keeps no title.
 		 *
 		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/dashboard/spec.md#requirement-pending-votes-list-widget
 		 */
 		async loadDecisionTitles() {
-			const ids = [...new Set(this.pending
-				.map((r) => r.motion ?? r.decision)
-				.filter((d) => typeof d === 'string' && d !== '' && !(d in this.decisionTitles)))]
+			const ids = [
+				...new Set(
+					this.pending
+						.map((r) => r.motion ?? r.decision)
+						.filter(
+							(d) =>
+								typeof d === 'string'
+								&& d !== ''
+								&& !(d in this.decisionTitles),
+						),
+				),
+			]
 			if (ids.length === 0) {
 				return
 			}
 			const store = useObjectStore()
-			const found = await Promise.all(ids.map((id) => store
-				.fetchObject('decision', id)
-				.then((decision) => [id, decision?.title || ''])
-				.catch(() => [id, ''])))
-			this.decisionTitles = { ...this.decisionTitles, ...Object.fromEntries(found) }
+			const found = await Promise.all(
+				ids.map((id) =>
+					store
+						.fetchObject('decision', id)
+						.then((decision) => [id, decision?.title || ''])
+						.catch(() => [id, '']),
+				),
+			)
+			this.decisionTitles = {
+				...this.decisionTitles,
+				...Object.fromEntries(found),
+			}
 		},
 
 		/**
@@ -171,6 +191,8 @@ export default {
 		 *
 		 * @param {object} round The voting round.
 		 * @return {string|undefined} The deadline.
+		 *
+		 * @spec openspec/specs/dashboard/spec.md#requirement-pending-votes-list-widget
 		 */
 		deadlineOf(round) {
 			return round.votingDeadline ?? round.deadline
@@ -204,6 +226,8 @@ export default {
 		 *
 		 * @param {object} round The clicked voting-round.
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/dashboard/spec.md#requirement-pending-votes-list-widget
 		 */
 		openVote(round) {
 			const motion = round.motion ?? round.decision

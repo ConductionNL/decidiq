@@ -41,6 +41,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Refuses a budget-proposal update that rewrites its tally or status outside
@@ -97,8 +98,9 @@ class BudgetProposalTallyGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatingEvent === false || ProposalTallyWriteScope::isOpen() === true) {
+		if ($event instanceof ObjectUpdatingEvent === false || (new ProposalTallyWriteScope())->isOpen() === true) {
 			return;
 		}
 

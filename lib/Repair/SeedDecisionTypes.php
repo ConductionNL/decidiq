@@ -31,6 +31,7 @@ use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Seeds the decision-type vocabulary into app config on install and upgrade.
@@ -63,6 +64,7 @@ class SeedDecisionTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Seed the decidiq decision-type vocabulary into app config';
 	}//end getName()
@@ -76,6 +78,7 @@ class SeedDecisionTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$existing = $this->appConfig->getValueArray(
 			AppIdentity::APP_ID,

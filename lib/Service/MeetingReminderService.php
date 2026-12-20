@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\L10N\IFactory;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -107,6 +108,7 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-mrd-001-meeting-notices-follow-the-member-switches
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-a-notice-sent-with-nobody-signed-in-runs-as-the-system-req-mrd-010
 	 */
+	#[Override]
 	public function run(int $now): int {
 		return (int)$this->system->run(operation: fn (): int => $this->sendDue(now: $now));
 	}//end run()

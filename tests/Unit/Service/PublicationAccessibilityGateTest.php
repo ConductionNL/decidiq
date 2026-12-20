@@ -31,6 +31,7 @@ use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationEventRecorder;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -111,14 +112,13 @@ class PublicationAccessibilityGateTest extends TestCase {
 		}
 
 		return new PublicationService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			appManager: $this->createMock(originalClassName: IAppManager::class),
 			eligibility: $eligibility,
 			payloadService: $payload,
 			configService: $config,
 			catalogPublisher: $this->createMock(originalClassName: OpenCatalogiPublisher::class),
 			auditLogService: $this->createMock(originalClassName: AuditLogService::class),
-			objectService: $objectService,
+			repository: new PublicationRepository(logger: $this->createMock(originalClassName: LoggerInterface::class), objectService: $objectService),
 			eventRecorder: $this->createMock(originalClassName: PublicationEventRecorder::class),
 			documentGate: $gate
 		);

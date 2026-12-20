@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,7 +15,12 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/manifest.json', import.meta.url)), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(
+		fileURLToPath(new URL('../../src/manifest.json', import.meta.url)),
+		'utf8',
+	),
+)
 const meetings = manifest.pages.find((page) => page.id === 'Meetings')
 
 describe('Meetings list New dialog', () => {

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 
 /**
  * Reads every object of a source ORI register, maps it per the mapping table in
@@ -178,6 +179,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
+	#[Override]
 	public function import(string $sourceRegister='ori', string $cutoverDate=''): OriImportReport {
 		$this->begin(dryRun: false);
 
@@ -194,6 +196,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
+	#[Override]
 	public function preview(string $sourceRegister='ori', string $cutoverDate=''): OriImportReport {
 		$this->begin(dryRun: true);
 
@@ -237,6 +240,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
+	#[Override]
 	public function rollback(): OriImportReport {
 		$this->begin(dryRun: false);
 
@@ -250,6 +254,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
+	#[Override]
 	public function previewRollback(): OriImportReport {
 		$this->begin(dryRun: true);
 

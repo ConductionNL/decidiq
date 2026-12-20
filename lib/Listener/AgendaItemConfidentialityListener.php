@@ -35,11 +35,9 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -68,11 +66,11 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	public const SCHEMA_MEETING = 'meeting';
 
 	/**
-	 * The most papers closed for one item in one pass.
+	 * Loads, saves and closes the item and its papers.
 	 *
-	 * @var integer
+	 * @var ClosedItemObjects
 	 */
-	private const PAPER_LIMIT = 500;
+	private readonly ClosedItemObjects $objects;
 
 	/**
 	 * Constructor.
@@ -84,10 +82,11 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
+		ObjectServiceInterface $objectService,
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->objects = new ClosedItemObjects(objectService: $objectService);
 	}//end __construct()
 
 	/**
@@ -99,7 +98,11 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-003-a-paper-of-a-non-public-item-is-not-public
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-004-an-imposed-confidentiality-restriction-closes-the-item
+	 * @listener-placement inline correctness — the read rules rely on a non-public item's papers being
+	 *   non-public and on an imposed restriction closing the item, so a deferred write would leave a window
+	 *   where a paper is readable; bounded to the item's own papers.
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);
@@ -175,7 +178,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 		// An item that cannot be read closes the paper: a confidential item
 		// must not leak a paper because the lookup failed.
 		try {
-			$item = $this->load(id: $itemId, schema: self::SCHEMA_AGENDA_ITEM);
+			$item = $this->objects->load(id: $itemId, schema: self::SCHEMA_AGENDA_ITEM);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: agenda item of a paper could not be read; the paper is saved closed', ['exception' => $e->getMessage()]);
 			return (new ClosedItemAudience())->closing(paper: $paper);
@@ -214,7 +217,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 			return;
 		}
 
-		$meeting = $this->load(id: $meetingId, schema: self::SCHEMA_MEETING);
+		$meeting = $this->objects->load(id: $meetingId, schema: self::SCHEMA_MEETING);
 		$body = self::referenceId(value: ($meeting['governanceBody'] ?? null));
 		if ($body !== null && self::referenceId(value: ($item['governanceBody'] ?? null)) !== $body) {
 			$event->setModifiedData(array_merge($event->getModifiedData(), ['governanceBody' => $body]));
@@ -251,10 +254,10 @@ class AgendaItemConfidentialityListener implements IEventListener {
 			return;
 		}
 
-		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		$row = $this->objects->payloadOf(entity: $entity);
 		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_AGENDA_ITEM, row: $row) === true) {
 			if ($this->isPublic(item: $row) === false) {
-				$this->closePapers(itemId: (string)($entity->getUuid() ?? ($row['id'] ?? '')), item: $row);
+				$this->objects->closePapers(itemId: (string)($entity->getUuid() ?? ($row['id'] ?? '')), item: $row, schema: self::SCHEMA_DOCUMENT);
 			}
 
 			return;
@@ -304,7 +307,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 			return true;
 		}
 
-		return self::isImposedOnItem(row: (new EntityPayloadReader())->payloadOf(entity: $old)) === false;
+		return self::isImposedOnItem(row: $this->objects->payloadOf(entity: $old)) === false;
 	}//end becameImposed()
 
 	/**
@@ -351,98 +354,18 @@ class AgendaItemConfidentialityListener implements IEventListener {
 			return;
 		}
 
-		$item = $this->load(id: $itemId, schema: self::SCHEMA_AGENDA_ITEM);
+		$item = $this->objects->load(id: $itemId, schema: self::SCHEMA_AGENDA_ITEM);
 		if ($item === null) {
 			return;
 		}
 
 		if ($this->isPublic(item: $item) === true) {
-			$this->save(object: array_merge($item, ['public' => false]), schema: self::SCHEMA_AGENDA_ITEM, uuid: $itemId);
+			$this->objects->save(object: array_merge($item, ['public' => false]), schema: self::SCHEMA_AGENDA_ITEM, uuid: $itemId);
 		}
 
 		// Directly as well, so the papers close even when the item's own save event is not delivered.
-		$this->closePapers(itemId: $itemId, item: $item);
+		$this->objects->closePapers(itemId: $itemId, item: $item, schema: self::SCHEMA_DOCUMENT);
 	}//end closeItem()
-
-	/**
-	 * Close every paper of a non-public item and give it the item's body and readers.
-	 *
-	 * @param string              $itemId The agenda item id.
-	 * @param array<string,mixed> $item   The agenda item.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-003-a-paper-of-a-non-public-item-is-not-public
-	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/tasks.md#task-1-fields-and-read-rules
-	 */
-	private function closePapers(string $itemId, array $item): void {
-		if ($itemId === '') {
-			return;
-		}
-
-		$papers = $this->objectService->findAll(
-			config: [
-				'filters' => ['register' => 'decidiq', 'schema' => self::SCHEMA_DOCUMENT, 'agendaItem' => $itemId],
-				'limit'   => self::PAPER_LIMIT,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		foreach ($papers as $paper) {
-			$data = (new EntityPayloadReader())->payloadOf(entity: $paper);
-			$changes = (new ClosedItemAudience())->closing(paper: $data) + (new ClosedItemAudience())->audience(row: $data, item: $item);
-			if ($changes === []) {
-				continue;
-			}
-
-			$uuid = (string)($paper->getUuid() ?? ($data['id'] ?? ''));
-			$this->save(object: array_merge($data, $changes), schema: self::SCHEMA_DOCUMENT, uuid: $uuid);
-		}
-	}//end closePapers()
-
-	/**
-	 * Save an object as the system: closing is an invariant, not the saver's choice.
-	 *
-	 * @param array<string,mixed> $object The object.
-	 * @param string              $schema The schema slug.
-	 * @param string              $uuid   The object id.
-	 *
-	 * @return void
-	 */
-	private function save(array $object, string $schema, string $uuid): void {
-		$this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-				uuid: $uuid
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end save()
-
-	/**
-	 * Load an object's data, or null when it does not exist.
-	 *
-	 * @param string $id     The object id.
-	 * @param string $schema The schema slug.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function load(string $id, string $schema): ?array {
-		$entity = $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($entity === null) {
-			return null;
-		}
-
-		return (new EntityPayloadReader())->payloadOf(entity: $entity);
-	}//end load()
 
 	/**
 	 * Whether an item is public: true unless its public field is false. A missing item counts as public.

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Reads and writes CaseExchangeRecord objects.
@@ -103,6 +104,7 @@ class CaseExchangeRecords implements CaseExchangeRecordsInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[Override]
 	public function find(string $recordId): array {
 		$entity = $this->objectService->find(
 			id: $recordId,

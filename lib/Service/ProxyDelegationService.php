@@ -30,18 +30,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTime;
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
-use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -123,12 +120,13 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the receiver cannot receive proxies or the cap is reached
-	 * @throws \RuntimeException When the voting round does not exist
+	 * @throws InvalidArgumentException When the receiver cannot receive proxies or the cap is reached
+	 * @throws RuntimeException When the voting round does not exist
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
+	#[Override]
 	public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {
 		if ($fromParticipantId === $toParticipantId) {
 			throw new InvalidArgumentException($this->translate(text: 'A participant cannot grant a proxy to themselves.'));
@@ -142,12 +140,12 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			'fromParticipantId' => $fromParticipantId,
 			'toParticipantId' => $toParticipantId,
 			'votingRoundId' => $votingRoundId,
-			'grantedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'grantedAt' => date(DATE_ATOM),
 		];
 
 		// Store proxy as a structured note on the VotingRound. Without the round
 		// the held proxies cannot be counted, so the grant is refused.
-		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
 		if ($roundEntity === null) {
 			throw new RuntimeException('Voting round not found.');
 		}
@@ -168,7 +166,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		$round['notes'] = $notes;
 		$objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
 		if ($toParticipant !== null) {
@@ -195,7 +193,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
 	private function eligibleDelegate(object $objectService, string $toParticipantId): ?array {
-		$toParticipantEntity = $objectService->find(id: $toParticipantId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participant'));
+		$toParticipantEntity = $objectService->find(id: $toParticipantId, options: (new RegisterOptions())->find(schema: 'participant'));
 		if ($toParticipantEntity === null) {
 			return null;
 		}
@@ -224,7 +222,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the holder has reached the cap
+	 * @throws InvalidArgumentException When the holder has reached the cap
 	 *
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
@@ -333,13 +331,14 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \RuntimeException When the round is already open
+	 * @throws RuntimeException When the round is already open
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 */
+	#[Override]
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
 		$round = null;
 		if ($roundEntity !== null) {
 			$round = $roundEntity->jsonSerialize();
@@ -371,7 +370,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		$round['notes'] = $filtered;
 		$objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
 	}//end revokeProxy()

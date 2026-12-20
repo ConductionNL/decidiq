@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -56,9 +57,12 @@ async function activeKpi(page: Page): Promise<Locator> {
  * @return Nothing.
  */
 async function expectShown(kpi: Locator, count: number): Promise<void> {
-	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText(String(count), {
-		timeout: 30_000,
-	})
+	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText(
+		String(count),
+		{
+			timeout: 30_000,
+		},
+	)
 }
 
 // @e2e dashboard::count-undecided-decisions
@@ -66,26 +70,43 @@ test('the active decisions counter counts the decisions without an outcome and l
 	page,
 }) => {
 	const open = (await listObjects(page, 'decision', 500)).filter(
-		(d: Record<string, any>) => d.outcome === null || d.outcome === undefined || d.outcome === '',
+		(d: Record<string, any>) =>
+			d.outcome === null || d.outcome === undefined || d.outcome === '',
 	).length
 	await expectShown(await activeKpi(page), open)
 
-	await createObject(page, ledger, 'decision', { title: `${tag}-open-1`, decisionType: 'motion' })
-	await createObject(page, ledger, 'decision', { title: `${tag}-open-2`, decisionType: 'motion' })
+	await createObject(page, ledger, 'decision', {
+		title: `${tag}-open-1`,
+		decisionType: 'motion',
+	})
+	await createObject(page, ledger, 'decision', {
+		title: `${tag}-open-2`,
+		decisionType: 'motion',
+	})
 	await createObject(page, ledger, 'decision', {
 		title: `${tag}-adopted`,
 		decisionType: 'motion',
 		outcome: 'adopted',
 	})
 
-	await expectShown(await activeKpi(page), open + 2)
+	const kpi = await activeKpi(page)
+	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText(
+		String(open + 2),
+		{
+			timeout: 30_000,
+		},
+	)
 })
 
 // @e2e dashboard::navigate-to-decisions-view-on-click
-test('a click on the active decisions counter opens the Decisions view', async ({ page }) => {
+test('a click on the active decisions counter opens the Decisions view', async ({
+	page,
+}) => {
 	const kpi = await activeKpi(page)
 	await kpi.click()
-	await expect(page).toHaveURL(/\/apps\/decidiq\/decisions\/?$/, { timeout: 30_000 })
+	await expect(page).toHaveURL(/\/apps\/decidiq\/decisions\/?$/, {
+		timeout: 30_000,
+	})
 	await expect(
 		page.getByRole('heading', { name: 'Decisions', exact: true }).first(),
 	).toBeVisible({ timeout: 30_000 })

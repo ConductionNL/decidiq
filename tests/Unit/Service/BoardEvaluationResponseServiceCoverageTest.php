@@ -34,10 +34,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\Service\BoardEvaluationResponseService
  */
+#[UsesClass(RegisterOptions::class)]
 final class BoardEvaluationResponseServiceCoverageTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -82,7 +82,9 @@ function rows(page: Page): Locator {
 }
 
 // @e2e p2-minutes-and-decisions::list-loads-with-default-pagination
-test('the list shows its columns, pages, a search box and a status filter', async ({ page }) => {
+test('the list shows its columns, pages, a search box and a status filter', async ({
+	page,
+}) => {
 	const pageTag = `${tag} P`
 	for (let i = 1; i <= 21; i++) {
 		await createObject(page, ledger, 'minutes', {
@@ -99,13 +101,21 @@ test('the list shows its columns, pages, a search box and a status filter', asyn
 		h.replace(/\s+/g, ' ').trim(),
 	)
 	for (const name of ['Title', 'Status', 'Version', 'Approved']) {
-		expect(headers.some((h) => h.startsWith(name)), `column ${name} in ${headers.join(' | ')}`).toBe(true)
+		expect(
+			headers.some((h) => h.startsWith(name)),
+			`column ${name} in ${headers.join(' | ')}`,
+		).toBe(true)
 	}
 	// The status reads as a badge.
-	await expect(rows(page).first().getByText('draft', { exact: true })).toBeVisible()
+	await expect(
+		rows(page).first().getByText('draft', { exact: true }),
+	).toBeVisible()
 
 	// Pagination: a second page holds the 21st.
-	const pager = page.locator('.cn-pagination, nav').filter({ hasText: 'Next' }).last()
+	const pager = page
+		.locator('.cn-pagination, nav')
+		.filter({ hasText: 'Next' })
+		.last()
 	await expect(pager.getByRole('button', { name: '2', exact: true })).toBeVisible()
 	await pager.getByRole('button', { name: '2', exact: true }).click()
 	await expect(rows(page)).toHaveCount(1, { timeout: 60_000 })
@@ -121,7 +131,9 @@ test('the list shows its columns, pages, a search box and a status filter', asyn
 })
 
 // @e2e p2-minutes-and-decisions::filter-by-lifecycle
-test('the status filter set to review keeps only the minutes under review', async ({ page }) => {
+test('the status filter set to review keeps only the minutes under review', async ({
+	page,
+}) => {
 	await openMinutes(page, `${tag} Notulen`)
 	await expect(rows(page)).toHaveCount(3, { timeout: 60_000 })
 	await page.getByRole('button', { name: 'Filter' }).click()
@@ -132,10 +144,18 @@ test('the status filter set to review keeps only the minutes under review', asyn
 	await expect(review).toHaveCount(1, { timeout: 30_000 })
 	await review.getByRole('checkbox').check({ force: true })
 
-	await expect.poll(
-		async () => (await rows(page).allTextContents())
-			.map((text) => ['april', 'mei', 'juni'].find((m) => text.includes(`${tag} Notulen raad ${m}`)) ?? text.trim())
-			.sort(),
-		{ timeout: 60_000 },
-	).toEqual(['juni', 'mei'])
+	await expect
+		.poll(
+			async () =>
+				(await rows(page).allTextContents())
+					.map(
+						(text) =>
+							['april', 'mei', 'juni'].find((m) =>
+								text.includes(`${tag} Notulen raad ${m}`),
+							) ?? text.trim(),
+					)
+					.sort(),
+			{ timeout: 60_000 },
+		)
+		.toEqual(['juni', 'mei'])
 })

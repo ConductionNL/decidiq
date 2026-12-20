@@ -31,8 +31,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use RuntimeException;
 
@@ -51,20 +49,6 @@ class VotingRoundOpener {
 	private readonly AmendmentOrderService $amendmentOrder;
 
 	/**
-	 * ObjectEntity -> array normalisation for the save result.
-	 *
-	 * @var SavedObjectNormaliser
-	 */
-	private readonly SavedObjectNormaliser $normaliser;
-
-	/**
-	 * The shape of a ranked-choice round's options.
-	 *
-	 * @var RankedBallotRules
-	 */
-	private readonly RankedBallotRules $rankedRules;
-
-	/**
 	 * The meeting's type and body rules (quorum, vote threshold).
 	 *
 	 * @var MeetingRuleSource
@@ -72,11 +56,11 @@ class VotingRoundOpener {
 	private readonly MeetingRuleSource $ruleSource;
 
 	/**
-	 * Turns a voting group into the meeting's participants.
+	 * Builds, checks and saves the round: options, voting group and payload.
 	 *
-	 * @var VotingGroupResolver
+	 * @var VotingRoundWriter
 	 */
-	private readonly VotingGroupResolver $votingGroups;
+	private readonly VotingRoundWriter $writer;
 
 	/**
 	 * Constructor for VotingRoundOpener.
@@ -98,7 +82,7 @@ class VotingRoundOpener {
 		ParticipantResolver $participantResolver,
 		private readonly VotingRoundPreflight $preflight,
 		private readonly VotingOpenedNotifier $notifier,
-		private readonly ObjectServiceInterface $objectService,
+		ObjectServiceInterface $objectService,
 		?VotingGroupResolver $votingGroups = null,
 		private readonly ?IL10N $l10n = null,
 	) {
@@ -114,10 +98,12 @@ class VotingRoundOpener {
 			objectService: $objectService
 		);
 
-		$this->normaliser = new SavedObjectNormaliser();
-		$this->rankedRules = new RankedBallotRules();
 		$this->ruleSource = new MeetingRuleSource(objectService: $objectService, participantResolver: $participantResolver);
-		$this->votingGroups = ($votingGroups ?? new VotingGroupResolver(participants: $participantResolver, objectService: $objectService, l10n: $l10n));
+		$this->writer = new VotingRoundWriter(
+			objectService: $objectService,
+			preflight: $this->preflight,
+			votingGroups: ($votingGroups ?? new VotingGroupResolver(participants: $participantResolver, objectService: $objectService, l10n: $l10n))
+		);
 
 	}//end __construct()
 
@@ -210,7 +196,7 @@ class VotingRoundOpener {
 		}
 
 		// Checked before anything is written, so a refusal leaves no round.
-		$options = $this->roundOptions(request: $request, tieBreakRule: (string)$rules['tieBreakRule']);
+		$options = $this->writer->roundOptions(request: $request, tieBreakRule: (string)$rules['tieBreakRule']);
 
 		// Parliamentary ordering (motion-amendment spec) and the lifecycle
 		// transition below apply to fresh rounds only: a revote re-opens a
@@ -222,32 +208,22 @@ class VotingRoundOpener {
 		// A voting group stands for its members who are participants of this
 		// meeting (REQ-VGP-002); refused before anything is written when it
 		// cannot be used. Its left-out members are reported (REQ-VGP-005).
-		$group = $this->groupParticipants(request: $request, governanceBodyId: $roundRules->governanceBodyId);
+		$group = $this->writer->groupParticipants(request: $request, governanceBodyId: $roundRules->governanceBodyId);
 
 		// Preset UUIDs are validated against active memberships; the eligible
 		// ones become participant relations, a substituted seat as its substitute (REQ-MSW-002).
 		$chosen = ($group['participantIds'] ?? $request->presetParticipantIds());
 		$presetIds = $this->ruleSource->seatHoldersFor(meetingId: $meetingId, participantIds: $chosen);
 		$presets = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
-		$resolution = new VotingRoundResolution(rules: $rules, quorumWith: $quorumWith, participantIds: $presets['eligible']);
-		$votingRound = $this->withOptions(votingRound: $resolution->roundPayload(request: $request), options: $options);
-
-		$created = $this->objectService()->saveObject(
-			object: $votingRound,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+		$result = $this->writer->save(
+			resolution: ['rules' => $rules, 'quorumWith' => $quorumWith, 'presets' => $presets, 'options' => $options],
+			request: $request,
+			excludedGroupMembers: ($group['excluded'] ?? [])
 		);
 
 		if ($request->isFreshRound() === true) {
 			$this->preflight->transitionSubjectToVoting(subjectId: $motionId, subjectType: $subjectType);
 		}
-
-		// ObjectService::saveObject() returns an ObjectEntity; normalise to an array so the
-		// declared `: array` return type holds and callers can subscript the result.
-		$result = $this->withExcludedPresets(
-			result: $this->normaliser->toArray(saved: $created, fallback: $votingRound),
-			excluded: $presets['excluded']
-		);
-		$result = $this->withExcludedGroupMembers(result: $result, excluded: ($group['excluded'] ?? []));
 
 		// Fail-soft announcements: the activity-feed entry and the
 		// preference-aware "pending vote" notifications (user-settings spec),
@@ -282,125 +258,4 @@ class VotingRoundOpener {
 
 		return $quorumWith;
 	}//end quorumOrRefuse()
-
-	/**
-	 * The round payload with its options, when it has any.
-	 *
-	 * @param array<string, mixed> $votingRound The round payload.
-	 * @param array<mixed>         $options     The round's options.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
-	 */
-	private function withOptions(array $votingRound, array $options): array {
-		if ($options !== []) {
-			$votingRound['options'] = $options;
-		}
-
-		return $votingRound;
-	}//end withOptions()
-
-	/**
-	 * The created round with the preset participants that were not eligible, when there are any.
-	 *
-	 * @param array<string, mixed> $result   The created round.
-	 * @param array<mixed>         $excluded The preset ids left out.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
-	 */
-	private function withExcludedPresets(array $result, array $excluded): array {
-		if (count($excluded) > 0) {
-			$result['excludedPresetUuids'] = $excluded;
-		}
-
-		return $result;
-	}//end withExcludedPresets()
-
-	/**
-	 * The participants and left-out members of the round's voting group, or null when it names none.
-	 *
-	 * @param VotingRoundRequest $request          The request.
-	 * @param string|null        $governanceBodyId The body the request names, or null for the meeting's.
-	 *
-	 * @return array{participantIds: list<string>, excluded: list<array{id: string, name: string}>}|null
-	 *
-	 * @throws \InvalidArgumentException When the group cannot be used for this round.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-groups-chosen-when-a-round-opens/specs/voting-group-presets/spec.md#requirement-req-vgp-002-chair-can-select-a-voting-group-preset-when-opening-a-votinground
-	 */
-	private function groupParticipants(VotingRoundRequest $request, ?string $governanceBodyId): ?array {
-		$groupId = $request->votingGroupId();
-		if ($groupId === null) {
-			return null;
-		}
-
-		return $this->votingGroups->resolve(groupId: $groupId, meetingId: $request->meetingId, bodyId: $governanceBodyId);
-	}//end groupParticipants()
-
-	/**
-	 * The created round with the voting group's left-out members, when there are any.
-	 *
-	 * Their ids join `excludedPresetUuids`, and `excludedGroupMembers` carries
-	 * their names, so the panel can say who was left out (REQ-VGP-005).
-	 *
-	 * @param array<string, mixed>                  $result   The created round.
-	 * @param list<array{id: string, name: string}> $excluded The left-out members.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-groups-chosen-when-a-round-opens/specs/voting-group-presets/spec.md#requirement-req-vgp-005-the-chair-sees-who-a-voting-group-left-out
-	 */
-	private function withExcludedGroupMembers(array $result, array $excluded): array {
-		if ($excluded === []) {
-			return $result;
-		}
-
-		$result['excludedPresetUuids'] = array_values(
-			array_merge(($result['excludedPresetUuids'] ?? []), array_column($excluded, 'id'))
-		);
-		$result['excludedGroupMembers'] = $excluded;
-
-		return $result;
-	}//end withExcludedGroupMembers()
-
-	/**
-	 * The options a round opens with: the requested ones for a ranked-choice
-	 * round (REQ-PRF-001), or the tied options of the round a ranked revote
-	 * repeats (REQ-RPB-001); none for any other method. Options that do not
-	 * fit the method are refused with an InvalidArgumentException from
-	 * RankedBallotRules.
-	 *
-	 * @param VotingRoundRequest $request      The request: method, requested options and revote reference.
-	 * @param string             $tieBreakRule The round's resolved tie-break rule.
-	 *
-	 * @return array<int, array<string, string>> The checked options.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-001-chair-can-open-a-votinground-with-method-ranked-choice
-	 */
-	private function roundOptions(VotingRoundRequest $request, string $tieBreakRule): array {
-		$requested = $request->rules()->options;
-		if ($request->isFreshRound() === false && $request->votingMethod === RankedBallotRules::METHOD) {
-			$requested = ($this->preflight->tiedOptionsOf(revoteOfRoundId: (string)$request->revoteOfRoundId()) ?? $requested);
-		}
-
-		return $this->rankedRules->openingOptions(
-			votingMethod: $request->votingMethod,
-			options: $requested,
-			tieBreakRule: $tieBreakRule
-		);
-	}//end roundOptions()
-
-	/**
-	 * Resolve OpenRegister ObjectService.
-	 *
-	 * @return object The OpenRegister ObjectService
-	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	private function objectService(): object {
-		return $this->objectService;
-	}//end objectService()
 }//end class
