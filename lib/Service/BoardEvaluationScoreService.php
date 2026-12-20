@@ -196,79 +196,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 		}
 
 		try {
-			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
-			if ($entity === null) {
-				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
-			}
-
-			$evaluation = $entity->jsonSerialize();
-			if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
-				return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
-			}
-
-			$objectService->setRegister('decidiq');
-			$objectService->setSchema('evaluation-response');
-			// NOT `_relations.board-evaluation`: responses are written with a
-			// structured `relations` array (BoardEvaluationResponseService), which
-			// OpenRegister flattens to `_relations` keys of the form
-			// `relations.<n>.id` — a slug-keyed filter matched zero rows, so every
-			// cycle closed with an empty response set and a vacuous score summary
-			// on a healthy 200. See ObjectRelationFilter.
-			//
-			// The filter pins the related id but not the related SCHEMA, so the
-			// set is re-checked below before it is scored.
-			// `_rbac: false` because the CALLER was already authorised:
-			// BoardEvaluationController::close() runs
-			// BoardEvaluationAccessGuard::requireChairOrSecretary() before this
-			// service is reached, and this controller is the only caller.
-			//
-			// It is REQUIRED, not an optimisation. `evaluation-response` now
-			// declares an authorization block that omits `read`, closing the raw
-			// anonymous answers to everyone but their own author and admins — a
-			// chair does not own the other members' responses. Under caller RBAC
-			// this query would return an empty set and the cycle would close with
-			// a vacuous score summary on a healthy 200, which is EXACTLY the
-			// silent failure the relation-filter comment above records having
-			// already happened once.
-			$relationFilter = $this->container->get(ObjectRelationFilter::class);
-			$responseEntities = $relationFilter->matching(
-				entities: $objectService->findAll(
-					['filters' => $relationFilter->filterFor(targetId: $evaluationId)],
-					_rbac: false
-				),
-				schema: 'board-evaluation',
-				targetId: $evaluationId
-			);
-
-			$responses = array_map(
-				static fn ($e) => $e->jsonSerialize(),
-				$responseEntities
-			);
-
-			$invitedMemberCount = (int)($evaluation['invitedMemberCount'] ?? count(($evaluation['invitedParticipantIds'] ?? [])));
-			$minRespondents = (int)($evaluation['minRespondentThreshold'] ?? self::DEFAULT_MIN_RESPONDENT_THRESHOLD);
-
-			$summary = $this->computeScoreSummary(
-				responses: $responses,
-				invitedMemberCount: $invitedMemberCount,
-				minRespondents: $minRespondents
-			);
-
-			$evaluation['scoreSummary'] = json_encode($summary);
-			$evaluation['lifecycle'] = 'closed';
-			$evaluation['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-			$evaluation['respondedCount'] = $summary['respondentCount'];
-
-			$saved = $objectService->saveObject(
-				object: $evaluation,
-				options: (new RegisterOptions())->save(schema: 'board-evaluation')
-			);
-
-			return [
-				'success' => true,
-				'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation),
-			];
+			return $this->closeLoaded(objectService: $this->objectService(), evaluationId: $evaluationId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: closing board evaluation cycle failed',
@@ -278,6 +206,127 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 		}//end try
 
 	}//end closeCycle()
+
+	/**
+	 * Close an open evaluation: score its responses and save it as closed.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService
+	 * @param string $evaluationId  UUID of the BoardEvaluation
+	 *
+	 * @return array{success: bool, evaluation?: array, message?: string}
+	 */
+	private function closeLoaded(object $objectService, string $evaluationId): array {
+		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
+		$refusal = $this->closeRefusal(entity: $entity, evaluationId: $evaluationId);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$evaluation = $this->closedWith(
+			evaluation: $entity->jsonSerialize(),
+			responses: $this->responsesFor(objectService: $objectService, evaluationId: $evaluationId)
+		);
+		$saved = $objectService->saveObject(
+			object: $evaluation,
+			options: (new RegisterOptions())->save(schema: 'board-evaluation')
+		);
+
+		return ['success' => true, 'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation)];
+
+	}//end closeLoaded()
+
+	/**
+	 * Why an evaluation cannot be closed (missing, or not open), or null.
+	 *
+	 * @param mixed  $entity       The found BoardEvaluation entity, or null
+	 * @param string $evaluationId UUID of the BoardEvaluation
+	 *
+	 * @return array{success: false, message: string}|null
+	 */
+	private function closeRefusal(mixed $entity, string $evaluationId): ?array {
+		if ($entity === null) {
+			return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
+		}
+
+		if ((string)($entity->jsonSerialize()['lifecycle'] ?? '') !== 'open') {
+			return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
+		}
+
+		return null;
+
+	}//end closeRefusal()
+
+	/**
+	 * The serialized responses to an evaluation.
+	 *
+	 * NOT `_relations.board-evaluation`: responses are written with a
+	 * structured `relations` array (BoardEvaluationResponseService), which
+	 * OpenRegister flattens to `_relations` keys of the form
+	 * `relations.<n>.id` — a slug-keyed filter matched zero rows, so every
+	 * cycle closed with an empty response set and a vacuous score summary
+	 * on a healthy 200. See ObjectRelationFilter.
+	 *
+	 * The filter pins the related id but not the related SCHEMA, so the
+	 * set is re-checked before it is scored.
+	 *
+	 * `_rbac: false` because the CALLER was already authorised:
+	 * BoardEvaluationController::close() runs
+	 * BoardEvaluationAccessGuard::requireChairOrSecretary() before this
+	 * service is reached, and this controller is the only caller.
+	 *
+	 * It is REQUIRED, not an optimisation. `evaluation-response` declares an
+	 * authorization block that omits `read`, closing the raw anonymous
+	 * answers to everyone but their own author and admins — a chair does not
+	 * own the other members' responses. Under caller RBAC this query would
+	 * return an empty set and the cycle would close with a vacuous score
+	 * summary on a healthy 200, which is EXACTLY the silent failure the
+	 * relation-filter note above records having already happened once.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService
+	 * @param string $evaluationId  UUID of the BoardEvaluation
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function responsesFor(object $objectService, string $evaluationId): array {
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('evaluation-response');
+		$relationFilter = $this->container->get(ObjectRelationFilter::class);
+		$responseEntities = $relationFilter->matching(
+			entities: $objectService->findAll(
+				['filters' => $relationFilter->filterFor(targetId: $evaluationId)],
+				_rbac: false
+			),
+			schema: 'board-evaluation',
+			targetId: $evaluationId
+		);
+
+		return array_map(static fn ($e) => $e->jsonSerialize(), $responseEntities);
+
+	}//end responsesFor()
+
+	/**
+	 * The evaluation as closed, with the score summary of its responses.
+	 *
+	 * @param array<string, mixed>       $evaluation The open evaluation
+	 * @param list<array<string, mixed>> $responses  Its responses
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function closedWith(array $evaluation, array $responses): array {
+		$summary = $this->computeScoreSummary(
+			responses: $responses,
+			invitedMemberCount: (int)($evaluation['invitedMemberCount'] ?? count(($evaluation['invitedParticipantIds'] ?? []))),
+			minRespondents: (int)($evaluation['minRespondentThreshold'] ?? self::DEFAULT_MIN_RESPONDENT_THRESHOLD)
+		);
+
+		$evaluation['scoreSummary'] = json_encode($summary);
+		$evaluation['lifecycle'] = 'closed';
+		$evaluation['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$evaluation['respondedCount'] = $summary['respondentCount'];
+
+		return $evaluation;
+
+	}//end closedWith()
 
 	/**
 	 * Per-dimension Likert means + the overall score (equal-weight mean of
