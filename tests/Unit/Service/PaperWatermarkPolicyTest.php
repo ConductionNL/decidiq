@@ -118,7 +118,7 @@ final class PaperWatermarkPolicyTest extends TestCase {
 	 */
 	public function testAPlainRowCountsAndAJunkRowIsSkipped(): void {
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('findAll')->willReturn(['results' => ['junk', 7, ['scope' => 'item', 'targetAgendaItem' => 'item-1', 'lifecycle' => 'imposed']]]);
+		$objects->method('findAll')->willReturn(['results' => ['junk', 7, ['scope' => 'item'], ['scope' => 'item', 'targetAgendaItem' => 'item-1', 'lifecycle' => 'imposed']]]);
 		$policy = new PaperWatermarkPolicy(objectService: $objects, logger: new NullLogger());
 
 		self::assertTrue($policy->mustStamp(meeting: ['isPublic' => true], agendaItemId: 'item-1'));
