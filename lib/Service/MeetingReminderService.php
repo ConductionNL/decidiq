@@ -182,19 +182,35 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 			$patch['reminderSentTo'] = $sentTo;
 		}
 
-		if ($patch !== []) {
-			$this->objectService->saveObject(
-				object: array_merge($meeting, $patch),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
-					uuid: $meetingId
-				)
-			);
-		}
+		$this->stampMeeting(meetingId: $meetingId, meeting: $meeting, patch: $patch);
 
 		return $sent;
 
 	}//end remindMeeting()
+
+	/**
+	 * Save the sent-at stamps on the meeting, when there are any.
+	 *
+	 * @param string               $meetingId The meeting UUID
+	 * @param array<string, mixed> $meeting   The meeting
+	 * @param array<string, mixed> $patch     The stamps to merge in
+	 *
+	 * @return void
+	 */
+	private function stampMeeting(string $meetingId, array $meeting, array $patch): void {
+		if ($patch === []) {
+			return;
+		}
+
+		$this->objectService->saveObject(
+			object: array_merge($meeting, $patch),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
+				uuid: $meetingId
+			)
+		);
+
+	}//end stampMeeting()
 
 	/**
 	 * Whether the meeting is scheduled and has not started.
