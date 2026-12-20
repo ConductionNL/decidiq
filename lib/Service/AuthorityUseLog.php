@@ -163,14 +163,13 @@ class AuthorityUseLog {
 			return [];
 		}
 
-		$inWindow = [];
-		foreach ($this->rows(filters: ['allocation' => $allocation]) as $row) {
-			if ($this->within(usedAt: (string)($row['usedAt'] ?? ''), window: ['from' => $from, 'until' => $until]) === true) {
-				$inWindow[] = $row;
-			}
-		}
+		$window = ['from' => $from, 'until' => $until];
+		$inWindow = array_filter(
+			$this->rows(filters: ['allocation' => $allocation]),
+			fn (array $row): bool => $this->within(usedAt: (string)($row['usedAt'] ?? ''), window: $window)
+		);
 
-		return $inWindow;
+		return array_values($inWindow);
 	}//end usesUnder()
 
 	/**

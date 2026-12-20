@@ -171,18 +171,46 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 	private function missingRequired(array $fields, array $values): array {
 		$missing = [];
 		foreach ($fields as $field) {
-			if (is_array($field) === false || ($field['required'] ?? false) !== true) {
-				continue;
-			}
-
-			$key = (string)($field['key'] ?? '');
-			if ($key !== '' && $this->isEmpty(value: ($values[$key] ?? null)) === true) {
-				$missing[] = (string)($field['label'] ?? $key);
+			$label = $this->missingLabel(field: $field, values: $values);
+			if ($label !== null) {
+				$missing[] = $label;
 			}
 		}
 
 		return $missing;
 	}//end missingRequired()
+
+	/**
+	 * The label of one field when it is required and left empty, else null.
+	 *
+	 * @param mixed                    $field  One field definition.
+	 * @param array<int|string, mixed> $values The record's values.
+	 *
+	 * @return string|null
+	 */
+	private function missingLabel(mixed $field, array $values): ?string {
+		if ($this->isRequired(field: $field) === false) {
+			return null;
+		}
+
+		$key = (string)($field['key'] ?? '');
+		if ($key !== '' && $this->isEmpty(value: ($values[$key] ?? null)) === true) {
+			return (string)($field['label'] ?? $key);
+		}
+
+		return null;
+	}//end missingLabel()
+
+	/**
+	 * Whether a field definition is an array flagged required.
+	 *
+	 * @param mixed $field One field definition.
+	 *
+	 * @return bool
+	 */
+	private function isRequired(mixed $field): bool {
+		return is_array($field) === true && ($field['required'] ?? false) === true;
+	}//end isRequired()
 
 	/**
 	 * A refusal when another record already describes this file.
