@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Service\ActivityPublisherService;
 use OCA\Decidiq\Service\ConfidentialityRestrictions;
 use OCA\Decidiq\Service\DecisionPublicationService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -227,6 +228,54 @@ class DecisionPublicationServiceCoverageTest extends TestCase {
 		$this->assertArrayNotHasKey('legalRemedyClause', $result['data']);
 		$this->assertSame('decision', end($store->schemas));
 	}//end testMissingTypePublishesWithoutClause()
+
+	/**
+	 * A published decision is logged with its publisher and announced under its own title.
+	 *
+	 * @return void
+	 */
+	public function testPublicationIsLoggedWithItsActorAndAnnouncedByTitle(): void {
+		$decision = $this->decision();
+		$store    = $this->objectService(
+			fn (string $id, string $schema) => ($schema === 'decision-template') ? null : $this->entity($decision),
+			fn (array $object) => $this->entity($object)
+		);
+		$announced = new class() {
+			/** @var list<array<string, mixed>> */
+			public array $activities = [];
+
+			public function publishGovernanceEvent(array $activity): void {
+				$this->activities[] = $activity;
+			}
+		};
+		$reader    = $this->createMock(ConfidentialityRestrictions::class);
+		$reader->method('isDecisionRestricted')->willReturn(false);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($store, $announced) {
+				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
+					return $store;
+				}
+
+				if ($id === ActivityPublisherService::class) {
+					return $announced;
+				}
+
+				throw new RuntimeException('no ' . $id);
+			}
+		);
+		$this->logger->expects($this->once())
+			->method('info')
+			->with('Decidiq: Decision published', ['id' => 'd1', 'publishedBy' => 'alice']);
+
+		$service = new DecisionPublicationService(container: $container, logger: $this->logger, confidentiality: $reader);
+		$result  = $service->publish(decisionId: 'd1', actorUid: 'alice');
+
+		$this->assertSame(Http::STATUS_OK, $result['status']);
+		$this->assertCount(1, $announced->activities);
+		$this->assertSame('Besluit', $announced->activities[0]['title']);
+		$this->assertSame('d1', $announced->activities[0]['objectUuid']);
+	}//end testPublicationIsLoggedWithItsActorAndAnnouncedByTitle()
 
 	/**
 	 * A container that answers no restrictions reader refuses with 503 and writes nothing.

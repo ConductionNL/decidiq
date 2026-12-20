@@ -358,31 +358,12 @@ class DecisionPublicationService {
 		$updated['publishedAt'] = date(DATE_ATOM);
 
 		try {
-			$saved = $objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $decisionId
-				)
-			);
+			$result = $this->storePublished(objectService: $objectService, updated: $updated, decisionId: $decisionId);
 
-			// The response carries what was STORED, not what was sent.
-			// ObjectServiceInterface::saveObject() answers the stored entity,
-			// so anything OpenRegister adds or normalises on write (a version,
-			// an @self block, a defaulted property) reaches the caller. The
-			// branch that used to be here tested for a stdClass or an array,
-			// neither of which that contract can return, so the local payload
-			// was always what came back.
-			$result = (array)$saved->getObject();
-
-			$this->logger->info(
-				'Decidiq: Decision published',
-				['id' => $decisionId, 'publishedBy' => $actorUid]
-			);
-
-			$this->publishActivity(
-				title: (string)($updated['title'] ?? $decisionId),
-				decisionId: $decisionId
+			$this->announcePublished(
+				decisionId: $decisionId,
+				actorUid: $actorUid,
+				title: (string)($updated['title'] ?? $decisionId)
 			);
 
 			return ['status' => Http::STATUS_OK, 'data' => $result];
@@ -398,6 +379,53 @@ class DecisionPublicationService {
 		}//end try
 
 	}//end persistPublication()
+
+	/**
+	 * Save the stamped decision and answer what OpenRegister stored.
+	 *
+	 * ObjectServiceInterface::saveObject() answers the stored entity, so
+	 * anything OpenRegister adds or normalises on write (a version, an @self
+	 * block, a defaulted property) reaches the caller.
+	 *
+	 * @param object $objectService OpenRegister ObjectService instance
+	 * @param array<string, mixed> $updated The stamped Decision object array
+	 * @param string $decisionId UUID of the Decision object
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
+	 *
+	 * @return array<string, mixed> The stored decision
+	 */
+	private function storePublished(object $objectService, array $updated, string $decisionId): array {
+		$saved = $objectService->saveObject(
+			object: $updated,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+				uuid: $decisionId
+			)
+		);
+
+		return (array)$saved->getObject();
+	}//end storePublished()
+
+	/**
+	 * Log the publication and emit the activity-feed event.
+	 *
+	 * @param string $decisionId UUID of the Decision object
+	 * @param string $actorUid Nextcloud UID of the publishing administrator
+	 * @param string $title Human-readable decision title
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
+	 *
+	 * @return void
+	 */
+	private function announcePublished(string $decisionId, string $actorUid, string $title): void {
+		$this->logger->info(
+			'Decidiq: Decision published',
+			['id' => $decisionId, 'publishedBy' => $actorUid]
+		);
+
+		$this->publishActivity(title: $title, decisionId: $decisionId);
+	}//end announcePublished()
 
 	/**
 	 * Publish the governance activity-feed event for a published decision.
