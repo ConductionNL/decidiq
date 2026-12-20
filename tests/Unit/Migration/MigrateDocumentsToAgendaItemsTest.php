@@ -172,6 +172,45 @@ class MigrateDocumentsToAgendaItemsTest extends TestCase {
 	}//end testAQuestionPointsAtItsCopiedLetter()
 
 	/**
+	 * A question longer than a title allows is truncated for the title, and
+	 * typeFields.question keeps the whole text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/documents-as-agenda-items/spec.md#requirement-a-question-about-a-document-is-a-sub-item-of-it
+	 */
+	public function testALongQuestionKeepsItsWholeText(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$question = str_repeat('Hoeveel jongeren staan er op de wachtlijst voor jeugdzorg? ', 10);
+		$service  = $this->makeObjectService(
+			legacy: [
+				'raadsinformatiebrief' => [
+					['id' => 'rib-1', 'subject' => 'Stand van zaken jeugdzorg', 'directedTo' => self::BODY],
+				],
+				'technische-vraag' => [
+					['id' => 'tv-1', 'question' => $question, 'rib' => 'rib-1'],
+				],
+			],
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->migration->run(output: $this->output);
+
+		$copied = array_values(
+			array_filter(
+				$service->savedFor('agenda-item'),
+				static fn (array $item): bool => $item['typeFields']['migratedFromObject'] === 'tv-1'
+			)
+		);
+
+		self::assertCount(expectedCount: 1, haystack: $copied);
+		self::assertGreaterThan(expected: 250, actual: mb_strlen($question));
+		self::assertSame(expected: mb_substr($question, 0, 250), actual: $copied[0]['title']);
+		self::assertSame(expected: $question, actual: $copied[0]['typeFields']['question']);
+
+	}//end testALongQuestionKeepsItsWholeText()
+
+	/**
 	 * A second run copies nothing; the origin lives in typeFields.
 	 *
 	 * @return void
