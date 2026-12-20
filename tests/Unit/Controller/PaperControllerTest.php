@@ -346,7 +346,7 @@ class PaperControllerTest extends TestCase {
 		$this->reads = $this->createMock(ClosedPaperReads::class);
 		$this->reads->expects($this->once())->method('record')->with(
 			'aisha',
-			$this->callback(static fn (array $paper): bool => $paper['agendaItemId'] === self::ITEM && $paper['fileId'] === 42 && $paper['name'] === 'Grondtransactie.pdf' && is_array($paper['item']))
+			$this->callback(static fn (array $paper): bool => $paper['agendaItemId'] === self::ITEM && $paper['fileId'] === 42 && $paper['name'] === 'Grondtransactie.pdf' && $paper['item'] === self::ITEM_DATA)
 		)->willReturn(null);
 		$stamper = $this->createMock(PaperStamper::class);
 		$stamper->method('mustStamp')->willReturn(false);
