@@ -183,7 +183,10 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		$exportRecord = $this->persistExportRecord(objectService: $objectService, exportRecord: $record);
 		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $checksum), record: $record);
 
-		return $this->succeeded(exportRecord: $exportRecord, body: $body, filename: $filename, format: $format);
+		return $this->succeeded(
+			document: ['body' => $body, 'filename' => $filename, 'format' => $format],
+			exportRecord: $exportRecord
+		);
 
 	}//end generate()
 
@@ -202,20 +205,18 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	/**
 	 * The result of a generated export.
 	 *
-	 * @param array<string, mixed>|null $exportRecord The stored export record.
-	 * @param string                    $body         The rendered document.
-	 * @param string                    $filename     Its filename.
-	 * @param string                    $format       One of self::FORMATS.
+	 * @param array{body: string, filename: string, format: string} $document     The rendered document, its filename and format (one of self::FORMATS).
+	 * @param array<string, mixed>|null                             $exportRecord The stored export record.
 	 *
 	 * @return array{success: bool, export: array|null, body: string, contentType: string, filename: string, message: string}
 	 */
-	private function succeeded(?array $exportRecord, string $body, string $filename, string $format): array {
+	private function succeeded(array $document, ?array $exportRecord): array {
 		return [
 			'success' => true,
 			'export' => $exportRecord,
-			'body' => $body,
-			'contentType' => self::CONTENT_TYPES[$format],
-			'filename' => $filename,
+			'body' => $document['body'],
+			'contentType' => self::CONTENT_TYPES[$document['format']],
+			'filename' => $document['filename'],
 			'message' => $this->translate(text: 'Export generated.'),
 		];
 	}//end succeeded()

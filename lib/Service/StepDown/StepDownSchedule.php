@@ -117,13 +117,15 @@ final class StepDownSchedule {
 		foreach ($holds as $hold) {
 			$lines[] = $this->holdLine(
 				hold: $hold,
-				membership: ($membershipsById[(string) ($hold['membership'] ?? '')] ?? []),
-				positionType: ($positionTypesById[(string) ($hold['position'] ?? '')] ?? null),
-				personsById: $personsById
+				context: [
+					'membership'   => ($membershipsById[(string) ($hold['membership'] ?? '')] ?? []),
+					'positionType' => ($positionTypesById[(string) ($hold['position'] ?? '')] ?? null),
+					'personsById'  => $personsById,
+				]
 			);
 		}
 
-		$kept = $this->withinWindow(lines: $lines, from: $now->setTime(0, 0)->getTimestamp(), until: $until);
+		$kept = $this->withinWindow(lines: $lines, window: [$now->setTime(0, 0)->getTimestamp(), $until]);
 		usort(
 			$kept,
 			fn (array $a, array $b): int => $this->compare(a: $a, b: $b)
@@ -151,21 +153,20 @@ final class StepDownSchedule {
 	/**
 	 * The line of a position hold.
 	 *
-	 * @param array<string, mixed>                $hold         The hold.
-	 * @param array<string, mixed>                $membership   Its membership, empty when unknown.
-	 * @param array<string, mixed>|null           $positionType Its position type.
-	 * @param array<string, array<string, mixed>> $personsById  People by id.
+	 * @param array<string, mixed> $hold    The hold.
+	 * @param array<string, mixed> $context Its membership (empty when unknown), its position type (or null) and the people by id.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function holdLine(array $hold, array $membership, ?array $positionType, array $personsById): array {
-		$person = (string) ($membership['person'] ?? '');
+	private function holdLine(array $hold, array $context): array {
+		$person       = (string) ($context['membership']['person'] ?? '');
+		$positionType = $context['positionType'];
 		return [
 			'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
 			'kind'          => 'position-hold',
 			'objectId'      => (string) ($hold['id'] ?? ''),
 			'person'        => $person,
-			'name'          => (string) ($personsById[$person]['name'] ?? ''),
+			'name'          => (string) ($context['personsById'][$person]['name'] ?? ''),
 			'position'      => (string) ($positionType['name'] ?? ''),
 			'termNumber'    => ($hold['termNumber'] ?? 1),
 			'endDate'       => ($hold['endDate'] ?? null),
@@ -174,19 +175,18 @@ final class StepDownSchedule {
 	}//end holdLine()
 
 	/**
-	 * The lines ending from the given moment up to the window's end, each with its time.
+	 * The lines ending inside the window, each with its time.
 	 *
-	 * @param array<int, array<string, mixed>> $lines The lines.
-	 * @param int                              $from  First moment included.
-	 * @param int|null                         $until Last moment included, null for none.
+	 * @param array<int, array<string, mixed>> $lines  The lines.
+	 * @param array{0: int, 1: int|null}       $window First moment included, last moment included (null for none).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function withinWindow(array $lines, int $from, ?int $until): array {
+	private function withinWindow(array $lines, array $window): array {
 		$kept = [];
 		foreach ($lines as $line) {
 			$time = $this->timeOf(value: $line['endDate']);
-			if ($time === null || $time < $from || ($until !== null && $time > $until)) {
+			if ($time === null || $this->outside(time: $time, window: $window) === true) {
 				continue;
 			}
 
@@ -196,6 +196,18 @@ final class StepDownSchedule {
 
 		return $kept;
 	}//end withinWindow()
+
+	/**
+	 * Whether a moment falls before the window starts or after it ends.
+	 *
+	 * @param int                        $time   The moment.
+	 * @param array{0: int, 1: int|null} $window The window.
+	 *
+	 * @return bool
+	 */
+	private function outside(int $time, array $window): bool {
+		return $time < $window[0] || ($window[1] !== null && $time > $window[1]);
+	}//end outside()
 
 	/**
 	 * Soonest end first, equal end dates by name.
