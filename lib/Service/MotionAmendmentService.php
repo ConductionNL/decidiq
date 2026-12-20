@@ -359,7 +359,7 @@ class MotionAmendmentService {
 		$objectService->setSchema('decision');
 		$notes   = ($amendment['notes'] ?? []);
 		$notes[] = ['title' => 'Conflict:', 'body' => 'Mogelijk tekstconflict gedetecteerd met een ander amendement. Raadpleeg de griffier.'];
-		// decisionType is required on the Decision schema; a write that dropped
+		// The decisionType is required on the Decision schema; a write that dropped
 		// it would fall back to the `meeting-outcome` default.
 		$object = array_merge($amendment, ['notes' => $notes, 'decisionType' => 'amendment']);
 		$target = new ObjectFindTarget(register: 'decidiq', schema: 'decision');

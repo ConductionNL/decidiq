@@ -272,12 +272,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		// The review outcome is a trusted write (BudgetProposalTallyGuardListener).
-		$saved = ProposalTallyWriteScope::run(
-			write: fn (): mixed => $objectService->saveObject(
-				object: $proposal,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-			)
-		);
+		$saved = ProposalTallyWriteScope::saveProposal(objectService: $objectService, proposal: $proposal);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
 	}//end validateProposal()
@@ -464,12 +459,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		$proposal['status'] = 'awarded';
-		ProposalTallyWriteScope::run(
-			write: fn (): mixed => $objectService->saveObject(
-				object: $proposal,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-			)
-		);
+		ProposalTallyWriteScope::saveProposal(objectService: $objectService, proposal: $proposal);
 	}//end persistAward()
 
 	/**

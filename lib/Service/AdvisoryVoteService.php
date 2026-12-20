@@ -279,12 +279,7 @@ class AdvisoryVoteService {
 
 		$proposal = array_merge($proposalEntity->jsonSerialize(), $tally);
 		// The recount is a trusted write (BudgetProposalTallyGuardListener).
-		ProposalTallyWriteScope::run(
-			write: fn (): mixed => $objectService->saveObject(
-				object: $proposal,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-			)
-		);
+		ProposalTallyWriteScope::saveProposal(objectService: $objectService, proposal: $proposal);
 	}//end writeTally()
 
 	/**
