@@ -254,6 +254,20 @@ class AnnotationVisibilityServiceTest extends TestCase {
 	}//end testAssertMayShare()
 
 	/**
+	 * A user recorded as two persons sits in the factions of both.
+	 *
+	 * @return void
+	 */
+	public function testAUserWithTwoPersonsSitsInTheFactionsOfBoth(): void {
+		$this->store['person']['p-frank-1'] = ['nextcloudUserId' => 'frank'];
+		$this->store['person']['p-frank-2'] = ['nextcloudUserId' => 'frank'];
+		$this->store['membership']['m-frank-1'] = ['person' => 'p-frank-1', 'faction' => 'green'];
+		$this->store['membership']['m-frank-2'] = ['person' => 'p-frank-2', 'faction' => 'blue'];
+
+		$this->assertSame(['green', 'blue'], $this->service()->factionsOf('frank'));
+	}//end testAUserWithTwoPersonsSitsInTheFactionsOfBoth()
+
+	/**
 	 * Factions dedupe, skip ended and faction-less memberships, keep one
 	 * ending today, and are cached per user; the lookups bypass RBAC.
 	 *
