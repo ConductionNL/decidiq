@@ -29,6 +29,8 @@ triggering meeting. The change SHALL NOT alter or remove the existing `meetingSc
 
 #### Scenario: A scheduled meeting nears its start time
 
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testAScheduledMeetingNearsItsStartTime) (phpunit)
+
 - GIVEN a Meeting object whose `lifecycle` is `scheduled`
 - WHEN OpenRegister evaluates the `scheduled` notification sweep and the `meetingStartingSoon` filter
   matches
@@ -38,11 +40,15 @@ triggering meeting. The change SHALL NOT alter or remove the existing `meetingSc
 
 #### Scenario: A draft or closed meeting does not fire the reminder
 
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testOnlyAScheduledMeetingMatchesTheReminder: the sweep filters on lifecycle scheduled only) (phpunit)
+
 - GIVEN a Meeting object whose `lifecycle` is `draft`, `opened`, or `closed`
 - WHEN the `scheduled` sweep evaluates the `meetingStartingSoon` filter
 - THEN the rule does not match and no starting-soon notification is sent for that meeting
 
 #### Scenario: Existing meeting rules are preserved
+
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testTheEarlierMeetingAndActionItemRulesStay) (phpunit)
 
 - GIVEN the Meeting schema already declares `meetingScheduled` and `meetingReminder`
 - WHEN `meetingStartingSoon` is added
@@ -65,6 +71,8 @@ existing `actionAssigned` or `actionOverdue` rules.
 
 #### Scenario: A new action item is assigned
 
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testANewActionItemIsAssigned) (phpunit)
+
 - GIVEN a new ActionItem object is created with an `assignee`
 - WHEN OpenRegister evaluates the `created` trigger
 - THEN a notification with title "Assigned to you: <title>" and body "This action item is in Decidiq.
@@ -72,6 +80,8 @@ existing `actionAssigned` or `actionOverdue` rules.
   primary "Open action item" action that deeplinks to that action item's detail page
 
 #### Scenario: Existing action-item rules are preserved
+
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testTheEarlierMeetingAndActionItemRulesStay) (phpunit)
 
 - GIVEN the ActionItem schema already declares `actionAssigned` and `actionOverdue`
 - WHEN `actionItemAssignedToYou` is added
@@ -98,6 +108,8 @@ notification rules.
 
 #### Scenario: A decision enters the voting state
 
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testADecisionEnteringVotingRequestsAVote) (phpunit)
+
 - GIVEN a Decision object whose `lifecycle` changes to `voting`
 - WHEN OpenRegister evaluates the `updated` trigger and the `voteRequested` condition matches
 - THEN a notification with title "Your vote is requested: <title>" and body "This decision is in
@@ -105,6 +117,8 @@ notification rules.
   decision" action that deeplinks to that decision's detail page
 
 #### Scenario: A non-voting lifecycle change does not request a vote
+
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testOnlyTheVotingStateRequestsAVote: the condition is lifecycle equals voting) (phpunit)
 
 - GIVEN a Decision object whose `lifecycle` changes to `deliberating` or `decided`
 - WHEN the `updated` trigger evaluates the `voteRequested` condition

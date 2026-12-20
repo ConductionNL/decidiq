@@ -63,6 +63,37 @@ class TheLastTwoDutchNamesRegisterTest extends TestCase {
 	}//end testExistingValuesStayValid()
 
 	/**
+	 * Scenario: A company records a delegation. A board delegating spending
+	 * authority to a director is an authority delegation with a delegating body
+	 * and a delegate, and no property carries a Dutch name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/the-last-two-dutch-names/spec.md#requirement-the-last-two-schemas-are-named-in-plain-words
+	 */
+	public function testACompanyRecordsADelegationInPlainWords(): void {
+		$schema = MergedRegisterSchema::forSlug(slug: 'authority-delegation');
+		self::assertSame('Authority delegation', $schema['title']);
+		self::assertTrue($schema['x-openregister']['active']);
+
+		foreach (['delegatingBody', 'delegateBody', 'delegateRole', 'delegatePerson', 'financialCeiling'] as $property) {
+			self::assertArrayHasKey($property, $schema['properties']);
+		}
+
+		foreach (['delegans', 'delegansDescription', 'delegatarisBody', 'beperkingen'] as $dutch) {
+			self::assertArrayNotHasKey($dutch, $schema['properties'], $dutch . ' is retired');
+		}
+
+		$payload = ['delegatingBody' => 'board', 'delegateBody' => 'director', 'financialCeiling' => 50000];
+		foreach ($schema['required'] as $required) {
+			$payload[$required] = self::filler(schema: $schema['properties'][$required]);
+		}
+
+		self::assertSame([], MergedRegisterSchema::violations(slug: 'authority-delegation', payload: $payload));
+		self::assertNotSame([], MergedRegisterSchema::violations(slug: 'authority-delegation', payload: $payload + ['delegans' => 'board']));
+	}//end testACompanyRecordsADelegationInPlainWords()
+
+	/**
 	 * Scenario: The old schemas still hold their rows. Both superseded schemas
 	 * stay declared, inactive and without hard delete.
 	 *

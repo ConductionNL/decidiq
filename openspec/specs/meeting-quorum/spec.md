@@ -18,12 +18,18 @@ The system SHALL support two quorum calculation methods defined by `GovernanceBo
 The QuorumService SHALL read the quorumRule from the GovernanceBody and calculate whether quorum is met based on the number of attendees with attendanceStatus "present" or "proxy".
 
 #### Scenario: REQ-MQR-001-S1 — Fixed count quorum met
+
+@e2e exclude a quorum calculation with no screen of its own; proven by tests/Unit/Service/MeetingQuorumScenariosTest.php (testTwentyFivePresentMeetAFixedQuorumOfTwenty) through BodyQuorum::isMet, which reads the fixed count from the body's quorum field (the fixed:N string form is not implemented) (phpunit)
+
 - **GIVEN** GovernanceBody "Gemeenteraad Delft" has quorumRule "fixed:20"
 - **AND** 25 attendees have attendanceStatus "present"
 - **WHEN** quorum is validated
 - **THEN** quorumMet is true
 
 #### Scenario: REQ-MQR-001-S2 — Fixed count quorum not met
+
+@e2e exclude a quorum calculation with no screen of its own; proven by tests/Unit/Service/MeetingQuorumScenariosTest.php (testFifteenPresentAndTwoProxiesMissAFixedQuorumOfTwenty) through BodyQuorum::isMet, which reads the fixed count from the body's quorum field (the fixed:N string form is not implemented) (phpunit)
+
 - **GIVEN** GovernanceBody "Gemeenteraad Delft" has quorumRule "fixed:20"
 - **AND** 15 attendees have attendanceStatus "present" and 2 have "proxy"
 - **WHEN** quorum is validated
@@ -36,6 +42,9 @@ The QuorumService SHALL read the quorumRule from the GovernanceBody and calculat
 - **THEN** quorumMet is true (55 >= 50)
 
 #### Scenario: REQ-MQR-001-S4 — Proxy votes counted toward quorum
+
+@e2e exclude a quorum calculation with no screen of its own; proven by tests/Unit/Service/MeetingQuorumScenariosTest.php (testProxiesCountTowardTheQuorum) through BodyQuorum::isMet, which reads the fixed count from the body's quorum field (the fixed:N string form is not implemented) (phpunit)
+
 - **GIVEN** GovernanceBody has quorumRule "fixed:20"
 - **AND** 18 attendees are "present" and 3 are "proxy"
 - **WHEN** quorum is validated
@@ -51,6 +60,9 @@ The system SHALL validate quorum when a meeting transitions from "scheduled" to 
 - **THEN** the system returns HTTP 409 with `{ message: "Quorum not met", quorumRequired: 20, attendeeCount: 15, quorumMet: false }`
 
 #### Scenario: REQ-MQR-002-S2 — Transition allowed when quorum met
+
+@e2e exclude a transition guard with no screen of its own; proven by tests/Unit/Lifecycle/MeetingTransitionGuardTest.php (testOpenAllowedWhenQuorumMet: the open transition is allowed) (phpunit)
+
 - **GIVEN** a legislative meeting is in "scheduled" state with 25 of 20 required present
 - **WHEN** the user triggers action "open"
 - **THEN** the meeting transitions to "opened"

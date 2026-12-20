@@ -26,6 +26,9 @@ registry's calendar leaf. The system SHALL NOT add a calendar surface for action
 - **THEN** the calendar leaf widget renders next to the existing deck/talk/files/notes widgets
 
 #### Scenario: No duplicate deadline surface
+
+@e2e exclude manifest configuration, not a rendered page; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testTheMeetingOffersTheOnlyCalendarLeaf: one calendar leaf, on MeetingIntegrations) (phpunit)
+
 - **GIVEN** the manifest after this change
 - **WHEN** all `integrationId: "calendar"` widgets are collected
 - **THEN** exactly one exists, on `MeetingIntegrations`, and none on `ActionItemDetail` or `AgendaItemIntegrations`
@@ -97,6 +100,9 @@ structured intake channel of a `PublicConsultation`. Imported form responses SHA
 - **THEN** the forms leaf widget renders and a form can be linked to the consultation
 
 #### Scenario: Imported responses land in the moderation queue
+
+@e2e exclude an import service with no screen of its own; proven by tests/Unit/Service/Forms/FormResponseImportServiceTest.php (testThreeResponsesBecomeThreePendingReactionsOnce: three pending reactions with the consultation set) (phpunit)
+
 - **GIVEN** a linked form with 3 responses
 - **WHEN** the responses are imported
 - **THEN** 3 `ConsultationReaction` objects exist with `moderationStatus: pending` and the `consultation` ref set
@@ -109,6 +115,9 @@ the registry's mail linked-type id, on exactly `Meeting`, `Decision`, `AgendaIte
 `ActionItem`, and SHALL bump the register `version` in the same change.
 
 #### Scenario: The Mail sidebar offers the four schemas
+
+@e2e exclude register configuration the Mail sidebar reads; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testExactlyTheFourSchemasWithAnEmailSurfaceAreMailLinkable) (phpunit)
+
 - **GIVEN** the register has been re-imported after the version bump
 - **WHEN** a user opens the Mail sidebar's link action on an email
 - **THEN** `meeting`, `decision`, `agenda-item` and `action-item` are offered as link targets
@@ -138,6 +147,9 @@ declare `mailObjectTemplate`.
 - **AND** no lifecycle notification, publication or voting side effect fires
 
 #### Scenario: Exactly one schema is creatable from email
+
+@e2e exclude register configuration; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testOnlyADraftDecisionCanBeCreatedFromAMail) (phpunit)
+
 - **GIVEN** the register JSON after this change
 - **WHEN** all `mailObjectTemplate` declarations are collected
 - **THEN** exactly one exists, on the `Decision` schema

@@ -216,6 +216,8 @@ A member SHALL be able to subscribe on the user settings page, and a resident th
 The app SHALL record an event when an agenda is published or changed, when a paper is added to a meeting whose agenda is published, and when a decision or minutes are published, with the body, the meeting, a one-line summary and whether residents may hear of it.
 
 #### Scenario: A changed agenda
+
+@e2e exclude a recorded event, not a page; proven by tests/Unit/Service/PublicationEventRecorderTest.php (testAChangedAgenda: one agenda event 'Agenda changed: item 4 added' for the meeting and its body) (phpunit)
 - GIVEN the published agenda of the council meeting of 14 October
 - WHEN the griffier adds item 4, Motie vreemd aan de orde
 - THEN an event "Agenda changed: item 4 added" is recorded for that meeting and body
@@ -275,6 +277,8 @@ Publishing a theme SHALL use the existing publication path with the publication 
 A nightly run SHALL republish every active public theme whose timeline changed since its last version. A concluded theme SHALL not be republished.
 
 #### Scenario: A new decision joins the story
+
+@e2e exclude a nightly job, not a page; proven by tests/Unit/Service/ThemeRefreshServiceTest.php (testOnlyAnActivePublicThemeWithAChangedTimelineIsRepublished: the pool theme is republished with the construction decision) (phpunit)
 - GIVEN the council adopted and published the construction decision for the pool
 - WHEN the nightly run passes
 - THEN the published theme's timeline includes the construction decision

@@ -38,12 +38,16 @@ SHALL be required to add a meeting kind.
 
 #### Scenario: A gremium defines a meeting kind that no enum contains
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAMeetingReferencesAMeetingTypeInsteadOfAnEnumValue: meeting-type is its own schema, meeting.type references it, no enum value added) (phpunit)
+
 - GIVEN a `GovernanceBody` "Pub quiz"
 - WHEN an administrator creates a `MeetingType` "Pub quiz night" on that body
 - THEN a `Meeting` can be created referencing it
 - AND no value was added to any enum, and no schema was added
 
 #### Scenario: A meeting type belongs to exactly one body
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAMeetingTypeBelongsToExactlyOneBody: governanceBody is required and a single reference) (phpunit)
 
 - GIVEN a `MeetingType` whose `governanceBody` is the Management team
 - WHEN the meeting-type picker is opened on a Development team meeting
@@ -161,6 +165,8 @@ hold types is defined by the position, not globally.
 
 #### Scenario: A board declares that it has a president
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAPositionExistsOnOneBodyWithOneSeat: a position type is declared on one body, one seat by default) (phpunit)
+
 - GIVEN a `GovernanceBody` of `bodyType: executive-board`
 - WHEN an administrator adds a `PositionType` "President" with `seats: 1`
 - THEN the position exists on that body only
@@ -208,6 +214,8 @@ Both `Membership` and `PositionHold` SHALL carry an `endDate`, and the two SHALL
 be independent.
 
 #### Scenario: Council member until A, faction leader until B
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testMembershipAndPositionHoldHaveSeparateEndDates: membership and hold each carry their own endDate) (phpunit)
 
 - GIVEN a `Membership` on the council with `endDate` 2030-03-01
 - AND a `PositionHold` on the faction-leader position with `endDate` 2027-09-01
@@ -283,6 +291,8 @@ The navigation label "Factions & bodies" SHALL be replaced by a single label, so
 the UI stops implying two concepts where the data has one.
 
 #### Scenario: A faction leader needs no new schema
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAFactionLeaderIsAPositionHoldNotANewSchema: faction is a bodyType, position-hold exists, no fractie schemas) (phpunit)
 
 - GIVEN a `GovernanceBody` with `bodyType: faction`
 - WHEN a faction leader is recorded

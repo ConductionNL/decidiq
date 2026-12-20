@@ -32,6 +32,8 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 
 #### Scenario: Traject runs the full statutory flow
 
+@e2e exclude a register contract; proven by tests/Unit/Service/WorksCouncilConsultationRegisterTest.php (testTheFullStatutoryFlowIsADeclaredWalk: received>in-progress>consultationMeeting>adopted>sent>decision-received>completed all declared, ending terminal; the English names of ontvangen ... afgerond) (phpunit)
+
 - GIVEN a ConsultationRequest in lifecycle `ontvangen`
 - WHEN the OR takes it in behandeling, treats it in an overlegvergadering, formally adopts the advies, and sends it
 - THEN each transition `ontvangen → in-behandeling → overlegvergadering → vastgesteld → verzonden` is accepted by the declared transition map
@@ -45,6 +47,8 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 - AND a traject that does consult transitions `in-behandeling → achterbanraadpleging → overlegvergadering`
 
 #### Scenario: Invalid transition rejected declaratively
+
+@e2e exclude a register contract; proven by tests/Unit/Service/WorksCouncilConsultationRegisterTest.php (testNoTransitionLeavesACompletedOrWithdrawnTraject: no declared transition leaves completed or withdrawn) (phpunit)
 
 - GIVEN a ConsultationRequest in lifecycle `afgerond`
 - WHEN any user attempts to set the lifecycle back to `in-behandeling`
@@ -96,6 +100,8 @@ The system SHALL generate the formal advies/instemming document from the Consult
 - AND the document is linked as `responseDocument` on the traject
 
 #### Scenario: Honest fallback without Docudesk
+
+@e2e exclude a service contract; proven by tests/Unit/Service/ConsultationResponseDocumentServiceTest.php (testWithoutFilinqThePdfFallsBackToMarkdownAndSaysSo: the markdown document is stored and the answer says the renderer was unavailable; filinq has taken Docudesk's place) (phpunit)
 
 - GIVEN the same traject on an instance without the Docudesk app
 - WHEN the secretaris triggers "Generate response document" with the PDF format

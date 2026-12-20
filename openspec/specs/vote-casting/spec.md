@@ -93,6 +93,8 @@ When a `VotingRound` resolves a `DecisionStage` of `method=vote`, the `Vote` obj
 
 #### Scenario: Casting votes resolves the linked stage
 
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserStageOutcomeTest.php (testResultMapsToTheStageOutcome: the stage outcome follows the round result, decided and stamped) (phpunit)
+
 - **GIVEN** a `method=vote` DecisionStage linked to an open VotingRound
 - **WHEN** participants cast their votes and the round closes with `result=adopted`
 - **THEN** the stage outcome derives to `adopted` from the round with no separate per-stage tally
@@ -140,6 +142,8 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 
 #### Scenario: A person outside the meeting
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testAWrongEntryRefusesTheWholeList: 400 naming the participant, nothing written) (phpunit)
+
 - GIVEN a list with three members of M and one participant of another meeting
 - WHEN `griffier1` posts it
 - THEN the response is 400 and names the one unknown participant
@@ -155,6 +159,8 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 - AND Bakker's own vote is unchanged
 
 #### Scenario: No names on a secret ballot
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testOnlyAnOpenPublicRollCallTakesNames: a secret round refuses with 'A secret ballot cannot be recorded by name.') (phpunit)
 
 - GIVEN an open round with `isSecret: true`
 - WHEN anyone posts recorded votes to it

@@ -11,6 +11,8 @@ The system MUST provide a `GoverningDocument` OpenRegister schema (Schema.org `D
 
 #### Scenario: Create the reglement van orde of a gemeenteraad
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/GoverningDocumentScenariosRegisterTest.php (testTheRulesOfProcedureOfACouncilFitAndStartInForce) (phpunit)
+
 - GIVEN a staff user and the governance body "Gemeenteraad Amsterdam"
 - WHEN they create a GoverningDocument with type `reglement-van-orde`, citeertitel "Reglement van orde gemeenteraad Amsterdam" and governingBody "Gemeenteraad Amsterdam"
 - THEN an OpenRegister object MUST be created in the decidesk register with the `governing-document` schema in lifecycle state `geldend`
@@ -18,11 +20,15 @@ The system MUST provide a `GoverningDocument` OpenRegister schema (Schema.org `D
 
 #### Scenario: Citeertitel and governing body are required
 
+@e2e exclude a register contract; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testADocumentNeedsItsCitationTitleAndGoverningBody: citationTitle and governingBody required on governing-document) (phpunit)
+
 - GIVEN a staff user creating a GoverningDocument
 - WHEN they submit without a citeertitel or without a governingBody reference
 - THEN OpenRegister schema validation MUST reject the request and no object is created
 
 #### Scenario: Undeclared lifecycle transition rejected
+
+@e2e exclude a declared lifecycle, not a page; proven by tests/Unit/Settings/GoverningDocumentScenariosRegisterTest.php (testALapsedDocumentCannotComeBackIntoForce) (phpunit)
 
 - GIVEN a GoverningDocument in state `vervallen`
 - WHEN a transition back to `geldend` is attempted
@@ -34,12 +40,16 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 
 #### Scenario: Create a statutenwijziging version from an enacted decision
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/GoverningDocumentScenariosRegisterTest.php (testAnAmendmentVersionFromAnEnactedDecisionFitsAsADraft: payload fits, initial draft, document and decision by UUID); the file attachment is OpenRegister's file abstraction (phpunit)
+
 - GIVEN a GoverningDocument "Statuten Vereniging van Nederlandse Gemeenten" with a sealed version 1 and an enacted Decision "Besluit statutenwijziging VNG 2021"
 - WHEN staff create GoverningDocumentVersie 2 with vastgesteldDoor pointing at that Decision, inwerkingtreding 2022-01-01, aktedatum 2021-12-15, notaris "mr. A. de Wit", and an attached consolidated-text document
 - THEN a `governing-document-versie` object MUST be created in state `concept` referencing the document and the Decision by UUID
 - AND the version's consolidated text MUST be stored via OpenRegister's file abstraction
 
 #### Scenario: Amendment version without enacting decision refused
+
+@e2e exclude a save-guard contract; proven by tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testAnAmendmentWithoutItsDecisionIsStoppedBeforeItIsSaved: create stopped, message names the enacting decision) and tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAnAmendmentWithoutItsEnactingDecisionIsRefused: refusal names determinedBy) (phpunit)
 
 - GIVEN a GoverningDocument with one sealed version
 - WHEN staff attempt to create a second GoverningDocumentVersie without a `vastgesteldDoor` Decision reference
@@ -48,11 +58,15 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 
 #### Scenario: Constitutive first version may omit the decision link
 
+@e2e exclude a service contract; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAConstitutiveFirstVersionMayOmitTheDecision: version 1 with a deed date and no determinedBy is accepted) and tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheDeedOfDivisionAndTheRulesOfProcedureAreSeeded: the splitsingsakte version stores deedDate) (phpunit)
+
 - GIVEN a new GoverningDocument "Splitsingsakte VvE Parkstaete" with no versions
 - WHEN staff create version 1 without `vastgesteldDoor` but with aktedatum 2005-06-01 and notaris "mr. B. Jansen"
 - THEN the version MUST be accepted and stored with the notarial-deed metadata
 
 #### Scenario: Version numbers are unique per document
+
+@e2e exclude a service contract; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testADuplicateVersionNumberIsRefused: a second version 2 of the same document is refused, 'already has a version 2') (phpunit)
 
 - GIVEN a GoverningDocument whose latest version has versienummer 2
 - WHEN staff attempt to create another version with versienummer 2 for the same document
@@ -64,6 +78,8 @@ The system MUST seal a GoverningDocumentVersie when it transitions to `in-werkin
 
 #### Scenario: Editing a sealed version refused
 
+@e2e exclude a save-guard contract; proven by tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testEditingTheEffectiveDateOfASealedVersionIsStopped: the update is stopped before save, message names the sealed in-effect state) (phpunit)
+
 - GIVEN a GoverningDocumentVersie in state `in-werking`
 - WHEN any user (including an admin) attempts to change its inwerkingtreding date or replace its consolidated-text document
 - THEN the write MUST be rejected with an error naming the sealed state
@@ -71,12 +87,16 @@ The system MUST seal a GoverningDocumentVersie when it transitions to `in-werkin
 
 #### Scenario: Correction happens as a new version
 
+@e2e exclude a save rule and a succession job, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAFrozenFieldOfASealedVersionCannotChange, testAnAmendmentWithoutItsEnactingDecisionIsRefused) and tests/Unit/Service/GoverningDocument/GoverningDocumentSuccessionTest.php (testThePredecessorIsSupersededOnceTheSuccessorHolds) (phpunit)
+
 - GIVEN a sealed GoverningDocumentVersie 2 containing a text error
 - WHEN staff process the correction
 - THEN they MUST create GoverningDocumentVersie 3 with vastgesteldDoor pointing at the rectifying decision
 - AND version 2 MUST remain unchanged and transition to `vervangen` when version 3 takes force
 
 #### Scenario: External capability references a sealed version
+
+@e2e exclude a save rule, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAFrozenFieldOfASealedVersionCannotChange: version number, effective date, decision, deed fields frozen) and tests/Unit/Listener/SealedObjectFileWriteListenerTest.php (phpunit)
 
 - GIVEN a sealed GoverningDocumentVersie referenced by UUID from another object (e.g. a Decision citation)
 - WHEN the referencing object is read at any later time
@@ -87,6 +107,8 @@ The system MUST seal a GoverningDocumentVersie when it transitions to `in-werkin
 The system MUST resolve, for any GoverningDocument and any date X, which GoverningDocumentVersie is in force on that date: the version with the latest `inwerkingtreding` less than or equal to X whose state is `in-werking`, or `vervangen` by a version taking force after X, and whose `vervaldatum` (if set) is after X; if the document itself is `vervallen` on X or no version qualifies, the resolution MUST return "no version in force". The resolution MUST be deterministic and exposed as a service method other capabilities can call, as a GET endpoint, and in the UI as a version timeline with a "geldend op" date control. Activation validation MUST refuse sealing a version whose `inwerkingtreding` is not after the inwerkingtreding of the currently latest sealed version, so in-force resolution can never be ambiguous.
 
 #### Scenario: Resolve the version in force on a historical date
+
+@e2e exclude a service contract; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAHistoricalDateResolvesTheVersionThenInForce: versions 1990-05-01 and 2022-01-01, date 2021-06-15 resolves v1) (phpunit)
 
 - GIVEN a GoverningDocument with sealed versions 1 (inwerkingtreding 1990-05-01) and 2 (2022-01-01)
 - WHEN the in-force resolution is asked for date 2021-06-15
@@ -101,6 +123,8 @@ The system MUST resolve, for any GoverningDocument and any date X, which Governi
 - THEN it MUST return "no version in force"
 
 #### Scenario: Out-of-order activation refused
+
+@e2e exclude a save rule, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testPuttingAVersionInEffectOutOfOrderIsRefused) (phpunit)
 
 - GIVEN a GoverningDocument whose latest sealed version has inwerkingtreding 2022-01-01
 - WHEN staff attempt to seal a new version with inwerkingtreding 2021-06-01
@@ -118,6 +142,8 @@ The system MUST define one simple, canonical governing-document reference shape 
 - AND the Decision detail page renders the citation as a link navigating to the governing-document detail page
 
 #### Scenario: Existing decisions remain valid after the additive delta
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheDecisionCitationIsOptionalAndCarriesTheReferenceShape) (phpunit)
 
 - GIVEN Decisions created before this change with no `citesGoverningDocuments` set
 - WHEN the updated `decision` schema version is imported
@@ -166,6 +192,8 @@ Governing documents and their versions MUST be internal by default: readable by 
 
 #### Scenario: Public predicate without a sealed version exposes nothing
 
+@e2e exclude a service answer, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAPublicDocumentWithOnlyADraftVersionHasNoPublicView) (phpunit)
+
 - GIVEN a GoverningDocument with `isPublic=true` whose only version is in state `concept`
 - WHEN an anonymous visitor requests the public view
 - THEN the document MUST NOT be exposed (server-side eligibility)
@@ -176,11 +204,15 @@ The system MUST notify members of the owning governance body's organisation when
 
 #### Scenario: Members notified when a statutenwijziging takes effect
 
+@e2e exclude a notification declared in the register, not a page; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheNotificationFiresOnlyWhenAVersionTakesEffect) (phpunit)
+
 - GIVEN a GoverningDocumentVersie of the VNG statuten in state `vastgesteld`
 - WHEN it transitions to `in-werking`
 - THEN the notification rule fires an NC notification to `object-acl` readers and the `decidesk-members` group with the nl/en new-effective-version subject
 
 #### Scenario: No notification on non-effective transitions
+
+@e2e exclude a notification declared in the register, not a page; proven by tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php (testTheNotificationFiresOnlyWhenAVersionTakesEffect: the condition is status in-effect from adopted only) (phpunit)
 
 - GIVEN a GoverningDocumentVersie transitioning from `concept` to `vastgesteld`
 - WHEN the notification evaluation runs

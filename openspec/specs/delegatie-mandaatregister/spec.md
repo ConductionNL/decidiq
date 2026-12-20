@@ -18,17 +18,23 @@ The system MUST provide a `Bevoegdheidstoedeling` OpenRegister schema in the dec
 
 #### Scenario: Register a mandaat traced to its mandaatbesluit
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testAMandateTracedToItsGrantingDecisionFits: the mandate payload fits, body and decision are UUID references) (phpunit)
+
 - GIVEN the governance body "College van B&W" and a seed Decision "Algemeen mandaatbesluit 2026"
 - WHEN staff create a Bevoegdheidstoedeling with type `mandaat`, delegans = College van B&W, delegatarisFunctie "gemeentesecretaris", onderwerp "afdoening subsidieaanvragen", financieelPlafond 25000, besluit = that Decision, geldigVanaf 2026-01-01
 - THEN a `bevoegdheidstoedeling` object MUST be created in the decidesk register referencing the GovernanceBody and Decision by UUID
 
 #### Scenario: Missing authorizing decision refused
 
+@e2e exclude a save refusal, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testADelegationNeedsItsGrantingDecision: decision required) and tests/Unit/Listener/OndermandaatGuardListenerTest.php (testAToedelingWithoutADelegatarisIsStoppedBeforeItIsSaved) (phpunit)
+
 - GIVEN a staff user creating a Bevoegdheidstoedeling
 - WHEN they submit without a `besluit` reference or without any delegataris field
 - THEN OpenRegister schema validation MUST reject the request and no object is created
 
 #### Scenario: Register fragment is additive
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testTheDelegationSchemaComesOnlyFromFragments: the base register declares no delegation schema; fragment 54 and its rename in 86 carry it) (phpunit)
 
 - GIVEN a decidiq installation upgrading to this change
 - WHEN the register configuration is loaded
@@ -41,12 +47,16 @@ The `Bevoegdheidstoedeling` schema MUST declare its status workflow exclusively 
 
 #### Scenario: Toedeling comes into force and is later revoked
 
+@e2e exclude a declared lifecycle, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testADelegationComesIntoForceAndIsRevokedByADecision) and tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove) (phpunit)
+
 - GIVEN a Bevoegdheidstoedeling in status `concept`
 - WHEN staff set it to `van-kracht`, and later revoke it selecting the Decision "Intrekkingsbesluit mandaat inkoop 2026"
 - THEN the object transitions `concept → van-kracht → ingetrokken`
 - AND `ingetrokkenDoor` references that revoking Decision by UUID
 
 #### Scenario: Undeclared transition rejected declaratively
+
+@e2e exclude a declared lifecycle, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testAWithdrawnDelegationCannotComeBackIntoForce: withdrawn is terminal, no edge back to effective) (phpunit)
 
 - GIVEN a Bevoegdheidstoedeling in status `ingetrokken`
 - WHEN any user attempts to set the status back to `van-kracht`
@@ -111,6 +121,8 @@ The system MUST make the public delegatie- en mandaatregister available through 
 
 #### Scenario: Intrekking is live on the public register
 
+@e2e exclude the public read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testARevocationIsLiveOnThePublicRead: the rule matches publication dates of the live object only, never status) (phpunit)
+
 - GIVEN a published toedeling in status `van-kracht`
 - WHEN staff revoke it (status `ingetrokken`, `ingetrokkenDoor` set)
 - THEN the next anonymous read shows status `ingetrokken` without any republish step
@@ -135,6 +147,8 @@ The existing `Decision` schema MUST gain a nullable `bevoegdheidsgrondslag` prop
 
 #### Scenario: No enforcement without or outside a mandate
 
+@e2e exclude absence of a guard, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testADecisionIsNeverGatedOnItsAuthorityBasis: optional, no lifecycle guard, no lib reader) (phpunit)
+
 - GIVEN a Decision with no bevoegdheidsgrondslag, and another Decision referencing an `ingetrokken` toedeling
 - WHEN either Decision is created, transitioned, or enacted
 - THEN no block, error, or warning is raised on account of the bevoegdheidsgrondslag
@@ -153,6 +167,8 @@ Expiry reminders MUST be declared exclusively via the canonical `x-openregister-
 - THEN the responsible staff recipients receive a Nextcloud notification naming the toedeling and its expiry date
 
 #### Scenario: Terminal and open-ended toedelingen stay silent
+
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testWithdrawnAndOpenEndedDelegationsGetNoExpiryReminder: both filters evaluated on the two rows) (phpunit)
 
 - GIVEN an `ingetrokken` toedeling with geldigTot 10 days from now and a `van-kracht` toedeling without geldigTot
 - WHEN the scheduled notification trigger evaluates
@@ -207,6 +223,8 @@ The register MUST answer, for an account, an act key, an optional amount in euro
 - THEN the member is authorised and the non-member gets `no-allocation`
 
 #### Scenario: An empty act list covers nothing
+
+@e2e exclude authority check with no screen of its own; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testAnEmptyActListCoversNothing) (phpunit)
 
 - GIVEN an effective toedeling naming alice with an empty `acts` list
 - WHEN alice is checked for any act

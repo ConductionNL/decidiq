@@ -76,6 +76,8 @@ never modify or delete the source register.
 - **THEN** no duplicate objects are created (matched by the `ori:<source-uuid>` tag) and the final counts equal the first run's
 
 #### Scenario: Dangling reference is reported, not dropped
+
+@e2e exclude an import report, not a page; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testADanglingReferenceIsReportedNotImported: nothing imported, the problem names the missing meeting) (phpunit)
 - **GIVEN** a source `agendapunt` whose `vergadering` slug matches no source meeting
 - **WHEN** the import runs
 - **THEN** the object is reported as unresolvable (and fails the run in strict mode) instead of being silently skipped or imported with a null meeting

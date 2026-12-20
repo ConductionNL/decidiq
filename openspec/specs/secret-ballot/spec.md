@@ -18,6 +18,9 @@ The backend SHALL refuse to expose the `value` field and the voter Participant r
 - **THEN** each Vote in the response has `value: "anonymous"` and no Participant relation; only `castAt`, `weight`, `isProxy`, and aggregate counts on the `VotingRound` are returned
 
 #### Scenario: Public user queries a secret round's aggregate counts
+
+@e2e exclude a read service with no screen of its own; proven by tests/Unit/Service/VoteBreakdownServiceTest.php (testASecretRoundShowsOnlyTotals: totals returned, no member or faction breakdown) (phpunit)
+
 - **GIVEN** a closed `VotingRound` with `isSecret: true`
 - **WHEN** any authenticated user calls `GET /api/voting-rounds/{id}`
 - **THEN** `votesFor`, `votesAgainst`, `votesAbstain`, and `result` are returned normally; no per-voter breakdown is included in the response

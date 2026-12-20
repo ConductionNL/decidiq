@@ -15,6 +15,8 @@ Installing or upgrading the app SHALL therefore create registers and schemas and
 
 #### Scenario: A fresh install seeds nothing
 
+@e2e exclude a property of the shipped register, not of a page; proven by tests/Unit/Settings/SeedProfilesRegisterTest.php (testTheInstalledRegisterCarriesNoSeedData) (phpunit)
+
 - **WHEN** the app is installed and `SettingsService::loadConfiguration()` runs
 - **THEN** the merged configuration carries no `x-openregister.seedData` key
 - **AND** no example object is created
@@ -68,10 +70,14 @@ SHALL reject the whole pick.
 
 #### Scenario: A pick is persisted
 
+@e2e exclude a setup endpoint with no page of its own; proven by tests/Unit/Controller/SetupControllerTest.php (testTheChoiceIsPersisted: stored and echoed) (phpunit)
+
 - **WHEN** an administrator posts `example_profile: municipality`
 - **THEN** the value is stored and echoed back
 
 #### Scenario: An unknown set is refused
+
+@e2e exclude a setup endpoint refusal; proven by tests/Unit/Controller/SetupControllerTest.php (testAnUnknownSetIsRejectedRatherThanStored: 400, nothing stored) (phpunit)
 
 - **WHEN** an administrator posts an id no descriptor declares
 - **THEN** the response is 400 and nothing is stored
@@ -88,6 +94,8 @@ Running the action with no set chosen SHALL be refused with 400 rather than defa
 
 #### Scenario: Loading reports what landed
 
+@e2e exclude a setup action answer; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadReportsHowMuchLanded) (phpunit)
+
 - **WHEN** an administrator runs `load-example-set` after choosing a set
 - **THEN** the response names a non-zero object count
 
@@ -98,10 +106,14 @@ Running the action with no set chosen SHALL be refused with 400 rather than defa
 
 #### Scenario: Loading without a choice refuses
 
+@e2e exclude a setup action refusal; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadingWithoutAChoiceRefusesRatherThanGuessing: 400, install never called) (phpunit)
+
 - **WHEN** the action runs and no set has been chosen
 - **THEN** the response is 400 and no object is created
 
 #### Scenario: A failed import leaves the step open
+
+@e2e exclude a setup action failure path; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED) (phpunit)
 
 - **WHEN** the import throws
 - **THEN** the response reports the failure
@@ -119,6 +131,8 @@ Choosing it alongside a set SHALL NOT be an error: the set wins.
 
 #### Scenario: Choosing none closes the wizard
 
+@e2e exclude setup step state, not a page; proven by tests/Unit/Controller/SetupControllerTest.php (testChoosingNoneClosesTheStepWithoutRunningAnything, testSkippingClosesBOTHStepsOrTheWizardNeverCloses) (phpunit)
+
 - **WHEN** an administrator chooses `none`
 - **THEN** both setup steps report `done: true`
 - **AND** no object is created
@@ -133,10 +147,14 @@ Descriptors SHALL live in `lib/Settings/profiles/`, not `lib/Settings/`, because
 
 #### Scenario: Importing a set leaves the register untouched
 
+@e2e exclude a property of the shipped descriptors; proven by tests/Unit/Settings/SeedProfilesRegisterTest.php (testNoExampleSetDeclaresTheRegister: no descriptor declares components.registers, so the import cannot rewrite it) (phpunit)
+
 - **WHEN** an example set is imported
 - **THEN** the register's `application`, version and `authorization` are unchanged
 
 #### Scenario: Every seed resolves its own register
+
+@e2e exclude a property of the shipped descriptors; proven by tests/Unit/Settings/SeedProfilesRegisterTest.php (testEverySeedNamesTheDecidiqRegisterAndItsSchema) (phpunit)
 
 - **WHEN** a shipped example set is read
 - **THEN** every object carries `@self` naming the `decidiq` register and its own schema slug
@@ -146,6 +164,8 @@ Descriptors SHALL live in `lib/Settings/profiles/`, not `lib/Settings/`, because
 The set id arrives from an HTTP request. The system SHALL resolve a descriptor by matching the id declared INSIDE each file, and SHALL NOT build a path by concatenating the id.
 
 #### Scenario: A traversal id resolves to nothing
+
+@e2e exclude a service refusal; proven by tests/Unit/Service/SeedProfileServiceTest.php (testASetIdCannotEscapeTheProfileDirectory) (phpunit)
 
 - **WHEN** an id such as `../../config/config` is submitted
 - **THEN** it is not recognised as a set and the import throws

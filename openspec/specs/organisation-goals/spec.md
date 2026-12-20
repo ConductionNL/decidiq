@@ -18,12 +18,18 @@ Organisation Goals give a governance body (council, board, department, committee
 The system MUST provide a `Goal` schema (slug `goal`) with required properties `title`, `description`, `horizon`, `body`, `deadline`, and `status`, and optional properties `owner`, `startDate`, `targetValue`, `currentValue`, `unit`, and `parentGoal`.
 
 #### Scenario: Creating a minimal goal
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testAMinimalGoalFitsAndStartsAsDraft: minimal payload fits, initial state draft, title/body/deadline required) (phpunit)
+
 - GIVEN a griffie/secretariat user with write access to the decidesk register
 - WHEN they create a `Goal` object with `title`, `description`, `horizon: "annual"`, `body: <GovernanceBody uuid>`, and `deadline: "2027-01-01"`
 - THEN the object is created with `status` defaulted to its initial lifecycle state
 - AND omitting `title`, `body`, or `deadline` is rejected by OpenRegister schema validation
 
 #### Scenario: Goal horizon spans every planning cadence
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testTheHorizonSpansEveryCadence: multi-year, annual and quarterly all fit) (phpunit)
+
 - GIVEN the `horizon` property's enum `["multi-year", "annual", "quarterly"]`
 - WHEN a Goal is created for a multi-year strategic objective, an annual departmental target, or a quarterly council target
 - THEN all three are representable without a schema change
@@ -37,6 +43,9 @@ The system MUST let a Goal reference its responsible `owner` (→ Person) and th
 - THEN the goal is scoped to that department exactly as a goal referencing a `bodyType: "legislative"` council would be scoped to the council
 
 #### Scenario: Goal without a named owner is still valid
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testAGoalWithoutAnOwnerIsValid: owner nullable and not required) (phpunit)
+
 - GIVEN `owner` is optional (a goal may be collectively owned by a body before an individual is assigned)
 - WHEN a Goal is created with `body` set and `owner` omitted
 - THEN the object is created successfully
@@ -45,12 +54,18 @@ The system MUST let a Goal reference its responsible `owner` (→ Person) and th
 The system MUST declare the Goal `status` lifecycle via `x-openregister-lifecycle` (ADR-031) with states `draft`, `active`, `at-risk`, `achieved`, and `abandoned`; `achieved` and `abandoned` MUST be terminal; no application-level state-machine service MUST be introduced for this transition logic.
 
 #### Scenario: Guarded transition
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testOnlyDeclaredTransitionsAreAllowed: active to draft undeclared, active to achieved declared) (phpunit)
+
 - GIVEN a Goal with `status: "active"`
 - WHEN a user attempts to set `status` directly to `"draft"`
 - THEN OpenRegister's lifecycle guard rejects the transition because it is not declared in the `transitions` array
 - AND a valid transition (e.g. `active` → `achieved`) is accepted
 
 #### Scenario: Terminal state has no outgoing transition
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testTerminalStatesHaveNoOutgoingTransition: no transition leaves achieved or abandoned) (phpunit)
+
 - GIVEN a Goal with `status: "achieved"` or `status: "abandoned"`
 - WHEN any further status transition is attempted
 - THEN it is rejected — no transition is declared from a terminal state
@@ -59,11 +74,17 @@ The system MUST declare the Goal `status` lifecycle via `x-openregister-lifecycl
 The system MUST declare a progress aggregation on `Goal` via `x-openregister-aggregations` and `x-openregister-calculations` (ADR-031) that counts linked `governance-commitment` and `action-item` objects (total and settled/completed) referencing the goal, without a new PHP aggregation service. The retired `toezegging` schema MUST NOT be counted.
 
 #### Scenario: Progress reflects linked commitments
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testProgressCountsLinkedCommitmentsAndActionItems: linked and settled (disposed) commitment aggregates) (phpunit)
+
 - GIVEN a Goal with two linked `governance-commitment` objects (`goal` = the Goal's id), one `lifecycle: "disposed"` and one `lifecycle: "open"`
 - WHEN the Goal's aggregated `linkedCommitmentCount` and `settledCommitmentCount` fields are read
 - THEN `linkedCommitmentCount` is 2 and `settledCommitmentCount` is 1
 
 #### Scenario: Progress reflects linked action items
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testProgressCountsLinkedCommitmentsAndActionItems: linked and completed action item aggregates) (phpunit)
+
 - GIVEN a Goal with three linked `ActionItem` objects (`goal` = the Goal's id), two `taskStatus: "completed"` and one `taskStatus: "open"`
 - WHEN the Goal's aggregated `linkedActionItemCount` and `completedActionItemCount` fields are read
 - THEN `linkedActionItemCount` is 3 and `completedActionItemCount` is 2
@@ -72,12 +93,18 @@ The system MUST declare a progress aggregation on `Goal` via `x-openregister-agg
 The system MUST let a Goal reference a `parentGoal` (→ Goal, self-referential, nullable), and MUST declare a direct-child rollup aggregation (count of Goals whose `parentGoal` equals the current Goal's id) so an organisation-wide goal can see how many department/quarterly goals cascade from it.
 
 #### Scenario: Department goal cascades from an org-wide goal
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testTheCascadeIsSingleLevel: childGoalCount counts goals whose parentGoal is this goal) (phpunit)
+
 - GIVEN an org-wide Goal G1 (`body.bodyType: "legislative"`, `horizon: "multi-year"`)
 - AND a department Goal G2 (`body.bodyType: "operational"`, `horizon: "annual"`, `parentGoal: G1.id`)
 - WHEN G1's aggregated `childGoalCount` field is read
 - THEN it is at least 1
 
 #### Scenario: Multi-level cascade is out of scope
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testTheCascadeIsSingleLevel: only direct children are counted) (phpunit)
+
 - GIVEN a quarterly Goal G3 with `parentGoal: G2.id` (G2 itself has `parentGoal: G1.id`)
 - WHEN G1's aggregated `childGoalCount` is read
 - THEN G3 is NOT counted (only direct children of G1 are) — a deeper cascade is explicitly deferred (see proposal.md Out of Scope)
@@ -86,6 +113,9 @@ The system MUST let a Goal reference a `parentGoal` (→ Goal, self-referential,
 The system MUST add an optional, nullable `goal` property (→ Goal) to the `Toezegging` schema (register.d/45) so a commitment can declare which goal it serves.
 
 #### Scenario: Commitment linked to a goal
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OrganisationGoalRegisterTest.php (testACommitmentMayReferenceAGoal: goal reference, optional) (phpunit)
+
 - GIVEN a Goal G and a Toezegging created with `goal: G.id`
 - WHEN the Toezegging is read back
 - THEN its `goal` reference resolves to G

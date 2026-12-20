@@ -398,6 +398,8 @@ and SHALL fail when the number of primary top-level entries (entries with no
 - WHEN the nav-ceiling check runs
 - THEN it reports pass and prints the primary, footer, and settings entry counts
 
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-1: six primary entries give no failure and a primary list of six) (vitest)
+
 #### Scenario: A merged menu over the ceiling fails
 
 - GIVEN the effective merged menu has 7 or more primary top-level entries
@@ -405,11 +407,15 @@ and SHALL fail when the number of primary top-level entries (entries with no
 - THEN it exits non-zero
 - AND the failure output names the ceiling (6), the actual primary count, and the offending entry ids
 
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-2: seven entries give one failure naming the ceiling 6, the count 7 and the offending id) (vitest)
+
 #### Scenario: Footer and settings entries do not count against the ceiling
 
 - GIVEN the merged menu includes entries carrying `section: "footer"` or `section: "settings"`
 - WHEN the nav-ceiling check computes the primary count
 - THEN those entries are excluded from the primary count and reported separately
+
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-3: footer and settings entries are excluded from the primary count and listed separately) (vitest)
 
 ### Requirement: REQ-NAV-008 Every fragment top-level menu entry must be explicitly placed
 
@@ -431,11 +437,15 @@ entry is a defect even while the count happens to stay at or under 6.
 - WHEN the nav-ceiling check runs
 - THEN it exits non-zero and names the fragment file and the unplaced entry id
 
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-4: an unplaced entry fails naming the fragment file and the entry id) (vitest)
+
 #### Scenario: A relocated fragment entry is placed
 
 - GIVEN a fragment declares a top-level menu entry whose id is a key in `menu-layout.json#relocations`
 - WHEN the nav-ceiling check runs
 - THEN that entry is treated as placed and does not trigger an unplaced-entry failure
+
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-5: a relocations key clears the unplaced failure) (vitest)
 
 #### Scenario: A removed fragment entry is placed
 
@@ -443,11 +453,15 @@ entry is a defect even while the count happens to stay at or under 6.
 - WHEN the nav-ceiling check runs
 - THEN that entry is treated as placed and does not trigger an unplaced-entry failure
 
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-6: a removals id clears the unplaced failure) (vitest)
+
 #### Scenario: A settings-lifted fragment entry is placed
 
 - GIVEN a fragment declares a top-level menu entry whose id is listed in `menu-layout.json#settingsSection`, OR the entry itself declares `section: "settings"`
 - WHEN the nav-ceiling check runs
 - THEN that entry is treated as placed and does not trigger an unplaced-entry failure
+
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-7a, TC-7b: a settingsSection id, or the entry's own section settings, clears the unplaced failure) (vitest)
 
 ### Requirement: REQ-NAV-013 The nav-ceiling check carries a positive control
 
@@ -463,12 +477,16 @@ unproven — a check that never ran would look identical.
 - WHEN the check's evaluation function runs against that fixture
 - THEN it reports at least one failure naming the fixture's unplaced entry id
 
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-4: the fixture with an empty layout reports the failure naming NewThing) (vitest)
+
 #### Scenario: Placing the same entry clears the positive-control failure
 
 - GIVEN the positive-control fixture from the previous scenario
 - WHEN the fixture's unplaced entry id is added to `relocations`, `removals`, or `settingsSection`
 - AND the check's evaluation function runs again
 - THEN it reports no failure for that entry
+
+@e2e exclude a build-time gate with no screen; proven by tests/vitest/navCeilingGate.spec.js (TC-5, TC-6, TC-7a: a relocation, a removal or a settingsSection entry for the same id clears it) (vitest)
 
 ### Requirement: REQ-SSP-001 Two structures are built from one manifest
 

@@ -51,5 +51,7 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 #### Scenario: The old schemas still hold their rows
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set planning-cycle-in-plain-words: declared, inactive, never hard-deleted) (phpunit)
+
 - **WHEN** the change is applied
 - **THEN** every source row is still readable under its original schema

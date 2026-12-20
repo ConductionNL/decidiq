@@ -104,6 +104,9 @@ the `<description>` licence sentence. The `<licence>` element SHALL NOT declare 
 (e.g. `agpl`) that contradicts those sources.
 
 #### Scenario: info.xml licence equals the repository licence
+
+@e2e exclude app store metadata, not a page; proven by tests/Unit/AppInfo/InfoXmlLicenceTest.php (testTheLicenceIsTheRepositoryLicence) (phpunit)
+
 - **GIVEN** the repository ships under EUPL-1.2 (`LICENSE`, `REUSE.toml`, `publiccode.yml`, SPDX
   headers)
 - **WHEN** `appinfo/info.xml` is read
@@ -111,6 +114,9 @@ the `<description>` licence sentence. The `<licence>` element SHALL NOT declare 
 - **AND** it does not declare `agpl` or any other licence that contradicts the repository.
 
 #### Scenario: description and metadata agree
+
+@e2e exclude app store metadata, not a page; proven by tests/Unit/AppInfo/InfoXmlLicenceTest.php (testEveryDescriptionNamesTheDeclaredLicence) (phpunit)
+
 - **GIVEN** the `info.xml` `<description>` states the app is EUPL-1.2 licensed
 - **WHEN** the `<licence>` element is compared to that statement
 - **THEN** the two agree (both EUPL-1.2).

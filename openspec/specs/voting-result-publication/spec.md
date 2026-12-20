@@ -53,6 +53,8 @@ The app SHALL automatically create a structured Nextcloud Files folder for a Mot
 - **THEN** `FileService.createFolder()` creates a folder at `motions/{motion-slug}/` linked to the Motion via `_files` AND a `stemresultaat.json` file is written with the VotingRound result summary
 
 #### Scenario: Rejected motion does not get a folder
+
+@e2e exclude a server-side close; proven by tests/Unit/Service/VotingRoundCloserTest.php (testRejectedMotionGetsNoDossierFolder: createFolder is never called) (phpunit)
 - **GIVEN** a VotingRound that closes with `result: "rejected"`
 - **WHEN** `VotingService::closeVotingRound()` records the result
 - **THEN** no folder is created for the Motion
