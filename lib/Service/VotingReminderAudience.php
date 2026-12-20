@@ -32,6 +32,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions as FindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Resolves the Nextcloud users a voting-deadline reminder should reach.
@@ -125,7 +126,7 @@ class VotingReminderAudience {
 				schema: 'voting-round',
 				targetId: $roundId
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return [];
 		}
 	}//end roundVotes()
@@ -208,7 +209,7 @@ class VotingReminderAudience {
 			}
 
 			$participants = $this->container->get(ParticipantResolver::class)->resolveMeetingParticipants(meetingId: $meetingId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not resolve the members to remind for a voting round',
 				['exception' => $e->getMessage()]
@@ -245,7 +246,7 @@ class VotingReminderAudience {
 	private function participantUserId(object $objectService, string $participantId): ?string {
 		try {
 			$entity = $objectService->find(id: $participantId, options: new FindOptions(register: 'decidiq', schema: 'participant'));
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

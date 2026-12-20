@@ -33,6 +33,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\BackgroundJob\ConvertPaperToPdfJob
@@ -40,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
  */
+#[UsesClass(RegisterOptions::class)]
 class ConvertPaperToPdfJobGuardsTest extends TestCase {
 
 	/**

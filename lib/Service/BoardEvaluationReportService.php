@@ -38,8 +38,10 @@ use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\FileService;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Generates + persists the board-evaluation report document.
@@ -75,6 +77,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
+	#[Override]
 	public function generate(string $evaluationId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
@@ -400,7 +403,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 			(new MeetingFileTree())->putFile(folderNode: $folderNode, name: $safeName, content: $content);
 
 			return $path . '/' . $safeName;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: board evaluation report write failed',
 				['fileName' => $fileName, 'error' => $e->getMessage()]

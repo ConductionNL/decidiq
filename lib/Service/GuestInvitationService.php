@@ -46,7 +46,9 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Invites a guest from outside to an ad hoc meeting.
@@ -103,6 +105,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 	 */
+	#[Override]
 	public function requireOrganiserOf(string $meetingId, string $userId): array {
 		$meeting = $this->loadMeeting(meetingId: $meetingId);
 		if ($userId === '' || ($this->isOwner(meeting: $meeting, userId: $userId) === false && $this->isAdministrator(userId: $userId) === false)) {
@@ -126,6 +129,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 	 */
+	#[Override]
 	public function invite(string $meetingId, string $name, string $email, string $userId): array {
 		$meeting = $this->requireOrganiserOf(meetingId: $meetingId, userId: $userId);
 
@@ -259,7 +263,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	private function loadMeeting(string $meetingId): array {
 		try {
 			$entity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$entity = null;
 		}
 
@@ -325,7 +329,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			if ($folder !== null) {
 				$link = $this->fileService->createShareLink($folder->getPath(), self::PUBLIC_LINK, self::READ_ONLY);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: sharing the meeting papers failed', ['meetingId' => $meetingId, 'error' => $e->getMessage()]);
 			$link = '';
 		}
@@ -362,7 +366,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			);
 			$this->mailer->send($message);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: guest invitation mail failed', ['meetingId' => $meetingId, 'error' => $e->getMessage()]);
 			return false;
 		}
@@ -380,7 +384,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			$rows = $this->objectService->findAll(
 				config: ['filters' => ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $meetingId], 'limit' => 200]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return [];
 		}
 
@@ -414,7 +418,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 
 		try {
 			return (string)$this->l10n->l('datetime', new DateTimeImmutable($value));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return $value;
 		}
 	}//end formatDate()

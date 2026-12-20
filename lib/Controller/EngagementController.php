@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\EngagementServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
@@ -36,6 +37,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Controller for capturing and querying engagement records.
@@ -100,7 +102,7 @@ class EngagementController extends Controller {
 				$participant = $participantEntity->jsonSerialize();
 				return ($participant['uuid'] ?? $participant['id'] ?? null);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Non-fatal — service may be unavailable.
 		}
 
@@ -211,7 +213,7 @@ class EngagementController extends Controller {
 				eventData: $eventData
 			);
 			return new JSONResponse($record);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 	}//end recordEngagement()

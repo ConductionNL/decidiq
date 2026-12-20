@@ -42,7 +42,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
-use OCA\Decidiq\Support\PicksFirstSet;
+use Override;
 
 /**
  * Answers whether a subject's required routes have all concluded.
@@ -50,8 +50,6 @@ use OCA\Decidiq\Support\PicksFirstSet;
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
  */
 final class SubjectClearanceService implements SubjectClearanceServiceInterface {
-	use PicksFirstSet;
-
 	/**
 	 * The stage statuses that mean a route is still going.
 	 *
@@ -80,65 +78,44 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
 	 */
+	#[Override]
 	public function clearanceFor(array $routes): array {
 		$waiting = [];
 
 		foreach ($routes as $route) {
-			$stage = $this->blockingStageOf(route: $route);
-			if ($stage !== null) {
-				$waiting[] = self::waitingRow(route: $route, stage: $stage);
+			if (is_array($route) === false) {
+				continue;
 			}
+
+			// Unset reads as required. A route somebody bothered to start is a
+			// route somebody is waiting on, and the safe default for a clearance
+			// question is the one that blocks.
+			if (($route['required'] ?? true) !== true) {
+				continue;
+			}
+
+			$stage = $this->liveStageOf(route: $route);
+			if ($stage === null) {
+				continue;
+			}
+
+			// A stage's own field names, with the step's as a fall-back: the
+			// step number is `sequence`, the person asked is `assignedPerson`
+			// and the name is `label`. Reading `order` and `actor` off a stored
+			// stage answers step zero and nobody, which is an answer that names
+			// nothing and still reads as a complete one.
+			$waiting[] = [
+				'route' => (string)($route['id'] ?? ($route['name'] ?? '')),
+				'routeName' => (string)($route['name'] ?? ''),
+				'stage' => (int)($stage['sequence'] ?? ($stage['order'] ?? 0)),
+				'stageName' => (string)($stage['label'] ?? ($stage['name'] ?? '')),
+				'actor' => (string)($stage['assignedPerson'] ?? ($stage['actor'] ?? '')),
+				'dueAt' => (string)($stage['dueAt'] ?? ''),
+			];
 		}
 
 		return ['cleared' => ($waiting === []), 'waitingOn' => $waiting];
 	}//end clearanceFor()
-
-	/**
-	 * The live stage of a required route, or null when the route holds nothing up.
-	 *
-	 * @param mixed $route One route on the subject, with its stages.
-	 *
-	 * @return array<string, mixed>|null The stage it is waiting on.
-	 *
-	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
-	 */
-	private function blockingStageOf(mixed $route): ?array {
-		// Unset reads as required. A route somebody bothered to start is a
-		// route somebody is waiting on, and the safe default for a clearance
-		// question is the one that blocks.
-		if (is_array($route) === false || ($route['required'] ?? true) !== true) {
-			return null;
-		}
-
-		return $this->liveStageOf(route: $route);
-	}//end blockingStageOf()
-
-	/**
-	 * What one route is waiting on, as the clearance answer lists it.
-	 *
-	 * A stage's own field names, with the step's as a fall-back: the step
-	 * number is `sequence`, the person asked is `assignedPerson` and the name
-	 * is `label`. Reading `order` and `actor` off a stored stage answers step
-	 * zero and nobody, which is an answer that names nothing and still reads
-	 * as a complete one.
-	 *
-	 * @param array<string, mixed> $route The route.
-	 * @param array<string, mixed> $stage Its live stage.
-	 *
-	 * @return array<string, mixed> The row.
-	 *
-	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
-	 */
-	private static function waitingRow(array $route, array $stage): array {
-		return [
-			'route' => (string)self::firstSet(from: $route, keys: ['id', 'name']),
-			'routeName' => (string)self::firstSet(from: $route, keys: ['name']),
-			'stage' => (int)self::firstSet(from: $stage, keys: ['sequence', 'order']),
-			'stageName' => (string)self::firstSet(from: $stage, keys: ['label', 'name']),
-			'actor' => (string)self::firstSet(from: $stage, keys: ['assignedPerson', 'actor']),
-			'dueAt' => (string)self::firstSet(from: $stage, keys: ['dueAt']),
-		];
-	}//end waitingRow()
 
 	/**
 	 * A one-line answer for a consumer that wants to show why.
@@ -149,6 +126,7 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
 	 */
+	#[Override]
 	public function describe(array $clearance): string {
 		if (($clearance['cleared'] ?? false) === true) {
 			return 'Every required sign-off has been given.';
@@ -191,26 +169,30 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 			return ['sequence' => 0, 'assignedPerson' => '', 'label' => ''];
 		}
 
-		$unfinished = array_values(array_filter($stages, fn (mixed $stage): bool => self::isUnfinished(stage: $stage)));
-		foreach ($unfinished as $stage) {
-			if ((string)$stage['status'] === 'active') {
-				return $stage;
+		$active = null;
+		$pending = null;
+		foreach ($stages as $stage) {
+			if (is_array($stage) === false) {
+				continue;
+			}
+
+			$status = (string)($stage['status'] ?? '');
+			if (in_array($status, self::UNFINISHED, true) === false) {
+				continue;
+			}
+
+			if ($status === 'active' && $active === null) {
+				$active = $stage;
+				continue;
+			}
+
+			if ($pending === null) {
+				$pending = $stage;
 			}
 		}
 
-		return ($unfinished[0] ?? null);
+		return ($active ?? $pending);
 	}//end liveStageOf()
-
-	/**
-	 * Whether a stage row is still open (active or pending).
-	 *
-	 * @param mixed $stage The stage row.
-	 *
-	 * @return bool True when the stage has not finished.
-	 */
-	private static function isUnfinished(mixed $stage): bool {
-		return is_array($stage) === true && in_array((string)($stage['status'] ?? ''), self::UNFINISHED, true) === true;
-	}//end isUnfinished()
 
 	/**
 	 * The newest admissibility verdict on a subject, or null.
@@ -221,6 +203,7 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
+	#[Override]
 	public function admissibilityOn(string $subject): ?array {
 		return $this->admissibility?->verdictOn(subject: $subject);
 	}//end admissibilityOn()

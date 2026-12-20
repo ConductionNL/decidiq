@@ -43,9 +43,10 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Event\ApprovalRouteConcludedEvent;
 use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
+use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -54,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/specs/parafering-route-runtime/spec.md
  */
-class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnouncerInterface {
+class ApprovalRouteConclusionAnnouncer implements ApprovalConclusionAnnouncerInterface {
 
 	/**
 	 * Constructor.
@@ -98,6 +99,7 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function announceRunEnded(string $run): void {
 		try {
 			$this->announceRun(run: $run);

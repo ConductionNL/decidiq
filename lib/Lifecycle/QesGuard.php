@@ -32,6 +32,7 @@ use OCA\Decidiq\Service\RowArrayNormaliser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Guard QES presence + validity before Resolution.conclude promotes the
@@ -85,51 +86,40 @@ class QesGuard {
 			return $this->refuse(reason: 'resolutionId is required.', missing: [], invalid: []);
 		}
 
-		$signed = $this->signedByOrNull(resolutionId: $resolutionId);
-		if ($signed === null) {
-			return $this->refuse(reason: 'Failed to inspect minutes for QES signatures.', missing: $requiredSigners, invalid: []);
-		}
-
-		return $this->verdict(verified: $this->verifySignatures(signed: $signed), requiredSigners: $requiredSigners);
-
-	}//end canConclude()
-
-	/**
-	 * The resolution's signed-by list, or null (logged) when it cannot be read.
-	 *
-	 * @param string $resolutionId The resolution UUID
-	 *
-	 * @return array<int, array<string, mixed>>|null The signed-by entries.
-	 */
-	private function signedByOrNull(string $resolutionId): ?array {
 		try {
-			return $this->loadSignedBy(resolutionId: $resolutionId);
-		} catch (\Throwable $e) {
+			$signed = $this->loadSignedBy(resolutionId: $resolutionId);
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: QesGuard could not load signed-by list',
 				['resolutionId' => $resolutionId, 'exception' => $e->getMessage()]
 			);
-			return null;
+			return $this->refuse(
+				reason: 'Failed to inspect minutes for QES signatures.',
+				missing: $requiredSigners,
+				invalid: []
+			);
 		}
-	}//end signedByOrNull()
 
-	/**
-	 * Allow when every required signer signed and every signature verified; refuse otherwise.
-	 *
-	 * @param array{present: array<string, mixed>, invalid: array<int, mixed>} $verified        The verified signatures
-	 * @param array<int, string>                                               $requiredSigners Who must have signed
-	 *
-	 * @return array{allowed: bool, reason: string, missing: array<int, string>, invalid: array<int, mixed>}
-	 */
-	private function verdict(array $verified, array $requiredSigners): array {
+		$verified = $this->verifySignatures(signed: $signed);
 		$invalid = $verified['invalid'];
 		$missing = array_values(array_diff($requiredSigners, array_keys($verified['present'])));
+
 		if ($missing !== [] || $invalid !== []) {
-			return $this->refuse(reason: $this->buildReason(missing: $missing, invalid: $invalid), missing: $missing, invalid: $invalid);
+			return $this->refuse(
+				reason: $this->buildReason(missing: $missing, invalid: $invalid),
+				missing: $missing,
+				invalid: $invalid
+			);
 		}
 
-		return ['allowed' => true, 'reason' => 'QES present and verified.', 'missing' => [], 'invalid' => []];
-	}//end verdict()
+		return [
+			'allowed' => true,
+			'reason' => 'QES present and verified.',
+			'missing' => [],
+			'invalid' => [],
+		];
+
+	}//end canConclude()
 
 	/**
 	 * Verify every persisted signature entry against the eIDAS adapter.
@@ -192,52 +182,34 @@ class QesGuard {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function loadSignedBy(string $resolutionId): array {
-		$meetingId = $this->meetingOf(resolutionId: $resolutionId);
-		if ($meetingId === '') {
-			return [];
-		}
-
-		return $this->signedByOf(meetingId: $meetingId);
-	}//end loadSignedBy()
-
-	/**
-	 * The meeting the resolution belongs to, or '' when there is none.
-	 *
-	 * @param string $resolutionId UUID of the resolution
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
-	 */
-	private function meetingOf(string $resolutionId): string {
 		$resolution = $this->objectService->find(
 			id: $resolutionId,
 			options: new ObjectFindOptions(register: 'decidiq', schema: 'decision')
 		);
 		if ($resolution === null) {
-			return '';
+			return [];
 		}
 
 		// `getObject(): array` is declared on ObjectEntityInterface, so the
 		// method_exists() probe this replaces could never be false and the
 		// jsonSerialize() default was unreachable.
-		return (string)($resolution->getObject()['meetingIntegration'] ?? '');
-	}//end meetingOf()
+		$resolutionRow = $resolution->getObject();
 
-	/**
-	 * The signatures on the meeting's signed minutes, or none.
-	 *
-	 * @param string $meetingId UUID of the meeting
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
-	 */
-	private function signedByOf(string $meetingId): array {
-		$rows = $this->objectService->findAll(
-			['register' => 'decidiq', 'schema' => 'minutes', 'filters' => ['meetingIntegration' => $meetingId], 'limit' => 50]
+		$meetingId = (string)($resolutionRow['meetingIntegration'] ?? '');
+		if ($meetingId === '') {
+			return [];
+		}
+
+		$minutesRows = $this->objectService->findAll(
+			[
+				'register' => 'decidiq',
+				'schema' => 'minutes',
+				'filters' => ['meetingIntegration' => $meetingId],
+				'limit' => 50,
+			]
 		);
-		foreach ($rows as $row) {
+
+		foreach ($minutesRows as $row) {
 			$minutes = $this->toArray(row: $row);
 			if (($minutes['meetingIntegration'] ?? null) !== $meetingId) {
 				continue;
@@ -249,7 +221,7 @@ class QesGuard {
 		}
 
 		return [];
-	}//end signedByOf()
+	}//end loadSignedBy()
 
 	/**
 	 * Normalise an OpenRegister row (entity or array) to a plain array.

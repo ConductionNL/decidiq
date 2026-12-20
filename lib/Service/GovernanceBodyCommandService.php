@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\GovernanceBodyCommandServiceInterface;
+use Override;
 use RuntimeException;
 
 /**
@@ -117,6 +118,7 @@ class GovernanceBodyCommandService implements GovernanceBodyCommandServiceInterf
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md
 	 */
+	#[Override]
 	public function upsert(
 		string $sourceApp,
 		string $externalReference,

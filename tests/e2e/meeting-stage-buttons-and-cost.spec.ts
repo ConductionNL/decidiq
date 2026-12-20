@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/meeting-workflow/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -32,7 +33,9 @@ async function showStage(page: Page): Promise<void> {
 	const block = page.getByRole('group', { name: 'meeting-stage' })
 	await expect(block).toBeAttached({ timeout: 30_000 })
 	await block.scrollIntoViewIfNeeded()
-	await expect(page.getByTestId('meeting-stage')).not.toHaveText('-', { timeout: 30_000 })
+	await expect(page.getByTestId('meeting-stage')).not.toHaveText('-', {
+		timeout: 30_000,
+	})
 }
 
 test.afterAll(async ({ browser }) => {

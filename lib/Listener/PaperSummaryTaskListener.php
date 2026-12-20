@@ -39,7 +39,9 @@ use OCP\TaskProcessing\Events\TaskFailedEvent;
 use OCP\TaskProcessing\Events\TaskSuccessfulEvent;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Lands a paper summary task's answer on its PaperSummary object.
@@ -80,6 +82,7 @@ class PaperSummaryTaskListener implements IEventListener, PaperSummaryTaskListen
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-004-the-ai-result-lands-as-a-draft-and-long-papers-are-summarised-in-parts
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof AbstractTaskProcessingEvent) === false) {
 			return;
@@ -197,7 +200,7 @@ class PaperSummaryTaskListener implements IEventListener, PaperSummaryTaskListen
 	private function providerId(string $taskTypeId): string {
 		try {
 			return $this->taskManager->getPreferredProvider($taskTypeId)->getId();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: the provider of a paper summary task could not be read', ['error' => $e->getMessage()]);
 			return '';
 		}

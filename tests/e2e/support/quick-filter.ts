@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * so the label is matched at the start. A long label may carry a soft hyphen
  * ("Invita\u00ADtions"), so any soft hyphen or break between letters is allowed.
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 /**

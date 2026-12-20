@@ -1,4 +1,4 @@
-/**
+/*!
  * The floor request the speaker queue sends when the chair gives a member the floor
  * (platform-baseline-on-nextcloud, REQ-PLB-006).
  *

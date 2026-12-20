@@ -23,16 +23,17 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
+use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IAppData;
-use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
-use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\ITempManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -73,6 +74,13 @@ class FullExportService implements FullExportServiceInterface {
 	private const JSON_FLAGS = (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 	/**
+	 * The app data folder holding the exports.
+	 *
+	 * @var FullExportStore
+	 */
+	private readonly FullExportStore $store;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister object service.
@@ -87,11 +95,12 @@ class FullExportService implements FullExportServiceInterface {
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ContainerInterface $container,
-		private readonly IAppData $appData,
+		IAppData $appData,
 		private readonly ITempManager $tempManager,
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->store = new FullExportStore(appData: $appData);
 	}//end __construct()
 
 	/**
@@ -101,16 +110,15 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @throws RuntimeException When the archive cannot be written.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SettingsService::shippedRegisterDescriptor() is a pure read of the schemas this app ships.
-	 *
 	 * @return string The export's file name.
 	 */
+	#[Override]
 	public function build(): string {
 		$now  = $this->timeFactory->getDateTime();
 		$name = 'decidiq-export-' . $now->format('Ymd-His') . '.zip';
 		$path = (string)$this->tempManager->getTemporaryFile('.zip');
 		$run  = new FullExportRun(zip: $this->openArchive(path: $path), exportedAt: $now->format(DATE_ATOM));
-		foreach (SettingsService::shippedRegisterDescriptor()['components']['schemas'] as $schema) {
+		foreach ((new RegisterFragmentMerger())->shippedDescriptor()['components']['schemas'] as $schema) {
 			$this->exportSchema(run: $run, schema: $schema);
 		}
 
@@ -119,7 +127,7 @@ class FullExportService implements FullExportServiceInterface {
 			throw new RuntimeException('The export archive could not be written.');
 		}
 
-		$this->keepOnly(name: $name, path: $path);
+		$this->store->keepOnly(name: $name, path: $path);
 		return $name;
 	}//end build()
 
@@ -159,7 +167,7 @@ class FullExportService implements FullExportServiceInterface {
 
 		try {
 			$objects = $this->readAll(slug: $slug);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$run->manifest['skipped'][] = ['schema' => $slug, 'reason' => $e->getMessage()];
 			return;
 		}
@@ -198,27 +206,9 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return array{name:string,size:int,createdAt:string}|null
 	 */
+	#[Override]
 	public function latest(): ?array {
-		$newest = null;
-		foreach ($this->folder()->getDirectoryListing() as $file) {
-			if (preg_match(self::NAME_PATTERN, $file->getName()) !== 1) {
-				continue;
-			}
-
-			if ($newest === null || strcmp($file->getName(), $newest->getName()) > 0) {
-				$newest = $file;
-			}
-		}
-
-		if ($newest === null) {
-			return null;
-		}
-
-		return [
-			'name' => $newest->getName(),
-			'size' => (int)$newest->getSize(),
-			'createdAt' => date(DATE_ATOM, $newest->getMTime()),
-		];
+		return $this->store->latest();
 	}//end latest()
 
 	/**
@@ -228,16 +218,11 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
 	 *
-	 * @throws NotFoundException When the name is not an export or it is gone.
-	 *
 	 * @return ISimpleFile
 	 */
+	#[Override]
 	public function open(string $name): ISimpleFile {
-		if (preg_match(self::NAME_PATTERN, $name) !== 1) {
-			throw new NotFoundException('No such export.');
-		}
-
-		return $this->folder()->getFile($name);
+		return $this->store->open($name);
 	}//end open()
 
 	/**
@@ -327,7 +312,7 @@ class FullExportService implements FullExportServiceInterface {
 	private function addFiles(ZipArchive $zip, string $slug, array $objects, array &$manifest): void {
 		try {
 			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$manifest['missingFiles'][] = ['schema' => $slug, 'reason' => 'OpenRegister FileService unavailable'];
 			return;
 		}
@@ -344,53 +329,10 @@ class FullExportService implements FullExportServiceInterface {
 					$zip->addFromString($entry, (string)$node->getContent());
 					$manifest['files']++;
 				}
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
 				$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
 			}
 		}
 	}//end addFiles()
-
-	/**
-	 * Store the archive, then remove every older export.
-	 *
-	 * @param string $name The new export's name.
-	 * @param string $path The archive on local disk.
-	 *
-	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
-	 *
-	 * @return void
-	 */
-	private function keepOnly(string $name, string $path): void {
-		$stream = fopen($path, 'r');
-		if ($stream === false) {
-			throw new RuntimeException('The export archive could not be read back.');
-		}
-
-		$folder = $this->folder();
-		$folder->newFile($name, $stream);
-		fclose($stream);
-
-		// Only after the new export is stored: a failed write keeps the old one.
-		foreach ($folder->getDirectoryListing() as $old) {
-			if ($old->getName() !== $name) {
-				$old->delete();
-			}
-		}
-	}//end keepOnly()
-
-	/**
-	 * The exports folder, created on first use.
-	 *
-	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
-	 *
-	 * @return ISimpleFolder
-	 */
-	private function folder(): ISimpleFolder {
-		try {
-			return $this->appData->getFolder(self::FOLDER);
-		} catch (NotFoundException $e) {
-			return $this->appData->newFolder(self::FOLDER);
-		}
-	}//end folder()
 }//end class

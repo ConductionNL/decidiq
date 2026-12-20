@@ -29,7 +29,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * When an agenda item or decision becomes public, every lifted restriction on
@@ -95,7 +97,11 @@ class ConfidentialityPublishedListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+	 * @listener-placement inline correctness — a lifted restriction stops waiting at the moment its target
+	 *   becomes public and the Dashboard tile reads that flag, so it must be set in the same request;
+	 *   bounded to the restrictions naming that one target.
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->onUpdate(event: $event);
@@ -189,7 +195,10 @@ class ConfidentialityPublishedListener implements IEventListener {
 	private function waitingOn(string $field, string $targetId): array {
 		return array_values(
 			array_filter(
-				array_map([$this, 'asRow'], $this->restrictionsOn(field: $field, targetId: $targetId)),
+				array_map(
+					callback: fn (mixed $row): ?array => $this->asRow(row: $row),
+					array: $this->restrictionsOn(field: $field, targetId: $targetId)
+				),
 				static fn (?array $row): bool => $row !== null
 					&& (string)($row[$field] ?? '') === $targetId
 					&& ($row['awaitingPublication'] ?? null) === true
@@ -208,11 +217,11 @@ class ConfidentialityPublishedListener implements IEventListener {
 	private function restrictionsOn(string $field, string $targetId): array {
 		try {
 			$found = $this->objectService->findAll(
-				config: ['filters' => ['register' => 'decidiq', 'schema' => 'confidentiality-restriction', $field => $targetId]],
+				config: ['filters' => ['register' => 'decidiq', 'schema' => 'confidentiality-restriction', $field => $targetId], 'limit' => 100],
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: lifted restrictions could not be read; none is marked published',
 				['target' => $targetId, 'error' => $e->getMessage()]
@@ -266,7 +275,7 @@ class ConfidentialityPublishedListener implements IEventListener {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: a lifted restriction could not be marked published',
 				['restriction' => $uuid, 'error' => $e->getMessage()]

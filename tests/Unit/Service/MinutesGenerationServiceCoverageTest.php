@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An expanded meeting reference, an unidentifiable one, and a second signer.
@@ -37,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
  * @uses   \OCA\Decidiq\Service\MeetingScopedRecords
  */
+#[UsesClass(RegisterOptions::class)]
 class MinutesGenerationServiceCoverageTest extends TestCase {
 
 	/**

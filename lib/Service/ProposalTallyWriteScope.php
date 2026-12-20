@@ -13,7 +13,7 @@
  *
  * The depth is process-wide (static) on purpose: the services and the
  * listener are resolved independently from the container, and the scope must
- * hold whichever instances they get. `run()` always leaves the scope again,
+ * hold whichever instances they get (the depth is static, the methods are not). `run()` always leaves the scope again,
  * also when the save throws, so a long-running worker never keeps it open.
  *
  * @category Service
@@ -61,7 +61,7 @@ final class ProposalTallyWriteScope {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	public static function run(callable $write): mixed {
+	public function run(callable $write): mixed {
 		self::$depth++;
 		try {
 			return $write();
@@ -93,7 +93,7 @@ final class ProposalTallyWriteScope {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	public static function isOpen(): bool {
+	public function isOpen(): bool {
 		return self::$depth > 0;
 
 	}//end isOpen()

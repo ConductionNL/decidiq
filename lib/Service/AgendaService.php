@@ -29,12 +29,10 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -165,6 +163,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
 	 */
+	#[Override]
 	public function publishAgenda(string $meetingId, ?string $noticeReason=null, array $accessibility=[]): void {
 		$items = $this->publishableItems(meetingId: $meetingId);
 
@@ -270,6 +269,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md#requirement-req-liv-010-the-agenda-item-declares-its-phase
 	 */
+	#[Override]
 	public function advanceBobPhase(string $agendaItemId): void {
 		$item = $this->objectService->find($agendaItemId);
 		if ($item === null) {
@@ -302,11 +302,7 @@ class AgendaService implements AgendaServiceInterface {
 	 */
 	private function patchItem(string $itemId, array $data): void {
 		$this->objectService->patchObject(
-			new ObjectPatch(
-				objectId: $itemId,
-				data: $data,
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'agenda-item')
-			)
+			(new RegisterOptions())->patch(schema: 'agenda-item', objectId: $itemId, data: $data)
 		);
 	}//end patchItem()
 
@@ -326,6 +322,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-afh-001-formalities-are-marked-and-adopted-together
 	 */
+	#[Override]
 	public function processHamerstukken(string $meetingId): int {
 		$processedCount = $this->adoptFormalities(items: $this->meetingItems(meetingId: $meetingId));
 
@@ -376,8 +373,9 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-afh-001-formalities-are-marked-and-adopted-together
 	 */
+	#[Override]
 	public function setFormality(string $meetingId, string $itemId, bool $isFormality): void {
-		$entity = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
+		$entity = $this->objectService->find(id: $itemId, options: (new RegisterOptions())->find(schema: 'agenda-item'));
 		$item = [];
 		if ($entity !== null) {
 			$item = $this->rules->toArray(item: $entity);
@@ -427,6 +425,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function reviseAgenda(string $meetingId): void {
 		// #315: Read the full meeting object before saving to avoid wiping required fields.
 		$meetingData = $this->readMeeting(meetingId: $meetingId);
@@ -459,6 +458,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function reorderItems(string $meetingId, array $orderedIds): void {
 		$this->writeOrder(meetingId: $meetingId, orderedIds: $orderedIds);
 		$this->notifyAgendaChanged(meetingId: $meetingId);
@@ -534,6 +534,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function notifyAgendaChanged(string $meetingId): void {
 		$meetingData = $this->liveAgendaMeeting(meetingId: $meetingId);
 		if ($meetingData === null) {
@@ -566,7 +567,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @return array<string, mixed>|null The meeting, or null when it is missing or its agenda is not live
 	 */
 	private function liveAgendaMeeting(string $meetingId): ?array {
-		$meetingEntity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+		$meetingEntity = $this->objectService->find(id: $meetingId, options: (new RegisterOptions())->find(schema: 'meeting'));
 		if ($meetingEntity === null) {
 			return null;
 		}
@@ -609,6 +610,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function isSuppressingItemNotices(): bool {
 		return $this->suppressItemNotices;
 	}//end isSuppressingItemNotices()
@@ -623,7 +625,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @throws NotFoundException When the meeting does not exist
 	 */
 	private function readMeeting(string $meetingId): array {
-		$meetingEntity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+		$meetingEntity = $this->objectService->find(id: $meetingId, options: (new RegisterOptions())->find(schema: 'meeting'));
 		if ($meetingEntity === null) {
 			throw new NotFoundException(message: 'Meeting not found');
 		}
@@ -642,10 +644,7 @@ class AgendaService implements AgendaServiceInterface {
 	private function saveMeeting(string $meetingId, array $meeting): void {
 		$this->objectService->saveObject(
 			object: $meeting,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
-				uuid: $meetingId
-			)
+			options: (new RegisterOptions())->save(schema: 'meeting', uuid: $meetingId)
 		);
 	}//end saveMeeting()
 

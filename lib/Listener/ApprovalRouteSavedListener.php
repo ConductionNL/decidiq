@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Listener;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Save guard on the approval-route schema.
@@ -66,6 +67,7 @@ class ApprovalRouteSavedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$message = $this->refusalFor(entity: (new SaveGuardEvent())->entityOf(event: $event));
 		if ($message !== null) {

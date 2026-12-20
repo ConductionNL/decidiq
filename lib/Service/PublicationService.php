@@ -29,10 +29,9 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
 use OCP\IL10N;
-use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Stateful orchestration of a publication action.
@@ -52,23 +51,15 @@ use Psr\Log\LoggerInterface;
 class PublicationService implements PublicationServiceInterface {
 
 	/**
-	 * OpenRegister persistence gateway for the publication flow.
-	 *
-	 * @var PublicationRepository
-	 */
-	private readonly PublicationRepository $repository;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger Logger, handed to the repository.
 	 * @param IAppManager $appManager Detects OpenCatalogi presence.
 	 * @param PublicationEligibilityService $eligibility Eligibility + deny-list gates.
 	 * @param PublicationPayloadService $payloadService Allow-list payload builder.
 	 * @param PublicationConfigService $configService Per-body publication config.
 	 * @param OpenCatalogiPublisher $catalogPublisher OpenCatalogi catalog routing.
 	 * @param AuditLogService $auditLogService Immutable audit trail.
-	 * @param ObjectServiceInterface $objectService OpenRegister's published object service, handed to the repository.
+	 * @param PublicationRepository $repository OpenRegister persistence gateway for the publication flow.
 	 * @param PublicationEventRecorder $eventRecorder Records the publication for subscribers
 	 * @param DocumentPublicationGate|null $documentGate The document accessibility gate on publication.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
@@ -76,20 +67,17 @@ class PublicationService implements PublicationServiceInterface {
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	public function __construct(
-		LoggerInterface $logger,
 		private readonly IAppManager $appManager,
 		private readonly PublicationEligibilityService $eligibility,
 		private readonly PublicationPayloadService $payloadService,
 		private readonly PublicationConfigService $configService,
 		private readonly OpenCatalogiPublisher $catalogPublisher,
 		private readonly AuditLogService $auditLogService,
-		ObjectServiceInterface $objectService,
+		private readonly PublicationRepository $repository,
 		private readonly PublicationEventRecorder $eventRecorder,
 		private readonly ?DocumentPublicationGate $documentGate=null,
 		private readonly ?IL10N $l10n=null,
 	) {
-		$this->repository = new PublicationRepository(logger: $logger, objectService: $objectService);
-
 	}//end __construct()
 
 	/**
@@ -127,6 +115,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @return array<string,mixed> Keys: `record` (the PublicationRecord) and `warnings` (string[]).
 	 */
+	#[Override]
 	public function publish(string $sourceType, string $sourceId, string $actorId, array $accessibility=[]): array {
 		$run = new PublicationRun(sourceType: $sourceType, sourceId: $sourceId);
 		$run->actorId = $actorId;
@@ -388,6 +377,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @return array<string,mixed> Keys: `record` (the PublicationRecord) and `warnings` (string[]).
 	 */
+	#[Override]
 	public function withdraw(string $recordId, string $actorId, string $reason, array $keepPapers=[]): array {
 		if (trim($reason) === '') {
 			throw new InvalidArgumentException($this->translate(text: 'A withdrawal reason is required.'));
@@ -525,6 +515,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @return array<string,mixed> Keys: `record` (new), `previous` (withdrawn) and `warnings` (string[]).
 	 */
+	#[Override]
 	public function rectify(string $recordId, string $actorId, string $reason): array {
 		$prior = $this->repository->loadRecord(recordId: $recordId);
 		$run = new PublicationRun(sourceType: (string)$prior['sourceType'], sourceId: (string)$prior['sourceObject']);

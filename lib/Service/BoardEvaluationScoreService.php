@@ -32,22 +32,19 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Computes and materialises the `scoreSummary` on a BoardEvaluation.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
- *
- * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterface {
 
@@ -174,7 +171,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 			'suppressed' => ($thresholdWith === false),
 			'dimensionScores' => $exposedScores,
 			'themes' => $exposedThemes,
-			'computedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'computedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		return $summary;
@@ -192,14 +189,87 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
+	#[Override]
 	public function closeCycle(string $evaluationId): array {
 		if ($evaluationId === '') {
 			return ['success' => false, 'message' => 'A BoardEvaluation id is required.'];
 		}
 
 		try {
-			return $this->closeOpenCycle(evaluationId: $evaluationId);
-		} catch (\Throwable $e) {
+			$objectService = $this->objectService();
+			$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
+			if ($entity === null) {
+				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
+			}
+
+			$evaluation = $entity->jsonSerialize();
+			if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
+				return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
+			}
+
+			$objectService->setRegister('decidiq');
+			$objectService->setSchema('evaluation-response');
+			// NOT `_relations.board-evaluation`: responses are written with a
+			// structured `relations` array (BoardEvaluationResponseService), which
+			// OpenRegister flattens to `_relations` keys of the form
+			// `relations.<n>.id` — a slug-keyed filter matched zero rows, so every
+			// cycle closed with an empty response set and a vacuous score summary
+			// on a healthy 200. See ObjectRelationFilter.
+			//
+			// The filter pins the related id but not the related SCHEMA, so the
+			// set is re-checked below before it is scored.
+			// `_rbac: false` because the CALLER was already authorised:
+			// BoardEvaluationController::close() runs
+			// BoardEvaluationAccessGuard::requireChairOrSecretary() before this
+			// service is reached, and this controller is the only caller.
+			//
+			// It is REQUIRED, not an optimisation. `evaluation-response` now
+			// declares an authorization block that omits `read`, closing the raw
+			// anonymous answers to everyone but their own author and admins — a
+			// chair does not own the other members' responses. Under caller RBAC
+			// this query would return an empty set and the cycle would close with
+			// a vacuous score summary on a healthy 200, which is EXACTLY the
+			// silent failure the relation-filter comment above records having
+			// already happened once.
+			$relationFilter = $this->container->get(ObjectRelationFilter::class);
+			$responseEntities = $relationFilter->matching(
+				entities: $objectService->findAll(
+					['filters' => $relationFilter->filterFor(targetId: $evaluationId)],
+					_rbac: false
+				),
+				schema: 'board-evaluation',
+				targetId: $evaluationId
+			);
+
+			$responses = array_map(
+				static fn ($e) => $e->jsonSerialize(),
+				$responseEntities
+			);
+
+			$invitedMemberCount = (int)($evaluation['invitedMemberCount'] ?? count(($evaluation['invitedParticipantIds'] ?? [])));
+			$minRespondents = (int)($evaluation['minRespondentThreshold'] ?? self::DEFAULT_MIN_RESPONDENT_THRESHOLD);
+
+			$summary = $this->computeScoreSummary(
+				responses: $responses,
+				invitedMemberCount: $invitedMemberCount,
+				minRespondents: $minRespondents
+			);
+
+			$evaluation['scoreSummary'] = json_encode($summary);
+			$evaluation['lifecycle'] = 'closed';
+			$evaluation['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+			$evaluation['respondedCount'] = $summary['respondentCount'];
+
+			$saved = $objectService->saveObject(
+				object: $evaluation,
+				options: (new RegisterOptions())->save(schema: 'board-evaluation')
+			);
+
+			return [
+				'success' => true,
+				'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation),
+			];
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: closing board evaluation cycle failed',
 				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
@@ -208,133 +278,6 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 		}//end try
 
 	}//end closeCycle()
-
-	/**
-	 * Close one open evaluation: score its responses and save it closed.
-	 *
-	 * @param string $evaluationId UUID of the BoardEvaluation.
-	 *
-	 * @return array{success: bool, message?: string, evaluation?: array}
-	 */
-	private function closeOpenCycle(string $evaluationId): array {
-		$objectService = $this->objectService();
-		$evaluation    = $this->evaluationOf(objectService: $objectService, evaluationId: $evaluationId);
-		if ($evaluation === null) {
-			return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
-		}
-
-		if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
-			return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
-		}
-
-		$responses  = $this->responsesFor(objectService: $objectService, evaluationId: $evaluationId);
-		$evaluation = $this->closedEvaluation(evaluation: $evaluation, responses: $responses);
-
-		return ['success' => true, 'evaluation' => $this->saveEvaluation(objectService: $objectService, evaluation: $evaluation)];
-
-	}//end closeOpenCycle()
-
-	/**
-	 * The BoardEvaluation as an array, or null when it does not exist.
-	 *
-	 * @param object $objectService OpenRegister's object service.
-	 * @param string $evaluationId  UUID of the BoardEvaluation.
-	 *
-	 * @return array<string, mixed>|null The evaluation payload.
-	 */
-	private function evaluationOf(object $objectService, string $evaluationId): ?array {
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
-		if ($entity === null) {
-			return null;
-		}
-
-		return $entity->jsonSerialize();
-
-	}//end evaluationOf()
-
-	/**
-	 * Save the evaluation and answer it as stored.
-	 *
-	 * @param object               $objectService OpenRegister's object service.
-	 * @param array<string, mixed> $evaluation    The evaluation to save.
-	 *
-	 * @return array<string, mixed> The saved evaluation.
-	 */
-	private function saveEvaluation(object $objectService, array $evaluation): array {
-		$saved = $objectService->saveObject(
-			object: $evaluation,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
-		);
-
-		return $this->normaliseSaved(saved: $saved, fallback: $evaluation);
-
-	}//end saveEvaluation()
-
-	/**
-	 * The responses of one evaluation cycle, as plain arrays.
-	 *
-	 * @param object $objectService OpenRegister's object service.
-	 * @param string $evaluationId  UUID of the BoardEvaluation.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function responsesFor(object $objectService, string $evaluationId): array {
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('evaluation-response');
-		// NOT `_relations.board-evaluation`: responses are written with a
-		// structured `relations` array (BoardEvaluationResponseService), which
-		// OpenRegister flattens to `_relations` keys of the form
-		// `relations.<n>.id` — a slug-keyed filter matched zero rows, so every
-		// cycle closed with an empty response set and a vacuous score summary
-		// on a healthy 200. See ObjectRelationFilter.
-		//
-		// The filter pins the related id but not the related SCHEMA, so the
-		// set is re-checked below before it is scored.
-		// `_rbac: false` because the CALLER was already authorised:
-		// BoardEvaluationController::close() runs
-		// BoardEvaluationAccessGuard::requireChairOrSecretary() before this
-		// service is reached, and this controller is the only caller.
-		//
-		// It is REQUIRED, not an optimisation. `evaluation-response` now
-		// declares an authorization block that omits `read`, closing the raw
-		// anonymous answers to everyone but their own author and admins — a
-		// chair does not own the other members' responses. Under caller RBAC
-		// this query would return an empty set and the cycle would close with
-		// a vacuous score summary on a healthy 200, which is EXACTLY the
-		// silent failure the relation-filter comment above records having
-		// already happened once.
-		$relationFilter = $this->container->get(ObjectRelationFilter::class);
-		$responseEntities = $relationFilter->matching(
-			entities: $objectService->findAll(['filters' => $relationFilter->filterFor(targetId: $evaluationId)], _rbac: false),
-			schema: 'board-evaluation',
-			targetId: $evaluationId
-		);
-
-		return array_values(array_map(static fn ($e) => $e->jsonSerialize(), $responseEntities));
-	}//end responsesFor()
-
-	/**
-	 * The evaluation closed: its score summary, `closed` lifecycle, `closedAt` and responded count.
-	 *
-	 * @param array<string, mixed>       $evaluation The open evaluation.
-	 * @param list<array<string, mixed>> $responses  Its responses.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function closedEvaluation(array $evaluation, array $responses): array {
-		$summary = $this->computeScoreSummary(
-			responses: $responses,
-			invitedMemberCount: (int)($evaluation['invitedMemberCount'] ?? count(($evaluation['invitedParticipantIds'] ?? []))),
-			minRespondents: (int)($evaluation['minRespondentThreshold'] ?? self::DEFAULT_MIN_RESPONDENT_THRESHOLD)
-		);
-
-		$evaluation['scoreSummary']   = json_encode($summary);
-		$evaluation['lifecycle']      = 'closed';
-		$evaluation['closedAt']       = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$evaluation['respondedCount'] = $summary['respondentCount'];
-
-		return $evaluation;
-	}//end closedEvaluation()
 
 	/**
 	 * Per-dimension Likert means + the overall score (equal-weight mean of
@@ -347,12 +290,41 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	private function computeDimensionScores(array $responses): array {
+		$sums = [];
+		$counts = [];
+
+		foreach ($responses as $response) {
+			$answers = [];
+			if (is_array($response['answers'] ?? null) === true) {
+				$answers = $response['answers'];
+			}
+
+			foreach ($answers as $answer) {
+				if (is_array($answer) === false) {
+					continue;
+				}
+
+				$likertValue = $answer['likertValue'] ?? null;
+				if (is_numeric($likertValue) === false) {
+					continue;
+				}
+
+				$dimension = (string)($answer['dimension'] ?? '');
+				if ($dimension === '') {
+					continue;
+				}
+
+				$sums[$dimension] = ($sums[$dimension] ?? 0.0) + (float)$likertValue;
+				$counts[$dimension] = ($counts[$dimension] ?? 0) + 1;
+			}
+		}//end foreach
+
 		$dimensionScores = [];
-		foreach (self::likertByDimension(responses: $responses) as $dimension => $values) {
-			$dimensionScores[$dimension] = round((float)array_sum($values) / (float)count($values), 2);
+		foreach ($sums as $dimension => $sum) {
+			$dimensionScores[$dimension] = round($sum / $counts[$dimension], 2);
 		}
 
-		if ($dimensionScores === []) {
+		if (empty($dimensionScores) === true) {
 			return [$dimensionScores, null];
 		}
 
@@ -360,68 +332,6 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		return [$dimensionScores, $overallScore];
 	}//end computeDimensionScores()
-
-	/**
-	 * Every numeric Likert answer, grouped by the dimension it scores.
-	 *
-	 * @param array<int, array<string, mixed>> $responses The response payloads
-	 *
-	 * @return array<string, list<float>> Dimension => its answers' values.
-	 *
-	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
-	 */
-	private static function likertByDimension(array $responses): array {
-		$values = [];
-		foreach ($responses as $response) {
-			foreach (self::answersOf(response: $response) as $answer) {
-				$scored = self::scoredAnswer(answer: $answer);
-				if ($scored !== null) {
-					$values[$scored[0]][] = $scored[1];
-				}
-			}
-		}
-
-		return $values;
-	}//end likertByDimension()
-
-	/**
-	 * A response's answers; none when it carries no list.
-	 *
-	 * @param array<string, mixed> $response The response payload
-	 *
-	 * @return array<int|string, mixed>
-	 *
-	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
-	 */
-	private static function answersOf(array $response): array {
-		if (is_array($response['answers'] ?? null) === false) {
-			return [];
-		}
-
-		return $response['answers'];
-	}//end answersOf()
-
-	/**
-	 * An answer's dimension and Likert value, or null when it scores nothing.
-	 *
-	 * @param mixed $answer One answer
-	 *
-	 * @return array{0: string, 1: float}|null
-	 *
-	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
-	 */
-	private static function scoredAnswer(mixed $answer): ?array {
-		if (is_array($answer) === false || is_numeric($answer['likertValue'] ?? null) === false) {
-			return null;
-		}
-
-		$dimension = (string)($answer['dimension'] ?? '');
-		if ($dimension === '') {
-			return null;
-		}
-
-		return [$dimension, (float)$answer['likertValue']];
-	}//end scoredAnswer()
 
 	/**
 	 * Group free-text answers by dimension and extract a lightweight

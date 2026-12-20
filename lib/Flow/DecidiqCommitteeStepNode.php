@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Flow;
 use DateTime;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\Decidiq\Service\CommitteeMeetingAgenda;
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
@@ -32,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCP\IL10N;
 use OCP\WorkflowEngine\IManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
@@ -104,6 +106,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -115,6 +118,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Committee step');
 	}//end getDisplayName()
@@ -126,6 +130,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Put the item on the committee\'s next meeting, and pause the flow until the committee has decided.');
 	}//end getDescription()
@@ -137,6 +142,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return 'account-group';
 	}//end getIcon()
@@ -150,6 +156,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -161,6 +168,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
 	}//end configKeys()
@@ -176,8 +184,9 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function validateConfig(array $config): void {
-		if (CommitteeMeetingAgenda::refOf(value: ($config['committeeBody'] ?? null)) === '') {
+		if ((new ObjectRef())->idOf(value: ($config['committeeBody'] ?? null)) === '') {
 			throw new UnexpectedValueException($this->l10n->t('Name the committee whose meeting decides this step.'));
 		}
 
@@ -198,6 +207,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
 		$this->validateConfig(config: $config);
@@ -243,10 +253,18 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @throws RuntimeException When the run carries no subject.
 	 */
 	private function place(array $items, array $config, FlowNodeResumeState $resume): void {
-		$json    = self::subjectJson(items: $items);
-		$subject = self::subjectOf(json: $json);
+		$json = [];
+		if (is_array($items[0] ?? null) === true) {
+			$json = (array)($items[0]['json'] ?? []);
+		}
 
-		$body    = CommitteeMeetingAgenda::refOf(value: $config['committeeBody']);
+		$self    = (array)($json['@self'] ?? []);
+		$subject = (new ObjectRef())->idOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
+		if ($subject === '') {
+			throw new RuntimeException(self::NODE_ID.' had no subject to put on the agenda');
+		}
+
+		$body    = (new ObjectRef())->idOf(value: $config['committeeBody']);
 		$meeting = $this->agenda->nextMeeting(bodyId: $body);
 		if ($meeting === null) {
 			$this->logger->info(
@@ -256,77 +274,21 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			return;
 		}
 
-		$placed = $this->agenda->placeOn(
-			meeting: $meeting,
-			title: self::titleFor(json: $json, config: $config),
-			description: trim((string)($config['title'] ?? ''))
-		);
+		$title = trim((string)($json['title'] ?? ''));
+		if ($title === '') {
+			$title = trim((string)($config['title'] ?? ''));
+		}
+
+		$placed = $this->agenda->placeOn(meeting: $meeting, title: $title, description: trim((string)($config['title'] ?? '')));
 		$resume->merge(
 			values: [
-				'agendaItem' => CommitteeMeetingAgenda::refOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
+				'agendaItem' => (new ObjectRef())->idOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
 				'meeting'    => (string)$meeting['id'],
 				'subject'    => $subject,
 				'placedAt'   => (new DateTime())->format('c'),
 			]
 		);
 	}//end place()
-
-	/**
-	 * The subject's object, as the run's first item carries it; empty when none.
-	 *
-	 * @param array<int, mixed> $items The run's items; the first is the subject.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	private static function subjectJson(array $items): array {
-		if (is_array($items[0] ?? null) === false) {
-			return [];
-		}
-
-		return (array)($items[0]['json'] ?? []);
-	}//end subjectJson()
-
-	/**
-	 * The subject's id.
-	 *
-	 * @param array<string, mixed> $json The subject's object.
-	 *
-	 * @return string
-	 *
-	 * @throws RuntimeException When the run carries no subject.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	private static function subjectOf(array $json): string {
-		$self    = (array)($json['@self'] ?? []);
-		$subject = CommitteeMeetingAgenda::refOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
-		if ($subject === '') {
-			throw new RuntimeException(self::NODE_ID.' had no subject to put on the agenda');
-		}
-
-		return $subject;
-	}//end subjectOf()
-
-	/**
-	 * The agenda item's title: the subject's own, else the step's configured one.
-	 *
-	 * @param array<string, mixed> $json   The subject's object.
-	 * @param array<string, mixed> $config The step's config.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	private static function titleFor(array $json, array $config): string {
-		$title = trim((string)($json['title'] ?? ''));
-		if ($title === '') {
-			return trim((string)($config['title'] ?? ''));
-		}
-
-		return $title;
-	}//end titleFor()
 
 	/**
 	 * The items with the step's outcome written under its key.

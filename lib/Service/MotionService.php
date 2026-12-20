@@ -29,21 +29,17 @@ use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IUserManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * Stateless service handling motion lifecycle transitions, co-signatory management,
  * budget impact notes, amendment conflict detection, and amendment application.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1
- *
- * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class MotionService implements MotionServiceInterface {
 
@@ -62,6 +58,13 @@ class MotionService implements MotionServiceInterface {
 	private readonly MotionForwardingService $forwarding;
 
 	/**
+	 * The co-signing and budget-impact collaborator.
+	 *
+	 * @var MotionSubmissionService
+	 */
+	private readonly MotionSubmissionService $submission;
+
+	/**
 	 * Construct the MotionService.
 	 *
 	 * The amendment collaborator is built in the constructor body rather than
@@ -76,9 +79,9 @@ class MotionService implements MotionServiceInterface {
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-		private readonly IUserManager $userManager,
-		private readonly ObjectServiceInterface $objectService,
+		LoggerInterface $logger,
+		IUserManager $userManager,
+		ObjectServiceInterface $objectService,
 	) {
 		$this->amendments = new MotionAmendmentService(
 			container: $container,
@@ -90,30 +93,14 @@ class MotionService implements MotionServiceInterface {
 			userManager: $userManager,
 			objectService: $objectService
 		);
+		$this->submission = new MotionSubmissionService(
+			container: $container,
+			logger: $logger,
+			userManager: $userManager,
+			objectService: $objectService
+		);
 
 	}//end __construct()
-
-	/**
-	 * Get the ObjectService from the container.
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1
-	 *
-	 * @return object
-	 */
-	private function getObjectService(): object {
-		return $this->objectService;
-	}//end getObjectService()
-
-	/**
-	 * Get the MotionNotifier from the container.
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
-	 *
-	 * @return MotionNotifier
-	 */
-	private function getNotifier(): MotionNotifier {
-		return $this->container->get(MotionNotifier::class);
-	}//end getNotifier()
 
 	/**
 	 * Get the MotionLinkResolver from the container.
@@ -140,6 +127,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return string|null The meeting UUID or null if not found
 	 */
+	#[Override]
 	public function resolveMeetingId(string $motionId): ?string {
 		return $this->getLinkResolver()->resolveMeetingId(motionId: $motionId);
 	}//end resolveMeetingId()
@@ -178,6 +166,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function transitionLifecycle(
 		string $objectId,
 		string $objectType,
@@ -195,317 +184,81 @@ class MotionService implements MotionServiceInterface {
 
 	}//end transitionLifecycle()
 
+
 	/**
-	 * Send co-signature request notifications to listed Participants.
+	 * Ask participants to co-sign a motion.
 	 *
-	 * For each participant ID, fetches the Participant object and sends a
-	 * Nextcloud notification with the motion title and a deep link.
-	 *
-	 * @param string $motionId UUID of the Motion
-	 * @param array<string> $participantIds Array of Participant UUIDs to notify
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 * @param string        $motionId       The motion UUID.
+	 * @param array<string> $participantIds The participants to ask.
 	 *
 	 * @return void
+	 *
+	 * @throws \RuntimeException When the motion is not found.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function requestCoSignature(string $motionId, array $participantIds): void {
-		$objectService = $this->getObjectService();
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-
-		$motionData = $this->findMotionData(objectService: $objectService, motionId: $motionId);
-		$pendingSignerUids = [];
-		foreach ($participantIds as $participantId) {
-			$uid = $this->notifyCoSigner(
-				motion: ['id' => $motionId, 'title' => ($motionData['title'] ?? 'Motie')],
-				participantId: $participantId
-			);
-			if ($uid !== null) {
-				$pendingSignerUids[] = $uid;
-			}
-		}
-
-		$this->rememberPendingSigners(motion: ['id' => $motionId, 'data' => $motionData], signerUids: $pendingSignerUids);
-
+		$this->submission->requestCoSignature(motionId: $motionId, participantIds: $participantIds);
 	}//end requestCoSignature()
 
+
+
 	/**
-	 * Persist the invited Nextcloud UIDs so coSignConfirm can verify authorization.
+	 * Add a co-signer to a motion.
 	 *
-	 * @param array{id: string, data: array<string, mixed>} $motion     The motion's UUID and payload
-	 * @param array<int, string>                             $signerUids UIDs invited in this request
+	 * @param string $motionId     The motion UUID.
+	 * @param string $coSignerName The co-signer's name.
 	 *
 	 * @return void
-	 */
-	private function rememberPendingSigners(array $motion, array $signerUids): void {
-		if (empty($signerUids) === true) {
-			return;
-		}
-
-		$existing = array_unique(array_merge($motion['data']['pendingCoSignerUids'] ?? [], $signerUids));
-
-		$objectService = $this->getObjectService();
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$objectService->saveObject(
-			object: array_merge($motion['data'], ['pendingCoSignerUids' => array_values($existing)]),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $motion['id'])
-		);
-
-	}//end rememberPendingSigners()
-
-	/**
-	 * Notify one invited participant of a co-signature request.
 	 *
-	 * A participant without a Nextcloud account is skipped; a failing
-	 * notification is logged and the participant still counts as invited.
-	 *
-	 * @param array{id: string, title: string} $motion        The motion's id and title
-	 * @param string                           $participantId The Participant UUID
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
-	 *
-	 * @return string|null The Nextcloud UID that was asked, or null when none was
-	 */
-	private function notifyCoSigner(array $motion, string $participantId): ?string {
-		$nextcloudUserId = null;
-		try {
-			$nextcloudUserId = $this->coSignerUid(objectService: $this->getObjectService(), participantId: $participantId);
-			if ($nextcloudUserId !== null) {
-				$this->sendCoSignRequest(userId: $nextcloudUserId, motion: $motion);
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				"Decidiq: Could not send co-sign request to participant $participantId: {$e->getMessage()}"
-			);
-		}//end try
-
-		return $nextcloudUserId;
-	}//end notifyCoSigner()
-
-	/**
-	 * Send one co-signature request notification.
-	 *
-	 * @param string                           $userId The Nextcloud UID to ask
-	 * @param array{id: string, title: string} $motion The motion's id and title
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
-	 *
-	 * @return void
-	 */
-	private function sendCoSignRequest(string $userId, array $motion): void {
-		$this->getNotifier()->notify(
-			userId: $userId,
-			motionId: $motion['id'],
-			subject: 'co_sign_request',
-			parameters: ['motionTitle' => $motion['title'], 'motionId' => $motion['id']],
-			failureLog: "Decidiq: Could not send co-sign notification to $userId: "
-		);
-	}//end sendCoSignRequest()
-
-	/**
-	 * Resolve the Nextcloud UID of a participant invited to co-sign.
-	 *
-	 * Prefers the stored nextcloudUserId and falls back to an email lookup,
-	 * which only resolves when it matches exactly one account.
-	 *
-	 * @param object $objectService The OpenRegister ObjectService
-	 * @param string $participantId UUID of the Participant
-	 *
-	 * @return string|null The Nextcloud UID, or null when it cannot be resolved.
+	 * @throws \RuntimeException When the motion is not found.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
 	 */
-	private function coSignerUid(object $objectService, string $participantId): ?string {
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('participant');
-		$participant = $objectService->find($participantId);
-		if ($participant === null) {
-			return null;
-		}
-
-		$participantData = $participant->getObject();
-		$nextcloudUserId = ($participantData['nextcloudUserId'] ?? null);
-		if ($nextcloudUserId !== null) {
-			return (string)$nextcloudUserId;
-		}
-
-		$email = ($participantData['email'] ?? null);
-		if ($email === null) {
-			return null;
-		}
-
-		$users = $this->userManager->getByEmail($email);
-		if (count($users) !== 1) {
-			return null;
-		}
-
-		return $users[0]->getUID();
-	}//end coSignerUid()
-
-	/**
-	 * Append a co-signer display name to a Motion's coSigners array.
-	 *
-	 * Idempotent: if the name is already present, no duplicate is added.
-	 * Saves the updated Motion via ObjectService.
-	 *
-	 * @param string $motionId UUID of the Motion
-	 * @param string $coSignerName Display name of the confirming co-signer
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
-	 *
-	 * @return void
-	 */
+	#[Override]
 	public function addCoSigner(string $motionId, string $coSignerName): void {
-		$objectService = $this->getObjectService();
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-
-		$motionData = $this->findMotionData(objectService: $objectService, motionId: $motionId);
-		$coSigners = $motionData['coSigners'] ?? [];
-
-		if (in_array($coSignerName, $coSigners, true) === false) {
-			$coSigners[] = $coSignerName;
-			$objectService->saveObject(
-				object: array_merge($motionData, ['coSigners' => $coSigners]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $motionId
-				)
-			);
-		}
-
+		$this->submission->addCoSigner(motionId: $motionId, coSignerName: $coSignerName);
 	}//end addCoSigner()
 
+
 	/**
-	 * Check whether a Nextcloud user was invited to co-sign a Motion.
+	 * Whether a user was asked to co-sign a motion.
 	 *
-	 * Returns true when the user's UID appears in the motion's pendingCoSignerUids list.
+	 * @param string $motionId     The motion UUID.
+	 * @param string $nextcloudUid The user.
 	 *
-	 * @param string $motionId UUID of the Motion
-	 * @param string $nextcloudUid The Nextcloud user ID to verify
+	 * @return bool
+	 *
+	 * @throws \RuntimeException When the motion is not found.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
-	 *
-	 * @return bool True when the user was invited
 	 */
+	#[Override]
 	public function isPendingCoSigner(string $motionId, string $nextcloudUid): bool {
-		$objectService = $this->getObjectService();
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-
-		$motionObject = $objectService->find($motionId);
-		if ($motionObject === null) {
-			return false;
-		}
-
-		$motionData = $motionObject->getObject();
-		if (($motionData['decisionType'] ?? null) !== 'motion') {
-			return false;
-		}
-
-		return in_array($nextcloudUid, $motionData['pendingCoSignerUids'] ?? [], true);
+		return $this->submission->isPendingCoSigner(motionId: $motionId, nextcloudUid: $nextcloudUid);
 	}//end isPendingCoSigner()
 
+
 	/**
-	 * Create or update a structured "Budget impact" note on a Motion.
+	 * Save the budget impact of a motion.
 	 *
-	 * Stores budget line reference, amount delta, and rationale as a JSON
-	 * body in a note with title "Budget impact" using the OpenRegister
-	 * built-in notes mechanism.
-	 *
-	 * @param string $motionId UUID of the Motion
-	 * @param string $budgetLine Budget line reference (e.g. "Programma 4 - Jeugdzorg")
-	 * @param float $amountDelta Amount change in EUR (positive = increase, negative = decrease)
-	 * @param string $rationale Policy rationale for the budget change
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 * @param string $motionId    The motion UUID.
+	 * @param string $budgetLine  The budget line.
+	 * @param float  $amountDelta The change in amount.
+	 * @param string $rationale   Why.
 	 *
 	 * @return void
+	 *
+	 * @throws \RuntimeException When the motion is not found.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function saveBudgetImpact(string $motionId, string $budgetLine, float $amountDelta, string $rationale): void {
-		$objectService = $this->getObjectService();
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-
-		$motionData = $this->findMotionData(objectService: $objectService, motionId: $motionId);
-		$notes = self::withBudgetNote(
-			notes: ($motionData['notes'] ?? []),
-			impact: ['budgetLine' => $budgetLine, 'amountDelta' => $amountDelta, 'rationale' => $rationale]
-		);
-
-		$objectService->saveObject(
-			object: array_merge($motionData, ['notes' => $notes]),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $motionId
-			)
-		);
-
+		$this->submission->saveBudgetImpact(motionId: $motionId, budgetLine: $budgetLine, amountDelta: $amountDelta, rationale: $rationale);
 	}//end saveBudgetImpact()
 
-	/**
-	 * A motion's notes with its budget impact note replaced, or appended when it had none.
-	 *
-	 * @param array<int, array<string, mixed>>                                   $notes  The motion's notes
-	 * @param array{budgetLine: string, amountDelta: float, rationale: string} $impact The budget impact
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @throws RuntimeException When the impact cannot be encoded as JSON
-	 */
-	private static function withBudgetNote(array $notes, array $impact): array {
-		$budgetPayload = json_encode($impact);
-		if ($budgetPayload === false) {
-			throw new RuntimeException('JSON encoding of budget impact failed: ' . json_last_error_msg());
-		}
-
-		$budgetNote = ['title' => 'Budget impact', 'body' => $budgetPayload];
-
-		// Replace existing budget impact note or append.
-		foreach ($notes as $index => $note) {
-			if (($note['title'] ?? '') === 'Budget impact') {
-				$notes[$index] = $budgetNote;
-				return $notes;
-			}
-		}
-
-		$notes[] = $budgetNote;
-		return $notes;
-	}//end withBudgetNote()
-
-	/**
-	 * Load a motion decision by id, refusing anything that is not one.
-	 *
-	 * ADR-005 folded the `motion` schema into `decision`, so a lookup by id no
-	 * longer proves the object is a motion — the `decisionType` discriminator
-	 * does. A miss raises the same RuntimeException the schema-scoped lookup
-	 * used to raise, which the controllers map to 404.
-	 *
-	 * @param object $objectService The OpenRegister ObjectService, already scoped to the decision schema
-	 * @param string $motionId UUID of the motion decision
-	 *
-	 * @throws RuntimeException When no motion decision carries that id
-	 *
-	 * @spec openspec/specs/motion-amendment/spec.md
-	 *
-	 * @return array<string, mixed> The serialized motion decision
-	 */
-	private function findMotionData(object $objectService, string $motionId): array {
-		$motionObject = $objectService->find($motionId);
-		$motionData = [];
-		if ($motionObject !== null) {
-			$motionData = $motionObject->getObject();
-		}
-
-		if ($motionObject === null
-			|| ($motionData['decisionType'] ?? null) !== 'motion'
-		) {
-			throw new RuntimeException('Motion not found.');
-		}
-
-		return $motionData;
-	}//end findMotionData()
 
 	/**
 	 * Resolve every Amendment that belongs to a Motion.
@@ -537,6 +290,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
+	#[Override]
 	public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {
 		return $this->amendments->setAmendmentVotingOrder(
 			motionId: $motionId,
@@ -595,6 +349,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-3
 	 */
+	#[Override]
 	public function forwardMotion(string $motionId, string $targetBodyId, string $actorId, string $justification): array {
 		return $this->forwarding->forward(
 			motionId: $motionId,

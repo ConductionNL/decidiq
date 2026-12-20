@@ -34,6 +34,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * REST controller for the ConflictOfInterest entity.
@@ -261,7 +262,7 @@ class ConflictOfInterestController extends Controller {
 
 		try {
 			$conflict = $this->conflictService->getActiveConflicts($id, $agendaItemId);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(
 				['message' => $this->translate(text: 'The declarations could not be read. Try again in a moment.')],
 				Http::STATUS_SERVICE_UNAVAILABLE

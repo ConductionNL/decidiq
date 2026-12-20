@@ -55,13 +55,14 @@
 import { CnDataTable, CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { recordRows, votingRecordUrl } from '../../utils/memberProfile.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 
 export default {
 	name: 'PersonVotingRecordTab',
 	components: { CnDataTable, CnNoteCard },
+	mixins: [objectIdRefresher],
 
 	props: {
-		objectId: { type: [String, Number], default: '' },
 		objectType: { type: String, default: '' },
 		register: { type: String, default: '' },
 		schema: { type: String, default: '' },
@@ -85,16 +86,6 @@ export default {
 				{ key: 'result', label: this.t('decidiq', 'Result') },
 				{ key: 'party', label: this.t('decidiq', 'Party') },
 			]
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

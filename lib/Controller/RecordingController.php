@@ -33,7 +33,6 @@ use OCA\Decidiq\Kernel\Contracts\RecordingRangeInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptRepositoryInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -41,6 +40,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use RuntimeException;
 
 /**
  * Streams a meeting recording with byte ranges.
@@ -48,6 +48,7 @@ use OCP\IRequest;
  * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
  */
 class RecordingController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor.
 	 *
@@ -111,62 +112,34 @@ class RecordingController extends Controller {
 			$size = (int)$file->getSize();
 			$range = $this->range->parse(header: $this->request->getHeader('Range'), size: $size);
 			if ($range === false) {
-				return new Response(Http::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
+				return new Response(self::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
 			}
 
-			return $this->streamed(file: $file, range: $range);
-		} catch (MissingObjectException | \RuntimeException | \OCP\Files\NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], Http::STATUS_NOT_FOUND);
-		}//end try
-	}//end play()
+			[$first, $last] = ($range ?? [0, ($size - 1)]);
+			$stream = $file->fopen('r');
+			if ($first > 0) {
+				fseek($stream, $first);
+			}
 
-	/**
-	 * The recording, whole (200) or the requested byte range (206).
-	 *
-	 * @param \OCP\Files\File      $file  The recording file
-	 * @param array{int, int}|null $range The first and last byte asked for, or null for all
-	 *
-	 * @return StreamResponse
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
-	 */
-	private function streamed($file, ?array $range): StreamResponse {
-		$size = (int)$file->getSize();
-		[$first, $last] = ($range ?? [0, ($size - 1)]);
+			$length = ($last - $first + 1);
+			$body = fopen('php://temp', 'w+');
+			stream_copy_to_stream($stream, $body, $length);
+			rewind($body);
+		} catch (MissingObjectException | RuntimeException | \OCP\Files\NotFoundException $e) {
+			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], self::STATUS_NOT_FOUND);
+		}//end try
+
 		$headers = [
 			'Content-Type' => $file->getMimeType(),
-			'Content-Length' => (string)($last - $first + 1),
+			'Content-Length' => (string)$length,
 			'Accept-Ranges' => 'bytes',
 		];
-		$status = Http::STATUS_OK;
+		$status = self::STATUS_OK;
 		if ($range !== null) {
-			$status = Http::STATUS_PARTIAL_CONTENT;
+			$status = self::STATUS_PARTIAL_CONTENT;
 			$headers['Content-Range'] = 'bytes '.$first.'-'.$last.'/'.$size;
 		}
 
-		return new StreamResponse($this->bytes(file: $file, span: [$first, $last]), $status, $headers);
-	}//end streamed()
-
-	/**
-	 * A seekable copy of the bytes first..last of the recording.
-	 *
-	 * @param \OCP\Files\File $file The recording file
-	 * @param array{int, int}  $span The first and last byte
-	 *
-	 * @return resource|false
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
-	 */
-	private function bytes($file, array $span) {
-		[$first, $last] = $span;
-		$stream = $file->fopen('r');
-		if ($first > 0) {
-			fseek($stream, $first);
-		}
-
-		$body = fopen('php://temp', 'w+');
-		stream_copy_to_stream($stream, $body, ($last - $first + 1));
-		rewind($body);
-		return $body;
-	}//end bytes()
+		return new StreamResponse($body, $status, $headers);
+	}//end play()
 }//end class

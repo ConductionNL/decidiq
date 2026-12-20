@@ -34,8 +34,6 @@ use OCA\Decidiq\Kernel\Contracts\DestructionCertificateRendererInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierCategoryInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierDispositionInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -50,6 +48,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 class DossierDispositionController extends Controller {
+	use MissingObjectPassThrough;
+	use HttpStatuses;
 	use GovernanceControllerTrait;
 
 	/**
@@ -198,68 +198,30 @@ class DossierDispositionController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(['dossier' => $action()], $this->successStatus(created: $created));
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
+			$status = self::STATUS_OK;
+			if ($created === true) {
+				$status = self::STATUS_CREATED;
+			}
+
+			return new JSONResponse(['dossier' => $action()], $status);
+		} catch (AccessDeniedException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_FORBIDDEN);
+		} catch (MissingObjectException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_NOT_FOUND);
+		} catch (DossierRefusedException $e) {
+			$status = self::STATUS_UNPROCESSABLE_ENTITY;
+			if ($e->isConflict() === true) {
+				$status = self::STATUS_CONFLICT;
+			}
+
+			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'refused' => $e->getGaps()], $status);
 		} catch (Throwable $e) {
-			return $this->failure(error: $e);
+			$this->passMissingObject(e: $e);
+			$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $e]);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
+				self::STATUS_INTERNAL_SERVER_ERROR
+			);
 		}
 	}//end respond()
-
-	/**
-	 * The success status: 201 for a created dossier, else 200.
-	 *
-	 * @param bool $created Whether the action created a dossier.
-	 *
-	 * @return int The HTTP status.
-	 */
-	private function successStatus(bool $created): int {
-		if ($created === true) {
-			return Http::STATUS_CREATED;
-		}
-
-		return Http::STATUS_OK;
-	}//end successStatus()
-
-	/**
-	 * The answer to a failed action: 403, 404, the refusal, or a logged 500.
-	 *
-	 * @param Throwable $error What the action threw.
-	 *
-	 * @return JSONResponse The error answer.
-	 */
-	private function failure(Throwable $error): JSONResponse {
-		if ($error instanceof AccessDeniedException) {
-			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_FORBIDDEN);
-		}
-
-		if ($error instanceof MissingObjectException) {
-			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($error instanceof DossierRefusedException) {
-			return $this->refusal(refused: $error);
-		}
-
-		$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $error]);
-		$message = $this->translate(text: 'The dossier could not be handed to OpenRegister.');
-		return new JSONResponse(['message' => $message], Http::STATUS_INTERNAL_SERVER_ERROR);
-	}//end failure()
-
-	/**
-	 * A refused disposition: 409 on a conflict, else 422, with the reason and the gaps.
-	 *
-	 * @param DossierRefusedException $refused The refusal.
-	 *
-	 * @return JSONResponse The refusal answer.
-	 */
-	private function refusal(DossierRefusedException $refused): JSONResponse {
-		$status = Http::STATUS_UNPROCESSABLE_ENTITY;
-		if ($refused->isConflict() === true) {
-			$status = Http::STATUS_CONFLICT;
-		}
-
-		return new JSONResponse(['message' => $refused->getMessage(), 'reason' => $refused->getReason(), 'refused' => $refused->getGaps()], $status);
-	}//end refusal()
 }//end class

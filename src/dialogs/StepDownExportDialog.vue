@@ -44,7 +44,9 @@
 				:disabled="working"
 				data-testid="step-down-export-submit"
 				@click="submit">
-				{{ working ? t('decidiq', 'Exporting…') : t('decidiq', 'Export PDF') }}
+				{{
+					working ? t('decidiq', 'Exporting…') : t('decidiq', 'Export PDF')
+				}}
 			</NcButton>
 			<NcButton data-testid="step-down-export-cancel" @click="$emit('close')">
 				{{ t('decidiq', 'Cancel') }}
@@ -110,7 +112,10 @@ export default {
 					),
 					{ params: query.params, responseType: 'blob' },
 				)
-				this.download(response.data, `step-down-schedule-${query.params.publicationDate}.pdf`)
+				this.download(
+					response.data,
+					`step-down-schedule-${query.params.publicationDate}.pdf`,
+				)
 				this.$emit('close')
 			} catch (e) {
 				this.error =

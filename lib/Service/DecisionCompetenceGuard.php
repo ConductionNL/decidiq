@@ -37,6 +37,7 @@ use OCA\Decidiq\Kernel\Contracts\DecisionCompetenceGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 use Throwable;
 
 /**
@@ -73,6 +74,7 @@ class DecisionCompetenceGuard implements DecisionCompetenceGuardInterface {
 	 *
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-004-competence-is-enforced-at-the-write-path-not-merely-declared
 	 */
+	#[Override]
 	public function assertCompetent(array $decision): void {
 		$typeId = self::reference(value: ($decision['type'] ?? null));
 		if ($typeId === '') {

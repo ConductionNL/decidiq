@@ -41,7 +41,9 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Reconciles per-body chair/signatory OR RBAC scopes from the Participant
@@ -127,7 +129,7 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 				),
 				desiredUids: $signatoryUids
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'GovernanceRoleScopeProjector::reconcileBody failed; scopes left unchanged (deny-biased)',
 				['exception' => $e->getMessage(), 'bodyId' => $bodyId]
@@ -144,6 +146,7 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
 	 */
+	#[Override]
 	public function reconcileFromMemberRow(array $row): void {
 		$bodyId = $this->extractBodyId(row: $row);
 		if ($bodyId !== null) {
@@ -163,6 +166,7 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-a-body-scope-group-exists-only-while-it-has-members-req-rbac-009
 	 */
+	#[Override]
 	public function removeBody(string $bodyId): void {
 		if ($bodyId === '') {
 			return;
@@ -180,6 +184,7 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
 	 */
+	#[Override]
 	public function reconcileAll(): int {
 		$this->objectService->setRegister('decidiq');
 		// 🔴 `governance-body`, HYPHENATED. This asked for `governancebody`, which

@@ -51,6 +51,10 @@ use ReflectionProperty;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Controller\ApiObjects;
+use OCA\Decidiq\Controller\OriObjects;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for ApiController, OriController and HealthController.
@@ -62,7 +66,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Service\OriSerializer
  * @uses   \OCA\Decidiq\Service\DateValueParser
  * @uses   \OCA\Decidiq\Service\OriMeetingVisibility
+ * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  */
+#[UsesClass(ApiObjects::class)]
+#[UsesClass(OriObjects::class)]
+#[UsesClass(RegisterOptions::class)]
 class CorsControllersGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/cors-controllers-golden.json';

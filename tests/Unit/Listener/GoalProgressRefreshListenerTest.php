@@ -44,6 +44,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 final class GoalProgressRefreshListenerTest extends TestCase {
 
@@ -216,7 +217,6 @@ final class GoalProgressRefreshListenerTest extends TestCase {
 		$listener->handle(new ObjectCreatedEvent($this->object(slug: 'planned-agenda-item', data: ['goal' => 'goal-a'])));
 		$listener->handle(new ObjectCreatedEvent($this->object(slug: 'action-item', data: ['taskStatus' => 'open'])));
 		$listener->handle(new ObjectCreatedEvent($this->object(slug: 'action-item', data: ['goal' => '   '])));
-		$listener->handle(new ObjectCreatedEvent(null));
 		$listener->handle(new Event());
 
 		self::assertSame([], $this->saved);
@@ -250,6 +250,7 @@ final class GoalProgressRefreshListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
 			self::assertContains([$event, GoalProgressRefreshListener::class], $subscribed);

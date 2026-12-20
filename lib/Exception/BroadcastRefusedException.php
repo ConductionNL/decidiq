@@ -27,13 +27,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A refused broadcast action and its HTTP status.
  *
  * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
  */
-class BroadcastRefusedException extends \RuntimeException {
+class BroadcastRefusedException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

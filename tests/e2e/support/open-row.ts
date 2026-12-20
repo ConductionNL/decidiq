@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * then reports "subtree intercepts pointer events" and retries until the test
  * times out. Clicking the row's link is what a user's click does.
  */
+
 import type { Page } from '@playwright/test'
 
 /**

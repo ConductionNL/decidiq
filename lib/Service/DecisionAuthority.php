@@ -36,6 +36,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\DecisionAuthorityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -80,6 +81,7 @@ class DecisionAuthority implements DecisionAuthorityInterface {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
 	 */
+	#[Override]
 	public function forDecision(string $decisionId): ?array {
 		$decision = $this->readableDecision(decisionId: $decisionId);
 		if ($decision === null) {

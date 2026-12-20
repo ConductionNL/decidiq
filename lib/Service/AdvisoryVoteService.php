@@ -46,8 +46,6 @@ use RuntimeException;
  *
  * @spec openspec/specs/voting-system/spec.md
  * @spec openspec/specs/citizen-participation/spec.md
- *
- * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class AdvisoryVoteService {
 
@@ -93,8 +91,8 @@ class AdvisoryVoteService {
 	 *
 	 * @return array<string,mixed> ['vote' => <CitizenVote>, 'votesFor' => int, 'votesAgainst' => int].
 	 *
-	 * @throws \RuntimeException When the proposal is missing or a duplicate vote exists.
-	 * @throws \InvalidArgumentException When the value is not voor/tegen.
+	 * @throws RuntimeException When the proposal is missing or a duplicate vote exists.
+	 * @throws InvalidArgumentException When the value is not voor/tegen.
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/citizen-participation/spec.md
@@ -105,10 +103,52 @@ class AdvisoryVoteService {
 		}
 
 		$objectService = $this->objectService();
-		$ballot        = ['proposalId' => $proposalId, 'voterId' => $voterId, 'value' => $value];
-		$this->assertFirstVote(objectService: $objectService, ballot: $ballot);
 
-		$vote  = self::voteRow(ballot: $ballot);
+		// Duplicate detection — reuse the relation filter (the statutory dedup path):
+		// scope to the proposal, then to the voterId.
+		//
+		// The filter key comes from ObjectRelationFilter::filterFor(), NOT from the
+		// schema slug. `_relations.budget-proposal` — what this call site used to
+		// hand-write — can never match: OpenRegister keys the `_relations` JSONB by
+		// the property path it walked (`relations.0.id`), never by the related
+		// schema's slug, so the query returned ZERO rows on a healthy HTTP 200 and
+		// this guard let every duplicate through. Measured on a live instance:
+		// voting twice as the same user produced two CitizenVote rows sharing one
+		// idempotency slug, both answered 201.
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('citizen-vote');
+		$existing = $this->relationFilter->matching(
+			entities: $objectService->findAll(
+				[
+					'filters' => ($this->relationFilter->filterFor(targetId: $proposalId) + ['voterId' => $voterId]),
+				]
+			),
+			schema: 'budget-proposal',
+			targetId: $proposalId
+		);
+		foreach ($existing as $existingEntity) {
+			$existingVote = $existingEntity->jsonSerialize();
+			if ((string)($existingVote['voterId'] ?? '') === $voterId) {
+				throw new RuntimeException('Citizen has already voted on this proposal');
+			}
+		}
+
+		// Atomic upsert via deterministic slug (same idempotency strategy as castVote()).
+		$idempotencySlug = 'cvote-' . substr($proposalId, 0, 8) . '-' . substr(hash('sha256', $voterId), 0, 16);
+
+		$vote = [
+			'@self' => ['slug' => $idempotencySlug],
+			'voteValue' => $value,
+			'voterId' => $voterId,
+			'proposalId' => $proposalId,
+			'weight' => 1,
+			'isProxy' => false,
+			'castAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'relations' => [
+				['register' => 'decidiq', 'schema' => 'budget-proposal', 'id' => $proposalId],
+			],
+		];
+
 		$saved = $objectService->saveObject(
 			object: $vote,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'citizen-vote'))
@@ -126,84 +166,6 @@ class AdvisoryVoteService {
 		];
 
 	}//end applyAdvisoryTally()
-
-	/**
-	 * Refuse a second advisory vote by the same citizen on the same proposal.
-	 *
-	 * @param object                                                $objectService OpenRegister's object service.
-	 * @param array{proposalId: string, voterId: string, value: string} $ballot        The ballot.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the citizen has already voted.
-	 */
-	private function assertFirstVote(object $objectService, array $ballot): void {
-		foreach ($this->existingVotes(objectService: $objectService, ballot: $ballot) as $existingEntity) {
-			$existingVote = $existingEntity->jsonSerialize();
-			if ((string)($existingVote['voterId'] ?? '') === $ballot['voterId']) {
-				throw new RuntimeException('Citizen has already voted on this proposal');
-			}
-		}
-	}//end assertFirstVote()
-
-	/**
-	 * The citizen's earlier votes on the proposal.
-	 *
-	 * Duplicate detection — reuse the relation filter (the statutory dedup path):
-	 * scope to the proposal, then to the voterId.
-	 *
-	 * The filter key comes from ObjectRelationFilter::filterFor(), NOT from the
-	 * schema slug. `_relations.budget-proposal` — what this call site used to
-	 * hand-write — can never match: OpenRegister keys the `_relations` JSONB by
-	 * the property path it walked (`relations.0.id`), never by the related
-	 * schema's slug, so the query returned ZERO rows on a healthy HTTP 200 and
-	 * this guard let every duplicate through. Measured on a live instance:
-	 * voting twice as the same user produced two CitizenVote rows sharing one
-	 * idempotency slug, both answered 201.
-	 *
-	 * @param object                                                $objectService OpenRegister's object service.
-	 * @param array{proposalId: string, voterId: string, value: string} $ballot        The ballot.
-	 *
-	 * @return array<int, object>
-	 */
-	private function existingVotes(object $objectService, array $ballot): array {
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('citizen-vote');
-
-		return $this->relationFilter->matching(
-			entities: $objectService->findAll(
-				[
-					'filters' => ($this->relationFilter->filterFor(targetId: $ballot['proposalId']) + ['voterId' => $ballot['voterId']]),
-				]
-			),
-			schema: 'budget-proposal',
-			targetId: $ballot['proposalId']
-		);
-	}//end existingVotes()
-
-	/**
-	 * The CitizenVote row, with a deterministic slug for an atomic upsert (same idempotency strategy as castVote()).
-	 *
-	 * @param array{proposalId: string, voterId: string, value: string} $ballot The ballot.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function voteRow(array $ballot): array {
-		$proposalId = $ballot['proposalId'];
-
-		return [
-			'@self' => ['slug' => 'cvote-' . substr($proposalId, 0, 8) . '-' . substr(hash('sha256', $ballot['voterId']), 0, 16)],
-			'voteValue' => $ballot['value'],
-			'voterId' => $ballot['voterId'],
-			'proposalId' => $proposalId,
-			'weight' => 1,
-			'isProxy' => false,
-			'castAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'relations' => [
-				['register' => 'decidiq', 'schema' => 'budget-proposal', 'id' => $proposalId],
-			],
-		];
-	}//end voteRow()
 
 	/**
 	 * Recount advisory CitizenVotes for a BudgetProposal and persist the tally.
@@ -229,8 +191,31 @@ class AdvisoryVoteService {
 			targetId: $proposalId
 		);
 
-		[$for, $against] = self::countVotes(voteEntities: $voteEntities);
-		$this->writeTally(proposalId: $proposalId, tally: ['votesFor' => $for, 'votesAgainst' => $against]);
+		$for = 0;
+		$against = 0;
+		foreach ($voteEntities as $voteEntity) {
+			$vote = $voteEntity->jsonSerialize();
+			$val = (string)($vote['voteValue'] ?? '');
+			if ($val === 'voor') {
+				$for++;
+			} elseif ($val === 'tegen') {
+				$against++;
+			}
+		}
+
+		$proposalEntity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
+		if ($proposalEntity !== null) {
+			$proposal = $proposalEntity->jsonSerialize();
+			$proposal['votesFor'] = $for;
+			$proposal['votesAgainst'] = $against;
+			// The recount is a trusted write (BudgetProposalTallyGuardListener).
+			(new ProposalTallyWriteScope())->run(
+				write: fn (): mixed => $objectService->saveObject(
+					object: $proposal,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
+				)
+			);
+		}
 
 		return [
 			'votesFor' => $for,
@@ -238,49 +223,6 @@ class AdvisoryVoteService {
 		];
 
 	}//end tallyAdvisoryProposal()
-
-	/**
-	 * Count the voor and tegen votes among citizen votes.
-	 *
-	 * @param iterable<mixed> $voteEntities The proposal's CitizenVote entities
-	 *
-	 * @return array{0: int, 1: int} Votes for, votes against.
-	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	private static function countVotes(iterable $voteEntities): array {
-		$counts = ['voor' => 0, 'tegen' => 0];
-		foreach ($voteEntities as $voteEntity) {
-			$val = (string)($voteEntity->jsonSerialize()['voteValue'] ?? '');
-			if (isset($counts[$val]) === true) {
-				$counts[$val]++;
-			}
-		}
-
-		return [$counts['voor'], $counts['tegen']];
-	}//end countVotes()
-
-	/**
-	 * Write the recounted tally onto the budget proposal, when it exists.
-	 *
-	 * @param string                                  $proposalId The BudgetProposal UUID
-	 * @param array{votesFor: int, votesAgainst: int} $tally      The recount
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	private function writeTally(string $proposalId, array $tally): void {
-		$objectService  = $this->objectService();
-		$proposalEntity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
-		if ($proposalEntity === null) {
-			return;
-		}
-
-		$proposal = array_merge($proposalEntity->jsonSerialize(), $tally);
-		// The recount is a trusted write (BudgetProposalTallyGuardListener).
-		ProposalTallyWriteScope::saveProposal(objectService: $objectService, proposal: $proposal);
-	}//end writeTally()
 
 	/**
 	 * Resolve OpenRegister ObjectService.

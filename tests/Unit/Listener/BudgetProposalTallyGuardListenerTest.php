@@ -168,10 +168,10 @@ class BudgetProposalTallyGuardListenerTest extends TestCase {
 	public function testWriteInsideTheScopePasses(): void {
 		$event    = $this->update(changes: ['votesFor' => 4, 'status' => 'awarded']);
 		$listener = $this->listener();
-		ProposalTallyWriteScope::run(write: fn () => $listener->handle($event));
+		(new ProposalTallyWriteScope())->run(write: fn () => $listener->handle($event));
 
 		$this->assertFalse($event->isPropagationStopped());
-		$this->assertFalse(ProposalTallyWriteScope::isOpen());
+		$this->assertFalse((new ProposalTallyWriteScope())->isOpen());
 
 	}//end testWriteInsideTheScopePasses()
 
@@ -182,14 +182,14 @@ class BudgetProposalTallyGuardListenerTest extends TestCase {
 	 */
 	public function testScopeClosesWhenTheWriteThrows(): void {
 		try {
-			ProposalTallyWriteScope::run(write: function (): void {
+			(new ProposalTallyWriteScope())->run(write: function (): void {
 				throw new RuntimeException('save failed');
 			});
 		} catch (RuntimeException) {
 			// Expected.
 		}
 
-		$this->assertFalse(ProposalTallyWriteScope::isOpen());
+		$this->assertFalse((new ProposalTallyWriteScope())->isOpen());
 		$event = $this->update(changes: ['votesFor' => 999]);
 		$this->listener()->handle($event);
 		$this->assertTrue($event->isPropagationStopped());

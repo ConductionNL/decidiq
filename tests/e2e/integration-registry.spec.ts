@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -40,6 +40,7 @@
  * the commit under test — and 46 of them were hiding the fact that this spec
  * ran 12 of its 76 tests.
  */
+
 import type { Page } from '@playwright/test'
 import type { SeedLedger } from './workflows/governance-fixture.ts'
 
@@ -133,7 +134,7 @@ const MOUNT_IDS = ['decidesk-decisions'] as const
  * by nextcloud-vue. They can only appear when that app is installed.
  *
  * This CI installs exactly one additional app — openregister (see
- * .github/workflows/code-quality.yml `additional-apps`) — so neither of these
+ * .github/workflow-sync.yml `additional-apps`) — so neither of these
  * can register here, and requiring them made the registry read as 27/29 and
  * stand the whole spec down. They are asserted conditionally instead: present
  * when their provider app is, named as absent when it is not.
@@ -754,7 +755,8 @@ test.describe('Integration registry — OCS / JS agreement', () => {
 			},
 		)
 		const caps = await capsResponse.json()
-		const integrations = caps?.ocs?.data?.capabilities?.openregister?.integrations ?? {}
+		const integrations =
+			caps?.ocs?.data?.capabilities?.openregister?.integrations ?? {}
 
 		// Compare against `leaves` (ADR-066), not `providers`. `providers` also
 		// lists headless catalogue providers (kvk, opencorporates, integriq's
@@ -765,12 +767,18 @@ test.describe('Integration registry — OCS / JS agreement', () => {
 		// LeafScriptListener loads its providing app's leaves bundle on this
 		// page. So every USABLE one (its app installed and enabled) must be in
 		// the JS registry, or its surface renders nothing.
-		const leafIds = ((integrations.leaves ?? []) as Array<{
-			id: string
-			kinds?: string[]
-			usable?: boolean
-		}>)
-			.filter((leaf) => (leaf.kinds ?? []).includes('render-surface') && leaf.usable !== false)
+		const leafIds = (
+			(integrations.leaves ?? []) as Array<{
+				id: string
+				kinds?: string[]
+				usable?: boolean
+			}>
+		)
+			.filter(
+				(leaf) =>
+					(leaf.kinds ?? []).includes('render-surface')
+					&& leaf.usable !== false,
+			)
 			.map((leaf) => leaf.id)
 			.sort()
 

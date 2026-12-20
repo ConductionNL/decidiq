@@ -27,19 +27,17 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Stateless service building + publishing participation result summaries.
@@ -56,8 +54,6 @@ use RuntimeException;
  * read endpoint).
  *
  * @spec openspec/specs/citizen-participation/spec.md
- *
- * @psalm-api Reached through ParticipationPublicationServiceInterface from routes.php controllers, which psalm cannot see.
  */
 class ParticipationPublicationService implements ParticipationPublicationServiceInterface {
 	/**
@@ -153,9 +149,10 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[Override]
 	public function publishConsultationResults(string $consultationId, string $staffResponse = ''): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
+		$entity = $objectService->find(id: $consultationId, options: (new RegisterOptions())->find(schema: 'public-consultation'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
@@ -172,7 +169,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'reactionCount' => count($digest),
 			'reactions' => $digest,
 			'sourceId' => $consultationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => date(DATE_ATOM),
 		];
 
 		return $this->publishSummary(
@@ -199,9 +196,10 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[Override]
 	public function publishBudgetResults(string $budgetId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$entity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
@@ -222,7 +220,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'participationCount' => $participation,
 			'proposals' => ($allocation['proposals'] ?? []),
 			'sourceId' => $budgetId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => date(DATE_ATOM),
 		];
 
 		// Mark the round as having published results.
@@ -255,9 +253,54 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
+	#[Override]
 	public function publishEvaluationResults(string $evaluationId): array {
-		$evaluation = $this->closedEvaluation(evaluationId: $evaluationId);
-		$summary    = $this->evaluationSummary(evaluation: $evaluation, evaluationId: $evaluationId);
+		$objectService = $this->objectService();
+		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
+		if ($entity === null) {
+			throw new RuntimeException('The board evaluation was not found.');
+		}
+
+		$evaluation = $entity->jsonSerialize();
+		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
+			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
+		}
+
+		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
+		// schema declares it as a `string` holding JSON and BoardEvaluationScoreService
+		// writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
+		// measured on a live instance and documented on the Vue side, which had the
+		// identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
+		// `JSON.parse()` on the object turned every real summary into null).
+		// Here `(string)` on an array yields the literal "Array", `json_decode`
+		// returns null, and EVERY aggregate below silently fell back to null — so a
+		// published board evaluation carried `overallScore: null` while the stored
+		// object held a perfectly good score. Same defect class, other language.
+		$rawSummary = ($evaluation['scoreSummary'] ?? null);
+		$scoreSummary = [];
+		if (is_array($rawSummary) === true) {
+			$scoreSummary = $rawSummary;
+		} elseif (is_string($rawSummary) === true && $rawSummary !== '') {
+			$decoded = json_decode($rawSummary, true);
+			if (is_array($decoded) === true) {
+				$scoreSummary = $decoded;
+			}
+		}
+
+		$summary = [
+			'summaryType' => 'board-evaluation-results',
+			'title' => sprintf('Board evaluation %s', (string)($evaluation['cycleLabel'] ?? '')),
+			'cycleLabel' => (string)($evaluation['cycleLabel'] ?? ''),
+			// Aggregate-only: overallScore + (already-suppressed) breakdowns.
+			// No participant identity, no raw EvaluationResponse, ever.
+			'overallScore' => $scoreSummary['overallScore'] ?? null,
+			'respondentCount' => $scoreSummary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0),
+			'dimensionScores' => $scoreSummary['dimensionScores'] ?? null,
+			'themes' => $scoreSummary['themes'] ?? null,
+			'suppressed' => $scoreSummary['suppressed'] ?? true,
+			'sourceId' => $evaluationId,
+			'generatedAt' => date(DATE_ATOM),
+		];
 
 		// Mark the evaluation as published.
 		$evaluation['lifecycle'] = 'published';
@@ -283,116 +326,6 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		);
 
 	}//end publishEvaluationResults()
-
-	/**
-	 * A board evaluation that may be published: found, and closed (or published).
-	 *
-	 * @param string $evaluationId The BoardEvaluation UUID.
-	 *
-	 * @return array<string, mixed> The evaluation.
-	 *
-	 * @throws RuntimeException When the evaluation is not found or not closed.
-	 *
-	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
-	 */
-	private function closedEvaluation(string $evaluationId): array {
-		$entity = $this->objectService()->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
-		if ($entity === null) {
-			throw new RuntimeException('The board evaluation was not found.');
-		}
-
-		$evaluation = $entity->jsonSerialize();
-		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
-			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
-		}
-
-		return $evaluation;
-	}//end closedEvaluation()
-
-	/**
-	 * The aggregate-only summary of a board evaluation: overallScore and the
-	 * already-suppressed breakdowns. No participant identity, no raw
-	 * EvaluationResponse, ever.
-	 *
-	 * @param array<string, mixed> $evaluation   The evaluation.
-	 * @param string               $evaluationId The BoardEvaluation UUID.
-	 *
-	 * @return array<string, mixed> The summary.
-	 *
-	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
-	 */
-	private function evaluationSummary(array $evaluation, string $evaluationId): array {
-		$cycleLabel = (string)($evaluation['cycleLabel'] ?? '');
-
-		return [
-			'summaryType' => 'board-evaluation-results',
-			'title' => sprintf('Board evaluation %s', $cycleLabel),
-			'cycleLabel' => $cycleLabel,
-		] + self::evaluationScores(evaluation: $evaluation) + [
-			'sourceId' => $evaluationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-		];
-	}//end evaluationSummary()
-
-	/**
-	 * The five aggregate figures, each from the scoreSummary when it holds one.
-	 *
-	 * @param array<string, mixed> $evaluation The evaluation.
-	 *
-	 * @return array<string, mixed> overallScore, respondentCount, dimensionScores, themes, suppressed.
-	 *
-	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
-	 */
-	private static function evaluationScores(array $evaluation): array {
-		$defaults = [
-			'overallScore' => null,
-			'respondentCount' => ($evaluation['respondedCount'] ?? 0),
-			'dimensionScores' => null,
-			'themes' => null,
-			'suppressed' => true,
-		];
-		$known    = array_filter(self::scoreSummaryOf(evaluation: $evaluation), static fn (mixed $value): bool => $value !== null);
-
-		return array_replace($defaults, array_intersect_key($known, $defaults));
-	}//end evaluationScores()
-
-	/**
-	 * The evaluation's materialised scoreSummary as an array; empty when absent or unreadable.
-	 *
-	 * Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
-	 * schema declares it as a `string` holding JSON and BoardEvaluationScoreService
-	 * writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
-	 * measured on a live instance and documented on the Vue side, which had the
-	 * identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
-	 * `JSON.parse()` on the object turned every real summary into null).
-	 * Here `(string)` on an array yields the literal "Array", `json_decode`
-	 * returns null, and EVERY aggregate below silently fell back to null — so a
-	 * published board evaluation carried `overallScore: null` while the stored
-	 * object held a perfectly good score. Same defect class, other language.
-	 *
-	 * @param array<string, mixed> $evaluation The evaluation.
-	 *
-	 * @return array<string, mixed> The score summary.
-	 *
-	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
-	 */
-	private static function scoreSummaryOf(array $evaluation): array {
-		$rawSummary = ($evaluation['scoreSummary'] ?? null);
-		if (is_array($rawSummary) === true) {
-			return $rawSummary;
-		}
-
-		if (is_string($rawSummary) === false || $rawSummary === '') {
-			return [];
-		}
-
-		$decoded = json_decode($rawSummary, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return $decoded;
-	}//end scoreSummaryOf()
 
 	/**
 	 * Build a PII-free digest of approved reactions for a consultation.
@@ -494,7 +427,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		// RBAC rule (publicationDate <= $now) on the schema makes the object
 		// anonymously readable through the OR published-predicate surface.
 		$sourceObject['resultsSummary'] = json_encode($summary);
-		$sourceObject['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$sourceObject['publicationDate'] = date(DATE_ATOM);
 		// `depublicationDate` is declared `type: "string", format: "date-time"` and is
 		// NOT nullable, and OpenRegister's validator rejects an explicit null for a
 		// typed property rather than reading it as "absent". Writing the key failed the
@@ -512,13 +445,13 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		try {
 			$saved = $objectService->saveObject(
 				object: $sourceObject,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $sourceSchema)),
+				options: (new RegisterOptions())->save(schema: $sourceSchema),
 				_rbac: false,
 				_multitenancy: false
 			);
 			$summary = array_merge($summary, ['sourceObject' => $this->normaliseSaved(saved: $saved, fallback: $sourceObject)]);
 			$predicateSet = true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// This catch is deliberate — a catalog-routing flow should not 500 because
 			// the predicate write failed — but as a WARNING with no reader it made a
 			// total failure indistinguishable from success: the endpoint answered 200,
@@ -566,7 +499,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function loadSource(string $sourceSchema, string $sourceId): array {
-		$entity = $this->objectService()->find(id: $sourceId, options: new ObjectFindOptions(register: 'decidiq', schema: $sourceSchema));
+		$entity = $this->objectService()->find(id: $sourceId, options: (new RegisterOptions())->find(schema: $sourceSchema));
 		if ($entity !== null) {
 			return $entity->jsonSerialize();
 		}
@@ -623,9 +556,10 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[Override]
 	public function publishReaction(string $reactionId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
+		$entity = $objectService->find(id: $reactionId, options: (new RegisterOptions())->find(schema: 'consultation-reaction'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
@@ -635,11 +569,11 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			throw new RuntimeException($this->translate(text: 'Only approved reactions can be published.'));
 		}
 
-		$reaction['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$reaction['publicationDate'] = date(DATE_ATOM);
 		$reaction['depublicationDate'] = null;
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			options: (new RegisterOptions())->save(schema: 'consultation-reaction'),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -657,7 +591,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	public function isOpenCatalogiInstalled(): bool {
 		try {
 			return $this->appManager->isEnabledForAnyone('opencatalogi');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq participation: OpenCatalogi presence check failed', ['error' => $e->getMessage()]);
 			return false;
 		}
@@ -701,15 +635,15 @@ class ParticipationPublicationService implements ParticipationPublicationService
 				'summary' => (string)($summary['description'] ?? ''),
 				'catalog' => $catalogId,
 				'sourceId' => (string)($summary['sourceId'] ?? ''),
-				'publishedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-				'publicationDate' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'publishedAt' => date(DATE_ATOM),
+				'publicationDate' => date(DATE_ATOM),
 			];
 			$objectService->saveObject(
 				object: $publication,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'opencatalogi', schema: 'publication'))
+				options: (new RegisterOptions())->save(schema: 'publication', register: 'opencatalogi')
 			);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq participation: OpenCatalogi routing failed',
 				['error' => $e->getMessage()]

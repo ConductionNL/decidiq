@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Renders a regulator export body in the requested format.
@@ -240,7 +241,7 @@ class RegulatorExportRenderer {
 			if (is_string($blob) === true && $blob !== '') {
 				return $blob;
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: docudesk PDF delegation failed; falling back to skeleton',
 				['candidate' => $candidate, 'exception' => $e->getMessage()]

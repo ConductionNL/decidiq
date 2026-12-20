@@ -30,23 +30,20 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationResponseServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Anonymous response collection + completion tracking for a BoardEvaluation.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
- *
- * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class BoardEvaluationResponseService implements BoardEvaluationResponseServiceInterface {
 
@@ -111,6 +108,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
+	#[Override]
 	public function resolveResponder(string $evaluationId, string $nextcloudUid): ?string {
 		if ($evaluationId === '' || $nextcloudUid === '') {
 			return null;
@@ -120,14 +118,14 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		try {
 			$entity = $this->objectService()->find(
 				id: $evaluationId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation')
+				options: (new RegisterOptions())->find(schema: 'board-evaluation')
 			);
 			if ($entity !== null) {
 				$evaluation = $entity->jsonSerialize();
 				$relations = (array)($evaluation['@self']['relations'] ?? []);
 				$governanceBodyId = (string)($evaluation['governanceBody'] ?? ($relations['governanceBody'] ?? ''));
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: resolving the evaluation governance body failed',
 				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
@@ -164,6 +162,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
+	#[Override]
 	public function submitResponse(string $evaluationId, string $participantId, array $answers): array {
 		$missing = $this->missingInput(input: ['evaluationId' => $evaluationId, 'participantId' => $participantId, 'answers' => $answers]);
 		if ($missing !== null) {
@@ -172,7 +171,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 		try {
 			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+			$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 			if ($entity === null) {
 				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
 			}
@@ -183,15 +182,37 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 				return $refusal;
 			}
 
-			$response = $this->buildResponse(submission: ['evaluationId' => $evaluationId, 'participantId' => $participantId, 'answers' => $answers]);
-			$saved    = $this->saveResponse(objectService: $objectService, response: $response);
+			$responseToken = $this->responseToken(participantId: $participantId, evaluationId: $evaluationId);
+
+			$sanitisedAnswers = $this->sanitiseAnswers(answers: $answers);
+
+			$objectService->setRegister('decidiq');
+			$objectService->setSchema('evaluation-response');
+
+			// Idempotent upsert keyed on the opaque token (never the participant
+			// id) — a resubmission overwrites rather than creating a second row,
+			// mirroring VotingService's secret-round vote dedup.
+			$response = [
+				'@self' => ['slug' => $responseToken],
+				'answers' => $sanitisedAnswers,
+				'submittedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+				'responseToken' => $responseToken,
+				'relations' => [
+					['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => $evaluationId],
+				],
+			];
+
+			$saved = $objectService->saveObject(
+				object: $response,
+				options: (new RegisterOptions())->save(schema: 'evaluation-response')
+			);
 
 			// Completion tracking lives on the BoardEvaluation roster, entirely
 			// separate from the response content saved above.
 			$this->recordCompletion(evaluation: $evaluation, evaluationId: $evaluationId, participantId: $participantId);
 
 			return ['success' => true, 'response' => $this->normaliseSaved(saved: $saved, fallback: $response)];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: submitting board evaluation response failed',
 				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
@@ -200,67 +221,6 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		}//end try
 
 	}//end submitResponse()
-
-	/**
-	 * The response row for a submission: the opaque token, the evaluation and the sanitised answers.
-	 *
-	 * @param array{evaluationId: string, participantId: string, answers: array<int, array<string,mixed>>} $submission The submission.
-	 *
-	 * @return array<string, mixed> The response row (it never carries the participant id).
-	 */
-	private function buildResponse(array $submission): array {
-		$response = self::anonymousResponse(
-			responseToken: $this->responseToken(participantId: $submission['participantId'], evaluationId: $submission['evaluationId']),
-			evaluationId: $submission['evaluationId']
-		);
-		$response['answers'] = $this->sanitiseAnswers(answers: $submission['answers']);
-
-		return $response;
-
-	}//end buildResponse()
-
-	/**
-	 * Save a response row in the evaluation-response schema.
-	 *
-	 * @param object               $objectService OpenRegister's ObjectService.
-	 * @param array<string, mixed> $response      The response row.
-	 *
-	 * @return mixed What OpenRegister returned.
-	 */
-	private function saveResponse(object $objectService, array $response): mixed {
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('evaluation-response');
-
-		return $objectService->saveObject(
-			object: $response,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'evaluation-response'))
-		);
-
-	}//end saveResponse()
-
-	/**
-	 * The response row, keyed on the opaque token (never the participant id).
-	 *
-	 * Idempotent upsert: a resubmission overwrites rather than creating a
-	 * second row, mirroring VotingService's secret-round vote dedup.
-	 *
-	 * The caller adds the sanitised answers.
-	 *
-	 * @param string $responseToken The opaque response token.
-	 * @param string $evaluationId  The BoardEvaluation UUID.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function anonymousResponse(string $responseToken, string $evaluationId): array {
-		return [
-			'@self' => ['slug' => $responseToken],
-			'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'responseToken' => $responseToken,
-			'relations' => [
-				['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => $evaluationId],
-			],
-		];
-	}//end anonymousResponse()
 
 	/**
 	 * The failure when the evaluation id, participant id or answers are missing, else null.
@@ -397,7 +357,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 		// Re-fetch to reduce (not eliminate) a lost-update race between the
 		// response write above and this roster update.
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 		if ($entity !== null) {
 			$evaluation = $entity->jsonSerialize();
 		}
@@ -412,7 +372,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 		$objectService->saveObject(
 			object: $evaluation,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
+			options: (new RegisterOptions())->save(schema: 'board-evaluation')
 		);
 
 	}//end recordCompletion()

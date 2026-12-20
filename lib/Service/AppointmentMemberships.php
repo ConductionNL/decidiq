@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * One membership per candidate, and a position hold where the appointment names a position.
@@ -120,7 +121,7 @@ class AppointmentMemberships {
 			$decisionTarget = new ObjectFindTarget(register: 'decidiq', schema: 'decision');
 			$decision['appointedMemberships'] = $membershipIds;
 			$this->objectService->saveObject(object: $decision, options: new ObjectSaveOptions(target: $decisionTarget, uuid: $decisionId));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: decision enacted but appointment Membership materialization failed',
 				['id' => $decisionId, 'exception' => $e->getMessage()]

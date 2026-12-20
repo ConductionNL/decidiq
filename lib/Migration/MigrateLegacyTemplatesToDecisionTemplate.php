@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -112,6 +113,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Migrate legacy Decidiq ProcessTemplate/VveDecisionTemplate objects to the unified DecisionTemplate schema';
 	}//end getName()
@@ -178,6 +180,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister not available — skipping DecisionTemplate migration.');

@@ -54,7 +54,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Proxy vote lifecycle service.
@@ -177,6 +179,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-member-proxy-authorization/specs/member-proxy-authorization/spec.md#requirement-req-mpa-008-per-meeting-proxy-register-attachable-to-the-minutes
 	 */
+	#[Override]
 	public function isAuthorizedToList(string $meetingId, string $callerUid): bool {
 		if ($meetingId === '' || $callerUid === '') {
 			return false;
@@ -237,15 +240,35 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @return array{success: bool, proxies: array, count: int}
 	 */
+	#[Override]
 	public function forMeeting(string $meetingId, ?string $status = null): array {
-		$rows = $this->meetingProxyRows(meetingId: $meetingId);
-		if ($rows === null) {
+		try {
+			// ObjectService::prepareFindAllConfig() only reads the register/schema
+			// context from filters.register / filters.schema — a TOP-LEVEL
+			// 'register'/'schema' key is silently ignored, findAll() then runs with
+			// no register/schema context and returns an empty array. It does not
+			// throw, so the caller cannot tell "no proxies" from "never looked".
+			$rows = $this->objectService->findAll(
+				[
+					'filters' => [
+						'register' => 'decidiq',
+						'schema' => self::SCHEMA,
+						'meeting' => $meetingId,
+					],
+					'limit' => 1000,
+				]
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: ProxyVoteService::forMeeting failed',
+				['exception' => $e->getMessage(), 'meeting' => $meetingId]
+			);
 			return [
 				'success' => false,
 				'proxies' => [],
 				'count' => 0,
 			];
-		}
+		}//end try
 
 		$out = [];
 		foreach ($rows as $row) {
@@ -262,29 +285,6 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 		];
 
 	}//end forMeeting()
-
-	/**
-	 * Read the proxy rows filed for one meeting.
-	 *
-	 * @param string $meetingId The meeting UUID.
-	 *
-	 * @return array|null The findAll() rows, or null (logged) when the read failed.
-	 */
-	private function meetingProxyRows(string $meetingId): ?array {
-		try {
-			// ObjectService::prepareFindAllConfig() only reads the register/schema
-			// context from filters.register / filters.schema — a TOP-LEVEL
-			// 'register'/'schema' key is silently ignored, findAll() then runs with
-			// no register/schema context and returns an empty array. It does not
-			// throw, so the caller cannot tell "no proxies" from "never looked".
-			$filters = ['register' => 'decidiq', 'schema' => self::SCHEMA, 'meeting' => $meetingId];
-			return $this->objectService->findAll(['filters' => $filters, 'limit' => 1000]);
-		} catch (\Throwable $e) {
-			$this->logger->error('Decidiq: ProxyVoteService::forMeeting failed', ['exception' => $e->getMessage(), 'meeting' => $meetingId]);
-			return null;
-		}//end try
-
-	}//end meetingProxyRows()
 
 	/**
 	 * An entity as its array; anything else unchanged.
@@ -337,138 +337,77 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-3-proxyvoteservicecontroller-rewrite--property-mapping
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
 	public function transition(string $proxyId, string $newStatus, string $actor, ?string $callerUid = null): array {
 		if (in_array($newStatus, self::STATUSES, true) === false) {
 			return $this->transitionFailure(message: $this->translate(text: 'Unknown proxy status: %s', params: [$newStatus]));
 		}
 
-		$change = ['status' => $newStatus, 'actor' => $actor, 'callerUid' => $callerUid];
 		try {
-			$applied = $this->applyTransition(proxyId: $proxyId, change: $change);
-		} catch (\Throwable $e) {
-			return $this->failedTransition(proxyId: $proxyId, error: $e);
-		}
+			$entity = $this->objectService->find(
+				id: $proxyId,
+				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
+			);
+			if ($entity === null) {
+				return $this->transitionFailure(message: $this->translate(text: 'Proxy not found.'));
+			}
 
-		if (isset($applied['saved']) === false) {
-			return $applied;
-		}
+			// `getObject(): array` is on ObjectEntityInterface — the
+			// method_exists() probe could never be false.
+			$current = $entity->getObject();
 
-		return $this->transitionSucceeded(applied: $applied + ['proxyId' => $proxyId], change: $change);
+			if ($this->deniesCaller(proxy: $current, callerUid: $callerUid) === true) {
+				$forbidden = $this->translate(
+					text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.'
+				);
+				return $this->transitionForbidden(message: $forbidden);
+			}
+
+			$previousStatus = (string)($current['proxyStatus'] ?? '');
+			$merged = array_merge(
+				$current,
+				[
+					'proxyStatus' => $newStatus,
+					'lastTransitionAt' => gmdate('Y-m-d\TH:i:s\Z'),
+					'lastTransitionBy' => $actor,
+				]
+			);
+
+			// _rbac: false — isAuthorizedForTransition() above already enforced
+			// REQ-BPV-002; see the class docblock's RBAC note.
+			$saved = $this->objectService->saveObject(
+				object: $merged,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
+					uuid: $proxyId
+				),
+				_rbac: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: ProxyVoteService::transition failed',
+				['exception' => $e->getMessage(), 'proxyId' => $proxyId]
+			);
+			return $this->transitionFailure(message: $this->translate(text: 'The proxy status could not be changed.'));
+		}//end try
+
+		// OpenRegister's saveObject() returns ObjectEntityInterface — is_object() could never
+		// be false, so `$merged` was never the value used.
+		$payload = (array)$saved->jsonSerialize();
+
+		$this->auditIfRevoked(
+			newStatus: $newStatus,
+			audit: ['actor' => $actor, 'proxyId' => $proxyId, 'meeting' => (string)($current['meeting'] ?? ''), 'previousStatus' => $previousStatus]
+		);
+
+		return [
+			'success' => true,
+			'proxy' => $payload,
+			'message' => $this->translate(text: 'Proxy status changed.'),
+		];
 
 	}//end transition()
-
-	/**
-	 * Load the proxy, check the caller and save it with its new status.
-	 *
-	 * @param string                                                  $proxyId UUID of the proxy row.
-	 * @param array{status: string, actor: string, callerUid: ?string} $change  The new status, the actor and the caller.
-	 *
-	 * @return array<string, mixed> `current` and `saved`, or the failure envelope.
-	 *
-	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
-	 */
-	private function applyTransition(string $proxyId, array $change): array {
-		$entity = $this->objectService->find(id: $proxyId, options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA));
-		if ($entity === null) {
-			return $this->transitionFailure(message: $this->translate(text: 'Proxy not found.'));
-		}
-
-		$current = $entity->getObject();
-		if ($this->deniesCaller(proxy: $current, callerUid: $change['callerUid']) === true) {
-			return $this->transitionForbidden(
-				message: $this->translate(text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.')
-			);
-		}
-
-		$row = self::transitioned(current: $current, change: ['status' => $change['status'], 'actor' => $change['actor']]);
-		return ['current' => $current, 'saved' => $this->saveProxy(proxyId: $proxyId, row: $row)];
-	}//end applyTransition()
-
-	/**
-	 * The failure answer for a transition that threw, logged.
-	 *
-	 * @param string     $proxyId UUID of the proxy row.
-	 * @param \Throwable $error   What went wrong.
-	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
-	 *
-	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
-	 */
-	private function failedTransition(string $proxyId, \Throwable $error): array {
-		$this->logger->error(
-			'Decidiq: ProxyVoteService::transition failed',
-			['exception' => $error->getMessage(), 'proxyId' => $proxyId]
-		);
-		return $this->transitionFailure(message: $this->translate(text: 'The proxy status could not be changed.'));
-	}//end failedTransition()
-
-	/**
-	 * Audit a revocation and answer the saved proxy.
-	 *
-	 * @param array<string, mixed>                                      $applied The stored row (`current`), the `saved` entity and the `proxyId`.
-	 * @param array{status: string, actor: string, callerUid: ?string} $change  The new status and the actor.
-	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
-	 *
-	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
-	 */
-	private function transitionSucceeded(array $applied, array $change): array {
-		$current = (array) $applied['current'];
-		$this->auditIfRevoked(
-			newStatus: $change['status'],
-			audit: [
-				'actor' => $change['actor'],
-				'proxyId' => (string) $applied['proxyId'],
-				'meeting' => (string)($current['meeting'] ?? ''),
-				'previousStatus' => (string)($current['proxyStatus'] ?? ''),
-			]
-		);
-
-		return ['success' => true, 'proxy' => (array)$applied['saved']->jsonSerialize(), 'message' => $this->translate(text: 'Proxy status changed.')];
-	}//end transitionSucceeded()
-
-	/**
-	 * The proxy row with its new status and who moved it, when.
-	 *
-	 * @param array<string, mixed>                 $current The proxy as stored.
-	 * @param array{status: string, actor: string} $change  The new status and the actor.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function transitioned(array $current, array $change): array {
-		return array_merge(
-			$current,
-			[
-				'proxyStatus'      => $change['status'],
-				'lastTransitionAt' => gmdate('Y-m-d\TH:i:s\Z'),
-				'lastTransitionBy' => $change['actor'],
-			]
-		);
-	}//end transitioned()
-
-	/**
-	 * Write the proxy row back.
-	 *
-	 * _rbac: false — the caller's deniesCaller() check already enforced
-	 * REQ-BPV-002; see the class docblock's RBAC note.
-	 *
-	 * @param string               $proxyId UUID of the proxy row.
-	 * @param array<string, mixed> $row     The row.
-	 *
-	 * @return object The saved entity
-	 */
-	private function saveProxy(string $proxyId, array $row): object {
-		return $this->objectService->saveObject(
-			object: $row,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-				uuid: $proxyId
-			),
-			_rbac: false
-		);
-	}//end saveProxy()
 
 	/**
 	 * Whether a named caller may not change the proxy's status. A null caller
@@ -543,8 +482,9 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
+	#[Override]
 	public function suspend(string $proxyId, string $actor, ?string $callerUid = null): array {
 		return $this->transition(proxyId: $proxyId, newStatus: 'suspended', actor: $actor, callerUid: $callerUid);
 	}//end suspend()
@@ -559,8 +499,9 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
+	#[Override]
 	public function revoke(string $proxyId, string $actor, ?string $callerUid = null): array {
 		return $this->transition(proxyId: $proxyId, newStatus: 'revoked', actor: $actor, callerUid: $callerUid);
 	}//end revoke()

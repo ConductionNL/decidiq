@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -83,6 +84,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -95,6 +97,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq posts onto positions and position holds';
 
@@ -111,6 +114,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
 		$runner->run(output: $output, migrateAll: $this->migrateAll(...));

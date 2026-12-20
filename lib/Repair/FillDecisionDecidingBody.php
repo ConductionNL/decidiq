@@ -23,12 +23,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Repair;
 
 use OCA\Decidiq\Listener\DecisionDecidingBodyListener;
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,6 +76,7 @@ class FillDecisionDecidingBody implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Fill the deciding body of decisions from their meeting';
 	}//end getName()
@@ -87,6 +90,7 @@ class FillDecisionDecidingBody implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$filled  = 0;
 		$bodies  = [];
@@ -161,11 +165,11 @@ class FillDecisionDecidingBody implements IRepairStep {
 	 * @return int
 	 */
 	private function fill(array $decision, array &$bodies): int {
-		if (DecisionDecidingBodyListener::referenceId(value: ($decision['decidingBody'] ?? null)) !== null) {
+		if ((new ObjectRef())->uuidOrNull(value: ($decision['decidingBody'] ?? null)) !== null) {
 			return 0;
 		}
 
-		$meetingId = DecisionDecidingBodyListener::referenceId(value: ($decision['meeting'] ?? null));
+		$meetingId = (new ObjectRef())->uuidOrNull(value: ($decision['meeting'] ?? null));
 		$id        = (string)($decision['id'] ?? ($decision['@self']['id'] ?? ''));
 		if ($meetingId === null || $id === '') {
 			return 0;
@@ -241,6 +245,6 @@ class FillDecisionDecidingBody implements IRepairStep {
 			return null;
 		}
 
-		return DecisionDecidingBodyListener::referenceId(value: (((array)$meeting->getObject())['governanceBody'] ?? null));
+		return (new ObjectRef())->uuidOrNull(value: (((array)$meeting->getObject())['governanceBody'] ?? null));
 	}//end bodyOf()
 }//end class

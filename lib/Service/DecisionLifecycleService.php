@@ -28,15 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Decidiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionTransitionGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Service for guarded decision lifecycle state transitions.
@@ -58,18 +56,6 @@ use Psr\Log\LoggerInterface;
  */
 class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	/**
-	 * Terminal-outcome lifecycle states that conclude a delegated decision.
-	 *
-	 * `withdrawn` is not a state in the transition guard graph (which ends at
-	 * `archived`) but IS a recognised `lifecycle` value getOutcomeEnvelope()
-	 * maps to `status=withdrawn`; it is included so a withdrawal reaching
-	 * transition() still notifies the consumer.
-	 *
-	 * @var list<string>
-	 */
-	private const TERMINAL_OUTCOME_STATES = ['decided', 'enacted', 'withdrawn'];
-
-	/**
 	 * Resolves the decision, its linked meeting, domain, governance body and chair.
 	 *
 	 * @var DecisionContextResolver
@@ -82,6 +68,13 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @var AppointmentMemberships
 	 */
 	private readonly AppointmentMemberships $appointments;
+
+	/**
+	 * Saves the decision and runs its outcome effects (resolution record, conclusion event).
+	 *
+	 * @var DecisionOutcomeEffects
+	 */
+	private readonly DecisionOutcomeEffects $effects;
 
 	/**
 	 * Constructor for DecisionLifecycleService.
@@ -99,11 +92,18 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		private readonly DecisionTransitionGuardInterface $transitionGuard,
 		private readonly AuditLogService $auditLogService,
 		private readonly ProcessTemplateService $templateService,
-		private readonly DecisionIntegrationService $integrationService,
-		private readonly IEventDispatcher $eventDispatcher,
+		DecisionIntegrationService $integrationService,
+		IEventDispatcher $eventDispatcher,
 		private readonly ObjectServiceInterface $objectService,
 	) {
 		$this->contextResolver = new DecisionContextResolver(logger: $logger);
+		$this->effects         = new DecisionOutcomeEffects(
+			objectService: $objectService,
+			integrationService: $integrationService,
+			eventDispatcher: $eventDispatcher,
+			logger: $logger,
+			contextResolver: $this->contextResolver
+		);
 		$this->appointments = new AppointmentMemberships(
 			objectService: $objectService,
 			logger: $logger,
@@ -127,6 +127,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @return array{success: bool, lifecycle: ?string, domain: ?string, actions: array<int, array<string, mixed>>,
 	 *     withdrawable: bool, states: string[], message: string}
 	 */
+	#[Override]
 	public function getAvailableTransitions(string $decisionId): array {
 		try {
 			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
@@ -173,7 +174,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				'states' => DecisionTransitionGuardInterface::STATES,
 				'message' => 'OK',
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to resolve available decision transitions',
 				['id' => $decisionId, 'exception' => $e->getMessage()]
@@ -224,6 +225,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 *
 	 * @return array{success: bool, decision: array|null, message: string}
 	 */
+	#[Override]
 	public function transition(string $decisionId, string $action, ?string $currentUserId = null, string $comment = ''): array {
 		$transition = $this->transitionGuard->resolveTransition(action: $action);
 		if ($transition === null) {
@@ -239,13 +241,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				decisionId: $decisionId,
 				job: ['transition' => $transition, 'action' => $action, 'currentUserId' => $currentUserId, 'comment' => $comment]
 			);
-		} catch (DoesNotExistException) {
-			return [
-				'success' => false,
-				'decision' => null,
-				'message' => "Decision '$decisionId' not found.",
-			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: decision lifecycle transition failed',
 				['id' => $decisionId, 'action' => $action, 'exception' => $e->getMessage()]
@@ -304,13 +300,14 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 
 		// Object-level write ACL: saveObject() throws when the session user lacks
 		// write access on this specific object (caught below, generic error).
-		$updated = $this->objectService->saveObject(
-			object: array_merge($decision, $patch),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $decisionId
-			)
-		);
+		$updated = $this->effects->saveDecision(object: array_merge($decision, $patch), decisionId: $decisionId);
+		if ($updated === null) {
+			return [
+				'success' => false,
+				'decision' => null,
+				'message' => "Decision '$decisionId' not found.",
+			];
+		}
 
 		$this->applyPostTransitionEffects(run: $run, decision: array_merge($decision, $patch));
 
@@ -643,7 +640,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		// spec): the lifecycle write persisted already, so a resolution failure
 		// is logged loudly but does not roll the transition back.
 		if ($newState === 'enacted') {
-			$this->generateResolutionRecord(decision: $decision, decisionId: $decisionId);
+			$this->effects->generateResolutionRecord(decision: $decision, decisionId: $decisionId);
 
 			// Appointment adoption materializes Membership records
 			// (decision-management, appointment-decision-type-membership): the
@@ -687,118 +684,9 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		// outcome, emit DecisionConcludedEvent so the originating consumer
 		// app can perform its own downstream side effects. Internal
 		// (no-provenance) decisions emit nothing. Fail-soft — never roll back.
-		$this->emitConclusionIfDelegated(run: $run, decision: $decision);
+		$this->effects->emitConclusionIfDelegated(decisionId: $run->decisionId, newState: $run->newState(), decision: $decision);
 
 	}//end applyPostTransitionEffects()
-
-	/**
-	 * Emit a DecisionConcludedEvent when a delegated decision concludes.
-	 *
-	 * Only fires for a decision that carries provenance (`sourceApp` set) and
-	 * whose new lifecycle state is terminal for outcome purposes
-	 * (decided/enacted/withdrawn). The outcome envelope is built by
-	 * DecisionIntegrationService::getOutcomeEnvelope() (status derived, signing
-	 * resolved — no duplication). Fail-soft: any error is logged and the
-	 * already-persisted transition is never rolled back.
-	 *
-	 * @param DecisionTransitionRun $run      The applied transition: decision and new state
-	 * @param array<string, mixed>  $decision Decision object array (post-transition)
-	 *
-	 * @spec openspec/specs/decidesk-decision-events/spec.md
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DecisionConcludedEvent::fromEnvelope is the event's named constructor.
-	 */
-	private function emitConclusionIfDelegated(DecisionTransitionRun $run, array $decision): void {
-		$decisionId = $run->decisionId;
-		$newState = $run->newState();
-		if (in_array($newState, self::TERMINAL_OUTCOME_STATES, true) === false) {
-			return;
-		}
-
-		$sourceApp = (string)($decision['sourceApp'] ?? '');
-		if ($sourceApp === '') {
-			// Internal decision (no consumer is waiting) — emit nothing.
-			return;
-		}
-
-		try {
-			$envelope = $this->integrationService->getOutcomeEnvelope($decisionId);
-			if ($envelope === null) {
-				return;
-			}
-
-			$event = DecisionConcludedEvent::fromEnvelope(
-				envelope: $envelope,
-				outcome: (string)($decision['outcome'] ?? ''),
-				sourceApp: $sourceApp,
-				correlationId: (string)($decision['externalReference'] ?? ''),
-			);
-
-			$this->eventDispatcher->dispatchTyped($event);
-
-			$this->logger->info(
-				'Decidiq: dispatched DecisionConcludedEvent',
-				['id' => $decisionId, 'sourceApp' => $sourceApp, 'state' => $newState]
-			);
-		} catch (\Throwable $e) {
-			// The transition has already persisted; a dispatch failure must not
-			// roll it back (matches generateResolutionRecord's fail-loud contract).
-			$this->logger->error(
-				'Decidiq: decision concluded but DecisionConcludedEvent dispatch failed',
-				['id' => $decisionId, 'exception' => $e->getMessage()]
-			);
-		}//end try
-
-	}//end emitConclusionIfDelegated()
-
-	/**
-	 * Generate the formal resolution record for an enacted decision
-	 * (per the decision-management enact scenario / resolution-minutes spec).
-	 *
-	 * The resolution captures the enacted decision: adopted status, the
-	 * decision text as full text, legal basis, adoption and effective dates,
-	 * and the meeting link when present.
-	 *
-	 * @param array<string, mixed> $decision Decision object array (post-transition)
-	 * @param string $decisionId UUID of the enacted decision
-	 *
-	 * @spec openspec/specs/decision-management/spec.md
-	 *
-	 * @return void
-	 */
-	private function generateResolutionRecord(array $decision, string $decisionId): void {
-		try {
-			$meetingId = $this->contextResolver->resolveRelationId(
-				value: $this->contextResolver->readMeetingReference(decision: $decision)
-			);
-
-			$resolution = [
-				'title' => (string)($decision['title'] ?? ''),
-				'fullText' => (string)($decision['text'] ?? ''),
-				'legalBasis' => (string)($decision['legalBasis'] ?? ''),
-				'status' => 'adopted',
-				'adoptionDate' => (string)($decision['decisionDate'] ?? ''),
-				'effectiveDate' => (string)($decision['enactedAt'] ?? ''),
-				'background' => 'Generated from enacted decision ' . $decisionId . '.',
-			];
-			if ($meetingId !== null) {
-				$resolution['meeting'] = $meetingId;
-			}
-
-			$this->objectService->saveObject(
-				object: $resolution,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: decision enacted but resolution record generation failed',
-				['id' => $decisionId, 'exception' => $e->getMessage()]
-			);
-		}//end try
-
-	}//end generateResolutionRecord()
 
 	/**
 	 * Resolve the process-template policy override for a decision (process-configuration).

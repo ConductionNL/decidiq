@@ -29,8 +29,10 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Hourly background job that closes open consultations whose submissionDeadline
@@ -82,6 +84,7 @@ class ConsultationAutoCloseJob extends TimedJob {
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with
 	 * no argument, so the parameter cannot be removed.
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		$this->logger->info('Decidiq: ConsultationAutoCloseJob started');
 
@@ -110,7 +113,7 @@ class ConsultationAutoCloseJob extends TimedJob {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$lifecycleService = $this->container->get(ParticipationLifecycleServiceInterface::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq ConsultationAutoCloseJob: dependencies unavailable, skipping.',
 				['exception' => $e->getMessage()]
@@ -193,7 +196,7 @@ class ConsultationAutoCloseJob extends TimedJob {
 					'offset' => $offset,
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq ConsultationAutoCloseJob: failed to fetch consultations',
 				['offset' => $offset, 'exception' => $e->getMessage()]
@@ -223,7 +226,7 @@ class ConsultationAutoCloseJob extends TimedJob {
 		try {
 			$run->lifecycleService->transitionConsultation(consultationId: $uuid, newStatus: 'closed');
 			$run->closed++;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$run->errors++;
 			$this->logger->error(
 				'Decidiq ConsultationAutoCloseJob: failed to close consultation',

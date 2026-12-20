@@ -30,6 +30,7 @@ use OCA\Decidiq\Event\ApprovalActionRequestedEvent;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -63,6 +64,7 @@ class ApprovalActionRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ApprovalActionRequestedEvent === false) {
 			return;

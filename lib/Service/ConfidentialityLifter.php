@@ -31,7 +31,6 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Exception\ConfidentialityImposeRefusedException;
 use OCA\Decidiq\Listener\EntityPayloadReader;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
@@ -51,6 +50,9 @@ use Throwable;
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
  */
 class ConfidentialityLifter {
+	use ReadsRestrictionObjects;
+	use RequiresReadableRestriction;
+
 
 	/**
 	 * The schema of a restriction.
@@ -212,32 +214,6 @@ class ConfidentialityLifter {
 			'liftingConditions'   => $conditions,
 		];
 	}//end request()
-
-	/**
-	 * The restriction, read with the caller's rights.
-	 *
-	 * @param string $id The restriction.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws ConfidentialityImposeRefusedException With 404.
-	 *
-	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
-	 */
-	private function readable(string $id): array {
-		try {
-			$restriction = $this->load(id: $id, schema: self::SCHEMA, asCaller: true);
-		} catch (Throwable) {
-			// OpenRegister answers an object the caller may not read with an exception or with null.
-			$restriction = null;
-		}
-
-		if ($restriction === null) {
-			throw new ConfidentialityImposeRefusedException(message: 'The restriction was not found.', status: Http::STATUS_NOT_FOUND);
-		}
-
-		return $restriction;
-	}//end readable()
 
 	/**
 	 * Refuse a restriction that is no longer active, or one whose ground needs ratification first.
@@ -414,16 +390,6 @@ class ConfidentialityLifter {
 			return null;
 		}
 
-		$entity = $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
-			_rbac: $asCaller,
-			_multitenancy: $asCaller
-		);
-		if ($entity === null) {
-			return null;
-		}
-
-		return (new EntityPayloadReader())->payloadOf(entity: $entity);
+		return $this->loadObject(id: $id, source: ['schema' => $schema, 'asCaller' => $asCaller]);
 	}//end load()
 }//end class

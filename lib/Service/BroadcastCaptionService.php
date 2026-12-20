@@ -51,6 +51,7 @@ use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use Override;
 
 /**
  * Derive and release the caption track of a meeting's broadcast.
@@ -101,6 +102,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @return array{language: string, filePath: string, cues: int}
 	 */
+	#[Override]
 	public function derive(string $broadcastId, string $language): array {
 		$this->requireLanguage(language: $language);
 		$broadcast  = $this->load(broadcastId: $broadcastId);
@@ -139,6 +141,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored broadcast, with its id and whether the service attached the track
 	 */
+	#[Override]
 	public function release(string $broadcastId, string $language): array {
 		$this->requireLanguage(language: $language);
 		$broadcast = $this->load(broadcastId: $broadcastId);

@@ -43,7 +43,9 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Background job that polls for email vote replies on open VotingRounds.
@@ -151,6 +153,7 @@ class MailReplyHandler extends TimedJob {
 	 * carries no argument, but the parameter cannot be dropped without breaking
 	 * the parent contract.
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		$emailVotingEnabled = $this->appConfig->getValueString(AppIdentity::APP_ID, 'email_voting_enabled', '0');
 		if ($emailVotingEnabled !== '1') {
@@ -159,7 +162,7 @@ class MailReplyHandler extends TimedJob {
 
 		try {
 			$this->processOpenRounds();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: MailReplyHandler failed', ['error' => $e->getMessage()]);
 		}
 

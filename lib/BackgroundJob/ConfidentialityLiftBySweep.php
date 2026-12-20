@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\BackgroundJob;
 
 use DateTimeImmutable;
-use OCA\Decidiq\Service\NextOpenMeeting;
 use OCA\Decidiq\Service\SystemObjectRows;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -80,6 +79,13 @@ class ConfidentialityLiftBySweep {
 	 * @var string
 	 */
 	public const STATUS_OVERDUE = 'overdue';
+
+	/**
+	 * The meeting states a new agenda item may go on.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OPEN_MEETING_STATES = ['draft', 'scheduled'];
 
 	/**
 	 * The register.
@@ -159,8 +165,6 @@ class ConfidentialityLiftBySweep {
 	 * @param array{from:string,until:string} $window     Today and its end date, `Y-m-d`.
 	 *
 	 * @return bool True when an item was placed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-022-the-planned-end-date-puts-the-lifting-on-the-agenda
 	 */
 	private function place(array $restriction, array $window): bool {
 		$liftBy = $window['until'];
@@ -177,7 +181,17 @@ class ConfidentialityLiftBySweep {
 
 		$meetingId = $this->idOf(row: $meeting);
 		try {
-			$itemRow = $this->saveLiftingItem(restriction: $restriction, meetingId: $meetingId);
+			$item = $this->objectService->saveObject(
+				object: [
+					'meeting'     => $meetingId,
+					'title'       => 'Opheffen geheimhouding ' . $this->subjectOf(restriction: $restriction),
+					'description' => trim((string)($restriction['liftingConditions'] ?? '')),
+					'itemType'    => 'decision',
+					'orderNumber' => $this->nextOrderNumber(meetingId: $meetingId),
+				],
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'agenda-item'))
+			);
+			$itemRow = $this->asRow(row: $item);
 			$this->objectService->saveObject(
 				object: array_merge($restriction, ['liftingAgendaItem' => $this->idOf(row: $itemRow), 'liftStatus' => self::STATUS_PREPARING]),
 				options: new ObjectSaveOptions(
@@ -195,32 +209,6 @@ class ConfidentialityLiftBySweep {
 
 		return true;
 	}//end place()
-
-	/**
-	 * Save the lifting proposal as a decision item at the end of the meeting's
-	 * agenda.
-	 *
-	 * @param array<string, mixed> $restriction The restriction.
-	 * @param string               $meetingId   The meeting to place it on.
-	 *
-	 * @return array<string, mixed> The saved agenda item.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-022-the-planned-end-date-puts-the-lifting-on-the-agenda
-	 */
-	private function saveLiftingItem(array $restriction, string $meetingId): array {
-		$item = $this->objectService->saveObject(
-			object: [
-				'meeting'     => $meetingId,
-				'title'       => 'Opheffen geheimhouding ' . $this->subjectOf(restriction: $restriction),
-				'description' => trim((string)($restriction['liftingConditions'] ?? '')),
-				'itemType'    => 'decision',
-				'orderNumber' => $this->nextOrderNumber(meetingId: $meetingId),
-			],
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'agenda-item'))
-		);
-
-		return $this->asRow(row: $item);
-	}//end saveLiftingItem()
 
 	/**
 	 * Write a lift status on a restriction when it is not already that.
@@ -288,10 +276,51 @@ class ConfidentialityLiftBySweep {
 			return null;
 		}
 
-		$scope = ['body' => $body, 'from' => $window['from'], 'until' => $window['until']];
+		$next = null;
+		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $body]) as $meeting) {
+			$date = $this->dayOf(meeting: $meeting);
+			if ($this->takesItems(meeting: $meeting, body: $body, date: $date, window: $window) === false) {
+				continue;
+			}
 
-		return NextOpenMeeting::pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $body]), scope: $scope);
+			if ($next === null || $date < $this->dayOf(meeting: $next)) {
+				$next = $meeting;
+			}
+		}
+
+		return $next;
 	}//end nextMeeting()
+
+	/**
+	 * The meeting's scheduled day, `Y-m-d`, or an empty string.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return string
+	 */
+	private function dayOf(array $meeting): string {
+		return substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
+	}//end dayOf()
+
+	/**
+	 * Whether the meeting belongs to the body, is still open and falls inside the window.
+	 *
+	 * @param array<string, mixed>            $meeting The meeting.
+	 * @param string                          $body    The body.
+	 * @param string                          $date    The meeting's date, `Y-m-d`.
+	 * @param array{from:string,until:string} $window  Today and the end date, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private function takesItems(array $meeting, string $body, string $date, array $window): bool {
+		if (($meeting['governanceBody'] ?? null) !== $body
+			|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
+		) {
+			return false;
+		}
+
+		return $date !== '' && $date >= $window['from'] && $date <= $window['until'];
+	}//end takesItems()
 
 	/**
 	 * The order number after the meeting's last item.

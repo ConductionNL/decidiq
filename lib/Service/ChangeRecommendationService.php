@@ -41,7 +41,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 use RuntimeException;
+use Throwable;
 
 /**
  * Accept or reject a change recommendation.
@@ -97,6 +99,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
 	 */
+	#[Override]
 	public function motionIdOf(string $recommendationId): ?string {
 		$recommendation = $this->data(id: $recommendationId, schema: self::SCHEMA);
 		if ($recommendation === null) {
@@ -127,6 +130,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-005-a-recommendation-whose-passage-has-changed-cannot-be-accepted
 	 */
+	#[Override]
 	public function accept(string $recommendationId, string $deciderUid): array {
 		[$recommendation, $motionId, $motion] = $this->decidable(recommendationId: $recommendationId);
 		$merged = $this->mergedText(recommendation: ['id' => $recommendationId] + $recommendation, motion: $motion);
@@ -208,6 +212,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-004-a-rejected-recommendation-changes-nothing
 	 */
+	#[Override]
 	public function reject(string $recommendationId, string $deciderUid): array {
 		[$recommendation] = $this->decidable(recommendationId: $recommendationId);
 
@@ -285,7 +290,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	private function data(string $id, string $schema): ?array {
 		try {
 			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return null;
 		}
 

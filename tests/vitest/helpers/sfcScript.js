@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec exclude test helper, no product behaviour
  */
+
 import * as fs from 'fs'
 
 /**
@@ -52,7 +53,7 @@ function bindImport(clause, spec) {
  */
 export function loadSfcScript(file, modules) {
 	const sfc = fs.readFileSync(file, 'utf8')
-	const script = /<script>([\s\S]*?)<\/script>/.exec(sfc)[1]
+	const script = /<script>([\s\S]*?)<\/script>/i.exec(sfc)[1]
 	const body = script
 		.replace(
 			/^import\s+([\s\S]*?)\s+from\s+'([^']+)'\s*\n/gm,
@@ -60,6 +61,19 @@ export function loadSfcScript(file, modules) {
 		)
 		.replace(/^export default\s+/m, 'return ')
 	const lookup = (spec) => {
+		// The shared objectId mixins add no behaviour a golden run reads.
+		if (
+			spec === './objectIdLoader.js'
+			&& Object.hasOwn(modules, spec) === false
+		) {
+			return { objectIdLoader: {} }
+		}
+		if (
+			spec === './objectIdRefresher.js'
+			&& Object.hasOwn(modules, spec) === false
+		) {
+			return { objectIdRefresher: {} }
+		}
 		if (Object.hasOwn(modules, spec) === false) {
 			throw new Error(`no test double for import "${spec}"`)
 		}

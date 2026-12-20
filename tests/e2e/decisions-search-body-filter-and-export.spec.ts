@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -93,7 +93,9 @@ test.afterAll(async ({ browser }) => {
  */
 async function openDecisions(page: Page, search: string = tag): Promise<void> {
 	await page.goto(`${APP_BASE}/decisions`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: 'Decisions' }).first()).toBeVisible({
+	await expect(
+		page.getByRole('heading', { name: 'Decisions' }).first(),
+	).toBeVisible({
 		timeout: 60_000,
 	})
 	await page.getByPlaceholder('Search in this list').fill(search)
@@ -115,7 +117,10 @@ function rows(page: Page): Locator {
  */
 async function shown(page: Page): Promise<string[]> {
 	return (await rows(page).allTextContents())
-		.map((text) => NAMES.find((name) => text.includes(`${tag} ${name}`)) ?? text.trim())
+		.map(
+			(text) =>
+				NAMES.find((name) => text.includes(`${tag} ${name}`)) ?? text.trim(),
+		)
 		.sort()
 }
 
@@ -148,27 +153,34 @@ async function tick(page: Page, facet: string, value: string): Promise<Locator> 
 // @e2e p2-minutes-and-decisions-core-t3::full-text-search-returns-relevant-decisions
 test('a word from the decision text finds that decision', async ({ page }) => {
 	await openDecisions(page)
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual([...NAMES].sort())
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual([...NAMES].sort())
 
 	await page.getByPlaceholder('Search in this list').fill(dyke)
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual(['Vecht adopted raad'])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Vecht adopted raad'])
 })
 
 // @e2e p2-minutes-and-decisions-core-t3::search-across-multiple-decision-fields
-test('a phrase only the legal basis carries finds that decision', async ({ page }) => {
+test('a phrase only the legal basis carries finds that decision', async ({
+	page,
+}) => {
 	await openDecisions(page, zoning)
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual(['Plan adopted raad'])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Plan adopted raad'])
 })
 
 // @e2e p2-minutes-and-decisions-core-t3::filter-by-governance-body
-test('the Deciding body filter keeps one body\'s decisions', async ({ page }) => {
+test("the Deciding body filter keeps one body's decisions", async ({ page }) => {
 	await openDecisions(page)
 	await expect(rows(page)).toHaveCount(3, { timeout: 60_000 })
 	await tick(page, 'decidingBody', raadName)
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual([
-		'Plan adopted raad',
-		'Vecht adopted raad',
-	])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Plan adopted raad', 'Vecht adopted raad'])
 })
 
 // @e2e p2-minutes-and-decisions-core-t3::export-filtered-decisions-to-csv
@@ -176,17 +188,16 @@ test('Download saves a CSV of the filtered list only', async ({ page }) => {
 	await openDecisions(page)
 	await expect(rows(page)).toHaveCount(3, { timeout: 60_000 })
 	await tick(page, 'outcome', 'adopted')
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual([
-		'Plan adopted raad',
-		'Vecht adopted raad',
-	])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Plan adopted raad', 'Vecht adopted raad'])
 	await page.keyboard.press('Escape')
 
 	const download = page.waitForEvent('download', { timeout: 60_000 })
 	await page.getByTestId('cn-index-header-button-export').click()
 	const file = await download
 	expect(file.suggestedFilename()).toMatch(/\.csv$/)
-	const csv = readFileSync(await file.path() as string, 'utf8')
+	const csv = readFileSync((await file.path()) as string, 'utf8')
 	const lines = csv.split(/\r?\n/).filter((line) => line.includes(tag))
 	expect(lines, csv.slice(0, 600)).toHaveLength(2)
 	expect(lines.some((line) => line.includes('Vecht adopted raad'))).toBe(true)

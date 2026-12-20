@@ -15,7 +15,11 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const { browserKnows, pluralFormFor, pluralKey } = require('../../scripts/l10n-plural-rules.js')
+const {
+	browserKnows,
+	pluralFormFor,
+	pluralKey,
+} = require('../../scripts/l10n-plural-rules.js')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
@@ -52,7 +56,10 @@ const PAIRS = [
 		'Close voting round? {notVoted} of {total} members has not voted yet.',
 		'Close voting round? {notVoted} of {total} members have not voted yet.',
 	],
-	['{count} row without an email was left out.', '{count} rows without an email were left out.'],
+	[
+		'{count} row without an email was left out.',
+		'{count} rows without an email were left out.',
+	],
 ]
 
 describe('count nouns: subtitle lines, members not voted, rows left out', () => {
@@ -90,9 +97,17 @@ describe('count nouns: subtitle lines, members not voted, rows left out', () => 
 		expect(render('en', ...PAIRS[0], 40)).toBe(PAIRS[0][1])
 		expect(render('en', ...PAIRS[1], 1)).toBe(PAIRS[1][0])
 		expect(render('en', ...PAIRS[2], 1)).toBe(PAIRS[2][0])
-		expect(render('nl', ...PAIRS[1], 1)).toBe('Stemronde sluiten? {notVoted} van {total} leden heeft nog niet gestemd.')
-		expect(render('nl', ...PAIRS[2], 2)).toBe('{count} rijen zonder e-mailadres zijn weggelaten.')
-		expect(render('de', ...PAIRS[2], 1)).toBe('{count} Zeile ohne E-Mail-Adresse wurde ausgelassen.')
-		expect(render('rm', ...PAIRS[2], 1)).toBe('{count} lingia senza adressa dad e-mail è vegnida laschada ora.')
+		expect(render('nl', ...PAIRS[1], 1)).toBe(
+			'Stemronde sluiten? {notVoted} van {total} leden heeft nog niet gestemd.',
+		)
+		expect(render('nl', ...PAIRS[2], 2)).toBe(
+			'{count} rijen zonder e-mailadres zijn weggelaten.',
+		)
+		expect(render('de', ...PAIRS[2], 1)).toBe(
+			'{count} Zeile ohne E-Mail-Adresse wurde ausgelassen.',
+		)
+		expect(render('rm', ...PAIRS[2], 1)).toBe(
+			'{count} lingia senza adressa dad e-mail è vegnida laschada ora.',
+		)
 	})
 })

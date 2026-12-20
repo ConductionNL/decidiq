@@ -38,15 +38,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Regulator-facing export of resolutions and minutes.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
- *
- * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class RegulatorExportService implements RegulatorExportServiceInterface {
 
@@ -56,13 +56,6 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @var string[]
 	 */
 	public const FORMATS = ['pdf', 'csv'];
-
-	/**
-	 * The schema a board-scoped export reads; a scope not listed here is the audit log.
-	 *
-	 * @var array<string, string>
-	 */
-	private const SCOPE_SCHEMAS = ['resolutions' => 'decision', 'minutes' => 'minutes'];
 
 	/**
 	 * Allowed scopes — which dataset gets exported.
@@ -144,6 +137,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, export: array|null, body: string, contentType: string, filename: string, message: string}
 	 */
+	#[Override]
 	public function generate(string $boardId, string $scope, string $format, string $actor): array {
 		$format = strtolower($format);
 		$scope = strtolower($scope);
@@ -153,8 +147,13 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			return $this->failure(message: $rejection);
 		}
 
-		$objectService = $this->objectService();
-		if ($objectService === null) {
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: RegulatorExportService unable to resolve ObjectService',
+				['exception' => $e->getMessage()]
+			);
 			return $this->failure(message: $this->translate(text: 'The data is not available right now.'));
 		}
 
@@ -163,82 +162,42 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			return $this->failure(message: $this->translate(text: 'The data for this export could not be collected.'));
 		}
 
-		[$body, $record] = $this->render(request: ['boardId' => $boardId, 'scope' => $scope, 'format' => $format], rows: $rows);
-		$record['generatedBy'] = $actor;
+		$generatedAt = gmdate('Y-m-d\TH:i:s\Z');
+		$body = $this->renderer->render(
+			format: $format,
+			title: 'Decidiq Regulator Export — ' . $scope . ' — board ' . $boardId,
+			generatedAt: $generatedAt,
+			scope: $scope,
+			rows: $rows
+		);
 
+		// The extension is always the format label ('csv' / 'pdf').
+		$checksum = hash('sha256', $body);
+		$filename = sprintf('decidiq-%s-%s-%s.%s', $scope, $boardId, substr($generatedAt, 0, 10), $format);
+
+		$record = [
+			'boardIntegration' => $boardId,
+			'scope' => $scope,
+			'format' => $format,
+			'recordCount' => count($rows),
+			'sha256' => $checksum,
+			'filename' => $filename,
+			'generatedAt' => $generatedAt,
+			'generatedBy' => $actor,
+		];
 		$exportRecord = $this->persistExportRecord(objectService: $objectService, exportRecord: $record);
-		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $record['sha256']), record: $record);
+		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $checksum), record: $record);
 
 		return [
 			'success' => true,
 			'export' => $exportRecord,
 			'body' => $body,
 			'contentType' => self::CONTENT_TYPES[$format],
-			'filename' => $record['filename'],
+			'filename' => $filename,
 			'message' => $this->translate(text: 'Export generated.'),
 		];
 
 	}//end generate()
-
-	/**
-	 * Resolve OpenRegister's ObjectService, logging and returning null when it
-	 * is not available.
-	 *
-	 * @return object|null
-	 */
-	private function objectService(): ?object {
-		try {
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService unable to resolve ObjectService',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end objectService()
-
-	/**
-	 * Render the export body and describe it as an export record (without
-	 * the actor, which the caller adds).
-	 *
-	 * @param array{boardId: string, scope: string, format: string} $request The validated request.
-	 * @param array<int, array<string, mixed>>                       $rows    The collected rows.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>}
-	 */
-	private function render(array $request, array $rows): array {
-		$request['generatedAt'] = gmdate('Y-m-d\TH:i:s\Z');
-		$body = $this->renderer->render(
-			format: $request['format'],
-			title: 'Decidiq Regulator Export — ' . $request['scope'] . ' — board ' . $request['boardId'],
-			generatedAt: $request['generatedAt'],
-			scope: $request['scope'],
-			rows: $rows
-		);
-
-		return [$body, self::exportRecord(export: $request + ['recordCount' => count($rows), 'sha256' => hash('sha256', $body)])];
-	}//end render()
-
-	/**
-	 * Describe a rendered export as an export record (without the actor).
-	 *
-	 * @param array{boardId: string, scope: string, format: string, generatedAt: string, recordCount: int, sha256: string} $export The export.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function exportRecord(array $export): array {
-		// The extension is always the format label ('csv' / 'pdf').
-		return [
-			'boardIntegration' => $export['boardId'],
-			'scope' => $export['scope'],
-			'format' => $export['format'],
-			'recordCount' => $export['recordCount'],
-			'sha256' => $export['sha256'],
-			'filename' => sprintf('decidiq-%s-%s-%s.%s', $export['scope'], $export['boardId'], substr($export['generatedAt'], 0, 10), $export['format']),
-			'generatedAt' => $export['generatedAt'],
-		];
-	}//end exportRecord()
 
 	/**
 	 * Collect the rows for a scope, logging and returning null on failure.
@@ -252,7 +211,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	private function collectRows(object $objectService, string $boardId, string $scope): ?array {
 		try {
 			return $this->collect(objectService: $objectService, boardId: $boardId, scope: $scope);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: RegulatorExportService failed to collect data',
 				['scope' => $scope, 'exception' => $e->getMessage()]
@@ -280,7 +239,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
 				$exportRecord = (array)$saved->jsonSerialize();
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Persist failure is non-fatal — the export body is still returned.
 			$this->logger->warning(
 				'Decidiq: RegulatorExportService failed to persist export record',
@@ -354,15 +313,33 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, body: string, contentType: string, filename: string, export: array|null, message: string}
 	 */
+	#[Override]
 	public function download(string $exportId, string $actor): array {
 		if ($exportId === '') {
 			return $this->failureDownload(message: $this->translate(text: 'Choose an export.'));
 		}
 
-		[$record, $refusal] = $this->loadExport(exportId: $exportId);
-		if ($record === null) {
-			return $this->failureDownload(message: (string)$refusal);
-		}
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$entity = $objectService->find(
+				id: $exportId,
+				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
+			);
+			if ($entity === null) {
+				return $this->failureDownload(message: $this->translate(text: 'Export not found.'));
+			}
+
+			$record = (array)$entity->jsonSerialize();
+			if (method_exists($entity, 'getObject') === true) {
+				$record = (array)$entity->getObject();
+			}
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: RegulatorExportService::download failed',
+				['exception' => $e->getMessage()]
+			);
+			return $this->failureDownload(message: $this->translate(text: 'The export could not be loaded.'));
+		}//end try
 
 		$boardId = (string)($record['boardIntegration'] ?? '');
 		$scope = (string)($record['scope'] ?? '');
@@ -387,44 +364,6 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	}//end download()
 
 	/**
-	 * Read a stored export record.
-	 *
-	 * @param string $exportId The export's id.
-	 *
-	 * @return array{0: array<string, mixed>|null, 1: string|null} The record, or null and the reader's message.
-	 */
-	private function loadExport(string $exportId): array {
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$entity = $objectService->find(id: $exportId, options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA));
-			if ($entity === null) {
-				return [null, $this->translate(text: 'Export not found.')];
-			}
-
-			return [self::recordOf(entity: $entity), null];
-		} catch (\Throwable $e) {
-			$this->logger->error('Decidiq: RegulatorExportService::download failed', ['exception' => $e->getMessage()]);
-			return [null, $this->translate(text: 'The export could not be loaded.')];
-		}//end try
-	}//end loadExport()
-
-	/**
-	 * The stored fields of an export entity.
-	 *
-	 * @param object $entity The entity OpenRegister returned.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function recordOf(object $entity): array {
-		$record = (array)$entity->jsonSerialize();
-		if (method_exists($entity, 'getObject') === true) {
-			$record = (array)$entity->getObject();
-		}
-
-		return $record;
-	}//end recordOf()
-
-	/**
 	 * List previously generated regulator exports for a board.
 	 *
 	 * @param string $boardId UUID of the board
@@ -433,15 +372,37 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, exports: array<int, array<string, mixed>>, count: int}
 	 */
+	#[Override]
 	public function listExports(string $boardId): array {
-		$rows = null;
-		if ($boardId !== '') {
-			$rows = $this->exportRowsOf(boardId: $boardId);
+		if ($boardId === '') {
+			return [
+				'success' => false,
+				'exports' => [],
+				'count' => 0,
+			];
 		}
 
-		if ($rows === null) {
-			return ['success' => false, 'exports' => [], 'count' => 0];
-		}
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$rows = $objectService->findAll(
+				[
+					'register' => 'decidiq',
+					'schema' => self::SCHEMA,
+					'filters' => ['boardIntegration' => $boardId],
+					'limit' => 500,
+				]
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: RegulatorExportService::listExports failed',
+				['exception' => $e->getMessage()]
+			);
+			return [
+				'success' => false,
+				'exports' => [],
+				'count' => 0,
+			];
+		}//end try
 
 		$out = $this->normalize(rows: $rows);
 		return [
@@ -453,24 +414,6 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	}//end listExports()
 
 	/**
-	 * The stored export rows of a board, or null when OpenRegister cannot be read.
-	 *
-	 * @param string $boardId Board UUID
-	 *
-	 * @return mixed|null The findAll() result.
-	 */
-	private function exportRowsOf(string $boardId): mixed {
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$query = ['register' => 'decidiq', 'schema' => self::SCHEMA, 'filters' => ['boardIntegration' => $boardId], 'limit' => 500];
-			return $objectService->findAll($query);
-		} catch (\Throwable $e) {
-			$this->logger->error('Decidiq: RegulatorExportService::listExports failed', ['exception' => $e->getMessage()]);
-			return null;
-		}//end try
-	}//end exportRowsOf()
-
-	/**
 	 * Collect raw rows for a scope.
 	 *
 	 * @param object $objectService Lazy OpenRegister ObjectService
@@ -480,37 +423,69 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function collect(object $objectService, string $boardId, string $scope): array {
-		$schema = (self::SCOPE_SCHEMAS[$scope] ?? null);
-		if ($schema === null) {
-			// Audit-log scope — return all entries (no per-board filter; objectUids
-			// contains governance references so the regulator gets a full trail).
-			// Retargeted to the unified audit-trail store (ADR-006); the OR built-in
-			// AuditTrail integration is finalised in Cycle 2. TODO Cycle 2.
-			return $this->rowsOf(objectService: $objectService, query: ['schema' => 'audit-trail']);
-		}
-
-		$meetings   = $this->rowsOf(objectService: $objectService, query: ['schema' => 'meeting', 'filters' => ['boardIntegration' => $boardId]]);
-		$meetingIds = array_map('strval', array_column($meetings, 'id'));
-
-		return array_values(
-			array_filter(
-				$this->rowsOf(objectService: $objectService, query: ['schema' => $schema]),
-				static fn (array $row): bool => in_array((string)($row['meetingIntegration'] ?? ''), $meetingIds, true)
+		$meetings = $this->normalize(
+			rows: $objectService->findAll(
+				[
+					'register' => 'decidiq',
+					'schema' => 'meeting',
+					'filters' => ['boardIntegration' => $boardId],
+					'limit' => 5000,
+				]
 			)
 		);
-	}//end collect()
+		$meetingIds = array_map('strval', array_column($meetings, 'id'));
 
-	/**
-	 * Every decidiq row of one schema (up to 5000), optionally filtered, as plain arrays.
-	 *
-	 * @param object                                              $objectService Lazy OpenRegister ObjectService
-	 * @param array{schema: string, filters?: array<string, mixed>} $query         The schema and its filters.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function rowsOf(object $objectService, array $query): array {
-		return $this->normalize(rows: $objectService->findAll((['register' => 'decidiq'] + $query + ['limit' => 5000])));
-	}//end rowsOf()
+		if ($scope === 'resolutions') {
+			$all = $this->normalize(
+				rows: $objectService->findAll(
+					[
+						'register' => 'decidiq',
+						'schema' => 'decision',
+						'limit' => 5000,
+					]
+				)
+			);
+			return array_values(
+				array_filter(
+					$all,
+					static fn (array $r): bool => in_array((string)($r['meetingIntegration'] ?? ''), $meetingIds, true)
+				)
+			);
+		}
+
+		if ($scope === 'minutes') {
+			$all = $this->normalize(
+				rows: $objectService->findAll(
+					[
+						'register' => 'decidiq',
+						'schema' => 'minutes',
+						'limit' => 5000,
+					]
+				)
+			);
+			return array_values(
+				array_filter(
+					$all,
+					static fn (array $row): bool => in_array((string)($row['meetingIntegration'] ?? ''), $meetingIds, true)
+				)
+			);
+		}
+
+		// Audit-log scope — return all entries (no per-board filter; objectUids
+		// contains governance references so the regulator gets a full trail).
+		// Retargeted to the unified audit-trail store (ADR-006); the OR built-in
+		// AuditTrail integration is finalised in Cycle 2. TODO Cycle 2.
+		return $this->normalize(
+			rows: $objectService->findAll(
+				[
+					'register' => 'decidiq',
+					'schema' => 'audit-trail',
+					'limit' => 5000,
+				]
+			)
+		);
+
+	}//end collect()
 
 	/**
 	 * Normalise heterogeneous findAll() output to plain arrays.

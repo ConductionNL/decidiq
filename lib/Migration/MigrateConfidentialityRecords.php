@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Migration;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -117,6 +118,7 @@ class MigrateConfidentialityRecords implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -129,6 +131,7 @@ class MigrateConfidentialityRecords implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq confidentiality records onto schemas named in plain words';
 
@@ -145,6 +148,7 @@ class MigrateConfidentialityRecords implements IRepairStep {
 	 *
 	 * @spec openspec/specs/confidentiality-in-plain-words/spec.md#requirement-existing-restrictions-are-carried-across
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
 		$runner->run(output: $output, migrateAll: $this->migrateAll(...));

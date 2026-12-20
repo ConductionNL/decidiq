@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\PaperVoteRecorderInterface;
+use Override;
+use RuntimeException;
 
 /**
  * Records paper ballots through VoteCastingService.
@@ -65,6 +67,7 @@ class PaperVoteRecorder implements PaperVoteRecorderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[Override]
 	public function recordVotes(string $votingRoundId, array $votes, string $callerUid): array {
 		$recorded = 0;
 		$refused = [];
@@ -87,7 +90,7 @@ class PaperVoteRecorder implements PaperVoteRecorderInterface {
 					callerUid: $callerUid
 				);
 				$recorded++;
-			} catch (\RuntimeException $e) {
+			} catch (RuntimeException $e) {
 				$refused[] = ['participant' => $participant, 'message' => $e->getMessage()];
 			}
 		}//end foreach

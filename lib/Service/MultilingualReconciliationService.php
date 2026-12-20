@@ -28,19 +28,21 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\MultilingualReconciliationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\MultilingualReconcilerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Multilingual minutes reconciliation service.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
  */
-class MultilingualReconciliationService implements MultilingualReconciliationServiceInterface {
+class MultilingualReconciliationService implements MultilingualReconcilerInterface {
 
 	/**
 	 * Schema storing queued translation requests.
@@ -128,6 +130,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 *
 	 * @return array{success: bool, entries: array<int, array<string, mixed>>, message: string}
 	 */
+	#[Override]
 	public function queue(string $minutesId, string $sourceLocale, array $targetLocales): array {
 		$request = ['minutesId' => $minutesId, 'sourceLocale' => strtolower($sourceLocale), 'targetLocales' => $targetLocales];
 		$plan = $this->queueTargets(request: $request);
@@ -208,7 +211,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	private function resolveObjectService(string $message): ?object {
 		try {
 			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error($message, ['exception' => $e->getMessage()]);
 			return null;
 		}
@@ -258,7 +261,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
 				$entry = (array)$saved->jsonSerialize();
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: MultilingualReconciliationService failed to persist queue entry',
 				['exception' => $e->getMessage(), 'targetLocale' => $entry['targetLocale']]
@@ -308,6 +311,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 *
 	 * @return array{success: bool, summary: array<string, int>, entries: array<int, array<string, mixed>>, message: string}
 	 */
+	#[Override]
 	public function status(int $limit = 50): array {
 		if ($limit <= 0) {
 			$limit = 50;
@@ -316,12 +320,17 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$rows = $this->normalize(rows: $objectService->findAll(['register' => 'decidiq', 'schema' => self::SCHEMA, 'limit' => $limit]));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: MultilingualReconciliationService::status failed', ['exception' => $e->getMessage()]);
 			return ['success' => false, 'summary' => [], 'entries' => [], 'message' => $this->translate(text: 'The translation queue could not be loaded.')];
 		}
 
-		return ['success' => true, 'summary' => $this->statusSummary(rows: $rows), 'entries' => $rows, 'message' => $this->translate(text: 'Translation queue loaded.')];
+		return [
+			'success' => true,
+			'summary' => $this->statusSummary(rows: $rows),
+			'entries' => $rows,
+			'message' => $this->translate(text: 'Translation queue loaded.'),
+		];
 
 	}//end status()
 
@@ -359,6 +368,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 *
 	 * @return array{success: bool, processed: int, completed: int, failed: int, message: string}
 	 */
+	#[Override]
 	public function processQueue(int $maxEntries = 10): array {
 		if ($maxEntries <= 0) {
 			$maxEntries = 10;
@@ -393,7 +403,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 		try {
 			$config = ['register' => 'decidiq', 'schema' => self::SCHEMA, 'filters' => ['status' => 'queued'], 'limit' => $maxEntries];
 			return $this->normalize(rows: $objectService->findAll($config));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: MultilingualReconciliationService::processQueue failed to load queue', ['exception' => $e->getMessage()]);
 			return null;
 		}
@@ -459,7 +469,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 			if ($adapter instanceof ITranslationAdapter) {
 				return $adapter;
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: ITranslationAdapter not bound; using NextcloudTranslationAdapter',
 				['exception' => $e->getMessage()]

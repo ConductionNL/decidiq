@@ -27,14 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Kernel\Contracts\OriMeetingVisibilityInterface;
 use OCA\Decidiq\Kernel\Contracts\OriPersonPublicationRuleInterface;
 use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
 use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
-use OCA\Decidiq\Service\OriMeetingVisibility;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -56,6 +51,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
  */
 class OriController extends CorsJsonController {
+	use HttpStatuses;
 
 	/**
 	 * Map of ORI resource slug → register schema slug.
@@ -114,11 +110,11 @@ class OriController extends CorsJsonController {
 	];
 
 	/**
-	 * The meeting and agenda-item rule of this request, made on first use.
+	 * The object access of this request, made on first use.
 	 *
-	 * @var OriMeetingVisibilityInterface|null
+	 * @var OriObjects|null
 	 */
-	private ?OriMeetingVisibilityInterface $meetingRule = null;
+	private ?OriObjects $objects = null;
 
 	/**
 	 * ORI resources whose visibility is OriVotePublicationRule's, not a filter:
@@ -218,7 +214,7 @@ class OriController extends CorsJsonController {
 	public function index(string $resource): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if (in_array(needle: $resource, haystack: self::RULED_RESOURCES, strict: true) === true) {
@@ -226,17 +222,16 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$objects = $objectService->findAll(
+			$objects = $this->objects()->objectService()->findAll(
 				[
 					'limit' => 100,
 					'filters' => $this->buildFilters(resource: $resource, schema: $schema),
 				]
 			);
-			$objects = $this->meetingRule()->visibleObjects(resource: $resource, objects: ($objects ?? []));
+			$objects = $this->objects()->meetingRule()->visibleObjects(resource: $resource, objects: ($objects ?? []));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		$type = self::ORI_TYPE_MAP[$resource];
@@ -285,10 +280,10 @@ class OriController extends CorsJsonController {
 			return $filters;
 		}
 
-		if ($this->meetingRule()->judges(resource: $resource) === true) {
+		if ($this->objects()->meetingRule()->judges(resource: $resource) === true) {
 			// REQ-ORI-008: a Meeting has no `published` state and an AgendaItem
 			// no lifecycle; the meeting rule judges them object by object.
-			return $this->meetingRule()->filters(resource: $resource, filters: $filters);
+			return $this->objects()->meetingRule()->filters(resource: $resource, filters: $filters);
 		}
 
 		$decisionType = self::DECISION_TYPE_MAP[$resource] ?? null;
@@ -416,27 +411,27 @@ class OriController extends CorsJsonController {
 			return ($object['isPublished'] ?? null) === 'public';
 		}
 
-		if ($this->meetingRule()->judges(resource: $resource) === true) {
-			return $this->meetingRule()->shows(resource: $resource, object: $object);
+		if ($this->objects()->meetingRule()->judges(resource: $resource) === true) {
+			return $this->objects()->meetingRule()->shows(resource: $resource, object: $object);
 		}
 
 		return ($object['lifecycle'] ?? null) === 'published';
 	}//end isPubliclyVisible()
 
 	/**
-	 * The meeting and agenda-item rule, reading with OpenRegister's object service.
+	 * The object access of this request, with the meeting and agenda-item rule.
 	 *
-	 * @return OriMeetingVisibilityInterface
+	 * @return OriObjects
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
-	private function meetingRule(): OriMeetingVisibilityInterface {
-		if ($this->meetingRule === null) {
-			$this->meetingRule = new OriMeetingVisibility(objectService: $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService'));
+	private function objects(): OriObjects {
+		if ($this->objects === null) {
+			$this->objects = new OriObjects(container: $this->container);
 		}
 
-		return $this->meetingRule;
-	}//end meetingRule()
+		return $this->objects;
+	}//end objects()
 
 	/**
 	 * Retrieve a single ORI resource by id.
@@ -455,7 +450,7 @@ class OriController extends CorsJsonController {
 	public function show(string $resource, string $id): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if (in_array(needle: $resource, haystack: self::RULED_RESOURCES, strict: true) === true) {
@@ -463,23 +458,16 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$object = $this->findPublic(target: ['resource' => $resource, 'schema' => $schema, 'id' => $id]);
-		} catch (DoesNotExistException $e) {
-			// OpenRegister's published-predicate RBAC hides a future-dated or
-			// depublished payload from an anonymous caller by making find() THROW,
-			// not by returning null — so the not-live 404 branch below was never
-			// reached and the blanket Throwable catch turned it into a 500. A 500
-			// is itself a disclosure (it separates "exists but hidden" from
-			// "unknown id"), which is exactly what this endpoint must not do.
-			// An id we cannot read is not-found, full stop.
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			$object = $this->objects()->find(id: $id, schema: $schema);
+			$object = $this->narrowToDecisionType(resource: $resource, object: $object);
+			$object = $this->narrowToPublicVisibility(resource: $resource, object: $object);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		if ($object === null) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		}
 
 		$type = self::ORI_TYPE_MAP[$resource];
@@ -490,7 +478,7 @@ class OriController extends CorsJsonController {
 			// depublished payload is not-found for anonymous callers — return 404
 			// (not 403) so the endpoint never confirms an unpublished payload exists.
 			if ($this->serializer->isPayloadLive(object: $object) === false) {
-				return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+				return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 			}
 
 			return $this->jsonLdResponse(
@@ -504,28 +492,6 @@ class OriController extends CorsJsonController {
 		// confirms that an unpublished object exists.
 		return $this->jsonLdResponse(payload: $this->serializer->serialize(type: $type, object: $object));
 	}//end show()
-
-	/**
-	 * Read one object of a resource, narrowed to its decision type and to what
-	 * the public may see.
-	 *
-	 * @param array{resource: string, schema: string, id: string} $target The resource, its schema and the id.
-	 *
-	 * @return array<string, mixed>|null Null when absent or not public.
-	 *
-	 * @throws DoesNotExistException When OpenRegister hides the object from the caller.
-	 */
-	private function findPublic(array $target): ?array {
-		$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-		$entity = $objectService->find(id: $target['id'], options: new ObjectFindOptions(register: 'decidiq', schema: $target['schema']));
-		$object = null;
-		if ($entity !== null) {
-			$object = $entity->jsonSerialize();
-		}
-
-		$object = $this->narrowToDecisionType(resource: $target['resource'], object: $object);
-		return $this->narrowToPublicVisibility(resource: $target['resource'], object: $object);
-	}//end findPublic()
 
 	/**
 	 * List votes or vote events through the publication rule.
@@ -544,7 +510,7 @@ class OriController extends CorsJsonController {
 			$rows = $this->ruledRows(resource: $resource);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		$items = [];
@@ -594,20 +560,20 @@ class OriController extends CorsJsonController {
 	 */
 	private function ruledShow(string $resource, string $id): JSONResponse {
 		try {
-			$row = match ($resource) {
-				'votes' => $this->voteRule->vote(voteId: $id),
-				'persons' => $this->personRule->person(personId: $id),
-				default => $this->voteRule->voteEvent(roundId: $id),
-			};
-		} catch (DoesNotExistException $e) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			$row = $this->objects()->ruledRow(
+				lookup: fn (): ?array => match ($resource) {
+					'votes' => $this->voteRule->vote(voteId: $id),
+					'persons' => $this->personRule->person(personId: $id),
+					default => $this->voteRule->voteEvent(roundId: $id),
+				}
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		if ($row === null) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		}
 
 		return $this->jsonLdResponse(payload: $this->serializer->serializeAllowed(type: self::ORI_TYPE_MAP[$resource], fields: $row));

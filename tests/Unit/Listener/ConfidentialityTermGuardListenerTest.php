@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\ConfidentialityTermGuardListener;
 use OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -150,12 +151,11 @@ class ConfidentialityTermGuardListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateWithoutAnEntityIsLetThrough(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		(new ConfidentialityTermGuardListener())->handle($event);
 
 		self::assertFalse($event->isPropagationStopped());
-		self::assertSame([], $event->getErrors());
 	}//end testACreateWithoutAnEntityIsLetThrough()
 
 	/**

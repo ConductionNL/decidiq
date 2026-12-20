@@ -37,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -170,7 +171,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the caller is not authorised
+	 * @throws InvalidArgumentException When the caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
@@ -205,7 +206,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When the motion cannot be found
-	 * @throws \InvalidArgumentException When the caller is not authorised
+	 * @throws InvalidArgumentException When the caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
@@ -259,10 +260,11 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[Override]
 	public function addCoauthor(
 		string $motionId,
 		string $personId,
@@ -300,10 +302,11 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[Override]
 	public function removeCoauthor(
 		string $motionId,
 		string $personId,
@@ -342,11 +345,12 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When the caller is not authorised
+	 * @throws InvalidArgumentException When the caller is not authorised
 	 * @throws RuntimeException When an overlapping edit conflict is detected
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[Override]
 	public function updateMotionText(
 		string $motionId,
 		string $newText,
@@ -564,10 +568,11 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[Override]
 	public function getHistory(string $motionId, ?string $callerUid = null): array {
 		$motion = $this->accessibleMotion(motionId: $motionId, callerUid: $callerUid);
 		return ($motion['versionHistory'] ?? []);

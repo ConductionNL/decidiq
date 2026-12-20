@@ -31,7 +31,6 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Exception\ConfidentialityImposeRefusedException;
 use OCA\Decidiq\Listener\EntityPayloadReader;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
@@ -54,6 +53,9 @@ use Throwable;
  * @psalm-api Reached from ConfidentialityRestrictionController, a routes.php entry point psalm cannot see.
  */
 class ConfidentialityRatifier {
+	use ReadsRestrictionObjects;
+	use RequiresReadableRestriction;
+
 
 	/**
 	 * The schema of a restriction.
@@ -312,32 +314,6 @@ class ConfidentialityRatifier {
 	}//end subjectOf()
 
 	/**
-	 * The restriction, read with the caller's rights.
-	 *
-	 * @param string $id The restriction.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws ConfidentialityImposeRefusedException With 404.
-	 *
-	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
-	 */
-	private function readable(string $id): array {
-		try {
-			$restriction = $this->load(id: $id, schema: self::SCHEMA, asCaller: true);
-		} catch (Throwable) {
-			// OpenRegister answers an object the caller may not read with an exception or with null.
-			$restriction = null;
-		}
-
-		if ($restriction === null) {
-			throw new ConfidentialityImposeRefusedException(message: 'The restriction was not found.', status: Http::STATUS_NOT_FOUND);
-		}
-
-		return $restriction;
-	}//end readable()
-
-	/**
 	 * Save a restriction as the system.
 	 *
 	 * @param array<string, mixed> $restriction The restriction, with its id.
@@ -392,21 +368,10 @@ class ConfidentialityRatifier {
 		}
 
 		try {
-			$entity = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
-				_rbac: $asCaller,
-				_multitenancy: $asCaller
-			);
+			return $this->loadObject(id: $id, source: ['schema' => $schema, 'asCaller' => $asCaller]);
 		} catch (Throwable) {
 			return null;
 		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return (new EntityPayloadReader())->payloadOf(entity: $entity);
 	}//end load()
 
 	/**

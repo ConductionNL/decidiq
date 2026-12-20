@@ -62,7 +62,10 @@ use OCP\DB\Exception;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
+use PDO;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Rename decidiq's Dutch vocabulary columns to their English equivalents.
@@ -275,6 +278,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/agenda-publication/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move decidesk data from the Dutch columns to the English ones';
 	}//end getName()
@@ -288,6 +292,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/agenda-publication/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$tables = $this->decideskShardTables();
 		if ($tables === []) {
@@ -410,7 +415,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 		$marker = 'openregister_table_' . $registerId . '_';
 
 		$tables = [];
-		while (($row = $result->fetch(\PDO::FETCH_ASSOC)) !== false) {
+		while (($row = $result->fetch(PDO::FETCH_ASSOC)) !== false) {
 			$name = (string)($row['table_name'] ?? '');
 			if ($this->isShardOfRegister(table: $name, marker: $marker) === true) {
 				$tables[] = $name;
@@ -472,7 +477,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 			);
 			$stmt->bindValue('pattern', '%openregister\_table\_%');
 			return $stmt->execute();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'RenameDutchVocabularyColumns: could not list tables; skipping.',
 				['exception' => $e->getMessage()]
@@ -519,7 +524,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 			);
 			$stmt->bindValue('table', $table);
 			$result = $stmt->execute();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'RenameDutchVocabularyColumns: could not read columns; skipping table.',
 				['table' => $table, 'exception' => $e->getMessage()]
@@ -528,7 +533,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 		}
 
 		$columns = [];
-		while (($row = $result->fetch(\PDO::FETCH_ASSOC)) !== false) {
+		while (($row = $result->fetch(PDO::FETCH_ASSOC)) !== false) {
 			$name = (string)($row['column_name'] ?? '');
 			if ($name !== '') {
 				$columns[] = $name;

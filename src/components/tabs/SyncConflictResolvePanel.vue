@@ -88,19 +88,17 @@ import {
 	resolveUrl,
 	shownValue,
 } from '../../utils/syncConflictResolve.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 
 export default {
 	name: 'SyncConflictResolvePanel',
 
 	components: { CnNoteCard, NcButton, NcTextField },
+	mixins: [objectIdRefresher],
 
 	// The detail page also passes objectType, register and schema; the panel
 	// only needs the conflict's id, so those stay off the root element.
 	inheritAttrs: false,
-
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
 
 	data() {
 		return {
@@ -118,16 +116,6 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits */
 		open() {
 			return isOpen(this.conflict)
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

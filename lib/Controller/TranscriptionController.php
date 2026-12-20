@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use DomainException;
+use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MinutesDraftServiceInterface;
@@ -139,62 +141,35 @@ class TranscriptionController extends Controller {
 			return $denied;
 		}
 
-		if ($this->consentGiven() === false) {
+		$consentGiven = $this->request->getParam('consent');
+		if ($consentGiven !== true && $consentGiven !== 'true' && $consentGiven !== 1 && $consentGiven !== '1') {
 			return new JSONResponse(
 				['message' => 'Consent confirmation is required before attaching a recording source.'],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
-		return $this->attachRequested(meetingId: $meetingId);
-	}//end attach()
+		$sourceType = (string)$this->request->getParam('sourceType', '');
+		$sourcePath = (string)$this->request->getParam('sourcePath', '');
+		$language = (string)$this->request->getParam('language', '');
+		$confirmedBy = $this->staffGuard->currentUserId();
 
-	/**
-	 * Whether the request confirms consent (true, 'true', 1 or '1').
-	 *
-	 * @return bool
-	 */
-	private function consentGiven(): bool {
-		return in_array($this->request->getParam('consent'), [true, 'true', 1, '1'], true);
-	}//end consentGiven()
-
-	/**
-	 * Attach the recording source the request names, confirmed by the current user.
-	 *
-	 * @param string $meetingId The meeting UUID
-	 *
-	 * @return JSONResponse 201 with the transcript, or the refusal
-	 */
-	private function attachRequested(string $meetingId): JSONResponse {
 		try {
 			$transcript = $this->transcriptionService->attach(
 				meetingId: $meetingId,
-				sourceType: (string)$this->request->getParam('sourceType', ''),
-				sourcePath: (string)$this->request->getParam('sourcePath', ''),
-				confirmedBy: $this->staffGuard->currentUserId(),
-				language: (string)$this->request->getParam('language', '')
+				sourceType: $sourceType,
+				sourcePath: $sourcePath,
+				confirmedBy: $confirmedBy,
+				language: $language
 			);
-		} catch (\InvalidArgumentException $e) {
-			return $this->attachRefusal(refusal: $e);
+		} catch (MissingObjectException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return new JSONResponse($transcript, Http::STATUS_CREATED);
-	}//end attachRequested()
-
-	/**
-	 * A refused attach: 404 for an unknown meeting, else 422.
-	 *
-	 * @param \InvalidArgumentException $refusal Why the attach was refused
-	 *
-	 * @return JSONResponse
-	 */
-	private function attachRefusal(\InvalidArgumentException $refusal): JSONResponse {
-		if ($refusal instanceof MissingObjectException) {
-			return new JSONResponse(['message' => $refusal->getMessage()], Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse(['message' => $refusal->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
-	}//end attachRefusal()
+	}//end attach()
 
 	/**
 	 * Submit a Transcript for asynchronous transcription.
@@ -222,7 +197,7 @@ class TranscriptionController extends Controller {
 			$this->transcriptionService->submit(transcriptId: $transcriptId);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\DomainException $e) {
+		} catch (DomainException $e) {
 			$code = (int)$e->getCode();
 			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
 			if ($code === 503) {
@@ -290,7 +265,7 @@ class TranscriptionController extends Controller {
 			$draft = $this->minutesDraftService->generate(transcriptId: $transcriptId);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\DomainException $e) {
+		} catch (DomainException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 

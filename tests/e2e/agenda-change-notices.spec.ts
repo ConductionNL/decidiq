@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/decidesk-notifications/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { randomBytes } from 'node:crypto'
 import { BASE_URL as BASE } from './base-url.ts'

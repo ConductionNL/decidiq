@@ -98,9 +98,15 @@
 							</template>
 							<template v-else>
 								{{
-									n('decidiq', '{filled} seat filled', '{filled} seats filled', row.filled, {
-										filled: row.filled,
-									})
+									n(
+										'decidiq',
+										'{filled} seat filled',
+										'{filled} seats filled',
+										row.filled,
+										{
+											filled: row.filled,
+										},
+									)
 								}}
 							</template>
 						</td>
@@ -162,16 +168,14 @@ import {
 	participationRows,
 } from '../../utils/bodyParticipations.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'BodyParticipationsTab',
 
 	components: { BodyParticipationDialog, NcButton },
-
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -231,16 +235,6 @@ export default {
 					label: body.name || String(body.id),
 				}))
 				.sort((a, b) => a.label.localeCompare(b.label))
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

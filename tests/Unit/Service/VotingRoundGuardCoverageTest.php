@@ -31,6 +31,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use OCA\Decidiq\Service\VotingRoundSubjectResolver;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Global chair authority follows the configured group; an amendment round
@@ -38,6 +40,7 @@ use Psr\Container\ContainerInterface;
  *
  * @covers \OCA\Decidiq\Service\VotingRoundGuard
  */
+#[UsesClass(VotingRoundSubjectResolver::class)]
 class VotingRoundGuardCoverageTest extends TestCase {
 
 	private IGroupManager&MockObject $groups;

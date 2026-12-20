@@ -26,6 +26,7 @@ use Exception;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\ALVMinutesServiceInterface;
 use OCP\L10N\IFactory;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -142,6 +143,7 @@ TEMPLATE;
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 */
+	#[Override]
 	public function generateALVDraft(string $minutesId): array {
 		try {
 			$minutes = $this->context->requireMinutes(minutesId: $minutesId);
@@ -194,6 +196,7 @@ TEMPLATE;
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 * @spec openspec/specs/p2-minutes-and-decisions/spec.md#requirement-req-mds-003-send-approved-minutes-to-the-members
 	 */
+	#[Override]
 	public function distribute(string $minutesId): int {
 		$minutes = $this->context->requireMinutes(minutesId: $minutesId);
 		$this->assertDistributable(minutes: $minutes);

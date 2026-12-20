@@ -30,11 +30,10 @@ use InvalidArgumentException;
 use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\BudgetVotingServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use RuntimeException;
 
 /**
@@ -46,8 +45,6 @@ use RuntimeException;
  * tallies.
  *
  * @spec openspec/specs/citizen-participation/spec.md
- *
- * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class BudgetVotingService implements BudgetVotingServiceInterface {
 	/**
@@ -129,6 +126,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[Override]
 	public function submitProposal(
 		string $budgetId,
 		string $title,
@@ -143,67 +141,17 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		$objectService = $this->objectService();
-		$round         = $this->openRound(objectService: $objectService, budgetId: $budgetId);
-		self::assertRequestedAmount(round: $round, requested: $requested);
-
-		$proposal = self::proposalRecord(
-			budgetId: $budgetId,
-			fields: [
-				'title' => $title,
-				'description' => $description,
-				'requestedAmount' => $requested,
-				'submitter' => $submitterId,
-			]
-		);
-
-		if ($category !== '') {
-			$proposal['category'] = $category;
-		}
-
-		$saved = $objectService->saveObject(
-			object: $proposal,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-		);
-
-		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
-	}//end submitProposal()
-
-	/**
-	 * Read a participatory budget round that accepts proposals.
-	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $budgetId      The ParticipatoryBudget round UUID.
-	 *
-	 * @return array<string, mixed> The round.
-	 *
-	 * @throws RuntimeException When the round is missing.
-	 * @throws ParticipationWindowClosedException When the round is not accepting proposals (HTTP 400).
-	 */
-	private function openRound(object $objectService, string $budgetId): array {
-		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$roundEntity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
 		if ($roundEntity === null) {
 			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
 
 		$round = $roundEntity->jsonSerialize();
+
 		if ($this->lifecycleService->budgetAcceptsProposals(round: $round) === false) {
 			throw new ParticipationWindowClosedException(message: $this->translate(text: 'This budget round is not open for proposal submission'));
 		}
 
-		return $round;
-	}//end openRound()
-
-	/**
-	 * Refuse a requested amount that is not positive or exceeds the round's total.
-	 *
-	 * @param array<string, mixed> $round     The round.
-	 * @param float                $requested The requested amount.
-	 *
-	 * @return void
-	 *
-	 * @throws ParticipationValidationException When the amount is not positive or exceeds the round (HTTP 422).
-	 */
-	private static function assertRequestedAmount(array $round, float $requested): void {
 		if ($requested <= 0) {
 			throw new ParticipationValidationException(message: 'requestedAmount must be a positive number');
 		}
@@ -212,18 +160,12 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		if ($total > 0 && $requested > $total) {
 			throw new ParticipationValidationException(message: 'requestedAmount exceeds the round total amount');
 		}
-	}//end assertRequestedAmount()
 
-	/**
-	 * A new submitted proposal of a round, with zero votes.
-	 *
-	 * @param string               $budgetId The ParticipatoryBudget round UUID.
-	 * @param array<string, mixed> $fields   Title, description, requestedAmount and submitter.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function proposalRecord(string $budgetId, array $fields): array {
-		return $fields + [
+		$proposal = [
+			'title' => $title,
+			'description' => $description,
+			'requestedAmount' => $requested,
+			'submitter' => $submitterId,
 			'status' => 'submitted',
 			'votesFor' => 0,
 			'votesAgainst' => 0,
@@ -237,7 +179,18 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 				['register' => 'decidiq', 'schema' => 'participatory-budget', 'id' => $budgetId],
 			],
 		];
-	}//end proposalRecord()
+
+		if ($category !== '') {
+			$proposal['category'] = $category;
+		}
+
+		$saved = $objectService->saveObject(
+			object: $proposal,
+			options: (new RegisterOptions())->save(schema: 'budget-proposal')
+		);
+
+		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
+	}//end submitProposal()
 
 	/**
 	 * Staff-validate a submitted proposal (submitted -> validated | rejected).
@@ -254,9 +207,10 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[Override]
 	public function validateProposal(string $proposalId, bool $approve): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
+		$entity = $objectService->find(id: $proposalId, options: (new RegisterOptions())->find(schema: 'budget-proposal'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The budget proposal was not found.'));
 		}
@@ -272,7 +226,12 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		// The review outcome is a trusted write (BudgetProposalTallyGuardListener).
-		$saved = ProposalTallyWriteScope::saveProposal(objectService: $objectService, proposal: $proposal);
+		$saved = (new ProposalTallyWriteScope())->run(
+			write: fn (): mixed => $objectService->saveObject(
+				object: $proposal,
+				options: (new RegisterOptions())->save(schema: 'budget-proposal')
+			)
+		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
 	}//end validateProposal()
@@ -301,9 +260,10 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
 	 */
+	#[Override]
 	public function castAdvisoryVote(string $proposalId, string $voterId, string $value): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
+		$entity = $objectService->find(id: $proposalId, options: (new RegisterOptions())->find(schema: 'budget-proposal'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The budget proposal was not found.'));
 		}
@@ -326,7 +286,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
 		}
 
-		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$roundEntity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
 		if ($roundEntity === null) {
 			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
 		}
@@ -358,7 +318,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 */
 	public function calculateAllocation(string $budgetId): array {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$roundEntity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
 		if ($roundEntity === null) {
 			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
@@ -380,11 +340,21 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 				$allocated += $requested;
 			}
 
+			$proposalId = (string)($proposal['id'] ?? $proposal['uuid'] ?? '');
+
 			if ($funded === true) {
 				$this->persistAward(objectService: $objectService, proposal: $proposal);
 			}
 
-			$ranked[] = $this->rankedRow(proposal: $proposal, placing: ['rank' => ($index + 1), 'funded' => $funded]);
+			$ranked[] = [
+				'rank' => ($index + 1),
+				'proposalId' => $proposalId,
+				'title' => (string)($proposal['title'] ?? ''),
+				'requestedAmount' => $requested,
+				'votesFor' => (int)($proposal['votesFor'] ?? 0),
+				'votesAgainst' => (int)($proposal['votesAgainst'] ?? 0),
+				'funded' => $funded,
+			];
 		}//end foreach
 
 		return [
@@ -396,28 +366,6 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		];
 
 	}//end calculateAllocation()
-
-	/**
-	 * One proposal's row in the ranked allocation.
-	 *
-	 * @param array<string, mixed>           $proposal The validated proposal
-	 * @param array{rank: int, funded: bool} $placing  Its 1-based rank and whether the budget funds it
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/citizen-participation/spec.md
-	 */
-	private function rankedRow(array $proposal, array $placing): array {
-		return [
-			'rank' => $placing['rank'],
-			'proposalId' => (string)($proposal['id'] ?? $proposal['uuid'] ?? ''),
-			'title' => (string)($proposal['title'] ?? ''),
-			'requestedAmount' => (float)($proposal['requestedAmount'] ?? 0),
-			'votesFor' => (int)($proposal['votesFor'] ?? 0),
-			'votesAgainst' => (int)($proposal['votesAgainst'] ?? 0),
-			'funded' => $placing['funded'],
-		];
-	}//end rankedRow()
 
 	/**
 	 * Ranking order: most votes for first, then fewest votes against, then the smallest request.
@@ -459,7 +407,12 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		$proposal['status'] = 'awarded';
-		ProposalTallyWriteScope::saveProposal(objectService: $objectService, proposal: $proposal);
+		(new ProposalTallyWriteScope())->run(
+			write: fn (): mixed => $objectService->saveObject(
+				object: $proposal,
+				options: (new RegisterOptions())->save(schema: 'budget-proposal')
+			)
+		);
 	}//end persistAward()
 
 	/**

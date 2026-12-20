@@ -28,6 +28,7 @@ namespace OCA\Decidiq\Service;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Resolves the candidate transcription sources for a meeting.
@@ -40,8 +41,6 @@ use Psr\Log\LoggerInterface;
  *    Files sources are still returned and the Talk family is simply empty.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
- *
- * @psalm-api Reached through TranscriptionService from TranscriptionController, a routes.php entry point psalm cannot see.
  */
 class TranscriptionSourceResolver {
 
@@ -118,61 +117,40 @@ class TranscriptionSourceResolver {
 			return [];
 		}
 
-		$folderNode = $this->openFolder(path: $meetingPath);
-		if ($folderNode === null) {
+		try {
+			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
+			$folderNode = $fileService->createFolder($meetingPath);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq TranscriptionSourceResolver: cannot open meeting folder',
+				['path' => $meetingPath, 'error' => $e->getMessage()]
+			);
 			return [];
 		}
 
-		return $this->audioIn(folder: $folderNode, path: $meetingPath);
-	}//end listMeetingFolderAudio()
-
-	/**
-	 * The meeting folder's node, or null (logged) when it cannot be opened.
-	 *
-	 * @param string $path The meeting folder path
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md
-	 */
-	private function openFolder(string $path): ?object {
-		try {
-			return $this->container->get('OCA\OpenRegister\Service\FileService')->createFolder($path);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Decidiq TranscriptionSourceResolver: cannot open meeting folder',
-				['path' => $path, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end openFolder()
-
-	/**
-	 * The audio files in a folder as uploaded-file sources; a failed listing
-	 * is logged and yields what was read so far.
-	 *
-	 * @param object $folder The meeting folder node
-	 * @param string $path   The meeting folder path
-	 *
-	 * @return array<int, array<string, string>>
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md
-	 */
-	private function audioIn(object $folder, string $path): array {
 		$sources = [];
 		try {
-			foreach ($folder->getDirectoryListing() as $node) {
+			foreach ($folderNode->getDirectoryListing() as $node) {
 				$name = (string)$node->getName();
-				if ($this->isAudioFile(fileName: $name) === true) {
-					$sources[] = ['type' => 'uploaded-file', 'path' => $path . '/' . $name, 'name' => $name];
+				if ($this->isAudioFile(fileName: $name) === false) {
+					continue;
 				}
+
+				$sources[] = [
+					'type' => 'uploaded-file',
+					'path' => $meetingPath . '/' . $name,
+					'name' => $name,
+				];
 			}
-		} catch (\Throwable $e) {
-			$this->logger->warning('Decidiq TranscriptionSourceResolver: directory listing failed', ['path' => $path, 'error' => $e->getMessage()]);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq TranscriptionSourceResolver: directory listing failed',
+				['path' => $meetingPath, 'error' => $e->getMessage()]
+			);
 		}
 
 		return $sources;
-	}//end audioIn()
+	}//end listMeetingFolderAudio()
 
 	/**
 	 * Best-effort discovery of Talk call recordings for the meeting.

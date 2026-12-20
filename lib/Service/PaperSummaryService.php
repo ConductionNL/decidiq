@@ -42,14 +42,14 @@ use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
 use OCP\TaskProcessing\TaskTypes\TextToTextSummary;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Requests AI summaries and comparisons of meeting papers.
  *
  * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-002-a-clerk-asks-for-a-summary-or-a-comparison-of-a-paper
- *
- * @psalm-api Reached through its interface from PaperSummaryController, a routes.php entry point psalm cannot see.
  */
 class PaperSummaryService implements PaperSummaryServiceInterface {
 
@@ -100,10 +100,11 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-002-a-clerk-asks-for-a-summary-or-a-comparison-of-a-paper
 	 */
+	#[Override]
 	public function availability(): array {
 		try {
 			$types = $this->taskManager->getAvailableTaskTypeIds();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: the TaskProcessing task types could not be read', ['error' => $e->getMessage()]);
 			$types = [];
 		}
@@ -121,6 +122,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-005-members-see-a-summary-only-after-a-clerk-shows-it
 	 */
+	#[Override]
 	public function canRequest(): bool {
 		return $this->access->currentUserIsClerk();
 	}//end canRequest()
@@ -139,6 +141,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-003-a-confidential-paper-is-not-summarised-outside-its-circle
 	 */
+	#[Override]
 	public function request(string $agendaItemId, int $fileId, string $kind, ?int $comparedFileId=null): array {
 		$files = $this->papersOf(fileId: $fileId, kind: $kind, comparedFileId: $comparedFileId);
 		$uid = '';
@@ -150,7 +153,10 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 			throw new PaperSummaryRefusedException(message: 'No AI provider is installed that can do this.', status: 503);
 		}
 
-		$titles = $this->titlesOf(agendaItemId: $agendaItemId, files: $files);
+		$titles = [];
+		foreach ($files as $file) {
+			$titles[] = $this->paperText->titleOf(agendaItemId: $agendaItemId, fileId: $file);
+		}
 
 		$record = ['agendaItem' => $agendaItemId, 'paperFileId' => $fileId, 'paperTitle' => $titles[0], 'kind' => $kind];
 		if (count($files) === 2) {
@@ -160,7 +166,12 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 		[$input, $chunked] = $this->taskInput(files: $files, titles: $titles, uid: $uid);
 		$uuid = $this->uuid();
 		$task = new Task(self::TASK_TYPES[$kind], ['input' => $input], self::APP_ID, $uid, PaperSummaryTaskListenerInterface::CUSTOM_ID_PREFIX . $uuid);
-		$this->schedule(task: $task);
+		try {
+			$this->taskManager->scheduleTask($task);
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq: a paper summary task could not be scheduled', ['error' => $e->getMessage()]);
+			throw new PaperSummaryRefusedException(message: 'The AI provider could not take the request. Try again later.', status: 503);
+		}
 
 		$record += ['status' => 'requested', 'taskId' => $task->getId(), 'chunked' => $chunked];
 		$saved = $this->objectService->saveObject(
@@ -175,41 +186,6 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 
 		return ['id' => ($saved->getUuid() ?? $uuid)] + $record;
 	}//end request()
-
-	/**
-	 * The titles of the papers, in the order given.
-	 *
-	 * @param string          $agendaItemId The agenda item.
-	 * @param array<int, int> $files        The paper file ids.
-	 *
-	 * @return array<int, string>
-	 */
-	private function titlesOf(string $agendaItemId, array $files): array {
-		$titles = [];
-		foreach ($files as $file) {
-			$titles[] = $this->paperText->titleOf(agendaItemId: $agendaItemId, fileId: $file);
-		}
-
-		return $titles;
-	}//end titlesOf()
-
-	/**
-	 * Hand a task to the AI provider, refusing with a 503 when it cannot take it.
-	 *
-	 * @param Task $task The task.
-	 *
-	 * @return void
-	 *
-	 * @throws PaperSummaryRefusedException 503.
-	 */
-	private function schedule(Task $task): void {
-		try {
-			$this->taskManager->scheduleTask($task);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Decidiq: a paper summary task could not be scheduled', ['error' => $e->getMessage()]);
-			throw new PaperSummaryRefusedException(message: 'The AI provider could not take the request. Try again later.', status: 503);
-		}
-	}//end schedule()
 
 	/**
 	 * The papers a request is about: the paper, and for a comparison the
@@ -296,7 +272,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 		foreach ($parts as $part) {
 			try {
 				$done = $this->taskManager->runTask(new Task(TextToTextSummary::ID, ['input' => $part], self::APP_ID, $uid));
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: a part of a long paper could not be summarised', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 				throw new PaperSummaryRefusedException(message: 'The AI provider could not summarise this paper. Try again later.', status: 503);
 			}

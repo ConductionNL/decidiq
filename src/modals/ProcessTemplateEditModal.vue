@@ -11,7 +11,11 @@
 -->
 <template>
 	<CnDialog
-		:name="isEdit ? t('decidiq', 'Edit process template') : t('decidiq', 'Create process template')"
+		:name="
+			isEdit
+				? t('decidiq', 'Edit process template')
+				: t('decidiq', 'Create process template')
+		"
 		size="large"
 		data-testid="process-template-modal"
 		@closing="$emit('close')">

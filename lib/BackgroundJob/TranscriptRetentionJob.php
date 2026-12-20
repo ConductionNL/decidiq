@@ -32,8 +32,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Daily retention sweep over `done` Transcripts whose meeting's minutes are
@@ -112,10 +114,11 @@ class TranscriptRetentionJob extends TimedJob {
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with
 	 * no argument, so the parameter cannot be removed.
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptRetentionJob: OpenRegister unavailable, skipping.',
 				['exception' => $e->getMessage()]
@@ -129,7 +132,7 @@ class TranscriptRetentionJob extends TimedJob {
 		foreach ($transcripts as $transcript) {
 			try {
 				$this->enforceForTranscript(objectService: $objectService, transcript: $transcript, now: $now);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->error(
 					'Decidiq TranscriptRetentionJob: enforcement failed for a transcript',
 					['exception' => $e->getMessage()]
@@ -360,7 +363,7 @@ class TranscriptRetentionJob extends TimedJob {
 
 			try {
 				return new DateTimeImmutable($approvedAt);
-			} catch (\Throwable) {
+			} catch (Throwable) {
 				continue;
 			}
 		}
@@ -414,7 +417,7 @@ class TranscriptRetentionJob extends TimedJob {
 			$node = $folderNode->get(basename($path));
 			$node->delete();
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptRetentionJob: file delete failed',
 				['path' => $path, 'error' => $e->getMessage()]
@@ -447,7 +450,7 @@ class TranscriptRetentionJob extends TimedJob {
 				[$meetingId],
 				['policy' => $policy, 'deletedFiles' => $deleted]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptRetentionJob: audit append failed',
 				['meetingId' => $meetingId, 'error' => $e->getMessage()]
@@ -470,7 +473,7 @@ class TranscriptRetentionJob extends TimedJob {
 	private function fetchObject(object $objectService, string $id, string $schema): ?array {
 		try {
 			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
