@@ -108,34 +108,81 @@ final class StepDownSchedule {
 		?int $until,
 		DateTimeImmutable $now,
 	): array {
-		$membershipsById = [];
-		foreach ($memberships as $membership) {
-			$membershipsById[(string) ($membership['id'] ?? '')] = $membership;
-		}
-
 		$lines = [];
 		foreach ($memberships as $membership) {
 			$lines[] = $this->membershipLine(membership: $membership, personsById: $personsById);
 		}
 
+		$membershipsById = $this->indexById(rows: $memberships);
 		foreach ($holds as $hold) {
-			$membership     = ($membershipsById[(string) ($hold['membership'] ?? '')] ?? []);
-			$positionType   = ($positionTypesById[(string) ($hold['position'] ?? '')] ?? null);
-			$person         = (string) ($membership['person'] ?? '');
-			$lines[]        = [
-				'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
-				'kind'          => 'position-hold',
-				'objectId'      => (string) ($hold['id'] ?? ''),
-				'person'        => $person,
-				'name'          => (string) ($personsById[$person]['name'] ?? ''),
-				'position'      => (string) ($positionType['name'] ?? ''),
-				'termNumber'    => ($hold['termNumber'] ?? 1),
-				'endDate'       => ($hold['endDate'] ?? null),
-				'reappointable' => $this->holdReappointable(hold: $hold, positionType: $positionType),
-			];
+			$lines[] = $this->holdLine(
+				hold: $hold,
+				membership: ($membershipsById[(string) ($hold['membership'] ?? '')] ?? []),
+				positionType: ($positionTypesById[(string) ($hold['position'] ?? '')] ?? null),
+				personsById: $personsById
+			);
 		}
 
-		$from = $now->setTime(0, 0)->getTimestamp();
+		$kept = $this->withinWindow(lines: $lines, from: $now->setTime(0, 0)->getTimestamp(), until: $until);
+		usort(
+			$kept,
+			fn (array $a, array $b): int => $this->compare(a: $a, b: $b)
+		);
+
+		return $kept;
+	}//end lines()
+
+	/**
+	 * Rows keyed by their id.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function indexById(array $rows): array {
+		$byId = [];
+		foreach ($rows as $row) {
+			$byId[(string) ($row['id'] ?? '')] = $row;
+		}
+
+		return $byId;
+	}//end indexById()
+
+	/**
+	 * The line of a position hold.
+	 *
+	 * @param array<string, mixed>                $hold         The hold.
+	 * @param array<string, mixed>                $membership   Its membership, empty when unknown.
+	 * @param array<string, mixed>|null           $positionType Its position type.
+	 * @param array<string, array<string, mixed>> $personsById  People by id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function holdLine(array $hold, array $membership, ?array $positionType, array $personsById): array {
+		$person = (string) ($membership['person'] ?? '');
+		return [
+			'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
+			'kind'          => 'position-hold',
+			'objectId'      => (string) ($hold['id'] ?? ''),
+			'person'        => $person,
+			'name'          => (string) ($personsById[$person]['name'] ?? ''),
+			'position'      => (string) ($positionType['name'] ?? ''),
+			'termNumber'    => ($hold['termNumber'] ?? 1),
+			'endDate'       => ($hold['endDate'] ?? null),
+			'reappointable' => $this->holdReappointable(hold: $hold, positionType: $positionType),
+		];
+	}//end holdLine()
+
+	/**
+	 * The lines ending from the given moment up to the window's end, each with its time.
+	 *
+	 * @param array<int, array<string, mixed>> $lines The lines.
+	 * @param int                              $from  First moment included.
+	 * @param int|null                         $until Last moment included, null for none.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withinWindow(array $lines, int $from, ?int $until): array {
 		$kept = [];
 		foreach ($lines as $line) {
 			$time = $this->timeOf(value: $line['endDate']);
@@ -147,13 +194,8 @@ final class StepDownSchedule {
 			$kept[]       = $line;
 		}
 
-		usort(
-			$kept,
-			fn (array $a, array $b): int => $this->compare(a: $a, b: $b)
-		);
-
 		return $kept;
-	}//end lines()
+	}//end withinWindow()
 
 	/**
 	 * Soonest end first, equal end dates by name.
