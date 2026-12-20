@@ -108,6 +108,27 @@ class ObjectListenerRegistrar {
 
 		$this->registerGoverningDocuments(dispatcher: $dispatcher);
 
+		$this->subscribeAgendaChanges(dispatcher: $dispatcher);
+
+		$this->subscribeConfidentiality(dispatcher: $dispatcher);
+		$this->subscribeUrgentReport(dispatcher: $dispatcher);
+
+		$this->subscribeGoalProgress(dispatcher: $dispatcher);
+
+		$this->subscribeApprovedMinutes(dispatcher: $dispatcher);
+		$this->subscribeSaveGuards(dispatcher: $dispatcher);
+	}//end register()
+
+	/**
+	 * Agenda change notices on every create, update and delete of an agenda item.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function subscribeAgendaChanges(IEventDispatcher $dispatcher): void {
 		// Agenda change notices (#1396). Declared interest is the handler's
 		// own schema guard verbatim, AgendaItemChangeListener::SCHEMA_AGENDA_ITEM.
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $agendaEvent) {
@@ -119,12 +140,18 @@ class ObjectListenerRegistrar {
 				schemas: [AgendaItemChangeListener::SCHEMA_AGENDA_ITEM]
 			);
 		}
+	}//end subscribeAgendaChanges()
 
-		$this->subscribeConfidentiality(dispatcher: $dispatcher);
-		$this->subscribeUrgentReport(dispatcher: $dispatcher);
-
-		$this->subscribeGoalProgress(dispatcher: $dispatcher);
-
+	/**
+	 * The approved-minutes handler.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function subscribeApprovedMinutes(IEventDispatcher $dispatcher): void {
 		// Platform-case-system-document-exchange (plt-24): minutes reaching
 		// approved or signed render the decision list, and may send the
 		// meeting file. Declared interest is the handler's own schema guard.
@@ -135,7 +162,18 @@ class ObjectListenerRegistrar {
 			registers: null,
 			schemas: [MinutesApprovedListener::SCHEMA_MINUTES]
 		);
+	}//end subscribeApprovedMinutes()
 
+	/**
+	 * The before-save guards.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function subscribeSaveGuards(IEventDispatcher $dispatcher): void {
 		// Before-save guards (SaveGuardSubscriptions): submission deadline,
 		// meeting defaults, submission window and document details.
 		foreach (SaveGuardSubscriptions::ALL as $guard) {
@@ -147,8 +185,7 @@ class ObjectListenerRegistrar {
 				schemas: $guard['schemas']
 			);
 		}
-
-	}//end register()
+	}//end subscribeSaveGuards()
 
 	/**
 	 * Meeting folders, the governance role projection and technical questions,

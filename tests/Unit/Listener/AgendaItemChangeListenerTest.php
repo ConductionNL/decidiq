@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
 use OCA\Decidiq\Listener\AgendaItemChangeListener;
+use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Decidiq\Service\AgendaService;
 use OCA\Decidiq\Service\ListenerSchemaResolver;
 use OCA\Decidiq\Service\SystemWhenNobodySignedIn;
@@ -33,11 +34,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
@@ -188,4 +191,25 @@ class AgendaItemChangeListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '93', payload: ['title' => 'Council', 'meeting' => 'meet-1'])));
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '41', payload: ['title' => 'Budget', 'meeting' => 'meet-1'])));
 	}//end testOtherSchemaAndSuppressedWritesAreIgnored()
+
+	/**
+	 * The listener hears every create, update and delete of an agenda item,
+	 * so a removed item reaches the members too.
+	 *
+	 * @return void
+	 */
+	public function testTheListenerIsSubscribedOnCreateUpdateAndDelete(): void {
+		$subscribed = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('addServiceListener')->willReturnCallback(
+			function (string $event, string $listener) use (&$subscribed): void {
+				$subscribed[] = [$event, $listener];
+			}
+		);
+		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
+			self::assertContains([$event, AgendaItemChangeListener::class], $subscribed, $event);
+		}
+	}//end testTheListenerIsSubscribedOnCreateUpdateAndDelete()
 }//end class
