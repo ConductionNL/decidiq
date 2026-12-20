@@ -166,45 +166,120 @@ final class OpenApprovalGuard {
 	public function stepsFromRunTasks(array $tasks): array {
 		$steps = [];
 		foreach ($tasks as $index => $task) {
-			if (is_array($task) === false
-				|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
-			) {
-				continue;
+			$step = self::stepOf(task: $task, index: $index);
+			if ($step !== null) {
+				$steps[] = $step;
 			}
+		}
 
-			$status = 'active';
-			if (($task['terminal'] ?? false) === true) {
-				$status = trim((string)($task['outcome'] ?? ''));
-				if ($status === '') {
-					$status = 'cancelled';
-				}
-			}
+		return self::inRouteOrder(steps: $steps);
+	}//end stepsFromRunTasks()
 
-			$steps[] = [
-				'task'           => (string)($task['uuid'] ?? ''),
-				'run'            => (string)($task['run'] ?? ''),
-				'route'          => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')),
-				'sequence'       => (int)$match[1],
-				'slot'           => (int)$match[2],
-				'label'          => (string)($task['title'] ?? ''),
-				'assignedPerson' => (string)($task['assignee'] ?? ''),
-				'dueAt'          => (string)($task['dueAt'] ?? ''),
-				'status'         => $status,
-				'decidedBy'      => (string)($task['decidedBy'] ?? ''),
-				'decidedAt'      => (string)($task['decidedAt'] ?? ''),
-				'comment'        => (string)($task['comment'] ?? ''),
-				'lapsed'         => (($task['lapsed'] ?? false) === true),
-				'createdAt'      => (string)($task['createdAt'] ?? ''),
-				'candidates'     => array_values((array)($task['candidates'] ?? [])),
-				'outcomes'       => array_values((array)($task['outcomes'] ?? [])),
-				'waitingOn'      => (string)($task['waitingOn'] ?? ''),
-				'agendaItem'     => (string)($task['agendaItem'] ?? ''),
-				'order'          => $index,
-			];
-		}//end foreach
+	/**
+	 * One step row for a task, or null when the task is not a step.
+	 *
+	 * @param mixed $task  A task as ApprovalFlowGateway::routeTasksOn() gives it.
+	 * @param int   $index The task's position in the list (kept to order a re-opened step).
+	 *
+	 * @return array<string, mixed>|null The step, with its `order`.
+	 */
+	private static function stepOf(mixed $task, int $index): ?array {
+		if (is_array($task) === false
+			|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
+		) {
+			return null;
+		}
 
-		// Runs in the order their first task appeared, steps in route order
-		// inside a run, and a re-opened step after its earlier attempt.
+		return self::headOf(task: $task, match: $match)
+			+ ['status' => self::statusOf(task: $task)]
+			+ self::decisionOf(task: $task)
+			+ self::extrasOf(task: $task)
+			+ ['order' => $index];
+	}//end stepOf()
+
+	/**
+	 * Which task and which step of which route a row is.
+	 *
+	 * @param array<string, mixed> $task  The task.
+	 * @param array<int, string>   $match The `step-<order>-<slot>` match of its node name.
+	 *
+	 * @return array<string, mixed> The identifying fields, with who it is assigned to and when it is due.
+	 */
+	private static function headOf(array $task, array $match): array {
+		return [
+			'task'           => (string)($task['uuid'] ?? ''),
+			'run'            => (string)($task['run'] ?? ''),
+			'route'          => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')),
+			'sequence'       => (int)$match[1],
+			'slot'           => (int)$match[2],
+			'label'          => (string)($task['title'] ?? ''),
+			'assignedPerson' => (string)($task['assignee'] ?? ''),
+			'dueAt'          => (string)($task['dueAt'] ?? ''),
+		];
+	}//end headOf()
+
+	/**
+	 * `active` while the task is open, its outcome once it concluded with one, else `cancelled`.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return string The step status.
+	 */
+	private static function statusOf(array $task): string {
+		if (($task['terminal'] ?? false) !== true) {
+			return 'active';
+		}
+
+		$outcome = trim((string)($task['outcome'] ?? ''));
+		if ($outcome === '') {
+			return 'cancelled';
+		}
+
+		return $outcome;
+	}//end statusOf()
+
+	/**
+	 * Who decided the step, when, and with what comment.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array<string, mixed> The decision fields.
+	 */
+	private static function decisionOf(array $task): array {
+		return [
+			'decidedBy' => (string)($task['decidedBy'] ?? ''),
+			'decidedAt' => (string)($task['decidedAt'] ?? ''),
+			'comment'   => (string)($task['comment'] ?? ''),
+			'lapsed'    => (($task['lapsed'] ?? false) === true),
+			'createdAt' => (string)($task['createdAt'] ?? ''),
+		];
+	}//end decisionOf()
+
+	/**
+	 * The candidates, outcomes and waiting-on fields of a step.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array<string, mixed> The remaining fields.
+	 */
+	private static function extrasOf(array $task): array {
+		return [
+			'candidates' => array_values((array)($task['candidates'] ?? [])),
+			'outcomes'   => array_values((array)($task['outcomes'] ?? [])),
+			'waitingOn'  => (string)($task['waitingOn'] ?? ''),
+			'agendaItem' => (string)($task['agendaItem'] ?? ''),
+		];
+	}//end extrasOf()
+
+	/**
+	 * Runs in the order their first task appeared, steps in route order inside
+	 * a run, and a re-opened step after its earlier attempt; `order` is dropped.
+	 *
+	 * @param list<array<string, mixed>> $steps The steps, each with its `order`.
+	 *
+	 * @return list<array<string, mixed>> The steps in display order.
+	 */
+	private static function inRouteOrder(array $steps): array {
 		$firstSeen = [];
 		foreach ($steps as $step) {
 			$firstSeen[$step['run']] = ($firstSeen[$step['run']] ?? $step['order']);
@@ -216,14 +291,8 @@ final class OpenApprovalGuard {
 				<=> [$firstSeen[$second['run']], $second['sequence'], $second['slot'], $second['order']]
 		);
 
-		return array_map(
-			static function (array $step): array {
-				unset($step['order']);
-				return $step;
-			},
-			$steps
-		);
-	}//end stepsFromRunTasks()
+		return array_map(static fn (array $step): array => array_diff_key($step, ['order' => true]), $steps);
+	}//end inRouteOrder()
 
 	/**
 	 * The route id a compiled flow's name carries, or '' for any other name.
