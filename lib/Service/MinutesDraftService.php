@@ -342,6 +342,17 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 			return [];
 		}
 
+		return $this->asArrays(entities: $entities);
+	}//end fetchRelated()
+
+	/**
+	 * The found entities as plain arrays; anything that is not one is dropped.
+	 *
+	 * @param iterable<mixed> $entities findAll() rows.
+	 *
+	 * @return array<int,array<string,mixed>> The rows as arrays.
+	 */
+	private function asArrays(iterable $entities): array {
 		$result = [];
 		foreach ($entities as $entity) {
 			if (is_array($entity) === true) {
@@ -354,7 +365,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 		}
 
 		return $result;
-	}//end fetchRelated()
+	}//end asArrays()
 
 	/**
 	 * Fetch a single object as an array (or null).
