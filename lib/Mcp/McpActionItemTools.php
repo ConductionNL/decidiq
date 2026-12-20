@@ -187,6 +187,29 @@ class McpActionItemTools {
 			$allowedUuids = $this->gate->callerMeetingUuids(userId: $currentUserId);
 		}
 
+		[$items, $sources] = $this->visibleItems(rawItems: $rawItems, allowedUuids: $allowedUuids);
+
+		return $this->formatter->withSources(
+			payload: [
+				'success' => true,
+				'items' => $items,
+			],
+			sources: $sources
+		);
+
+	}//end collectOpenActionItems()
+
+	/**
+	 * The action items inside the caller's scope, shaped, with their sources.
+	 *
+	 * @param iterable<mixed>    $rawItems     What findAll returned
+	 * @param array<string>|null $allowedUuids The caller's meetings, or null for no meeting limit
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, mixed>} The items and their sources.
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	private function visibleItems(iterable $rawItems, ?array $allowedUuids): array {
 		$items = [];
 		$sources = [];
 		foreach ($rawItems as $raw) {
@@ -203,15 +226,8 @@ class McpActionItemTools {
 			);
 		}//end foreach
 
-		return $this->formatter->withSources(
-			payload: [
-				'success' => true,
-				'items' => $items,
-			],
-			sources: $sources
-		);
-
-	}//end collectOpenActionItems()
+		return [$items, $sources];
+	}//end visibleItems()
 
 	/**
 	 * Decide whether one action item falls inside the caller's meeting scope.
