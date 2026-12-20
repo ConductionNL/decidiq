@@ -19,6 +19,7 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 - @e2e exclude the card and its spinner are CnSetupWizard UI, tested in nextcloud-vue; the posted body is covered by tests/Unit/Controller/SetupControllerTest.php
 
 #### Scenario: An unknown dataset is refused
+@e2e exclude A server answer, not a screen (the cited tests/e2e/spec-coverage/example-set-setup-step.spec.ts does not exist); proven by tests/Unit/Controller/SetupControllerTest.php (testAnUnknownPostedSetIsRefusedAndNothingLoads: a posted unknown dataset answers 400 naming it, install is never called and nothing is written) (phpunit)
 
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-example-set`
@@ -27,6 +28,7 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 - @e2e tests/e2e/spec-coverage/example-set-setup-step.spec.ts
 
 #### Scenario: A call without a body keeps working
+@e2e exclude A server answer, not a screen (the cited e2e file does not exist); proven by tests/Unit/Controller/SetupControllerTest.php (testLoadReportsHowMuchLanded: with the stored dataset municipality and no posted body, load-example-set installs municipality and reports success) (phpunit)
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-example-set` is called without a body
@@ -34,6 +36,7 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 - @e2e tests/e2e/spec-coverage/example-set-setup-step.spec.ts
 
 #### Scenario: A failed load leaves the step open
+@e2e exclude A server answer, not a screen; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED: a failing example-set load answers success false and never stores the setup decision) (phpunit)
 
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers
@@ -45,6 +48,7 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 `GET /api/setup/status` MUST report a `done` state for every step id in `manifest.setup.steps`.
 
 #### Scenario: The status ids match the manifest
+@e2e exclude A server answer, not a screen (the cited e2e file does not exist); proven by tests/Unit/Controller/SetupControllerTest.php (testStatusReportsEveryManifestStepId: the reported step ids equal the manifest setup step ids exactly, so no retired step is reported) (phpunit)
 
 - GIVEN the Decidiq manifest
 - WHEN an administrator reads `/api/setup/status`

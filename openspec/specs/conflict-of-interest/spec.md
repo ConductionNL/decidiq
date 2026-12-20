@@ -102,6 +102,7 @@ The vote path SHALL refuse a ballot from a member with an active recusal on the 
 - THEN the vote is refused with a message naming her declaration and the round shows one eligible voter fewer
 
 #### Scenario: The declarations cannot be read
+@e2e exclude A guard on the casting path, not a screen; proven by tests/Unit/Service/RecusalGuardTest.php (testCastingWritesNoBallotWhenTheDeclarationsCannotBeRead: a failing declaration read makes castVote throw 'could not be checked' and nothing is saved) (phpunit)
 - GIVEN the conflict-of-interest declarations cannot be read (OpenRegister does not answer)
 - WHEN a member tries to cast a vote in the open round on a motion
 - THEN the vote is refused with a message saying it could not be checked, and no ballot is written

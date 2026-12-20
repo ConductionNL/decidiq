@@ -65,6 +65,7 @@ SHALL be advisory only: it SHALL NOT create, mutate or substitute for `VotingRou
 `CitizenVote` objects.
 
 #### Scenario: Straw poll on a consultation
+@e2e exclude The widget is manifest configuration; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testThePollIsAnAdvisoryStrawPoll: the polls leaf widget sits on ConsultationDetail and DecisionIntegrations, titled Straw poll on each) (phpunit)
 - **GIVEN** a `PublicConsultation` and the Nextcloud Polls app enabled
 - **WHEN** staff open the consultation detail page
 - **THEN** the polls leaf widget renders with an advisory ("Straw poll") title
