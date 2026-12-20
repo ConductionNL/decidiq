@@ -222,36 +222,64 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 			return $this->answer(state: self::STATE_UNREADABLE);
 		}
 
+		$read = $this->guardedRead(decisionId: $decisionId, actorId: $actorId);
+		if (array_key_exists('answer', $read) === true) {
+			return $read['answer'];
+		}
+
+		if ($read['envelope'] === null) {
+			return $this->answer(state: self::STATE_GONE);
+		}
+
+		return $this->stateFromEnvelope(envelope: $read['envelope'], decisionId: $decisionId);
+	}//end readState()
+
+	/**
+	 * Read the outcome envelope the actor may read, or the answer when they may not or it fails.
+	 *
+	 * @param string $decisionId The decision UUID, trimmed.
+	 * @param string $actorId    The acting user id, trimmed.
+	 *
+	 * @return array{answer?: array<string, mixed>, envelope?: array<string, mixed>|null}
+	 */
+	private function guardedRead(string $decisionId, string $actorId): array {
 		try {
-			$access = $this->authorizationGuard->resolveOutcomeReadAccess(
-				decisionId: $decisionId,
-				callerUid: $actorId
-			);
-
-			if ($access === DecisionIntegrationAuthorizationGuard::READ_UNRESOLVED) {
-				return $this->answer(state: self::STATE_UNREADABLE);
+			$refusal = $this->accessRefusal(decisionId: $decisionId, actorId: $actorId);
+			if ($refusal !== null) {
+				return ['answer' => $refusal];
 			}
 
-			if ($access !== DecisionIntegrationAuthorizationGuard::READ_ALLOWED) {
-				return $this->answer(state: self::STATE_REFUSED);
-			}
-
-			$envelope = $this->integrationService->getOutcomeEnvelope(decisionId: $decisionId);
+			return ['envelope' => $this->integrationService->getOutcomeEnvelope(decisionId: $decisionId)];
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: could not read a flow decision',
 				['decisionId' => $decisionId, 'actor' => $actorId, 'exception' => $e->getMessage()]
 			);
 
-			return $this->answer(state: self::STATE_UNREADABLE);
+			return ['answer' => $this->answer(state: self::STATE_UNREADABLE)];
 		}//end try
+	}//end guardedRead()
 
-		if ($envelope === null) {
-			return $this->answer(state: self::STATE_GONE);
+	/**
+	 * The answer when the actor may not read the decision's outcome; null when they may.
+	 *
+	 * @param string $decisionId The decision UUID.
+	 * @param string $actorId    The acting user id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function accessRefusal(string $decisionId, string $actorId): ?array {
+		$access = $this->authorizationGuard->resolveOutcomeReadAccess(decisionId: $decisionId, callerUid: $actorId);
+		if ($access === DecisionIntegrationAuthorizationGuard::READ_UNRESOLVED) {
+			return $this->answer(state: self::STATE_UNREADABLE);
 		}
 
-		return $this->stateFromEnvelope(envelope: $envelope, decisionId: $decisionId);
-	}//end readState()
+		if ($access !== DecisionIntegrationAuthorizationGuard::READ_ALLOWED) {
+			return $this->answer(state: self::STATE_REFUSED);
+		}
+
+		return null;
+	}//end accessRefusal()
 
 	/**
 	 * Map the envelope's derived status onto a state.
