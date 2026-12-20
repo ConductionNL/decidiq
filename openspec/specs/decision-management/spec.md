@@ -695,6 +695,8 @@ existing quorum-before-`voting` and outcome-before-`enact` gates.
 
 #### Scenario: A mismatched posts/candidates count blocks enactment
 
+@e2e exclude a service contract; proven by tests/Unit/Service/DecisionLifecycleServiceTest.php (testEnactRejectsMismatchedPostsCandidatesCount: 2 posts, 3 candidates, enact refused naming targetPosts and candidates, nothing saved) (phpunit)
+
 - GIVEN a `decisionType = appointment` decision with 3 candidates and
   `targetPosts` containing 2 Post references
 - WHEN the `enact` transition is attempted
@@ -910,6 +912,8 @@ The `decision` schema SHALL carry four additive optional urgency properties: `is
 
 #### Scenario: Urgency fields are additive and lifecycle-orthogonal
 
+@e2e exclude a property of the merged register file, not of a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testDecisionCarriesTheUrgencyFieldsAndLeavesTheLifecycleAlone) asserting the four optional fields and that the fragment declares no lifecycle (phpunit)
+
 - GIVEN the decidesk register definition after this change
 - WHEN the `decision` schema is inspected
 - THEN it contains `isUrgent`, `urgencyReason`, `urgencyDeclaredBy`, `urgencyDeclaredAt` as optional properties
@@ -917,10 +921,14 @@ The `decision` schema SHALL carry four additive optional urgency properties: `is
 
 #### Scenario: Direct client write to isUrgent rejected
 
+@e2e exclude a save guard, not a page; proven by tests/Unit/Listener/UrgencyFieldGuardListenerTest.php (testADirectUrgencyWriteIsRefused: the update is stopped with the refusal) (phpunit)
+
 - WHEN a client sends an object update setting `isUrgent: true` on a decision outside the urgency-trigger flow
 - THEN the write to the urgency fields is rejected and the stored values are unchanged
 
 #### Scenario: Unrelated update preserves urgency fields
+
+@e2e exclude a save guard, not a page; proven by tests/Unit/Listener/UrgencyFieldGuardListenerTest.php (testAnUnrelatedEditCarriesTheUrgencyForward: a title-only edit carries isUrgent, urgencyReason, urgencyDeclaredBy and urgencyDeclaredAt forward) (phpunit)
 
 - GIVEN an urgent decision with `isUrgent=true` and a stored `urgencyReason`
 - WHEN a user updates only the decision's `title`
@@ -932,12 +940,16 @@ The `decision` schema SHALL expose an `awaitingRatification` field derived decla
 
 #### Scenario: Derivation over the route
 
+@e2e exclude a declarative calculation of the merged register, not a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage: urgent and ratifying stages exceed decided plus skipped ones) (phpunit)
+
 - GIVEN an urgent decision with a ratifying stage in `status=pending`
 - WHEN the decision is loaded
 - THEN `awaitingRatification` is true
 - AND when the ratifying stage reaches `decided`, `awaitingRatification` derives to false
 
 #### Scenario: Non-urgent decisions never await ratification
+
+@e2e exclude a declared calculation, not a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage) asserting the awaitingRatification expression requires isUrgent true (phpunit)
 
 - GIVEN a decision with `isUrgent=false` that happens to carry a `ratifying` stage in its regular route (e.g. an MT → RvB → RvC route)
 - WHEN the decision is loaded
@@ -1040,6 +1052,8 @@ pair would look like tidying and would lose a distinction the BRC makes.
 
 #### Scenario: The merged register carries all five
 
+@e2e exclude a property of the merged register file, not of a page; proven by tests/Unit/Service/DecisionCarriesBrcFieldsTest.php (testTheMergedDecisionCarriesTheBrcFields) (phpunit)
+
 - **WHEN** the register JSON is read with every `register.d` fragment merged
   over it
 - **THEN** `Decision` carries `deliveryDate`, `expiryDate` and `publicationDate`
@@ -1048,17 +1062,23 @@ pair would look like tidying and would lose a distinction the BRC makes.
 
 #### Scenario: The bestuursorgaan is not the appointment target
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionGoverningBodyRegisterTest.php (testGoverningBodyIsFreeTextAndTargetBodyIsAUuid: governingBody has no format, targetBody is a uuid) (phpunit)
+
 - **WHEN** the merged `Decision` is inspected
 - **THEN** `governingBody` carries no `format`, and `targetBody` is still a
   `uuid`.
 
 #### Scenario: The base register does not carry them
 
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Service/DecisionCarriesBrcFieldsTest.php (testTheBaseRegisterDoesNotCarryThem) (phpunit)
+
 - **WHEN** the register JSON is read WITHOUT its fragments
 - **THEN** none of the five is present, so the assertion above cannot pass if
   the fragment stops being merged.
 
 #### Scenario: No case reference is added
+
+@e2e exclude a property of the merged register file, not of a page; proven by tests/Unit/Service/DecisionCarriesBrcFieldsTest.php (testNoCaseReferenceIsAdded) (phpunit)
 
 - **WHEN** the merged `Decision` is inspected
 - **THEN** it has no `case` property.

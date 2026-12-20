@@ -41,6 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * REST controller for the board self-evaluation workflow.
@@ -211,7 +212,7 @@ class BoardEvaluationController extends Controller {
 		try {
 			$result = $this->publicationService->publishEvaluationResults(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
@@ -249,7 +250,7 @@ class BoardEvaluationController extends Controller {
 		try {
 			$result = $this->reportService->generate(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 

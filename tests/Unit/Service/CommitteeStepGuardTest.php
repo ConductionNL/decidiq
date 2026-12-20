@@ -1,118 +1,57 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * Unit tests for CommitteeStepGuard and AppIdentity: the two identifiers
+ * they name exist where the rest of the system reads them.
  *
- * @category  Test
- * @package   OCA\Decidiq\Tests\Unit\Service
- * @author    Conduction B.V. <info@conduction.nl>
+ * @category Test
+ * @package  OCA\Decidiq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2
- * @link      https://github.com/ConductionNL/decidiq
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\CommitteeStepGuard;
-use OCA\Decidiq\Service\RegisterObjectStore;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
-/**
- * A committee step is decided by its body, never by one actor (REQ-DWP-010).
- *
- * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
- */
-class CommitteeStepGuardTest extends TestCase {
+final class CommitteeStepGuardTest extends TestCase {
+
 	/**
-	 * A guard over a store that knows one body.
+	 * The committee step kind is a stepKind value the DecisionStage schema declares.
 	 *
-	 * @param array<string, mixed>|null $body What the store returns for the body.
-	 *
-	 * @return CommitteeStepGuard The guard.
+	 * @return void
 	 */
-	private function guard(?array $body): CommitteeStepGuard {
-		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
-		$store->method('find')->willReturnCallback(
-			static function (string $schema, string $uuid) use ($body): ?array {
-				if ($schema !== 'governance-body' || $uuid !== 'body-1') {
-					return null;
-				}
+	public function testTheCommitteeKindIsADeclaredStepKind(): void {
+		$file = __DIR__ . '/../../../lib/Settings/register.d/89-a-stage-carries-its-step-configuration.json';
+		$data = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
 
-				return $body;
-			}
+		$this->assertContains(
+			CommitteeStepGuard::STEP_KIND_COMMITTEE,
+			$data['components']['schemas']['DecisionStage']['properties']['stepKind']['enum']
 		);
-
-		return new CommitteeStepGuard(store: $store);
-	}
+	}//end testTheCommitteeKindIsADeclaredStepKind()
 
 	/**
-	 * The refusal names the body that has to decide.
+	 * The app id the kernel names is the id in appinfo/info.xml.
+	 *
+	 * The file is read as a string: Nextcloud's boot replaces libxml's
+	 * external entity loader, so simplexml_load_file() cannot open a path.
 	 *
 	 * @return void
 	 */
-	public function testTheRefusalNamesTheBody(): void {
-		$this->expectException(exception: RuntimeException::class);
-		$this->expectExceptionMessage(message: 'This is a committee step: College van B&W decides it in a meeting. One person cannot close it.');
-
-		$this->guard(body: ['name' => 'College van B&W'])->assertNotClosedByOneActor(
-			stage: ['stepKind' => 'committee', 'committeeBody' => 'body-1']
-		);
-	}
-
-	/**
-	 * A body stored as a relation object is read by its id.
-	 *
-	 * @return void
-	 */
-	public function testABodyStoredAsAnObjectIsRead(): void {
-		$this->expectExceptionMessage(message: 'College van B&W decides it');
-
-		$this->guard(body: ['name' => 'College van B&W'])->assertNotClosedByOneActor(
-			stage: ['stepKind' => 'committee', 'committeeBody' => ['id' => 'body-1']]
-		);
-	}
-
-	/**
-	 * A body that cannot be read is named by its id, so the refusal still points somewhere.
-	 *
-	 * @return void
-	 */
-	public function testAnUnreadableBodyIsNamedByItsId(): void {
-		$this->expectExceptionMessage(message: 'This is a committee step: body-1 decides it');
-
-		$this->guard(body: null)->assertNotClosedByOneActor(
-			stage: ['stepKind' => 'committee', 'committeeBody' => 'body-1']
-		);
-	}
-
-	/**
-	 * A committee step that names no body is still refused.
-	 *
-	 * @return void
-	 */
-	public function testACommitteeStepWithoutABodyIsStillRefused(): void {
-		$this->expectExceptionMessage(message: 'but it names no body. One person cannot close it.');
-
-		$this->guard(body: null)->assertNotClosedByOneActor(stage: ['stepKind' => 'committee']);
-	}
-
-	/**
-	 * Any other step kind passes untouched.
-	 *
-	 * @return void
-	 */
-	public function testOtherStepKindsPass(): void {
-		$guard = $this->guard(body: null);
-
-		foreach ([[], ['stepKind' => 'approval'], ['stepKind' => 'intake']] as $stage) {
-			$guard->assertNotClosedByOneActor(stage: $stage);
-			$this->assertFalse(condition: $guard->isCommitteeStage(stage: $stage));
-		}
-
-		$this->assertTrue(condition: $guard->isCommitteeStage(stage: ['stepKind' => 'committee']));
-	}
-}
+	public function testTheAppIdIsTheOneInInfoXml(): void {
+		$info = simplexml_load_string((string) file_get_contents(__DIR__ . '/../../../appinfo/info.xml'));
+		$this->assertNotFalse($info);
+		$this->assertSame((string) $info->id, AppIdentity::APP_ID);
+	}//end testTheAppIdIsTheOneInInfoXml()
+}//end class

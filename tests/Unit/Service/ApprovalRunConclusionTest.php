@@ -141,7 +141,7 @@ class ApprovalRunConclusionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListenerHandsTheRunToTheAnnouncer(): void {
-		$announcer = $this->createMock(\OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface::class);
+		$announcer = $this->createMock(\OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface::class);
 		$announcer->expects($this->once())->method('announceRunEnded')->with('run-1');
 
 		$event = new class extends Event {

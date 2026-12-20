@@ -173,7 +173,9 @@ class MeetingDefaultsListenerEdgeTest extends TestCase {
 		$this->logger->expects(self::once())->method('warning')->with('Decidiq: meeting defaults skipped', self::callback(
 			fn (array $context): bool => is_string($context['exception'] ?? null) && $context['exception'] !== ''
 		));
-		$event = new ObjectCreatingEvent(null);
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('getObject')->willThrowException(new \RuntimeException('unreadable'));
+		$event = new ObjectCreatingEvent($entity);
 
 		$this->listener->handle($event);
 

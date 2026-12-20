@@ -41,6 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Authentication + chair/secretary authorization for the agenda endpoints.
@@ -99,6 +100,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
+	#[Override]
 	public function requireUser(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
@@ -116,6 +118,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
+	#[Override]
 	public function requireChairOrAdmin(string $meetingId): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -157,6 +160,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
+	#[Override]
 	public function requireChairOrAdminForAgendaItem(string $agendaItemId): ?JSONResponse {
 		// Resolve the meeting for authorization; 404 if item does not exist.
 		$item = $this->objectService->find($agendaItemId);
@@ -186,7 +190,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 */
 	private function meetingOf(ObjectEntityInterface $item): string {
 		$ref = ($item->getObject()['meeting'] ?? null);
-		if (($ref === null || $ref === '') && $item instanceof \JsonSerializable) {
+		if (($ref === null || $ref === '')) {
 			$ref = ($item->jsonSerialize()['@self']['relations']['meeting'] ?? null);
 		}
 

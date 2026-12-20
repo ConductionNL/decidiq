@@ -271,7 +271,11 @@ export default {
 				// The run first: a subject sent as a flow reads its run's steps,
 				// and old stage rows are history, read through their recorded
 				// actions (retire-the-stage-approval-engine 7.1).
-				const route = await readRoute(this.hostObjectId, this.hostSchema, this.hostRegister)
+				const route = await readRoute(
+					this.hostObjectId,
+					this.hostSchema,
+					this.hostRegister,
+				)
 				this.stages = route.stages
 				this.byStep = actionsByStep(route.actions)
 			} catch {

@@ -1,4 +1,4 @@
-/**
+/*!
  * dashboardData — centralised OpenRegister fetch helpers for the v2
  * dashboard widgets (Decision 3).
  *
@@ -61,7 +61,9 @@ export function sharedRead(type, params, read) {
  * @return {Promise<Array<object>>} The collection.
  */
 function fetchShared(type, params) {
-	return sharedRead(type, params, () => useObjectStore().fetchCollection(type, params))
+	return sharedRead(type, params, () =>
+		useObjectStore().fetchCollection(type, params),
+	)
 }
 
 /**
@@ -82,6 +84,8 @@ export function getMeetings(params = {}) {
  * @param {object} [params] Extra OR filter params.
  *
  * @return {Promise<Array<object>>} Agenda-item objects.
+ *
+ * @spec openspec/specs/dashboard/spec.md#requirement-upcoming-meetings-list-widget
  */
 export function getAgendaItems(params = {}) {
 	return fetchShared('agenda-item', params)
@@ -207,7 +211,9 @@ export function getPendingVotingRounds(uid) {
 	if (!uid) {
 		return Promise.resolve([])
 	}
-	return sharedRead('pending-voting-rounds', { uid }, () => readPendingVotingRounds(uid))
+	return sharedRead('pending-voting-rounds', { uid }, () =>
+		readPendingVotingRounds(uid),
+	)
 }
 
 /**
@@ -225,7 +231,11 @@ async function readPendingVotingRounds(uid) {
 	const participantId = resolveParticipantId(participants, uid)
 	// A round has no lifecycle to filter on: it is open from openedAt to closedAt.
 	const openRounds = (rounds ?? []).filter(isOpenVotingRound)
-	if (participantId === null || participantId === undefined || !openRounds.length) {
+	if (
+		participantId === null
+		|| participantId === undefined
+		|| !openRounds.length
+	) {
 		return []
 	}
 	const votes = await getVotes({ participant: participantId })

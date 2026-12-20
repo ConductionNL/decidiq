@@ -27,6 +27,8 @@ use OCA\Decidiq\Service\PublicationStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Decidiq\Controller\PublicationFailureResponder;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * When the confidentiality restrictions cannot be read, publishing and
@@ -39,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-002-a-confidential-item-never-reaches-the-public
  */
+#[UsesClass(PublicationFailureResponder::class)]
 class PublicationUnreadableRestrictionsTest extends TestCase {
 
 	/**

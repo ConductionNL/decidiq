@@ -28,7 +28,7 @@ namespace OCA\Decidiq\Controller;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -52,13 +52,13 @@ class GoverningDocumentController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                                       $request       HTTP request
-	 * @param GoverningDocumentConsolidationServiceInterface $consolidation In-force resolution
+	 * @param GoverningDocumentConsolidatorInterface $consolidation In-force resolution
 	 * @param IUserSession                                   $userSession   User session
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly GoverningDocumentConsolidationServiceInterface $consolidation,
+		private readonly GoverningDocumentConsolidatorInterface $consolidation,
 		private readonly IUserSession $userSession,
 		private readonly ?IL10N $l10n=null,
 	) {

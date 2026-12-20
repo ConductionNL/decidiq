@@ -67,6 +67,9 @@ The app SHALL allow the chair to open a VotingRound for an Amendment (not only f
 - **THEN** a VotingRound is created with relation to the Amendment, and the Amendment `lifecycle` transitions to `voting`
 
 #### Scenario: Failed amendment vote rejects the amendment only
+
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserTest.php (testARejectedAmendmentLeavesItsParentMotionAlone: the amendment is decided with outcome rejected, the parent is never merged into or transitioned) (phpunit)
+
 - **GIVEN** an Amendment VotingRound that closes with `result: "rejected"`
 - **WHEN** the round closes
 - **THEN** the Amendment `lifecycle` is set to `rejected` AND the parent Motion `text` remains unchanged AND the parent Motion `lifecycle` is unaffected

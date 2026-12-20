@@ -72,7 +72,7 @@ class PublicBaseUrlTest extends TestCase {
 	 */
 	#[DataProvider('resolveCases')]
 	public function testResolve(string $override, string $cliUrl, string $expected): void {
-		self::assertSame($expected, PublicBaseUrl::resolve(override: $override, cliUrl: $cliUrl));
+		self::assertSame($expected, (new PublicBaseUrl())->resolve(override: $override, cliUrl: $cliUrl));
 	}//end testResolve()
 
 	/**
@@ -101,7 +101,7 @@ class PublicBaseUrlTest extends TestCase {
 	 */
 	#[DataProvider('originCases')]
 	public function testOriginOf(string $url, string $expected): void {
-		self::assertSame($expected, PublicBaseUrl::originOf(url: $url));
+		self::assertSame($expected, (new PublicBaseUrl())->originOf(url: $url));
 	}//end testOriginOf()
 
 	/**
@@ -109,6 +109,8 @@ class PublicBaseUrlTest extends TestCase {
 	 * the admin override replaces overwrite.cli.url in both.
 	 *
 	 * @return void
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-api-urls-use-configured-base-url
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-cors-origin-uses-overridden-domain
 	 */
 	public function testHealthAndCorsFollowTheConfiguredBaseUrl(): void {
 		$request = $this->createMock(IRequest::class);

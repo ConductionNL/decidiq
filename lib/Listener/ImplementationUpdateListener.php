@@ -40,7 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Guards and projects implementation updates.
@@ -92,6 +94,7 @@ class ImplementationUpdateListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-followup-implementation-progress/specs/decision-management/spec.md#requirement-req-fup-002-the-decision-shows-its-current-implementation-status
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->guard(event: $event);
@@ -121,7 +124,7 @@ class ImplementationUpdateListener implements IEventListener {
 
 		try {
 			$decision = $this->decision(decisionId: trim((string)($row['decision'] ?? '')));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the decision of an implementation update could not be read', ['exception' => $e->getMessage()]);
 			$event->setErrors(['message' => 'The update was not saved: its decision could not be read. Try again in a moment.']);
 			$event->stopPropagation();
@@ -186,7 +189,7 @@ class ImplementationUpdateListener implements IEventListener {
 					_multitenancy: false
 				)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the implementation status of a decision could not be updated', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end project()

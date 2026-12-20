@@ -54,7 +54,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Proxy vote lifecycle service.
@@ -177,6 +179,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-member-proxy-authorization/specs/member-proxy-authorization/spec.md#requirement-req-mpa-008-per-meeting-proxy-register-attachable-to-the-minutes
 	 */
+	#[Override]
 	public function isAuthorizedToList(string $meetingId, string $callerUid): bool {
 		if ($meetingId === '' || $callerUid === '') {
 			return false;
@@ -237,6 +240,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @return array{success: bool, proxies: array, count: int}
 	 */
+	#[Override]
 	public function forMeeting(string $meetingId, ?string $status = null): array {
 		try {
 			// ObjectService::prepareFindAllConfig() only reads the register/schema
@@ -254,7 +258,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 					'limit' => 1000,
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: ProxyVoteService::forMeeting failed',
 				['exception' => $e->getMessage(), 'meeting' => $meetingId]
@@ -333,7 +337,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-3-proxyvoteservicecontroller-rewrite--property-mapping
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
 	public function transition(string $proxyId, string $newStatus, string $actor, ?string $callerUid = null): array {
 		if (in_array($newStatus, self::STATUSES, true) === false) {
@@ -354,9 +358,10 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			$current = $entity->getObject();
 
 			if ($this->deniesCaller(proxy: $current, callerUid: $callerUid) === true) {
-				return $this->transitionForbidden(
-					message: $this->translate(text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.')
+				$forbidden = $this->translate(
+					text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.'
 				);
+				return $this->transitionForbidden(message: $forbidden);
 			}
 
 			$previousStatus = (string)($current['proxyStatus'] ?? '');
@@ -379,7 +384,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 				),
 				_rbac: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: ProxyVoteService::transition failed',
 				['exception' => $e->getMessage(), 'proxyId' => $proxyId]
@@ -477,8 +482,9 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
+	#[Override]
 	public function suspend(string $proxyId, string $actor, ?string $callerUid = null): array {
 		return $this->transition(proxyId: $proxyId, newStatus: 'suspended', actor: $actor, callerUid: $callerUid);
 	}//end suspend()
@@ -493,8 +499,9 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
+	#[Override]
 	public function revoke(string $proxyId, string $actor, ?string $callerUid = null): array {
 		return $this->transition(proxyId: $proxyId, newStatus: 'revoked', actor: $actor, callerUid: $callerUid);
 	}//end revoke()

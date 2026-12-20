@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingFolderServiceInterface;
 use OCA\Decidiq\Listener\MeetingFolderListener;
@@ -52,7 +53,7 @@ class MeetingFolderListenerEdgeTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 
-		(new MeetingFolderListener($folders, $resolver, $logger))->handle(new ObjectCreatedEvent(null));
+		(new MeetingFolderListener($folders, $resolver, $logger))->handle(new Event());
 	}//end testAnEventWithoutAnEntityDoesNothing()
 
 	/**

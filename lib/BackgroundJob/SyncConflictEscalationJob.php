@@ -27,8 +27,9 @@ use OCA\Decidiq\Service\SyncConflictEscalation;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
-use Psr\Log\LoggerInterface;
 use Override;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Runs the sync conflict reminder sweep once a day.
@@ -79,7 +80,7 @@ class SyncConflictEscalationJob extends TimedJob {
 		$now = new DateTimeImmutable('@' . $this->time->getTime());
 		try {
 			$reminded = $this->escalation->sweep(now: $now);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: the sync conflict reminder sweep failed', ['reason' => $e->getMessage()]);
 			return;
 		}

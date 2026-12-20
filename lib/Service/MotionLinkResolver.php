@@ -36,6 +36,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Shape-tolerant reader for the meeting and parent-motion links on motions and
@@ -78,7 +79,7 @@ class MotionLinkResolver {
 			}
 
 			return $this->readMeetingLink(motion: $motionEntity->jsonSerialize());
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			// Silently fall through — callers treat null as "no meeting context".
 			return null;
 		}//end try

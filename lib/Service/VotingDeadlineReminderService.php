@@ -31,8 +31,10 @@ use OCA\Decidiq\Kernel\Contracts\VotingDeadlineReminderServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * 24-hour pre-deadline voting reminders.
@@ -99,7 +101,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 
 		try {
 			$timestamp = (new DateTimeImmutable($deadline))->getTimestamp();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return false;
 		}
 
@@ -129,7 +131,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 					],
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to scan voting rounds for deadline reminders',
 				['exception' => $e->getMessage()]
@@ -203,7 +205,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 
 		try {
 			return (new DateTimeImmutable($closedAt))->getTimestamp() <= $now;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return true;
 		}
 
@@ -245,7 +247,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 						deepLink: '/voting-rounds/' . $roundId
 					);
 					$sent++;
-				} catch (\Throwable $e) {
+				} catch (Throwable $e) {
 					$this->logger->warning(
 						'Decidiq: deadline reminder notification failed',
 						['roundId' => $roundId, 'uid' => $uid, 'exception' => $e->getMessage()]
@@ -270,7 +272,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 			);
 
 			return $sent;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: deadline reminder failed for round',
 				['roundId' => $roundId, 'exception' => $e->getMessage()]
@@ -289,6 +291,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	 *
 	 * @return int Total notifications sent across all due rounds
 	 */
+	#[Override]
 	public function run(int $now): int {
 		$total = 0;
 		foreach ($this->findRoundsNeedingReminder(now: $now) as $round) {

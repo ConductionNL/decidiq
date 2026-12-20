@@ -26,13 +26,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A refused sync conflict report or resolution and its HTTP status.
  *
  * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
-class SyncConflictRefusedException extends \RuntimeException {
+class SyncConflictRefusedException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

@@ -36,10 +36,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 
 #[CoversClass(ReactionIntakeService::class)]
 #[UsesClass(ParticipationLifecycleService::class)]
 #[UsesClass(SavedObjectNormaliser::class)]
+#[UsesClass(RegisterOptions::class)]
 final class ReactionIntakeImportTest extends TestCase {
 
 	/**

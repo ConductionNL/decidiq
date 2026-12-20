@@ -121,9 +121,15 @@
 				data-testid="member-turnover-confirm"
 				@click="confirm">
 				{{
-					n('decidiq', 'Create {count} onboarding or offboarding', 'Create {count} onboardings and offboardings', selectedCount, {
-						count: selectedCount,
-					})
+					n(
+						'decidiq',
+						'Create {count} onboarding or offboarding',
+						'Create {count} onboardings and offboardings',
+						selectedCount,
+						{
+							count: selectedCount,
+						},
+					)
 				}}
 			</NcButton>
 			<NcButton data-testid="member-turnover-cancel" @click="$emit('close')">

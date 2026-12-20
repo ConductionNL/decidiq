@@ -34,6 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\Decidiq\Service\MeetingVideoCallLink
  * @covers \OCA\Decidiq\Service\AgendaInvitation
+ * @uses \OCA\Decidiq\Service\DateValueParser
  *
  * @spec openspec/specs/p4-integration/spec.md#requirement-req-talk-003
  */

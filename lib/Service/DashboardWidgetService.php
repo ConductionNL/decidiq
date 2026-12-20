@@ -29,8 +29,10 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\DashboardWidgetServiceInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Per-user data resolution for the Nextcloud main dashboard widget.
@@ -72,6 +74,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 	 *
 	 * @return array{pendingVotes:int, nextMeeting:array<string,mixed>|null} Summary
 	 */
+	#[Override]
 	public function getUserSummary(string $userId, int $now): array {
 		if ($userId === '') {
 			return ['pendingVotes' => 0, 'nextMeeting' => null];
@@ -79,7 +82,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: dashboard widget could not resolve ObjectService',
 				['exception' => $e->getMessage()]
@@ -253,7 +256,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 
 		try {
 			$timestamp = (new DateTimeImmutable($scheduled))->getTimestamp();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -348,7 +351,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 					'schema' => $schema,
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: dashboard widget findAll failed',
 				['schema' => $schema, 'exception' => $e->getMessage()]

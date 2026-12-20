@@ -23,22 +23,23 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\AppInfo;
 
+use OCA\Decidiq\AppInfo\Registrar\ApiAndRepairRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\AppHostRegistrar;
-use OCA\Decidiq\Lifecycle\LifecycleContractBindings;
-use OCA\Decidiq\Service\Registrar\DomainServiceRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\OpenRegisterContractRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\PlatformIntegrationRegistrar;
 use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Lifecycle\LifecycleContractBindings;
 use OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar;
 use OCA\Decidiq\Listener\Registrar\IntegrationLeafRegistrar;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
-use OCA\Decidiq\Middleware\ApiContractMiddleware;
+use OCA\Decidiq\Service\Registrar\DomainServiceRegistrar;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Util;
+use Override;
 
 /**
  * Main application class for the Decidiq Nextcloud app.
@@ -89,11 +90,11 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[Override]
 	public function register(IRegistrationContext $context): void {
-		// The API contract (version header, deprecation of unversioned paths,
-		// problem details). Registered first: Nextcloud runs afterController in
-		// reverse order, so it sees the final response of every other middleware.
-		$context->registerMiddleware(class: ApiContractMiddleware::class);
+		// The API contract middleware (registered first, so it sees the final
+		// response of every other middleware) and the value migration's port.
+		(new ApiAndRepairRegistrar())->register(context: $context);
 
 		// OpenRegister's published contracts (ADR-084): ObjectServiceInterface and
 		// RegisterSlugResolverInterface, both bound as lazy aliases so an instance
@@ -107,15 +108,6 @@ class Application extends App implements IBootstrap {
 		// domain-entangled Settings / Preferences / AdminSettings / repair /
 		// SettingsService stay bespoke.
 		(new AppHostRegistrar())->register(context: $context);
-
-		// The value migration talks to the database through a three-method port
-		// rather than IDBConnection, because decidiq's unit environment cannot
-		// double that connection at all (no doctrine/dbal). Bind the port here.
-		$context->registerService(
-			\OCA\Decidiq\Repair\ValueMigrationGateway::class,
-			static fn ($c): \OCA\Decidiq\Repair\ValueMigrationGateway
-				=> $c->get(\OCA\Decidiq\Repair\DbValueMigrationGateway::class)
-		);
 
 		// Decidiq domain bindings the autowiring container cannot infer:
 		// the delegated-decision event listener, the MCP tool-provider alias,
@@ -193,6 +185,7 @@ class Application extends App implements IBootstrap {
 	 * the rule cannot be satisfied without abandoning the framework's script API.
 	 * Verified against nextcloud lib/public/Util.php.
 	 */
+	#[Override]
 	public function boot(IBootContext $context): void {
 		// C2: email-voting is disabled — MailReplyHandler is not registered.
 		// The background job remains in place for future re-enablement but must

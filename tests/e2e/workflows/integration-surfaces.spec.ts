@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -52,6 +52,7 @@
  * Scenario here would be authoring the spec this suite is checked against.
  * Tracked as an issue instead.
  */
+
 import type { Page } from '@playwright/test'
 import type { SeedLedger } from './governance-fixture.ts'
 

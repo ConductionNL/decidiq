@@ -39,6 +39,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * First-time setup wizard endpoints.
@@ -470,7 +471,7 @@ class SetupController extends Controller {
 		foreach ($profileIds as $profileId) {
 			try {
 				$result = $this->seedProfiles->install(profileId: $profileId);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->error(
 					'Setup load-example-set failed for "' . $profileId . '": ' . $e->getMessage(),
 					['app' => AppIdentity::APP_ID, 'exception' => $e]
@@ -499,14 +500,14 @@ class SetupController extends Controller {
 	/**
 	 * The failure of an import, naming the sets that already landed.
 	 *
-	 * @param \Throwable    $error    Why the import stopped.
+	 * @param Throwable    $error    Why the import stopped.
 	 * @param list<string> $imported The sets imported before it stopped.
 	 *
 	 * @return JSONResponse `{ success: false, message }` with status 500.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	private function importFailure(\Throwable $error, array $imported): JSONResponse {
+	private function importFailure(Throwable $error, array $imported): JSONResponse {
 		$partial = '';
 		if ($imported !== []) {
 			$partial = ' ' . $this->translate(text: 'Already imported: %s.', params: [implode(', ', $imported)]);

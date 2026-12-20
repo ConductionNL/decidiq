@@ -34,6 +34,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * A new meeting takes the defaults of its meeting type, then of its body.
@@ -266,6 +267,7 @@ class MeetingDefaultsListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, MeetingDefaultsListener::class], $subscribed);
 

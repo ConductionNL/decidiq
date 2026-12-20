@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Thin adapter over OpenCatalogi's publication API.
@@ -97,7 +98,7 @@ class OpenCatalogiPublisher {
 			);
 
 			return $this->referenceOf(publication: $publication);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: OpenCatalogi publish failed', ['exception' => $e->getMessage()]);
 			return '';
 		}//end try
@@ -172,7 +173,7 @@ class OpenCatalogiPublisher {
 				)
 			);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: OpenCatalogi retraction failed', ['exception' => $e->getMessage()]);
 			return false;
 		}
@@ -189,7 +190,7 @@ class OpenCatalogiPublisher {
 	private function resolvePublicationService(): ?object {
 		try {
 			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: OpenCatalogi ObjectService unresolvable', ['exception' => $e->getMessage()]);
 			return null;
 		}

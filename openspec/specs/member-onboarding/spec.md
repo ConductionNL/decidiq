@@ -84,6 +84,8 @@ The `steps` property on both schemas SHALL be an array of structured step object
 - AND `introductiepakket` still has status `open` and its note intact
 
 #### Scenario: Mandatory step cannot be skipped
+
+
 - GIVEN a step with `verplicht: true`
 - WHEN a user attempts to set its status to `overgeslagen`
 - THEN the update is rejected with a validation error

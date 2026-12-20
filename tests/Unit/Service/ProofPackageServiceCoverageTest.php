@@ -32,12 +32,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Decidiq\Service\ProofPackageMarkdownRenderer;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of the proof package.
  *
  * @covers \OCA\Decidiq\Service\ProofPackageService
  */
+#[UsesClass(ProofPackageMarkdownRenderer::class)]
 class ProofPackageServiceCoverageTest extends TestCase {
 
 	/**

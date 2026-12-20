@@ -5,7 +5,7 @@
  * paths: a membership without person, a person that cannot be read, and a
  * person named only by first and last name.
  *
- * @spec openspec/specs/written-decision-making/spec.md
+ * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/p2-minutes-and-decisions/spec.md
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -67,7 +68,9 @@ async function approval(page: Page): Promise<Locator> {
 	await page.goto(`${BASE}/index.php/apps/decidiq/minutes/${minutesId}`)
 	const tab = page.getByTestId('minutes-approval-tab')
 	await expect(tab).toBeVisible({ timeout: 60_000 })
-	await expect(tab.getByTestId('minutes-approval-actions')).toBeVisible({ timeout: 60_000 })
+	await expect(tab.getByTestId('minutes-approval-actions')).toBeVisible({
+		timeout: 60_000,
+	})
 	return tab
 }
 
@@ -77,7 +80,9 @@ async function approval(page: Page): Promise<Locator> {
  * @param tab The Approval workflow block
  */
 function currentStage(tab: Locator): Locator {
-	return tab.getByRole('list', { name: 'Minutes lifecycle' }).locator('[aria-current="step"]')
+	return tab
+		.getByRole('list', { name: 'Minutes lifecycle' })
+		.locator('[aria-current="step"]')
 }
 
 /**
@@ -85,9 +90,13 @@ function currentStage(tab: Locator): Locator {
  *
  * @param page The admin page
  */
-async function stored(page: Page): Promise<{ record: Record<string, any>, audits: number }> {
+async function stored(
+	page: Page,
+): Promise<{ record: Record<string, any>; audits: number }> {
 	const record = await (await page.request.get(`${OBJECTS}/${minutesId}`)).json()
-	const trail = await (await page.request.get(`${OBJECTS}/${minutesId}/audit-trails?_limit=1000`)).json()
+	const trail = await (
+		await page.request.get(`${OBJECTS}/${minutesId}/audit-trails?_limit=1000`)
+	).json()
 	const rows = Array.isArray(trail) ? trail : (trail.results ?? [])
 	return { record, audits: rows.length }
 }
@@ -101,7 +110,11 @@ async function stored(page: Page): Promise<{ record: Record<string, any>, audits
  * @param action The step's action id
  * @param stage The stage label expected after it
  */
-async function step(page: Page, action: string, stage: string): Promise<Record<string, any>> {
+async function step(
+	page: Page,
+	action: string,
+	stage: string,
+): Promise<Record<string, any>> {
 	const before = (await stored(page)).audits
 	let tab = await approval(page)
 	await tab.getByTestId(`minutes-action-${action}`).click()
@@ -109,17 +122,24 @@ async function step(page: Page, action: string, stage: string): Promise<Record<s
 	tab = await approval(page)
 	await expect(currentStage(tab)).toContainText(stage)
 	const after = await stored(page)
-	expect(after.audits, `the ${action} step is in the audit trail`).toBeGreaterThan(before)
+	expect(after.audits, `the ${action} step is in the audit trail`).toBeGreaterThan(
+		before,
+	)
 	return after.record
 }
 
 // @e2e p2-minutes-and-decisions::correct-buttons-shown-for-draft-state
-test('draft minutes offer only Submit for review, with the later stages ahead', async ({ page }) => {
+test('draft minutes offer only Submit for review, with the later stages ahead', async ({
+	page,
+}) => {
 	const tab = await approval(page)
 	await expect(currentStage(tab)).toContainText('Draft')
 	const buttons = tab.getByTestId('minutes-approval-actions').getByRole('button')
 	await expect(buttons).toHaveCount(1)
-	await expect(buttons.first()).toHaveAttribute('data-testid', 'minutes-action-submit')
+	await expect(buttons.first()).toHaveAttribute(
+		'data-testid',
+		'minutes-action-submit',
+	)
 	// The later stages are drawn, as stages still to come.
 	const timeline = tab.getByRole('list', { name: 'Minutes lifecycle' })
 	for (const later of ['In review', 'Approved', 'Signed', 'Published']) {
@@ -136,11 +156,15 @@ test('Submit for review moves the minutes to In review', async ({ page }) => {
 })
 
 // @e2e p2-minutes-and-decisions::approve
-test('Approve records who approved and when, and raises the version', async ({ page }) => {
+test('Approve records who approved and when, and raises the version', async ({
+	page,
+}) => {
 	const before = (await stored(page)).record
 	const record = await step(page, 'approve', 'Approved')
 	expect(record.lifecycle).toBe('approved')
-	expect(record.signedBy).toEqual(expect.arrayContaining([expect.stringMatching(/admin/i)]))
+	expect(record.signedBy).toEqual(
+		expect.arrayContaining([expect.stringMatching(/admin/i)]),
+	)
 	expect(String(record.approvedAt ?? '')).not.toBe('')
 	expect(Number(record.version)).toBe(Number(before.version ?? 1) + 1)
 	const tab = await approval(page)
@@ -148,10 +172,14 @@ test('Approve records who approved and when, and raises the version', async ({ p
 })
 
 // @e2e p2-minutes-and-decisions::sign-minutes
-test('Sign moves approved minutes to Signed without naming the signer twice', async ({ page }) => {
+test('Sign moves approved minutes to Signed without naming the signer twice', async ({
+	page,
+}) => {
 	const record = await step(page, 'sign', 'Signed')
 	expect(record.lifecycle).toBe('signed')
-	const admins = (record.signedBy ?? []).filter((name: string) => /admin/i.test(name))
+	const admins = (record.signedBy ?? []).filter((name: string) =>
+		/admin/i.test(name),
+	)
 	expect(admins).toHaveLength(1)
 })
 
@@ -160,5 +188,7 @@ test('Publish moves signed minutes to Published', async ({ page }) => {
 	const record = await step(page, 'publish', 'Published')
 	expect(record.lifecycle).toBe('published')
 	const tab = await approval(page)
-	await expect(tab.getByTestId('minutes-approval-actions').getByRole('button')).toHaveCount(0)
+	await expect(
+		tab.getByTestId('minutes-approval-actions').getByRole('button'),
+	).toHaveCount(0)
 })

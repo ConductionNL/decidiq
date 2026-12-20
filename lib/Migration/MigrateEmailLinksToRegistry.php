@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -98,6 +99,7 @@ class MigrateEmailLinksToRegistry implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-10-migrate-email-links-to-email-leaf/tasks.md#task-4.1
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Migrate legacy Decidiq EmailLink objects to registry email-object links';
 	}//end getName()
@@ -113,6 +115,7 @@ class MigrateEmailLinksToRegistry implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-06-10-migrate-email-links-to-email-leaf/tasks.md#task-4.2
 	 * @spec openspec/changes/archive/2026-06-10-migrate-email-links-to-email-leaf/tasks.md#task-4.3
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister not available — skipping EmailLink migration.');

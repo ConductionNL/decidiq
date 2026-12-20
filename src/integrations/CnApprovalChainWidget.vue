@@ -534,7 +534,13 @@ export default {
 			try {
 				// The run first: a subject sent as a flow reads its run's steps,
 				// and old stage rows are history (retire-the-stage-approval-engine 7.1).
-				this.stages = (await readRoute(this.hostObjectId, this.hostSchema, this.hostRegister)).stages
+				this.stages = (
+					await readRoute(
+						this.hostObjectId,
+						this.hostSchema,
+						this.hostRegister,
+					)
+				).stages
 				await this.loadMandates()
 			} catch {
 				this.error = t('decidiq', 'The sign-off route could not be read.')

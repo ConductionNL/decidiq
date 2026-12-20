@@ -22,9 +22,12 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Versions without a document, non-numeric numbers, odd files and integer ids.
@@ -32,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
  * @uses   \OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException
  */
+#[UsesClass(GoverningDocumentProjection::class)]
+#[UsesClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 
 	/**
@@ -68,10 +73,10 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 	 */
 	public function testANonNumericNumberIsNotCheckedForUniqueness(): void {
 		$others = [['id' => 'v1', 'versionNumber' => 'concept']];
-		GoverningDocumentConsolidationService::assertUniqueNumber($others, ['versionNumber' => 'concept']);
+		(new GoverningDocumentRules())->assertUniqueNumber($others, ['versionNumber' => 'concept']);
 
 		$this->expectException(GoverningDocumentVersionRefusedException::class);
-		GoverningDocumentConsolidationService::assertUniqueNumber([['id' => 'v1', 'versionNumber' => '2']], ['versionNumber' => 2]);
+		(new GoverningDocumentRules())->assertUniqueNumber([['id' => 'v1', 'versionNumber' => '2']], ['versionNumber' => 2]);
 	}//end testANonNumericNumberIsNotCheckedForUniqueness()
 
 	/**
@@ -80,7 +85,7 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePublicPayloadSkipsOddFilesAndHasNoExpiry(): void {
-		$payload = GoverningDocumentConsolidationService::publicPayload(
+		$payload = (new GoverningDocumentProjection())->publicPayload(
 			['id' => 7, 'citationTitle' => 'Statuten', 'type' => 'statutes'],
 			['versionNumber' => 2, 'effectiveDate' => '2022-01-01'],
 			'Algemene ledenvergadering',
@@ -96,7 +101,7 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 			$payload['currentVersion']['consolidatedText']
 		);
 
-		$expiring = GoverningDocumentConsolidationService::publicPayload(['id' => 'd'], ['effectiveDate' => '2022-01-01', 'expiryDate' => '2030-01-01'], '', []);
+		$expiring = (new GoverningDocumentProjection())->publicPayload(['id' => 'd'], ['effectiveDate' => '2022-01-01', 'expiryDate' => '2030-01-01'], '', []);
 		self::assertSame('2030-01-01', $expiring['currentVersion']['expiryDate']);
 		self::assertSame([], $expiring['currentVersion']['consolidatedText']);
 	}//end testThePublicPayloadSkipsOddFilesAndHasNoExpiry()

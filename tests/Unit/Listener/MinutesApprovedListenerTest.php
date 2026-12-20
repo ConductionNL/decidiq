@@ -35,6 +35,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Minutes reaching approved or signed render the decision list; approved
@@ -169,6 +170,9 @@ class MinutesApprovedListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		foreach (ObjectSubscriptions::with(serviceListeners: []) as [$event, $listener]) {
+			$seen[] = $event . ' ' . $listener;
+		}
 
 		$this->assertContains(ObjectUpdatedEvent::class . ' ' . MinutesApprovedListener::class, $seen);
 	}//end testTheRegistrarSubscribesTheListener()

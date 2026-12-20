@@ -139,10 +139,6 @@ class ApprovalRouteSavedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventWithoutAnEntityIsLetThrough(): void {
-		$empty = new ObjectCreatingEvent(null);
-		self::guard()->handle($empty);
-		self::assertFalse($empty->isPropagationStopped());
-
 		$other = new \OCP\EventDispatcher\Event();
 		self::guard()->handle($other);
 		self::assertFalse($other->isPropagationStopped());

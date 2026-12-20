@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import {

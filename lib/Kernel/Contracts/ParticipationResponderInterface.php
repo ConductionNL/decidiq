@@ -86,4 +86,15 @@ interface ParticipationResponderInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	public function staffAction(callable $operation, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse;
+
+	/**
+	 * Run an anonymous reaction submission and map its outcome to a response.
+	 *
+	 * @param callable(): array<string, mixed> $operation The intake call; returns the stored reaction.
+	 *
+	 * @return JSONResponse 201 with the reaction; 401 when anonymous reactions are off, 400 or 409 otherwise.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	public function anonymousReaction(callable $operation): JSONResponse;
 }//end interface

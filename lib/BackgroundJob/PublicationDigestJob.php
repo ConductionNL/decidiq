@@ -31,6 +31,7 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\PublicationDigestServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -77,6 +78,7 @@ class PublicationDigestJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$sent = $this->digest->run(now: $this->time->getTime());

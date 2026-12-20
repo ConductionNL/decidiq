@@ -1,4 +1,4 @@
-/**
+/*!
  * The request that tells the room system who has the floor (platform-baseline-on-nextcloud,
  * REQ-PLB-006). The chair gives a member the floor in the speaker queue; the server sends the
  * member and their seat to the linked room system, so its cameras and microphones follow the

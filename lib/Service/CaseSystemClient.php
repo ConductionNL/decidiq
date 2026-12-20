@@ -26,6 +26,7 @@ use OCA\Decidiq\Exception\CaseSystemException;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemClientInterface;
 use OCA\Decidiq\Support\FleetAppId;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -78,6 +79,7 @@ class CaseSystemClient implements CaseSystemClientInterface {
 	 *
 	 * @return bool
 	 */
+	#[Override]
 	public function isConnected(): bool {
 		return $this->connection->isLinked(connectionKey: self::CONNECTION_KEY);
 	}//end isConnected()

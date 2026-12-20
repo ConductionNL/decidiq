@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
+use Override;
 
 /**
  * ORI 1.4 JSON-LD serialization for Decidiq register objects.
@@ -144,6 +145,7 @@ class OriSerializer implements OriSerializerInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[Override]
 	public function serializeCollection(string $resource, string $type, iterable $objects): array {
 		$items = [];
 		foreach ($objects as $object) {
@@ -185,6 +187,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[Override]
 	public function serializePayload(array $object, string $fallbackType): array {
 		$itemType = ($object['oriType'] ?? null);
 		if (is_string($itemType) === false || $itemType === '') {
@@ -204,6 +207,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
 	 */
+	#[Override]
 	public function serialize(string $type, array $object): array {
 		$self = ($object['@self'] ?? []);
 		// L1: prefer the entity's own uuid field over @self.id (which is an
@@ -253,6 +257,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
 	 */
+	#[Override]
 	public function serializeAllowed(string $type, array $fields): array {
 		return ([
 			'@context' => self::ORI_CONTEXT,
@@ -277,6 +282,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[Override]
 	public function isPayloadLive(array $object): bool {
 		$now = new DateTimeImmutable();
 		$published = $this->parseDate(value: ($object['publicationDate'] ?? null));

@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -43,11 +44,11 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param GoverningDocumentConsolidationServiceInterface $consolidation The version rules.
+	 * @param GoverningDocumentConsolidatorInterface $consolidation The version rules.
 	 * @param LoggerInterface                                $logger        The log.
 	 */
 	public function __construct(
-		private readonly GoverningDocumentConsolidationServiceInterface $consolidation,
+		private readonly GoverningDocumentConsolidatorInterface $consolidation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -61,6 +62,7 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// The new object on an update, the object on a create, null on any other event.
 		$entity = (new SaveGuardEvent())->entityOf(event: $event);

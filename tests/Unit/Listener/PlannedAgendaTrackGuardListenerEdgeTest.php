@@ -133,11 +133,10 @@ class PlannedAgendaTrackGuardListenerEdgeTest extends TestCase {
 	 */
 	public function testACreateWithoutAnObjectIsIgnored(): void {
 		$this->objects->expects(self::never())->method('find');
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		$this->listener->handle($event);
 
 		$this->assertFalse($event->isPropagationStopped());
-		$this->assertSame([], $event->getErrors());
 	}//end testACreateWithoutAnObjectIsIgnored()
 }//end class

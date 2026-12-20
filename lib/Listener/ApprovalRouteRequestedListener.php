@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -71,6 +72,7 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ApprovalRouteRequestedEvent === false) {
 			return;

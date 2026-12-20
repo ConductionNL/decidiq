@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/meeting-management/spec.md
  */
+
 import { describe, expect, it } from 'vitest'
 import { expandRecurrence } from '../../src/services/agendaRules.js'
 

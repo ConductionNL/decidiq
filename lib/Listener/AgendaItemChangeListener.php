@@ -37,7 +37,9 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Reports agenda item changes on a published agenda to AgendaService.
@@ -87,6 +89,7 @@ class AgendaItemChangeListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-a-notice-sent-with-nobody-signed-in-runs-as-the-system-req-mrd-010
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
@@ -102,7 +105,7 @@ class AgendaItemChangeListener implements IEventListener {
 					operation: fn () => $this->agendaService->notifyAgendaChanged(meetingId: $meetingId)
 				);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: agenda change notice failed',
 				['exception' => $e->getMessage()]

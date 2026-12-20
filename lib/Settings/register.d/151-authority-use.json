@@ -15,7 +15,7 @@
 		"schemas": {
 			"AuthorityUse": {
 				"slug": "authority-use",
-				"icon": "StampOutline",
+				"icon": "Stamper",
 				"version": "1.0.0",
 				"title": "Authority use",
 				"description": "One use of a delegation or mandate: who acted, for which act, on which subject, under which delegation and when. Never changed or deleted once written.",

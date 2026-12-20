@@ -32,6 +32,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Service\DecisionPublicationFacts;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Incoming documents, unknown sources, remedy clauses, meeting types, attendance shapes and
@@ -41,6 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
  */
+#[UsesClass(DecisionPublicationFacts::class)]
 class PublicationPayloadServiceCoverageTest extends TestCase {
 
 	/**

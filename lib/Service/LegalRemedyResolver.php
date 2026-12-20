@@ -63,6 +63,7 @@ namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\LegalRemedyResolverInterface;
+use Override;
 
 /**
  * Resolves a decision type's remedy declaration onto a decision.
@@ -99,6 +100,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
+	#[Override]
 	public function assertPublishable(array $type): void {
 		$remedies = ($type['legalRemedies'] ?? null);
 
@@ -202,6 +204,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
+	#[Override]
 	public function stamp(array $decision, array $type): array {
 		if (is_array($decision['legalRemedyClause'] ?? null) === true && $decision['legalRemedyClause'] !== []) {
 			return $decision;

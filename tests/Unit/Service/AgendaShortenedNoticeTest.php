@@ -38,6 +38,8 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The deviation is saved with the convocation; a refused one saves and sends nothing.
@@ -49,6 +51,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Decidiq\Service\ShortenedNoticeService
  * @uses   \OCA\Decidiq\Service\DateValueParser
  */
+#[UsesClass(RegisterOptions::class)]
 class AgendaShortenedNoticeTest extends TestCase {
 
 	/**

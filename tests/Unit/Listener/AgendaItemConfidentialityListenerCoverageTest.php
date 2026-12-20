@@ -22,14 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\AgendaItemConfidentialityListener;
 use OCA\Decidiq\Service\ListenerSchemaResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -37,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Decidiq\Listener\ClosedItemObjects;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Events without an object, foreign schemas, missing items and reference objects.
@@ -47,6 +48,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Listener\ClosedItemAudience
  * @uses   \OCA\Decidiq\Service\ReferenceId
  */
+#[UsesClass(ClosedItemObjects::class)]
 class AgendaItemConfidentialityListenerCoverageTest extends TestCase {
 
 	/**
@@ -153,12 +155,10 @@ class AgendaItemConfidentialityListenerCoverageTest extends TestCase {
 		$this->objectService->expects(self::never())->method('find');
 		$this->objectService->expects(self::never())->method('findAll');
 
-		$creating = new ObjectCreatingEvent(null);
+		$creating = new Event();
 		$this->listener->handle($creating);
-		$this->listener->handle(new ObjectCreatedEvent(null));
-		$this->listener->handle(new ObjectUpdatedEvent(null, null));
 
-		self::assertSame([], $creating->getModifiedData());
+		self::assertFalse($creating->isPropagationStopped());
 		self::assertSame([], $this->saved);
 	}//end testEventsWithoutAnObjectTouchNothing()
 

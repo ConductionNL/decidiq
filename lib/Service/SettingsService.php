@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use JsonException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Service\Settings\MenuStructure;
@@ -32,8 +33,10 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Service for managing Decidiq application configuration and settings.
@@ -186,6 +189,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[Override]
 	public function isOpenRegisterAvailable(): bool {
 		return $this->appManager->isEnabledForAnyone('openregister');
 	}//end isOpenRegisterAvailable()
@@ -207,6 +211,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[Override]
 	public function getSettings(): array {
 		$settings = $this->storedSettings();
 		$user = $this->userSession->getUser();
@@ -261,6 +266,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated settings
 	 */
+	#[Override]
 	public function updateSettings(array $data): array {
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true) {
@@ -284,6 +290,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 */
+	#[Override]
 	public function loadConfiguration(): array {
 		return $this->importConfiguration(force: false);
 	}//end loadConfiguration()
@@ -301,6 +308,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 */
+	#[Override]
 	public function reloadConfiguration(): array {
 		return $this->importConfiguration(force: true);
 	}//end reloadConfiguration()
@@ -323,7 +331,7 @@ class SettingsService implements SettingsServiceInterface {
 
 		try {
 			return $this->importMergedConfig(force: $force);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: configuration import failed', ['exception' => $e->getMessage()]);
 			return self::failure(message: 'Configuration import failed. See server log for details.');
 		}//end try
@@ -362,6 +370,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, list<string>> Role => group ids, every role present.
 	 */
+	#[Override]
 	public function roleGroupMapping(): array {
 		return $this->roleMapping->decode(
 			json: $this->appConfig->getValueString(AppIdentity::APP_ID, RoleGroupMapping::CONFIG_KEY, '')
@@ -376,6 +385,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[Override]
 	public function mergedRegisterConfig(): array {
 		[$configData, $failure] = $this->readBaseRegisterConfig();
 		if ($failure !== null) {
@@ -479,7 +489,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function baseDescriptorPath(): string {
-		return __DIR__ . '/../Settings/decidesk_register.json';
+		return RegisterFragmentMerger::BASE_PATH;
 	}//end baseDescriptorPath()
 
 	/**
@@ -490,7 +500,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function fragmentDirectory(): string {
-		return __DIR__ . '/../Settings/register.d';
+		return RegisterFragmentMerger::FRAGMENT_DIR;
 	}//end fragmentDirectory()
 
 	/**
@@ -507,21 +517,12 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The merged configuration.
 	 *
-	 * @throws \JsonException When the base descriptor does not parse.
+	 * @throws JsonException When the base descriptor does not parse.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function shippedRegisterDescriptor(): array {
-		$base = json_decode(
-			(string)file_get_contents(self::baseDescriptorPath()),
-			true,
-			512,
-			JSON_THROW_ON_ERROR
-		);
-
-		[$merged] = (new RegisterFragmentMerger())->mergeDirectory(configData: $base, fragmentDir: self::fragmentDirectory());
-
-		return $merged;
+		return (new RegisterFragmentMerger())->shippedDescriptor();
 	}//end shippedRegisterDescriptor()
 
 	/**

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,6 +28,7 @@
  * @e2e openspec/specs/resolution-minutes/spec.md#generate-minutes-document-from-meeting-data
  * @e2e openspec/specs/resolution-minutes/spec.md#provide-proof-of-proper-adoption-for-notarial-deed
  */
+
 import type { Locator, Page } from '@playwright/test'
 import type { SeedLedger } from '../workflows/governance-fixture.ts'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec exclude golden test of the agenda copy, no behaviour of its own
  */
+
 import { describe, expect, it } from 'vitest'
 import { itemsFromMeeting, itemsFromTemplate } from '../../src/utils/agendaCopy.js'
 

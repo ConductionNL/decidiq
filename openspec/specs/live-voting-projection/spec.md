@@ -48,11 +48,17 @@ The app SHALL visually preselect the currently leading vote option (Voor/Tegen/O
 The app SHALL provide a `GET /api/voting-rounds/{id}/public-state` endpoint annotated `#[PublicPage]` that returns aggregate vote counts and the preselection flag. It SHALL NOT return individual Vote objects, Participant identifiers, or `Vote.value` fields.
 
 #### Scenario: Public state endpoint returns correct payload
+
+@e2e exclude a public JSON endpoint, not the projector page; proven by tests/Unit/Controller/ProjectionControllerTest.php (testPublicStateReturns200WithAggregateState) (phpunit)
+
 - **GIVEN** a GET to `/api/voting-rounds/{id}/public-state`
 - **WHEN** the request is unauthenticated
 - **THEN** the response is 200 with body `{ "motionTitle": "...", "votingMethod": "for-against-abstain", "isOpen": true, "votesFor": 18, "votesAgainst": 5, "votesAbstain": 2, "preselectedOption": "for", "openedAt": "2025-04-15T14:20:00+02:00" }`
 
 #### Scenario: Public state endpoint returns 404 for unknown round
+
+@e2e exclude a public JSON endpoint, not the projector page; proven by tests/Unit/Controller/ProjectionControllerTest.php (testPublicStateReturns404WhenRoundNotFound) (phpunit)
+
 - **GIVEN** a GET to `/api/voting-rounds/nonexistent-id/public-state`
 - **WHEN** the request is made
 - **THEN** the response is 404 with `{ "message": "VotingRound not found" }`

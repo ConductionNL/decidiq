@@ -36,6 +36,7 @@ use DateTime;
 use OCP\Notification\IManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Best-effort delivery of motion-related Nextcloud notifications.
@@ -81,7 +82,7 @@ class MotionNotifier {
 				->setObject('motion', $motionId)
 				->setSubject($subject, $parameters);
 			$manager->notify($notification);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: $failureLog . $e->getMessage(),
 				context: ['exception' => $e]

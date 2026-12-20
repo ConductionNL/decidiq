@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Lifecycle;
 
 use OCA\Decidiq\Kernel\Contracts\MeetingTransitionGuardInterface;
+use Override;
 
 /**
  * Guard for meeting lifecycle transitions.
@@ -50,6 +51,7 @@ class MeetingTransitionGuard implements MeetingTransitionGuardInterface {
 	 *
 	 * @return bool True when quorum is met or no quorum is required, false otherwise
 	 */
+	#[Override]
 	public function isOpenAllowed(array $meeting): bool {
 		return ($meeting['quorumWith'] ?? false) === true;
 	}//end isOpenAllowed()

@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\SubmissionDeadlineListener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -135,7 +136,7 @@ class SubmissionDeadlineListenerResolutionTest extends TestCase {
 	public function testAnEventWithoutAnObjectIsIgnored(): void {
 		$listener = $this->listener();
 		$this->objectService->expects($this->never())->method('find');
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		$listener->handle($event);
 

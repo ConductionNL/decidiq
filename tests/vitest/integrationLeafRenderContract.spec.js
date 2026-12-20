@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  *
  * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
  */
+
 import * as fs from 'fs'
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'

@@ -35,16 +35,10 @@ use InvalidArgumentException;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplatePolicyResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
-use Psr\Container\ContainerExceptionInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -70,6 +64,27 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	];
 
 	/**
+	 * Reads and writes templates and a body's template.
+	 *
+	 * @var ProcessTemplateStore
+	 */
+	private readonly ProcessTemplateStore $store;
+
+	/**
+	 * Deletes a template once the service has checked it may go.
+	 *
+	 * @var ObjectServiceInterface
+	 */
+	private readonly ObjectServiceInterface $objects;
+
+	/**
+	 * Validates a template's state machine and urgency policy.
+	 *
+	 * @var ProcessTemplateChecks
+	 */
+	private readonly ProcessTemplateChecks $checks;
+
+	/**
 	 * Constructor for ProcessTemplateService.
 	 *
 	 * @param LoggerInterface $logger The logger
@@ -81,12 +96,15 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 * @spec openspec/specs/process-configuration/spec.md
 	 */
 	public function __construct(
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 		private readonly ProcessTemplatePolicyResolverInterface $resolver,
-		private readonly ContainerInterface $container,
-		private readonly ObjectServiceInterface $objectService,
+		ContainerInterface $container,
+		ObjectServiceInterface $objectService,
 		private readonly ?IL10N $l10n=null,
 	) {
+		$this->objects = $objectService;
+		$this->store   = new ProcessTemplateStore(objectService: $objectService, logger: $logger);
+		$this->checks = new ProcessTemplateChecks(container: $container, objectService: $objectService, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -101,75 +119,15 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	}//end translate()
 
 	/**
-	 * Resolve OpenRegister ObjectService lazily.
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return object The OpenRegister ObjectService
-	 */
-	private function objectService(): object {
-		return $this->objectService;
-	}//end objectService()
-
-	/**
-	 * Normalise an OpenRegister entity (or array) to a plain array.
-	 *
-	 * @param mixed $row The ObjectService row (ObjectEntity or array)
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array)$row->jsonSerialize();
-		}
-
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		return [];
-	}//end toArray()
-
-	/**
 	 * List all process templates.
 	 *
 	 * @spec openspec/specs/process-configuration/spec.md
 	 *
 	 * @return array<int, array<string, mixed>> The template objects
 	 */
+	#[Override]
 	public function list(): array {
-		// The register/schema context MUST be nested under `filters`.
-		// ObjectService::prepareFindAllConfig() reads ONLY
-		// $config['filters']['register'] / ['schema'] — the top-level keys this
-		// call used to pass are never inspected, so currentRegister/currentSchema
-		// stayed null and MagicMapper::findAll() bailed out with
-		// "called without register/schema context", returning [] after nothing
-		// more than a logger->warning. HTTP 200, zero rows, no error: the
-		// template list mounted with no <li>, which Playwright reports as
-		// `hidden` (a zero-height box) rather than absent.
-		//
-		// `register`/`schema` are in MagicSearchHandler::getReservedParams(), so
-		// they are stripped before applyObjectFilters() and cannot leak into the
-		// WHERE clause as bogus property filters. Compare get() below, which
-		// works because it passes them as TYPED PARAMETERS to find().
-		$rows = $this->objectService()->findAll(
-			[
-				'filters' => [
-					'register' => 'decidiq',
-					'schema' => 'process-template',
-				],
-				'limit' => 1000,
-			]
-		);
-
-		$out = [];
-		foreach ((array)$rows as $row) {
-			$out[] = $this->toArray(row: $row);
-		}
-
-		return $out;
+		return $this->store->all();
 	}//end list()
 
 	/**
@@ -181,19 +139,9 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The template object, or null when not found
 	 */
+	#[Override]
 	public function get(string $templateId): ?array {
-		try {
-			$entity = $this->objectService()->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
-		} catch (DoesNotExistException $e) {
-			// OpenRegister throws for an unknown id instead of returning null.
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(row: $entity);
+		return $this->store->find(id: $templateId, schema: 'process-template');
 	}//end get()
 
 	/**
@@ -207,18 +155,14 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The created template object
 	 */
+	#[Override]
 	public function create(array $template): array {
-		$this->assertValidStateMachine(template: $template);
-		$this->assertValidUrgencyPolicy(template: $template);
+		$this->checks->assertValid(template: $template);
 
 		// Created templates are never built-in; only seeds may be built-in.
 		$template['builtIn'] = false;
 
-		$saved = $this->objectService()->saveObject(
-			object: $template,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
-		);
-		return $this->toArray(row: $saved);
+		return $this->store->save(object: $template);
 	}//end create()
 
 	/**
@@ -236,6 +180,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The updated template object
 	 */
+	#[Override]
 	public function update(string $templateId, array $template): array {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
@@ -246,18 +191,13 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 			throw new RuntimeException($this->translate(text: 'A built-in template is read-only. Duplicate it to change it.'));
 		}
 
-		$this->assertValidStateMachine(template: $template);
-		$this->assertValidUrgencyPolicy(template: $template);
+		$this->checks->assertValid(template: $template);
 
 		// Preserve identity + the not-built-in invariant.
 		$template['id'] = $templateId;
 		$template['builtIn'] = false;
 
-		$saved = $this->objectService()->saveObject(
-			object: $template,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
-		);
-		return $this->toArray(row: $saved);
+		return $this->store->save(object: $template);
 	}//end update()
 
 	/**
@@ -275,6 +215,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The created copy
 	 */
+	#[Override]
 	public function duplicate(string $templateId, ?string $newName = null): array {
 		$source = $this->get(templateId: $templateId);
 		if ($source === null) {
@@ -286,11 +227,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		$copy['builtIn'] = false;
 		$copy['name'] = ($newName ?? (($source['name'] ?? 'Template') . ' (copy)'));
 
-		$saved = $this->objectService()->saveObject(
-			object: $copy,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
-		);
-		return $this->toArray(row: $saved);
+		return $this->store->save(object: $copy);
 	}//end duplicate()
 
 	/**
@@ -304,6 +241,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function delete(string $templateId): void {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
@@ -314,10 +252,9 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 			throw new RuntimeException($this->translate(text: 'A built-in template is read-only and cannot be deleted.'));
 		}
 
-		$this->objectService()->deleteObject(
-			new ObjectDeletion(uuid: $templateId, target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
+		$this->objects->deleteObject(
+			(new RegisterOptions())->deletion(schema: 'process-template', uuid: $templateId)
 		);
-
 	}//end delete()
 
 	/**
@@ -338,146 +275,10 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array{valid: bool, errors: string[]} Validation result with human-readable errors
 	 */
+	#[Override]
 	public function validateStateMachine(array $template): array {
-		$stateMachine = ($template['stateMachine'] ?? null);
-		if (is_array($stateMachine) === false) {
-			return ['valid' => false, 'errors' => ['stateMachine is required and must be an object.']];
-		}
-
-		try {
-			$validator = $this->container->get(LifecycleTransitionsValidator::class);
-		} catch (ContainerExceptionInterface $e) {
-			$this->logger->error(
-				'Decidiq: OpenRegister\'s LifecycleTransitionsValidator is unavailable; process template refused.',
-				['exception' => $e]
-			);
-			return [
-				'valid'  => false,
-				'errors' => ['The state machine cannot be validated: OpenRegister\'s lifecycle validator is not available. Update OpenRegister.'],
-			];
-		}
-
-		$transitions = (array)($stateMachine['transitions'] ?? []);
-		$initialState = ($template['initialState'] ?? null);
-		if (is_string($initialState) === false) {
-			$initialState = null;
-		}
-
-		$errors = $this->listFromErrors(transitions: $transitions);
-		$found = $validator->validate(
-			graph: new LifecycleGraph(
-				states: array_values(array_filter((array)($stateMachine['states'] ?? []), 'is_array')),
-				initial: $initialState,
-				transitions: $transitions,
-				knownGuards: self::KNOWN_GUARDS
-			)
-		);
-		foreach ($found as $error) {
-			$errors[] = $error['message'];
-		}
-
-		return ['valid' => ($errors === []), 'errors' => $errors];
+		return $this->checks->validateStateMachine(template: $template, knownGuards: self::KNOWN_GUARDS);
 	}//end validateStateMachine()
-
-	/**
-	 * Refuse transitions whose from is a list of states.
-	 *
-	 * @param array<int|string, mixed> $transitions The raw transitions[] entries
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return string[] One error per list-from transition
-	 */
-	private function listFromErrors(array $transitions): array {
-		$errors = [];
-		foreach ($transitions as $transition) {
-			if (is_array($transition) === true && is_array($transition['from'] ?? null) === true) {
-				$errors[] = 'Each transition must declare a single from state, not a list.';
-			}
-		}
-
-		return $errors;
-	}//end listFromErrors()
-
-	/**
-	 * Assert the template's state machine is valid, throwing on failure.
-	 *
-	 * @param array<string, mixed> $template The template payload
-	 *
-	 * @throws InvalidArgumentException When the graph is invalid
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return void
-	 */
-	private function assertValidStateMachine(array $template): void {
-		$result = $this->validateStateMachine(template: $template);
-		if ($result['valid'] === false) {
-			throw new InvalidArgumentException('Invalid state machine: ' . implode(' ', $result['errors']));
-		}
-
-	}//end assertValidStateMachine()
-
-	/**
-	 * Assert the template's urgency policy, when it has one, can be honoured.
-	 *
-	 * A template without `urgencyPolicy` is valid: it leaves the urgent
-	 * procedure unavailable to its bodies (resolveUrgencyPolicyForBody()).
-	 *
-	 * @param array<string, mixed> $template The template payload
-	 *
-	 * @throws InvalidArgumentException When the policy cannot be honoured (HTTP 400 at the controller)
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/process-configuration/spec.md#requirement-per-template-urgency-policy
-	 *
-	 * @return void
-	 */
-	private function assertValidUrgencyPolicy(array $template): void {
-		if (array_key_exists('urgencyPolicy', $template) === false || $template['urgencyPolicy'] === null) {
-			return;
-		}
-
-		$errors = $this->urgencyPolicyErrors(policy: $template['urgencyPolicy']);
-		if ($errors !== []) {
-			throw new InvalidArgumentException('Invalid urgency policy: ' . implode(' ', $errors));
-		}
-
-	}//end assertValidUrgencyPolicy()
-
-	/**
-	 * The faults of an urgency policy, its ratifying body looked up in the register.
-	 *
-	 * @param mixed $policy The `urgencyPolicy` value
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/process-configuration/spec.md#requirement-per-template-urgency-policy
-	 *
-	 * @return string[] Human-readable errors
-	 */
-	private function urgencyPolicyErrors(mixed $policy): array {
-		return (new UrgencyPolicyValidator())->errors(
-			policy: $policy,
-			bodyExists: fn (string $ref): bool => $this->governanceBodyExists(ref: $ref)
-		);
-	}//end urgencyPolicyErrors()
-
-	/**
-	 * Whether a governance body reference resolves; a failed lookup answers no (fail closed).
-	 *
-	 * @param string $ref The governance body uuid
-	 *
-	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/process-configuration/spec.md#requirement-per-template-urgency-policy
-	 *
-	 * @return bool
-	 */
-	private function governanceBodyExists(string $ref): bool {
-		try {
-			return $this->objectService()->find(id: $ref, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body')) !== null;
-		} catch (\Throwable $e) {
-			$this->logger->warning('Decidiq: ratifying body lookup failed; the urgency policy is refused', ['ref' => $ref, 'error' => $e->getMessage()]);
-			return false;
-		}
-
-	}//end governanceBodyExists()
 
 	/**
 	 * The urgency policy a governance body runs the urgent procedure under, or null.
@@ -492,10 +293,11 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The policy, or null when the procedure is unavailable
 	 */
+	#[Override]
 	public function resolveUrgencyPolicyForBody(?string $governanceBodyId): ?array {
-		$template = $this->loadBodyTemplate(governanceBodyId: $governanceBodyId);
+		$template = $this->store->bodyTemplate(governanceBodyId: $governanceBodyId);
 		$policy   = ($template['urgencyPolicy'] ?? null);
-		if (is_array($policy) === false || $this->urgencyPolicyErrors(policy: $policy) !== []) {
+		if (is_array($policy) === false || $this->checks->urgencyPolicyErrors(policy: $policy) !== []) {
 			return null;
 		}
 
@@ -514,7 +316,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 * @return array<string, mixed>|null The guard policy override, or null to fall back
 	 */
 	public function resolvePolicyForBody(?string $governanceBodyId): ?array {
-		$template = $this->loadBodyTemplate(governanceBodyId: $governanceBodyId);
+		$template = $this->store->bodyTemplate(governanceBodyId: $governanceBodyId);
 		return $this->resolver->resolve(template: $template);
 	}//end resolvePolicyForBody()
 
@@ -528,85 +330,8 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 * @return array{voteThreshold?: string, abstentionHandling?: string, tieBreakRule?: string}|null
 	 */
 	public function resolveVotingRuleForBody(?string $governanceBodyId): ?array {
-		$template = $this->loadBodyTemplate(governanceBodyId: $governanceBodyId);
+		$template = $this->store->bodyTemplate(governanceBodyId: $governanceBodyId);
 		return $this->resolver->resolveVotingRule(template: $template);
 	}//end resolveVotingRuleForBody()
 
-	/**
-	 * Load the process-template object assigned to a governance body.
-	 *
-	 * Resolution: body.processTemplate is an identifier — first try it as a
-	 * built-in slug, then as a UUID. Returns null (fail-soft) on any miss so the
-	 * caller reverts to built-in domain behaviour.
-	 *
-	 * @param string|null $governanceBodyId The governance body UUID, or null
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return array<string, mixed>|null The template object, or null
-	 */
-	private function loadBodyTemplate(?string $governanceBodyId): ?array {
-		if ($governanceBodyId === null || $governanceBodyId === '') {
-			return null;
-		}
-
-		try {
-			$bodyEntity = $this->objectService()->find(
-				id: $governanceBodyId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body')
-			);
-			if ($bodyEntity === null) {
-				return null;
-			}
-
-			$body = $this->toArray(row: $bodyEntity);
-			$templateRef = ($body['processTemplate'] ?? null);
-			if (is_string($templateRef) === false || $templateRef === '') {
-				return null;
-			}
-
-			return $this->loadTemplateByRef(ref: $templateRef);
-		} catch (\Throwable $e) {
-			$this->logger->debug('Decidiq: body template resolution skipped', ['error' => $e->getMessage()]);
-			return null;
-		}
-
-	}//end loadBodyTemplate()
-
-	/**
-	 * Load a template by an identifier that may be a built-in slug or a UUID.
-	 *
-	 * @param string $ref The processTemplate identifier
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return array<string, mixed>|null The template object, or null
-	 */
-	private function loadTemplateByRef(string $ref): ?array {
-		// Try the slug first (built-in catalogue ids such as 'association-alv').
-		// Register/schema nested under `filters` — see list() above for why the
-		// top-level keys silently yielded zero rows.
-		$rows = $this->objectService()->findAll(
-			[
-				'limit' => 1,
-				'filters' => [
-					'register' => 'decidiq',
-					'schema' => 'process-template',
-					'slug' => $ref,
-				],
-			]
-		);
-
-		foreach ((array)$rows as $row) {
-			return $this->toArray(row: $row);
-		}
-
-		// Fall back to a direct UUID lookup.
-		$entity = $this->objectService()->find(id: $ref, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(row: $entity);
-	}//end loadTemplateByRef()
 }//end class

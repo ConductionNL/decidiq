@@ -45,6 +45,8 @@ ref); `GovernanceBody.bodyType` value `political-group`,
 - **THEN** every pre-existing object still validates against its schema and no property was removed or renamed
 
 #### Scenario: New enum values are accepted
+
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Settings/OriAdoptionRegisterTest.php (testNewEnumValuesAreAcceptedBesideTheOldOnes) (phpunit)
 - **GIVEN** the updated register is active
 - **WHEN** a Meeting is written with `lifecycle: cancelled` and `meetingType: informational-session`, and a GovernanceBody with `bodyType: political-group`
 - **THEN** both writes succeed with HTTP 201/200 and no validation error
@@ -64,26 +66,36 @@ SHALL update tagged objects instead of duplicating them. The command SHALL
 never modify or delete the source register.
 
 #### Scenario: Dry run reports counts without writing
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testADryRunWritesNothingAndReportsCounts) (phpunit)
 - **GIVEN** a source `ori` register containing N objects across the six schemas
 - **WHEN** `occ decidiq:import-ori --dry-run` runs
 - **THEN** it reports per-schema source counts and the target objects that would be created, and the decidesk register's object count is unchanged
 
 #### Scenario: Import is idempotent
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testASecondRunUpdatesInsteadOfDuplicating: the second run creates nothing and the count is unchanged) (phpunit)
 - **GIVEN** a completed import run
 - **WHEN** the command runs a second time against the same source
 - **THEN** no duplicate objects are created (matched by the `ori:<source-uuid>` tag) and the final counts equal the first run's
 
 #### Scenario: Dangling reference is reported, not dropped
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testADanglingReferenceIsReportedNotImported) and tests/Unit/Command/ImportOriCommandTest.php (testStrictWritesNothingWhenThePreviewFindsAProblem: strict mode fails the run) (phpunit)
 - **GIVEN** a source `agendapunt` whose `vergadering` slug matches no source meeting
 - **WHEN** the import runs
 - **THEN** the object is reported as unresolvable (and fails the run in strict mode) instead of being silently skipped or imported with a null meeting
 
 #### Scenario: Rollback removes only imported objects
+
+@e2e exclude an import rollback with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testRollbackDeletesOnlyImportedObjectsAndNeverTheSource) (phpunit)
 - **GIVEN** a completed import and pre-existing native decidiq objects
 - **WHEN** `occ decidiq:import-ori --rollback` runs
 - **THEN** exactly the objects tagged `ori:*` are deleted and every native object survives
 
 #### Scenario: Party aggregates are preserved, not decomposed
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testDocumentsAgendaItemsAndVotes: the round carries partyResults and no vote objects are created) (phpunit)
 - **GIVEN** a source `stemming` with `politicalGroupResults`
 - **WHEN** it is imported
 - **THEN** a `VotingRound` is created whose `partyResults` reproduces the aggregate per party, and no per-participant `Vote` objects are fabricated

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec exclude test of the gate-24 parity script, which has no spec of its own
  */
+
 import { createHash } from 'crypto'
 import { describe, expect, it } from 'vitest'
 const parity = require('../../scripts/check-integration-parity.js')

@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/decidiq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/decidiq" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/decidiq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/decidiq/actions/workflows/code-quality.yml"><img src="https://github.com/ConductionNL/decidiq/actions/workflows/code-quality.yml/badge.svg" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/decidiq/actions/workflows/ci.yml"><img src="https://github.com/ConductionNL/decidiq/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
 ---

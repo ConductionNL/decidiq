@@ -32,6 +32,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The body lists its induction documents (`GovernanceBody.inductionDocuments`):
@@ -110,7 +111,7 @@ class InductionPackService {
 
 		try {
 			$folder = $this->folderFor(uid: $pack['uid'], name: $this->folderName(body: $pack['body']));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: could not create the induction folder', ['exception' => $e]);
 			return new PathwayResult(outcome: PathwayResult::FAILED, message: 'The folder could not be created in the member\'s Files.');
 		}
@@ -315,7 +316,7 @@ class InductionPackService {
 		try {
 			$this->writeFile(folder: $target['folder'], name: self::LINKS_FILE, content: "# Links\n\n" . implode("\n", $links) . "\n");
 			$tally['delivered'][] = self::LINKS_FILE;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$tally['skipped'][] = self::LINKS_FILE . ' (' . $e->getMessage() . ')';
 		}
 
@@ -359,7 +360,7 @@ class InductionPackService {
 	private function copyFile(array $target, int $fileId): ?string {
 		try {
 			$nodes = $this->rootFolder->getUserFolder($target['actor'])->getById($fileId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return 'not readable';
 		}
 
@@ -371,7 +372,7 @@ class InductionPackService {
 			try {
 				$this->writeFile(folder: $target['folder'], name: $node->getName(), content: $node->getContent());
 				return null;
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				return $e->getMessage();
 			}
 		}

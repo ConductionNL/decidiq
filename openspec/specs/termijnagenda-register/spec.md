@@ -19,6 +19,7 @@ The system SHALL define a `TermijnagendaItem` schema in the decidesk register vi
 
 #### Scenario: Portefeuillehouder owner requires a person reference
 
+
 - GIVEN a new termijnagenda item with ownerType `portefeuillehouder`
 - WHEN it is saved without an `owner` Person reference
 - THEN OpenRegister rejects the object per the schema's conditional requirement
@@ -42,6 +43,7 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Invalid period rejected
 
+
 - GIVEN a termijnagenda item being saved with plannedPeriod `november 2026`
 - WHEN OpenRegister validates the object
 - THEN the save is rejected by the schema pattern
@@ -59,11 +61,13 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Item is shifted and later realised
 
+
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN the griffier reschedules it (per REQ-LTA-004) and later marks it `gerealiseerd` with a link to the actual agenda item
 - THEN both transitions are accepted per the declared transition map and the object ends terminal
 
 #### Scenario: Dropping an item requires a reason
+
 
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN a user sets it to `vervallen` without `redenVervallen`
@@ -71,6 +75,7 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 - AND with a reason ("Onderwerp opgegaan in omgevingsvisie") the transition is accepted
 
 #### Scenario: Terminal states are final
+
 
 - GIVEN a TermijnagendaItem in lifecycle `gerealiseerd`
 - WHEN any user attempts to set the lifecycle back to `gepland`
@@ -262,6 +267,8 @@ these filters".
 
 #### Scenario: The griffier takes the list into a committee
 
+@e2e exclude the report is built and saved server-side; proven by tests/Unit/Service/PlannedAgendaReportServiceTest.php (testRendersTheFilteredRowsAsAPdfInTheReportsFolder) (phpunit)
+
 - GIVEN the filters "Portfolio holder: De Boer" and "Status: planned"
 - WHEN the griffier presses "Download report" on the long-term agenda
 - THEN a PDF opens that lists De Boer's planned items grouped by topic, headed "Portfolio holder: De Boer, status: planned" and today's date
@@ -274,6 +281,8 @@ these filters".
 - @e2e exclude access contract; covered by PHPUnit on PlannedAgendaReportService with a denied object
 
 #### Scenario: Without filinq the source is saved with a note
+
+@e2e exclude the fallback is decided server-side and returned as a note; proven by tests/Unit/Service/PlannedAgendaReportServiceTest.php (testWithoutFilinqTheHtmlIsSavedWithANote) (phpunit)
 
 - GIVEN filinq is not installed
 - WHEN the griffier presses "Download report"

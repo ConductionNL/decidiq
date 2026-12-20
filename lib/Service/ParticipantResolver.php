@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -231,6 +232,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2
 	 */
+	#[Override]
 	public function isParticipant(string $meetingId, string $nextcloudUid): bool {
 		foreach ($this->resolveMeetingParticipants(meetingId: $meetingId) as $p) {
 			$uid = $p['nextcloudUserId'] ?? null;
@@ -260,6 +262,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2
 	 */
+	#[Override]
 	public function hasRole(string $meetingId, string $nextcloudUid, array $roles): bool {
 		foreach ($this->resolveMeetingParticipants(meetingId: $meetingId) as $p) {
 			$uid = $p['nextcloudUserId'] ?? null;

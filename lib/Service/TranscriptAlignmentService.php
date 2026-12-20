@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use Throwable;
 
 /**
  * Re-runnable derivations over transcript segments.
@@ -228,7 +229,7 @@ class TranscriptAlignmentService {
 
 			try {
 				$itemStart = (new DateTimeImmutable((string)$rawStart))->getTimestamp();
-			} catch (\Throwable) {
+			} catch (Throwable) {
 				continue;
 			}
 

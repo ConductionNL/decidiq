@@ -28,7 +28,9 @@ namespace OCA\Decidiq\Service\Forms;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\FormResponseImportServiceInterface;
 use OCA\Decidiq\Service\ReactionIntakeService;
+use Override;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Turns the responses of the forms linked to a consultation into pending
@@ -66,10 +68,11 @@ class FormResponseImportService implements FormResponseImportServiceInterface {
 	 * @return array{forms: int, imported: int, skipped: int, refused: int} Linked forms, new reactions,
 	 *                                                                     responses imported before, refused responses.
 	 *
-	 * @throws \RuntimeException When the consultation is not found or the form links cannot be read.
+	 * @throws RuntimeException When the consultation is not found or the form links cannot be read.
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
 	 */
+	#[Override]
 	public function import(string $consultationId): array {
 		$counts = ['forms' => 0, 'imported' => 0, 'skipped' => 0, 'refused' => 0];
 		foreach ($this->reader->linkedFormIds(objectId: $consultationId) as $formId) {

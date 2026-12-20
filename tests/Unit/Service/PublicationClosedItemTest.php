@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
@@ -259,14 +260,13 @@ class PublicationClosedItemTest extends TestCase {
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => '']);
 
 		return new PublicationService(
-			$logger,
 			$appManager,
 			$eligibility,
 			$payload,
 			new PublicationConfigService($appConfig),
 			$publisher,
 			$audit,
-			$objects,
+			new PublicationRepository($logger, $objects),
 			eventRecorder: $this->createMock(\OCA\Decidiq\Service\PublicationEventRecorder::class),
 		);
 	}//end service()

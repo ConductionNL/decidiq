@@ -90,9 +90,15 @@
 				{{
 					importing
 						? t('decidiq', 'Importing…')
-						: n('decidiq', 'Import {count} member', 'Import {count} members', importableCount, {
-								count: importableCount,
-							})
+						: n(
+								'decidiq',
+								'Import {count} member',
+								'Import {count} members',
+								importableCount,
+								{
+									count: importableCount,
+								},
+							)
 				}}
 			</NcButton>
 			<NcButton data-testid="group-import-cancel" @click="$emit('close')">

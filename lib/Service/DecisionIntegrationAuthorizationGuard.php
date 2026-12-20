@@ -41,10 +41,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationAuthorizationGuardInterface;
+use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Per-object authorization guard for the contract-decision hub's outcome-read
@@ -59,7 +61,7 @@ use Psr\Log\LoggerInterface;
  *   declaring this rule on the schema would narrow every read of the object.
  * - the event path needs a third answer (could not tell) that a schema block folds into a refusal.
  */
-class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationAuthorizationGuardInterface {
+class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardInterface {
 
 	/**
 	 * The caller may NOT read this Decision's outcome envelope.
@@ -122,6 +124,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationAuthor
 	 *
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-101-only-the-raising-consumer-an-admin-or-any-caller-of-a-published-decision-may-read-an-outcome-envelope
 	 */
+	#[Override]
 	public function isAuthorizedToReadOutcome(string $decisionId, string $callerUid): bool {
 		return ($this->resolveOutcomeReadAccess(
 			decisionId: $decisionId,
@@ -153,6 +156,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationAuthor
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
+	#[Override]
 	public function resolveOutcomeReadAccess(string $decisionId, string $callerUid): string {
 		if ($decisionId === '' || $callerUid === '') {
 			return self::READ_DENIED;
@@ -242,6 +246,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationAuthor
 	 *
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-102-only-the-raising-consumer-or-an-admin-may-attach-an-outcome-callback-to-a-decision
 	 */
+	#[Override]
 	public function isAuthorizedToSubscribe(string $decisionId, string $callerUid): bool {
 		if ($decisionId === '' || $callerUid === '') {
 			return false;
@@ -292,7 +297,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationAuthor
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DecisionIntegrationAuthorizationGuard: could not resolve Decision for the ' . $guard . ' guard; denying',
 				['decisionId' => $decisionId, 'caller' => $callerUid, 'exception' => $e->getMessage()]

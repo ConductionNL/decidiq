@@ -29,7 +29,9 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * A `digital-document` record is saved only when every required field of its
@@ -84,6 +86,7 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -138,7 +141,7 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 				options: new ObjectFindOptions(register: self::REGISTER, schema: 'document-type'),
 				_rbac: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the document type of a document record could not be read', ['type' => $typeId, 'error' => $e->getMessage()]);
 			return 'The details were not saved: the document type could not be read. Try again in a moment.';
 		}
@@ -199,7 +202,7 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 		$own = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 		try {
 			$found = $this->objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'fileId' => (int)$fileId]]);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: document records could not be read', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 			return 'The details were not saved: the existing details could not be checked. Try again in a moment.';
 		}

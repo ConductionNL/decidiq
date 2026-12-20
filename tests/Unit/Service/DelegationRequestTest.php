@@ -39,6 +39,8 @@ class DelegationRequestTest extends TestCase {
 			'only a start date' => [null, '2026-01-01', null, false, false],
 			'only an end date' => [null, null, '2026-02-01', false, false],
 			'zero delegate is not empty' => [0, null, null, false, false],
+			'list delegate does not clear' => [['bob'], null, null, false, false],
+			'empty list delegate does not clear' => [[], null, null, false, false],
 		];
 
 	}//end requests()

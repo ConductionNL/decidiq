@@ -42,6 +42,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -130,7 +131,7 @@ class AuthorityUseLog {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
+	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
@@ -152,7 +153,7 @@ class AuthorityUseLog {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
+	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */

@@ -34,10 +34,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\FlowDoubles;
 
 /**
  * @covers \OCA\Decidiq\Service\OpenRegisterApprovalFlowGateway
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
+ * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
  */
 class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 
@@ -72,18 +74,7 @@ class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 	 * @return object The flow.
 	 */
 	private static function flow(string $name, string $uuid): object {
-		return new class($name, $uuid) {
-			public function __construct(private string $name, private string $uuid) {
-			}
-
-			public function getName(): string {
-				return $this->name;
-			}
-
-			public function getUuid(): string {
-				return $this->uuid;
-			}
-		};
+		return FlowDoubles::flow(name: $name, uuid: $uuid);
 	}//end flow()
 
 	public function testAnExistingFlowIsReusedByName(): void {
@@ -112,7 +103,7 @@ class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 		$versions->expects($this->once())->method('publish')->with(
 			$stored,
 			$this->callback(static fn (FlowPublishOptions $o): bool => $o->publishedBy === 'secretaris')
-		)->willReturn(new \stdClass());
+		)->willReturn(FlowDoubles::flowVersion());
 
 		$uuid = $this->gateway([FlowServiceInterface::class => $flows, FlowVersionService::class => $versions])
 			->publishedFlowFor(['name' => 'decidiq-approval-route:r2:v1']);
@@ -129,7 +120,7 @@ class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 		$versions->expects($this->once())->method('publish')->with(
 			$stored,
 			$this->callback(static fn (FlowPublishOptions $o): bool => $o->publishedBy === null)
-		)->willReturn(new \stdClass());
+		)->willReturn(FlowDoubles::flowVersion());
 
 		$this->assertSame('f-anon', $this->gateway([FlowServiceInterface::class => $flows, FlowVersionService::class => $versions], uid: null)->publishedFlowFor([]));
 	}//end testANewFlowWithNoSignedInUserIsPublishedAnonymously()
@@ -162,7 +153,7 @@ class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 	}//end testASubjectDeclaresItsSchemasProperties()
 
 	public function testASchemaThatCannotBeReadDeclaresNothing(): void {
-		$mapper = $this->getMockBuilder(SchemaMapper::class)->onlyMethods(['find'])->getMock();
+		$mapper = $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock();
 		$mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 
 		$subject = $this->gateway([SchemaMapper::class => $mapper])->subjectOf('zaken', 'motie');
@@ -283,7 +274,7 @@ class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 				&& $r->answer->comment === 'Niet akkoord'
 				&& $r->data === ['returnToStep' => 'step-1-1']),
 			'j.jansen'
-		)->willReturn(new \stdClass());
+		)->willReturn(FlowDoubles::task());
 
 		$this->gateway([TaskFormCompletionInterface::class => $completion])
 			->completeTask('task-1', 'rejected', '  Niet akkoord ', ['returnToStep' => 'step-1-1'], 'j.jansen');
@@ -294,7 +285,7 @@ class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 		$completion->expects($this->once())->method('complete')->with(
 			$this->callback(static fn (FormCompletionRequest $r): bool => $r->answer->comment === null && $r->data === []),
 			'lisa'
-		)->willReturn(new \stdClass());
+		)->willReturn(FlowDoubles::task());
 
 		$this->gateway([TaskFormCompletionInterface::class => $completion])->completeTask('task-1', 'approved', '   ', [], 'lisa');
 	}//end testABlankCommentIsSentAsNoComment()
@@ -304,7 +295,7 @@ class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 		$tasks->expects($this->once())->method('delegate')->with(
 			$this->callback(static fn (TaskActorRef $ref): bool => $ref->uuid === 'task-1' && $ref->actor === 'burgemeester'),
 			$this->callback(static fn (TaskDelegation $d): bool => $d->delegate === 'loco' && $d->mandate === 'mandaat-7')
-		)->willReturn(new \stdClass());
+		)->willReturn(FlowDoubles::task());
 
 		$this->gateway([TaskServiceInterface::class => $tasks])->delegateTask('task-1', 'loco', 'mandaat-7', 'burgemeester');
 	}//end testATaskIsDelegatedInTheAssigneesName()

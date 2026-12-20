@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * @e2e openspec/specs/p2-minutes-and-decisions/spec.md#req-ml-001
  * @e2e openspec/specs/p2-minutes-and-decisions/spec.md#req-ml-002
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

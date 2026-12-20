@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCP\IGroupManager;
+use RuntimeException;
 
 /**
  * Shapes route steps into stage fields.
@@ -76,7 +77,7 @@ class ApprovalRouteStepMapper {
 	 *
 	 * @return array<string, mixed> The route, its nomination steps assigned.
 	 *
-	 * @throws \RuntimeException When a nomination is refused or cannot be checked.
+	 * @throws RuntimeException When a nomination is refused or cannot be checked.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
 	 */

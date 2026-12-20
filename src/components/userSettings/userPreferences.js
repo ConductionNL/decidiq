@@ -1,4 +1,4 @@
-/**
+/*!
  * User-settings logic module (user-settings spec).
  *
  * Shared by the personal-settings section components, which mount in one

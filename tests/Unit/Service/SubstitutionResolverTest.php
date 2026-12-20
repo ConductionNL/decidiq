@@ -47,6 +47,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Service\VoteCastParts;
+use OCA\Decidiq\Service\VotingRoundWriter;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Mr Bos (seat 3) left the audit committee; Mrs De Wit holds his seat.
@@ -74,6 +78,9 @@ use RuntimeException;
  * @uses \OCA\Decidiq\Service\ReferenceId
  * @uses   \OCA\Decidiq\Service\VotingGroupResolver
  */
+#[UsesClass(VoteCastParts::class)]
+#[UsesClass(VotingRoundWriter::class)]
+#[UsesClass(RegisterOptions::class)]
 class SubstitutionResolverTest extends TestCase {
 
 	private const MEETING = 'm-audit';

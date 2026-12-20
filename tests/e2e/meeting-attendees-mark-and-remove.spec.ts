@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -78,7 +78,9 @@ test.afterAll(async ({ browser }) => {
 async function participants(page: Page): Promise<Locator> {
 	await page.goto(`/apps/decidiq/meetings/${meetingId}`)
 	const widget = page.getByTestId('meeting-participants-tab')
-	await expect(widget.getByRole('row', { name: new RegExp(`${tag} M. Jansen`) })).toBeVisible({
+	await expect(
+		widget.getByRole('row', { name: new RegExp(`${tag} M. Jansen`) }),
+	).toBeVisible({
 		timeout: 60_000,
 	})
 	return widget
@@ -92,7 +94,12 @@ async function participants(page: Page): Promise<Locator> {
  * @param name The participant's name after the tag.
  * @param action The menu item.
  */
-async function act(page: Page, widget: Locator, name: string, action: string): Promise<void> {
+async function act(
+	page: Page,
+	widget: Locator,
+	name: string,
+	action: string,
+): Promise<void> {
 	const row = widget.getByRole('row', { name: new RegExp(`${tag} ${name}`) })
 	await row.getByRole('button', { name: /actions/i }).click()
 	await page.getByRole('menuitem', { name: action }).click()
@@ -105,8 +112,10 @@ test('the chair marks one member present and another represented by proxy', asyn
 	page,
 }) => {
 	let widget = await participants(page)
-	const jansen = () => widget.getByRole('row', { name: new RegExp(`${tag} M. Jansen`) })
-	const bakker = () => widget.getByRole('row', { name: new RegExp(`${tag} K. Bakker`) })
+	const jansen = () =>
+		widget.getByRole('row', { name: new RegExp(`${tag} M. Jansen`) })
+	const bakker = () =>
+		widget.getByRole('row', { name: new RegExp(`${tag} K. Bakker`) })
 	await expect(jansen()).toContainText('Not recorded')
 
 	await act(page, widget, 'M. Jansen', 'Mark present')
@@ -124,9 +133,12 @@ test('the chair marks one member present and another represented by proxy', asyn
 })
 
 // @e2e meeting-attendees::req-mat-003-s1-remove-an-attendee
-test('removing an attendee takes only that person off the meeting', async ({ page }) => {
+test('removing an attendee takes only that person off the meeting', async ({
+	page,
+}) => {
 	let widget = await participants(page)
-	const guest = () => widget.getByRole('row', { name: new RegExp(`${tag} P. de Vries`) })
+	const guest = () =>
+		widget.getByRole('row', { name: new RegExp(`${tag} P. de Vries`) })
 	await expect(guest()).toBeVisible()
 	await expect(guest()).toContainText('Present')
 
@@ -140,6 +152,8 @@ test('removing an attendee takes only that person off the meeting', async ({ pag
 	widget = await participants(page)
 	await expect(guest()).toHaveCount(0)
 	for (const name of ['M. Jansen', 'K. Bakker', 'J. van den Berg']) {
-		await expect(widget.getByRole('row', { name: new RegExp(`${tag} ${name}`) })).toBeVisible()
+		await expect(
+			widget.getByRole('row', { name: new RegExp(`${tag} ${name}`) }),
+		).toBeVisible()
 	}
 })

@@ -107,7 +107,7 @@ class OnboardingController extends Controller {
 
 		try {
 			$record = $this->checklist->record(kind: $kind, id: $id);
-			if ($this->maySteer(userId: $user->getUID(), bodyId: OnboardingChecklistService::bodyOf(kind: $kind, record: $record)) === false) {
+			if ($this->maySteer(userId: $user->getUID(), bodyId: $this->checklist->bodyOf(kind: $kind, record: $record)) === false) {
 				return new JSONResponse(
 					['message' => $this->translate(text: 'Only the secretary, the chair or an administrator may change this checklist.')],
 					Http::STATUS_FORBIDDEN

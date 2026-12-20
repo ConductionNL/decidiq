@@ -28,7 +28,9 @@ use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Notification\IManager as INotificationManager;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Builds the full data export once and tells the administrator who asked
@@ -65,6 +67,7 @@ class FullExportJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	protected function run($argument): void {
 		$uid = '';
 		if (is_array($argument) === true) {
@@ -79,7 +82,7 @@ class FullExportJob extends QueuedJob {
 		$name    = '';
 		try {
 			$name = $this->exportService->build();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq export: the full data export failed', ['exception' => $e]);
 			$subject = 'full_export_failed';
 		}

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MemberImportServiceInterface;
 use OCA\Decidiq\Settings\AdminSettings;
@@ -135,7 +136,7 @@ class MemberImportController extends Controller {
 
 		try {
 			$matches = $this->memberImportService->matchEmails($emails);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(
 				['message' => $e->getMessage()],
 				Http::STATUS_REQUEST_ENTITY_TOO_LARGE

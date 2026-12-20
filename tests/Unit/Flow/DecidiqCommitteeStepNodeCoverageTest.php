@@ -39,6 +39,7 @@ use UnexpectedValueException;
  *
  * @covers \OCA\Decidiq\Flow\DecidiqCommitteeStepNode
  * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
+ * @uses   \OCA\Decidiq\Service\ObjectRef
  */
 class DecidiqCommitteeStepNodeCoverageTest extends TestCase {
 

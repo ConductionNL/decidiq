@@ -45,21 +45,27 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier held in the decl
 A version whose parent could not be copied SHALL be skipped rather than written without one.
 
 #### Scenario: Rows survive the fold
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testARegulationBecomesAGoverningDocument: title, type, status, governing body and statutory basis carried across) (phpunit)
+
 
 - **WHEN** the repair step runs on an instance holding regulations
 - **THEN** each is a governing document carrying its title, body, status and legal basis
 
 #### Scenario: Versions point at their document
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testAVersionPointsAtItsCopiedDocument: every copied version references the copied document) (phpunit)
 
 - **WHEN** a regulation with three versions is migrated
 - **THEN** all three versions reference the copied document
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testASecondRunCopiesNothing: a regulation already carried across saves no governing document on the next run) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional document or version is created
 
 #### Scenario: An orphan version is not written
+
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testAnOrphanVersionIsNotWritten) (phpunit)
 
 - **WHEN** a version's parent regulation could not be copied
 - **THEN** no version is written for it, and the source row is untouched
@@ -78,6 +84,8 @@ A version whose parent could not be copied SHALL be skipped rather than written 
 `Regeling` and `RegelingVersie` SHALL remain declared with `active: false` and `hardDelete: false`.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set fold-regulations-into-governing-documents: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the change is applied to an instance holding regulations
 - **THEN** every source row is still readable under its original schema

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.",
+        "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.",
+        "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.",
+        "Number of approved reactions on this consultation. Maintained by decidiq when a moderator approves a reaction; never set by hand.": "Number of approved reactions on this consultation. Maintained by decidiq when a moderator approves a reaction; never set by hand.",
+        "Publishing policy": "Publishing policy",
+        "Share of the governance body present at this meeting, as a percentage. Materialised by OpenRegister on save from x-openregister-calculations. Null while the meeting has no participants, so a meeting nobody was registered for is no governance-health data point. Never written by decidiq.": "Share of the governance body present at this meeting, as a percentage. Materialised by OpenRegister on save from x-openregister-calculations. Null while the meeting has no participants, so a meeting nobody was registered for is no governance-health data point. Never written by decidiq.",
+        "Submission count": "Submission count",
         "Who may vote": "Who may vote",
         "All members of the body": "All members of the body",
         "Left out because they are no longer active members: {names}": "Left out because they are no longer active members: {names}",
@@ -5513,7 +5520,12 @@
         "Unit": "Unit",
         "Public base URL": "Public base URL",
         "Leave empty to use the address set in Nextcloud.": "Leave empty to use the address set in Nextcloud.",
-        "Video call: %s": "Video call: %s"
+        "Video call: %s": "Video call: %s",
+        "Identifier of the related object.": "Identifier of the related object.",
+        "Object id": "Object id",
+        "Schema": "Schema",
+        "Slug of the register the related object lives in.": "Slug of the register the related object lives in.",
+        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

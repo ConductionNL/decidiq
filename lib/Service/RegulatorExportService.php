@@ -38,8 +38,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Regulator-facing export of resolutions and minutes.
@@ -135,6 +137,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, export: array|null, body: string, contentType: string, filename: string, message: string}
 	 */
+	#[Override]
 	public function generate(string $boardId, string $scope, string $format, string $actor): array {
 		$format = strtolower($format);
 		$scope = strtolower($scope);
@@ -146,7 +149,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: RegulatorExportService unable to resolve ObjectService',
 				['exception' => $e->getMessage()]
@@ -208,7 +211,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	private function collectRows(object $objectService, string $boardId, string $scope): ?array {
 		try {
 			return $this->collect(objectService: $objectService, boardId: $boardId, scope: $scope);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: RegulatorExportService failed to collect data',
 				['scope' => $scope, 'exception' => $e->getMessage()]
@@ -236,7 +239,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
 				$exportRecord = (array)$saved->jsonSerialize();
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Persist failure is non-fatal — the export body is still returned.
 			$this->logger->warning(
 				'Decidiq: RegulatorExportService failed to persist export record',
@@ -310,6 +313,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, body: string, contentType: string, filename: string, export: array|null, message: string}
 	 */
+	#[Override]
 	public function download(string $exportId, string $actor): array {
 		if ($exportId === '') {
 			return $this->failureDownload(message: $this->translate(text: 'Choose an export.'));
@@ -329,7 +333,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			if (method_exists($entity, 'getObject') === true) {
 				$record = (array)$entity->getObject();
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: RegulatorExportService::download failed',
 				['exception' => $e->getMessage()]
@@ -368,6 +372,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, exports: array<int, array<string, mixed>>, count: int}
 	 */
+	#[Override]
 	public function listExports(string $boardId): array {
 		if ($boardId === '') {
 			return [
@@ -387,7 +392,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 					'limit' => 500,
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: RegulatorExportService::listExports failed',
 				['exception' => $e->getMessage()]

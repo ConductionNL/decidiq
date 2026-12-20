@@ -28,7 +28,6 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicationEventRecorderInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -36,6 +35,7 @@ use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -68,11 +68,11 @@ class OfficePaperAddedListener implements IEventListener {
 	public const EXTENSIONS = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf'];
 
 	/**
-	 * The schemas whose folders hold papers.
+	 * Finds the meeting or agenda item that owns a paper's folder.
 	 *
-	 * @var array<int, string>
+	 * @var PaperFolderOwner
 	 */
-	private const SCHEMAS = ['agenda-item', 'meeting'];
+	private readonly PaperFolderOwner $owners;
 
 	/**
 	 * Constructor.
@@ -87,13 +87,14 @@ class OfficePaperAddedListener implements IEventListener {
 	 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
 	 */
 	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
+		ObjectServiceInterface $objectService,
 		private readonly IJobList $jobList,
 		private readonly IAppConfig $appConfig,
-		private readonly ListenerSchemaResolverInterface $schemaResolver,
-		private readonly LoggerInterface $logger,
+		ListenerSchemaResolverInterface $schemaResolver,
+		LoggerInterface $logger,
 		private readonly PublicationEventRecorderInterface $eventRecorder,
 	) {
+		$this->owners = new PaperFolderOwner(objectService: $objectService, schemaResolver: $schemaResolver, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -107,6 +108,7 @@ class OfficePaperAddedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof NodeCreatedEvent === false && $event instanceof NodeWrittenEvent === false) {
 			return;
@@ -124,7 +126,7 @@ class OfficePaperAddedListener implements IEventListener {
 			return;
 		}
 
-		$owner = $this->paperOwner(node: $node);
+		$owner = $this->owners->paperOwner(node: $node);
 		if ($owner === null) {
 			return;
 		}
@@ -158,37 +160,6 @@ class OfficePaperAddedListener implements IEventListener {
 	}//end converts()
 
 	/**
-	 * The meeting or agenda item whose folder holds a file, or null.
-	 *
-	 * OpenRegister names an object's folder after its uuid; a uuid folder no
-	 * meeting or agenda item owns is left alone.
-	 *
-	 * @param File $node The file
-	 *
-	 * @return array{objectId: string, schema: string}|null
-	 *
-	 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
-	 */
-	private function paperOwner(File $node): ?array {
-		try {
-			$folderName = $node->getParent()->getName();
-		} catch (\Throwable) {
-			return null;
-		}
-
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $folderName) !== 1) {
-			return null;
-		}
-
-		$schema = $this->ownerSchema(uuid: $folderName);
-		if ($schema === null) {
-			return null;
-		}
-
-		return ['objectId' => $folderName, 'schema' => $schema];
-	}//end paperOwner()
-
-	/**
 	 * Whether the stored switch value means on. The admin page stores it as a
 	 * string through SettingsService; anything but an explicit off is on.
 	 *
@@ -216,36 +187,4 @@ class OfficePaperAddedListener implements IEventListener {
 
 		return in_array($extension, self::EXTENSIONS, true);
 	}//end isOfficeName()
-
-	/**
-	 * The schema of the decidiq object a folder belongs to, or null when the
-	 * uuid names no meeting or agenda item.
-	 *
-	 * @param string $uuid The folder name.
-	 *
-	 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
-	 *
-	 * @return string|null
-	 */
-	private function ownerSchema(string $uuid): ?string {
-		try {
-			$found = $this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq'), _rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
-			$this->logger->debug('Decidiq: no decidiq object for a new paper folder', ['folder' => $uuid, 'error' => $e->getMessage()]);
-			return null;
-		}
-
-		if ($found === null) {
-			return null;
-		}
-
-		// OpenRegister's find() falls back to a lookup without the schema, so
-		// the schema is read off the object, never assumed from the call.
-		$slug = $this->schemaResolver->schemaSlug(entity: $found, row: $found->getObject());
-		if (in_array($slug, self::SCHEMAS, true) === false) {
-			return null;
-		}
-
-		return $slug;
-	}//end ownerSchema()
 }//end class

@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 
 /**
  * Reads and validates the configured decisionType vocabulary.
@@ -92,6 +93,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[Override]
 	public function getTypes(): array {
 		$stored = $this->appConfig->getValueArray(AppIdentity::APP_ID, self::CONFIG_KEY, []);
 
@@ -122,10 +124,11 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 *
 	 * @return array<int,string> The stored vocabulary
 	 *
-	 * @throws \InvalidArgumentException When an entry is not a slug, or nothing is left
+	 * @throws InvalidArgumentException When an entry is not a slug, or nothing is left
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[Override]
 	public function setTypes(array $types): array {
 		$clean = [];
 		foreach ($types as $type) {

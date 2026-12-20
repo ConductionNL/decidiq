@@ -28,8 +28,8 @@ use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ALVMinutesServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalActionStateRepairInterface;
+use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ArchivalDossierServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
@@ -54,7 +54,7 @@ use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\DashboardWidgetServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionAuthorityInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionCompetenceGuardInterface;
-use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationAuthorizationGuardInterface;
+use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionListServiceInterface;
@@ -69,13 +69,12 @@ use OCA\Decidiq\Kernel\Contracts\ExportBundleWriterInterface;
 use OCA\Decidiq\Kernel\Contracts\FlowDecisionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\FormResponseImportServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\GovernanceBodyCommandServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\MeetingCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\GovernanceBodyQueryServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\GovernanceReportingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\GovernanceRoleScopeProjectorInterface;
 use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Kernel\Contracts\GoverningDocumentReleaseInterface;
 use OCA\Decidiq\Kernel\Contracts\GuestInvitationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\LegalRemedyResolverInterface;
@@ -85,7 +84,7 @@ use OCA\Decidiq\Kernel\Contracts\MailVoteReplyProcessorInterface;
 use OCA\Decidiq\Kernel\Contracts\MailVoteSignerInterface;
 use OCA\Decidiq\Kernel\Contracts\MandateSubstitutionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingBroadcastServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\SpeakingRequestServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\MeetingCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingFolderServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingPackageServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingReminderServiceInterface;
@@ -102,9 +101,9 @@ use OCA\Decidiq\Kernel\Contracts\MinutesWorkflowServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionCoauthorServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionStagesInterface;
-use OCA\Decidiq\Kernel\Contracts\MultilingualReconciliationServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceRequestValidatorInterface;
+use OCA\Decidiq\Kernel\Contracts\MultilingualReconcilerInterface;
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\NotificationPrefsValidatorInterface;
 use OCA\Decidiq\Kernel\Contracts\OriFeedServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\OriImportServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\OriPersonPublicationRuleInterface;
@@ -113,8 +112,8 @@ use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
 use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
 use OCA\Decidiq\Kernel\Contracts\PaperSummaryServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\PaperVoteRecorderInterface;
+use OCA\Decidiq\Kernel\Contracts\ParticipantMembershipResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
-use OCA\Decidiq\Kernel\Contracts\ParticipantToPersonMembershipResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
@@ -137,13 +136,14 @@ use OCA\Decidiq\Kernel\Contracts\RoleGroupMappingInterface;
 use OCA\Decidiq\Kernel\Contracts\SeedProfileServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SigningRoundServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\SpeakingRequestServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SystemWhenNobodySignedInInterface;
+use OCA\Decidiq\Kernel\Contracts\TeamsMeetingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ThemeRefreshServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionQueueInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
-use OCA\Decidiq\Kernel\Contracts\TeamsMeetingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptRepositoryInterface;
 use OCA\Decidiq\Kernel\Contracts\VoteBreakdownServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
@@ -195,7 +195,7 @@ final class ContractBindings {
 		AgendaServiceInterface::class => AgendaService::class,
 		ApprovalActionStateRepairInterface::class => ApprovalActionStateRepair::class,
 		ApprovalRouteCommandServiceInterface::class => ApprovalRouteCommandService::class,
-		ApprovalRouteConclusionAnnouncerInterface::class => ApprovalRouteConclusionAnnouncer::class,
+		ApprovalConclusionAnnouncerInterface::class => ApprovalRouteConclusionAnnouncer::class,
 		ApprovalRouteServiceInterface::class => ApprovalRouteService::class,
 		ArchivalDossierServiceInterface::class => ArchivalDossierService::class,
 		AuditLogServiceInterface::class => AuditLogService::class,
@@ -219,7 +219,7 @@ final class ContractBindings {
 		DashboardWidgetServiceInterface::class => DashboardWidgetService::class,
 		DecisionAuthorityInterface::class => DecisionAuthority::class,
 		DecisionCompetenceGuardInterface::class => DecisionCompetenceGuard::class,
-		DecisionIntegrationAuthorizationGuardInterface::class => DecisionIntegrationAuthorizationGuard::class,
+		DecisionIntegrationGuardInterface::class => DecisionIntegrationAuthorizationGuard::class,
 		DecisionIntegrationServiceInterface::class => DecisionIntegrationService::class,
 		DecisionLifecycleServiceInterface::class => DecisionLifecycleService::class,
 		DecisionListServiceInterface::class => DecisionListService::class,
@@ -234,7 +234,7 @@ final class ContractBindings {
 		FlowDecisionServiceInterface::class => FlowDecisionService::class,
 		FormResponseImportServiceInterface::class => FormResponseImportService::class,
 		FullExportServiceInterface::class => FullExportService::class,
-		GoverningDocumentConsolidationServiceInterface::class => GoverningDocumentConsolidationService::class,
+		GoverningDocumentConsolidatorInterface::class => GoverningDocumentConsolidationService::class,
 		GovernanceBodyCommandServiceInterface::class => GovernanceBodyCommandService::class,
 		GovernanceBodyQueryServiceInterface::class => GovernanceBodyQueryService::class,
 		GovernanceReportingServiceInterface::class => GovernanceReportingService::class,
@@ -267,8 +267,8 @@ final class ContractBindings {
 		MotionCoauthorServiceInterface::class => MotionCoauthorService::class,
 		MotionServiceInterface::class => MotionService::class,
 		MotionStagesInterface::class => MotionStages::class,
-		MultilingualReconciliationServiceInterface::class => MultilingualReconciliationService::class,
-		NotificationPreferenceRequestValidatorInterface::class => NotificationPreferenceRequestValidator::class,
+		MultilingualReconcilerInterface::class => MultilingualReconciliationService::class,
+		NotificationPrefsValidatorInterface::class => NotificationPreferenceRequestValidator::class,
 		NotificationPreferenceServiceInterface::class => NotificationPreferenceService::class,
 		OriFeedServiceInterface::class => Ori\OriFeedService::class,
 		OriImportServiceInterface::class => Ori\OriImportService::class,
@@ -279,7 +279,7 @@ final class ContractBindings {
 		PaperSummaryServiceInterface::class => PaperSummaryService::class,
 		PaperVoteRecorderInterface::class => PaperVoteRecorder::class,
 		ParticipantResolverInterface::class => ParticipantResolver::class,
-		ParticipantToPersonMembershipResolverInterface::class => ParticipantToPersonMembershipResolver::class,
+		ParticipantMembershipResolverInterface::class => ParticipantToPersonMembershipResolver::class,
 		ParticipationLifecycleServiceInterface::class => ParticipationLifecycleService::class,
 		ParticipationPublicationServiceInterface::class => ParticipationPublicationService::class,
 		ParticipationResponderInterface::class => ParticipationResponder::class,

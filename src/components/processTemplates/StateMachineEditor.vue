@@ -141,12 +141,24 @@ export default {
 		graphSummary() {
 			const transitions = this.modelValue.stateMachine.transitions || []
 			return this.t('decidiq', '{states}, {transitions}', {
-				states: this.n('decidiq', '{count} state', '{count} states', this.stateNames.length, {
-					count: this.stateNames.length,
-				}),
-				transitions: this.n('decidiq', '{count} transition', '{count} transitions', transitions.length, {
-					count: transitions.length,
-				}),
+				states: this.n(
+					'decidiq',
+					'{count} state',
+					'{count} states',
+					this.stateNames.length,
+					{
+						count: this.stateNames.length,
+					},
+				),
+				transitions: this.n(
+					'decidiq',
+					'{count} transition',
+					'{count} transitions',
+					transitions.length,
+					{
+						count: transitions.length,
+					},
+				),
 			})
 		},
 	},

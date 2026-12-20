@@ -55,20 +55,26 @@ class AuditRowFormatTest extends TestCase {
 	}//end entry()
 
 	/**
-	 * A changed column that did not decode to an array is read as empty: the
-	 * row falls back to the session user and an empty payload.
+	 * An empty changed column is read as empty: the row falls back to the
+	 * session user and an empty payload.
+	 *
+	 * OpenRegister's AuditTrail declares `getChanged(): array` and answers []
+	 * for an unset column, so a non-array value can no longer reach the
+	 * formatter; the empty column is the case that still can. (The double used
+	 * to return an undecoded string from `getChanged(): mixed`, which is a
+	 * fatal declaration against the real entity in a full-server run.)
 	 *
 	 * @return void
 	 */
-	public function testAChangedColumnThatIsNotAnArrayIsReadAsEmpty(): void {
+	public function testAnEmptyChangedColumnIsReadAsEmpty(): void {
 		$entry = new class extends AuditTrail {
 			/**
-			 * The column as an undecoded string.
+			 * The column with nothing in it, as the real entity answers it.
 			 *
-			 * @return mixed
+			 * @return array<string, mixed>
 			 */
-			public function getChanged(): mixed {
-				return '{"actorUuid":"member-3"}';
+			public function getChanged(): array {
+				return [];
 			}
 		};
 		$entry->setUuid('trail-8');
@@ -80,7 +86,7 @@ class AuditRowFormatTest extends TestCase {
 
 		self::assertSame('session-user', $row['actorUuid']);
 		self::assertSame([], $row['payload']);
-	}//end testAChangedColumnThatIsNotAnArrayIsReadAsEmpty()
+	}//end testAnEmptyChangedColumnIsReadAsEmpty()
 
 	/**
 	 * The changed block's actor and object ids win; the action loses its namespace; time is UTC.

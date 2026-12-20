@@ -32,6 +32,8 @@ use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Show-of-hands attendance checks and missing rounds.
@@ -44,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\EffectiveVoteRules
  * @uses   \OCA\Decidiq\Service\VoteTally
  */
+#[UsesClass(RegisterOptions::class)]
 class VotingRoundResultsCoverageTest extends TestCase {
 
 	/**

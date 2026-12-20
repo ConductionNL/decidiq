@@ -55,6 +55,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Per-object authorisation for the board self-evaluation action endpoints.
@@ -106,6 +107,7 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-006-one-mode-adaptive-entity-across-governance-domains
 	 */
+	#[Override]
 	public function requireChairOrSecretary(string $evaluationId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {
@@ -153,6 +155,7 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
+	#[Override]
 	public function requireBodyMember(string $evaluationId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {

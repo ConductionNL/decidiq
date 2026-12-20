@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCP\EventDispatcher\Event;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;
@@ -43,14 +43,14 @@ class GoverningDocumentCurrentDateListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoObjectOrAnotherEventRecordsNothing(): void {
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::never())->method('recordCurrentEffectiveDate');
 		$listener = new GoverningDocumentCurrentDateListener($consolidation, new NullLogger());
 
 		$entity = new ObjectEntity();
 		$entity->setObject(['document' => 'doc', 'status' => 'in-effect', 'effectiveDate' => '2026-01-01']);
 		$creating = new ObjectCreatingEvent($entity);
-		$listener->handle(new ObjectCreatedEvent(null));
+		$listener->handle(new Event());
 		$listener->handle($creating);
 
 		self::assertFalse($creating->isPropagationStopped());

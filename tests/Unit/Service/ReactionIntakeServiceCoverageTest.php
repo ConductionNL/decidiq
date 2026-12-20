@@ -32,6 +32,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Missing objects are refused; counting a reaction never breaks moderation.
@@ -40,6 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @uses \OCA\Decidiq\Service\SavedObjectNormaliser
  */
+#[UsesClass(RegisterOptions::class)]
 class ReactionIntakeServiceCoverageTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objects;

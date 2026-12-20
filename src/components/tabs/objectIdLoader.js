@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -10,17 +10,6 @@
  * mixin declares the prop and the watcher that calls it.
  */
 
-export const objectIdLoader = {
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+import { objectIdMixin } from './objectIdMixin.js'
 
-	watch: {
-		objectId: {
-			immediate: true,
-			handler() {
-				this.load()
-			},
-		},
-	},
-}
+export const objectIdLoader = objectIdMixin('load')

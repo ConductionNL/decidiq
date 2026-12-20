@@ -110,6 +110,7 @@ able to apply it again through `POST /api/room-system-messages/{id}/apply`.
 - GIVEN a vote message from seat 27 rejected with "Seat 27 is not linked to a member"
 - WHEN the secretary links seat 27 to P. Jansen and presses "Apply again" in the Room system widget
 - THEN P. Jansen has the vote in the round and the message is `applied`
+@e2e exclude the apply-again path; proven by tests/Unit/Service/RoomSystemMessageServiceTest.php (testLinkingTheSeatLetsTheRejectedVoteApplyAgain: seat 27 rejected, linked to P. Jansen, applied again: the vote is cast for him and the message reads applied) (phpunit)
 
 #### Scenario: Only staff apply again
 
@@ -126,8 +127,10 @@ While a room system is linked, decidiq SHALL make the meeting's published agenda
 - GIVEN a meeting in a room whose conference and voting system is linked
 - WHEN the chair closes the voting round on the current agenda item
 - THEN the room system receives the current agenda item and the round's totals for, against and abstained
+@e2e exclude an outbound feed with no screen of its own; proven by tests/Unit/Service/RoomSystemFeedTest.php (testAClosedRoundSendsItsTotalsWithTheCurrentItem: POST /room-system/vote-result with the current agenda item and votesFor/Against/Abstain) (phpunit)
 
 #### Scenario: No room system linked when a voting round closes
 - GIVEN a meeting in a room with no linked room system
 - WHEN a voting round closes
 - THEN nothing is sent and the meeting carries on as usual
+@e2e exclude an outbound feed with no screen of its own; proven by tests/Unit/Service/RoomSystemFeedTest.php (testNothingIsSentWhileNoRoomSystemIsLinked: roundClosed, agendaChanged and speakersChanged send nothing and return false) (phpunit)

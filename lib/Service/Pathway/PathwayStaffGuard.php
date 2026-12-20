@@ -27,6 +27,7 @@ use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Granting and revoking a member's groups and delivering files into their
@@ -132,7 +133,7 @@ class PathwayStaffGuard {
 				schema: 'participant',
 				filters: ['governanceBody' => $bodyId, 'role' => 'secretary', 'nextcloudUserId' => $userId]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: could not read the roster to authorise a member pathway step', ['exception' => $e]);
 			return false;
 		}

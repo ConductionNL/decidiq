@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * @e2e openspec/specs/admin-settings/spec.md#configure-organization-defaults
  * @e2e openspec/specs/app-foundation/spec.md#settings-page-for-administrators
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -37,6 +37,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the agenda phase and order paths.
@@ -45,6 +47,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Decidiq\Service\AgendaRules
  * @uses   \OCA\Decidiq\Service\AgendaNotices
  */
+#[UsesClass(RegisterOptions::class)]
 class AgendaServicePhaseAndOrderTest extends TestCase {
 
 	/**

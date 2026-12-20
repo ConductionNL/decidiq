@@ -64,7 +64,12 @@ import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import { getActionItems } from '../../../services/dashboardData.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
-import { isOverdue, OPEN_TASK_STATUSES, openActionItemsOf, sortByDueDate } from './widgetLogic.js'
+import {
+	isOverdue,
+	OPEN_TASK_STATUSES,
+	openActionItemsOf,
+	sortByDueDate,
+} from './widgetLogic.js'
 
 export default {
 	name: 'MyActionItemsWidget',

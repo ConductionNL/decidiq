@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use Exception;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\LiveDecisionServiceInterface;
@@ -163,7 +164,7 @@ class LiveMeetingController extends Controller {
 			);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['error' => $this->translate(text: $e->getMessage())], 404);
-		} catch (\Exception $e) {
+		} catch (Exception $e) {
 			return $this->failureResponse(exception: $e);
 		}//end try
 	}//end recordLiveDecision()
@@ -204,11 +205,11 @@ class LiveMeetingController extends Controller {
 	/**
 	 * The response for a failed recording: 409 passes its message translated, anything else is a generic 500.
 	 *
-	 * @param \Exception $exception The failure
+	 * @param Exception $exception The failure
 	 *
 	 * @return JSONResponse The error response
 	 */
-	private function failureResponse(\Exception $exception): JSONResponse {
+	private function failureResponse(Exception $exception): JSONResponse {
 		if ((int)$exception->getCode() === 409) {
 			return new JSONResponse(['error' => $this->translate(text: $exception->getMessage())], 409);
 		}

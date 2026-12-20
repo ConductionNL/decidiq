@@ -57,6 +57,13 @@ class QuorumDeclarativeTest extends TestCase {
 	private ?object $objectService = null;
 
 	/**
+	 * The data each test meeting was created with, by meeting ID, so it can be re-saved.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $meetingData = [];
+
+	/**
 	 * Set up test fixtures; skip suite if ObjectService is not available.
 	 *
 	 * @return void
@@ -107,6 +114,11 @@ class QuorumDeclarativeTest extends TestCase {
 			presentCount: 3
 		);
 
+		// Aggregate values are save-time snapshots in OpenRegister: adding a
+		// Participant does not refresh the Meeting that counts them, so the
+		// Meeting is saved again once its Participants exist.
+		$this->resaveMeeting(meetingId: $meetingId);
+
 		$meeting = $this->fetchMeeting(meetingId: $meetingId);
 
 		if (isset($meeting['quorumWith']) === false) {
@@ -121,7 +133,7 @@ class QuorumDeclarativeTest extends TestCase {
 		);
 		self::assertSame(
 			expected: 3,
-			actual: (int)$meeting['presentParticipantCount'],
+			actual: $this->presentParticipantCount(meeting: $meeting),
 			message: 'presentParticipantCount must equal 3.'
 		);
 		self::assertEqualsWithDelta(
@@ -162,6 +174,11 @@ class QuorumDeclarativeTest extends TestCase {
 			total: 5,
 			presentCount: 2
 		);
+
+		// Aggregate values are save-time snapshots in OpenRegister: adding a
+		// Participant does not refresh the Meeting that counts them, so the
+		// Meeting is saved again once its Participants exist.
+		$this->resaveMeeting(meetingId: $meetingId);
 
 		$meeting = $this->fetchMeeting(meetingId: $meetingId);
 
@@ -213,6 +230,11 @@ class QuorumDeclarativeTest extends TestCase {
 			total: 5,
 			presentCount: 0
 		);
+
+		// Aggregate values are save-time snapshots in OpenRegister: adding a
+		// Participant does not refresh the Meeting that counts them, so the
+		// Meeting is saved again once its Participants exist.
+		$this->resaveMeeting(meetingId: $meetingId);
 
 		$meeting = $this->fetchMeeting(meetingId: $meetingId);
 
@@ -291,8 +313,59 @@ class QuorumDeclarativeTest extends TestCase {
 			$meeting = $meeting->jsonSerialize();
 		}
 
-		return (string)($meeting['id'] ?? $meeting['uuid'] ?? '');
+		$meetingId = (string)($meeting['id'] ?? $meeting['uuid'] ?? '');
+		$this->meetingData[$meetingId] = $data;
+
+		return $meetingId;
 	}//end createTestMeeting()
+
+	/**
+	 * The Meeting's presentParticipantCount, read through OpenRegister's named aggregation.
+	 *
+	 * The presentParticipantCount is an `x-openregister-aggregations` entry, not a
+	 * stored or materialised property: OpenRegister serves it through the
+	 * aggregation surface (`/api/objects/aggregations/{register}/{schema}/{name}`),
+	 * never on the object, so reading it off the Meeting always gave nothing.
+	 *
+	 * @param array<string,mixed> $meeting The meeting data, for its `@self.governanceBody`.
+	 *
+	 * @return int The number of present Participants of the meeting's governance body.
+	 */
+	private function presentParticipantCount(array $meeting): int {
+		$runner = \OC::$server->get(\OCA\OpenRegister\Service\Aggregation\AggregationRunner::class);
+		$result = $runner->run(
+			new \OCA\OpenRegister\Service\Aggregation\NamedAggregationRef(register: 'decidiq', schema: 'meeting', name: 'presentParticipantCount'),
+			new \OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions(bypassRbac: true, parentRow: $meeting)
+		);
+
+		return (int)($result['value'] ?? 0);
+	}//end presentParticipantCount()
+
+	/**
+	 * Save a test Meeting again with the data it was created with.
+	 *
+	 * OpenRegister materialises aggregate-reference calculations when the
+	 * declaring object is saved and keeps them as a snapshot until the next
+	 * save (computed-fields spec, "Materialised aggregate values are save-time
+	 * snapshots refreshed by rematerialise"). A Meeting saved before its
+	 * Participants therefore counts none of them until it is saved again.
+	 *
+	 * @param string $meetingId The meeting UUID.
+	 *
+	 * @return void
+	 */
+	private function resaveMeeting(string $meetingId): void {
+		$data = $this->meetingData[$meetingId];
+		$this->objectService->runAsSystem(
+			fn () => $this->objectService->saveObject(
+				object: $data,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
+					uuid: $meetingId
+				)
+			)
+		);
+	}//end resaveMeeting()
 
 	/**
 	 * Create a set of Participants for a governance body, some present.

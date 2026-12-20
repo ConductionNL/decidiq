@@ -30,6 +30,9 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use OCA\Decidiq\Service\OpenRegisterNotificationPreferenceSync;
+use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
+use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
+use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -46,16 +49,19 @@ class OpenRegisterNotificationPreferenceSyncTest extends TestCase {
 	/**
 	 * Build the sync with a container that holds the given OpenRegister double.
 	 *
-	 * @param object|null                   $openRegisterPreferences OpenRegister's preference service double, or null when absent.
+	 * @param NotificationPreferencesInterface|null $openRegisterPreferences OpenRegister's preference service double, or null when absent.
 	 * @param \Psr\Log\LoggerInterface|null $logger                  Logger (defaults to a NullLogger).
 	 *
 	 * @return OpenRegisterNotificationPreferenceSync
 	 */
-	private function buildSync(?object $openRegisterPreferences, ?\Psr\Log\LoggerInterface $logger = null): OpenRegisterNotificationPreferenceSync {
+	private function buildSync(
+		?NotificationPreferencesInterface $openRegisterPreferences,
+		?\Psr\Log\LoggerInterface $logger = null
+	): OpenRegisterNotificationPreferenceSync {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($openRegisterPreferences) {
-				if ($id === 'OCA\OpenRegister\Service\Notification\NotificationPreferenceService' && $openRegisterPreferences !== null) {
+				if ($id === NotificationPreferencesInterface::class && $openRegisterPreferences !== null) {
 					return $openRegisterPreferences;
 				}
 
@@ -107,7 +113,7 @@ class OpenRegisterNotificationPreferenceSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function testSwitchesReachTheDeclaredOpenRegisterNotices(): void {
-		$overrides = new class {
+		$overrides = new class implements NotificationPreferencesInterface {
 
 			/**
 			 * Recorded overrides, keyed `<user>|<schema>/<key>`.
@@ -117,18 +123,60 @@ class OpenRegisterNotificationPreferenceSyncTest extends TestCase {
 			public array $written = [];
 
 			/**
-			 * Mirrors OpenRegister's setOverride() signature.
+			 * Mirrors OpenRegister's storeOverride(): the party is the user.
 			 *
-			 * @param string $userId The user.
-			 * @param string $schemaSlug The schema slug.
-			 * @param string $notificationKey The notification key.
-			 * @param array<string, mixed>|null $override The override, or null to clear.
-			 * @param string|null $scope The scope.
+			 * @param PreferenceWrite $write The user, the address and the override (null clears it).
 			 *
 			 * @return void
 			 */
-			public function setOverride(string $userId, string $schemaSlug, string $notificationKey, ?array $override, ?string $scope = null): void {
-				$this->written[$userId . '|' . $schemaSlug . '/' . $notificationKey] = $override;
+			public function storeOverride(PreferenceWrite $write): void {
+				$this->written[$write->party . '|' . $write->address->schemaSlug . '/' . $write->address->notificationKey] = $write->value;
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param string $userId The user.
+			 * @param array  $scopes Scopes.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function getEffectiveForUser(string $userId, array $scopes = []): array {
+				return [];
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param string            $groupId The group.
+			 * @param PreferenceAddress $address The address.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function groupDefaultAt(string $groupId, PreferenceAddress $address): ?array {
+				return null;
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param string            $userId  The user.
+			 * @param PreferenceAddress $address The address.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function overrideAt(string $userId, PreferenceAddress $address): ?array {
+				return null;
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param PreferenceWrite $write The write.
+			 *
+			 * @return void
+			 */
+			public function storeGroupDefault(PreferenceWrite $write): void {
 			}
 		};
 
@@ -178,7 +226,7 @@ class OpenRegisterNotificationPreferenceSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedOverrideDoesNotStopTheOthers(): void {
-		$overrides = new class {
+		$overrides = new class implements NotificationPreferencesInterface {
 
 			/**
 			 * Notices that were written.
@@ -190,19 +238,62 @@ class OpenRegisterNotificationPreferenceSyncTest extends TestCase {
 			/**
 			 * Refuses the decision notice, records the rest.
 			 *
-			 * @param string $userId The user.
-			 * @param string $schemaSlug The schema slug.
-			 * @param string $notificationKey The notification key.
-			 * @param array<string, mixed>|null $override The override, or null to clear.
+			 * @param PreferenceWrite $write The user, the address and the override (null clears it).
 			 *
 			 * @return void
 			 */
-			public function setOverride(string $userId, string $schemaSlug, string $notificationKey, ?array $override): void {
-				if ($schemaSlug === 'decision') {
+			public function storeOverride(PreferenceWrite $write): void {
+				if ($write->address->schemaSlug === 'decision') {
 					throw new \RuntimeException('refused');
 				}
 
-				$this->written[] = $schemaSlug . '/' . $notificationKey;
+				$this->written[] = $write->address->schemaSlug . '/' . $write->address->notificationKey;
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param string $userId The user.
+			 * @param array  $scopes Scopes.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function getEffectiveForUser(string $userId, array $scopes = []): array {
+				return [];
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param string            $groupId The group.
+			 * @param PreferenceAddress $address The address.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function groupDefaultAt(string $groupId, PreferenceAddress $address): ?array {
+				return null;
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param string            $userId  The user.
+			 * @param PreferenceAddress $address The address.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function overrideAt(string $userId, PreferenceAddress $address): ?array {
+				return null;
+			}
+
+			/**
+			 * Not used by the sync.
+			 *
+			 * @param PreferenceWrite $write The write.
+			 *
+			 * @return void
+			 */
+			public function storeGroupDefault(PreferenceWrite $write): void {
 			}
 		};
 

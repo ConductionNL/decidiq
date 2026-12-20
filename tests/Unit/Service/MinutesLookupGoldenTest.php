@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use Throwable;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for the minutes and meeting lookups of the two minutes services.
@@ -56,6 +58,7 @@ use Throwable;
  * @uses   \OCA\Decidiq\Exception\MissingRelationException
  * @uses \OCA\Decidiq\Service\MeetingScopedRecords
  */
+#[UsesClass(RegisterOptions::class)]
 class MinutesLookupGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/minutes-lookup-golden.json';

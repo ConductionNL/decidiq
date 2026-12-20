@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\ImplementationUpdateListener;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions;
@@ -42,6 +43,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Only adopted decisions take updates, and the newest one sets the status.
@@ -243,12 +245,10 @@ final class ImplementationUpdateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutAnEntityIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 		$this->listener(decision: $this->adopted())->handle($event);
-		$this->listener(decision: $this->adopted())->handle(new ObjectCreatedEvent(null));
 
 		self::assertFalse($event->isPropagationStopped());
-		self::assertSame([], $event->getErrors());
 		self::assertSame([], $this->findCalls);
 		self::assertSame([], $this->saved);
 	}//end testASaveWithoutAnEntityIsLeftAlone()
@@ -330,6 +330,7 @@ final class ImplementationUpdateListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatedEvent::class, ImplementationUpdateListener::class], $subscribed);
 		self::assertContains([ObjectCreatingEvent::class, ImplementationUpdateListener::class], $subscribed);

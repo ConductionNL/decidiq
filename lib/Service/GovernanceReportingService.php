@@ -34,7 +34,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Governance reporting aggregation service.
@@ -133,6 +135,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 *
 	 * @return array{success: bool, report: array|null, message: string}
 	 */
+	#[Override]
 	public function generateAnnualReport(string $boardId, int $year): array {
 		if ($boardId === '' || $year < 1900 || $year > 9999) {
 			return ['success' => false, 'report' => null, 'message' => $this->translate(text: 'Choose a board and a valid year.')];
@@ -251,7 +254,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 			}
 
 			return $data;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: GovernanceReportingService::generateAnnualReport failed', ['exception' => $e->getMessage()]);
 			return null;
 		}
@@ -300,7 +303,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 			// OpenRegister's saveObject() returns ObjectEntityInterface — is_object() could
 			// never be false, so this always returned here.
 			return (array)$saved->jsonSerialize();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: GovernanceReportingService failed to persist report',
 				['exception' => $e->getMessage()]
@@ -320,6 +323,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 *
 	 * @return array{success: bool, body: string, contentType: string, message: string}
 	 */
+	#[Override]
 	public function exportReport(string $reportId, string $format = 'json'): array {
 		$format = strtolower($format);
 		if (in_array($format, ['json', 'csv'], true) === false) {
@@ -332,7 +336,12 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 		}
 
 		if ($format === 'csv') {
-			return ['success' => true, 'body' => $this->reportCsv(report: $report), 'contentType' => 'text/csv', 'message' => $this->translate(text: 'Report exported.')];
+			return [
+				'success' => true,
+				'body' => $this->reportCsv(report: $report),
+				'contentType' => 'text/csv',
+				'message' => $this->translate(text: 'Report exported.'),
+			];
 		}
 
 		$body = (string)json_encode($report, (JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
@@ -357,7 +366,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 			}
 
 			return $entity->getObject();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: GovernanceReportingService::exportReport failed', ['exception' => $e->getMessage()]);
 			return $this->translate(text: 'The report could not be loaded.');
 		}
@@ -452,11 +461,12 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 *
 	 * @return array{success: bool, reports: array, count: int}
 	 */
+	#[Override]
 	public function listReports(string $boardId): array {
 		try {
 			$query = ['register' => 'decidiq', 'schema' => self::SCHEMA, 'filters' => ['boardIntegration' => $boardId], 'limit' => 500];
 			$rows = $this->objectService->findAll($query);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: GovernanceReportingService::listReports failed', ['exception' => $e->getMessage()]);
 			return ['success' => false, 'reports' => [], 'count' => 0];
 		}

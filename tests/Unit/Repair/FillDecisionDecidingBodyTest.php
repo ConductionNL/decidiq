@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\Decidiq\Repair\FillDecisionDecidingBody
  * @uses \OCA\Decidiq\Listener\DecisionDecidingBodyListener
+ * @uses \OCA\Decidiq\Service\ObjectRef
  *
  * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
  */

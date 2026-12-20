@@ -152,6 +152,7 @@ import ShieldCheckOutline from 'vue-material-design-icons/ShieldCheckOutline.vue
 import ShieldKeyOutline from 'vue-material-design-icons/ShieldKeyOutline.vue'
 import ShieldLockOutline from 'vue-material-design-icons/ShieldLockOutline.vue'
 import Sitemap from 'vue-material-design-icons/Sitemap.vue'
+import Stamper from 'vue-material-design-icons/Stamper.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
 import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
@@ -312,6 +313,7 @@ export default {
 	ShieldKeyOutline,
 	ShieldLockOutline,
 	Sitemap,
+	Stamper,
 	Star,
 	StoreOutline,
 	SwapHorizontal,

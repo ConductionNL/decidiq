@@ -23,8 +23,8 @@ describe('the Dutch parity gate (REQ-LPCG-001, REQ-LPCG-002)', () => {
 		)
 	})
 
-	it('code-quality.yml runs it as a frontend check leg', () => {
-		const line = read('.github/workflows/code-quality.yml')
+	it('ci.yml runs it as a frontend check leg', () => {
+		const line = read('.github/workflows/ci.yml')
 			.split('\n')
 			.find((l) => l.trim().startsWith('frontend-checks:'))
 		const legs = JSON.parse(

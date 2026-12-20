@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -90,7 +91,10 @@ test.afterAll(async ({ browser, playwright }) => {
  * @param data The item's fields.
  * @return Nothing.
  */
-async function createActionItem(page: Page, data: Record<string, unknown>): Promise<void> {
+async function createActionItem(
+	page: Page,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const resp = await page.request.post(`${APP}/api/action-items`, {
 		headers: await writeHeaders(page),
 		data,
@@ -123,7 +127,7 @@ async function kpi(page: Page, testId: string): Promise<Locator> {
 async function shown(block: Locator): Promise<number> {
 	const value = block.locator('.cn-stats-block__count-value')
 	await expect(value).toBeVisible({ timeout: 30_000 })
-	await block.page().waitForLoadState('networkidle')
+	await block.page().waitForLoadState('domcontentloaded')
 	return Number((await value.textContent())?.trim())
 }
 
@@ -210,7 +214,11 @@ test('the overdue actions counter counts the open items past their due date, in 
  * @param pass The password.
  * @return The page.
  */
-async function signInAs(browser: Browser, user: string, pass: string): Promise<Page> {
+async function signInAs(
+	browser: Browser,
+	user: string,
+	pass: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 	})

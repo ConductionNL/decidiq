@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Read-only context lookups for the guarded decision lifecycle.
@@ -245,7 +246,7 @@ class DecisionContextResolver {
 
 		try {
 			$template = $objectService->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision-template'));
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

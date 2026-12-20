@@ -32,23 +32,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Listener\Registrar;
 
-use OCA\Decidiq\Listener\ConfidentialityLapseListener;
-use OCA\Decidiq\Listener\ConfidentialityPublishedListener;
-use OCA\Decidiq\Listener\AgendaItemChangeListener;
 use OCA\Decidiq\Listener\GoalProgressRefreshListener;
-use OCA\Decidiq\Listener\PlannedAgendaTopicRefreshListener;
-use OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener;
-use OCA\Decidiq\Listener\ImplementationUpdateListener;
-use OCA\Decidiq\Listener\PlanningCycleCreatedListener;
-use OCA\Decidiq\Listener\RatificationPlacementListener;
-use OCA\Decidiq\Listener\RoomSystemFeedListener;
-use OCA\Decidiq\Listener\RoomSystemMessageListener;
-use OCA\Decidiq\Listener\TechnicalQuestionListener;
-use OCA\Decidiq\Listener\GovernanceRoleProjectionListener;
-use OCA\Decidiq\Listener\MeetingFolderListener;
 use OCA\Decidiq\Listener\MinutesApprovedListener;
-use OCA\Decidiq\Listener\AgendaItemConfidentialityListener;
-use OCA\Decidiq\Listener\RatificationPlacedReportListener;
+use OCA\Decidiq\Listener\PlannedAgendaTopicRefreshListener;
+use OCA\Decidiq\Listener\RoomSystemFeedListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -93,7 +80,8 @@ class ObjectListenerRegistrar {
 	}//end __construct()
 
 	/**
-	 * Subscribe every decidiq object-lifecycle listener.
+	 * Subscribe every decidiq object-lifecycle listener, in the order register()
+	 * has always subscribed them.
 	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher
 	 *
@@ -102,27 +90,9 @@ class ObjectListenerRegistrar {
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	public function register(IEventDispatcher $dispatcher): void {
-		$this->subscribeMeetingsAndQuestions(dispatcher: $dispatcher);
-		$this->subscribeRoomSystem(dispatcher: $dispatcher);
-		$this->subscribeCreatedWork(dispatcher: $dispatcher);
-
-		$this->registerGoverningDocuments(dispatcher: $dispatcher);
-
-		// Agenda change notices (#1396). Declared interest is the handler's
-		// own schema guard verbatim, AgendaItemChangeListener::SCHEMA_AGENDA_ITEM.
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $agendaEvent) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $agendaEvent,
-				listener: AgendaItemChangeListener::class,
-				registers: null,
-				schemas: [AgendaItemChangeListener::SCHEMA_AGENDA_ITEM]
-			);
-		}
-
-		$this->subscribeConfidentiality(dispatcher: $dispatcher);
-		$this->subscribeUrgentReport(dispatcher: $dispatcher);
-
+		$this->subscribeAll(dispatcher: $dispatcher, subscriptions: AfterSaveSubscriptions::BEFORE_FEED);
+		$this->subscribeRoomSystemFeed(dispatcher: $dispatcher);
+		$this->subscribeAll(dispatcher: $dispatcher, subscriptions: AfterSaveSubscriptions::AFTER_FEED);
 		$this->subscribeGoalProgress(dispatcher: $dispatcher);
 
 		// Platform-case-system-document-exchange (plt-24): minutes reaching
@@ -138,145 +108,37 @@ class ObjectListenerRegistrar {
 
 		// Before-save guards (SaveGuardSubscriptions): submission deadline,
 		// meeting defaults, submission window and document details.
-		foreach (SaveGuardSubscriptions::ALL as $guard) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $guard['event'],
-				listener: $guard['listener'],
-				registers: null,
-				schemas: $guard['schemas']
-			);
-		}
+		$this->subscribeAll(dispatcher: $dispatcher, subscriptions: SaveGuardSubscriptions::ALL);
 
 	}//end register()
 
 	/**
-	 * Meeting folders, the governance role projection and technical questions,
-	 * in the order register() has always subscribed them.
+	 * Subscribe a table of subscriptions, in its order.
 	 *
-	 * @param IEventDispatcher $dispatcher The event dispatcher.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/nextcloud-integration/spec.md
-	 */
-	private function subscribeMeetingsAndQuestions(IEventDispatcher $dispatcher): void {
-		// Declares its schema interest at subscription time instead of
-		// re-deriving it on every dispatch: the handler's first guard is
-		// `resolveSchemaSlug(...) !== MeetingFolderListener::SCHEMA_MEETING`
-		// (= the `meeting` schema slug). Registered globally it was
-		// constructed and invoked on every object create on the instance —
-		// a larpingapp character create reached `handle()` and bailed at that
-		// guard. No register is declared: schema-only is exactly the guard
-		// the handler already applies, and stays correct if a Decidiq
-		// deployment ever splits meetings across registers.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: MeetingFolderListener::class,
-			registers: null,
-			schemas: ['meeting']
-		);
-
-		// Same narrowing as MeetingFolderListener above. The declared slug lists
-		// are the listener's own constants (a deletion also for a body, whose
-		// scope groups go with it), so the declaration cannot be narrower than
-		// the guard it fronts.
-		foreach ([
-			ObjectCreatedEvent::class => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
-			ObjectUpdatedEvent::class => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
-			ObjectDeletedEvent::class => GovernanceRoleProjectionListener::DELETE_SCHEMAS,
-		] as $rosterEvent => $rosterSchemas) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $rosterEvent,
-				listener: GovernanceRoleProjectionListener::class,
-				registers: null,
-				schemas: $rosterSchemas
-			);
-		}
-
-		// Technical questions (motions-technical-questions-to-officials, mot-17):
-		// assigning tells the official, answering tells the member who asked.
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $questionEvent) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $questionEvent,
-				listener: TechnicalQuestionListener::class,
-				registers: null,
-				schemas: [TechnicalQuestionListener::SCHEMA_AGENDA_ITEM]
-			);
-		}
-	}//end subscribeMeetingsAndQuestions()
-
-	/**
-	 * Planning cycles from a template, pending ratifications and implementation
-	 * progress: work that starts when an object is created.
-	 *
-	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 * @param IEventDispatcher                                                 $dispatcher    The live event dispatcher.
+	 * @param list<array{event: string, listener: string, schemas: list<string>}> $subscriptions The subscriptions.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
-	private function subscribeCreatedWork(IEventDispatcher $dispatcher): void {
-		// A planning cycle made from a template gets its steps
-		// (planning-cycle-generate-from-template, pla-12). Declared interest is
-		// the handler's own schema guard.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: PlanningCycleCreatedListener::class,
-			registers: null,
-			schemas: [PlanningCycleCreatedListener::SCHEMA_PLANNING_CYCLE]
-		);
-
-		// Pending ratifications (urgent-decision-procedure, REQ-004): a new
-		// regular meeting of the ratifying body takes them on its agenda.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: RatificationPlacementListener::class,
-			registers: null,
-			schemas: [RatificationPlacementListener::SCHEMA_MEETING]
-		);
-
-		// Implementation progress (followup-implementation-progress,
-		// REQ-FUP-002): the newest update sets the decision's status.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: ImplementationUpdateListener::class,
-			registers: null,
-			schemas: [ImplementationUpdateListener::SCHEMA_UPDATE]
-		);
-	}//end subscribeCreatedWork()
-
-	/**
-	 * Governing documents (governing-documents-register, REQ-GDR-006): a
-	 * version put in effect writes its date onto its document, which the
-	 * register lists. Declared interest is the version schema.
-	 *
-	 * @param IEventDispatcher $dispatcher The event dispatcher.
-	 *
-	 * @return void
-	 */
-	private function registerGoverningDocuments(IEventDispatcher $dispatcher): void {
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $versionEvent) {
+	private function subscribeAll(IEventDispatcher $dispatcher, array $subscriptions): void {
+		foreach ($subscriptions as $subscription) {
 			$this->subscribe(
 				dispatcher: $dispatcher,
-				event: $versionEvent,
-				listener: GoverningDocumentCurrentDateListener::class,
+				event: $subscription['event'],
+				listener: $subscription['listener'],
 				registers: null,
-				schemas: ['governing-document-versie']
+				schemas: $subscription['schemas']
 			);
 		}
-	}//end registerGoverningDocuments()
+	}//end subscribeAll()
 
 	/**
-	 * Room system messages (live-room-conference-system-link, liv-22): a speaker
-	 * marking or desk vote integriq stored is applied at once. Declared interest
-	 * is the handler's own schema guard.
+	 * The room system feed (live-room-conference-system-link, REQ-RCSL-007):
+	 * the agenda, the speakers and closed rounds' totals go back to the room;
+	 * the feed sends nothing while no room is linked. Its schemas are the keys
+	 * of its own handler map, so it cannot sit in a constant table.
 	 *
 	 * @param IEventDispatcher $dispatcher The dispatcher.
 	 *
@@ -284,17 +146,7 @@ class ObjectListenerRegistrar {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md#requirement-req-rcsl-004-a-speaker-marking-becomes-a-speech-on-the-members-engagement-record
 	 */
-	private function subscribeRoomSystem(IEventDispatcher $dispatcher): void {
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: RoomSystemMessageListener::class,
-			registers: null,
-			schemas: [RoomSystemMessageListener::SCHEMA_MESSAGE]
-		);
-
-		// The agenda, the speakers and closed rounds' totals go back to the
-		// room (REQ-RCSL-007); the feed sends nothing while no room is linked.
+	private function subscribeRoomSystemFeed(IEventDispatcher $dispatcher): void {
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
 			$this->subscribe(
 				dispatcher: $dispatcher,
@@ -304,7 +156,7 @@ class ObjectListenerRegistrar {
 				schemas: array_keys(RoomSystemFeedListener::HANDLERS)
 			);
 		}
-	}//end subscribeRoomSystem()
+	}//end subscribeRoomSystemFeed()
 
 	/**
 	 * Goal progress (goals-linked-to-decisions REQ-013): a contribution that
@@ -333,78 +185,6 @@ class ObjectListenerRegistrar {
 			);
 		}
 	}//end subscribeGoalProgress()
-
-	/**
-	 * Subscribe the confidentiality listeners.
-	 *
-	 * A non-public agenda item closes its papers, and an imposed item
-	 * restriction closes the item (REQ-ACP-003/004). A restriction put to a
-	 * body that does not ratify it lapses (REQ-EMB-021). A lifted restriction
-	 * stops awaiting publication when its target is published (REQ-EMB-006).
-	 *
-	 * @param IEventDispatcher $dispatcher The live event dispatcher.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers
-	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse
-	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
-	 */
-	private function subscribeConfidentiality(IEventDispatcher $dispatcher): void {
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $confidentialityEvent) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $confidentialityEvent,
-				listener: AgendaItemConfidentialityListener::class,
-				registers: null,
-				schemas: [AgendaItemConfidentialityListener::SCHEMA_AGENDA_ITEM, AgendaItemConfidentialityListener::SCHEMA_RESTRICTION]
-			);
-		}
-
-		// Confidentiality lapse (confidentiality-term-and-lapse, REQ-EMB-021):
-		// a meeting that closes without ratifying, or a clerk recording "not
-		// ratified" on the item, lapses the restriction put to the body.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectUpdatedEvent::class,
-			listener: ConfidentialityLapseListener::class,
-			registers: null,
-			schemas: [ConfidentialityLapseListener::SCHEMA_MEETING, ConfidentialityLapseListener::SCHEMA_AGENDA_ITEM]
-		);
-
-		// A lifted restriction stops waiting once its item or decision is
-		// public (embargo-geheimhouding REQ-EMB-006, the awaiting-publication tile).
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectUpdatedEvent::class,
-			listener: ConfidentialityPublishedListener::class,
-			registers: null,
-			schemas: [ConfidentialityPublishedListener::SCHEMA_AGENDA_ITEM, ConfidentialityPublishedListener::SCHEMA_DECISION]
-		);
-	}//end subscribeConfidentiality()
-
-	/**
-	 * A ratification item placed on a meeting sets the urgent decision's
-	 * report date, once (urgent-decisions-register REQ-021).
-	 *
-	 * @param IEventDispatcher $dispatcher The live event dispatcher.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
-	 */
-	private function subscribeUrgentReport(IEventDispatcher $dispatcher): void {
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $placedEvent) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $placedEvent,
-				listener: RatificationPlacedReportListener::class,
-				registers: null,
-				schemas: [RatificationPlacedReportListener::SCHEMA_AGENDA_ITEM]
-			);
-		}
-	}//end subscribeUrgentReport()
 
 	/**
 	 * Register an object-lifecycle listener that declares its interest up front.

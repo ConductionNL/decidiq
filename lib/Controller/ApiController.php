@@ -29,12 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -61,6 +55,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-9
  */
 class ApiController extends CorsJsonController {
+	use HttpStatuses;
 
 	/**
 	 * Map of public REST resource slug → register schema slug.
@@ -198,6 +193,9 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse Paginated list envelope or error
 	 *
+	 * @no-admin-idor-exempt Scoped in OpenRegister: ObjectService::findAll() runs as the session user with RBAC and
+	 *   multitenancy on (defaults _rbac=true, _multitenancy=true), so the list holds only objects that user may read.
+	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
 	 */
@@ -206,24 +204,24 @@ class ApiController extends CorsJsonController {
 	public function index(string $resource): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: Http::STATUS_UNAUTHORIZED);
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
 		}
 
 		$page = (int)$this->request->getParam(key: '_page', default: 1);
 		$limit = (int)$this->request->getParam(key: '_limit', default: 25);
 		if ($this->validPage(page: $page, limit: $limit) === false) {
-			return $this->errorResponse(message: 'Invalid pagination parameters', status: Http::STATUS_BAD_REQUEST);
+			return $this->errorResponse(message: 'Invalid pagination parameters', status: self::STATUS_BAD_REQUEST);
 		}
 
 		$fieldFilters = $this->requestedFilters(resource: $resource);
 		if (is_string($fieldFilters) === true) {
 			return $this->errorResponse(
 				message: "Invalid value for parameter '".$fieldFilters."'",
-				status: Http::STATUS_BAD_REQUEST
+				status: self::STATUS_BAD_REQUEST
 			);
 		}
 
@@ -233,7 +231,7 @@ class ApiController extends CorsJsonController {
 		// request fell into the catch below and returned a 500. Register/schema
 		// are read from inside `filters`; limit/offset are top-level config keys.
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = (new ApiObjects(container: $this->container))->objectService();
 			$offset = (($page - 1) * $limit);
 			$results = $objectService->findAll(
 				[
@@ -247,7 +245,7 @@ class ApiController extends CorsJsonController {
 			$pages = ((int)ceil((float)$total / max(1, $limit)));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController index failed', context: ['resource' => $resource, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		$response = new JSONResponse(
@@ -336,11 +334,7 @@ class ApiController extends CorsJsonController {
 
 		$range = [];
 		foreach ($value as $operator => $bound) {
-			if (in_array($operator, ['gte', 'lte'], true) === false
-				|| is_string($bound) === false
-				|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
-				|| checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4)) === false
-			) {
+			if (in_array($operator, ['gte', 'lte'], true) === false || $this->isDateBound(bound: $bound) === false) {
 				return null;
 			}
 
@@ -355,6 +349,23 @@ class ApiController extends CorsJsonController {
 
 		return $range;
 	}//end dateRange()
+
+	/**
+	 * Whether a raw range bound is a well-formed ISO date or date-time on a real calendar day.
+	 *
+	 * @param mixed $bound The raw bound.
+	 *
+	 * @return bool
+	 */
+	private function isDateBound(mixed $bound): bool {
+		if (is_string($bound) === false
+			|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
+		) {
+			return false;
+		}
+
+		return checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4));
+	}//end isDateBound()
 
 	/**
 	 * The list filters for a resource.
@@ -400,12 +411,32 @@ class ApiController extends CorsJsonController {
 	}//end countOf()
 
 	/**
+	 * The object when it has the decision type the resource stands for, otherwise null.
+	 *
+	 * @param string                    $resource The REST resource slug.
+	 * @param array<string, mixed>|null $object   The serialized object, or null.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function ofResourceType(string $resource, ?array $object): ?array {
+		$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
+		if ($object !== null && $decisionType !== null && ($object['decisionType'] ?? null) !== $decisionType) {
+			return null;
+		}
+
+		return $object;
+	}//end ofResourceType()
+
+	/**
 	 * Retrieve a single entity by id.
 	 *
 	 * @param string $resource The REST resource slug
 	 * @param string $id The entity UUID
 	 *
 	 * @return JSONResponse The serialized entity or error
+	 *
+	 * @no-admin-idor-exempt Scoped in OpenRegister: ApiObjects::find() calls ObjectService::find() as the session
+	 *   user with RBAC on (default _rbac=true); an object the user may not read is refused there.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
 	 */
@@ -414,43 +445,28 @@ class ApiController extends CorsJsonController {
 	public function show(string $resource, string $id): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: Http::STATUS_UNAUTHORIZED);
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-			$object = null;
-			if ($entity !== null) {
-				$object = $entity->jsonSerialize();
-			}
+			$object = (new ApiObjects(container: $this->container))->find(id: $id, schema: $schema);
 
 			// ADR-005: /motions/{id} and /amendments/{id} resolve through the
 			// unified decision schema, so the id alone no longer proves the
 			// resource type — a decision of the wrong type is Not Found here,
 			// exactly as it was when each type had its own schema.
-			$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
-			if ($object !== null
-				&& $decisionType !== null
-				&& ($object['decisionType'] ?? null) !== $decisionType
-			) {
-				$object = null;
-			}
-		} catch (DoesNotExistException) {
-			// OpenRegister throws for an id it has in no table: an unknown id is
-			// Not Found, as a null result is, not a server error.
-			$object = null;
+			$object = $this->ofResourceType(resource: $resource, object: $object);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		if ($object === null) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		}
 
 		$response = new JSONResponse($object);
@@ -483,6 +499,9 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The stored entity, or an error.
 	 *
+	 * @no-admin-idor-exempt Scoped in OpenRegister: write() saves through ObjectService::saveObject() as the session
+	 *   user, whose RBAC refusal (NotAuthorizedException) is answered 403.
+	 *
 	 * @spec openspec/changes/archive/2026-11-24-objection-advisory-committee/specs/objection-advisory-committee/spec.md
 	 */
 	#[NoAdminRequired]
@@ -513,6 +532,9 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The stored entity, or an error.
 	 *
+	 * @no-admin-idor-exempt Scoped in OpenRegister: write() saves through ObjectService::saveObject() as the session
+	 *   user, whose RBAC refusal (NotAuthorizedException) is answered 403.
+	 *
 	 * @spec openspec/changes/archive/2026-11-24-objection-advisory-committee/specs/objection-advisory-committee/spec.md
 	 */
 	#[NoAdminRequired]
@@ -531,7 +553,7 @@ class ApiController extends CorsJsonController {
 	 */
 	private function write(string $resource, ?string $id): JSONResponse {
 		if (in_array($resource, self::RESOURCE_WRITABLE, true) === false) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		// No `?? null` guard here, deliberately: RESOURCE_WRITABLE is a subset of
@@ -543,28 +565,17 @@ class ApiController extends CorsJsonController {
 		$schema = self::RESOURCE_MAP[$resource];
 
 		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: Http::STATUS_UNAUTHORIZED);
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
 		}
 
 		$body = $this->request->getParams();
 		unset($body['resource'], $body['id'], $body['_route']);
 		if ($body === []) {
-			return $this->errorResponse(message: 'Empty body', status: Http::STATUS_BAD_REQUEST);
+			return $this->errorResponse(message: 'Empty body', status: self::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$stored = $objectService->saveObject(
-				object: $body,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-					uuid: $id
-				)
-			);
-		} catch (NotAuthorizedException $e) {
-			// OpenRegister's RBAC refused the acting user (a governance body
-			// they may not change): that is a 403, not a malformed request.
-			return $this->errorResponse(message: $e->getMessage(), status: Http::STATUS_FORBIDDEN);
+			$outcome = (new ApiObjects(container: $this->container))->save(body: $body, schema: $schema, id: $id);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
 			// the same way here, so the message says which fields were rejected
@@ -573,12 +584,17 @@ class ApiController extends CorsJsonController {
 				message: 'ApiController write failed',
 				context: ['resource' => $resource, 'id' => $id, 'exception' => $e]
 			);
-			return $this->errorResponse(message: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
+			return $this->errorResponse(message: $e->getMessage(), status: self::STATUS_BAD_REQUEST);
 		}//end try
 
-		$status = Http::STATUS_CREATED;
+		if (isset($outcome['refused']) === true) {
+			return $this->errorResponse(message: $outcome['refused'], status: self::STATUS_FORBIDDEN);
+		}
+
+		$stored = ($outcome['stored'] ?? null);
+		$status = self::STATUS_CREATED;
 		if ($id !== null) {
-			$status = Http::STATUS_OK;
+			$status = self::STATUS_OK;
 		}
 
 		$response = new JSONResponse($stored, $status);
@@ -606,7 +622,7 @@ class ApiController extends CorsJsonController {
 	public function preflight(string $resource): JSONResponse {
 		unset($resource);
 
-		$response = new JSONResponse([], Http::STATUS_OK);
+		$response = new JSONResponse([], self::STATUS_OK);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;
@@ -628,7 +644,7 @@ class ApiController extends CorsJsonController {
 	public function preflightItem(string $resource, string $id): JSONResponse {
 		unset($resource, $id);
 
-		$response = new JSONResponse([], Http::STATUS_OK);
+		$response = new JSONResponse([], self::STATUS_OK);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;

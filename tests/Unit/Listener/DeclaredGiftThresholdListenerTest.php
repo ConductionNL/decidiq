@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\DeclaredGiftThresholdListener;
 use OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions;
 use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
@@ -237,10 +238,9 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventWithoutAnObjectIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 		$this->listener()->handle($event);
 
-		self::assertSame(expected: [], actual: $event->getModifiedData());
 		self::assertSame(expected: [], actual: $this->asked);
 	}//end testAnEventWithoutAnObjectIsLeftAlone()
 

@@ -173,7 +173,7 @@ class OndermandaatGuardListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateWithoutAnEntityIsLetThrough(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		$this->listener(failure: new RuntimeException(message: 'must not be asked'))->handle(event: $event);
 

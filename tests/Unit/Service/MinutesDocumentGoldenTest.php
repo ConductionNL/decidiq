@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use Throwable;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for the minutes document.
@@ -57,6 +59,7 @@ use Throwable;
  * @uses   \OCA\Decidiq\Exception\MissingObjectException
  * @uses   \OCA\Decidiq\Exception\MissingRelationException
  */
+#[UsesClass(RegisterOptions::class)]
 class MinutesDocumentGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/minutes-document-golden.json';

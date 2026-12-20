@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
@@ -40,6 +41,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Throwable;
 
 /**
  * Controller for process-template management (admin-only).
@@ -122,12 +125,12 @@ class ProcessTemplateController extends Controller {
 		try {
 			$created = $this->templateService->create(template: $params);
 			return new JSONResponse($created, Http::STATUS_CREATED);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: process template create failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['message' => $this->translate(text: 'Failed to create process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -162,16 +165,16 @@ class ProcessTemplateController extends Controller {
 		try {
 			$updated = $this->templateService->update(templateId: $id, template: $params);
 			return new JSONResponse($updated);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: process template update failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['message' => $this->translate(text: 'Failed to update process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -198,12 +201,12 @@ class ProcessTemplateController extends Controller {
 		try {
 			$copy = $this->templateService->duplicate(templateId: $id, newName: $newName);
 			return new JSONResponse($copy, Http::STATUS_CREATED);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: process template duplicate failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['message' => $this->translate(text: 'Failed to duplicate process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -226,12 +229,12 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['success' => true]);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: process template delete failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['message' => $this->translate(text: 'Failed to delete process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}

@@ -15,10 +15,29 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const { browserKnows, pluralFormFor, pluralKey } = require('../../scripts/l10n-plural-rules.js')
+const {
+	browserKnows,
+	pluralFormFor,
+	pluralKey,
+} = require('../../scripts/l10n-plural-rules.js')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
+/**
+ * A source file with its layout folded away: runs of whitespace become one
+ * space, and a call's opening and closing brackets lose the line breaks and
+ * trailing comma a formatter puts around wrapped arguments. What a test reads
+ * is then the call, however the file is wrapped.
+ *
+ * @param {string} path - The file, relative to the app root
+ * @return {string}
+ */
+function code(path) {
+	return read(path)
+		.replace(/\s+/g, ' ')
+		.replace(/\(\s+/g, '(')
+		.replace(/,?\s+\)/g, ')')
+}
 const locales = readdirSync(resolve(root, 'l10n/source'))
 	.filter((f) => f.endsWith('.json') && !f.startsWith('.'))
 	.map((f) => f.slice(0, -5))
@@ -62,14 +81,20 @@ const PAIRS = [
 
 describe('count nouns: states, transitions and sample pages', () => {
 	it('the summary and the sample go through n() with both forms', () => {
-		const editor = read('src/components/processTemplates/StateMachineEditor.vue')
+		const editor = code('src/components/processTemplates/StateMachineEditor.vue')
 		expect(editor).toContain("this.t('decidiq', '{states}, {transitions}'")
-		expect(editor).toContain("this.n('decidiq', '{count} state', '{count} states', this.stateNames.length")
-		expect(editor).toContain("this.n('decidiq', '{count} transition', '{count} transitions', transitions.length")
+		expect(editor).toContain(
+			"this.n('decidiq', '{count} state', '{count} states', this.stateNames.length",
+		)
+		expect(editor).toContain(
+			"this.n('decidiq', '{count} transition', '{count} transitions', transitions.length",
+		)
 		expect(editor).not.toContain('{states} states, {transitions} transitions')
 
-		const settings = read('src/views/settings/AccessibilitySettings.vue')
-		expect(settings).toContain("n('decidiq', '{count} page, {date}', '{count} pages, {date}', view.sampleSize")
+		const settings = code('src/views/settings/AccessibilitySettings.vue')
+		expect(settings).toContain(
+			"n('decidiq', '{count} page, {date}', '{count} pages, {date}', view.sampleSize",
+		)
 	})
 
 	it('every locale has an entry for each pair and for the joining template', () => {
@@ -80,7 +105,8 @@ describe('count nouns: states, transitions and sample pages', () => {
 			for (const [singular, plural] of PAIRS) {
 				for (const count of [0, 1, 2, 5, 11, 21]) {
 					const form = render(loc, singular, plural, count)
-					if (!form || !form.includes('{count}')) missing.push(`${loc} ${singular} n=${count}`)
+					if (!form || !form.includes('{count}'))
+						missing.push(`${loc} ${singular} n=${count}`)
 				}
 			}
 		}

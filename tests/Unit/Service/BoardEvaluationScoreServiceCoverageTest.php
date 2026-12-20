@@ -31,12 +31,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A cycle that cannot be closed answers why and changes nothing.
  *
  * @covers \OCA\Decidiq\Service\BoardEvaluationScoreService
  */
+#[UsesClass(RegisterOptions::class)]
 class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objects;

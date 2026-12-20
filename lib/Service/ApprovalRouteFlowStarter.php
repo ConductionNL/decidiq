@@ -81,7 +81,7 @@ class ApprovalRouteFlowStarter {
 	public function start(array $route, string $decision, ?DateTimeImmutable $now=null): array {
 		$route = $this->prepare->withSubstitutes(route: $route, now: ($now ?? new DateTimeImmutable()));
 
-		return $this->run(route: $route, subject: $decision, on: new ApprovalFlowSubject());
+		return $this->run(route: $route, subject: $decision, home: new ApprovalFlowSubject());
 	}//end start()
 
 	/**
@@ -105,7 +105,7 @@ class ApprovalRouteFlowStarter {
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function send(array $route, array $request): array {
-		$on = $this->subjectFor(
+		$home = $this->subjectFor(
 			schema: (string)($request['subjectSchema'] ?? ApprovalFlowSubject::DECISION_SCHEMA),
 			register: (string)($request['subjectRegister'] ?? '')
 		);
@@ -113,7 +113,7 @@ class ApprovalRouteFlowStarter {
 		$route = $this->prepare->forFlow(route: $route, request: $request);
 		$route = $this->prepare->withSubstitutes(route: $route, now: $this->prepare->nowOf(request: $request));
 
-		return $this->run(route: $route, subject: (string)($request['subject'] ?? ''), on: $on);
+		return $this->run(route: $route, subject: (string)($request['subject'] ?? ''), home: $home);
 	}//end send()
 
 	/**
@@ -121,7 +121,7 @@ class ApprovalRouteFlowStarter {
 	 *
 	 * @param array<string, mixed> $route   The route, ready to compile, its substitutes added.
 	 * @param string               $subject The subject's uuid.
-	 * @param ApprovalFlowSubject  $on      Where the subject lives and what it declares.
+	 * @param ApprovalFlowSubject  $home    Where the subject lives and what it declares.
 	 *
 	 * @return array{run: string, flow: string} The run and the flow it runs.
 	 *
@@ -130,13 +130,13 @@ class ApprovalRouteFlowStarter {
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	private function run(array $route, string $subject, ApprovalFlowSubject $on): array {
+	private function run(array $route, string $subject, ApprovalFlowSubject $home): array {
 		$register = '';
-		if ($on->register !== ApprovalFlowSubject::DECISION_REGISTER) {
-			$register = $on->register;
+		if ($home->register !== ApprovalFlowSubject::DECISION_REGISTER) {
+			$register = $home->register;
 		}
 
-		$current = $this->store->findSubject(uuid: $subject, schema: $on->schema, register: $register);
+		$current = $this->store->findSubject(uuid: $subject, schema: $home->schema, register: $register);
 		if ($current === null) {
 			throw new RuntimeException('The subject to send for approval was not found.');
 		}
@@ -145,11 +145,11 @@ class ApprovalRouteFlowStarter {
 
 		// Compiled BEFORE anything is stored, so a route that cannot run is
 		// refused without leaving a flow or a half-written subject behind.
-		$document = $this->compiler->compile(route: $route, subject: $on);
+		$document = $this->compiler->compile(route: $route, subject: $home);
 		$flowId   = $this->gateway->publishedFlowFor(document: $document);
-		$runId    = $this->gateway->startRun(flowId: $flowId, subject: $subject, on: $on);
+		$runId    = $this->gateway->startRun(flowId: $flowId, subject: $subject, home: $home);
 
-		$recorded = $on->writable(
+		$recorded = $home->writable(
 			values: [
 				'approvalRun'          => $runId,
 				'approvalRoute'        => (string)($route['id'] ?? ($route['@self']['id'] ?? '')),
@@ -159,7 +159,7 @@ class ApprovalRouteFlowStarter {
 			]
 		);
 		if ($recorded !== [] && $register === '') {
-			$this->store->patch(schema: $on->schema, data: $recorded, uuid: $subject);
+			$this->store->patch(schema: $home->schema, data: $recorded, uuid: $subject);
 		}
 
 		return ['run' => $runId, 'flow' => $flowId];

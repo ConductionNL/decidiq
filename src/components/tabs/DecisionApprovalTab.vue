@@ -112,7 +112,8 @@ export default {
 					this.objectId,
 				)
 				this.risk = riskSummary(decision)
-				this.onFlowRoute = decision?.approvalEngine === 'flow' && !!decision?.approvalRun
+				this.onFlowRoute =
+					decision?.approvalEngine === 'flow' && !!decision?.approvalRun
 			} catch {
 				this.risk = null
 				this.onFlowRoute = false

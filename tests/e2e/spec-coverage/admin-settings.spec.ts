@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * @e2e openspec/specs/admin-settings/spec.md#import-members-from-a-nextcloud-group
  * @e2e openspec/specs/admin-settings/spec.md#import-members-from-csv
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

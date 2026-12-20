@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -61,10 +61,16 @@ async function seedMeeting(page: Page, name: string, date: string) {
  */
 async function openMeetings(page: Page): Promise<void> {
 	await page.goto(`${APP_BASE}/meetings`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: 'Meetings', level: 1 }).or(
-		page.getByRole('heading', { name: 'Meetings' }),
-	).first()).toBeVisible({ timeout: 60_000 })
-	await page.getByRole('button', { name: /^All\b/ }).first().click()
+	await expect(
+		page
+			.getByRole('heading', { name: 'Meetings', level: 1 })
+			.or(page.getByRole('heading', { name: 'Meetings' }))
+			.first(),
+	).toBeVisible({ timeout: 60_000 })
+	await page
+		.getByRole('button', { name: /^All\b/ })
+		.first()
+		.click()
 	await page.getByPlaceholder('Search in this list').fill(tag)
 }
 
@@ -104,7 +110,11 @@ test('the date column sorts both ways', async ({ page }) => {
 	const header = page.getByRole('columnheader', { name: /Date and time/ })
 	// Click until the header reports ascending, then read the order the
 	// dates give: the council meeting (10 April) before the ALV (11 April).
-	for (let i = 0; i < 3 && (await header.getAttribute('aria-sort')) !== 'ascending'; i++) {
+	for (
+		let i = 0;
+		i < 3 && (await header.getAttribute('aria-sort')) !== 'ascending';
+		i++
+	) {
 		await header.click()
 	}
 	await expect(header).toHaveAttribute('aria-sort', 'ascending')
@@ -130,8 +140,14 @@ test('the create dialog names what is missing and creates nothing until it is fi
 	await expect(dialog.getByText(/Fill in: .*Start date.*Title/)).toBeVisible()
 
 	await dialog.getByLabel('Start date', { exact: true }).fill('2098-05-20T19:30')
-	await pickFirstOptionByKeyboard(page, dialog.getByLabel('Meeting type', { exact: true }))
-	await pickFirstOptionByKeyboard(page, dialog.getByLabel('Attendance mode', { exact: true }))
+	await pickFirstOptionByKeyboard(
+		page,
+		dialog.getByLabel('Meeting type', { exact: true }),
+	)
+	await pickFirstOptionByKeyboard(
+		page,
+		dialog.getByLabel('Attendance mode', { exact: true }),
+	)
 	// Title still empty: still refused, and the hint now names only the title.
 	await expect(create).toBeDisabled()
 	await expect(dialog.getByText(/Fill in: Title$/)).toBeVisible()
@@ -142,9 +158,12 @@ test('the create dialog names what is missing and creates nothing until it is fi
 	await create.click()
 	await expect(dialog).toBeHidden({ timeout: 30_000 })
 	await openMeetings(page)
-	await expect(rows(page).filter({ hasText: 'Nieuw via dialoog' })).toHaveCount(1, {
-		timeout: 60_000,
-	})
+	await expect(rows(page).filter({ hasText: 'Nieuw via dialoog' })).toHaveCount(
+		1,
+		{
+			timeout: 60_000,
+		},
+	)
 
 	// Persisted: the register has it. Its id goes into the ledger for teardown.
 	const found = await page.request.get(
@@ -152,8 +171,9 @@ test('the create dialog names what is missing and creates nothing until it is fi
 		{ headers: { 'OCS-APIRequest': 'true' } },
 	)
 	expect(found.status()).toBe(200)
-	const match = ((await found.json()).results as Array<Record<string, any>>)
-		.filter((row) => row.title === title)
+	const match = (
+		(await found.json()).results as Array<Record<string, any>>
+	).filter((row) => row.title === title)
 	expect(match).toHaveLength(1)
 	ledger.created.meeting = [...(ledger.created.meeting ?? []), idOf(match[0])]
 })
@@ -181,7 +201,9 @@ test('editing a meeting saves the new title and the page shows it', async ({
 }) => {
 	const meeting = await seedMeeting(page, 'Te bewerken', '2098-06-02T19:00:00Z')
 	await page.goto(`${APP_BASE}/meetings/${idOf(meeting)}`)
-	await expect(page.getByRole('heading', { name: `${tag} Te bewerken` })).toBeVisible({
+	await expect(
+		page.getByRole('heading', { name: `${tag} Te bewerken` }),
+	).toBeVisible({
 		timeout: 60_000,
 	})
 	await page.getByRole('button', { name: 'Edit' }).first().click()

@@ -121,6 +121,7 @@ class HealthControllerEngineTest extends TestCase {
 	 * A healthy engine answer is reported as connected, with the engine's status code and version.
 	 *
 	 * @return void
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-health-check-response-structure
 	 */
 	public function testAHealthyEngineIsConnected(): void {
 		$result = (object)['status' => 'ok', 'checks' => ['openregister' => 'ok'], 'httpStatusCode' => 200];

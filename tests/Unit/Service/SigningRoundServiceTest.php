@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Tests\Support\AddFileArgs;
 
 /**
  * Tests for SigningRoundService.
@@ -131,7 +132,8 @@ class SigningRoundServiceTest extends TestCase {
 
 		$fileService = $this->createMock(FileService::class);
 		$fileService->method('addFile')->willReturnCallback(
-			function (ObjectEntity|string $objectEntity, string $fileName, mixed $content) {
+			function (mixed ...$args) {
+				['objectEntity' => $objectEntity, 'fileName' => $fileName, 'content' => $content] = AddFileArgs::of(args: $args);
 				$this->files[] = ['object' => $objectEntity, 'fileName' => $fileName, 'content' => $content];
 				return $this->createMock(File::class);
 			}

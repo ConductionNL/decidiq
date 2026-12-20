@@ -4,7 +4,7 @@
  * Unit tests for LegalRemedyResolver's refusals of unusable remedies and the
  * wording of terms in days and in a single week.
  *
- * @spec openspec/specs/legal-remedies/spec.md
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.

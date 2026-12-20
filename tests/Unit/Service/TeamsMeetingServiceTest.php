@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The digital Commissie Ruimte of 16 April gets a Teams meeting through the
@@ -51,6 +53,7 @@ use RuntimeException;
  * @uses \OCA\Decidiq\Exception\TeamsMeetingRefusedException
  * @uses \OCA\Decidiq\Support\FleetAppId
  */
+#[UsesClass(RegisterOptions::class)]
 final class TeamsMeetingServiceTest extends TestCase {
 	/**
 	 * When the griffier creates the Teams meeting.

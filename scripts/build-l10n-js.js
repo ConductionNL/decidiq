@@ -216,7 +216,9 @@ function localeNames() {
 		.map((f) => f.slice(0, -5))
 		.sort()
 	if (locales.length === 0) {
-		console.error('l10n/source/ holds no <locale>.json catalogue to generate from')
+		console.error(
+			'l10n/source/ holds no <locale>.json catalogue to generate from',
+		)
 		process.exit(1)
 	}
 	return locales
@@ -300,12 +302,24 @@ function syncLocale(locale, run) {
 	const doc = { ...source, pluralForm: source.pluralForm || pluralFormFor(locale) }
 	// Per locale, from that locale's own keys: a catalogue can carry a key
 	// English lacks, and PHP translates it all the same.
-	const backendKeys = new Set(run.backend.backendKeys(Object.keys(doc.translations), run.literals))
+	const backendKeys = new Set(
+		run.backend.backendKeys(Object.keys(doc.translations), run.literals),
+	)
 	const kept = backendEntries(doc.translations, backendKeys)
-	syncFile(`l10n/${locale}.json`, renderBackendJson(doc, kept), Object.keys(kept).length, run)
+	syncFile(
+		`l10n/${locale}.json`,
+		renderBackendJson(doc, kept),
+		Object.keys(kept).length,
+		run,
+	)
 
 	const served = { ...doc, translations: browserEntries(locale, doc.translations) }
-	syncFile(`l10n/${locale}.js`, renderJs(run.id, served), Object.keys(served.translations).length, run)
+	syncFile(
+		`l10n/${locale}.js`,
+		renderJs(run.id, served),
+		Object.keys(served.translations).length,
+		run,
+	)
 }
 
 /**
@@ -328,7 +342,9 @@ function main() {
 	if (run.stale.length > 0) {
 		console.error('')
 		console.error(`Stale generated catalogue: ${run.stale.join(', ')}`)
-		console.error('Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.')
+		console.error(
+			'Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.',
+		)
 		process.exit(1)
 	}
 }
@@ -337,4 +353,10 @@ if (require.main === module) {
 	main()
 }
 
-module.exports = { backendEntries, browserEntries, isIdentity, renderJs, SOURCE_LOCALE }
+module.exports = {
+	backendEntries,
+	browserEntries,
+	isIdentity,
+	renderJs,
+	SOURCE_LOCALE,
+}

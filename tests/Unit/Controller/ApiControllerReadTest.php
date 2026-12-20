@@ -32,6 +32,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Controller\ApiObjects;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * `GET /api/v1/{resource}` and `GET /api/v1/{resource}/{id}`: unknown
@@ -40,7 +43,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @covers \OCA\Decidiq\Controller\ApiController
  * @uses   \OCA\Decidiq\Controller\CorsJsonController
+ * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  */
+#[UsesClass(ApiObjects::class)]
+#[UsesClass(RegisterOptions::class)]
 class ApiControllerReadTest extends TestCase {
 
 	/**

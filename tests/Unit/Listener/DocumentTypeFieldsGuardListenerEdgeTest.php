@@ -97,7 +97,7 @@ class DocumentTypeFieldsGuardListenerEdgeTest extends TestCase {
 	public function testOtherEventsAndEmptyEventsPass(): void {
 		$this->objectService->expects(self::never())->method('findAll');
 		$this->objectService->expects(self::never())->method('find');
-		$empty = new ObjectCreatingEvent(null);
+		$empty = new Event();
 
 		$this->guard->handle(new Event());
 		$this->guard->handle($empty);

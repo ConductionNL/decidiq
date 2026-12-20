@@ -157,7 +157,6 @@ class GovernanceRoleProjectionListenerRosterTest extends TestCase {
 		$this->projector->expects(self::never())->method('removeBody');
 
 		$this->listener->handle(new Event());
-		$this->listener->handle(new ObjectCreatedEvent(null));
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '14', payload: ['title' => 'Raad'])));
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(schemaId: '99', payload: ['user' => 'alice'])));
 	}//end testNothingElseIsReconciled()

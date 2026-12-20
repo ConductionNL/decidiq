@@ -28,7 +28,12 @@
 					data-testid="meeting-live-lifecycle"
 					:label="meetingLifecycleLabel(meeting.lifecycle || 'opened')"
 					:colorKey="meeting.lifecycle || 'opened'"
-					:colorMap="{ opened: 'success', paused: 'warning', adjourned: 'warning', closed: 'default' }" />
+					:colorMap="{
+						opened: 'success',
+						paused: 'warning',
+						adjourned: 'warning',
+						closed: 'default',
+					}" />
 				<NcButton
 					data-testid="meeting-live-back"
 					:aria-label="t('decidiq', 'Back to meeting detail')"

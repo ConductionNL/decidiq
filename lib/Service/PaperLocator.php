@@ -33,6 +33,7 @@ use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Locates a paper and the meeting it belongs to.
@@ -112,7 +113,7 @@ class PaperLocator {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: meeting of a paper unreadable; stamping it', ['meetingId' => $meetingId, 'exception' => $e->getMessage()]);
 			return [];
 		}
@@ -169,7 +170,7 @@ class PaperLocator {
 		foreach ($this->mountCache->getMountsForFileId($fileId) as $mount) {
 			try {
 				$file = $this->rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->debug('Decidiq: paper not reachable through a mount', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
 				continue;
 			}
@@ -201,7 +202,7 @@ class PaperLocator {
 
 		try {
 			return strcasecmp($file->getParent()->getName(), trim($objectId)) === 0;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return false;
 		}
 	}//end inObjectFolder()

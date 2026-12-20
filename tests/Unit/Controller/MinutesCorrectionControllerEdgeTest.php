@@ -34,12 +34,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for MinutesCorrectionController at its edges.
  *
  * @covers \OCA\Decidiq\Controller\MinutesCorrectionController
  */
+#[UsesClass(RegisterOptions::class)]
 class MinutesCorrectionControllerEdgeTest extends TestCase {
 
 	/**

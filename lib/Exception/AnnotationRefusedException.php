@@ -25,13 +25,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * An annotation write refused for its content.
  *
  * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
-class AnnotationRefusedException extends \RuntimeException {
+class AnnotationRefusedException extends RuntimeException {
 
 	/**
 	 * The English source sentence, before its values are filled in.

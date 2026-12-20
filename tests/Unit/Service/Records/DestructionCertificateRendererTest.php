@@ -54,6 +54,8 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for rendering OpenRegister's verklaring van vernietiging.
@@ -66,6 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Exception\DossierRefusedException
  * @uses   \OCA\Decidiq\Service\SystemObjectStore
  */
+#[UsesClass(RegisterOptions::class)]
 class DestructionCertificateRendererTest extends TestCase {
 
 	private const DOSSIER = '7a1f0a10-0000-4000-8000-0000000000d1';

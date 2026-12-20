@@ -25,7 +25,9 @@ namespace OCA\Decidiq\BackgroundJob;
 use DateTimeImmutable;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The interval is the release granularity: a document opens to the wider
@@ -73,10 +75,11 @@ class DocumentEmbargoReleaseJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$result = $this->release->sweep(now: new DateTimeImmutable('@' . $this->time->getTime()));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: the document embargo release failed', ['reason' => $e->getMessage()]);
 			return;
 		}

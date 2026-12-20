@@ -36,7 +36,9 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Reconciles a body's OR RBAC scopes on Participant/Membership writes.
@@ -91,6 +93,7 @@ class GovernanceRoleProjectionListener implements IEventListener {
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-a-body-scope-group-exists-only-while-it-has-members-req-rbac-009
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
@@ -117,7 +120,7 @@ class GovernanceRoleProjectionListener implements IEventListener {
 			}
 
 			$this->projector->reconcileFromMemberRow($row);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail soft: scope projection must never break the object write path.
 			$this->logger->warning(
 				'Decidiq: governance role projection listener failed',

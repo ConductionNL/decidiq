@@ -3,7 +3,7 @@
 /**
  * Unit tests for MinutesRecordReader: reading minutes and the meeting they belong to.
  *
- * @spec openspec/specs/minutes-management/spec.md
+ * @spec openspec/specs/resolution-minutes/spec.md
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.

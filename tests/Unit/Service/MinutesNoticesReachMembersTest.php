@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Service\InAppNoticeSender;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Body 1 has chair Anna, secretary Bert, member Cees and former chair Oud;
@@ -56,6 +58,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Decidiq\Service\AlvDraftRun
  * @uses \OCA\Decidiq\Service\OpenRegisterNotificationPreferenceSync
  */
+#[UsesClass(InAppNoticeSender::class)]
 class MinutesNoticesReachMembersTest extends TestCase {
 
 	/**

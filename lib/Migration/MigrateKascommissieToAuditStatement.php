@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -86,6 +87,7 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -98,6 +100,7 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq kascommissie verklaringen onto the generic audit statement';
 
@@ -118,6 +121,7 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	 *
 	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
 		$runner->run(output: $output, migrateAll: $this->migrateAll(...));

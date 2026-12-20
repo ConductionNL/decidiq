@@ -32,6 +32,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use ZipArchive;
@@ -312,6 +313,7 @@ class ExportBundleWriter implements ExportBundleWriterInterface {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function removePages(string $uid, array $pages): void {
 		if ($pages === []) {
 			return;

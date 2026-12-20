@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e openspec/specs/decision-management/spec.md#available-transitions-are-exposed-for-the-current-state
  * @e2e openspec/specs/decision-management/spec.md#state-machine-visualization-highlights-the-current-state
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 

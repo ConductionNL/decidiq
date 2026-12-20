@@ -33,6 +33,7 @@ use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The day cache of stamped papers.
@@ -89,7 +90,7 @@ class WatermarkCache {
 			return $this->appData->getFolder(self::FOLDER)->getFile($name)->getContent();
 		} catch (NotFoundException) {
 			return null;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: watermark cache unreadable', ['exception' => $e->getMessage()]);
 			return null;
 		}
@@ -108,7 +109,7 @@ class WatermarkCache {
 	public function put(string $name, string $content): void {
 		try {
 			$this->folder()->newFile($name, $content);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: watermark cache not written', ['exception' => $e->getMessage()]);
 		}
 	}//end put()
@@ -138,7 +139,7 @@ class WatermarkCache {
 			try {
 				$file->delete();
 				$removed++;
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: an old watermarked copy could not be removed', ['exception' => $e->getMessage()]);
 			}
 		}

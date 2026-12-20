@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Files\File;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * OpenRegister names an object's folder after its uuid, so a file's parent
@@ -71,7 +72,7 @@ class PaperFolderOwner {
 	public function ownerOf(File $node): ?array {
 		try {
 			$folderName = $node->getParent()->getName();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -81,7 +82,7 @@ class PaperFolderOwner {
 
 		try {
 			$found = $this->objectService->find(id: $folderName, options: new ObjectFindOptions(register: 'decidiq'), _rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: no decidiq object for a paper folder', ['folder' => $folderName, 'error' => $e->getMessage()]);
 			return null;
 		}

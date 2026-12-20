@@ -30,6 +30,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * @covers \OCA\Decidiq\Listener\DocumentTypeFieldsGuardListener
@@ -198,6 +199,7 @@ class DocumentTypeFieldsGuardListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, DocumentTypeFieldsGuardListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, DocumentTypeFieldsGuardListener::class], $subscribed);

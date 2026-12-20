@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * @e2e openspec/specs/meeting-management/spec.md#generate-a-meeting-series-from-a-recurrence-pattern
  * @e2e openspec/specs/meeting-management/spec.md#convocation-records-per-recipient-delivery-status
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 import { becomesVisible } from '../becomes-visible.js'

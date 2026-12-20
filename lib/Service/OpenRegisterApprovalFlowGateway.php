@@ -28,10 +28,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use DateTimeInterface;
 use OCP\IUserSession;
 use Override;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Stores, publishes and runs compiled approval routes in OpenRegister.
@@ -119,7 +121,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @param string              $flowId  The flow.
 	 * @param string              $subject The subject's uuid.
-	 * @param ApprovalFlowSubject $on      Where the subject lives; a decision by default.
+	 * @param ApprovalFlowSubject $home    Where the subject lives; a decision by default.
 	 *
 	 * @return string The run's uuid.
 	 *
@@ -129,10 +131,10 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[Override]
-	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string {
+	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $home=new ApprovalFlowSubject()): string {
 		$class = $this->optionsClass(name: self::QUEUE_OPTIONS);
 		$options = new $class(
-			subject: ['uuid' => $subject, 'register' => $on->register, 'schema' => $on->schema],
+			subject: ['uuid' => $subject, 'register' => $home->register, 'schema' => $home->schema],
 			trigger: 'manual',
 			context: ['source' => 'decidiq-approval-route'],
 			user: $this->userSession->getUser()?->getUID()
@@ -172,7 +174,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			if (is_object($found) === true && method_exists($found, 'getProperties') === true) {
 				$properties = array_keys((array)$found->getProperties());
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$properties = [];
 		}
 
@@ -193,12 +195,32 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		$open = [];
 		foreach ($this->routeTasksOn(subject: $subject) as $task) {
 			if ($task['terminal'] === false) {
-				$open[] = $task;
+				$open[] = self::openTaskRow(task: $task);
 			}
 		}
 
 		return $open;
 	}//end openRouteTasksOn()
+
+	/**
+	 * The contract's row shape of an open task; the full row is routeTasksOn()'s.
+	 *
+	 * @param array<string, mixed> $task A task row from routeTasksOn().
+	 *
+	 * @return array{run: string, flow: string, node: string, title: string, assignee: string, dueAt: string}
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	private static function openTaskRow(array $task): array {
+		return [
+			'run'      => (string)$task['run'],
+			'flow'     => (string)$task['flow'],
+			'node'     => (string)$task['node'],
+			'title'    => (string)$task['title'],
+			'assignee' => (string)$task['assignee'],
+			'dueAt'    => (string)$task['dueAt'],
+		];
+	}//end openTaskRow()
 
 	/**
 	 * Every task approval-route runs raised on one subject, open and finished, oldest first.
@@ -259,6 +281,40 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	}//end routeTasksOn()
 
 	/**
+	 * The `<run>|<node>` keys of the task rows that are still open.
+	 *
+	 * @param list<array<string, mixed>> $rows The task rows already read.
+	 *
+	 * @return array<string, true> The open node keys.
+	 */
+	private function openNodeKeys(array $rows): array {
+		$open = [];
+		foreach ($rows as $row) {
+			if ($row['terminal'] === false) {
+				$open[$row['run'].'|'.$row['node']] = true;
+			}
+		}
+
+		return $open;
+	}
+
+	/**
+	 * Node id to label for a flow's nodes.
+	 *
+	 * @param array<array-key, mixed> $nodes The flow's nodes.
+	 *
+	 * @return array<string, string> The labels by node id.
+	 */
+	private function nodeLabels(array $nodes): array {
+		$labels = [];
+		foreach ($nodes as $node) {
+			$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
+		}
+
+		return $labels;
+	}
+
+	/**
 	 * The steps an approval run waits on that have no task: a committee step waits on a meeting, not a person.
 	 *
 	 * Read from the subject's active approval runs: every step node holding a
@@ -277,14 +333,8 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			return [];
 		}
 
-		$openNodes = [];
-		foreach ($rows as $row) {
-			if ($row['terminal'] === false) {
-				$openNodes[$row['run'].'|'.$row['node']] = true;
-			}
-		}
-
-		$waiting = [];
+		$openNodes = $this->openNodeKeys(rows: $rows);
+		$waiting   = [];
 		foreach ($this->service(name: self::RUN_MAPPER)->findActive(new $scopeClass(subject: $subject)) as $run) {
 			$runId = (string)$run->getUuid();
 			$flow  = $this->flowOfRun(flowId: (string)$run->getFlowId());
@@ -292,11 +342,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 				continue;
 			}
 
-			$labels = [];
-			foreach ((array)($flow->getNodes() ?? []) as $node) {
-				$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
-			}
-
+			$labels = $this->nodeLabels(nodes: (array)($flow->getNodes() ?? []));
 			$resume = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
 			foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
 				$node = (string)$node;
@@ -442,8 +488,8 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 * @return string The moment.
 	 */
 	private static function moment(mixed $value): string {
-		if ($value instanceof \DateTimeInterface) {
-			return $value->format(\DateTimeInterface::ATOM);
+		if ($value instanceof DateTimeInterface) {
+			return $value->format(DateTimeInterface::ATOM);
 		}
 
 		return '';

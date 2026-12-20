@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -136,7 +137,9 @@ async function dashboardWidget(page: Page, testId: string): Promise<Locator> {
  * @return The testids.
  */
 async function order(rows: Locator): Promise<string[]> {
-	return rows.evaluateAll((els) => els.map((e) => e.getAttribute('data-testid') ?? ''))
+	return rows.evaluateAll((els) =>
+		els.map((e) => e.getAttribute('data-testid') ?? ''),
+	)
 }
 
 /**
@@ -147,7 +150,11 @@ async function order(rows: Locator): Promise<string[]> {
  * @param pass The password.
  * @return The page.
  */
-async function signInAs(browser: Browser, user: string, pass: string): Promise<Page> {
+async function signInAs(
+	browser: Browser,
+	user: string,
+	pass: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 	})
@@ -161,7 +168,7 @@ async function signInAs(browser: Browser, user: string, pass: string): Promise<P
 }
 
 // @e2e dashboard::display-current-users-open-action-items
-test('my action items lists the user\'s open items by due date, marks the overdue one, and leaves the rest out', async ({
+test("my action items lists the user's open items by due date, marks the overdue one, and leaves the rest out", async ({
 	page,
 }) => {
 	const item = (title: string, data: Record<string, unknown>) =>
@@ -204,7 +211,8 @@ test('my action items lists the user\'s open items by due date, marks the overdu
 
 	// Sorted by due date ascending.
 	const ids = await order(widget.locator('[data-testid^="my-action-item-row-"]'))
-	const at = (o: Record<string, any>) => ids.indexOf(`my-action-item-row-${idOf(o)}`)
+	const at = (o: Record<string, any>) =>
+		ids.indexOf(`my-action-item-row-${idOf(o)}`)
 	expect(at(late)).toBeLessThan(at(soon))
 	expect(at(soon)).toBeLessThan(at(later))
 
@@ -217,10 +225,19 @@ test('my action items lists the user\'s open items by due date, marks the overdu
 	await expect(badges(row(soon))).toHaveText(['in-progress'])
 	await expect(row(soon)).not.toHaveClass(/dashboard-list-widget__row--overdue/)
 	await expect(badges(row(later))).toHaveText(['open'])
-	for (const [o, days] of [[late, -3], [soon, 2], [later, 9]] as const) {
+	for (const [o, days] of [
+		[late, -3],
+		[soon, 2],
+		[later, 9],
+	] as const) {
 		const dueIso = due(days)
-		const shown = await page.evaluate((d) => new Date(d).toLocaleDateString(), dueIso)
-		await expect(row(o).locator('.dashboard-list-widget__meta')).toHaveText(shown)
+		const shown = await page.evaluate(
+			(d) => new Date(d).toLocaleDateString(),
+			dueIso,
+		)
+		await expect(row(o).locator('.dashboard-list-widget__meta')).toHaveText(
+			shown,
+		)
 	}
 })
 
@@ -245,7 +262,9 @@ test('my action items shows its empty state to a user with nothing assigned', as
 		'No action items assigned to you',
 		{ timeout: 30_000 },
 	)
-	await expect(widget.locator('[data-testid^="my-action-item-row-"]')).toHaveCount(0)
+	await expect(widget.locator('[data-testid^="my-action-item-row-"]')).toHaveCount(
+		0,
+	)
 	await page.context().close()
 })
 
@@ -283,21 +302,32 @@ test('upcoming meetings lists scheduled meetings by date with their body, flags 
 	await expect(row(draft)).toHaveCount(0)
 
 	const ids = await order(widget.locator('[data-testid^="upcoming-meeting-row-"]'))
-	const at = (o: Record<string, any>) => ids.indexOf(`upcoming-meeting-row-${idOf(o)}`)
+	const at = (o: Record<string, any>) =>
+		ids.indexOf(`upcoming-meeting-row-${idOf(o)}`)
 	expect(at(first)).toBeLessThan(at(second))
 	expect(at(second)).toBeLessThan(at(third))
 
 	// Only the meeting inside 24 hours carries the urgency highlight.
 	await expect(row(first)).toHaveClass(/dashboard-list-widget__row--urgent/)
-	await expect(row(first).locator('.dashboard-list-widget__badge--urgent')).toBeVisible()
+	await expect(
+		row(first).locator('.dashboard-list-widget__badge--urgent'),
+	).toBeVisible()
 	for (const o of [second, third]) {
 		await expect(row(o)).not.toHaveClass(/dashboard-list-widget__row--urgent/)
-		await expect(row(o).locator('.dashboard-list-widget__badge--urgent')).toHaveCount(0)
+		await expect(
+			row(o).locator('.dashboard-list-widget__badge--urgent'),
+		).toHaveCount(0)
 	}
 
 	// Title, date, body name and agenda-item count on every row.
-	for (const [o, title] of [[first, 'Raad 1'], [second, 'Raad 2'], [third, 'Raad 3']] as const) {
-		await expect(row(o).locator('.dashboard-list-widget__title')).toHaveText(`${tag}-${title}`)
+	for (const [o, title] of [
+		[first, 'Raad 1'],
+		[second, 'Raad 2'],
+		[third, 'Raad 3'],
+	] as const) {
+		await expect(row(o).locator('.dashboard-list-widget__title')).toHaveText(
+			`${tag}-${title}`,
+		)
 		await expect(row(o)).toContainText(`${tag} Gemeenteraad Zuidwaard`)
 		await expect(row(o)).toContainText(/\d+ agenda items/)
 		await expect(row(o).locator('.dashboard-list-widget__date')).not.toBeEmpty()

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
+use Throwable;
 
 /**
  * The incoming roster is the list the member import reads (a CSV or a
@@ -155,7 +156,7 @@ class RosterTurnoverService {
 
 		try {
 			return $this->objectService->find(id: $bodyId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'governance-body')) !== null;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return false;
 		}
 	}//end bodyExists()

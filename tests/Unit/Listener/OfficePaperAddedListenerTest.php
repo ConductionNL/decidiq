@@ -37,6 +37,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Listener\PaperFolderOwner;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\Listener\OfficePaperAddedListener
@@ -50,6 +52,7 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
  */
+#[UsesClass(PaperFolderOwner::class)]
 class OfficePaperAddedListenerTest extends TestCase {
 
 	/**

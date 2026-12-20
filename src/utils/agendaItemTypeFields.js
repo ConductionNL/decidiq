@@ -1,4 +1,4 @@
-/**
+/*!
  * Pure helpers for the fields an agenda item type declares (#1393).
  *
  * An AgendaItemType carries `fields`: a list of `{ key, label, fieldType,

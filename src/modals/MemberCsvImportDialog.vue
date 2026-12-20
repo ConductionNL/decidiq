@@ -76,10 +76,7 @@
 								v-else-if="row.status === 'ok'"
 								class="csv-import__unmatched">
 								{{
-									t(
-										'decidiq',
-										'No account, manual linking needed',
-									)
+									t('decidiq', 'No account, manual linking needed')
 								}}
 							</span>
 						</td>
@@ -111,9 +108,15 @@
 				{{
 					importing
 						? t('decidiq', 'Importing…')
-						: n('decidiq', 'Import {count} member', 'Import {count} members', importableCount, {
-								count: importableCount,
-							})
+						: n(
+								'decidiq',
+								'Import {count} member',
+								'Import {count} members',
+								importableCount,
+								{
+									count: importableCount,
+								},
+							)
 				}}
 			</NcButton>
 			<NcButton data-testid="csv-import-cancel" @click="$emit('close')">

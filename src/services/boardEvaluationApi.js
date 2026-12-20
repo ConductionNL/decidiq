@@ -1,4 +1,4 @@
-/**
+/*!
  * Board self-evaluation ACTION API client.
  *
  * Thin wrappers over the decidiq board-evaluation action endpoints. Plain

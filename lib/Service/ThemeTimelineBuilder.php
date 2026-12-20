@@ -27,6 +27,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * One entry per linked object: `{ date, kind, title, objectId }`, oldest first,
@@ -227,7 +228,7 @@ class ThemeTimelineBuilder {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq theme timeline: publication records could not be read', ['exception' => $e->getMessage()]);
 			return null;
 		}
@@ -259,7 +260,7 @@ class ThemeTimelineBuilder {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq theme timeline: a linked object could not be read',
 				['schema' => $schema, 'id' => $id, 'exception' => $e->getMessage()]

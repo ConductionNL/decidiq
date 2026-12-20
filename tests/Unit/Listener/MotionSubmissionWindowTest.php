@@ -30,6 +30,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * A meeting can open submission at a set time; a motion before it is refused,
@@ -329,6 +330,7 @@ class MotionSubmissionWindowTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, SubmissionDeadlineListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, SubmissionDeadlineListener::class], $subscribed);

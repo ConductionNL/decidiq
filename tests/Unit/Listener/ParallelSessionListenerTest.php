@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * An evening holds parallel sessions; each session is a meeting that points at
@@ -441,6 +442,7 @@ class ParallelSessionListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, ParallelSessionListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, ParallelSessionListener::class], $subscribed);

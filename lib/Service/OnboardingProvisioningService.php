@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeInterface;
 use OCA\Decidiq\Service\Pathway\MemberGroupChanges;
 use OCA\Decidiq\Service\Pathway\MemberGroupPolicy;
 use OCA\Decidiq\Service\Pathway\PathwayResult;
@@ -36,6 +35,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Both actions run only when the secretariat confirms the step, and both
@@ -419,7 +419,7 @@ class OnboardingProvisioningService {
 		try {
 			$this->store->patch(schema: 'membership', data: ['endDate' => $endDate], uuid: $membershipId);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: ending a membership on offboarding failed', ['exception' => $e]);
 			return false;
 		}
@@ -469,7 +469,7 @@ class OnboardingProvisioningService {
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-004-structured-checklist-steps-with-per-step-status
 	 */
 	private function now(): string {
-		return $this->time->getDateTime()->format(DateTimeInterface::ATOM);
+		return $this->time->getDateTime()->format(DATE_ATOM);
 	}//end now()
 
 	/**

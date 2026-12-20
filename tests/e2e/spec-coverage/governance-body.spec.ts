@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @e2e openspec/specs/admin-settings/spec.md#create-a-governing-body-for-an-association-board
  * @e2e openspec/specs/admin-settings/spec.md#configure-quorum-rules-for-a-body
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 

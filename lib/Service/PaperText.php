@@ -33,6 +33,7 @@ use OCA\Decidiq\Exception\PaperSummaryRefusedException;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The text of a paper attached to an agenda item.
@@ -88,7 +89,7 @@ class PaperText {
 	public function titleOf(string $agendaItemId, int $fileId): string {
 		try {
 			$nodes = (array)$this->container->get('OCA\OpenRegister\Service\FileService')->getFiles($agendaItemId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the papers of an agenda item could not be listed', ['agendaItem' => $agendaItemId, 'error' => $e->getMessage()]);
 			$nodes = [];
 		}
@@ -157,7 +158,7 @@ class PaperText {
 		try {
 			$this->container->get('OCA\OpenRegister\Files\Service\TextExtractionService')->extractFile($fileId);
 			$chunks = (array)$this->container->get('OCA\OpenRegister\Files\Db\ChunkMapper')->findBySource('file', $fileId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the text of a paper could not be read', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 			return [];
 		}

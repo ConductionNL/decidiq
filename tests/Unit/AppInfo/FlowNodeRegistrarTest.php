@@ -73,14 +73,19 @@ class FlowNodeRegistrarTest extends TestCase {
 	}//end registrations()
 
 	public function testWithTheEngineBothListenersAreRegistered(): void {
-		self::assertSame(
-			[
-				[RegisterFlowNodesEvent::class, DecidiqFlowNodeListener::class],
-				[DecisionConcludedEvent::class, FlowDecisionConcludedListener::class],
-				[RegisterPrincipalResolversEvent::class, DecidiqPrincipalResolverListener::class],
-			],
-			$this->registrations(registrar: new FlowNodeRegistrar())
-		);
+		$expected = [
+			[RegisterFlowNodesEvent::class, DecidiqFlowNodeListener::class],
+			[DecisionConcludedEvent::class, FlowDecisionConcludedListener::class],
+		];
+		// A full-server run has OpenRegister's run-terminal event as well, and
+		// the registrar then subscribes the route-run listener before the resolver.
+		if (class_exists('OCA\\OpenRegister\\Event\\FlowRunTerminalEvent') === true) {
+			$expected[] = ['OCA\\OpenRegister\\Event\\FlowRunTerminalEvent', ApprovalRunEndedListener::class];
+		}
+
+		$expected[] = [RegisterPrincipalResolversEvent::class, DecidiqPrincipalResolverListener::class];
+
+		self::assertSame($expected, $this->registrations(registrar: new FlowNodeRegistrar()));
 	}//end testWithTheEngineBothListenersAreRegistered()
 
 	public function testWithoutTheEngineNothingIsRegisteredAndNothingThrows(): void {
@@ -119,7 +124,10 @@ class FlowNodeRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithTheRunTerminalEventTheRunEndedListenerIsRegistered(): void {
-		eval('namespace OCA\\OpenRegister\\Event; class FlowRunTerminalEvent extends \\OCP\\EventDispatcher\\Event {}');
+		// A full-server run has OpenRegister's own event; declare one only without it.
+		if (class_exists('OCA\\OpenRegister\\Event\\FlowRunTerminalEvent') === false) {
+			eval('namespace OCA\\OpenRegister\\Event; class FlowRunTerminalEvent extends \\OCP\\EventDispatcher\\Event {}');
+		}
 
 		$registered = $this->registrations(registrar: new FlowNodeRegistrar());
 

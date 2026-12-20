@@ -1,4 +1,4 @@
-/**
+/*!
  * Pure word-level text diff helpers for the amendment diff view
  * (motion-amendment spec). LCS-based, dependency-free.
  *

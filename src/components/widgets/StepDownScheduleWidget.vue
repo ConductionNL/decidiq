@@ -27,9 +27,7 @@
 				label="label"
 				:clearable="false"
 				data-testid="step-down-window" />
-			<NcButton
-				data-testid="step-down-export"
-				@click="exporting = true">
+			<NcButton data-testid="step-down-export" @click="exporting = true">
 				{{ t('decidiq', 'Export') }}
 			</NcButton>
 		</div>

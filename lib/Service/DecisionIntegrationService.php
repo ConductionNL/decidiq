@@ -33,8 +33,10 @@ use OCA\Decidiq\Support\FleetAppId;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Thin service that assembles the decision outcome envelope and manages
@@ -138,10 +140,11 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
+	#[Override]
 	public function createDecision(array $decisionData, string $actorId): array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('DecisionIntegrationService: OpenRegister unavailable', ['exception' => $e->getMessage()]);
 			return ['success' => false, 'message' => 'OpenRegister is not available.'];
 		}
@@ -268,7 +271,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 					'filters' => $filters,
 				]
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -311,7 +314,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			);
 
 			return ['success' => true, 'decisionId' => $decisionId, 'created' => true];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'DecisionIntegrationService: saveObject failed',
 				['exception' => $e->getMessage(), 'actor' => $actorId]
@@ -365,17 +368,18 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-101-only-the-raising-consumer-an-admin-or-any-caller-of-a-published-decision-may-read-an-outcome-envelope
 	 */
+	#[Override]
 	public function getOutcomeEnvelope(string $decisionId): ?array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('DecisionIntegrationService: OpenRegister unavailable', ['exception' => $e->getMessage()]);
 			return null;
 		}
 
 		try {
 			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return null;
 		}
 
@@ -481,6 +485,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-102-only-the-raising-consumer-or-an-admin-may-attach-an-outcome-callback-to-a-decision
 	 * @spec openspec/changes/decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
 	 */
+	#[Override]
 	public function registerOutcomeCallback(string $decisionId, string $callbackUrl, string $actorId): array {
 		// Anti-SSRF: validate the callbackUrl against the ADR-019 registry.
 		if ($this->isRegistryConsumer(url: $callbackUrl) === false) {
@@ -493,14 +498,14 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return ['success' => false, 'message' => 'OpenRegister is not available.'];
 		}
 
 		// Load and guard the target Decision.
 		try {
 			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$entity = null;
 		}
 
@@ -522,7 +527,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 					uuid: $decisionId
 				)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'DecisionIntegrationService: registerOutcomeCallback saveObject failed',
 				['decisionId' => $decisionId, 'exception' => $e->getMessage()]
@@ -591,7 +596,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 				// contract Decidiq can rely on.
 				return (bool)$registry->isRegisteredConsumer($url);
 			}
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			// Registry unavailable — fall through to the domain allowlist.
 		}
 
@@ -652,7 +657,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 					'filters' => ['decision' => $decisionId, 'method' => 'signature'],
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DecisionIntegrationService: resolveSigningInfo failed',
 				['decisionId' => $decisionId, 'exception' => $e->getMessage()]

@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 
 /**
  * The paths ParticipationPublicationServiceTest leaves alone: OpenCatalogi
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(ParticipationPublicationService::class)]
 #[UsesClass(ObjectRelationFilter::class)]
 #[UsesClass(SavedObjectNormaliser::class)]
+#[UsesClass(RegisterOptions::class)]
 class ParticipationPublicationServiceEdgesTest extends TestCase {
 
 	/**

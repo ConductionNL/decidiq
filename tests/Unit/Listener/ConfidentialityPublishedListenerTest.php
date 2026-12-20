@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use DateTime;
 use OCA\Decidiq\Listener\ConfidentialityPublishedListener;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
@@ -33,6 +34,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * A lifted restriction stops awaiting publication once its agenda item or decision is public.
@@ -252,7 +254,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 		$clock = $this->createMock(originalClassName: ITimeFactory::class);
 
 		(new ConfidentialityPublishedListener(objectService: $objects, clock: $clock, logger: new NullLogger()))
-			->handle(new ObjectUpdatedEvent(null, $this->entity(row: ['id' => 'dec-1', 'isPublished' => 'internal'])));
+			->handle(new Event());
 
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testAnUpdateWithoutNewObjectIsIgnored()
@@ -299,6 +301,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 		self::assertContains(needle: [ObjectUpdatedEvent::class, ConfidentialityPublishedListener::class], haystack: $subscribed);
 
 		$restriction = MergedRegisterSchema::forSlug(slug: 'confidentiality-restriction');

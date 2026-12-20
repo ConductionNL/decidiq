@@ -32,6 +32,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use RuntimeException;
+use Throwable;
 
 /**
  * Refuses a ballot from a member recused on the matter being voted on.
@@ -109,7 +110,7 @@ class RecusalGuard {
 	private function readConflict(string $memberKey, string $subjectId): ?array {
 		try {
 			return $this->conflicts->getActiveConflicts($memberKey, $subjectId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new RuntimeException(
 				'Your vote could not be checked against the declared conflicts of interest. Try again in a moment.',
 				0,

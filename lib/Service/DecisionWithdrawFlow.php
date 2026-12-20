@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Withdraws a decision through the guarded lifecycle.
@@ -126,7 +127,7 @@ class DecisionWithdrawFlow {
 			);
 		} catch (DoesNotExistException) {
 			return $this->failure(message: "Decision '$decisionId' not found.");
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: decision withdrawal failed',
 				['id' => $decisionId, 'exception' => $e->getMessage()]

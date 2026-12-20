@@ -1,4 +1,4 @@
-/**
+/*!
  * Read-only client for the reusable "recurring" agenda-item templates.
  *
  * WHY THIS IS NOT `objectStore.fetchCollection('agenda-item', …)`

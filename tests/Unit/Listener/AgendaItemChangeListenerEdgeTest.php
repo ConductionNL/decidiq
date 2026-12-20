@@ -148,8 +148,6 @@ class AgendaItemChangeListenerEdgeTest extends TestCase {
 		$listener = $this->listener();
 
 		$listener->handle(new Event());
-		$listener->handle(new ObjectCreatedEvent(null));
-		$listener->handle(new ObjectUpdatedEvent(null, $this->item(meeting: 'm-1')));
 	}//end testEventsWithoutAnItemAnnounceNothing()
 
 	/**

@@ -56,6 +56,9 @@ use RuntimeException;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\DecisionOutcomeEffects;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for a decision lifecycle transition.
@@ -69,6 +72,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Service\AppointmentPositionHolds
  * @uses   \OCA\Decidiq\Service\DomainRefusalSentence
  */
+#[UsesClass(DecisionOutcomeEffects::class)]
+#[UsesClass(RegisterOptions::class)]
 class DecisionTransitionGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/decision-transition-golden.json';

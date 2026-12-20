@@ -12,13 +12,20 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const { browserKnows, isPluralKey, npluralsOf, pluralFormFor } = require('../../scripts/l10n-plural-rules.js')
+const {
+	browserKnows,
+	isPluralKey,
+	npluralsOf,
+	pluralFormFor,
+} = require('../../scripts/l10n-plural-rules.js')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const locales = readdirSync(resolve(root, 'l10n/source'))
 	.filter((f) => f.endsWith('.json') && !f.startsWith('.'))
 	.map((f) => f.slice(0, -5))
-const catalogue = (loc) => JSON.parse(readFileSync(resolve(root, `l10n/source/${loc}.json`), 'utf8'))
+function catalogue(loc) {
+	return JSON.parse(readFileSync(resolve(root, `l10n/source/${loc}.json`), 'utf8'))
+}
 
 describe('l10n-plural-rules', () => {
 	it('gives the three- and four-form languages their own rule', () => {
@@ -31,12 +38,15 @@ describe('l10n-plural-rules', () => {
 		expect(browserKnows('rm')).toBe(false)
 	})
 
-	it('every committed plural array has exactly its language\'s number of forms', () => {
+	it("every committed plural array has exactly its language's number of forms", () => {
 		const wrong = []
 		for (const loc of locales) {
 			const forms = npluralsOf(pluralFormFor(loc))
 			for (const [key, value] of Object.entries(catalogue(loc).translations)) {
-				if (isPluralKey(key) && (!browserKnows(loc) || value.length !== forms)) {
+				if (
+					isPluralKey(key)
+					&& (!browserKnows(loc) || value.length !== forms)
+				) {
 					wrong.push(`${loc} ${key}`)
 				}
 			}
@@ -44,8 +54,10 @@ describe('l10n-plural-rules', () => {
 		expect(wrong).toEqual([])
 	})
 
-	it('the browser catalogue registers the language\'s own rule', () => {
+	it("the browser catalogue registers the language's own rule", () => {
 		const js = readFileSync(resolve(root, 'l10n/pl.js'), 'utf8')
-		expect(js.trimEnd().split('\n').at(-2).trim()).toBe(JSON.stringify(pluralFormFor('pl')))
+		expect(js.trimEnd().split('\n').at(-2).trim()).toBe(
+			JSON.stringify(pluralFormFor('pl')),
+		)
 	})
 })

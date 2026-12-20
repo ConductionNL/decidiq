@@ -57,6 +57,10 @@
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
 		},
+		"lib/Service/SpeakingPolicyRules.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
 		"lib/Service/AgendaService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
@@ -93,7 +97,7 @@
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
 		},
-		"lib/Service/TranscriptionService.php::translate::$text": {
+		"lib/Service/TranscriptionRequestRules.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
 		},
@@ -338,6 +342,10 @@
 			"from": "the literal refusals its callers in the same class pass"
 		},
 		"lib/Controller/PublicationController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/PublicationFailureResponder.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass, and the literal sentences AgendaPapers, ConfidentialityRestrictions and PublicationEligibilityService throw (a message built at runtime has no catalogue entry and stays English)"
 		},

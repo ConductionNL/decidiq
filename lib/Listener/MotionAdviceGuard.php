@@ -70,14 +70,14 @@ class MotionAdviceGuard {
 	 *
 	 * @param array<string, mixed> $row The raw citizen vote being created.
 	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string|null $actingUid The signed-in user writing the vote, null without a session.
-	 * @param bool $actingIsAdmin Whether that user is a Nextcloud admin.
+	 * @param string|null $boundVoter The voter the signed-in writer must be: their uid for a resident, null for an
+	 *                                admin (paper votes entered for a resident) or a write without a session.
 	 *
 	 * @return string|null The refusal, or null when the vote is accepted.
 	 *
 	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
 	 */
-	public function refusal(array $row, object $objectService, ?string $actingUid=null, bool $actingIsAdmin=false): ?string {
+	public function refusal(array $row, object $objectService, ?string $boundVoter=null): ?string {
 		if (in_array($row['voteValue'] ?? null, self::VALUES, true) === false) {
 			return 'Your advice on a motion must be voor, tegen or onthoud';
 		}
@@ -91,7 +91,7 @@ class MotionAdviceGuard {
 		// cast any number of votes by changing voterId, and the one-vote check
 		// below never matched. Admins (paper votes entered for a resident) and
 		// writes without a session (decidiq's own services) are not bound.
-		if ($actingUid !== null && $actingIsAdmin === false && $voterId !== $actingUid) {
+		if ($boundVoter !== null && $voterId !== $boundVoter) {
 			return 'You can only give your advice on a motion as yourself';
 		}
 

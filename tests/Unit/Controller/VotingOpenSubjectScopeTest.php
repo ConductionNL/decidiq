@@ -40,6 +40,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Service\VotingRoundSubjectResolver;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * POST /api/voting-rounds with forged bodies: a chair of meeting A must not
@@ -54,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Decidiq\Service\VotingErrorResponder
  * @uses   \OCA\Decidiq\Service\ProxyDelegationService
  */
+#[UsesClass(VotingRoundSubjectResolver::class)]
 class VotingOpenSubjectScopeTest extends TestCase {
 
 	/**

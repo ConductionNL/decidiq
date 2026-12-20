@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @e2e openspec/specs/organisation-goals/spec.md#scenario-goals-pages-render-without-new-vue-components
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

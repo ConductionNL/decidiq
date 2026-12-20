@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCP\IGroupManager;
 use RuntimeException;
+use Throwable;
 
 /**
  * Turns an ad-hoc route into steps, writes the approvers a requester named onto
@@ -232,7 +233,7 @@ final class ApprovalFlowRoute {
 
 		try {
 			$end = new DateTimeImmutable($deadline);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new RuntimeException('That deadline could not be read as a date.');
 		}
 

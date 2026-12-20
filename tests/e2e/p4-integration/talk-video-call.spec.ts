@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  * from Talk, and the number of rooms with the meeting's title is counted
  * after the second visit.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -67,8 +68,10 @@ async function addUser(page: Page, uid: string): Promise<void> {
 async function readRoom(
 	api: APIRequestContext,
 	token: string,
-): Promise<{ status: number, room: Record<string, any> }> {
-	const res = await api.get(`${BASE}${TALK}/room/${token}`, { headers: OCS_HEADERS })
+): Promise<{ status: number; room: Record<string, any> }> {
+	const res = await api.get(`${BASE}${TALK}/room/${token}`, {
+		headers: OCS_HEADERS,
+	})
 	const body = await res.json().catch(() => ({}))
 	return { status: res.status(), room: body?.ocs?.data ?? {} }
 }
@@ -81,7 +84,9 @@ async function readRoom(
  * @return The tokens of those rooms.
  */
 async function roomsNamed(page: Page, name: string): Promise<string[]> {
-	const res = await page.request.get(`${BASE}${TALK}/room`, { headers: OCS_HEADERS })
+	const res = await page.request.get(`${BASE}${TALK}/room`, {
+		headers: OCS_HEADERS,
+	})
 	expect(res.ok(), `list rooms -> ${res.status()}`).toBeTruthy()
 	const list: Record<string, any>[] = (await res.json())?.ocs?.data ?? []
 	return list
@@ -146,7 +151,9 @@ test.describe('A digital meeting launches its video call in Talk', () => {
 			await page.request.delete(`${BASE}${TALK}/room/${token}`, { headers })
 		}
 		for (const uid of [...MEMBERS, OUTSIDER]) {
-			await page.request.delete(`${BASE}${OCS}/cloud/users/${uid}`, { headers })
+			await page.request.delete(`${BASE}${OCS}/cloud/users/${uid}`, {
+				headers,
+			})
 		}
 		await cleanupAll(page, ledger)
 		await page.close()
@@ -172,7 +179,10 @@ test.describe('A digital meeting launches its video call in Talk', () => {
 		const { status, room } = await readRoom(page.request, token)
 		expect(status).toBe(200)
 		// OpenRegister appends its link marker, ` [or:<object id>]`, to the name.
-		expect(String(room.displayName).startsWith(title), String(room.displayName)).toBe(true)
+		expect(
+			String(room.displayName).startsWith(title),
+			String(room.displayName),
+		).toBe(true)
 		expect(room.type, 'a group room, not a public one').toBe(2)
 
 		// The token is stored with the meeting: OpenRegister's Talk link for it.
@@ -204,8 +214,13 @@ test.describe('A digital meeting launches its video call in Talk', () => {
 				Authorization: `Basic ${Buffer.from(`${OUTSIDER}:${PASSWORD}`).toString('base64')}`,
 			},
 		})
-		const self = await outsider.get(`${BASE}${OCS}/cloud/user`, { headers: OCS_HEADERS })
-		expect((await self.json())?.ocs?.data?.id, 'the request runs as the outsider').toBe(OUTSIDER)
+		const self = await outsider.get(`${BASE}${OCS}/cloud/user`, {
+			headers: OCS_HEADERS,
+		})
+		expect(
+			(await self.json())?.ocs?.data?.id,
+			'the request runs as the outsider',
+		).toBe(OUTSIDER)
 		expect((await readRoom(outsider, token)).status).toBe(404)
 		await outsider.dispose()
 

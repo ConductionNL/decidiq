@@ -1,4 +1,4 @@
-/**
+/*!
  * Citizen-participation ACTION API client.
  *
  * Thin wrappers over the decidiq participation action endpoints. Plain object

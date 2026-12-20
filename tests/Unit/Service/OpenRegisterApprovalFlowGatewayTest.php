@@ -23,6 +23,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\FlowDoubles;
 
 class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 
@@ -202,14 +203,12 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 		});
 
 		$flows = $this->createMock(\OCA\OpenRegister\Db\FlowMapper::class);
-		$flows->method('findByUuid')->willReturnCallback(static fn (string $uuid): object => new class($uuid) {
-			public function __construct(private string $uuid) {
-			}
-
-			public function getName(): string {
-				return ($this->uuid === 'flow-of-run-1') ? 'decidiq-approval-route:route-1:v1' : 'pipelinq-intake';
-			}
-		});
+		$flows->method('findByUuid')->willReturnCallback(
+			static fn (string $uuid): object => FlowDoubles::flow(
+				name: ($uuid === 'flow-of-run-1') ? 'decidiq-approval-route:route-1:v1' : 'pipelinq-intake',
+				uuid: $uuid
+			)
+		);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([
@@ -257,15 +256,11 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 		$runs = $this->createMock(\OCA\OpenRegister\Db\FlowRunMapper::class);
 		$runs->method('findActive')->willReturn([$run]);
 
-		$flow = new class {
-			public function getName(): string {
-				return 'decidiq-approval-route:route-7:v1';
-			}
-
-			public function getNodes(): array {
-				return [['id' => 'step-2-1', 'label' => 'Commissie Ruimte']];
-			}
-		};
+		$flow = FlowDoubles::flow(
+			name: 'decidiq-approval-route:route-7:v1',
+			uuid: 'flow-1',
+			nodes: [['id' => 'step-2-1', 'label' => 'Commissie Ruimte']]
+		);
 		$flows = $this->createMock(\OCA\OpenRegister\Db\FlowMapper::class);
 		$flows->method('findByUuid')->willReturn($flow);
 

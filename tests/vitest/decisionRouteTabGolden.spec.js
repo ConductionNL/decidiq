@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,9 +9,15 @@
  *
  * @spec exclude golden test of the decision route tab, no behaviour of its own
  */
+
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
-import { makerIds, routeFromFlowRun, tasksFromSteps, withMakerNames } from '../../src/utils/routeFromFlowRun.js'
+import {
+	makerIds,
+	routeFromFlowRun,
+	tasksFromSteps,
+	withMakerNames,
+} from '../../src/utils/routeFromFlowRun.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 const FILE = path.resolve(
@@ -52,11 +58,20 @@ function tab(answers = {}) {
 			},
 		},
 		'@nextcloud/router': { generateUrl: (url) => url },
-		'../../utils/routeFromFlowRun.js': { makerIds, routeFromFlowRun, tasksFromSteps, withMakerNames },
+		'../../utils/routeFromFlowRun.js': {
+			makerIds,
+			routeFromFlowRun,
+			tasksFromSteps,
+			withMakerNames,
+		},
 		'../../integrations/decisionCard.js': {
 			async userDisplayNames(uids) {
 				log.push(['userDisplayNames', uids])
-				return Object.fromEntries(uids.filter((uid) => uid === 'wouter').map((uid) => [uid, 'Wouter Dijkstra']))
+				return Object.fromEntries(
+					uids
+						.filter((uid) => uid === 'wouter')
+						.map((uid) => [uid, 'Wouter Dijkstra']),
+				)
 			},
 		},
 	})
@@ -189,7 +204,10 @@ describe('DecisionRouteTab golden runs', () => {
 		expect(vm.currentStage).toBe('')
 		// The person step says who decides by display name; the body step keeps its own.
 		expect(log).toContainEqual(['userDisplayNames', ['wouter']])
-		expect(vm.stages[0].assignedPerson).toEqual({ id: 'wouter', name: 'Wouter Dijkstra' })
+		expect(vm.stages[0].assignedPerson).toEqual({
+			id: 'wouter',
+			name: 'Wouter Dijkstra',
+		})
 		expect(vm.makerName(vm.stages[0])).toBe('Wouter Dijkstra')
 		expect(vm.stages[1].assignedPerson).toBeUndefined()
 	})

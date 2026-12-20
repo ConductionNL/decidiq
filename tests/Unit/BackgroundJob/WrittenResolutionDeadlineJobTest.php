@@ -99,9 +99,12 @@ class WrittenResolutionDeadlineJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobIsRegistered(): void {
-		$info = simplexml_load_file(__DIR__ . '/../../../appinfo/info.xml');
-		$jobs = array_map('strval', iterator_to_array($info->{'background-jobs'}->job, false));
+		// String parse, not simplexml_load_file(): see ConnectionReportJobTest.
+		$info = simplexml_load_string((string)file_get_contents(dirname(__DIR__, 3) . '/appinfo/info.xml'));
+		$this->assertNotFalse(condition: $info);
 
-		$this->assertContains(WrittenResolutionDeadlineJob::class, $jobs);
+		$jobs = array_map('strval', $info->xpath('/info/background-jobs/job'));
+
+		$this->assertContains(needle: WrittenResolutionDeadlineJob::class, haystack: $jobs);
 	}//end testTheJobIsRegistered()
 }//end class

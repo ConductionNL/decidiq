@@ -34,7 +34,9 @@ use OCA\Decidiq\Event\DecisionRequestedEvent;
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Handles DecisionRequestedEvent by delegating to DecisionIntegrationService.
@@ -88,6 +90,7 @@ class DecisionRequestedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DecisionRequestedEvent === false) {
 			return;
@@ -101,7 +104,7 @@ class DecisionRequestedListener implements IEventListener {
 			}
 
 			$this->logNotHandled(event: $event, result: $result);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// The event bus must never surface a Decidiq failure as an exception
 			// to the dispatching consumer; log and leave unhandled.
 			$this->logger->error(

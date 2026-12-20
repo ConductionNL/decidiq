@@ -60,12 +60,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcSelect,
-	NcTextArea,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import { liveDecisionBody } from '../utils/liveMeeting.js'
 
 export default {

@@ -30,8 +30,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Decides whether a paper is stamped.
@@ -99,13 +101,13 @@ class PaperWatermarkPolicy {
 	 *
 	 * @param array<string, mixed> $meeting     The meeting
 	 * @param string               $displayName The reader's display name
-	 * @param \DateTimeInterface   $openedAt    When the paper is opened
+	 * @param DateTimeInterface   $openedAt    When the paper is opened
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-paper-watermark/specs/agenda-paper-watermark/spec.md#requirement-req-wmk-002-a-paper-opened-through-decidiq-carries-the-readers-name-and-the-date
 	 */
-	public function stampText(array $meeting, string $displayName, \DateTimeInterface $openedAt): string {
+	public function stampText(array $meeting, string $displayName, DateTimeInterface $openedAt): string {
 		$parts = [trim($displayName), $openedAt->format('Y-m-d H:i')];
 		$extra = trim((string)($meeting['watermarkText'] ?? ''));
 		if ($extra !== '') {
@@ -160,7 +162,7 @@ class PaperWatermarkPolicy {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: confidentiality could not be read for a paper; stamping it', ['target' => $id, 'exception' => $e->getMessage()]);
 			return true;
 		}

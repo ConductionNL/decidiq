@@ -26,8 +26,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceRequestValidatorInterface;
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\NotificationPrefsValidatorInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -38,6 +38,8 @@ use OCP\IUserSession;
  * Controller for own NotificationPreference (read/update).
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.2
+ *
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class NotificationPreferenceController extends Controller {
 	/**
@@ -46,7 +48,7 @@ class NotificationPreferenceController extends Controller {
 	 * @param IRequest $request HTTP request
 	 * @param NotificationPreferenceServiceInterface $preferenceService Preference service
 	 * @param IUserSession $userSession Current user session
-	 * @param NotificationPreferenceRequestValidatorInterface $validator Update-payload validator
+	 * @param NotificationPrefsValidatorInterface $validator Update-payload validator
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.2
 	 */
@@ -54,7 +56,7 @@ class NotificationPreferenceController extends Controller {
 		IRequest $request,
 		private readonly NotificationPreferenceServiceInterface $preferenceService,
 		private readonly IUserSession $userSession,
-		private readonly NotificationPreferenceRequestValidatorInterface $validator,
+		private readonly NotificationPrefsValidatorInterface $validator,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()

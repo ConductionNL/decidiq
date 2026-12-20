@@ -42,6 +42,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Override;
 
 /**
  * Hand a closed dossier to OpenRegister's transfer or destruction list.
@@ -105,6 +106,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
+	#[Override]
 	public function describe(string $dossierId): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);
@@ -139,6 +141,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
+	#[Override]
 	public function propose(string $dossierId): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);
@@ -185,6 +188,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
+	#[Override]
 	public function reflectOutcome(string $dossierId): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);

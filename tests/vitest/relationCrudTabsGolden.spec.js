@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec exclude golden test of the relation tabs, no behaviour of its own
  */
+
 import * as path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import * as relationRows from '../../src/components/tabs/relationRows.js'

@@ -42,6 +42,8 @@ use RuntimeException;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for MinutesDraftService::generate().
@@ -53,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Service\DraftProvenance
  * @uses   \OCA\Decidiq\Exception\MissingObjectException
  */
+#[UsesClass(RegisterOptions::class)]
 class MinutesDraftGenerateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/minutes-draft-generate-golden.json';

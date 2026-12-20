@@ -1,4 +1,4 @@
-/**
+/*!
  * Decision lifecycle presentation vocabulary (ADR-005).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

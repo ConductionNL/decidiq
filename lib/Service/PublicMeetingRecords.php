@@ -34,6 +34,7 @@ use OCA\Decidiq\Kernel\Contracts\PublicMeetingRecordsInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use Override;
 
 /**
  * Lists the published meetings and decisions, and builds one of each as a record.
@@ -89,6 +90,7 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
 	 */
+	#[Override]
 	public function meetings(): array {
 		$entries = [];
 		foreach ($this->published(oriType: 'Vergadering', dateField: 'meetingDate') as $id => $meeting) {
@@ -111,6 +113,7 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
 	 */
+	#[Override]
 	public function meeting(string $id): ?array {
 		$meeting = ($this->published(oriType: 'Vergadering', dateField: 'meetingDate')[$id] ?? null);
 		if ($meeting === null) {
@@ -160,6 +163,7 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-002-a-visitor-reads-the-published-decisions-with-their-outcome
 	 */
+	#[Override]
 	public function decisions(): array {
 		$entries = [];
 		foreach ($this->published(oriType: 'Besluit', dateField: 'decisionDate') as $id => $decision) {
@@ -188,6 +192,7 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-002-a-visitor-reads-the-published-decisions-with-their-outcome
 	 */
+	#[Override]
 	public function decision(string $id): ?array {
 		$decision = ($this->published(oriType: 'Besluit', dateField: 'decisionDate')[$id] ?? null);
 		if ($decision === null) {

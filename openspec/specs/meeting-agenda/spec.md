@@ -86,6 +86,9 @@ The system SHALL support the following agenda item types: `procedural`, `discuss
 - **THEN** the item is created successfully
 
 #### Scenario: REQ-MTA-006-S2 — Invalid item type rejected
+
+@e2e exclude a schema validation refusal, no screen; proven by tests/Unit/Settings/AgendaItemTypeRegisterTest.php (testAnUndeclaredItemTypeIsRefused: itemType voting is not one of the merged agenda-item enum values) (phpunit)
+
 - **GIVEN** the user creates an agenda item with itemType "voting"
 - **WHEN** the request is processed
 - **THEN** the system returns HTTP 400 with a validation error

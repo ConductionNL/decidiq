@@ -76,7 +76,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/decidiq/development/img/app-store.svg</screenshot>
 
     <dependencies>
-        <php min-version="8.3"/>
+        <php min-version="8.4"/>
         <!-- App dependency (not expressible in app-info.xsd): OpenRegister
              (data layer for meetings/motions/decisions; src/manifest.json "dependencies": ["openregister"]).
              Optional runtime dependency: OpenConnector (eIDAS QES e-sign Source), Docudesk (signing + AI minutes),

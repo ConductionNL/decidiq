@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Decidiq\Controller\VotingRecordController
  * @uses \OCA\Decidiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Decidiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Decidiq\Middleware\Support\ApiRouteFolding
  *
  * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
  */

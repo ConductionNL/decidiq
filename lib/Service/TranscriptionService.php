@@ -27,15 +27,15 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DomainException;
-use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless orchestration service for meeting transcription.
@@ -65,6 +65,13 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	private readonly TranscriptAlignmentService $aligner;
 
 	/**
+	 * The preconditions of an attach and a submit.
+	 *
+	 * @var TranscriptionRequestRules
+	 */
+	private readonly TranscriptionRequestRules $rules;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container (lazy OR + NC providers).
@@ -84,8 +91,9 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		private readonly MeetingFolderService $folderService,
 		FileService $fileService,
 		ObjectServiceInterface $objectService,
-		private readonly ?IL10N $l10n=null,
+		?IL10N $l10n=null,
 	) {
+		$this->rules = new TranscriptionRequestRules(l10n: $l10n);
 		$this->repository = new TranscriptRepository(
 			fileService: $fileService,
 			objectService: $objectService
@@ -93,18 +101,6 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		$this->aligner = new TranscriptAlignmentService(repository: $this->repository);
 
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Whether a SpeechToText provider is available on this instance.
@@ -116,10 +112,11 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[Override]
 	public function isProviderAvailable(): bool {
 		try {
 			$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// The SpeechToText manager itself is unavailable (very old NC / DI
 			// gap): treat as no provider rather than failing the panel.
 			$this->logger->debug(
@@ -131,7 +128,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 
 		try {
 			return $manager->hasProviders();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq TranscriptionService: hasProviders() check failed',
 				['error' => $e->getMessage()]
@@ -152,6 +149,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[Override]
 	public function listSources(string $meetingId): array {
 		$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
 		return $this->sourceResolver->listSources(meeting: $meeting);
@@ -174,10 +172,10 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 * @return array<string,mixed> The created Transcript object.
 	 *
 	 * @throws MissingObjectException When the meeting cannot be found.
-	 * @throws InvalidArgumentException When source type/path is invalid.
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[Override]
 	public function attach(
 		string $meetingId,
 		string $sourceType,
@@ -185,17 +183,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		string $confirmedBy,
 		string $language = '',
 	): array {
-		if (in_array($sourceType, ['talk-recording', 'uploaded-file'], true) === false) {
-			throw new InvalidArgumentException('Invalid source type.', 422);
-		}
-
-		if (trim($sourcePath) === '') {
-			throw new InvalidArgumentException($this->translate(text: 'A source file path is required.'), 422);
-		}
-
-		if (trim($confirmedBy) === '') {
-			throw new InvalidArgumentException($this->translate(text: 'A consent confirmation is required.'), 422);
-		}
+		$this->rules->assertAttachable(sourceType: $sourceType, sourcePath: $sourcePath, confirmedBy: $confirmedBy);
 
 		$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
 
@@ -231,21 +219,14 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 * @return array<string,mixed> The Transcript object (status unchanged at submit).
 	 *
 	 * @throws MissingObjectException When the Transcript cannot be found.
-	 * @throws DomainException When consent is missing (code 422) or no provider (code 503).
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[Override]
 	public function submit(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
-		$consent = ($transcript['consent'] ?? null);
-		if (is_array($consent) === false || trim((string)($consent['confirmedBy'] ?? '')) === '') {
-			throw new DomainException($this->translate(text: 'Consent is required before a transcription can be requested.'), 422);
-		}
-
-		if ($this->isProviderAvailable() === false) {
-			throw new DomainException($this->translate(text: 'No speech-to-text provider is available on this server.'), 503);
-		}
+		$this->rules->assertSubmittable(transcript: $transcript, providerAvailable: fn (): bool => $this->isProviderAvailable());
 
 		// Preconditions satisfied; the queued TranscriptionJob will move the
 		// status pending → processing → done|failed.
@@ -269,6 +250,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[Override]
 	public function process(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
@@ -285,7 +267,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 			$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
 			$rawText = $manager->transcribeFile($file, null, 'decidesk');
 			$segments = $this->aligner->parseSegments(raw: $rawText);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptionService: transcription failed',
 				['transcriptId' => $transcriptId, 'error' => $e->getMessage()]
@@ -305,7 +287,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 					$providerId = (string)$first->getName();
 				}
 			}
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			$providerId = '';
 		}
 
@@ -357,6 +339,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[Override]
 	public function align(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 		$meetingId = $this->repository->resolveMeetingId(transcript: $transcript);
@@ -408,6 +391,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[Override]
 	public function setRetentionPolicy(string $bodyId, string $policy, int $days): void {
 		$this->repository->saveRetentionPolicy(bodyId: $bodyId, policy: $policy, days: $days);
 
@@ -447,7 +431,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 
 		try {
 			$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

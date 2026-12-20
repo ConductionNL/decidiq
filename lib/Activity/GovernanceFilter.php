@@ -28,6 +28,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCP\Activity\IFilter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Override;
 
 /**
  * Activity stream filter for Decidiq governance events.
@@ -56,6 +57,7 @@ class GovernanceFilter implements IFilter {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[Override]
 	public function getIdentifier() {
 		return AppIdentity::APP_ID;
 	}//end getIdentifier()
@@ -67,6 +69,7 @@ class GovernanceFilter implements IFilter {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[Override]
 	public function getName() {
 		return $this->l10n->t('Decidiq');
 	}//end getName()
@@ -78,6 +81,7 @@ class GovernanceFilter implements IFilter {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[Override]
 	public function getPriority() {
 		return 60;
 	}//end getPriority()
@@ -89,6 +93,7 @@ class GovernanceFilter implements IFilter {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[Override]
 	public function getIcon() {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg')
@@ -105,6 +110,7 @@ class GovernanceFilter implements IFilter {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[Override]
 	public function filterTypes(array $types) {
 		return array_values(
 			array_intersect($types, [GovernanceSetting::TYPE_GOVERNANCE])
@@ -119,6 +125,7 @@ class GovernanceFilter implements IFilter {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[Override]
 	public function allowedApps() {
 		return [AppIdentity::APP_ID];
 	}//end allowedApps()

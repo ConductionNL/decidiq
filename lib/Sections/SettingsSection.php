@@ -27,6 +27,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
+use Override;
 
 /**
  * Defines the Decidiq section in the Nextcloud admin settings.
@@ -59,6 +60,7 @@ class SettingsSection implements IIconSection {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -72,6 +74,7 @@ class SettingsSection implements IIconSection {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[Override]
 	public function getName(): string {
 		return $this->l->t('Decidiq');
 	}//end getName()
@@ -85,6 +88,7 @@ class SettingsSection implements IIconSection {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[Override]
 	public function getPriority(): int {
 		return 75;
 	}//end getPriority()
@@ -98,6 +102,7 @@ class SettingsSection implements IIconSection {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: 'app-dark.svg');
 	}//end getIcon()

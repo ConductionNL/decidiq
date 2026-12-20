@@ -155,6 +155,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import RelatedDecisionAddModal from '../../modals/RelatedDecisionAddModal.vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 // The five typed peer-relation fields on Decision (design D1). amends is the
@@ -184,9 +185,7 @@ export default {
 		RelatedDecisionAddModal,
 	},
 
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -235,18 +234,9 @@ export default {
 		},
 	},
 
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/relation-tab-ui/spec.md */
-			handler() {
-				this.refresh()
-			},
-		},
-	},
-
 	methods: {
 		/**
+		 * @param {string} type
 		 * @spec openspec/specs/decision-evolution-and-cascade/spec.md
 		 */
 		outgoingLabel(type) {
@@ -261,6 +251,7 @@ export default {
 		},
 
 		/**
+		 * @param {string} type
 		 * @spec openspec/specs/decision-evolution-and-cascade/spec.md
 		 */
 		incomingLabel(type) {
@@ -342,7 +333,7 @@ export default {
 		},
 
 		/**
-		 * @param query
+		 * @param {string} query
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		async searchDecisions(query) {
@@ -362,9 +353,9 @@ export default {
 		},
 
 		/**
-		 * @param root0
-		 * @param root0.type
-		 * @param root0.target
+		 * @param {object} root0
+		 * @param {string} root0.type
+		 * @param {*} root0.target
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		async onAddConfirm({ type, target }) {
@@ -406,8 +397,8 @@ export default {
 		},
 
 		/**
-		 * @param type
-		 * @param row
+		 * @param {string} type
+		 * @param {object} row
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		askRemove(type, row) {
@@ -440,7 +431,7 @@ export default {
 		},
 
 		/**
-		 * @param row
+		 * @param {object} row
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		openDecision(row) {

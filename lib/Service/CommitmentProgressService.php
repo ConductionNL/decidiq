@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IL10N;
+use Override;
 
 /**
  * Progress entries on a commitment.
@@ -87,6 +88,7 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
 	 */
+	#[Override]
 	public function canAddProgress(string $commitmentId, string $uid): bool {
 		if ($uid === '') {
 			return false;
@@ -117,6 +119,7 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
 	 */
+	#[Override]
 	public function addEntry(string $commitmentId, string $note): array {
 		$note = trim($note);
 		if ($note === '') {

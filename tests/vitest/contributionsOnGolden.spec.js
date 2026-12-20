@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec exclude golden test of the per-item contributions, which have their own spec-tagged unit tests
  */
+
 import { createHash } from 'crypto'
 import { describe, expect, it } from 'vitest'
 import { contributionsOn } from '../../src/utils/liveMeeting.js'

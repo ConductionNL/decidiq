@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * roadmap surface: the "Features" heading and the "Show roadmap" /
  * "Suggest feature" CTAs.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

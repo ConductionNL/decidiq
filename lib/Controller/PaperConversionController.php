@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\BackgroundJob\IJobList;
 use OCP\IL10N;
 use OCP\IRequest;
+use Throwable;
 
 /**
  * POST /api/papers/{schema}/{objectId}/{fileId}/convert queues a new
@@ -143,7 +144,7 @@ class PaperConversionController extends Controller {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return new JSONResponse(['message' => $this->translate(text: 'The papers of this page could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 

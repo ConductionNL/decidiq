@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -38,6 +38,7 @@
  * @e2e document-approval-chain-leaf/requirement-req-ar-010-the-route-is-a-render-surface-leaf/a-reviewer-approves-from-the-cases-documents-tab
  * @e2e document-approval-chain-leaf/requirement-req-ar-010-the-route-is-a-render-surface-leaf/a-user-who-is-not-the-current-actor-sees-no-buttons
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

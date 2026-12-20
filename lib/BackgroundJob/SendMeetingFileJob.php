@@ -25,6 +25,7 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemExchangeServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,6 +63,7 @@ class SendMeetingFileJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	protected function run($argument): void {
 		$argument = (array)$argument;
 		try {

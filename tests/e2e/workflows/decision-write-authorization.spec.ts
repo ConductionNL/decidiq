@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -51,6 +51,7 @@
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#a-non-owner-cannot-rewrite-another-users-object
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#reads-and-creates-are-unchanged
  */
+
 import type {
 	APIRequestContext,
 	APIResponse,

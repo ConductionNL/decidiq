@@ -165,9 +165,15 @@
 						v-if="(node.item.files || []).length > 0"
 						class="agenda-builder__item-attachments"
 						:aria-label="
-							n('decidiq', '{n} attachment', '{n} attachments', (node.item.files || []).length, {
-								n: (node.item.files || []).length,
-							})
+							n(
+								'decidiq',
+								'{n} attachment',
+								'{n} attachments',
+								(node.item.files || []).length,
+								{
+									n: (node.item.files || []).length,
+								},
+							)
 						">
 						📎 {{ (node.item.files || []).length }}
 					</span>
@@ -177,9 +183,15 @@
 						v-if="coiCount(node.item) > 0"
 						class="agenda-builder__item-coi"
 						:aria-label="
-							n('decidiq', '{n} conflict of interest declaration', '{n} conflict of interest declarations', coiCount(node.item), {
-								n: coiCount(node.item),
-							})
+							n(
+								'decidiq',
+								'{n} conflict of interest declaration',
+								'{n} conflict of interest declarations',
+								coiCount(node.item),
+								{
+									n: coiCount(node.item),
+								},
+							)
 						">
 						{{ t('decidiq', 'COI ({n})', { n: coiCount(node.item) }) }}
 					</span>
@@ -660,6 +672,7 @@ export default {
 					estimatedDuration: payload.estimatedDuration,
 					parentItem: parent.id,
 					orderNumber: maxOrder + 1,
+					meeting: this.meetingId,
 					relations: { meeting: [{ id: this.meetingId }] },
 				})
 				this.$emit('item-updated', null)
@@ -801,6 +814,7 @@ export default {
 						estimatedDuration: src.estimatedDuration,
 						isRecurring: true,
 						orderNumber: order,
+						meeting: this.meetingId,
 						relations: { meeting: [{ id: this.meetingId }] },
 					})
 					order++
@@ -868,6 +882,7 @@ export default {
 					status: 'voorstel',
 					itemType: 'discussion',
 					orderNumber: 999,
+					meeting: this.meetingId,
 					relations: { meeting: [{ id: this.meetingId }] },
 				})
 				this.showProposeDialog = false
