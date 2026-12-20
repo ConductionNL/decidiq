@@ -385,21 +385,11 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 				$allocated += $requested;
 			}
 
-			$proposalId = (string)($proposal['id'] ?? $proposal['uuid'] ?? '');
-
 			if ($funded === true) {
 				$this->persistAward(objectService: $objectService, proposal: $proposal);
 			}
 
-			$ranked[] = [
-				'rank' => ($index + 1),
-				'proposalId' => $proposalId,
-				'title' => (string)($proposal['title'] ?? ''),
-				'requestedAmount' => $requested,
-				'votesFor' => (int)($proposal['votesFor'] ?? 0),
-				'votesAgainst' => (int)($proposal['votesAgainst'] ?? 0),
-				'funded' => $funded,
-			];
+			$ranked[] = $this->rankedRow(proposal: $proposal, placing: ['rank' => ($index + 1), 'funded' => $funded]);
 		}//end foreach
 
 		return [
@@ -411,6 +401,28 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		];
 
 	}//end calculateAllocation()
+
+	/**
+	 * One proposal's row in the ranked allocation.
+	 *
+	 * @param array<string, mixed>           $proposal The validated proposal
+	 * @param array{rank: int, funded: bool} $placing  Its 1-based rank and whether the budget funds it
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function rankedRow(array $proposal, array $placing): array {
+		return [
+			'rank' => $placing['rank'],
+			'proposalId' => (string)($proposal['id'] ?? $proposal['uuid'] ?? ''),
+			'title' => (string)($proposal['title'] ?? ''),
+			'requestedAmount' => (float)($proposal['requestedAmount'] ?? 0),
+			'votesFor' => (int)($proposal['votesFor'] ?? 0),
+			'votesAgainst' => (int)($proposal['votesAgainst'] ?? 0),
+			'funded' => $placing['funded'],
+		];
+	}//end rankedRow()
 
 	/**
 	 * Ranking order: most votes for first, then fewest votes against, then the smallest request.
