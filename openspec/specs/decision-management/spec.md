@@ -919,10 +919,14 @@ The `decision` schema SHALL carry four additive optional urgency properties: `is
 
 #### Scenario: Direct client write to isUrgent rejected
 
+@e2e exclude a save guard, not a page; proven by tests/Unit/Listener/UrgencyFieldGuardListenerTest.php (testADirectUrgencyWriteIsRefused: the update is stopped with the refusal) (phpunit)
+
 - WHEN a client sends an object update setting `isUrgent: true` on a decision outside the urgency-trigger flow
 - THEN the write to the urgency fields is rejected and the stored values are unchanged
 
 #### Scenario: Unrelated update preserves urgency fields
+
+@e2e exclude a save guard, not a page; proven by tests/Unit/Listener/UrgencyFieldGuardListenerTest.php (testAnUnrelatedEditCarriesTheUrgencyForward: a title-only edit carries isUrgent, urgencyReason, urgencyDeclaredBy and urgencyDeclaredAt forward) (phpunit)
 
 - GIVEN an urgent decision with `isUrgent=true` and a stored `urgencyReason`
 - WHEN a user updates only the decision's `title`

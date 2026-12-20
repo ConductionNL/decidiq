@@ -102,6 +102,8 @@ The system MUST resolve, for any GoverningDocument and any date X, which Governi
 
 #### Scenario: Out-of-order activation refused
 
+@e2e exclude a save guard, not a page; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testPuttingAVersionInEffectOutOfOrderIsRefused, testTheSameEffectiveDateAsTheLatestSealedIsRefused) (phpunit)
+
 - GIVEN a GoverningDocument whose latest sealed version has inwerkingtreding 2022-01-01
 - WHEN staff attempt to seal a new version with inwerkingtreding 2021-06-01
 - THEN the activation MUST be refused with an error naming the ordering conflict
@@ -165,6 +167,8 @@ Governing documents and their versions MUST be internal by default: readable by 
 - THEN access MUST be denied by the OR RBAC surface and no metadata is disclosed
 
 #### Scenario: Public predicate without a sealed version exposes nothing
+
+@e2e exclude server-side public eligibility; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAPublicDocumentWithOnlyADraftVersionHasNoPublicView) (phpunit)
 
 - GIVEN a GoverningDocument with `isPublic=true` whose only version is in state `concept`
 - WHEN an anonymous visitor requests the public view
