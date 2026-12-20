@@ -211,6 +211,7 @@ class OfficePaperAddedListenerTest extends TestCase {
 		$this->listener([self::ITEM => 'meeting'])->handle(new NodeWrittenEvent($this->file('Motie.pdf', self::ITEM)));
 		$this->listener([self::ITEM => 'meeting'])->handle(new NodeCreatedEvent($this->file('Motie.pdf', 'Documents')));
 		$this->assertSame([], $this->papers);
+		$this->assertSame([], $this->queued, 'A rewritten PDF is neither reported nor converted');
 	}//end testEachPaperIsReportedOnce()
 
 	/**
