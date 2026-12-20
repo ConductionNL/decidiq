@@ -116,6 +116,27 @@ final class SubjectClearanceServiceTest extends TestCase {
 	}//end testAStageInTheStepsFieldNamesStillNamesWhatItWaitsOn()
 
 	/**
+	 * A pending stage listed before the active one does not hide it: the
+	 * route is waiting on the active stage.
+	 *
+	 * @return void
+	 */
+	public function testTheActiveStageWinsOverAnEarlierPendingOne(): void {
+		$route = [
+			'id' => 'route-3',
+			'stages' => [
+				['sequence' => 3, 'status' => 'pending', 'assignedPerson' => 'later'],
+				['sequence' => 2, 'status' => 'active', 'assignedPerson' => 'now'],
+			],
+		];
+
+		$waiting = $this->service->clearanceFor([$route])['waitingOn'][0];
+
+		$this->assertSame(2, $waiting['stage']);
+		$this->assertSame('now', $waiting['actor']);
+	}//end testTheActiveStageWinsOverAnEarlierPendingOne()
+
+	/**
 	 * Every stage finished, so the subject is cleared.
 	 *
 	 * @return void
