@@ -48,6 +48,8 @@ use OCP\IL10N;
  * Render and file OpenRegister's destruction certificate for a dossier.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+ *
+ * @psalm-api Reached through DestructionCertificateRendererInterface from DossierDispositionController, a routes.php entry point psalm cannot see.
  */
 class DestructionCertificateRenderer implements DestructionCertificateRendererInterface {
 	/**

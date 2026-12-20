@@ -2855,22 +2855,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function render(string $dossierId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[certificate]]></code>
-      <code><![CDATA[file]]></code>
-      <code><![CDATA[markdown]]></code>
-      <code><![CDATA[read]]></code>
-      <code><![CDATA[skipped]]></code>
-      <code><![CDATA[value]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$archive]]></code>
-      <code><![CDATA[$folders]]></code>
-      <code><![CDATA[$guard]]></code>
-      <code><![CDATA[$l10n]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$pdf]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/Records/DossierCategory.php">
     <MissingOverrideAttribute>
@@ -2901,15 +2885,6 @@
       <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$urlGenerator]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/Records/OpenRegisterArchive.php">
-    <UnusedMethod>
-      <code><![CDATA[service]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/RegulatorExportService.php">
