@@ -176,7 +176,7 @@ class ParallelSessionListener implements IEventListener {
 	 * Why the session cannot be saved, or null when it can.
 	 *
 	 * @param array<string, mixed>                                                             $meeting The meeting as it will be saved
-	 * @param array{ownId: string|null, parentId: string, parent: array<string, mixed>|null} $link    Its uuid (null while it is created), the evening it points at, and that evening (null when missing)
+	 * @param array{ownId: string|null, parentId: string, parent: array<string, mixed>|null} $link    The session's id, its evening's id, that evening
 	 *
 	 * @return string|null
 	 *

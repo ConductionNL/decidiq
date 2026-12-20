@@ -224,15 +224,29 @@ class AuthorityUseLogTest extends TestCase {
 	public function testAWindowIncludesItsBoundsAndAnOpenSideExcludesNothing(): void {
 		$log = $this->log();
 		foreach (['2026-06-01', '2026-06-02', '2026-06-03'] as $day) {
-			$log->record(new AuthorityUse(actor: 'alice', act: 'sign-fixture-letter', subject: 'case-' . $day, moment: new DateTimeImmutable($day . 'T09:00:00+00:00')));
+			$log->record(
+				new AuthorityUse(
+					actor: 'alice',
+					act: 'sign-fixture-letter',
+					subject: 'case-' . $day,
+					moment: new DateTimeImmutable(datetime: $day . 'T09:00:00+00:00')
+				)
+			);
 		}
 
-		$first = new DateTimeImmutable('2026-06-01T09:00:00+00:00');
-		$last  = new DateTimeImmutable('2026-06-03T09:00:00+00:00');
+		$first  = new DateTimeImmutable(datetime: '2026-06-01T09:00:00+00:00');
+		$middle = new DateTimeImmutable(datetime: '2026-06-02T09:00:00+00:00');
+		$last   = new DateTimeImmutable(datetime: '2026-06-03T09:00:00+00:00');
 
-		self::assertCount(3, $log->usesUnder(allocation: 'a-1', from: $first, until: $last));
-		self::assertSame(['case-2026-06-01', 'case-2026-06-02'], array_column($log->usesUnder(allocation: 'a-1', until: new DateTimeImmutable('2026-06-02T09:00:00+00:00')), 'subject'));
-		self::assertSame(['case-2026-06-02', 'case-2026-06-03'], array_column($log->usesUnder(allocation: 'a-1', from: new DateTimeImmutable('2026-06-02T09:00:00+00:00')), 'subject'));
+		self::assertCount(expectedCount: 3, haystack: $log->usesUnder(allocation: 'a-1', from: $first, until: $last));
+		self::assertSame(
+			expected: ['case-2026-06-01', 'case-2026-06-02'],
+			actual: array_column(array: $log->usesUnder(allocation: 'a-1', until: $middle), column_key: 'subject')
+		);
+		self::assertSame(
+			expected: ['case-2026-06-02', 'case-2026-06-03'],
+			actual: array_column(array: $log->usesUnder(allocation: 'a-1', from: $middle), column_key: 'subject')
+		);
 	}//end testAWindowIncludesItsBoundsAndAnOpenSideExcludesNothing()
 
 	/**
