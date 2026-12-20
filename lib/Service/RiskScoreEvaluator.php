@@ -127,28 +127,72 @@ final class RiskScoreEvaluator {
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
 	 */
 	public function bandFor(array $bands, float|int $score): ?string {
-		$band = null;
-		$best = null;
+		$reached = array_filter(self::validBands(bands: $bands), static fn (array $band): bool => $score >= $band['min']);
+
+		return self::highestBand(bands: $reached);
+	}//end bandFor()
+
+	/**
+	 * The declared bands, each with its name and numeric minimum checked.
+	 *
+	 * @param array<int|string, mixed> $bands The declared bands.
+	 *
+	 * @return list<array{band: string, min: float|int}>
+	 *
+	 * @throws InvalidArgumentException When a band has no name or no numeric minimum.
+	 */
+	private static function validBands(array $bands): array {
+		$valid = [];
 		foreach ($bands as $index => $declared) {
 			if (is_array($declared) === false) {
 				$declared = [];
 			}
 
-			$name = trim((string)($declared['band'] ?? ''));
-			$min  = ($declared['min'] ?? null);
-			if ($name === '' || is_numeric($min) === false) {
-				throw new InvalidArgumentException('Risk band ' . ((int)$index + 1) . ' needs a name and a numeric minimum.');
-			}
+			$valid[] = self::validBand(declared: $declared, index: $index);
+		}
 
-			$min = $min + 0;
-			if ($score >= $min && ($best === null || $min > $best)) {
-				$band = $name;
-				$best = $min;
+		return $valid;
+	}//end validBands()
+
+	/**
+	 * One declared band, checked.
+	 *
+	 * @param array<string, mixed> $declared The declared band.
+	 * @param int|string           $index    Its place in the list, for the message.
+	 *
+	 * @return array{band: string, min: float|int}
+	 *
+	 * @throws InvalidArgumentException When the band has no name or no numeric minimum.
+	 */
+	private static function validBand(array $declared, int|string $index): array {
+		$name = trim((string)($declared['band'] ?? ''));
+		$min  = ($declared['min'] ?? null);
+		if ($name === '' || is_numeric($min) === false) {
+			throw new InvalidArgumentException('Risk band ' . ((int)$index + 1) . ' needs a name and a numeric minimum.');
+		}
+
+		return ['band' => $name, 'min' => ($min + 0)];
+	}//end validBand()
+
+	/**
+	 * The name of the band with the highest minimum; the first such band on a tie.
+	 *
+	 * @param array<int, array{band: string, min: float|int}> $bands The bands the score reaches.
+	 *
+	 * @return string|null Null when there is none.
+	 */
+	private static function highestBand(array $bands): ?string {
+		$name = null;
+		$best = null;
+		foreach ($bands as $band) {
+			if ($best === null || $band['min'] > $best) {
+				$name = $band['band'];
+				$best = $band['min'];
 			}
 		}
 
-		return $band;
-	}//end bandFor()
+		return $name;
+	}//end highestBand()
 
 	/**
 	 * A rule with its property, operator and points checked.
