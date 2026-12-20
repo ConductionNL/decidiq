@@ -299,12 +299,12 @@ class VotingRoundOpener {
 	 * The seat holders the round is preset with: the voting group's members,
 	 * else the request's own presets.
 	 *
-	 * @param VotingRoundRequest   $request The round request
-	 * @param array<string, mixed> $group   The voting group's participants, if any
+	 * @param VotingRoundRequest        $request The round request
+	 * @param array<string, mixed>|null $group   The voting group's participants, or null
 	 *
 	 * @return array<int, string>
 	 */
-	private function presetIdsFor(VotingRoundRequest $request, array $group): array {
+	private function presetIdsFor(VotingRoundRequest $request, ?array $group): array {
 		$chosen = ($group['participantIds'] ?? $request->presetParticipantIds());
 
 		return $this->ruleSource->seatHoldersFor(meetingId: $request->meetingId, participantIds: $chosen);
