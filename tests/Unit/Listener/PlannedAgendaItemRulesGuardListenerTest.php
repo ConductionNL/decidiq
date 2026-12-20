@@ -172,6 +172,20 @@ class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 	}//end testAnAlreadyLapsedRowIsNotJudgedOnTheReason()
 
 	/**
+	 * An update reads the row as it was: saving an already lapsed item again is not refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateOfALapsedItemIsJudgedAgainstTheOldRow(): void {
+		$old   = $this->entity($this->item(['lifecycle' => 'lapsed']));
+		$event = new ObjectUpdatingEvent($this->entity($this->item(['lifecycle' => 'lapsed', 'reasonExpired' => ''])), $old);
+
+		(new PlannedAgendaItemRulesGuardListener())->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnUpdateOfALapsedItemIsJudgedAgainstTheOldRow()
+
+	/**
 	 * The superseded slug is judged; another schema and another event are not.
 	 *
 	 * @return void
