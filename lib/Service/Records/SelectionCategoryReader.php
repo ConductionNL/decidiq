@@ -109,11 +109,7 @@ class SelectionCategoryReader {
 		$schemaRow = $this->forSchema(schemaKey: $schemaKey);
 		$property = $this->overrideProperty(schemaKey: $schemaKey);
 		$own = $this->ownCategory(object: $object, property: $property);
-		$ownRow = null;
-		if ($own !== '' && $own !== ($schemaRow['category'] ?? null)) {
-			$ownRow = $this->row(rows: ($this->settings->mergedRegisterConfig()['components']['selectionLists'] ?? []), category: $own);
-		}
-
+		$ownRow = $this->overrideRow(own: $own, schemaRow: $schemaRow);
 		if ($ownRow !== null) {
 			return $ownRow + ['overridden' => true];
 		}
@@ -124,6 +120,22 @@ class SelectionCategoryReader {
 
 		return $schemaRow + ['overridden' => false];
 	}//end forObject()
+
+	/**
+	 * The row of an object's own category when it differs from the schema's.
+	 *
+	 * @param string                    $own       The object's own category, '' when none
+	 * @param array<string, mixed>|null $schemaRow The schema's row
+	 *
+	 * @return array{category: string, action: string, retentionYears: int|null, description: string}|null
+	 */
+	private function overrideRow(string $own, ?array $schemaRow): ?array {
+		if ($own === '' || $own === ($schemaRow['category'] ?? null)) {
+			return null;
+		}
+
+		return $this->row(rows: ($this->settings->mergedRegisterConfig()['components']['selectionLists'] ?? []), category: $own);
+	}//end overrideRow()
 
 	/**
 	 * The category an object names itself under the given property, '' when it names none.
