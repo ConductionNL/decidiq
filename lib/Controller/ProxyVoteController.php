@@ -138,29 +138,47 @@ class ProxyVoteController extends Controller {
 			);
 		}
 
-		$callerUid = $this->resolveCallerUid();
-		if ($callerUid !== null
-			&& $this->proxyService->isAuthorizedToList(meetingId: $meetingId, callerUid: $callerUid) === false
-		) {
+		if ($this->mayList(meetingId: $meetingId) === false) {
 			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
-		$status = (string)$this->request->getParam('status', '');
-		$statusFilter = null;
-		if ($status !== '') {
-			$statusFilter = $status;
-		}
+		$result = $this->proxyService->forMeeting($meetingId, $this->statusFilter());
 
-		$result = $this->proxyService->forMeeting($meetingId, $statusFilter);
-
-		return new JSONResponse(
-			[
-				'results' => $result['proxies'],
-				'total' => $result['count'],
-			]
-		);
+		return new JSONResponse(['results' => $result['proxies'], 'total' => $result['count']]);
 
 	}//end index()
+
+	/**
+	 * Whether the caller may list the meeting's proxies; a caller without a uid is not checked here.
+	 *
+	 * @param string $meetingId The meeting UUID
+	 *
+	 * @return bool
+	 */
+	private function mayList(string $meetingId): bool {
+		$callerUid = $this->resolveCallerUid();
+		if ($callerUid === null) {
+			return true;
+		}
+
+		return $this->proxyService->isAuthorizedToList(meetingId: $meetingId, callerUid: $callerUid);
+
+	}//end mayList()
+
+	/**
+	 * The requested status filter, or null when none was asked for.
+	 *
+	 * @return string|null
+	 */
+	private function statusFilter(): ?string {
+		$status = (string)$this->request->getParam('status', '');
+		if ($status === '') {
+			return null;
+		}
+
+		return $status;
+
+	}//end statusFilter()
 
 	/**
 	 * Suspend a proxy.
