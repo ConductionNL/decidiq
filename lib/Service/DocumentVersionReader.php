@@ -189,30 +189,73 @@ class DocumentVersionReader {
 	 * @return int
 	 */
 	private function storedVersions(File $file): int {
-		$owner = $file->getOwner();
-		$internal = $file->getInternalPath();
-		if ($owner === null || str_starts_with($internal, 'files/') === false) {
+		$path = $this->versionsFolderPath(file: $file);
+		if ($path === '') {
 			return 0;
 		}
 
-		$relative = substr($internal, strlen('files/'));
-		$directory = dirname($relative);
+		$folder = $this->folderAt(path: $path);
+		if ($folder === null) {
+			return 0;
+		}
+
+		return self::countVersions(folder: $folder, name: basename($file->getInternalPath()));
+	}//end storedVersions()
+
+	/**
+	 * Where Nextcloud keeps the earlier versions of a file, or '' when it keeps none.
+	 *
+	 * @param File $file The file
+	 *
+	 * @return string The versions folder path.
+	 */
+	private function versionsFolderPath(File $file): string {
+		$owner = $file->getOwner();
+		$internal = $file->getInternalPath();
+		if ($owner === null || str_starts_with($internal, 'files/') === false) {
+			return '';
+		}
+
+		$directory = dirname(substr($internal, strlen('files/')));
 		$path = '/' . $owner->getUID() . '/files_versions';
 		if ($directory !== '.' && $directory !== '') {
 			$path .= '/' . $directory;
 		}
 
+		return $path;
+	}//end versionsFolderPath()
+
+	/**
+	 * The folder at a path, or null when there is none.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return Folder|null
+	 */
+	private function folderAt(string $path): ?Folder {
 		try {
 			$folder = $this->rootFolder->get($path);
 		} catch (NotFoundException) {
-			return 0;
+			return null;
 		}
 
 		if (($folder instanceof Folder) === false) {
-			return 0;
+			return null;
 		}
 
-		$pattern = '/^' . preg_quote(basename($relative), '/') . '\.v\d+$/';
+		return $folder;
+	}//end folderAt()
+
+	/**
+	 * How many `<name>.v<mtime>` versions a versions folder holds.
+	 *
+	 * @param Folder $folder The versions folder.
+	 * @param string $name   The file's name.
+	 *
+	 * @return int
+	 */
+	private static function countVersions(Folder $folder, string $name): int {
+		$pattern = '/^' . preg_quote($name, '/') . '\.v\d+$/';
 		$count = 0;
 		foreach ($folder->getDirectoryListing() as $node) {
 			if (preg_match($pattern, $node->getName()) === 1) {
@@ -221,5 +264,5 @@ class DocumentVersionReader {
 		}
 
 		return $count;
-	}//end storedVersions()
+	}//end countVersions()
 }//end class
