@@ -70,6 +70,29 @@ class ConfidentialityRestrictions {
 	 * @return bool True when the decision may not be published.
 	 */
 	public function isDecisionRestricted(string $decisionId): bool {
+		// The filter narrows the read; the check below decides, so a filter
+		// OpenRegister ignores can only make the read wider, never let a
+		// restricted decision through.
+		foreach ($this->restrictionRows(decisionId: $decisionId) as $row) {
+			if ($this->isActiveRestrictionOf(row: $row, decisionId: $decisionId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isDecisionRestricted()
+
+	/**
+	 * The decision-scoped restriction rows that name a decision, read in
+	 * system context.
+	 *
+	 * @param string $decisionId The decision id.
+	 *
+	 * @return iterable<mixed>
+	 *
+	 * @throws ConfidentialityUnreadableException When the restrictions cannot be read.
+	 */
+	private function restrictionRows(string $decisionId): iterable {
 		try {
 			$rows = $this->objectService->findAll(
 				config: [
@@ -90,24 +113,26 @@ class ConfidentialityRestrictions {
 			);
 		}
 
-		// The filter narrows the read; the check below decides, so a filter
-		// OpenRegister ignores can only make the read wider, never let a
-		// restricted decision through.
-		foreach (($rows['results'] ?? $rows) as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$data = $row->jsonSerialize();
-			}
+		return ($rows['results'] ?? $rows);
+	}//end restrictionRows()
 
-			if (is_array($data) === false || (string)($data['targetDecision'] ?? '') !== $decisionId) {
-				continue;
-			}
-
-			if (in_array(($data['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === true) {
-				return true;
-			}
+	/**
+	 * Whether a row is an active restriction on this very decision.
+	 *
+	 * @param mixed  $row        A restriction row (entity or array).
+	 * @param string $decisionId The decision id.
+	 *
+	 * @return bool
+	 */
+	private function isActiveRestrictionOf(mixed $row, string $decisionId): bool {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
 		}
 
-		return false;
-	}//end isDecisionRestricted()
+		if (is_array($row) === false || (string)($row['targetDecision'] ?? '') !== $decisionId) {
+			return false;
+		}
+
+		return in_array(($row['lifecycle'] ?? ''), self::ACTIVE_STATES, true);
+	}//end isActiveRestrictionOf()
 }//end class
