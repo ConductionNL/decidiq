@@ -495,157 +495,60 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw new RuntimeException(self::NODE_ID . ' had no object to decide on');
 		}
 
-		$request = compact('items', 'config', 'context', 'resume', 'subject');
-		$ref     = $this->raiseDecision(request: $request);
+		$decisionType = trim((string)($config['decisionType'] ?? ''));
+		if ($decisionType === '') {
+			$decisionType = self::DEFAULT_DECISION_TYPE;
+		}
 
-		$resume->merge(values: $this->resumeSlot(ref: $ref, request: $request));
+		$raisedBy = trim((string)($context[FlowRunService::RUN_AS_CONTEXT_KEY] ?? ''));
+		$question = trim((string)($config['question'] ?? ''));
+
+		try {
+			// Runs under the run's `runAs`: OpenRegister's RegistryStepDispatcher
+			// executes every contributed node inside ObjectService::runAs(), so
+			// the decision's owner is the run's acting identity, which is the
+			// identity the read back names.
+			$ref = $this->decisions->raise(
+				decisionType: $decisionType,
+				externalReference: $this->externalReference(context: $context, resume: $resume, subjectId: $subject['subjectId']),
+				subject: $subject,
+				context: [
+					'question' => $question,
+					'advisor' => trim((string)($config['advisor'] ?? '')),
+				],
+				actorId: $raisedBy,
+				governanceBody: $this->governanceBodyFor(items: $items, config: $config)
+			);
+		} catch (Throwable $e) {
+			// NOT swallowed: softening a failed raise would let the run proceed
+			// past a decision nobody made.
+			$this->logger->error(
+				'Decidiq request-decision: could not raise the decision; the run stops here',
+				['subject' => $subject['subjectId'], 'error' => $e->getMessage()]
+			);
+
+			throw new RuntimeException('decision_could_not_be_raised: ' . $e->getMessage(), 0, $e);
+		}//end try
+
+		$slot = [
+			'decisionRef' => $ref,
+			'askedAt' => (new DateTime())->format('c'),
+			'question' => $question,
+		];
+
+		// Recorded only when the run names one, so a run naming none falls
+		// back to its live `runAs` rather than to a stored empty string.
+		if ($raisedBy !== '') {
+			$slot['raisedBy'] = $raisedBy;
+		}
+
+		$resume->merge(values: $slot);
 
 		$this->logger->info(
 			'Decidiq request-decision: raised decision ' . $ref . ' and suspended the run',
 			['subject' => $subject['subjectId'], 'node' => $resume->nodeId()]
 		);
 	}//end raise()
-
-	/**
-	 * Raise the decision under the run's acting identity.
-	 *
-	 * @param array $request The raise request: items, config, context, resume and subject.
-	 *
-	 * @return string The reference of the raised decision.
-	 *
-	 * @throws RuntimeException When the decision could not be raised.
-	 */
-	private function raiseDecision(array $request): string {
-		try {
-			// Runs under the run's `runAs`: OpenRegister's RegistryStepDispatcher
-			// executes every contributed node inside ObjectService::runAs(), so
-			// the decision's owner is the run's acting identity, which is the
-			// identity the read back names.
-			return $this->decisions->raise(
-				decisionType: $this->decisionTypeOf(request: $request),
-				externalReference: $this->referenceOf(request: $request),
-				subject: $request['subject'],
-				context: $this->askOf(request: $request),
-				actorId: $this->raisedByOf(request: $request),
-				governanceBody: $this->governanceBodyFor(items: $request['items'], config: $request['config'])
-			);
-		} catch (Throwable $e) {
-			throw $this->raiseFailure(error: $e, request: $request);
-		}
-	}//end raiseDecision()
-
-	/**
-	 * Log a failed raise and build the exception that stops the run.
-	 *
-	 * NOT swallowed: softening a failed raise would let the run proceed past a
-	 * decision nobody made.
-	 *
-	 * @param Throwable $error   What the raise threw.
-	 * @param array     $request The raise request.
-	 *
-	 * @return RuntimeException The exception to throw.
-	 */
-	private function raiseFailure(Throwable $error, array $request): RuntimeException {
-		$this->logger->error(
-			'Decidiq request-decision: could not raise the decision; the run stops here',
-			['subject' => $request['subject']['subjectId'], 'error' => $error->getMessage()]
-		);
-
-		return new RuntimeException('decision_could_not_be_raised: ' . $error->getMessage(), 0, $error);
-	}//end raiseFailure()
-
-	/**
-	 * The decision type the node was configured with, or the default.
-	 *
-	 * @param array $request The raise request.
-	 *
-	 * @return string The decision type.
-	 */
-	private function decisionTypeOf(array $request): string {
-		$type = trim((string)($request['config']['decisionType'] ?? ''));
-
-		if ($type === '') {
-			return self::DEFAULT_DECISION_TYPE;
-		}
-
-		return $type;
-	}//end decisionTypeOf()
-
-	/**
-	 * The external reference the raised decision is filed under.
-	 *
-	 * @param array $request The raise request.
-	 *
-	 * @return string The external reference.
-	 */
-	private function referenceOf(array $request): string {
-		return $this->externalReference(
-			context: $request['context'],
-			resume: $request['resume'],
-			subjectId: $request['subject']['subjectId']
-		);
-	}//end referenceOf()
-
-	/**
-	 * The question and advisor handed to the decision.
-	 *
-	 * @param array $request The raise request.
-	 *
-	 * @return array<string, string> The decision context.
-	 */
-	private function askOf(array $request): array {
-		return [
-			'question' => $this->questionOf(request: $request),
-			'advisor'  => trim((string)($request['config']['advisor'] ?? '')),
-		];
-	}//end askOf()
-
-	/**
-	 * The question put to the decider.
-	 *
-	 * @param array $request The raise request.
-	 *
-	 * @return string The question, trimmed.
-	 */
-	private function questionOf(array $request): string {
-		return trim((string)($request['config']['question'] ?? ''));
-	}//end questionOf()
-
-	/**
-	 * The identity the run acts as; empty when the run names none.
-	 *
-	 * @param array $request The raise request.
-	 *
-	 * @return string The acting identity, trimmed.
-	 */
-	private function raisedByOf(array $request): string {
-		return trim((string)($request['context'][FlowRunService::RUN_AS_CONTEXT_KEY] ?? ''));
-	}//end raisedByOf()
-
-	/**
-	 * The values the run keeps while it waits for the decision.
-	 *
-	 * @param string $ref     The raised decision's reference.
-	 * @param array  $request The raise request.
-	 *
-	 * @return array<string, string> The slot to merge into the resume state.
-	 */
-	private function resumeSlot(string $ref, array $request): array {
-		$slot = [
-			'decisionRef' => $ref,
-			'askedAt'     => (new DateTime())->format('c'),
-			'question'    => $this->questionOf(request: $request),
-		];
-
-		// Recorded only when the run names one, so a run naming none falls
-		// back to its live `runAs` rather than to a stored empty string.
-		$raisedBy = $this->raisedByOf(request: $request);
-		if ($raisedBy !== '') {
-			$slot['raisedBy'] = $raisedBy;
-		}
-
-		return $slot;
-	}//end resumeSlot()
 
 	/**
 	 * The governance body that decides: the step's, else the object's own.
