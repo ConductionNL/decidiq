@@ -139,35 +139,65 @@ class TranscriptionController extends Controller {
 			return $denied;
 		}
 
-		$consentGiven = $this->request->getParam('consent');
-		if ($consentGiven !== true && $consentGiven !== 'true' && $consentGiven !== 1 && $consentGiven !== '1') {
+		if ($this->consentGiven() === false) {
 			return new JSONResponse(
 				['message' => 'Consent confirmation is required before attaching a recording source.'],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
+		return $this->attachRequested(meetingId: $meetingId);
+	}//end attach()
+
+	/**
+	 * Whether the request confirms consent (true, 'true', 1 or '1').
+	 *
+	 * @return bool
+	 */
+	private function consentGiven(): bool {
+		return in_array($this->request->getParam('consent'), [true, 'true', 1, '1'], true);
+	}//end consentGiven()
+
+	/**
+	 * Attach the recording source the request names, confirmed by the current user.
+	 *
+	 * @param string $meetingId The meeting UUID
+	 *
+	 * @return JSONResponse 201 with the transcript, or the refusal
+	 */
+	private function attachRequested(string $meetingId): JSONResponse {
 		$sourceType = (string)$this->request->getParam('sourceType', '');
 		$sourcePath = (string)$this->request->getParam('sourcePath', '');
-		$language = (string)$this->request->getParam('language', '');
-		$confirmedBy = $this->staffGuard->currentUserId();
-
+		$language   = (string)$this->request->getParam('language', '');
 		try {
 			$transcript = $this->transcriptionService->attach(
 				meetingId: $meetingId,
 				sourceType: $sourceType,
 				sourcePath: $sourcePath,
-				confirmedBy: $confirmedBy,
+				confirmedBy: $this->staffGuard->currentUserId(),
 				language: $language
 			);
-		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return $this->attachRefusal(refusal: $e);
 		}
 
 		return new JSONResponse($transcript, Http::STATUS_CREATED);
-	}//end attach()
+	}//end attachRequested()
+
+	/**
+	 * A refused attach: 404 for an unknown meeting, else 422.
+	 *
+	 * @param \InvalidArgumentException $refusal Why the attach was refused
+	 *
+	 * @return JSONResponse
+	 */
+	private function attachRefusal(\InvalidArgumentException $refusal): JSONResponse {
+		if ($refusal instanceof MissingObjectException) {
+			return new JSONResponse(['message' => $refusal->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(['message' => $refusal->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+	}//end attachRefusal()
 
 	/**
 	 * Submit a Transcript for asynchronous transcription.
