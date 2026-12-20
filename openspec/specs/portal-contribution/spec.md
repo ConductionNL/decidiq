@@ -198,6 +198,7 @@ decidiq's portal contribution SHALL declare a public record list `publicMeetings
 - THEN the meeting is listed with its date and place, and opening it shows the agenda items in order
 
 #### Scenario: A meeting that is not published
+@e2e exclude the provider answer portaliq renders; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testOnlyLivePublishedMeetingsAreListed) (phpunit)
 - GIVEN a meeting whose agenda is not published
 - WHEN a resident opens the meetings page
 - THEN that meeting is not listed
@@ -221,11 +222,13 @@ decidiq's portal contribution SHALL declare a public record list `memberVotingRe
 - THEN the record contains that vote with the choice for and the result adopted, and the summary counts it under Voor
 
 #### Scenario: A secret vote stays out
+@e2e exclude the provider answer portaliq renders; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testAMembersRecordHoldsHerOpenVotesOnly: the secret vote is not in the rows and not counted in the summary) (phpunit)
 - GIVEN Sanne Mulder also voted in a secret round on an appointment
 - WHEN portaliq asks the record provider for her
 - THEN that vote is not in the rows and does not count in the summary
 
 #### Scenario: A person who holds no public office
+@e2e exclude the provider answer portaliq renders; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testNoRecordForSomeoneTheListDoesNotName) (phpunit)
 - GIVEN a guest who attended one meeting of the council
 - WHEN portaliq asks the record provider for that person's id
 - THEN the provider returns nothing and the list provider does not name them
@@ -235,16 +238,19 @@ decidiq's portal contribution SHALL declare a public record list `memberVotingRe
 The secretariat, or the chair or secretary of the item's meeting, SHALL be able to add a person as a reader of a non-public agenda item by giving that person's BSN or KvK number. decidiq SHALL ask portaliq to provision a pending portal account for that identity and to write the claim `decidiq.personId` on it, SHALL store only the returned portal reference, and SHALL never store the BSN or KvK number. Any other caller SHALL be refused. When portaliq is not installed or does not confirm the claim, the request SHALL fail with a reason and change nothing.
 
 #### Scenario: The griffier adds a commissielid
+@e2e exclude a server-side write with no screen of its own; proven by tests/Unit/Service/ConfidentialReadersTest.php (testTheGriffierAddsAReaderAndOnlyThePortalReferenceIsKept: the reader is authorised, the portal account carries the claim and no BSN is stored) (phpunit)
 - GIVEN the non-public agenda item "Grondaankoop Lindelaan" and the person Pieter Bos, who has no Nextcloud account
 - WHEN the griffier adds Pieter Bos as a reader with his BSN
 - THEN Pieter Bos is in the item's authorised persons, his pending portal account carries the claim `decidiq.personId`, and no BSN is stored in decidiq
 
 #### Scenario: A council member tries to add a reader
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ConfidentialReadersTest.php (testACouncilMemberCannotAddOrRemoveAReader: 403, nothing sent or saved) (phpunit)
 - GIVEN a council member without the secretariat group or a chair or secretary role on the meeting
 - WHEN he tries to add a reader to the item
 - THEN the request is refused with 403
 
 #### Scenario: Portaliq is not installed
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ConfidentialReadersTest.php (testWithoutAnAnswerFromPortaliqNothingIsWritten: 409 naming Portaliq, nothing written) (phpunit)
 - GIVEN an instance without portaliq
 - WHEN the griffier adds a reader
 - THEN she is told to install portaliq first and the item is unchanged
@@ -269,6 +275,7 @@ decidiq's portal contribution SHALL declare the collection `confidentialAgendaIt
 - THEN no confidential item is listed and a direct request for it answers 404
 
 #### Scenario: The secrecy is lifted
+@e2e exclude the provider answer portaliq renders; proven by tests/Unit/Service/ConfidentialPapersTest.php (testAPublicItemListsNothing: a public item lists no confidential papers) (phpunit)
 - GIVEN the griffier sets "Grondaankoop Lindelaan" to public
 - WHEN Pieter Bos opens his confidential papers
 - THEN the item no longer appears there
@@ -278,11 +285,13 @@ decidiq's portal contribution SHALL declare the collection `confidentialAgendaIt
 Before portaliq streams a confidential paper, decidiq's `opened` provider method SHALL append a `material-access` entry to the hash-chained audit log naming the portal subject, the person, the item, the paper, the channel `portal` and the session's trust level. The method SHALL report failure when the entry was not written, and the paper SHALL then not be streamed.
 
 #### Scenario: The opening is logged
+@e2e exclude a server-side audit write; proven by tests/Unit/Service/ConfidentialPapersTest.php (testAnOpeningIsLoggedFirst: a material-access entry with channel portal and trust substantial) (phpunit)
 - GIVEN Pieter Bos at trust substantial
 - WHEN he opens the paper "Taxatierapport Lindelaan"
 - THEN the audit log holds a `material-access` entry for that paper with channel portal and trust substantial, and the chain still verifies
 
 #### Scenario: The audit log cannot be written
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ConfidentialPapersTest.php (testAnOpeningThatIsNotLoggedIsRefused: a failing or throwing audit append refuses the opening) (phpunit)
 - GIVEN the audit append fails
 - WHEN Pieter Bos opens the paper
 - THEN the provider reports failure and he does not receive the file

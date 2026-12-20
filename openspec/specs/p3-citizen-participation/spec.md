@@ -49,6 +49,7 @@ The system SHALL let a signed-in resident cast a `CitizenVote` (`schema:VoteActi
 - **THEN** it is refused and nothing is stored
 
 #### Scenario: Unauthenticated vote attempt rejected
+@e2e exclude a server-side refusal; proven by tests/Unit/Controller/ParticipationCitizenActionAuthorizationTest.php (testCastAdvisoryVoteRefusedWithoutASession: 401 and no vote is cast) (phpunit)
 - **WHEN** a vote is sent without a signed-in Nextcloud session
 - **THEN** it is refused (OpenRegister grants anonymous callers no `create` on CitizenVote)
 
