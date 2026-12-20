@@ -154,6 +154,9 @@ class ConfidentialPapersTest extends TestCase {
 		self::assertSame('portal', $this->appended[0]['payload']['channel']);
 		self::assertSame('substantial', $this->appended[0]['payload']['trust']);
 		self::assertSame('pieter-bos', $this->appended[0]['payload']['person']);
+		self::assertSame('agendapunt-grondaankoop-lindelaan', $this->appended[0]['payload']['agendaItem']);
+		self::assertSame('document-taxatierapport-lindelaan', $this->appended[0]['payload']['document']);
+		self::assertSame('portal-confidential-paper', $this->appended[0]['payload']['kind']);
 	}//end testAnOpeningIsLoggedFirst()
 
 	/**
