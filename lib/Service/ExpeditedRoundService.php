@@ -101,6 +101,25 @@ class ExpeditedRoundService {
 			return self::envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: 'OpenRegister is not available.');
 		}
 
+		$ready = $this->readyRound(objectService: $objectService, request: ['decisionId' => $decisionId, 'userId' => $userId, 'hours' => $hours]);
+		if (isset($ready['stage']) === false) {
+			return $ready;
+		}
+
+		return $this->writeRound(objectService: $objectService, ready: $ready);
+	}//end open()
+
+	/**
+	 * The decision with its meeting and the body's urgency policy, or the refusal envelope.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision.
+	 *
+	 * @return array<string, mixed> `decision`, `meeting` and `policy`, or an envelope with `status`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function policyContext(object $objectService, string $decisionId): array {
 		$decision = $this->context->loadDecision(objectService: $objectService, decisionId: $decisionId);
 		if ($decision === null) {
 			return self::envelope(status: Http::STATUS_NOT_FOUND, message: sprintf('Decision "%s" not found.', $decisionId));
@@ -113,30 +132,77 @@ class ExpeditedRoundService {
 			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'The urgent procedure is not configured for this body.');
 		}
 
-		$refused = $this->refusal(objectService: $objectService, decision: $decision, meeting: $meeting, policy: $policy, userId: $userId);
+		return ['decision' => $decision, 'meeting' => $meeting, 'policy' => $policy];
+	}//end policyContext()
+
+	/**
+	 * The decisive stage and the deadline in hours when the round may open, or the refusal envelope.
+	 *
+	 * @param object                                                  $objectService OpenRegister's object service.
+	 * @param array{decisionId: string, userId: string, hours: mixed} $request       The request.
+	 *
+	 * @return array<string, mixed> `stage`, `hours` and `decisionId`, or an envelope with `status`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function readyRound(object $objectService, array $request): array {
+		$found = $this->policyContext(objectService: $objectService, decisionId: $request['decisionId']);
+		if (isset($found['policy']) === false) {
+			return $found;
+		}
+
+		$refused = $this->refusal(objectService: $objectService, decision: $found['decision'], meeting: $found['meeting'], policy: $found['policy'], userId: $request['userId']);
 		if ($refused !== null) {
 			return self::envelope(status: $refused['status'], message: $refused['message']);
 		}
 
-		$deadline = self::deadlineHours(policy: $policy, hours: $hours);
+		return $this->stagedRound(objectService: $objectService, request: $request + ['policy' => $found['policy']]);
+	}//end readyRound()
+
+	/**
+	 * The deadline within the policy's bounds and the decisive stage, or the refusal envelope.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $request       The request with the body's `policy`.
+	 *
+	 * @return array<string, mixed> `stage`, `hours` and `decisionId`, or an envelope with `status`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function stagedRound(object $objectService, array $request): array {
+		$deadline = self::deadlineHours(policy: $request['policy'], hours: $request['hours']);
 		if ($deadline === null) {
-			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: self::boundsMessage(bounds: self::bounds(policy: $policy)));
+			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: self::boundsMessage(bounds: self::bounds(policy: $request['policy'])));
 		}
 
-		$stage = $this->decisiveStage(objectService: $objectService, decisionId: $decisionId);
+		$stage = $this->decisiveStage(objectService: $objectService, decisionId: $request['decisionId']);
 		if ($stage === null) {
 			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'The decision has no open decisive stage to hold the round.');
 		}
 
+		return ['stage' => $stage, 'hours' => $deadline, 'decisionId' => $request['decisionId']];
+	}//end stagedRound()
+
+	/**
+	 * Write the round on the decisive stage.
+	 *
+	 * @param object                                                   $objectService OpenRegister's object service.
+	 * @param array{stage: array<string, mixed>, hours: int, decisionId: string} $ready         The stage and deadline.
+	 *
+	 * @return array{status: int, data: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function writeRound(object $objectService, array $ready): array {
 		try {
-			$round = $this->writer->write(objectService: $objectService, stage: $stage, hours: $deadline);
+			$round = $this->writer->write(objectService: $objectService, stage: $ready['stage'], hours: $ready['hours']);
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: opening an expedited round failed', ['decision' => $decisionId, 'reason' => $e->getMessage()]);
+			$this->logger->error('Decidiq: opening an expedited round failed', ['decision' => $ready['decisionId'], 'reason' => $e->getMessage()]);
 			return self::envelope(status: Http::STATUS_INTERNAL_SERVER_ERROR, message: 'The expedited round could not be opened.');
 		}
 
 		return ['status' => Http::STATUS_CREATED, 'data' => $round];
-	}//end open()
+	}//end writeRound()
 
 	/**
 	 * Why the user may not open the round on this decision, or null when they may.
