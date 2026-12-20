@@ -81,41 +81,68 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	#[Override]
 	public function clearanceFor(array $routes): array {
 		$waiting = [];
-
 		foreach ($routes as $route) {
-			if (is_array($route) === false) {
-				continue;
+			$entry = $this->waitingEntryFor(route: $route);
+			if ($entry !== null) {
+				$waiting[] = $entry;
 			}
-
-			// Unset reads as required. A route somebody bothered to start is a
-			// route somebody is waiting on, and the safe default for a clearance
-			// question is the one that blocks.
-			if (($route['required'] ?? true) !== true) {
-				continue;
-			}
-
-			$stage = $this->liveStageOf(route: $route);
-			if ($stage === null) {
-				continue;
-			}
-
-			// A stage's own field names, with the step's as a fall-back: the
-			// step number is `sequence`, the person asked is `assignedPerson`
-			// and the name is `label`. Reading `order` and `actor` off a stored
-			// stage answers step zero and nobody, which is an answer that names
-			// nothing and still reads as a complete one.
-			$waiting[] = [
-				'route' => (string)($route['id'] ?? ($route['name'] ?? '')),
-				'routeName' => (string)($route['name'] ?? ''),
-				'stage' => (int)($stage['sequence'] ?? ($stage['order'] ?? 0)),
-				'stageName' => (string)($stage['label'] ?? ($stage['name'] ?? '')),
-				'actor' => (string)($stage['assignedPerson'] ?? ($stage['actor'] ?? '')),
-				'dueAt' => (string)($stage['dueAt'] ?? ''),
-			];
 		}
 
 		return ['cleared' => ($waiting === []), 'waitingOn' => $waiting];
 	}//end clearanceFor()
+
+	/**
+	 * What a route is waiting on, or null when it holds nothing up.
+	 *
+	 * @param mixed $route One route on the subject, with its stages.
+	 *
+	 * @return array<string, mixed>|null The waiting entry.
+	 */
+	private function waitingEntryFor(mixed $route): ?array {
+		// Unset reads as required. A route somebody bothered to start is a
+		// route somebody is waiting on, and the safe default for a clearance
+		// question is the one that blocks.
+		if (is_array($route) === false || ($route['required'] ?? true) !== true) {
+			return null;
+		}
+
+		$stage = $this->liveStageOf(route: $route);
+		if ($stage === null) {
+			return null;
+		}
+
+		// A stage's own field names, with the step's as a fall-back: the
+		// step number is `sequence`, the person asked is `assignedPerson`
+		// and the name is `label`. Reading `order` and `actor` off a stored
+		// stage answers step zero and nobody, which is an answer that names
+		// nothing and still reads as a complete one.
+		return [
+			'route' => (string)self::firstSet(row: $route, keys: ['id', 'name']),
+			'routeName' => (string)self::firstSet(row: $route, keys: ['name']),
+			'stage' => (int)self::firstSet(row: $stage, keys: ['sequence', 'order']),
+			'stageName' => (string)self::firstSet(row: $stage, keys: ['label', 'name']),
+			'actor' => (string)self::firstSet(row: $stage, keys: ['assignedPerson', 'actor']),
+			'dueAt' => (string)self::firstSet(row: $stage, keys: ['dueAt']),
+		];
+	}//end waitingEntryFor()
+
+	/**
+	 * The first of the given keys that holds a non-null value, or null.
+	 *
+	 * @param array<string, mixed> $row  The record to read.
+	 * @param array<int, string>   $keys The keys, in order of preference.
+	 *
+	 * @return mixed The value.
+	 */
+	private static function firstSet(array $row, array $keys): mixed {
+		foreach ($keys as $key) {
+			if (isset($row[$key]) === true) {
+				return $row[$key];
+			}
+		}
+
+		return null;
+	}//end firstSet()
 
 	/**
 	 * A one-line answer for a consumer that wants to show why.
