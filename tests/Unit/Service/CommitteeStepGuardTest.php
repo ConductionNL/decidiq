@@ -44,10 +44,13 @@ final class CommitteeStepGuardTest extends TestCase {
 	/**
 	 * The app id the kernel names is the id in appinfo/info.xml.
 	 *
+	 * The file is read as a string: Nextcloud's boot replaces libxml's
+	 * external entity loader, so simplexml_load_file() cannot open a path.
+	 *
 	 * @return void
 	 */
 	public function testTheAppIdIsTheOneInInfoXml(): void {
-		$info = simplexml_load_file(__DIR__ . '/../../../appinfo/info.xml');
+		$info = simplexml_load_string((string) file_get_contents(__DIR__ . '/../../../appinfo/info.xml'));
 		$this->assertNotFalse($info);
 		$this->assertSame((string) $info->id, AppIdentity::APP_ID);
 	}//end testTheAppIdIsTheOneInInfoXml()
