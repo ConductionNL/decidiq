@@ -367,12 +367,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	private function likertPairs(array $responses): array {
 		$pairs = [];
 		foreach ($responses as $response) {
-			$answers = [];
-			if (is_array($response['answers'] ?? null) === true) {
-				$answers = $response['answers'];
-			}
-
-			foreach ($answers as $answer) {
+			foreach ($this->answersOf(response: $response) as $answer) {
 				$pair = $this->likertPair(answer: $answer);
 				if ($pair !== []) {
 					$pairs[] = $pair;
@@ -382,6 +377,22 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		return $pairs;
 	}//end likertPairs()
+
+	/**
+	 * The answers of one response, or [] when it carries none.
+	 *
+	 * @param array<string, mixed> $response One response payload
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function answersOf(array $response): array {
+		$answers = ($response['answers'] ?? null);
+		if (is_array($answers) === false) {
+			return [];
+		}
+
+		return $answers;
+	}//end answersOf()
 
 	/**
 	 * One answer as a [dimension, value] pair, or [] when it carries no
@@ -450,12 +461,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	private function collectThemeWords(array $response, array &$dimensionWords): void {
-		$answers = [];
-		if (is_array($response['answers'] ?? null) === true) {
-			$answers = $response['answers'];
-		}
-
-		foreach ($answers as $answer) {
+		foreach ($this->answersOf(response: $response) as $answer) {
 			if (is_array($answer) === false) {
 				continue;
 			}
