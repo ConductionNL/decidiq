@@ -215,19 +215,7 @@ class ApprovalRouteController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$action = [
-			'subject' => (string)$this->request->getParam('subject', ''),
-			'subjectSchema' => (string)$this->request->getParam('subjectSchema', ''),
-			'step' => $this->request->getParam('step'),
-			'actor' => $user->getUID(),
-			'actorType' => (string)$this->request->getParam('actorType', 'user'),
-			'onBehalfOf' => (string)$this->request->getParam('onBehalfOf', ''),
-			'mandate' => (string)$this->request->getParam('mandate', ''),
-			'action' => (string)$this->request->getParam('action', ''),
-			'returnToStep' => $this->request->getParam('returnToStep'),
-			'comment' => (string)$this->request->getParam('comment', ''),
-			'advice' => (string)$this->request->getParam('advice', ''),
-		];
+		$action = $this->requestedAction(actorUid: $user->getUID());
 
 		try {
 			$this->service->assertSubjectAccessible(
@@ -256,6 +244,29 @@ class ApprovalRouteController extends Controller {
 		// The run's end announces the conclusion (retire-the-stage-approval-engine 2.2).
 		return new JSONResponse($recorded, Http::STATUS_CREATED);
 	}//end record()
+
+	/**
+	 * The approval action the request asks for, acted by the session user.
+	 *
+	 * @param string $actorUid The session user's id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function requestedAction(string $actorUid): array {
+		return [
+			'subject' => (string)$this->request->getParam('subject', ''),
+			'subjectSchema' => (string)$this->request->getParam('subjectSchema', ''),
+			'step' => $this->request->getParam('step'),
+			'actor' => $actorUid,
+			'actorType' => (string)$this->request->getParam('actorType', 'user'),
+			'onBehalfOf' => (string)$this->request->getParam('onBehalfOf', ''),
+			'mandate' => (string)$this->request->getParam('mandate', ''),
+			'action' => (string)$this->request->getParam('action', ''),
+			'returnToStep' => $this->request->getParam('returnToStep'),
+			'comment' => (string)$this->request->getParam('comment', ''),
+			'advice' => (string)$this->request->getParam('advice', ''),
+		];
+	}//end requestedAction()
 
 	/**
 	 * Whether a subject's required sign-offs have all been given.
