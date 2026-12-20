@@ -139,6 +139,8 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
 
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
+		// Every stored preference travels too: nextcloud-vue answers the saved-view menu and list columns from it.
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
@@ -198,4 +200,33 @@ class DashboardController extends Controller {
 			'progress' => $read(self::WALKTHROUGH_KEY.'-progress'),
 		];
 	}//end walkthroughPreferences()
+
+	/**
+	 * Every preference the signed-in user stored, as nextcloud-vue reads them from the page, or null when they cannot be read.
+	 *
+	 * `{values: {<stored key>: <value>}}` with each key as PreferencesController
+	 * stores it (`pref_` stripped); a key never set is absent, which reads as
+	 * `{value: null}`. `values` is always a JSON object, so the library answers
+	 * from it.
+	 *
+	 * @return array{values: object}|null The carried preferences, or null.
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private function userPreferences(): ?array {
+		$user = $this->userSession->getUser();
+		if ($this->config === null || $user === null) {
+			return null;
+		}
+
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $stored) {
+			$value = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: $stored, default: '');
+			if (str_starts_with($stored, 'pref_') === true && strlen($stored) > 5 && $value !== '') {
+				$values[substr($stored, offset: 5)] = $value;
+			}
+		}
+
+		return ['values' => (object)$values];
+	}//end userPreferences()
 }//end class
