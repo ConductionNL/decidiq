@@ -47,6 +47,8 @@ The system SHALL allow a secretary to transition draft minutes to `review` state
 - **THEN** Anna and Bert each get a notice "Minutes wait for your approval" linking the minutes, through their notification preferences
 - **AND** a plain member of X, a former chair of X and Dirk get nothing
 
+@e2e exclude a server-side notification with no screen; proven by tests/Unit/Service/MinutesNoticesReachMembersTest.php (testSubmittedMinutesReachTheChairAndSecretaryOfTheBody: exactly Anna and Bert are notified, each notice links /minutes/min-14 and names the meeting, and the other body's chair, a plain member and a former chair get nothing; letting a former holder through fails it) (phpunit)
+
 ### Requirement: REQ-ML-004 Approve minutes
 The system SHALL allow a chair or secretary to approve minutes in `review` state. On approval the `approvedAt` timestamp SHALL be set and the approver's display name SHALL be appended to `signedBy`. `version` SHALL increment by 1.
 
