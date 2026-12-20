@@ -88,20 +88,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 		}
 
 		try {
-			$bodyName = $this->resolveBodyName(meeting: $meeting);
-			$date = $this->resolveDate(meeting: $meeting);
-
-			$segments = ['Decidesk'];
-			if ($bodyName !== '') {
-				$segments[] = $this->sanitize(name: $bodyName);
-			}
-
-			$leafName = $uuid;
-			if ($title !== '') {
-				$leafName = $title . $this->sessionSuffix(meeting: $meeting, uuid: $uuid);
-			}
-
-			$segments[] = trim($date . ' ' . $this->sanitize(name: $leafName));
+			$segments = $this->folderSegments(meeting: $meeting, ids: ['title' => $title, 'uuid' => $uuid]);
 
 			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
 
@@ -123,6 +110,34 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 		}//end try
 
 	}//end ensureMeetingFolders()
+
+	/**
+	 * The path segments of a meeting's folder: Decidesk, the body, then date and title.
+	 *
+	 * @param array<string, mixed>                $meeting Meeting object payload
+	 * @param array{title: string, uuid: string} $ids     The meeting's title and UUID
+	 *
+	 * @return array<int, string> The folder path segments, outermost first
+	 */
+	private function folderSegments(array $meeting, array $ids): array {
+		$bodyName = $this->resolveBodyName(meeting: $meeting);
+		$date = $this->resolveDate(meeting: $meeting);
+
+		$segments = ['Decidesk'];
+		if ($bodyName !== '') {
+			$segments[] = $this->sanitize(name: $bodyName);
+		}
+
+		$leafName = $ids['uuid'];
+		if ($ids['title'] !== '') {
+			$leafName = $ids['title'] . $this->sessionSuffix(meeting: $meeting, uuid: $ids['uuid']);
+		}
+
+		$segments[] = trim($date . ' ' . $this->sanitize(name: $leafName));
+
+		return $segments;
+
+	}//end folderSegments()
 
 	/**
 	 * What keeps a session's folder apart from its sibling sessions' folders.
