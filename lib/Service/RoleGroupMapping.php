@@ -81,12 +81,8 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 			return [];
 		}
 
-		$names = [];
-		foreach ($groups as $group) {
-			if (is_string($group) === true && trim($group) !== '') {
-				$names[] = trim($group);
-			}
-		}
+		$trimmed = array_map(trim(...), array_filter($groups, is_string(...)));
+		$names   = array_filter($trimmed, static fn (string $name): bool => $name !== '');
 
 		return array_values(array_unique($names));
 	}//end namesOf()
