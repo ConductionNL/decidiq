@@ -528,13 +528,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		}
 
 		if ($method === 'email' || $method === 'both') {
-			$sent += $this->sendEmail(
-				recipientId: $recipientId,
-				title: $notice['title'],
-				message: $notice['message'],
-				deepLink: $notice['deepLink'],
-				attachments: $notice['attachments']
-			);
+			$sent += $this->sendEmail(recipientId: $recipientId, title: $notice['title'], message: $notice['message'], deepLink: $notice['deepLink'], attachments: $notice['attachments']);
 		}
 
 		return $sent;
