@@ -84,28 +84,86 @@ class ShortenedNoticeService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/meeting-management/spec.md#requirement-shortened-notice-deviation-recording-for-emergency-convocations
 	 */
 	public function deviationFor(string $meetingId, array $meeting, string $reason): array {
+		$policy = $this->urgencyPolicyFor(meeting: $meeting);
+		$hours  = $this->allowedNoticeHours(meeting: $meeting, policy: $policy);
+
+		return [
+			'shortenedNotice' => true,
+			'actualNoticeHours' => $hours,
+			'noticeDeviationReason' => $this->deviationReason(meetingId: $meetingId, reason: $reason),
+		];
+	}//end deviationFor()
+
+	/**
+	 * The urgency policy of an extraordinary meeting's body.
+	 *
+	 * @param array<string, mixed> $meeting The meeting as stored.
+	 *
+	 * @return array<string, mixed> The policy.
+	 *
+	 * @throws InvalidArgumentException When the meeting is not extraordinary or its body has no urgent procedure.
+	 */
+	private function urgencyPolicyFor(array $meeting): array {
 		if (($meeting['meetingType'] ?? '') !== 'extraordinary') {
 			throw new InvalidArgumentException($this->translate(text: 'Only an extraordinary meeting can be convened at shortened notice.'));
 		}
 
-		$body   = $meeting['governanceBody'] ?? null;
-		$policy = null;
-		if (is_string($body) === true && $body !== '') {
-			$policy = $this->templates->resolveUrgencyPolicyForBody(governanceBodyId: $body);
-		}
-
+		$policy = $this->policyOfBody(body: ($meeting['governanceBody'] ?? null));
 		if ($policy === null) {
 			throw new InvalidArgumentException(
 				$this->translate(text: 'The urgent procedure is not configured for this body, so its notice cannot be shortened.')
 			);
 		}
 
+		return $policy;
+	}//end urgencyPolicyFor()
+
+	/**
+	 * The urgency policy configured for a body, or null.
+	 *
+	 * @param mixed $body The meeting's governance body reference.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function policyOfBody(mixed $body): ?array {
+		if (is_string($body) === false || $body === '') {
+			return null;
+		}
+
+		return $this->templates->resolveUrgencyPolicyForBody(governanceBodyId: $body);
+	}//end policyOfBody()
+
+	/**
+	 * The notice the meeting gets, in whole hours, when the policy's floor allows it.
+	 *
+	 * @param array<string, mixed> $meeting The meeting as stored.
+	 * @param array<string, mixed> $policy  The body's urgency policy.
+	 *
+	 * @return int The notice hours.
+	 *
+	 * @throws InvalidArgumentException When the notice is shorter than the floor or the meeting has no start.
+	 */
+	private function allowedNoticeHours(array $meeting, array $policy): int {
 		$hours = $this->hoursUntil(meeting: $meeting);
 		$floor = (int)($policy['minimumNoticeFloorHours'] ?? 0);
 		if ($hours === null || $hours < $floor) {
 			throw new InvalidArgumentException(sprintf('The convocation was not sent: the notice may not be shorter than %d hours.', $floor));
 		}
 
+		return $hours;
+	}//end allowedNoticeHours()
+
+	/**
+	 * The deviation reason: the one given, else the urgency reason recorded on the meeting.
+	 *
+	 * @param string $meetingId The meeting.
+	 * @param string $reason    The deviation reason given; empty for the urgency reason.
+	 *
+	 * @return string The reason.
+	 *
+	 * @throws InvalidArgumentException When there is no reason at all.
+	 */
+	private function deviationReason(string $meetingId, string $reason): string {
 		$reason = trim($reason);
 		if ($reason === '') {
 			$reason = $this->urgencyReasonOn(meetingId: $meetingId);
@@ -115,8 +173,8 @@ class ShortenedNoticeService {
 			throw new InvalidArgumentException('noticeDeviationReason is required for a shortened notice.');
 		}
 
-		return ['shortenedNotice' => true, 'actualNoticeHours' => $hours, 'noticeDeviationReason' => $reason];
-	}//end deviationFor()
+		return $reason;
+	}//end deviationReason()
 
 	/**
 	 * Whole hours from now until the meeting starts, or null without a start.
