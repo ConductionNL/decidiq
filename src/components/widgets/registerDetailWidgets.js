@@ -487,45 +487,51 @@ export async function registerDetailWidgets() {
 		icon: 'LibraryOutline',
 	})
 
-	registerDashboardWidget('version-timeline', {
-		renderer: RegisterVersionTimelineWidget,
-		form: null,
-		defaultContent: {},
-		displayName: 'Version timeline',
-		icon: 'Timeline',
-		surfaces: ['detail-page'],
-		ownsTitle: true,
-	})
-
-	registerDashboardWidget('delegation-chain', {
-		renderer: DelegationChainWidget,
-		form: null,
-		defaultContent: {},
-		displayName: 'Ondermandaat chain',
-		icon: 'Sitemap',
-		surfaces: ['detail-page'],
-		ownsTitle: true,
-	})
-
-	registerDashboardWidget('confidentiality-status-timeline', {
-		renderer: ConfidentialityStatusTimelineWidget,
-		form: null,
-		defaultContent: {},
-		displayName: 'Confidentiality status timeline',
-		icon: 'ShieldLockOutline',
-		surfaces: ['detail-page'],
-		ownsTitle: true,
-	})
-
+	const own = (key, renderer, displayName, icon) =>
+		registerOwnTitleWidget(registerDashboardWidget, {
+			key,
+			renderer,
+			displayName,
+			icon,
+		})
+	own(
+		'version-timeline',
+		RegisterVersionTimelineWidget,
+		'Version timeline',
+		'Timeline',
+	)
+	own('delegation-chain', DelegationChainWidget, 'Ondermandaat chain', 'Sitemap')
+	own(
+		'confidentiality-status-timeline',
+		ConfidentialityStatusTimelineWidget,
+		'Confidentiality status timeline',
+		'ShieldLockOutline',
+	)
 	// The confidentiality page's header row (confidentiality-term-and-lapse
 	// REQ-EMB-023): the ratification line and the stepper, placed through
 	// the page's `headerWidget`.
-	registerDashboardWidget('confidentiality-header', {
-		renderer: ConfidentialityHeaderWidget,
+	own(
+		'confidentiality-header',
+		ConfidentialityHeaderWidget,
+		'Confidentiality steps',
+		'ShieldLockOutline',
+	)
+}
+
+/**
+ * Register a detail-page widget that draws its own title and has no form.
+ *
+ * @param {Function} register The library's registerDashboardWidget.
+ * @param {{key: string, renderer: object, displayName: string, icon: string}} widget The widget.
+ * @return {void}
+ */
+function registerOwnTitleWidget(register, { key, renderer, displayName, icon }) {
+	register(key, {
+		renderer,
 		form: null,
 		defaultContent: {},
-		displayName: 'Confidentiality steps',
-		icon: 'ShieldLockOutline',
+		displayName,
+		icon,
 		surfaces: ['detail-page'],
 		ownsTitle: true,
 	})
