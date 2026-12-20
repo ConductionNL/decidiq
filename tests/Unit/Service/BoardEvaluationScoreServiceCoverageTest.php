@@ -241,4 +241,37 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 			actual: $summary['themes']
 		);
 	}//end testMalformedAnswersAreIgnored()
+
+	/**
+	 * A response whose answers are missing or not a list counts for nothing,
+	 * without a PHP warning.
+	 *
+	 * @return void
+	 */
+	public function testAResponseWithoutAnAnswerListCountsForNothing(): void {
+		$warnings = [];
+		set_error_handler(
+			static function (int $errno, string $errstr) use (&$warnings): bool {
+				$warnings[] = $errstr;
+				return true;
+			}
+		);
+		try {
+			$summary = $this->service()->computeScoreSummary(
+				responses: [
+					['answers' => 'none'],
+					['submittedAt' => '2026-12-01'],
+					['answers' => [['dimension' => 'chair', 'likertValue' => 5, 'freeText' => 'Voorzitter helder']]],
+				],
+				invitedMemberCount: 3,
+				minRespondents: 1
+			);
+		} finally {
+			restore_error_handler();
+		}
+
+		self::assertSame(expected: [], actual: $warnings);
+		self::assertSame(expected: ['chair' => 5.0], actual: $summary['dimensionScores']);
+		self::assertSame(expected: 5.0, actual: $summary['overallScore']);
+	}//end testAResponseWithoutAnAnswerListCountsForNothing()
 }//end class
