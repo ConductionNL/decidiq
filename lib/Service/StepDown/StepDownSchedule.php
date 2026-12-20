@@ -278,12 +278,13 @@ final class StepDownSchedule {
 			return null;
 		}
 
-		try {
-			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
-				return (new DateTimeImmutable($value . 'T00:00:00Z'))->getTimestamp();
-			}
+		$text = $value;
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+			$text = $value . 'T00:00:00Z';
+		}
 
-			return (new DateTimeImmutable($value))->getTimestamp();
+		try {
+			return (new DateTimeImmutable($text))->getTimestamp();
 		} catch (Throwable) {
 			return null;
 		}

@@ -178,18 +178,31 @@ final class MemberGroupPolicy {
 		$allowed = [];
 		foreach (explode(',', $raw) as $name) {
 			$name = trim($name);
-			if ($name === ''
-				|| in_array(strtolower($name), OnboardingProvisioningService::PROTECTED_GROUPS, true) === true
-				|| in_array($name, $allowed, true) === true
-			) {
-				continue;
+			if ($this->mayAllow(name: $name, allowed: $allowed) === true) {
+				$allowed[] = $name;
 			}
-
-			$allowed[] = $name;
 		}
 
 		return $allowed;
 	}//end allowedGroups()
+
+	/**
+	 * Whether a group name may join the allowed list: not empty, not protected, not there yet.
+	 *
+	 * @param string       $name    The trimmed group name.
+	 * @param list<string> $allowed The names allowed so far.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
+	 */
+	private function mayAllow(string $name, array $allowed): bool {
+		if ($name === '' || in_array(strtolower($name), OnboardingProvisioningService::PROTECTED_GROUPS, true) === true) {
+			return false;
+		}
+
+		return in_array($name, $allowed, true) === false;
+	}//end mayAllow()
 
 	/**
 	 * The mapped groups an administrator did not allow, or that are protected.

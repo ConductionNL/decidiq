@@ -156,15 +156,31 @@ class PathwayStaffGuard {
 		}
 
 		foreach ($rows as $row) {
-			if (($row['nextcloudUserId'] ?? null) === $userId
-				&& ($row['role'] ?? null) === 'secretary'
-				&& $this->pathwaySteps->relationId(value: ($row['governanceBody'] ?? null)) === $bodyId
-			) {
+			if ($this->isSecretaryRow(row: $row, userId: $userId, bodyId: $bodyId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isBodySecretary()
+
+	/**
+	 * Whether a roster row makes the user secretary of the body.
+	 *
+	 * @param array<string, mixed> $row    The participant row.
+	 * @param string               $userId The Nextcloud uid.
+	 * @param string               $bodyId The governance body uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
+	 */
+	private function isSecretaryRow(array $row, string $userId, string $bodyId): bool {
+		if (($row['nextcloudUserId'] ?? null) !== $userId || ($row['role'] ?? null) !== 'secretary') {
+			return false;
+		}
+
+		return $this->pathwaySteps->relationId(value: ($row['governanceBody'] ?? null)) === $bodyId;
+	}//end isSecretaryRow()
 
 }//end class
