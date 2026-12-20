@@ -95,41 +95,64 @@ class VotingReminderAudience {
 	 * @return string[]
 	 */
 	private function resolveVotedUserIds(object $objectService, string $roundId): array {
+		$uids = [];
+		foreach ($this->roundVotes(objectService: $objectService, roundId: $roundId) as $entity) {
+			$uid = $this->voterUid(objectService: $objectService, entity: $entity);
+			if ($uid !== null) {
+				$uids[] = $uid;
+			}
+		}
+
+		return array_values(array_unique($uids));
+	}//end resolveVotedUserIds()
+
+	/**
+	 * The ballots cast in the round, or none when they cannot be read.
+	 *
+	 * @param object $objectService OpenRegister ObjectService instance
+	 * @param string $roundId       UUID of the voting round
+	 *
+	 * @return iterable<mixed>
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function roundVotes(object $objectService, string $roundId): iterable {
 		$relationFilter = new ObjectRelationFilter();
+		$filters        = (['register' => 'decidiq', 'schema' => 'vote'] + $relationFilter->filterFor(targetId: $roundId));
 		try {
-			$votes = $relationFilter->matching(
-				entities: $objectService->findAll(
-					[
-						'filters' => (['register' => 'decidiq', 'schema' => 'vote'] + $relationFilter->filterFor(targetId: $roundId)),
-					]
-				),
+			return $relationFilter->matching(
+				entities: $objectService->findAll(['filters' => $filters]),
 				schema: 'voting-round',
 				targetId: $roundId
 			);
 		} catch (\Throwable) {
 			return [];
 		}
+	}//end roundVotes()
 
-		$uids = [];
-		foreach ($votes as $entity) {
-			$row = $this->rowToArray(entity: $entity);
-			$ownerId = null;
-			if ($row !== null) {
-				$ownerId = $this->ballotOwnerId(vote: $row);
-			}
+	/**
+	 * The Nextcloud user of the member a ballot counts for, or null.
+	 *
+	 * @param object $objectService OpenRegister ObjectService instance
+	 * @param mixed  $entity        One ballot as read
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function voterUid(object $objectService, mixed $entity): ?string {
+		$row = $this->rowToArray(entity: $entity);
+		if ($row === null) {
+			return null;
+		}
 
-			if ($ownerId === null) {
-				continue;
-			}
+		$ownerId = $this->ballotOwnerId(vote: $row);
+		if ($ownerId === null) {
+			return null;
+		}
 
-			$uid = $this->participantUserId(objectService: $objectService, participantId: $ownerId);
-			if ($uid !== null) {
-				$uids[] = $uid;
-			}
-		}//end foreach
-
-		return array_values(array_unique($uids));
-	}//end resolveVotedUserIds()
+		return $this->participantUserId(objectService: $objectService, participantId: $ownerId);
+	}//end voterUid()
 
 	/**
 	 * The participant UUID a vote counts for, read from its relations.
