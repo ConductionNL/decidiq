@@ -180,9 +180,7 @@ class PaperWatermarkPolicy {
 	private function restrictionRows(array $target): ?array {
 		try {
 			$rows = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => 'decidiq', 'schema' => 'confidentiality-restriction', 'scope' => $target['scope'], $target['field'] => $target['id']],
-				],
+				config: ['filters' => self::filtersFor(target: $target)],
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -196,6 +194,22 @@ class PaperWatermarkPolicy {
 
 		return (array)($rows['results'] ?? $rows);
 	}//end restrictionRows()
+
+	/**
+	 * The read filter for a target's restrictions.
+	 *
+	 * @param array{scope: string, field: string, id: string} $target The target
+	 *
+	 * @return array<string, string>
+	 */
+	private static function filtersFor(array $target): array {
+		return [
+			'register' => 'decidiq',
+			'schema' => 'confidentiality-restriction',
+			'scope' => $target['scope'],
+			$target['field'] => $target['id'],
+		];
+	}//end filtersFor()
 
 	/**
 	 * A stored row as its data: an entity is serialised, anything else is kept.
