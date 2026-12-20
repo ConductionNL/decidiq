@@ -80,7 +80,7 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 	}//end testANonNumericNumberIsNotCheckedForUniqueness()
 
 	/**
-	 * Non-array files are skipped and a missing expiry date is null.
+	 * Non-array files are skipped, a file named only by its filename keeps it, and a missing expiry date is null.
 	 *
 	 * @return void
 	 */
@@ -90,7 +90,7 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 				'document' => ['id' => 7, 'citationTitle' => 'Statuten', 'type' => 'statutes'],
 				'version' => ['versionNumber' => 2, 'effectiveDate' => '2022-01-01'],
 				'bodyName' => 'Algemene ledenvergadering',
-				'files' => ['stray', ['name' => 'statuten.pdf', 'mimeType' => 'application/pdf']],
+				'files' => ['stray', ['name' => 'statuten.pdf', 'mimeType' => 'application/pdf'], ['filename' => 'bijlage.odt', 'downloadUrl' => '/d/bijlage.odt']],
 			]
 		);
 
@@ -99,7 +99,10 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 		self::assertNull($payload['currentVersion']['expiryDate']);
 		self::assertSame('2022-01-01', $payload['currentVersion']['effectiveDate']);
 		self::assertSame(
-			[['title' => 'statuten.pdf', 'type' => 'application/pdf', 'accessUrl' => null, 'downloadUrl' => null]],
+			[
+				['title' => 'statuten.pdf', 'type' => 'application/pdf', 'accessUrl' => null, 'downloadUrl' => null],
+				['title' => 'bijlage.odt', 'type' => null, 'accessUrl' => null, 'downloadUrl' => '/d/bijlage.odt'],
+			],
 			$payload['currentVersion']['consolidatedText']
 		);
 
