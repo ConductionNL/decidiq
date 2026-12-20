@@ -192,34 +192,52 @@ class QesGuard {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function loadSignedBy(string $resolutionId): array {
+		$meetingId = $this->meetingOf(resolutionId: $resolutionId);
+		if ($meetingId === '') {
+			return [];
+		}
+
+		return $this->signedByOf(meetingId: $meetingId);
+	}//end loadSignedBy()
+
+	/**
+	 * The meeting the resolution belongs to, or '' when there is none.
+	 *
+	 * @param string $resolutionId UUID of the resolution
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
+	 */
+	private function meetingOf(string $resolutionId): string {
 		$resolution = $this->objectService->find(
 			id: $resolutionId,
 			options: new ObjectFindOptions(register: 'decidiq', schema: 'decision')
 		);
 		if ($resolution === null) {
-			return [];
+			return '';
 		}
 
 		// `getObject(): array` is declared on ObjectEntityInterface, so the
 		// method_exists() probe this replaces could never be false and the
 		// jsonSerialize() default was unreachable.
-		$resolutionRow = $resolution->getObject();
+		return (string)($resolution->getObject()['meetingIntegration'] ?? '');
+	}//end meetingOf()
 
-		$meetingId = (string)($resolutionRow['meetingIntegration'] ?? '');
-		if ($meetingId === '') {
-			return [];
-		}
-
-		$minutesRows = $this->objectService->findAll(
-			[
-				'register' => 'decidiq',
-				'schema' => 'minutes',
-				'filters' => ['meetingIntegration' => $meetingId],
-				'limit' => 50,
-			]
+	/**
+	 * The signatures on the meeting's signed minutes, or none.
+	 *
+	 * @param string $meetingId UUID of the meeting
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
+	 */
+	private function signedByOf(string $meetingId): array {
+		$rows = $this->objectService->findAll(
+			['register' => 'decidiq', 'schema' => 'minutes', 'filters' => ['meetingIntegration' => $meetingId], 'limit' => 50]
 		);
-
-		foreach ($minutesRows as $row) {
+		foreach ($rows as $row) {
 			$minutes = $this->toArray(row: $row);
 			if (($minutes['meetingIntegration'] ?? null) !== $meetingId) {
 				continue;
@@ -231,7 +249,7 @@ class QesGuard {
 		}
 
 		return [];
-	}//end loadSignedBy()
+	}//end signedByOf()
 
 	/**
 	 * Normalise an OpenRegister row (entity or array) to a plain array.
