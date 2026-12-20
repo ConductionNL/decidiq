@@ -527,15 +527,15 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.2
 	 */
 	private static function foundRow(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = (array)$row->jsonSerialize();
+		if (is_array($row) === true) {
+			return $row;
 		}
 
-		if (is_array($row) === false) {
+		if (is_object($row) === false || method_exists($row, 'jsonSerialize') === false) {
 			return null;
 		}
 
-		return $row;
+		return (array)$row->jsonSerialize();
 	}//end foundRow()
 
 	/**
