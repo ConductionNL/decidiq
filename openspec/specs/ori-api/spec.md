@@ -34,6 +34,9 @@ The system SHALL expose meetings via the ORI-compatible API endpoint `GET /api/o
 | Meeting.uri | @id | OpenRegister URI |
 
 #### Scenario: REQ-ORI-001-S1 — ORI event list
+
+@e2e exclude open-data API contract, not a UI flow; proven by tests/Unit/Controller/OriPopoloResourcesTest.php (testFiveMeetingsAreFiveEventsInPopoloFieldNames) (phpunit)
+
 - **GIVEN** 5 meetings exist for "Gemeenteraad Delft"
 - **WHEN** GET `/api/ori/v1/events` is called
 - **THEN** the response contains 5 objects in ORI Event format with Popolo field names
@@ -99,6 +102,9 @@ The ORI event endpoint SHALL be publicly accessible (no authentication required)
 **Nextcloud OCP interface:** `#[PublicPage]`, `#[NoCSRFRequired]` annotations
 
 #### Scenario: REQ-ORI-005-S1 — Public access without authentication
+
+@e2e exclude open-data API contract, not a UI flow; proven by tests/Unit/Controller/OriPopoloResourcesTest.php (testAnAnonymousCallerGetsTheEvents) (phpunit)
+
 - **GIVEN** no authentication token is provided
 - **WHEN** GET `/api/ori/v1/events` is called
 - **THEN** the system returns HTTP 200 with event data
@@ -150,6 +156,9 @@ The ORI `@type` labels (`Person`, `Membership`), endpoint paths, and JSON-LD env
 MUST remain unchanged.
 
 #### Scenario: Persons endpoint serializes real Popolo Persons
+
+@e2e exclude open-data API contract, not a UI flow; proven by tests/Unit/Controller/OriVotePublicationTest.php (testAnonymousPersonsAreThePublicRoleHoldersWithThreeFields, over the real OriPersonPublicationRule reading the person schema) and tests/Unit/Controller/OriPopoloResourcesTest.php (testPersonsAndMembershipsKeepTheirPathsAndEnvelope) (phpunit)
+
 - GIVEN seeded `Person` records exist
 - WHEN GET `/api/ori/v1/persons` is called
 - THEN the response is JSON-LD with `@type: Person`
@@ -157,6 +166,9 @@ MUST remain unchanged.
 - AND no `Participant` objects are returned
 
 #### Scenario: Memberships endpoint serializes real Popolo Memberships
+
+@e2e exclude open-data API contract, not a UI flow; proven by tests/Unit/Controller/OriPopoloResourcesTest.php (testMembershipsComeFromTheMembershipSchema) (phpunit)
+
 - GIVEN seeded `Membership` records exist
 - WHEN GET `/api/ori/v1/memberships` is called
 - THEN the response is JSON-LD with `@type: Membership`
@@ -172,6 +184,9 @@ MUST remain unchanged.
 - THEN the serialized Person carries no `email`: persons are published by REQ-ORI-007, with their name, image and biography only
 
 #### Scenario: Endpoint paths and envelope unchanged
+
+@e2e exclude open-data API contract, not a UI flow; proven by tests/Unit/Controller/OriPopoloResourcesTest.php (testPersonsAndMembershipsKeepTheirPathsAndEnvelope) (phpunit)
+
 - GIVEN an external ORI consumer
 - WHEN it requests `/api/ori/v1/persons` or `/api/ori/v1/memberships`
 - THEN the path and the `@context`/`@type`/`count`/`items` envelope are identical to before this change
