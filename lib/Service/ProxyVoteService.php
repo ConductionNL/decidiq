@@ -366,10 +366,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 */
 	private function applyTransition(string $proxyId, array $change): array {
-		$entity = $this->objectService->find(
-			id: $proxyId,
-			options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
-		);
+		$entity = $this->objectService->find(id: $proxyId, options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA));
 		if ($entity === null) {
 			return $this->transitionFailure(message: $this->translate(text: 'Proxy not found.'));
 		}
@@ -425,11 +422,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			]
 		);
 
-		return [
-			'success' => true,
-			'proxy' => (array)$applied['saved']->jsonSerialize(),
-			'message' => $this->translate(text: 'Proxy status changed.'),
-		];
+		return ['success' => true, 'proxy' => (array)$applied['saved']->jsonSerialize(), 'message' => $this->translate(text: 'Proxy status changed.')];
 	}//end transitionSucceeded()
 
 	/**
