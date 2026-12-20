@@ -95,14 +95,31 @@ class PathwayStaffGuard {
 			return false;
 		}
 
+		if ($this->inSecretariatGroup(userId: $userId) === true) {
+			return true;
+		}
+
+		return $this->isBodySecretary(userId: $userId, bodyId: $bodyId);
+	}//end mayManage()
+
+	/**
+	 * Whether the user belongs to one of the secretariat groups.
+	 *
+	 * @param string $userId The Nextcloud uid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
+	 */
+	private function inSecretariatGroup(string $userId): bool {
 		foreach ($this->secretariatGroups() as $group) {
 			if ($this->groupManager->isInGroup($userId, $group) === true) {
 				return true;
 			}
 		}
 
-		return $this->isBodySecretary(userId: $userId, bodyId: $bodyId);
-	}//end mayManage()
+		return false;
+	}//end inSecretariatGroup()
 
 	/**
 	 * The secretariat role's own group plus the groups mapped to it.

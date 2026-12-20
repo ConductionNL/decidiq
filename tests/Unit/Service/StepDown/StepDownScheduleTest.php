@@ -302,6 +302,7 @@ class StepDownScheduleTest extends TestCase {
 						['id' => 'm-2', 'person' => 'p-anna', 'endDate' => '2027-03-01'],
 						['id' => 'm-3', 'person' => '', 'endDate' => '2030-01-01'],
 						['id' => 'm-4', 'person' => 'p-gone', 'endDate' => '2027-04-01'],
+						['id' => 'm-5', 'person' => ['@self' => ['id' => 'p-anna']], 'endDate' => '2027-05-01'],
 					],
 					default => [],
 				};
@@ -320,7 +321,7 @@ class StepDownScheduleTest extends TestCase {
 		self::assertSame('step-down-schedule-body-2027-01-15.pdf', $result['name']);
 		self::assertStringContainsString('Next 12 months', (string) $html);
 		preg_match_all('#<tr><td>([^<]*)</td>#', (string) $html, $rows);
-		self::assertSame(['Anna Jansen', 'Anna Jansen', 'Unknown person'], $rows[1]);
+		self::assertSame(['Anna Jansen', 'Anna Jansen', 'Unknown person', 'Anna Jansen'], $rows[1]);
 	}//end testExportReadsEachPersonOnceAndFallsBack()
 
 	/**

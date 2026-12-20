@@ -296,12 +296,7 @@ class StepDownScheduleExport {
 				continue;
 			}
 
-			try {
-				$person = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: 'person'));
-			} catch (Throwable) {
-				$person = null;
-			}
-
+			$person = $this->person(id: $id);
 			if ($person !== null) {
 				$people[$id] = self::toArray(row: $person);
 			}
@@ -309,6 +304,21 @@ class StepDownScheduleExport {
 
 		return $people;
 	}//end people()
+
+	/**
+	 * One person by id, or null when it cannot be read.
+	 *
+	 * @param string $id The person id.
+	 *
+	 * @return mixed The object, or null.
+	 */
+	private function person(string $id): mixed {
+		try {
+			return $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: 'person'));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end person()
 
 	/**
 	 * Rows keyed by their id.
@@ -334,12 +344,7 @@ class StepDownScheduleExport {
 	 * @return array<string, mixed>
 	 */
 	private static function toArray(mixed $row): array {
-		$data = [];
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$data = (array) $row->jsonSerialize();
-		} else if (is_array($row) === true) {
-			$data = $row;
-		}
+		$data = self::rowData(row: $row);
 
 		$data['id'] = (string) ($data['id'] ?? $data['@self']['id'] ?? $data['uuid'] ?? '');
 		foreach (['person', 'membership', 'position'] as $relation) {
@@ -350,4 +355,23 @@ class StepDownScheduleExport {
 
 		return $data;
 	}//end toArray()
+
+	/**
+	 * The array form of an object or array row.
+	 *
+	 * @param mixed $row ObjectEntity or array.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowData(mixed $row): array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array) $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return [];
+	}//end rowData()
 }//end class

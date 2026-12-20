@@ -178,16 +178,42 @@ final class TurnoverPathwayWriter {
 			return (string) $saved->getUuid();
 		}
 
+		return $this->idFromRow(row: $this->asRow(saved: $saved));
+	}//end idOf()
+
+	/**
+	 * A saved result as an array, or an empty one when it has no array form.
+	 *
+	 * @param mixed $saved What saveObject returned.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
+	 */
+	private function asRow(mixed $saved): array {
 		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
 			$saved = $saved->jsonSerialize();
 		}
 
 		if (is_array($saved) === true) {
-			return (string) ($saved['id'] ?? ($saved['uuid'] ?? ''));
+			return $saved;
 		}
 
-		return '';
-	}//end idOf()
+		return [];
+	}//end asRow()
+
+	/**
+	 * The id (or uuid) carried by a row.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
+	 */
+	private function idFromRow(array $row): string {
+		return (string) ($row['id'] ?? ($row['uuid'] ?? ''));
+	}//end idFromRow()
 
 	/**
 	 * The save options that write an object of this register's schema.
