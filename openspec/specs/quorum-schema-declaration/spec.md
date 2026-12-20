@@ -17,6 +17,7 @@ The Meeting schema in `lib/Settings/decidesk_register.json` MUST declare an `x-o
 - **GIVEN** the imported Meeting schema
 - **WHEN** inspecting `Meeting.configuration.x-openregister-aggregations.totalParticipantCount`
 - **THEN** the entry MUST exist with `metric: "count"`, `schema: "Participant"`, and a filter referencing `@self.governanceBody`
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/QuorumSchemaDeclarationRegisterTest.php (testTotalParticipantCountCountsTheBodysParticipants) (phpunit)
 
 ### Requirement: REQ-QSC-2 — Meeting schema declares presentParticipantCount aggregation
 
@@ -26,6 +27,7 @@ The Meeting schema MUST declare an `x-openregister-aggregations.presentParticipa
 - **GIVEN** the imported Meeting schema
 - **WHEN** inspecting `Meeting.configuration.x-openregister-aggregations.presentParticipantCount`
 - **THEN** the entry MUST exist with `metric: "count"`, `schema: "Participant"`, and a filter combining `@self.governanceBody` and `attendanceStatus == "present"`
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/QuorumSchemaDeclarationRegisterTest.php (testPresentParticipantCountAlsoFiltersOnPresence) (phpunit)
 
 ### Requirement: REQ-QSC-3 — Meeting schema declares quorumPercentage calculation
 
@@ -35,6 +37,7 @@ The Meeting schema MUST declare an `x-openregister-calculations.quorumPercentage
 - **GIVEN** the imported Meeting schema
 - **WHEN** inspecting `Meeting.configuration.x-openregister-calculations.quorumPercentage`
 - **THEN** the calculation MUST declare `type: "number"` and guard against zero-division by emitting `null` when `totalParticipantCount` is `0`
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/QuorumSchemaDeclarationRegisterTest.php (testQuorumPercentageIsANumberGuardedAgainstZeroParticipants: type number, computed only above zero participants, null otherwise) (phpunit)
 
 ### Requirement: REQ-QSC-4 — Meeting schema declares quorumMet calculation
 

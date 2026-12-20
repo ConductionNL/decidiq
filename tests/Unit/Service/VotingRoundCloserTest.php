@@ -634,4 +634,24 @@ class VotingRoundCloserTest extends TestCase {
 		$round = $closer->close(votingRoundId: 'round-1', anonymise: true, tally: []);
 		self::assertSame('round-1', $round['id']);
 	}//end testAnonymiseFailureIsLogged()
+
+	/**
+	 * Closing without anonymisation publishes the round and leaves every vote
+	 * as cast: no vote is read or written (roll-call-publication, "Anonymisation
+	 * is skipped when checkbox is unchecked").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md
+	 */
+	public function testClosingWithoutAnonymiseLeavesTheVotesAsCast(): void {
+		$closer = $this->closer(objects: ['round-1' => ['id' => 'round-1']]);
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->oriService->expects(self::once())->method('publish');
+
+		$round = $closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'adopted']);
+
+		self::assertNotEmpty($round['closedAt']);
+		self::assertSame([], array_values(array_filter($this->saved, static fn (array $s): bool => $s['schema'] === 'vote')));
+	}//end testClosingWithoutAnonymiseLeavesTheVotesAsCast()
 }//end class

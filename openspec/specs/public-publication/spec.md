@@ -230,11 +230,13 @@ The app SHALL send each subscriber the events matching their bodies and kinds si
 - GIVEN Pieter subscribes daily and five matching events happened since yesterday's digest
 - WHEN the 07:00 run happens
 - THEN he receives one email listing the five events under their meetings
+@e2e exclude a background job with no screen of its own; proven by tests/Unit/Service/PublicationDigestServiceTest.php (testADailySubscriberGetsOneMessageWithFiveEventsGroupedPerMeeting: nothing before 07:00, then one message with five events under their meetings) (phpunit)
 
 #### Scenario: A paper Pieter may not read
 - GIVEN one of the events is about a paper under a confidentiality restriction Pieter is outside
 - WHEN his digest is sent
 - THEN that event is not in it
+@e2e exclude a background job with no screen of its own; proven by tests/Unit/Service/PublicationDigestServiceTest.php (testAnEventTheMemberMayNotReadIsLeftOut: the confidential paper event is read under his account and left out) (phpunit)
 
 ### Requirement: REQ-PSD-004 Residents subscribe on the portal and receive published news only
 
@@ -244,6 +246,7 @@ For a resident, the app SHALL deliver the digest as a message in the resident's 
 - GIVEN the journalist's daily subscription, one event about an unpublished agenda and two about published decisions
 - WHEN the daily run happens
 - THEN her portal inbox receives one message listing the two decisions
+@e2e exclude a background job with no screen of its own; proven by tests/Unit/Service/PublicationDigestServiceTest.php (testAResidentGetsOneInboxNotificationWithThePublishedEventsOnly: one portal inbox notification holding only the published events, the unpublished agenda left out) (phpunit)
 
 ### Requirement: REQ-THP-001 The griffie gathers a long-running topic in a theme
 

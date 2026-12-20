@@ -209,6 +209,7 @@ When a governance commitment, action item, planned agenda item, decision or chil
 - GIVEN an action item linked to goal A
 - WHEN its goal is changed to goal B
 - THEN goal A's action item total drops by one and goal B's rises by one
+@e2e exclude a listener with no screen of its own; proven by tests/Unit/Listener/GoalProgressRefreshListenerTest.php (testMovingAnActionItemRefreshesBothGoals: both the old and the new goal are recounted) (phpunit)
 
 ### Requirement: REQ-014 The goal page shows subgoals and the parent goal
 

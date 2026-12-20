@@ -314,11 +314,13 @@ A governance body SHALL carry `chairHasVote` (boolean, default true). A membersh
 - AND Anna Burgemeester is its chair and Bram Griffier its secretary
 - WHEN portaliq reads the member list
 - THEN neither Anna Burgemeester nor Bram Griffier is listed, and neither has a record
+@e2e exclude a portal read with no decidiq screen; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testACouncilChairWithoutAVoteAndTheGriffierAreNotListed: with chairHasVote false only marie is listed, mayor and griffier have no record) (phpunit)
 
 #### Scenario: A committee chair votes
 - GIVEN Commissie ruimte publishes its voting records and does not set `chairHasVote`
 - WHEN portaliq reads the member list
 - THEN its chair is listed with the subtitle "Chair, Commissie ruimte", and its secretary is not
+@e2e exclude a portal read with no decidiq screen; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testACommitteeChairVotesUnlessTheBodySaysOtherwise: chair listed with subtitle 'Chair, Commissie ruimte', secretary absent) (phpunit)
 
 #### Scenario: Every councillor of the example set shows named votes
 
@@ -335,6 +337,7 @@ When an object a public vote list walks past refers to an object that does not e
 - GIVEN a closed open round whose stage names the decision `besluit-by-slug`, which does not exist, and Marie voted in it
 - WHEN portaliq reads Marie's record
 - THEN that round is not in her rows, and her other public votes are
+@e2e exclude a portal read with no decidiq screen; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testADanglingDecisionReferenceSkipsOnlyThatRound: the dangling round is skipped, her other vote still shows) (phpunit)
 
 ## User Stories
 

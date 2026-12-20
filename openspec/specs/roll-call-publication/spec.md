@@ -23,6 +23,7 @@ The app SHALL provide a single "Afronden & publiceren" action on the VotingRound
 - **THEN** the round is closed and published (if configured), but individual `Vote.value` fields remain intact; the per-member breakdown remains visible in the result view
 
 ---
+@e2e exclude the close path; proven by tests/Unit/Service/VotingRoundCloserTest.php (testClosingWithoutAnonymiseLeavesTheVotesAsCast: the round closes and is published, no vote is read or rewritten) (phpunit)
 
 ### Requirement: REQ-RCP-002 Tally is captured before anonymisation so VotingRound totals remain correct
 The app SHALL store `votesFor`, `votesAgainst`, and `votesAbstain` counts on `VotingRound` before nulling individual `Vote.value` fields. The aggregate result SHALL remain queryable after anonymisation.

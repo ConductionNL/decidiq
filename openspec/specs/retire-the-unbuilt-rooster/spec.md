@@ -28,11 +28,13 @@ A rule naming no body SHALL be skipped, because a position belonging to no body 
 
 - **WHEN** the repair step runs on an instance holding term rules
 - **THEN** each is a position type carrying the same term length and maximum
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateTermRulesToPositionTypesTest.php (testATermRuleBecomesANamedPosition: termDurationMonths 48 and maxConsecutivePeriods 2 become a position type with termDurationMonths 48 and maxConsecutiveTerms 2) (phpunit)
 
 #### Scenario: Running twice changes nothing
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional position type is created
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateTermRulesToPositionTypesTest.php (testASecondRunCopiesNothing) (phpunit)
 
 ### Requirement: The projection is not promoted to source data
 

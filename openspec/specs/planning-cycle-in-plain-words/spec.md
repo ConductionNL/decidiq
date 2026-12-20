@@ -35,6 +35,7 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional record is created
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigratePlanningCyclesTest.php (testASecondRunCopiesNothing: a cycle already carried across is not copied again) (phpunit)
 
 ### Requirement: The one Dutch property is renamed with its schema
 
@@ -44,6 +45,7 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 - **WHEN** a step is migrated
 - **THEN** its `cycle` names the cycle its `cyclus` named
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigratePlanningCyclesTest.php (testAStepPointsAtTheCopiedCycleNotTheRetiredOne: the step's cycle names the copy of the cycle its cyclus named, no cyclus key left) (phpunit)
 
 ### Requirement: The superseded schemas are kept, not deleted
 

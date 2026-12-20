@@ -144,6 +144,7 @@ The system SHALL provide a "Concept genereren" action on the Minutes detail page
 <!-- Schema.org: custom:Decision (ORI: meeting:DecisionItem)     -->
 <!-- ORI API fields: title, text, decisionDate, outcome          -->
 <!-- ============================================================ -->
+@e2e exclude a server refusal with no screen of its own; proven by tests/Unit/Service/MinutesGenerationServiceTest.php (testGenerateDraftMissingMeetingThrowsRuntimeException: 'No linked Meeting') and tests/Unit/Controller/MinutesControllerTest.php (testGenerateDraftWithMissingMeetingReturns422: HTTP 422 with a message) (phpunit)
 
 ### Requirement: REQ-DR-001 Record a formal decision
 The system SHALL allow a clerk to create a Decision linked to a Meeting, specifying title, text, decisionDate, outcome (adopted / rejected), and optional legalBasis. The Decision SHALL be created with `isPublished: false`.
