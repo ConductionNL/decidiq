@@ -141,26 +141,20 @@ class TranscriptionController extends Controller {
 			return $denied;
 		}
 
-		$consentGiven = $this->request->getParam('consent');
-		if ($consentGiven !== true && $consentGiven !== 'true' && $consentGiven !== 1 && $consentGiven !== '1') {
+		if ($this->consentGiven() === false) {
 			return new JSONResponse(
 				['message' => 'Consent confirmation is required before attaching a recording source.'],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
-		$sourceType = (string)$this->request->getParam('sourceType', '');
-		$sourcePath = (string)$this->request->getParam('sourcePath', '');
-		$language = (string)$this->request->getParam('language', '');
-		$confirmedBy = $this->staffGuard->currentUserId();
-
 		try {
 			$transcript = $this->transcriptionService->attach(
 				meetingId: $meetingId,
-				sourceType: $sourceType,
-				sourcePath: $sourcePath,
-				confirmedBy: $confirmedBy,
-				language: $language
+				sourceType: (string)$this->request->getParam('sourceType', ''),
+				sourcePath: (string)$this->request->getParam('sourcePath', ''),
+				confirmedBy: $this->staffGuard->currentUserId(),
+				language: (string)$this->request->getParam('language', '')
 			);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -170,6 +164,16 @@ class TranscriptionController extends Controller {
 
 		return new JSONResponse($transcript, Http::STATUS_CREATED);
 	}//end attach()
+
+	/**
+	 * Whether the request carries the recording-consent confirmation.
+	 *
+	 * @return bool True when `consent` is true, "true", 1 or "1".
+	 */
+	private function consentGiven(): bool {
+		return in_array($this->request->getParam('consent'), [true, 'true', 1, '1'], true);
+
+	}//end consentGiven()
 
 	/**
 	 * Submit a Transcript for asynchronous transcription.
