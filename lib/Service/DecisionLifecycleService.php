@@ -739,7 +739,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		// outcome, emit DecisionConcludedEvent so the originating consumer
 		// app can perform its own downstream side effects. Internal
 		// (no-provenance) decisions emit nothing. Fail-soft — never roll back.
-		$this->effects->emitConclusionIfDelegated(decisionId: $run->decisionId, newState: $run->newState(), decision: $decision);
+		$this->effects->emitConclusionIfDelegated(run: $run, decision: $decision);
 
 	}//end applyPostTransitionEffects()
 
