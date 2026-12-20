@@ -76,6 +76,8 @@ class UrgentRatificationServiceCoverageTest extends TestCase {
 						['id' => 's-throw', 'decision' => 'dec-throw', 'placementPending' => true],
 						['id' => 's-gone', 'decision' => ['id' => 'dec-gone'], 'placementPending' => true],
 						['id' => 's-none', 'decision' => ['title' => 'no id'], 'placementPending' => true],
+						// Already handled: a stage that left 'pending' is not placed again.
+						['id' => 's-done', 'decision' => ['id' => 'dec-1'], 'placementPending' => true, 'status' => 'completed'],
 						['id' => 's-ok', 'decision' => ['id' => 'dec-1'], 'placementPending' => true, '@self' => ['id' => 's-ok']],
 					],
 				];
