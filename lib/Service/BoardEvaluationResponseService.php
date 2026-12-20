@@ -114,24 +114,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 			return null;
 		}
 
-		$governanceBodyId = '';
-		try {
-			$entity = $this->objectService()->find(
-				id: $evaluationId,
-				options: (new RegisterOptions())->find(schema: 'board-evaluation')
-			);
-			if ($entity !== null) {
-				$evaluation = $entity->jsonSerialize();
-				$relations = (array)($evaluation['@self']['relations'] ?? []);
-				$governanceBodyId = (string)($evaluation['governanceBody'] ?? ($relations['governanceBody'] ?? ''));
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Decidiq: resolving the evaluation governance body failed',
-				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
-			);
-		}
-
+		$governanceBodyId = $this->governanceBodyOf(evaluationId: $evaluationId);
 		if ($governanceBodyId === '') {
 			return $this->participants->forNextcloudUser(nextcloudUid: $nextcloudUid);
 		}
@@ -142,6 +125,43 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		);
 
 	}//end resolveResponder()
+
+	/**
+	 * The governance body an evaluation belongs to, or '' when it has none or
+	 * cannot be read (logged).
+	 *
+	 * @param string $evaluationId UUID of the BoardEvaluation
+	 *
+	 * @return string
+	 */
+	private function governanceBodyOf(string $evaluationId): string {
+		try {
+			$entity = $this->objectService()->find(
+				id: $evaluationId,
+				options: (new RegisterOptions())->find(schema: 'board-evaluation')
+			);
+			return self::bodyIdIn(evaluation: ($entity?->jsonSerialize() ?? []));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: resolving the evaluation governance body failed',
+				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end governanceBodyOf()
+
+	/**
+	 * The governance body an evaluation row names, directly or as a relation.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation row
+	 *
+	 * @return string
+	 */
+	private static function bodyIdIn(array $evaluation): string {
+		$relations = (array)($evaluation['@self']['relations'] ?? []);
+
+		return (string)($evaluation['governanceBody'] ?? ($relations['governanceBody'] ?? ''));
+	}//end bodyIdIn()
 
 	/**
 	 * Submit (or idempotently re-submit) one member's anonymous response.

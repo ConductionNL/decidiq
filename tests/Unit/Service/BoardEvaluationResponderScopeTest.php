@@ -107,9 +107,9 @@ final class BoardEvaluationResponderScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolvesAgainstTheEvaluationsGovernanceBody(): void {
-		$this->objectService->method('find')->willReturn(
-			$this->entity(['governanceBody' => 'body-2'])
-		);
+		$this->objectService->method('find')
+			->with('evaluation-1', $this->callback(static fn ($options): bool => $options->schema === 'board-evaluation'))
+			->willReturn($this->entity(['governanceBody' => 'body-2']));
 
 		$this->participants->expects($this->once())
 			->method('forNextcloudUserInBody')
