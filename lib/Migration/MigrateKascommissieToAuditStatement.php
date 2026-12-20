@@ -146,37 +146,13 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 		}
 
 		foreach ($sources as $source) {
-			// 🔴 RESOLVE BEFORE COMPARING, OR IDEMPOTENCY IS A LIE.
-			//
-			// A legacy row holds the body as a SLUG; the row this migration
-			// writes holds the resolved UUID. Comparing the source's slug against
-			// an index of UUIDs never matches, so a second run created a THIRD
-			// configuration for a body that already had one — measured on a live
-			// instance, and the exact defect this idempotency check exists to
-			// prevent. Both sides must speak the same identifier.
-			$bodyRef = $this->resolveBody(
-				objectService: $objectService,
-				reference: (string)($source['governanceBody'] ?? '')
-			);
-			if ($bodyRef === '') {
+			$identity = $this->identityOf(objectService: $objectService, source: $source);
+			if ($identity === null) {
 				$skipped++;
 				continue;
 			}
 
-			// IDENTITY IS (BODY, FINANCIAL YEAR), NOT THE SOURCE UUID. A body
-			// files one statement per year, so that pair is what makes two rows
-			// the same record; keying on the source uuid would let a re-seeded
-			// source produce a second statement for a year that already has one.
-			// Same defect class as the duplicated decision templates, and the
-			// same resolve-before-compare rule as the sibling body-configuration
-			// migration: the body is resolved to a uuid FIRST, because the legacy
-			// rows hold a slug while the rows this writes hold a uuid.
-			$year = trim((string)($source['financialYear'] ?? ''));
-			if ($year === '') {
-				$skipped++;
-				continue;
-			}
-
+			[$bodyRef, $year] = $identity;
 			if (($existingBodies[$bodyRef . '|' . $year] ?? false) === true) {
 				$skipped++;
 				continue;
@@ -206,6 +182,50 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * A source row's identity: its resolved body and financial year, or null
+	 * when either is missing.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $source        The legacy row.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 *
+	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 */
+	private function identityOf(object $objectService, array $source): ?array {
+		// 🔴 RESOLVE BEFORE COMPARING, OR IDEMPOTENCY IS A LIE.
+		//
+		// A legacy row holds the body as a SLUG; the row this migration
+		// writes holds the resolved UUID. Comparing the source's slug against
+		// an index of UUIDs never matches, so a second run created a THIRD
+		// configuration for a body that already had one — measured on a live
+		// instance, and the exact defect this idempotency check exists to
+		// prevent. Both sides must speak the same identifier.
+		$bodyRef = $this->resolveBody(
+			objectService: $objectService,
+			reference: (string)($source['governanceBody'] ?? '')
+		);
+		if ($bodyRef === '') {
+			return null;
+		}
+
+		// IDENTITY IS (BODY, FINANCIAL YEAR), NOT THE SOURCE UUID. A body
+		// files one statement per year, so that pair is what makes two rows
+		// the same record; keying on the source uuid would let a re-seeded
+		// source produce a second statement for a year that already has one.
+		// Same defect class as the duplicated decision templates, and the
+		// same resolve-before-compare rule as the sibling body-configuration
+		// migration: the body is resolved to a uuid FIRST, because the legacy
+		// rows hold a slug while the rows this writes hold a uuid.
+		$year = trim((string)($source['financialYear'] ?? ''));
+		if ($year === '') {
+			return null;
+		}
+
+		return [$bodyRef, $year];
+	}//end identityOf()
 
 	/**
 	 * Governance bodies that already have a generic configuration.
