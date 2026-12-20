@@ -140,34 +140,23 @@ class BoardBookService implements BoardBookServiceInterface {
 			return ['success' => false, 'code' => $check['code'], 'message' => $check['message']];
 		}
 
-		$meeting = (array)$this->agenda->meeting(meetingId: $meetingId);
-		$items = $this->agenda->items(meetingId: $meetingId);
-		$attachments = $this->agenda->attachments(items: $items);
-		$bodyName = $this->agenda->bodyName(meeting: $meeting);
-		$rendered = $this->renderer->render(meeting: $meeting, bodyName: $bodyName, items: $items, attachments: $attachments);
-		if ($rendered === null) {
+		$render = $this->render(meetingId: $meetingId);
+		if ($render['rendered'] === null) {
 			return $this->folderPackage(meetingId: $meetingId, userId: $userId);
 		}
 
-		$version = $check['nextVersion'];
+		$meeting  = $render['meeting'];
+		$version  = $check['nextVersion'];
 		$fileName = $this->composer->fileName(meeting: $meeting, version: $version);
-		$written = $this->writePack(meeting: $meeting, file: ['name' => $fileName, 'pdf' => $rendered['pdf']]);
+		$written  = $this->writePack(meeting: $meeting, file: ['name' => $fileName, 'pdf' => $render['rendered']['pdf']]);
 		if (isset($written['path']) === false) {
 			return $written;
 		}
 
-		$pack = [
-			'meeting' => $meetingId,
-			'governanceBody' => $this->governanceBodyOf(meeting: $meeting),
-			'version' => $version,
-			'changeNote' => mb_substr(trim($changeNote), 0, self::MAX_CHANGE_NOTE),
-			'generatedAt' => $this->now(),
-			'generatedBy' => $userId,
-			'fingerprint' => $this->composer->fingerprint(items: $items, attachments: $attachments['rows']),
-			'filePath' => $written['path'],
-			'pageCount' => $this->composer->pageCount(pdf: $rendered['pdf']),
-			'skipped' => $rendered['skipped'],
-		];
+		$pack = $this->packRecord(
+			render: $render,
+			version: ['meetingId' => $meetingId, 'userId' => $userId, 'changeNote' => $changeNote, 'number' => $version, 'path' => $written['path']]
+		);
 		$pack['deliveryFailures'] = $this->deliver(meeting: $meeting, fileName: $fileName, userId: $userId);
 		$this->agenda->savePack(pack: $pack);
 		$this->logger->info('Decidiq: meeting pack compiled', ['meetingId' => $meetingId, 'version' => $version, 'skipped' => count($pack['skipped'])]);
@@ -175,6 +164,48 @@ class BoardBookService implements BoardBookServiceInterface {
 		$message = sprintf('Vergaderbundel versie %d is samengesteld.', $version);
 		return ['success' => true, 'code' => 'compiled', 'pdf' => true, 'message' => $message] + $pack;
 	}//end compile()
+
+	/**
+	 * Read the meeting, its items and attachments, and render the pack PDF.
+	 *
+	 * @param string $meetingId The meeting
+	 *
+	 * @return array{meeting: array<string, mixed>, items: array, attachments: array, rendered: array|null} What was read, and the
+	 *                                                                                                       render (null when no PDF could be made)
+	 */
+	private function render(string $meetingId): array {
+		$meeting     = (array)$this->agenda->meeting(meetingId: $meetingId);
+		$items       = $this->agenda->items(meetingId: $meetingId);
+		$attachments = $this->agenda->attachments(items: $items);
+		$bodyName    = $this->agenda->bodyName(meeting: $meeting);
+		$rendered    = $this->renderer->render(meeting: $meeting, bodyName: $bodyName, items: $items, attachments: $attachments);
+
+		return ['meeting' => $meeting, 'items' => $items, 'attachments' => $attachments, 'rendered' => $rendered];
+	}//end render()
+
+	/**
+	 * The pack record saved for one compiled version.
+	 *
+	 * @param array<string, mixed> $render  What render() read and rendered
+	 * @param array<string, mixed> $version The meeting id, the compiling user, the change note, the version
+	 *                                      number and the written file's path
+	 *
+	 * @return array<string, mixed> The pack record
+	 */
+	private function packRecord(array $render, array $version): array {
+		return [
+			'meeting' => $version['meetingId'],
+			'governanceBody' => $this->governanceBodyOf(meeting: $render['meeting']),
+			'version' => $version['number'],
+			'changeNote' => mb_substr(trim($version['changeNote']), 0, self::MAX_CHANGE_NOTE),
+			'generatedAt' => $this->now(),
+			'generatedBy' => $version['userId'],
+			'fingerprint' => $this->composer->fingerprint(items: $render['items'], attachments: $render['attachments']['rows']),
+			'filePath' => $version['path'],
+			'pageCount' => $this->composer->pageCount(pdf: $render['rendered']['pdf']),
+			'skipped' => $render['rendered']['skipped'],
+		];
+	}//end packRecord()
 
 	/**
 	 * Write a pack version's PDF into the meeting's folder, never over an
