@@ -82,57 +82,101 @@ class MotionSubmissionService {
 	 * @return void
 	 */
 	public function requestCoSignature(string $motionId, array $participantIds): void {
-		$objectService = $this->objectService;
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
+		$this->objectService->setRegister('decidiq');
+		$this->objectService->setSchema('decision');
 
-		$motionData = $this->findMotionData(objectService: $objectService, motionId: $motionId);
-		$title = $motionData['title'] ?? 'Motie';
+		$motionData = $this->findMotionData(objectService: $this->objectService, motionId: $motionId);
+		$motion = ['id' => $motionId, 'title' => ($motionData['title'] ?? 'Motie'), 'data' => $motionData];
+
+		$this->rememberPendingSigners(motion: $motion, pendingSignerUids: $this->inviteCoSigners(motion: $motion, participantIds: $participantIds));
+
+	}//end requestCoSignature()
+
+	/**
+	 * Invite each participant to co-sign; returns the Nextcloud UIDs invited.
+	 *
+	 * @param array{id: string, title: mixed, data: array<string, mixed>} $motion         The motion
+	 * @param array<int, string>                                          $participantIds The participants asked
+	 *
+	 * @return list<string>
+	 */
+	private function inviteCoSigners(array $motion, array $participantIds): array {
 		$pendingSignerUids = [];
-
 		foreach ($participantIds as $participantId) {
-			try {
-				$nextcloudUserId = $this->coSignerUid(
-					objectService: $objectService,
-					participantId: $participantId
-				);
-				if ($nextcloudUserId === null) {
-					continue;
-				}
+			$uid = $this->inviteCoSigner(motion: $motion, participantId: $participantId);
+			if ($uid !== null) {
+				$pendingSignerUids[] = $uid;
+			}
+		}
 
-				$pendingSignerUids[] = $nextcloudUserId;
+		return $pendingSignerUids;
+	}//end inviteCoSigners()
 
-				$this->getNotifier()->notify(
-					userId: $nextcloudUserId,
-					motionId: $motionId,
-					subject: 'co_sign_request',
-					parameters: ['motionTitle' => $title, 'motionId' => $motionId],
-					failureLog: "Decidiq: Could not send co-sign notification to $nextcloudUserId: "
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					"Decidiq: Could not send co-sign request to participant $participantId: {$e->getMessage()}"
-				);
-			}//end try
-		}//end foreach
-
-		// Persist the set of invited Nextcloud UIDs so coSignConfirm can verify authorization.
-		if (empty($pendingSignerUids) === false) {
-			$existing = array_unique(
-				array_merge(
-					$motionData['pendingCoSignerUids'] ?? [],
-					$pendingSignerUids,
-				)
-			);
-			$objectService->setRegister('decidiq');
-			$objectService->setSchema('decision');
-			$objectService->saveObject(
-				object: array_merge($motionData, ['pendingCoSignerUids' => array_values($existing)]),
-				options: (new RegisterOptions())->save(schema: 'decision', uuid: $motionId)
+	/**
+	 * Invite one participant to co-sign. The participant counts as invited once
+	 * their account is known, even when the notification itself fails.
+	 *
+	 * @param array{id: string, title: mixed, data: array<string, mixed>} $motion        The motion
+	 * @param mixed                                                       $participantId The participant asked (a non-string is logged and skipped)
+	 *
+	 * @return string|null The participant's Nextcloud UID, or null when unknown
+	 */
+	private function inviteCoSigner(array $motion, $participantId): ?string {
+		$uid = null;
+		try {
+			$uid = $this->coSignerUid(objectService: $this->objectService, participantId: $participantId);
+			if ($uid !== null) {
+				$this->notifyCoSigner(motion: $motion, uid: $uid);
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				"Decidiq: Could not send co-sign request to participant $participantId: {$e->getMessage()}"
 			);
 		}
 
-	}//end requestCoSignature()
+		return $uid;
+	}//end inviteCoSigner()
+
+	/**
+	 * Notify a co-signer of the request.
+	 *
+	 * @param array{id: string, title: mixed, data: array<string, mixed>} $motion The motion
+	 * @param string                                                      $uid    The co-signer's Nextcloud UID
+	 *
+	 * @return void
+	 */
+	private function notifyCoSigner(array $motion, string $uid): void {
+		$this->getNotifier()->notify(
+			userId: $uid,
+			motionId: $motion['id'],
+			subject: 'co_sign_request',
+			parameters: ['motionTitle' => $motion['title'], 'motionId' => $motion['id']],
+			failureLog: "Decidiq: Could not send co-sign notification to $uid: "
+		);
+	}//end notifyCoSigner()
+
+	/**
+	 * Persist the set of invited Nextcloud UIDs so coSignConfirm can verify
+	 * authorization.
+	 *
+	 * @param array{id: string, title: mixed, data: array<string, mixed>} $motion            The motion
+	 * @param list<string>                                                $pendingSignerUids The UIDs just invited
+	 *
+	 * @return void
+	 */
+	private function rememberPendingSigners(array $motion, array $pendingSignerUids): void {
+		if ($pendingSignerUids === []) {
+			return;
+		}
+
+		$existing = array_unique(array_merge(($motion['data']['pendingCoSignerUids'] ?? []), $pendingSignerUids));
+		$this->objectService->setRegister('decidiq');
+		$this->objectService->setSchema('decision');
+		$this->objectService->saveObject(
+			object: array_merge($motion['data'], ['pendingCoSignerUids' => array_values($existing)]),
+			options: (new RegisterOptions())->save(schema: 'decision', uuid: $motion['id'])
+		);
+	}//end rememberPendingSigners()
 
 	/**
 	 * Resolve the Nextcloud UID of a participant invited to co-sign.
