@@ -142,51 +142,10 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 */
 	#[Override]
 	public function createDecision(array $decisionData, string $actorId): array {
-		$objectService = $this->openRegister();
-		$answer = $this->earlyAnswer(decisionData: $decisionData, objectService: $objectService);
-		if ($answer !== null) {
-			return $answer;
-		}
-
-		$object = $this->takenDecisionObject(decisionData: $decisionData);
-		if ($object === null) {
-			return ['success' => false, 'message' => 'A taken decision carries its decision date; the record has none.'];
-		}
-
-		return $this->persistDecision(
-			objectService: $objectService, object: $object,
-			actorId: $actorId, auditPayload: $this->auditPayloadOf(object: $object)
-		);
-
-	}//end createDecision()
-
-	/**
-	 * OpenRegister's ObjectService, or null (logged) when OpenRegister is unavailable.
-	 *
-	 * @return mixed
-	 */
-	private function openRegister(): mixed {
 		try {
-			return $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		} catch (Throwable $e) {
 			$this->logger->error('DecisionIntegrationService: OpenRegister unavailable', ['exception' => $e->getMessage()]);
-			return null;
-		}
-
-	}//end openRegister()
-
-	/**
-	 * The answer to a create request that ends before anything is written:
-	 * OpenRegister unavailable, an unknown decision type, or an idempotent hit.
-	 * Null when the decision is to be created.
-	 *
-	 * @param array<string, mixed> $decisionData  The caller's decision data
-	 * @param mixed                $objectService OpenRegister's ObjectService, or null
-	 *
-	 * @return array{success: bool, decisionId?: string, created?: bool, message?: string}|null
-	 */
-	private function earlyAnswer(array $decisionData, mixed $objectService): ?array {
-		if ($objectService === null) {
 			return ['success' => false, 'message' => 'OpenRegister is not available.'];
 		}
 
@@ -196,45 +155,16 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		// the next create accepts the new type, with no release involved.
 		$decisionType = (string)($decisionData['decisionType'] ?? '');
 		if ($this->typeRegistry->isAllowed(decisionType: $decisionType) === false) {
-			return $this->unknownTypeAnswer(decisionType: $decisionType);
+			return [
+				'success' => false,
+				'message' => "Unrecognised decisionType: '{$decisionType}'. "
+					. "An administrator can add it to the 'decision_types' app setting "
+					. '(occ config:app:set decidiq decision_types). No release is needed.',
+			];
 		}
 
-		$existingId = $this->existingDecisionId(objectService: $objectService, provenance: $this->provenanceOf(decisionData: $decisionData));
-		if ($existingId !== null) {
-			return ['success' => true, 'decisionId' => $existingId, 'created' => false];
-		}
-
-		return null;
-
-	}//end earlyAnswer()
-
-	/**
-	 * The refusal for a decision type outside the configured vocabulary.
-	 *
-	 * @param string $decisionType The refused type
-	 *
-	 * @return array{success: bool, message: string}
-	 */
-	private function unknownTypeAnswer(string $decisionType): array {
-		return [
-			'success' => false,
-			'message' => "Unrecognised decisionType: '{$decisionType}'. "
-				. "An administrator can add it to the 'decision_types' app setting "
-				. '(occ config:app:set decidiq decision_types). No release is needed.',
-		];
-
-	}//end unknownTypeAnswer()
-
-	/**
-	 * The additive provenance fields of a request (REQ-DCDH-001); empty or
-	 * absent values are omitted.
-	 *
-	 * @param array<string, mixed> $decisionData The caller's decision data
-	 *
-	 * @return array<string, string>
-	 */
-	private function provenanceOf(array $decisionData): array {
-		return array_filter(
+		// Additive provenance fields (REQ-DCDH-001) — empty/absent values are omitted.
+		$provenance = array_filter(
 			array_map(
 				static fn (mixed $value): string => (string)($value ?? ''),
 				array_intersect_key($decisionData, array_flip(self::PROVENANCE_FIELDS))
@@ -242,96 +172,55 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			static fn (string $value): bool => ($value !== '')
 		);
 
-	}//end provenanceOf()
+		$sourceApp = ($provenance['sourceApp'] ?? '');
+		$subjectId = ($provenance['subjectId'] ?? '');
 
-	/**
-	 * The id of a decision already raised for the same provenance tuple, or
-	 * null. Only a request naming both its source app and subject is matched.
-	 *
-	 * @param mixed                 $objectService OpenRegister's ObjectService
-	 * @param array<string, string> $provenance    The request's provenance fields
-	 *
-	 * @return string|null
-	 */
-	private function existingDecisionId(mixed $objectService, array $provenance): ?string {
-		if (($provenance['sourceApp'] ?? '') === '' || ($provenance['subjectId'] ?? '') === '') {
-			return null;
+		// Idempotency: search for an existing decision with the same provenance tuple.
+		if ($sourceApp !== '' && $subjectId !== '') {
+			$existingId = $this->findExistingDecisionId(
+				objectService: $objectService,
+				filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
+			);
+
+			if ($existingId !== null) {
+				return ['success' => true, 'decisionId' => $existingId, 'created' => false];
+			}
 		}
 
-		return $this->findExistingDecisionId(
-			objectService: $objectService,
-			filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
-		);
-
-	}//end existingDecisionId()
-
-	/**
-	 * The Decision object to create, with its provenance fields, or null when
-	 * a taken decision lacks its decision date.
-	 *
-	 * `title` and `text` are schema-required, and a flow-raised decision
-	 * arrives without a body (the delegation event carries the ask in its
-	 * context payload), so both are DERIVED rather than written empty: a
-	 * decision must be schema-valid from birth, or every later PUT is rejected
-	 * on exactly the required-property validation the create path skipped
-	 * (observed live: decision 7f2dc8f4 was created without `text` and could
-	 * never be updated again).
-	 *
-	 * @param array<string, mixed> $decisionData The caller's decision data
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function takenDecisionObject(array $decisionData): ?array {
-		$provenance = $this->provenanceOf(decisionData: $decisionData);
+		// Build the Decision object with provenance fields. `title` and `text`
+		// are schema-required, and a flow-raised decision arrives without a
+		// body (the delegation event carries the ask in its context payload),
+		// so both are DERIVED rather than written empty: a decision must be
+		// schema-valid from birth, or every later PUT is rejected on exactly
+		// the required-property validation the create path skipped (observed
+		// live: decision 7f2dc8f4 was created without `text` and could never
+		// be updated again).
 		$object = [
-			'decisionType' => (string)($decisionData['decisionType'] ?? ''),
+			'decisionType' => $decisionType,
 			'title' => $this->decisionDefaults->title(decisionData: $decisionData, provenance: $provenance),
 			'text' => $this->decisionDefaults->text(decisionData: $decisionData, provenance: $provenance),
 			'outcome' => (string)($decisionData['outcome'] ?? 'adopted'),
 			'lifecycle' => 'draft',
 		];
 
-		$object = (new TakenDecisionRecord())->apply(
-			object: $this->withOptionalFields(object: $object, decisionData: $decisionData),
-			decisionData: $decisionData
-		);
+		$object = $this->withOptionalFields(object: $object, decisionData: $decisionData);
 
-		return $this->withProvenance(object: $object, provenance: $provenance);
-
-	}//end takenDecisionObject()
-
-	/**
-	 * A decision object with its provenance fields added, or null for null.
-	 *
-	 * @param array<string, mixed>|null $object     The decision object
-	 * @param array<string, string>     $provenance The provenance fields
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function withProvenance(?array $object, array $provenance): ?array {
+		$object = (new TakenDecisionRecord())->apply(object: $object, decisionData: $decisionData);
 		if ($object === null) {
-			return null;
+			return [
+				'success' => false,
+				'message' => 'A taken decision carries its decision date; the record has none.',
+			];
 		}
 
-		return ($object + $provenance);
+		return $this->persistDecision(
+			objectService: $objectService,
+			object: ($object + $provenance),
+			actorId: $actorId,
+			auditPayload: ['sourceApp' => $sourceApp, 'subjectId' => $subjectId, 'decisionType' => $decisionType]
+		);
 
-	}//end withProvenance()
-
-	/**
-	 * The audit payload of a created decision.
-	 *
-	 * @param array<string, mixed> $object The decision object with its provenance
-	 *
-	 * @return array{sourceApp: string, subjectId: string, decisionType: mixed}
-	 */
-	private function auditPayloadOf(array $object): array {
-		return [
-			'sourceApp' => ($object['sourceApp'] ?? ''),
-			'subjectId' => ($object['subjectId'] ?? ''),
-			'decisionType' => $object['decisionType'],
-		];
-
-	}//end auditPayloadOf()
+	}//end createDecision()
 
 	/**
 	 * The decision with the optional fields the caller supplied: its decision
