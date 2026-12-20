@@ -85,9 +85,9 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	public function clearanceFor(array $routes): array {
 		$waiting = [];
 		foreach ($routes as $route) {
-			$entry = $this->waitingEntryFor(route: $route);
-			if ($entry !== null) {
-				$waiting[] = $entry;
+			$stage = $this->stageHoldingUp(route: $route);
+			if ($stage !== null) {
+				$waiting[] = self::waitingEntry(route: $route, stage: $stage);
 			}
 		}
 
@@ -95,13 +95,13 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	}//end clearanceFor()
 
 	/**
-	 * What a route is waiting on, or null when it holds nothing up.
+	 * The stage a required route is held up on, or null when it holds nothing up.
 	 *
 	 * @param mixed $route One route on the subject, with its stages.
 	 *
-	 * @return array<string, mixed>|null The waiting entry.
+	 * @return array<string, mixed>|null The live stage.
 	 */
-	private function waitingEntryFor(mixed $route): ?array {
+	private function stageHoldingUp(mixed $route): ?array {
 		// Unset reads as required. A route somebody bothered to start is a
 		// route somebody is waiting on, and the safe default for a clearance
 		// question is the one that blocks.
@@ -109,11 +109,18 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 			return null;
 		}
 
-		$stage = $this->liveStageOf(route: $route);
-		if ($stage === null) {
-			return null;
-		}
+		return $this->liveStageOf(route: $route);
+	}//end stageHoldingUp()
 
+	/**
+	 * What a route is waiting on.
+	 *
+	 * @param array<string, mixed> $route The route.
+	 * @param array<string, mixed> $stage Its live stage.
+	 *
+	 * @return array<string, mixed> The waiting entry.
+	 */
+	private static function waitingEntry(array $route, array $stage): array {
 		// A stage's own field names, with the step's as a fall-back: the
 		// step number is `sequence`, the person asked is `assignedPerson`
 		// and the name is `label`. Reading `order` and `actor` off a stored
@@ -127,7 +134,7 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 			'actor' => (string)self::firstSet(from: $stage, keys: ['assignedPerson', 'actor']),
 			'dueAt' => (string)self::firstSet(from: $stage, keys: ['dueAt']),
 		];
-	}//end waitingEntryFor()
+	}//end waitingEntry()
 
 	/**
 	 * A one-line answer for a consumer that wants to show why.

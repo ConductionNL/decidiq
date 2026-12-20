@@ -107,6 +107,18 @@ class MotionAdviceGuard {
 			return 'Your advice on a motion must be voor, tegen or onthoud';
 		}
 
+		return $this->voterRefusal(row: $row, boundVoter: $boundVoter);
+	}//end shapeRefusal()
+
+	/**
+	 * The refusal the vote earns on its voter, or null.
+	 *
+	 * @param array<string, mixed> $row        The raw citizen vote being created.
+	 * @param string|null          $boundVoter The voter the signed-in writer must be, or null when unbound.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function voterRefusal(array $row, ?string $boundVoter): ?string {
 		$voterId = self::scalar(row: $row, field: 'voterId');
 		if ($voterId === '') {
 			return 'A vote on a motion must name its voter';
@@ -121,7 +133,7 @@ class MotionAdviceGuard {
 		}
 
 		return null;
-	}//end shapeRefusal()
+	}//end voterRefusal()
 
 	/**
 	 * Whether this voter already advised on this motion.
