@@ -118,8 +118,7 @@ final class OpenRegisterAutoloader {
 			// Checked before the short-circuit: under a long-lived worker this
 			// static outlives the request, and an OpenRegister disabled since
 			// must not stay wired.
-			if ($appManager->isEnabledForAnyone(self::OPENREGISTER_APP_ID) === false) {
-				self::unregister();
+			if (self::unwiredWhenDisabled(appManager: $appManager) === true) {
 				return false;
 			}
 
@@ -127,18 +126,12 @@ final class OpenRegisterAutoloader {
 				return true;
 			}
 
-			$path = rtrim($appManager->getAppPath(self::OPENREGISTER_APP_ID), '/');
-			if (is_dir($path.'/lib') === false) {
+			$path = self::libraryRoot(appManager: $appManager);
+			if ($path === null) {
 				return false;
 			}
 
-			self::$loader = static function (string $class) use ($path): void {
-				$file = self::classFile(appPath: $path, class: $class);
-				if ($file !== null && is_file($file) === true) {
-					require_once $file;
-				}
-			};
-			spl_autoload_register(self::$loader);
+			self::install(path: $path);
 
 			return true;
 		} catch (Throwable) {
@@ -151,6 +144,64 @@ final class OpenRegisterAutoloader {
 		}//end try
 
 	}//end register()
+
+	/**
+	 * Take the loader off the chain when OpenRegister is disabled.
+	 *
+	 * @param \OCP\App\IAppManager $appManager The app manager
+	 *
+	 * @return bool True when OpenRegister is disabled
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function unwiredWhenDisabled(\OCP\App\IAppManager $appManager): bool {
+		if ($appManager->isEnabledForAnyone(self::OPENREGISTER_APP_ID) === false) {
+			self::unregister();
+			return true;
+		}
+
+		return false;
+
+	}//end unwiredWhenDisabled()
+
+	/**
+	 * The OpenRegister app path, or null when it has no `lib/` directory.
+	 *
+	 * @param \OCP\App\IAppManager $appManager The app manager
+	 *
+	 * @return string|null The app path without trailing slash
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function libraryRoot(\OCP\App\IAppManager $appManager): ?string {
+		$path = rtrim($appManager->getAppPath(self::OPENREGISTER_APP_ID), '/');
+		if (is_dir($path.'/lib') === false) {
+			return null;
+		}
+
+		return $path;
+
+	}//end libraryRoot()
+
+	/**
+	 * Put the PSR-4 loader for the given app path on the SPL chain.
+	 *
+	 * @param string $path The OpenRegister app path
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function install(string $path): void {
+		self::$loader = static function (string $class) use ($path): void {
+			$file = self::classFile(appPath: $path, class: $class);
+			if ($file !== null && is_file($file) === true) {
+				require_once $file;
+			}
+		};
+		spl_autoload_register(self::$loader);
+
+	}//end install()
 
 	/**
 	 * Take the loader off the SPL chain (tests, and OpenRegister disabled).
