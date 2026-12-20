@@ -463,15 +463,7 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-			$object = null;
-			if ($entity !== null) {
-				$object = $entity->jsonSerialize();
-			}
-
-			$object = $this->narrowToDecisionType(resource: $resource, object: $object);
-			$object = $this->narrowToPublicVisibility(resource: $resource, object: $object);
+			$object = $this->findPublic(target: ['resource' => $resource, 'schema' => $schema, 'id' => $id]);
 		} catch (DoesNotExistException $e) {
 			// OpenRegister's published-predicate RBAC hides a future-dated or
 			// depublished payload from an anonymous caller by making find() THROW,
@@ -512,6 +504,28 @@ class OriController extends CorsJsonController {
 		// confirms that an unpublished object exists.
 		return $this->jsonLdResponse(payload: $this->serializer->serialize(type: $type, object: $object));
 	}//end show()
+
+	/**
+	 * Read one object of a resource, narrowed to its decision type and to what
+	 * the public may see.
+	 *
+	 * @param array{resource: string, schema: string, id: string} $target The resource, its schema and the id.
+	 *
+	 * @return array<string, mixed>|null Null when absent or not public.
+	 *
+	 * @throws DoesNotExistException When OpenRegister hides the object from the caller.
+	 */
+	private function findPublic(array $target): ?array {
+		$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
+		$entity = $objectService->find(id: $target['id'], options: new ObjectFindOptions(register: 'decidiq', schema: $target['schema']));
+		$object = null;
+		if ($entity !== null) {
+			$object = $entity->jsonSerialize();
+		}
+
+		$object = $this->narrowToDecisionType(resource: $target['resource'], object: $object);
+		return $this->narrowToPublicVisibility(resource: $target['resource'], object: $object);
+	}//end findPublic()
 
 	/**
 	 * List votes or vote events through the publication rule.
