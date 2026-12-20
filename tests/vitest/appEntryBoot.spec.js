@@ -43,6 +43,7 @@ const lib = vi.hoisted(() => ({
 	createLeanWebHistory: vi.fn((createWebHistory, base) => createWebHistory(base)),
 	defaultPageTypes: { index: 'IndexType' },
 	installIntegrationRegistry: vi.fn(),
+	lazyComponent: vi.fn((load, name) => ({ name, __cnLazy: load })),
 	registerBuiltinIntegrations: vi.fn(),
 	registerIcons: vi.fn(),
 	registerLeafIntegrations: vi.fn(),
