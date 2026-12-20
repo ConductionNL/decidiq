@@ -360,6 +360,8 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Ratification requirement needs a ratifying body
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testCreateRejectsRatificationWithoutARatifyingBody: refused naming the missing ratifying body, nothing saved) (phpunit)
+
 - GIVEN an administrator saving an `urgencyPolicy` with `ratificationRequired=true` and no `ratifyingBody`
 - WHEN the template is validated
 - THEN the save is rejected naming the missing ratifying body
