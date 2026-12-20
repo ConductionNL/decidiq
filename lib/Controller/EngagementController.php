@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\EngagementServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,6 +46,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.2
  */
 class EngagementController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -70,17 +73,6 @@ class EngagementController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister participant UUID for the given Nextcloud UID.

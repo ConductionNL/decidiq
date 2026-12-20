@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingRecordServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -44,6 +45,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
  */
 class VotingRecordController extends Controller {
+	use TranslatesText;
 	use GovernanceControllerTrait;
 
 	/**
@@ -62,17 +64,6 @@ class VotingRecordController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * The record of one person. Whether the person can be read is

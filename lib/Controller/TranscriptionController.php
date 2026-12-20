@@ -35,6 +35,7 @@ use OCA\Decidiq\Kernel\Contracts\MinutesDraftServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionQueueInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -53,6 +54,8 @@ use OCP\IRequest;
  * @spec openspec/specs/meeting-transcription/spec.md
  */
 class TranscriptionController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -76,17 +79,6 @@ class TranscriptionController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * List candidate transcription sources for a meeting + provider availability.

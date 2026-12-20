@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\ClosedAgendaItemNumbers;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -42,6 +43,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-005-a-non-public-item-stays-out-of-the-pack-and-the-public-site
  */
 class ClosedAgendaItemController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -62,17 +65,6 @@ class ClosedAgendaItemController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * The closed items of a meeting the caller cannot read, number only.

@@ -35,6 +35,7 @@ use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
 use OCA\Decidiq\Service\AccessibilityConsent;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -56,6 +57,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
  */
 class AgendaController extends Controller {
+	use TranslatesText;
 	use MissingObjectPassThrough;
 	use HttpStatuses;
 	/**
@@ -82,17 +84,6 @@ class AgendaController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Authenticate the caller and authorise them as chair/secretary/admin on a meeting.

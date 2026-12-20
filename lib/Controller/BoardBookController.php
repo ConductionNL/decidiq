@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\BoardBookServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingRoleGateInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCA\Decidiq\Service\BoardBook\BoardBookJobState;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -48,6 +49,8 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
  */
 class BoardBookController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * The HTTP status per refusal of the precheck.
@@ -84,17 +87,6 @@ class BoardBookController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Queue the compilation of the meeting's next pack version.

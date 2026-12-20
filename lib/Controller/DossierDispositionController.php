@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DestructionCertificateRendererInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierCategoryInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierDispositionInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,6 +49,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 class DossierDispositionController extends Controller {
+	use TranslatesText;
 	use MissingObjectPassThrough;
 	use HttpStatuses;
 	use GovernanceControllerTrait;
@@ -76,17 +78,6 @@ class DossierDispositionController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Where the dossier goes and whether OpenRegister can take it there now.

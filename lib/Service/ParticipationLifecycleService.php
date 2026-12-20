@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -49,6 +50,8 @@ use RuntimeException;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ParticipationLifecycleService implements ParticipationLifecycleServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * Legal consultation status transitions (source => allowed targets).
@@ -90,17 +93,6 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.

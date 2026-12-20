@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -42,6 +43,8 @@ use Override;
  * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
  */
 class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -55,17 +58,6 @@ class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Save the agenda item the chair is dealing with now on the meeting.

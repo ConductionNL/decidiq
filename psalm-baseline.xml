@@ -265,11 +265,9 @@
   <file src="lib/Service/AgendaAuthorizationGuard.php">
     <UnusedMethod>
       <code><![CDATA[meetingOf]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$participantResolver]]></code>
       <code><![CDATA[$userSession]]></code>
@@ -285,12 +283,10 @@
       <code><![CDATA[publishableItems]]></code>
       <code><![CDATA[readMeeting]]></code>
       <code><![CDATA[savePublication]]></code>
-      <code><![CDATA[translate]]></code>
       <code><![CDATA[writeOrder]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$accessibilityCheck]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$shortenedNotice]]></code>
     </UnusedProperty>
@@ -484,11 +480,9 @@
       <code><![CDATA[responseToken]]></code>
       <code><![CDATA[sanitiseAnswers]]></code>
       <code><![CDATA[tokenSecret]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$participants]]></code>
@@ -506,11 +500,9 @@
       <code><![CDATA[normaliseSaved]]></code>
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[significantWords]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
@@ -557,11 +549,9 @@
       <code><![CDATA[persistAward]]></code>
       <code><![CDATA[relatesToBudget]]></code>
       <code><![CDATA[resolveBudgetId]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$advisoryVoteService]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$lifecycleService]]></code>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
@@ -572,12 +562,10 @@
       <code><![CDATA[fetchOne]]></code>
       <code><![CDATA[fetchedUrls]]></code>
       <code><![CDATA[item]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$client]]></code>
       <code><![CDATA[$container]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$records]]></code>
     </UnusedProperty>
@@ -610,10 +598,8 @@
       <code><![CDATA[normalise]]></code>
       <code><![CDATA[patch]]></code>
       <code><![CDATA[status]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
@@ -779,13 +765,11 @@
     <UnusedMethod>
       <code><![CDATA[deniesCaller]]></code>
       <code><![CDATA[persistDeclaration]]></code>
-      <code><![CDATA[translate]]></code>
       <code><![CDATA[validateDeclarationInput]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$auditLogService]]></code>
       <code><![CDATA[$authorizationGuard]]></code>
-      <code><![CDATA[$l10n]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/ConsultationResponseDocumentService.php">
@@ -815,11 +799,7 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/CurrentAgendaItemService.php">
-    <UnusedMethod>
-      <code><![CDATA[translate]]></code>
-    </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
@@ -1215,12 +1195,10 @@
       <code><![CDATA[isOpen]]></code>
       <code><![CDATA[now]]></code>
       <code><![CDATA[resolver]]></code>
-      <code><![CDATA[translate]]></code>
       <code><![CDATA[write]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$amendmentOrder]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$participantResolver]]></code>
       <code><![CDATA[$roleGate]]></code>
@@ -1743,11 +1721,9 @@
   <file src="lib/Service/PaperText.php">
     <UnusedMethod>
       <code><![CDATA[chunkTexts]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
@@ -1795,10 +1771,8 @@
       <code><![CDATA[requireStaff]]></code>
       <code><![CDATA[respond]]></code>
       <code><![CDATA[statusForException]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$staffGuard]]></code>
     </UnusedProperty>
   </file>
@@ -2299,22 +2273,16 @@
   <file src="lib/Service/ShortenedNoticeService.php">
     <UnusedMethod>
       <code><![CDATA[hoursUntil]]></code>
-      <code><![CDATA[translate]]></code>
       <code><![CDATA[urgencyReasonOn]]></code>
     </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$templates]]></code>
       <code><![CDATA[$timeFactory]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/SpeakingPolicyRules.php">
-    <UnusedMethod>
-      <code><![CDATA[translate]]></code>
-    </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$time]]></code>
     </UnusedProperty>
@@ -2328,11 +2296,9 @@
       <code><![CDATA[requireMeeting]]></code>
       <code><![CDATA[requireRegistered]]></code>
       <code><![CDATA[slots]]></code>
-      <code><![CDATA[translate]]></code>
       <code><![CDATA[write]]></code>
     </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$policies]]></code>
       <code><![CDATA[$slots]]></code>
@@ -2626,13 +2592,11 @@
       <code><![CDATA[isGloballyAuthorized]]></code>
       <code><![CDATA[requireRoles]]></code>
       <code><![CDATA[subjectRefusal]]></code>
-      <code><![CDATA[translate]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$appConfig]]></code>
       <code><![CDATA[$container]]></code>
       <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$participantResolver]]></code>
       <code><![CDATA[$subjects]]></code>
       <code><![CDATA[$userSession]]></code>

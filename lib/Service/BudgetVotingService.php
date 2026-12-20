@@ -31,6 +31,7 @@ use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\BudgetVotingServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Override;
@@ -47,6 +48,8 @@ use RuntimeException;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class BudgetVotingService implements BudgetVotingServiceInterface {
+	use TranslatesText;
+
 	/**
 	 * Constructor for BudgetVotingService.
 	 *
@@ -66,17 +69,6 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.

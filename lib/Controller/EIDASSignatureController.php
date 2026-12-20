@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\Decidiq\Service\IEIDASSignatureService;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,6 +45,7 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.3
  */
 class EIDASSignatureController extends Controller {
+	use TranslatesText;
 	use GovernanceControllerTrait;
 
 	/**
@@ -64,17 +66,6 @@ class EIDASSignatureController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Initialise a QES signing request for a Minutes record.

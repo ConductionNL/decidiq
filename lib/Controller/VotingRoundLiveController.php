@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Service\VotingRoundGuard;
 use OCA\Decidiq\Service\VotingRoundResults;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -45,6 +46,8 @@ use OCP\IUserSession;
  * @spec openspec/specs/voting-system/spec.md
  */
 class VotingRoundLiveController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor for VotingRoundLiveController.
 	 *
@@ -68,17 +71,6 @@ class VotingRoundLiveController extends Controller {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * The running tally of an open VotingRound (vot-14, #1375).

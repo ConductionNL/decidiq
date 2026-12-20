@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Lifecycle\UrgencyTriggerGuard;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
@@ -42,6 +43,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
  */
 class ExpeditedRoundService {
+	use TranslatesText;
+
 
 	/**
 	 * Stage states that can no longer take a round.
@@ -71,17 +74,6 @@ class ExpeditedRoundService {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Open the expedited written round.

@@ -30,6 +30,7 @@ use OCA\Decidiq\Kernel\Contracts\CaseExchangeRecordsInterface;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemClientInterface;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemExchangeServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
@@ -45,6 +46,7 @@ use OCP\IRequest;
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
  */
 class CaseSystemController extends Controller {
+	use TranslatesText;
 	use HttpStatuses;
 	/**
 	 * Constructor.
@@ -72,17 +74,6 @@ class CaseSystemController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Whether a case system is connected, so the screens know whether to offer case actions.

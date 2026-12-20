@@ -34,6 +34,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\SubstitutionRefusedException;
 use OCA\Decidiq\Kernel\Contracts\MandateSubstitutionServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
@@ -45,6 +46,8 @@ use Override;
  * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
  */
 class MandateSubstitutionService implements MandateSubstitutionServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * The roles that vote in a body. A substitute holds none of them.
@@ -72,17 +75,6 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * The meeting's participants with their seats, every substitution of the

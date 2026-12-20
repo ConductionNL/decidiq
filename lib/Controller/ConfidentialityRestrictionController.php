@@ -32,6 +32,7 @@ use OCA\Decidiq\Service\ConfidentialityImposer;
 use OCA\Decidiq\Service\ConfidentialityLifter;
 use OCA\Decidiq\Service\ConfidentialityRatifier;
 use OCA\Decidiq\Service\RestrictedPaperViews;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -52,6 +53,8 @@ use OCP\IUserSession;
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 class ConfidentialityRestrictionController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -77,17 +80,6 @@ class ConfidentialityRestrictionController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * POST /api/confidentiality/restrictions/impose: impose a restriction.

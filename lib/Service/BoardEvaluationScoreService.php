@@ -34,6 +34,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Override;
@@ -47,6 +48,8 @@ use Throwable;
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
  */
 class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * Default minimum-respondent threshold when a BoardEvaluation does not
@@ -110,17 +113,6 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Pure computation: per-dimension Likert means, overall score, free-text

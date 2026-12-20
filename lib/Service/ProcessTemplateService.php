@@ -36,6 +36,7 @@ use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplatePolicyResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Override;
@@ -49,6 +50,8 @@ use RuntimeException;
  * @spec openspec/specs/process-configuration/spec.md
  */
 class ProcessTemplateService implements ProcessTemplateServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * Recognised guard tokens a transition may declare. An unknown token is a
@@ -106,17 +109,6 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		$this->store   = new ProcessTemplateStore(objectService: $objectService, logger: $logger);
 		$this->checks = new ProcessTemplateChecks(container: $container, objectService: $objectService, logger: $logger);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * List all process templates.

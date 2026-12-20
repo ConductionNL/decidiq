@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\RecordingRangeInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptRepositoryInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -48,6 +49,7 @@ use RuntimeException;
  * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
  */
 class RecordingController extends Controller {
+	use TranslatesText;
 	use HttpStatuses;
 	/**
 	 * Constructor.
@@ -69,17 +71,6 @@ class RecordingController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Play the recording a transcript was made from.
