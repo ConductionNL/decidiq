@@ -250,10 +250,10 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	/**
 	 * Copy one routed document into an agenda item; a failure is reported.
 	 *
-	 * @param object                                                                                                       $objectService OpenRegister's object service.
-	 * @param array{row: array<string,mixed>, mapping: array<string,mixed>, typeId: string, origin: string, order: int, schema: string} $copy The row and what was resolved for it.
-	 * @param array<string,string>                                                                                         $copiedIds     Origin => new id of what this run already copied.
-	 * @param IOutput                                                                                                      $output        Repair-step output.
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string,mixed>  $copy          The row and what was resolved for it: row, mapping, typeId, origin, order, schema.
+	 * @param array<string,string> $copiedIds     Origin => new id of what this run already copied.
+	 * @param IOutput              $output        Repair-step output.
 	 *
 	 * @return string|null The new item's id, or null when the copy failed.
 	 *

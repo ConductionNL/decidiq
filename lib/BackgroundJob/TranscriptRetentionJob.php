@@ -199,8 +199,8 @@ class TranscriptRetentionJob extends TimedJob {
 	 * passed, else null (minutes not approved, policy keep, or still inside
 	 * the window).
 	 *
-	 * @param object                                                                    $objectService The OR ObjectService.
-	 * @param array{meeting: array<string,mixed>, meetingId: string, now: DateTimeImmutable} $ask           The transcript's meeting, its id and the current time.
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $ask           The transcript's meeting (meeting), its id (meetingId) and the current time (now).
 	 *
 	 * @return string|null The policy to enforce now, or null.
 	 *

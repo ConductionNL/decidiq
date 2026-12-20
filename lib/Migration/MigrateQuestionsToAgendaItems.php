@@ -250,9 +250,9 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 * Save one question as an agenda item; a failure is reported and counted
 	 * as skipped by the caller.
 	 *
-	 * @param object                                                                                         $objectService OpenRegister's object service.
-	 * @param array{source: array<string, mixed>, mapping: array<string, string>, typeId: string, origin: string, index: int, schema: string} $row The source row and what was resolved for it.
-	 * @param IOutput                                                                                        $output        Repair-step output.
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $row           The source row and what was resolved for it: source, mapping, typeId, origin, index, schema.
+	 * @param IOutput              $output        Repair-step output.
 	 *
 	 * @return bool True when the item was saved.
 	 *
