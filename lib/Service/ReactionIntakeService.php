@@ -48,6 +48,8 @@ use Throwable;
  * - Anonymous (only when enabled)   -> ALWAYS pending (pre-moderation), pseudonymous submitterId
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through its interface from ParticipationController, a routes.php entry point psalm cannot see.
  */
 class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
@@ -194,8 +196,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws RuntimeException When the consultation is not found.
-	 * @throws \OCA\Decidiq\Exception\ParticipationWindowClosedException When its window is closed.
+	 * @throws RuntimeException When the consultation is not found, or (a ParticipationWindowClosedException) its window is closed.
 	 */
 	private function openConsultation(object $objectService, string $consultationId): array {
 		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));

@@ -47,6 +47,8 @@ use RuntimeException;
  * Accept or reject a change recommendation.
  *
  * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
+ *
+ * @psalm-api Reached through its interface from ChangeRecommendationController, a routes.php entry point psalm cannot see.
  */
 class ChangeRecommendationService implements ChangeRecommendationServiceInterface {
 	/**
@@ -163,8 +165,27 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 			throw new ChangeRecommendationRefusedException(message: 'This recommendation names no passage to replace', status: 422);
 		}
 
+		$merged = $this->merge(recommendation: $recommendation, motion: $motion);
+		if ($merged === null) {
+			throw new ChangeRecommendationRefusedException(message: 'This recommendation is already in the motion text');
+		}
+
+		return $merged;
+	}//end mergedText()
+
+	/**
+	 * Replace the recommendation's passage in the motion text.
+	 *
+	 * @param array<string, mixed> $recommendation The recommendation, with its uuid under `id`
+	 * @param array<string, mixed> $motion         The motion
+	 *
+	 * @return array<string, mixed>|null Null when the recommendation is already in the text
+	 *
+	 * @throws ChangeRecommendationRefusedException 409 when the passage changed
+	 */
+	private function merge(array $recommendation, array $motion): ?array {
 		try {
-			$merged = $this->merger->merge(
+			return $this->merger->merge(
 				motionData: $motion,
 				amendmentData: ['targetPassage' => (string) $recommendation['targetPassage'], 'proposedText' => (string) ($recommendation['proposedText'] ?? '')],
 				amendmentId: (string) $recommendation['id'],
@@ -173,13 +194,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 		} catch (RuntimeException $e) {
 			throw new ChangeRecommendationRefusedException(message: 'The passage has changed since this recommendation was made');
 		}
-
-		if ($merged === null) {
-			throw new ChangeRecommendationRefusedException(message: 'This recommendation is already in the motion text');
-		}
-
-		return $merged;
-	}//end mergedText()
+	}//end merge()
 
 	/**
 	 * Mark a pending recommendation rejected; the motion is not touched.

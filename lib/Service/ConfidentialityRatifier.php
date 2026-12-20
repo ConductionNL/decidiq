@@ -50,6 +50,8 @@ use Throwable;
  * restriction, and the ratifying body's agenda is not the caller's to write.
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ *
+ * @psalm-api Reached from ConfidentialityRestrictionController, a routes.php entry point psalm cannot see.
  */
 class ConfidentialityRatifier {
 

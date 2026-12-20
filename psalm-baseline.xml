@@ -1379,16 +1379,6 @@
       <code><![CDATA[public function motionIdOf(string $recommendationId): ?string {]]></code>
       <code><![CDATA[public function reject(string $recommendationId, string $deciderUid): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[data]]></code>
-      <code><![CDATA[decidable]]></code>
-      <code><![CDATA[decide]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$merger]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$time]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/CitizenAdviceService.php">
     <MissingOverrideAttribute>
@@ -1508,10 +1498,8 @@
       <code><![CDATA[requireSelectableGround]]></code>
     </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$scopeGuard]]></code>
       <code><![CDATA[$time]]></code>
     </UnusedProperty>
   </file>
@@ -1523,27 +1511,6 @@
       <code><![CDATA[reopenTarget]]></code>
       <code><![CDATA[requireDecision]]></code>
       <code><![CDATA[requireLiftable]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$imposer]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$time]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/ConfidentialityRatifier.php">
-    <UnusedMethod>
-      <code><![CDATA[createItem]]></code>
-      <code><![CDATA[date]]></code>
-      <code><![CDATA[load]]></code>
-      <code><![CDATA[mayRatify]]></code>
-      <code><![CDATA[needsRatification]]></code>
-      <code><![CDATA[nextMeeting]]></code>
-      <code><![CDATA[readable]]></code>
-      <code><![CDATA[rows]]></code>
-      <code><![CDATA[save]]></code>
-      <code><![CDATA[subjectOf]]></code>
-      <code><![CDATA[text]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$imposer]]></code>
@@ -2563,47 +2530,12 @@
       <code><![CDATA[$rootFolder]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/PaperSummaryAccess.php">
-    <UnusedMethod>
-      <code><![CDATA[bodiesOf]]></code>
-      <code><![CDATA[keepsOut]]></code>
-      <code><![CDATA[nameOf]]></code>
-      <code><![CDATA[rows]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/PaperSummaryService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function availability(): array {]]></code>
       <code><![CDATA[public function canRequest(): bool {]]></code>
       <code><![CDATA[public function request(string $agendaItemId, int $fileId, string $kind, ?int $comparedFileId=null): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[condensed]]></code>
-      <code><![CDATA[papersOf]]></code>
-      <code><![CDATA[taskInput]]></code>
-      <code><![CDATA[uuid]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$access]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$paperText]]></code>
-      <code><![CDATA[$taskManager]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/PaperText.php">
-    <UnusedMethod>
-      <code><![CDATA[chunkTexts]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/PaperVoteRecorder.php">
     <MissingOverrideAttribute>
@@ -2896,16 +2828,6 @@
       <code><![CDATA[public function rejectReaction(string $reactionId, string $reason): array {]]></code>
       <code><![CDATA[public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[anonymousAllowedOrRefused]]></code>
-      <code><![CDATA[incrementConsultationSubmissionCount]]></code>
-      <code><![CDATA[resolveModerationStatus]]></code>
-      <code><![CDATA[resolveSubmitterId]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$lifecycleService]]></code>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/RecordedVoteWriter.php">
     <UnusedMethod>

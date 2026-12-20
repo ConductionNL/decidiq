@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * Requests AI summaries and comparisons of meeting papers.
  *
  * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-002-a-clerk-asks-for-a-summary-or-a-comparison-of-a-paper
+ *
+ * @psalm-api Reached through its interface from PaperSummaryController, a routes.php entry point psalm cannot see.
  */
 class PaperSummaryService implements PaperSummaryServiceInterface {
 
