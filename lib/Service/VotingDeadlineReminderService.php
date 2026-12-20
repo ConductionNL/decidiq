@@ -226,61 +226,133 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	 * @return int Number of reminder notifications sent
 	 */
 	public function remindRound(array $round, int $now): int {
-		$roundId = (string)($round['id'] ?? ($round['@self']['id'] ?? ''));
+		$roundId = $this->roundIdOf(round: $round);
 		if ($roundId === '') {
 			return 0;
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$notificationService = $this->container->get('OpenRegisterNotificationService');
-
-			$pending = $this->audience->pendingUserIds(objectService: $objectService, round: $round, roundId: $roundId);
-
-			$sent = 0;
-			foreach ($pending as $uid) {
-				try {
-					$notificationService->sendNotification(
-						userId: $uid,
-						title: 'Voting deadline approaching',
-						message: 'A voting round closes within 24 hours and your vote has not been cast yet.',
-						deepLink: '/voting-rounds/' . $roundId
-					);
-					$sent++;
-				} catch (Throwable $e) {
-					$this->logger->warning(
-						'Decidiq: deadline reminder notification failed',
-						['roundId' => $roundId, 'uid' => $uid, 'exception' => $e->getMessage()]
-					);
-				}
-			}
-
-			// Stamp the marker even when the audience was empty — the round was
-			// evaluated and must not be re-scanned every hour until the deadline.
-			$round['deadlineReminderSentAt'] = gmdate('Y-m-d\TH:i:s\Z', $now);
-			$objectService->saveObject(
-				object: $round,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
-					uuid: $roundId
-				)
-			);
-
-			$this->logger->info(
-				'Decidiq: voting deadline reminders sent',
-				['roundId' => $roundId, 'sent' => $sent, 'pending' => count($pending)]
-			);
-
-			return $sent;
+			return $this->remindAndStamp(round: $round, now: $now);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: deadline reminder failed for round',
 				['roundId' => $roundId, 'exception' => $e->getMessage()]
 			);
 			return 0;
-		}//end try
-
+		}
 	}//end remindRound()
+
+	/**
+	 * Notify the pending users of a round, then stamp its reminder marker.
+	 *
+	 * @param array<string, mixed> $round Round payload
+	 * @param int                  $now   Current unix timestamp (marker value)
+	 *
+	 * @return int Number of reminder notifications sent
+	 */
+	private function remindAndStamp(array $round, int $now): int {
+		$roundId       = $this->roundIdOf(round: $round);
+		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$uids          = $this->audience->pendingUserIds(objectService: $objectService, round: $round, roundId: $roundId);
+		$sent          = $this->sendReminders(job: ['roundId' => $roundId, 'uids' => $uids]);
+
+		// Stamp the marker even when the audience was empty — the round was
+		// evaluated and must not be re-scanned every hour until the deadline.
+		$round['deadlineReminderSentAt'] = gmdate('Y-m-d\TH:i:s\Z', $now);
+		$this->saveRound(objectService: $objectService, round: $round);
+
+		$this->logger->info(
+			'Decidiq: voting deadline reminders sent',
+			['roundId' => $roundId, 'sent' => $sent, 'pending' => count($uids)]
+		);
+
+		return $sent;
+	}//end remindAndStamp()
+
+	/**
+	 * The round's id, or an empty string when it carries none.
+	 *
+	 * @param array<string, mixed> $round Round payload
+	 *
+	 * @return string The round id
+	 */
+	private function roundIdOf(array $round): string {
+		return (string)($round['id'] ?? ($round['@self']['id'] ?? ''));
+	}//end roundIdOf()
+
+	/**
+	 * Notify each pending user; one failed notification does not stop the rest.
+	 *
+	 * @param array<string, mixed> $job The round id (`roundId`) and the user ids (`uids`)
+	 *
+	 * @return int Number of reminder notifications sent
+	 */
+	private function sendReminders(array $job): int {
+		$notifications = $this->container->get('OpenRegisterNotificationService');
+		$sent          = 0;
+		foreach ($job['uids'] as $uid) {
+			if ($this->notifyOne(notifications: $notifications, target: ['roundId' => $job['roundId'], 'uid' => $uid]) === true) {
+				$sent++;
+			}
+		}
+
+		return $sent;
+	}//end sendReminders()
+
+	/**
+	 * Send one user's reminder; a failure is logged, not thrown.
+	 *
+	 * @param object               $notifications OpenRegister's notification service
+	 * @param array<string, mixed> $target        The round id (`roundId`) and the user id (`uid`)
+	 *
+	 * @return bool Whether the notification was sent
+	 */
+	private function notifyOne(object $notifications, array $target): bool {
+		try {
+			$notifications->sendNotification(...$this->reminderFor(target: $target));
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: deadline reminder notification failed',
+				$target + ['exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end notifyOne()
+
+	/**
+	 * The notification arguments for one user's reminder.
+	 *
+	 * @param array<string, mixed> $target The round id (`roundId`) and the user id (`uid`)
+	 *
+	 * @return array<string, string> The named arguments of sendNotification
+	 */
+	private function reminderFor(array $target): array {
+		return [
+			'userId'   => $target['uid'],
+			'title'    => 'Voting deadline approaching',
+			'message'  => 'A voting round closes within 24 hours and your vote has not been cast yet.',
+			'deepLink' => '/voting-rounds/' . $target['roundId'],
+		];
+	}//end reminderFor()
+
+	/**
+	 * Save the round with its reminder marker.
+	 *
+	 * @param object               $objectService OpenRegister's object service
+	 * @param array<string, mixed> $round         The round to save
+	 *
+	 * @return void
+	 */
+	private function saveRound(object $objectService, array $round): void {
+		$objectService->saveObject(
+			object: $round,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
+				uuid: $this->roundIdOf(round: $round)
+			)
+		);
+	}//end saveRound()
 
 	/**
 	 * Run a full reminder sweep (called by the hourly background job).
