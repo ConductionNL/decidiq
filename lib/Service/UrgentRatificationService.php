@@ -115,11 +115,7 @@ class UrgentRatificationService {
 			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
 		}
 
-		$stages = self::stageScan(
-			stages: $this->rows(
-				result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
-			)
-		);
+		$stages = $this->stagesOf(objectService: $objectService, decisionId: $decisionId);
 		if ($stages['ratifying'] !== null) {
 			return ['stage' => $stages['ratifying'], 'agendaItem' => null, 'meeting' => null];
 		}
@@ -136,6 +132,23 @@ class UrgentRatificationService {
 
 		return $this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
 	}//end appendRatification()
+
+	/**
+	 * Scan the stages a decision already has.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return array{ratifying: array<string, mixed>|null, last: int} The ratifying stage, if any, and the last sequence.
+	 */
+	private function stagesOf(object $objectService, string $decisionId): array {
+		return self::stageScan(
+			stages: $this->rows(
+				result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
+			)
+		);
+
+	}//end stagesOf()
 
 	/**
 	 * Save a pending, mandatory ratifying stage for the body, awaiting placement.
