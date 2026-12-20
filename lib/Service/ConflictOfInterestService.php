@@ -491,25 +491,52 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			throw new RuntimeException('Conflict-of-interest declarations could not be read.', 0, $e);
 		}//end try
 
+		return self::matchingRows(rows: $rows, key: ['boardMember' => $membershipId, 'agendaItem' => $agendaItemId]);
+	}//end findDeclarations()
+
+	/**
+	 * The rows that name exactly this member and agenda item; the filter on
+	 * the read is re-checked here.
+	 *
+	 * @param iterable<mixed>                               $rows What findAll returned.
+	 * @param array{boardMember: string, agendaItem: string} $key  The member and agenda item.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.2
+	 */
+	private static function matchingRows(iterable $rows, array $key): array {
 		$out = [];
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = (array)$row->jsonSerialize();
-			}
-
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$memberMatches = (($row['boardMember'] ?? null) === $membershipId);
-			$itemMatches = (($row['agendaItem'] ?? null) === $agendaItemId);
-			if ($memberMatches === true && $itemMatches === true) {
+			$row = self::foundRow(row: $row);
+			if ($row !== null && ($row['boardMember'] ?? null) === $key['boardMember'] && ($row['agendaItem'] ?? null) === $key['agendaItem']) {
 				$out[] = $row;
 			}
 		}
 
 		return $out;
-	}//end findDeclarations()
+	}//end matchingRows()
+
+	/**
+	 * A findAll row as an array, or null when it is neither an entity nor an array.
+	 *
+	 * @param mixed $row One row.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.2
+	 */
+	private static function foundRow(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = (array)$row->jsonSerialize();
+		}
+
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		return $row;
+	}//end foundRow()
 
 	/**
 	 * Authorize access to one member's conflict-of-interest declarations:
