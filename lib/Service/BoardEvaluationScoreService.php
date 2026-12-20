@@ -226,10 +226,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 			evaluation: $entity->jsonSerialize(),
 			responses: $this->responsesFor(objectService: $objectService, evaluationId: $evaluationId)
 		);
-		$saved = $objectService->saveObject(
-			object: $evaluation,
-			options: (new RegisterOptions())->save(schema: 'board-evaluation')
-		);
+		$saved = $objectService->saveObject(object: $evaluation, options: (new RegisterOptions())->save(schema: 'board-evaluation'));
 
 		return ['success' => true, 'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation)];
 
