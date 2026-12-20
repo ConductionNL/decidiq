@@ -181,11 +181,6 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
 	private function handleAdhoc(ApprovalRouteRequestedEvent $event): void {
-		$routeName = $event->getName();
-		if ($routeName === '') {
-			$routeName = 'Review';
-		}
-
 		if ($this->flows === null) {
 			// The stage engine that held a route from named people without
 			// OpenRegister's flows was retired (retire-the-stage-approval-engine 9.1).
@@ -193,41 +188,81 @@ class ApprovalRouteRequestedListener implements IEventListener {
 		}
 
 		$steps = self::endorsementSteps(named: $event->getActors());
+		$this->sendAdhoc(event: $event, steps: $steps);
+		$this->markAdhocHeld(event: $event, stageCount: count($steps));
 
-		// One run per travel, as holdRoute() does for a template route: a
-		// subject whose route from named people is still open starts nothing.
-		if ($this->hasOpenRun(subject: $event->getSubject()) === false) {
-			$this->flows->send(
-				route: ['name' => $routeName, 'origin' => 'adhoc', 'steps' => $steps],
-				request: [
-					'subject'       => $event->getSubject(),
-					'subjectSchema' => $event->getSubjectSchema(),
-					'nominations'   => [],
-					'requester'     => '',
-					'deadline'      => $event->getDeadline(),
-				]
-			);
+	}//end handleAdhoc()
+
+	/**
+	 * Send the subject along the route from named people, unless such a run is still open on it.
+	 *
+	 * One run per travel, as holdRoute() does for a template route: a
+	 * subject whose route from named people is still open starts nothing.
+	 *
+	 * @param ApprovalRouteRequestedEvent      $event The request.
+	 * @param list<array<string, mixed>>       $steps One endorsement step per named person.
+	 *
+	 * @return void
+	 */
+	private function sendAdhoc(ApprovalRouteRequestedEvent $event, array $steps): void {
+		if ($this->hasOpenRun(subject: $event->getSubject()) === true) {
+			return;
 		}
 
-		$stages = $steps;
-		// No route id, because there is no route row. Carrying the producer's
-		// own reference back would read as an id this app can be asked about,
-		// and it cannot.
+		$this->flows?->send(
+			route: ['name' => self::adhocRouteName(event: $event), 'origin' => 'adhoc', 'steps' => $steps],
+			request: [
+				'subject'       => $event->getSubject(),
+				'subjectSchema' => $event->getSubjectSchema(),
+				'nominations'   => [],
+				'requester'     => '',
+				'deadline'      => $event->getDeadline(),
+			]
+		);
+
+	}//end sendAdhoc()
+
+	/**
+	 * The ad-hoc route's name: the one asked for, else `Review`.
+	 *
+	 * @param ApprovalRouteRequestedEvent $event The request.
+	 *
+	 * @return string The route name.
+	 */
+	private static function adhocRouteName(ApprovalRouteRequestedEvent $event): string {
+		$routeName = $event->getName();
+		if ($routeName === '') {
+			return 'Review';
+		}
+
+		return $routeName;
+
+	}//end adhocRouteName()
+
+	/**
+	 * Answer the request as held, and log it.
+	 *
+	 * No route id, because there is no route row. Carrying the producer's
+	 * own reference back would read as an id this app can be asked about,
+	 * and it cannot.
+	 *
+	 * @param ApprovalRouteRequestedEvent $event      The request.
+	 * @param integer                     $stageCount The number of endorsement steps.
+	 *
+	 * @return void
+	 */
+	private function markAdhocHeld(ApprovalRouteRequestedEvent $event, int $stageCount): void {
 		$event->setRouteId('');
 		$event->setCreated(true);
-		$event->setStageCount(count($stages));
+		$event->setStageCount($stageCount);
 		$event->setHandled(true);
 
 		$this->logger->info(
 			'Decidiq: held an ad-hoc approval route from named people',
-			[
-				'sourceApp' => $event->getSourceApp(),
-				'externalReference' => $event->getExternalReference(),
-				'stageCount' => count($stages),
-			]
+			['sourceApp' => $event->getSourceApp(), 'externalReference' => $event->getExternalReference(), 'stageCount' => $stageCount]
 		);
 
-	}//end handleAdhoc()
+	}//end markAdhocHeld()
 
 	/**
 	 * One endorsement step per distinct, non-empty named person, in order.
