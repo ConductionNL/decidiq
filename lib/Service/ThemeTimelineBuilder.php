@@ -316,20 +316,25 @@ class ThemeTimelineBuilder {
 			$value = [$value];
 		}
 
-		$ids = [];
-		foreach ($value as $item) {
-			$id = $item;
-			if (is_array($item) === true) {
-				$id = ($item['id'] ?? $item['uuid'] ?? null);
-			}
-
-			if (is_string($id) === true && $id !== '') {
-				$ids[] = $id;
-			}
-		}
+		$ids = array_filter(array_map(self::candidateId(...), $value), static fn (mixed $id): bool => is_string($id) === true && $id !== '');
 
 		return array_values(array_unique($ids));
 	}//end idsOf()
+
+	/**
+	 * The id one list item names: the item itself, or an object's `id` (else `uuid`).
+	 *
+	 * @param mixed $item The list item.
+	 *
+	 * @return mixed The candidate id, not yet checked.
+	 */
+	private static function candidateId(mixed $item): mixed {
+		if (is_array($item) === true) {
+			return ($item['id'] ?? $item['uuid'] ?? null);
+		}
+
+		return $item;
+	}//end candidateId()
 
 	/**
 	 * An entity's or array's data.
