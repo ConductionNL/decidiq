@@ -175,17 +175,7 @@ class ConfidentialityLiftBySweep {
 
 		$meetingId = $this->idOf(row: $meeting);
 		try {
-			$item = $this->objectService->saveObject(
-				object: [
-					'meeting'     => $meetingId,
-					'title'       => 'Opheffen geheimhouding ' . $this->subjectOf(restriction: $restriction),
-					'description' => trim((string)($restriction['liftingConditions'] ?? '')),
-					'itemType'    => 'decision',
-					'orderNumber' => $this->nextOrderNumber(meetingId: $meetingId),
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'agenda-item'))
-			);
-			$itemRow = $this->asRow(row: $item);
+			$itemRow = $this->saveLiftingItem(restriction: $restriction, meetingId: $meetingId);
 			$this->objectService->saveObject(
 				object: array_merge($restriction, ['liftingAgendaItem' => $this->idOf(row: $itemRow), 'liftStatus' => self::STATUS_PREPARING]),
 				options: new ObjectSaveOptions(
@@ -203,6 +193,32 @@ class ConfidentialityLiftBySweep {
 
 		return true;
 	}//end place()
+
+	/**
+	 * Save the lifting proposal as a decision item at the end of the meeting's
+	 * agenda.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 * @param string               $meetingId   The meeting to place it on.
+	 *
+	 * @return array<string, mixed> The saved agenda item.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-022-the-planned-end-date-puts-the-lifting-on-the-agenda
+	 */
+	private function saveLiftingItem(array $restriction, string $meetingId): array {
+		$item = $this->objectService->saveObject(
+			object: [
+				'meeting'     => $meetingId,
+				'title'       => 'Opheffen geheimhouding ' . $this->subjectOf(restriction: $restriction),
+				'description' => trim((string)($restriction['liftingConditions'] ?? '')),
+				'itemType'    => 'decision',
+				'orderNumber' => $this->nextOrderNumber(meetingId: $meetingId),
+			],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'agenda-item'))
+		);
+
+		return $this->asRow(row: $item);
+	}//end saveLiftingItem()
 
 	/**
 	 * Write a lift status on a restriction when it is not already that.
