@@ -17,7 +17,7 @@
 			"source": "tree",
 			"from": "the class constant LABEL_SOURCE"
 		},
-		"lib/Notification/Notifier.php::prepare::$sentence": {
+		"lib/Notification/Notifier.php::prepareStandard::$sentence": {
 			"source": "tree",
 			"from": "the sentences of the class constant SUBJECTS"
 		},
@@ -25,7 +25,7 @@
 			"source": "tree",
 			"from": "the sentences of the class constant DETAILS"
 		},
-		"lib/Portal/PortalLabelTranslator.php::translateEntry::$value": {
+		"lib/Portal/PortalLabelTranslator.php::translateText::$text": {
 			"source": "tree",
 			"from": "the citizen portal contribution PortalContributionProvider builds as PHP arrays in lib/Portal"
 		},
