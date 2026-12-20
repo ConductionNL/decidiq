@@ -202,6 +202,19 @@ class TranscriptRetentionJob extends TimedJob {
 			return [];
 		}
 
+		return $this->meetingRetention(objectService: $objectService, meetingId: $meetingId);
+	}//end retentionOf()
+
+	/**
+	 * The retention of a meeting's transcripts, or [] while the meeting is
+	 * unknown or its minutes are not approved.
+	 *
+	 * @param object $objectService The OR ObjectService.
+	 * @param string $meetingId     The meeting id.
+	 *
+	 * @return array{meetingId: string, policy: string, threshold: DateTimeImmutable}|array{}
+	 */
+	private function meetingRetention(object $objectService, string $meetingId): array {
 		$meeting = $this->fetchObject(objectService: $objectService, id: $meetingId, schema: 'meeting');
 		if ($meeting === null) {
 			return [];
@@ -216,7 +229,7 @@ class TranscriptRetentionJob extends TimedJob {
 		[$policy, $days] = $this->resolveBodyPolicy(objectService: $objectService, meeting: $meeting);
 
 		return ['meetingId' => $meetingId, 'policy' => $policy, 'threshold' => $approvedAt->modify('+' . $days . ' days')];
-	}//end retentionOf()
+	}//end meetingRetention()
 
 	/**
 	 * Whether a retention calls for deleting now: it is known, not 'keep',
