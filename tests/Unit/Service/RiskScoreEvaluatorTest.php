@@ -87,7 +87,19 @@ class RiskScoreEvaluatorTest extends TestCase {
 		self::assertSame(expected: 'medium', actual: $evaluator->evaluate(expression: self::EXPRESSION, subject: ['amount' => '100000'])['band']);
 		self::assertNull(actual: $evaluator->bandFor(bands: [['band' => 'high', 'min' => 5]], score: 2));
 		self::assertNull(actual: $evaluator->bandFor(bands: [], score: 9));
+		self::assertSame(expected: 'first', actual: $evaluator->bandFor(bands: [['band' => ' first ', 'min' => 5], ['band' => 'second', 'min' => 5]], score: 6));
 	}//end testTheBandIsTheHighestReached()
+
+	/**
+	 * A band without a name is refused, even with a numeric minimum.
+	 *
+	 * @return void
+	 */
+	public function testABandWithoutANameIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Risk band 2 needs a name and a numeric minimum.');
+		(new RiskScoreEvaluator())->bandFor(bands: [['band' => 'low', 'min' => 0], ['band' => '  ', 'min' => 5]], score: 1);
+	}//end testABandWithoutANameIsRefused()
 
 	/**
 	 * Each operator, including a missing property and a dotted path.
