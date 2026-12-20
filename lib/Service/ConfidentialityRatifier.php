@@ -159,13 +159,7 @@ class ConfidentialityRatifier {
 			);
 		}
 
-		if (($restriction['lifecycle'] ?? null) !== 'imposed') {
-			throw new ConfidentialityImposeRefusedException(message: 'Only an imposed restriction can be ratified.', status: Http::STATUS_CONFLICT);
-		}
-
-		if ($this->needsRatification(restriction: $restriction) === false) {
-			throw new ConfidentialityImposeRefusedException(message: 'The ground of this restriction needs no ratification.', status: Http::STATUS_CONFLICT);
-		}
+		$this->assertRatifiable(restriction: $restriction);
 
 		if ($this->load(id: $decision, schema: 'decision', asCaller: true) === null) {
 			throw new ConfidentialityImposeRefusedException(message: 'The ratifying decision was not found.');
@@ -182,6 +176,25 @@ class ConfidentialityRatifier {
 			)
 		);
 	}//end ratify()
+
+	/**
+	 * Refuse a restriction that is not imposed, or whose ground needs no ratification.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 *
+	 * @return void
+	 *
+	 * @throws ConfidentialityImposeRefusedException 409.
+	 */
+	private function assertRatifiable(array $restriction): void {
+		if (($restriction['lifecycle'] ?? null) !== 'imposed') {
+			throw new ConfidentialityImposeRefusedException(message: 'Only an imposed restriction can be ratified.', status: Http::STATUS_CONFLICT);
+		}
+
+		if ($this->needsRatification(restriction: $restriction) === false) {
+			throw new ConfidentialityImposeRefusedException(message: 'The ground of this restriction needs no ratification.', status: Http::STATUS_CONFLICT);
+		}
+	}//end assertRatifiable()
 
 	/**
 	 * Whether the restriction's ground requires ratification. A ground that cannot be read counts as requiring it.
