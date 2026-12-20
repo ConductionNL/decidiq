@@ -123,6 +123,37 @@ class LiveDecisionServiceTest extends TestCase {
 	}
 
 	/**
+	 * A recorded decision is announced in the activity feed with its title,
+	 * outcome and id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	public function testRecordDecisionAnnouncesTheDecisionInTheActivityFeed(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn($this->makeEntity(['id' => 'meeting-1', 'lifecycle' => 'opened']));
+		$objectService->method('findAll')->willReturn([]);
+		$objectService->method('saveObject')->willReturn(
+			$this->makeEntity(['id' => 'decision-1', 'title' => 'Budget Approved', 'outcome' => 'adopted', '@self' => ['slug' => 'budget']])
+		);
+		$publisher = $this->createMock(\OCA\Decidiq\Service\ActivityPublisherService::class);
+		$publisher->expects($this->once())->method('publishGovernanceEvent')->with(
+			[
+				'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_DECISION_RECORDED,
+				'title' => 'Budget Approved',
+				'status' => 'adopted',
+				'objectType' => 'decision',
+				'objectUuid' => 'decision-1',
+				'segment' => 'decisions',
+			]
+		);
+		$this->container->method('get')->willReturn($publisher);
+
+		$this->assertSame('budget', $this->makeService($objectService)->recordDecision('meeting-1', ['title' => 'Budget Approved']));
+	}
+
+	/**
 	 * Test that recordDecision throws 409 when Meeting not opened.
 	 *
 	 * @return void

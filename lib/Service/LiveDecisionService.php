@@ -78,54 +78,16 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 	#[Override]
 	public function recordDecision(string $meetingId, array $decisionData): string {
 		try {
-			// Fetch Meeting.
-			$meetingEntity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-			$meeting = null;
-			if ($meetingEntity !== null) {
-				$meeting = $meetingEntity->jsonSerialize();
-			}
-
-			if ($meeting === null) {
-				throw new MissingObjectException(message: 'Meeting not found.');
-			}
-
-			// Verify lifecycle is 'opened'.
-			$lifecycle = $meeting['lifecycle'] ?? null;
-			if ($lifecycle !== 'opened') {
-				throw new Exception('A decision can only be recorded while the meeting is in session.', 409);
-			}
+			$this->assertInSession(meetingId: $meetingId);
 
 			// Ensure draft Minutes exist (side-effect: creates draft if missing).
 			$this->ensureDraftMinutes(meetingId: $meetingId);
 
-			$decisionToSave = $this->decisionFor(meetingId: $meetingId, decisionData: $decisionData);
-
-			$decisionEntity = $this->objectService->saveObject(
-				object: $decisionToSave,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
-			);
-			$decision = $decisionEntity->jsonSerialize();
-
+			$decision = $this->saveDecision(decision: $this->decisionFor(meetingId: $meetingId, decisionData: $decisionData));
 			$decisionSlug = $decision['@self']['slug'] ?? $decision['id'] ?? '';
 
 			$this->logger->info("Decision recorded in live mode for meeting $meetingId: $decisionSlug");
-
-			// @spec openspec/specs/nextcloud-integration/spec.md
-			// Activity feed (fail-soft): a decision was recorded.
-			try {
-				$this->container->get(\OCA\Decidiq\Service\ActivityPublisherService::class)->publishGovernanceEvent(
-					activity: [
-						'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_DECISION_RECORDED,
-						'title' => (string)($decision['title'] ?? $decisionSlug),
-						'status' => (string)($decision['outcome'] ?? ''),
-						'objectType' => 'decision',
-						'objectUuid' => (string)($decision['id'] ?? ($decision['@self']['id'] ?? $decisionSlug)),
-						'segment' => 'decisions',
-					]
-				);
-			} catch (Throwable $activityError) {
-				$this->logger->debug('Decidiq: activity publish skipped', ['error' => $activityError->getMessage()]);
-			}
+			$this->announceRecorded(decision: $decision, decisionSlug: $decisionSlug);
 
 			return $decisionSlug;
 		} catch (Exception $e) {
@@ -133,6 +95,82 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 			throw $e;
 		}//end try
 	}//end recordDecision()
+
+	/**
+	 * Refuse unless the meeting exists and is in session ('opened').
+	 *
+	 * @param string $meetingId UUID of the meeting
+	 *
+	 * @return void
+	 *
+	 * @throws MissingObjectException When the meeting does not exist
+	 * @throws Exception              (409) When the meeting is not in session
+	 */
+	private function assertInSession(string $meetingId): void {
+		$meetingEntity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+		if ($meetingEntity === null) {
+			throw new MissingObjectException(message: 'Meeting not found.');
+		}
+
+		if (($meetingEntity->jsonSerialize()['lifecycle'] ?? null) !== 'opened') {
+			throw new Exception('A decision can only be recorded while the meeting is in session.', 409);
+		}
+	}//end assertInSession()
+
+	/**
+	 * Save a decision and return it as stored.
+	 *
+	 * @param array<string, mixed> $decision The decision to save
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function saveDecision(array $decision): array {
+		$decisionEntity = $this->objectService->saveObject(
+			object: $decision,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
+		);
+
+		return $decisionEntity->jsonSerialize();
+	}//end saveDecision()
+
+	/**
+	 * Activity feed (fail-soft): a decision was recorded.
+	 *
+	 * @param array<string, mixed> $decision     The stored decision
+	 * @param string               $decisionSlug Its slug (or id)
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function announceRecorded(array $decision, string $decisionSlug): void {
+		try {
+			$this->container->get(\OCA\Decidiq\Service\ActivityPublisherService::class)->publishGovernanceEvent(
+				activity: $this->recordedActivity(decision: $decision, decisionSlug: $decisionSlug)
+			);
+		} catch (Throwable $activityError) {
+			$this->logger->debug('Decidiq: activity publish skipped', ['error' => $activityError->getMessage()]);
+		}
+	}//end announceRecorded()
+
+	/**
+	 * The activity entry of a recorded decision.
+	 *
+	 * @param array<string, mixed> $decision     The stored decision
+	 * @param string               $decisionSlug Its slug (or id)
+	 *
+	 * @return array<string, string>
+	 */
+	private function recordedActivity(array $decision, string $decisionSlug): array {
+		return [
+			'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_DECISION_RECORDED,
+			'title' => (string)($decision['title'] ?? $decisionSlug),
+			'status' => (string)($decision['outcome'] ?? ''),
+			'objectType' => 'decision',
+			'objectUuid' => (string)($decision['id'] ?? ($decision['@self']['id'] ?? $decisionSlug)),
+			'segment' => 'decisions',
+		];
+	}//end recordedActivity()
 
 	/**
 	 * The decision as the Decision schema declares it: its meeting and, when
