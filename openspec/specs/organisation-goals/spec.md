@@ -129,6 +129,7 @@ The system MUST add an optional `goal` property (→ Goal) to the `ActionItem` s
 - WHEN an ActionItem VTODO is created via `ActionItemWriter::create()` with `goal: G.id` in its payload
 - THEN `goal` is not a core VTODO field (not in `toTaskData()`'s `coreKeys`), so it rides into the `fields` blob exactly like `decision`/`meeting` do today
 - AND reading the action item back through the read-only OpenRegister projection returns `goal: G.id`
+@e2e exclude a writer mapping with no screen; proven by tests/Unit/Service/ActionItemTaskDataGoldenTest.php (testEveryItemMapsTheSame: goal is not a core VTODO field and rides in the fields blob beside decision and meeting; the read-back is OpenRegister's caldav-vtodo projection of that blob) (phpunit)
 
 ### Requirement: REQ-008 TermijnagendaItem references its goal
 The system MUST add an optional, nullable `goal` property (→ Goal) to the `TermijnagendaItem` schema (register.d/50) so the forward-planning view can show which planned topic serves which goal.
