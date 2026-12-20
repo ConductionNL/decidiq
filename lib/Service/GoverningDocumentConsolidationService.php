@@ -314,6 +314,18 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 			return null;
 		}
 
+		return $this->publicPayloadOf(document: $document, version: $version);
+	}//end publicView()
+
+	/**
+	 * The public payload of a document and its version in force.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 * @param array<string, mixed> $version  The version in force.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function publicPayloadOf(array $document, array $version): array {
 		return $this->projection->publicPayload(
 			source: [
 				'document' => $document,
@@ -322,7 +334,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 				'files' => $this->versionFiles(version: $version),
 			]
 		);
-	}//end publicView()
+	}//end publicPayloadOf()
 
 	/**
 	 * The name of the body a document belongs to, read without the reader's RBAC.

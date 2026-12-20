@@ -128,12 +128,24 @@ class MotionAdviceGuard {
 		// cast any number of votes by changing voterId, and the one-vote check
 		// never matched. Admins (paper votes entered for a resident) and
 		// writes without a session (decidiq's own services) are not bound.
-		if ($boundVoter !== null && $voterId !== $boundVoter) {
+		if (self::isSomeoneElse(voterId: $voterId, boundVoter: $boundVoter) === true) {
 			return 'You can only give your advice on a motion as yourself';
 		}
 
 		return null;
 	}//end voterRefusal()
+
+	/**
+	 * Whether a bound writer is casting the vote as somebody else.
+	 *
+	 * @param string      $voterId    The vote's voter.
+	 * @param string|null $boundVoter The voter the writer must be, or null when unbound.
+	 *
+	 * @return bool True when the voter is not the bound one.
+	 */
+	private static function isSomeoneElse(string $voterId, ?string $boundVoter): bool {
+		return $boundVoter !== null && $voterId !== $boundVoter;
+	}//end isSomeoneElse()
 
 	/**
 	 * Whether this voter already advised on this motion.
