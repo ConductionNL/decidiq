@@ -170,6 +170,7 @@ class MotionLifecycleTransitioner {
 			throw new InvalidArgumentException('actorId must be a non-empty Nextcloud user UID or the sentinel "system"');
 		}
 
+		$transitions = $this->transitionTableFor(objectType: $objectType);
 		$objectArray = $this->loadFor(objectId: $objectId, objectType: $objectType);
 
 		// The register declares `initial: "draft"` for Decision.lifecycle, so an
@@ -178,7 +179,7 @@ class MotionLifecycleTransitioner {
 		// schema has ever accepted.
 		$from = (string)($objectArray['lifecycle'] ?? 'draft');
 		$move = ['objectId' => $objectId, 'objectType' => $objectType, 'from' => $from, 'to' => $newState, 'actorId' => $actorId];
-		$this->assertAllowed(move: $move);
+		$this->assertAllowed(move: $move, transitions: $transitions);
 		$this->assertCoSignerThreshold(objectType: $objectType, currentState: $move['from'], newState: $newState, objectArray: $objectArray);
 
 		$payload = $this->applyOutcome(objectArray: $objectArray, newState: $newState, outcome: $outcome);
@@ -209,7 +210,8 @@ class MotionLifecycleTransitioner {
 	/**
 	 * Refuse a move the type's transition table does not allow.
 	 *
-	 * @param array<string, string> $move The `objectType` and the states `from` and `to`.
+	 * @param array<string, string>               $move        The `objectType` and the states `from` and `to`.
+	 * @param array<string, array<int, string>>   $transitions The type's transition table.
 	 *
 	 * @return void
 	 *
@@ -217,8 +219,7 @@ class MotionLifecycleTransitioner {
 	 *
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	private function assertAllowed(array $move): void {
-		$transitions = $this->transitionTableFor(objectType: $move['objectType']);
+	private function assertAllowed(array $move, array $transitions): void {
 		if (in_array($move['to'], ($transitions[$move['from']] ?? []), true) === false) {
 			throw new InvalidArgumentException(
 				"Transition from '{$move['from']}' to '{$move['to']}' is not allowed for {$move['objectType']}"
