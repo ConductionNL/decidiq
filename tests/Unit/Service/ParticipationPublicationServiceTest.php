@@ -334,7 +334,13 @@ class ParticipationPublicationServiceTest extends TestCase {
 					'lifecycle' => 'closed',
 					'cycleLabel' => '2026',
 					'respondedCount' => 5,
-					'scoreSummary' => ['themes' => ['governance'], 'overallScore' => null],
+					'scoreSummary' => [
+						'themes' => ['governance'],
+						'overallScore' => null,
+						'suppressed' => null,
+						'respondentCount' => null,
+						'responses' => [['respondent' => 'u1', 'score' => 1]],
+					],
 				]
 			)
 		);
@@ -349,6 +355,10 @@ class ParticipationPublicationServiceTest extends TestCase {
 		self::assertSame(5, $summary['respondentCount']);
 		self::assertSame(['governance'], $summary['themes']);
 		self::assertSame('Board evaluation 2026', $summary['title']);
+		self::assertSame('2026', $summary['cycleLabel']);
+		self::assertSame('be3', $summary['sourceId']);
+		// Raw responses never reach the published summary.
+		self::assertArrayNotHasKey('responses', $summary);
 		self::assertSame(
 			['summaryType', 'title', 'cycleLabel', 'overallScore', 'respondentCount', 'dimensionScores', 'themes', 'suppressed', 'sourceId', 'generatedAt'],
 			array_slice(array_keys($summary), 0, 10)
