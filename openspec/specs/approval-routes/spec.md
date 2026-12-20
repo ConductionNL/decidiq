@@ -128,7 +128,6 @@ Instantiating a route twice for the same subject SHALL NOT produce a second set 
 - WHEN instantiate is called again
 - THEN no additional stages are created
 
-@e2e exclude a server-side rule with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: holding the route again while its run is open sends nothing, so no extra stages) (phpunit)
 
 ### Requirement: REQ-AR-005 Recording an action advances the route
 
@@ -201,7 +200,6 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 - THEN the request is refused
 - AND no ApprovalAction is created and no stage changes
 
-@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: an actor the step does not name is refused and completeTask is never called, so no action and no stage change) (phpunit)
 
 #### Scenario: An unassigned step accepts any actor
 
@@ -219,7 +217,6 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 - WHEN a further action is recorded
 - THEN it is refused
 
-@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testAnActionWithNothingOpenIsRefused: a subject with no open step refuses the action and completeTask is never called) (phpunit)
 
 ### Requirement: REQ-AR-008 A route can be held from named users
 

@@ -229,12 +229,10 @@ The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en inte
 - WHEN the griffier opens Rooster van aftreden with the window "alles"
 - THEN the Plaatsvervanger line for 1 January 2027 is listed before the membership line for 29 March 2030
 
-@e2e exclude the order is computed on read by a pure function the page only renders; proven by tests/vitest/stepDownSchedule.spec.js (lists a position term ending before a membership term first: the Plaatsvervanger line of 2027-01-01 comes before the membership line of 2030-03-29; sorting by end date descending fails it) (vitest)
 
 #### Scenario: nothing is stored
 @e2e exclude a register property, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored: no step-down-schedule or term-of-office schema exists to store one) (phpunit)
 
-@e2e exclude absence of a stored schema, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored) (phpunit)
 
 - GIVEN the griffier opened the schedule
 - WHEN the register is searched for a schedule object
@@ -258,7 +256,6 @@ The register SHALL declare a notification to the body's secretary group a number
 #### Scenario: a reminder 90 days ahead
 @e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheReminderFiresNinetyDaysBeforeTheEndDate, testTheReminderNamesExistingProperties, testTheReminderGoesToTheSecretariat: daily sweep, endDate within P90D, subject naming the end date, sent to the secretariat group) (phpunit)
 
-@e2e exclude a declared scheduled notification, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testABodyCarriesItsReminderDays: 90 by default; testTheReminderFiresNinetyDaysBeforeTheEndDate: endDate withinNext P90D; testTheReminderGoesToTheSecretariat; testTheReminderNamesExistingProperties) (phpunit)
 
 - GIVEN a body without its own reminder setting
 - AND a position hold ending on 1 January 2027

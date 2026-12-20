@@ -71,7 +71,6 @@ SHALL reject the whole pick.
 #### Scenario: A pick is persisted
 @e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testTheChoiceIsPersisted: example_profile is stored and echoed back)
 
-@e2e exclude a setup endpoint with no page of its own; proven by tests/Unit/Controller/SetupControllerTest.php (testTheChoiceIsPersisted: stored and echoed) (phpunit)
 
 - **WHEN** an administrator posts `example_profile: municipality`
 - **THEN** the value is stored and echoed back
@@ -79,7 +78,6 @@ SHALL reject the whole pick.
 #### Scenario: An unknown set is refused
 @e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testAnUnknownSetIsRejectedRatherThanStored: 400 and nothing written)
 
-@e2e exclude a setup endpoint refusal; proven by tests/Unit/Controller/SetupControllerTest.php (testAnUnknownSetIsRejectedRatherThanStored: 400, nothing stored) (phpunit)
 
 - **WHEN** an administrator posts an id no descriptor declares
 - **THEN** the response is 400 and nothing is stored
@@ -97,7 +95,6 @@ Running the action with no set chosen SHALL be refused with 400 rather than defa
 #### Scenario: Loading reports what landed
 @e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadReportsHowMuchLanded: the message names the 199 objects that landed)
 
-@e2e exclude a setup action answer; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadReportsHowMuchLanded) (phpunit)
 
 - **WHEN** an administrator runs `load-example-set` after choosing a set
 - **THEN** the response names a non-zero object count
@@ -110,7 +107,6 @@ Running the action with no set chosen SHALL be refused with 400 rather than defa
 #### Scenario: Loading without a choice refuses
 @e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadingWithoutAChoiceRefusesRatherThanGuessing: 400 and install is never called)
 
-@e2e exclude a setup action refusal; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadingWithoutAChoiceRefusesRatherThanGuessing: 400, install never called) (phpunit)
 
 - **WHEN** the action runs and no set has been chosen
 - **THEN** the response is 400 and no object is created
@@ -118,7 +114,6 @@ Running the action with no set chosen SHALL be refused with 400 rather than defa
 #### Scenario: A failed import leaves the step open
 @e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED: 500 naming the failure, nothing written)
 
-@e2e exclude a setup action failure path; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED) (phpunit)
 
 - **WHEN** the import throws
 - **THEN** the response reports the failure
@@ -137,7 +132,6 @@ Choosing it alongside a set SHALL NOT be an error: the set wins.
 #### Scenario: Choosing none closes the wizard
 @e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testSkippingClosesBOTHStepsOrTheWizardNeverCloses: both steps decided, none recorded; testChoosingNoneClosesTheStepWithoutRunningAnything: nothing imported)
 
-@e2e exclude setup step state, not a page; proven by tests/Unit/Controller/SetupControllerTest.php (testChoosingNoneClosesTheStepWithoutRunningAnything, testSkippingClosesBOTHStepsOrTheWizardNeverCloses) (phpunit)
 
 - **WHEN** an administrator chooses `none`
 - **THEN** both setup steps report `done: true`
@@ -172,7 +166,6 @@ The set id arrives from an HTTP request. The system SHALL resolve a descriptor b
 #### Scenario: A traversal id resolves to nothing
 @e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Service/SeedProfileServiceTest.php (testASetIdCannotEscapeTheProfileDirectory)
 
-@e2e exclude a service refusal; proven by tests/Unit/Service/SeedProfileServiceTest.php (testASetIdCannotEscapeTheProfileDirectory) (phpunit)
 
 - **WHEN** an id such as `../../config/config` is submitted
 - **THEN** it is not recognised as a set and the import throws

@@ -47,7 +47,6 @@ A version whose parent could not be copied SHALL be skipped rather than written 
 #### Scenario: Rows survive the fold
 @e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testARegulationBecomesAGoverningDocument: title, type, status, governing body and statutory basis carried across) (phpunit)
 
-@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testARegulationBecomesAGoverningDocument: title, governing body, status, statutory basis) (phpunit)
 
 - **WHEN** the repair step runs on an instance holding regulations
 - **THEN** each is a governing document carrying its title, body, status and legal basis

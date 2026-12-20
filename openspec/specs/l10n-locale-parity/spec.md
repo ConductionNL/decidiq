@@ -42,4 +42,3 @@ key present in `l10n/en.json`.
 - **WHEN** `check-l10n-parity.js` runs with `L10N_REQUIRED_LOCALES=nl`
 - **THEN** it reports 0 missing keys and 0 empty values for `nl`
 
-@e2e exclude a build-time catalogue check with no screen; proven by tests/vitest/l10nParityGate.spec.js (every English key has a non-empty Dutch translation: no key of the English source catalogue is missing or empty in the Dutch one; emptying one Dutch value fails it) (vitest)

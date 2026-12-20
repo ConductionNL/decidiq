@@ -34,7 +34,6 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 #### Scenario: Body without urgency policy fails closed
 @e2e exclude a server-side refusal; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testABodyWithoutAPolicyFailsClosed: 422 naming the unconfigured procedure, nothing saved) and tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testWithoutAPolicyTheProcedureIsUnavailable) (phpunit)
 
-@e2e exclude a server refusal; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testABodyWithoutAPolicyFailsClosed: 422 'The urgent procedure is not configured for this body.', nothing saved) (phpunit)
 
 - GIVEN a Decision for a body whose process template has no `urgencyPolicy`
 - WHEN any user (including the chair) attempts the urgency declaration
@@ -62,7 +61,6 @@ The system SHALL support scheduling an emergency meeting for an urgent decision 
 #### Scenario: Notice below the configured floor is rejected
 @e2e exclude a server-side refusal; proven by tests/Unit/Service/ShortenedNoticeServiceTest.php (testANoticeBelowTheFloorIsRefused: the convocation is not sent, naming the 48-hour floor) (phpunit)
 
-@e2e exclude a server refusal; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testBelowTheFloorNothingIsSentOrSaved: refused naming the 48-hour floor, nothing saved, nobody notified) (phpunit)
 
 - GIVEN a body whose `urgencyPolicy.minimumNoticeFloorHours` is 48
 - WHEN the secretary attempts to send an emergency convocation for a meeting starting in 12 hours
