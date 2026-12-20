@@ -12,6 +12,9 @@ Nextcloud admin membership. No controller under `lib/Controller/` MAY define its
 `requireAdmin()` method that duplicates the trait's behavior.
 
 #### Scenario: A controller using the admin guard delegates to the trait
+
+@e2e exclude a controller's structure, not a page; proven by tests/Unit/Controller/RequiresOrAdminTest.php (testTheFourAdminControllersDelegateToTheTrait) (phpunit)
+
 - **GIVEN** `AuditLogController`, `RegulatorExportController`, `GovernanceReportController`, or
   `MultilingualReconciliationController`
 - **WHEN** an endpoint needs an admin-only gate
@@ -40,6 +43,9 @@ Nextcloud admin membership. No controller under `lib/Controller/` MAY define its
 Controllers whose authorization model is `#[NoAdminRequired]` plus a per-object/per-actor check (e.g. `ConflictOfInterestController`, `EIDASSignatureController`) MUST NOT be migrated onto `RequiresOrAdmin::requireAdmin()`. The trait's admin guard is for genuinely admin-only surfaces only; a per-object check is a different authorization shape and collapsing the two would either wrongly lock out authorized non-admin actors or wrongly widen admin-only data to any authenticated user.
 
 #### Scenario: A per-object-gated controller keeps its own check
+
+@e2e exclude a controller's structure, not a page; proven by tests/Unit/Controller/RequiresOrAdminTest.php (testAPerObjectGatedControllerKeepsItsOwnCheck) (phpunit)
+
 - **GIVEN** `ConflictOfInterestController`
 - **WHEN** reviewed against this change
 - **THEN** it is unmodified and continues to use `#[NoAdminRequired]` with its existing per-object
