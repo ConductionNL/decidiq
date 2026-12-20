@@ -45,6 +45,9 @@ class SmallReadersCoverageTest extends TestCase {
 		$this->assertNull((new RecordingRange())->parse('bytes=-', 1000));
 		$this->assertNull((new RecordingRange())->parse(null, 1000));
 		$this->assertNull((new RecordingRange())->parse('items=0-1', 1000));
+		// A suffix longer than the file starts at byte 0; a range may start on the last byte.
+		$this->assertSame([0, 99], (new RecordingRange())->parse('bytes=-500', 100));
+		$this->assertSame([99, 99], (new RecordingRange())->parse('bytes=99-', 100));
 	}//end testARangeWithoutEitherEndIsNoRange()
 
 	public function testABroadcastWindowWithoutStartIsSkipped(): void {
