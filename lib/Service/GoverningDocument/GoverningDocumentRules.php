@@ -272,15 +272,31 @@ class GoverningDocumentRules {
 		}
 
 		foreach ($others as $other) {
-			$sealed = $this->date(value: ($other['effectiveDate'] ?? null));
-			if ($this->isSealed(version: $other) === true && $sealed !== '' && $effective <= $sealed) {
-				throw new GoverningDocumentVersionRefusedException(
-					message: 'The version was not put in effect: its effective date ' . $effective . ' is not after ' . $sealed
-						. ', the effective date of version ' . (string)($other['versionNumber'] ?? '?') . ' already in effect.'
-				);
-			}
+			$this->assertAfter(effective: $effective, other: $other);
 		}
 	}//end assertActivationOrder()
+
+	/**
+	 * Refuse an effective date that is not after the one of a sealed version.
+	 *
+	 * @param string               $effective The effective date of the version going into effect.
+	 * @param array<string, mixed> $other     Another version of the document.
+	 *
+	 * @return void
+	 *
+	 * @throws GoverningDocumentVersionRefusedException When the other version is sealed and not earlier.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+	 */
+	private function assertAfter(string $effective, array $other): void {
+		$sealed = $this->date(value: ($other['effectiveDate'] ?? null));
+		if ($this->isSealed(version: $other) === true && $sealed !== '' && $effective <= $sealed) {
+			throw new GoverningDocumentVersionRefusedException(
+				message: 'The version was not put in effect: its effective date ' . $effective . ' is not after ' . $sealed
+					. ', the effective date of version ' . (string)($other['versionNumber'] ?? '?') . ' already in effect.'
+			);
+		}
+	}//end assertAfter()
 
 	/**
 	 * A sealed field's value in a form two saves can be compared in.

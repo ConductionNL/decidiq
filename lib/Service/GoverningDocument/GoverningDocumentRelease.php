@@ -140,16 +140,30 @@ class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 				continue;
 			}
 
-			$outcome = 'overdue';
-			if ($due === 'release') {
-				$outcome = $this->release(id: $id, planned: (string)self::day(value: $document['plannedEffectiveDate']));
-			}
-
-			$result[$outcome][] = $id;
+			$result[$this->outcomeOf(due: $due, id: $id, document: $document)][] = $id;
 		}
 
 		return $result;
 	}//end sweep()
+
+	/**
+	 * What the sweep did with a due document: `released` or `failed` when it was released, else `overdue`.
+	 *
+	 * @param string               $due      `release` or `overdue`.
+	 * @param string               $id       The document uuid.
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+	 */
+	private function outcomeOf(string $due, string $id, array $document): string {
+		if ($due !== 'release') {
+			return 'overdue';
+		}
+
+		return $this->release(id: $id, planned: (string)self::day(value: $document['plannedEffectiveDate']));
+	}//end outcomeOf()
 
 	/**
 	 * Give one document its planned date as its effective date.
