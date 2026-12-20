@@ -107,39 +107,88 @@ class RecordingController extends Controller {
 		}
 
 		try {
-			$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
-			$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
-			$size = (int)$file->getSize();
-			$range = $this->range->parse(header: $this->request->getHeader('Range'), size: $size);
-			if ($range === false) {
-				return new Response(self::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
-			}
-
-			[$first, $last] = ($range ?? [0, ($size - 1)]);
-			$stream = $file->fopen('r');
-			if ($first > 0) {
-				fseek($stream, $first);
-			}
-
-			$length = ($last - $first + 1);
-			$body = fopen('php://temp', 'w+');
-			stream_copy_to_stream($stream, $body, $length);
-			rewind($body);
+			$slice = $this->slice(transcriptId: $transcriptId);
 		} catch (MissingObjectException | RuntimeException | \OCP\Files\NotFoundException $e) {
 			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], self::STATUS_NOT_FOUND);
-		}//end try
+		}
 
+		if ($slice instanceof Response) {
+			return $slice;
+		}
+
+		return $this->respond(slice: $slice);
+	}//end play()
+
+	/**
+	 * The requested byte range of the transcript's recording, copied into a
+	 * stream, or a 416 response when the range cannot be satisfied.
+	 *
+	 * @param string $transcriptId UUID of the transcript
+	 *
+	 * @return Response|array{file: mixed, size: int, partial: bool, first: int, last: int, body: resource}
+	 */
+	private function slice(string $transcriptId): Response|array {
+		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
+		$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
+		$size = (int)$file->getSize();
+		$range = $this->range->parse(header: $this->request->getHeader('Range'), size: $size);
+		if ($range === false) {
+			return new Response(self::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
+		}
+
+		[$first, $last] = ($range ?? [0, ($size - 1)]);
+
+		return [
+			'file' => $file,
+			'size' => $size,
+			'partial' => ($range !== null),
+			'first' => $first,
+			'last' => $last,
+			'body' => $this->copyRange(file: $file, span: [$first, $last]),
+		];
+	}//end slice()
+
+	/**
+	 * Copy a byte span of a file into a rewound temporary stream.
+	 *
+	 * @param \OCP\Files\File $file The recording
+	 * @param array{0: int, 1: int} $span The first and last byte
+	 *
+	 * @return resource
+	 */
+	private function copyRange($file, array $span) {
+		[$first, $last] = $span;
+		$stream = $file->fopen('r');
+		if ($first > 0) {
+			fseek($stream, $first);
+		}
+
+		$body = fopen('php://temp', 'w+');
+		stream_copy_to_stream($stream, $body, ($last - $first + 1));
+		rewind($body);
+
+		return $body;
+	}//end copyRange()
+
+	/**
+	 * Stream a slice: the whole recording (200) or a range of it (206).
+	 *
+	 * @param array{file: mixed, size: int, partial: bool, first: int, last: int, body: resource} $slice The slice
+	 *
+	 * @return StreamResponse
+	 */
+	private function respond(array $slice): StreamResponse {
 		$headers = [
-			'Content-Type' => $file->getMimeType(),
-			'Content-Length' => (string)$length,
+			'Content-Type' => $slice['file']->getMimeType(),
+			'Content-Length' => (string)($slice['last'] - $slice['first'] + 1),
 			'Accept-Ranges' => 'bytes',
 		];
 		$status = self::STATUS_OK;
-		if ($range !== null) {
+		if ($slice['partial'] === true) {
 			$status = self::STATUS_PARTIAL_CONTENT;
-			$headers['Content-Range'] = 'bytes '.$first.'-'.$last.'/'.$size;
+			$headers['Content-Range'] = 'bytes '.$slice['first'].'-'.$slice['last'].'/'.$slice['size'];
 		}
 
-		return new StreamResponse($body, $status, $headers);
-	}//end play()
+		return new StreamResponse($slice['body'], $status, $headers);
+	}//end respond()
 }//end class
