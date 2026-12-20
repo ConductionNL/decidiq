@@ -337,32 +337,34 @@ class MotionAmendmentService {
 		}
 
 		// Store conflict note on the new amendment.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$notes = ($newData['notes'] ?? []);
-		$notes[] = [
-			'title' => 'Conflict:',
-			'body' => 'Mogelijk tekstconflict gedetecteerd met een ander amendement. Raadpleeg de griffier.',
-		];
-		$objectService->saveObject(
-			object: array_merge(
-				$newData,
-				[
-					'notes' => $notes,
-					// Required on the Decision schema; a write that dropped it
-					// would fall back to the `meeting-outcome` default.
-					'decisionType' => 'amendment',
-				]
-			),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $newAmendmentId
-			)
-		);
+		$this->noteConflict(amendment: $newData, amendmentId: $newAmendmentId);
 
 		$this->logger->info("Decidiq: Amendment conflict detected for amendment $newAmendmentId on motion $motionId");
 
 	}//end detectConflicts()
+
+	/**
+	 * Save a text-conflict note on an amendment.
+	 *
+	 * @param array<string, mixed> $amendment   The amendment's data
+	 * @param string               $amendmentId The amendment UUID
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 */
+	private function noteConflict(array $amendment, string $amendmentId): void {
+		$objectService = $this->getObjectService();
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$notes   = ($amendment['notes'] ?? []);
+		$notes[] = ['title' => 'Conflict:', 'body' => 'Mogelijk tekstconflict gedetecteerd met een ander amendement. Raadpleeg de griffier.'];
+		// decisionType is required on the Decision schema; a write that dropped
+		// it would fall back to the `meeting-outcome` default.
+		$object = array_merge($amendment, ['notes' => $notes, 'decisionType' => 'amendment']);
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'decision');
+		$objectService->saveObject(object: $object, options: new ObjectSaveOptions(target: $target, uuid: $amendmentId));
+	}//end noteConflict()
 
 	/**
 	 * Naive text-overlap check against a motion's other live amendments.
