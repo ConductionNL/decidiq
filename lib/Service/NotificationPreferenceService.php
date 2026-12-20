@@ -495,24 +495,50 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 			return 0;
 		}
 
+		$notice = [
+			'title' => $title,
+			'message' => $message,
+			'deepLink' => $deepLink,
+			'inApp' => ($inApp ?? $this->genericInApp(title: $title, message: $message, deepLink: $deepLink)),
+			'attachments' => $attachments,
+		];
+
 		$sent = 0;
 		foreach ($this->getNotificationRecipients(personId: $personId) as $recipientId) {
-			$method = (string)($this->getPreferenceWithDefaults(personId: $recipientId)['deliveryMethod'] ?? 'in-app');
-
-			if ($method === 'in-app' || $method === 'both') {
-				$sent += $this->sendInApp(
-					recipientId: $recipientId,
-					inApp: ($inApp ?? $this->genericInApp(title: $title, message: $message, deepLink: $deepLink))
-				);
-			}
-
-			if ($method === 'email' || $method === 'both') {
-				$sent += $this->sendEmail(recipientId: $recipientId, title: $title, message: $message, deepLink: $deepLink, attachments: $attachments);
-			}
+			$sent += $this->deliver(recipientId: $recipientId, notice: $notice);
 		}
 
 		return $sent;
 	}//end dispatch()
+
+	/**
+	 * Deliver one notice to one recipient over the channels they chose.
+	 *
+	 * @param string               $recipientId The recipient's person id
+	 * @param array<string, mixed> $notice      title, message, deepLink, inApp and attachments
+	 *
+	 * @return int Number of channel deliveries performed
+	 */
+	private function deliver(string $recipientId, array $notice): int {
+		$method = (string)($this->getPreferenceWithDefaults(personId: $recipientId)['deliveryMethod'] ?? 'in-app');
+
+		$sent = 0;
+		if ($method === 'in-app' || $method === 'both') {
+			$sent += $this->sendInApp(recipientId: $recipientId, inApp: $notice['inApp']);
+		}
+
+		if ($method === 'email' || $method === 'both') {
+			$sent += $this->sendEmail(
+				recipientId: $recipientId,
+				title: $notice['title'],
+				message: $notice['message'],
+				deepLink: $notice['deepLink'],
+				attachments: $notice['attachments']
+			);
+		}
+
+		return $sent;
+	}//end deliver()
 
 	/**
 	 * The generic bell notice: the notifier shows its title, message and link.
