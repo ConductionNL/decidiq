@@ -200,24 +200,54 @@ class MemberCompetenceController extends Controller {
 		}
 
 		try {
-			$status = Http::STATUS_OK;
-			if ($created === true) {
-				$status = Http::STATUS_CREATED;
-			}
-
-			return new JSONResponse([$key => $action()], $status);
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (CompetenceRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse([$key => $action()], $this->successStatus(created: $created));
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: competence write failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate(text: 'The competence could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failure(error: $e);
 		}
 	}//end respond()
+
+	/**
+	 * The status of a successful write: 201 for a new competence, 200 otherwise.
+	 *
+	 * @param bool $created Whether the write created the competence
+	 *
+	 * @return int
+	 */
+	private function successStatus(bool $created): int {
+		if ($created === true) {
+			return Http::STATUS_CREATED;
+		}
+
+		return Http::STATUS_OK;
+
+	}//end successStatus()
+
+	/**
+	 * The answer to a write that threw: 403, 404 and 422 keep their meaning,
+	 * anything else is logged and answers 500.
+	 *
+	 * @param Throwable $error What the write threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function failure(Throwable $error): JSONResponse {
+		if ($error instanceof AccessDeniedException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof MissingObjectException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($error instanceof CompetenceRefusedException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		$this->logger->error('Decidiq: competence write failed', ['exception' => $error]);
+		return new JSONResponse(['message' => $this->translate(text: 'The competence could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+
+	}//end failure()
 }//end class
