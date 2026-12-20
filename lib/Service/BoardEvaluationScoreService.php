@@ -362,16 +362,13 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 *
 	 * @param array<int, array<string, mixed>> $responses The response payloads
 	 *
-	 * @return array<int, array{0: string, 1: float}>
+	 * @return list<array{0: string, 1: float}>
 	 */
 	private function likertPairs(array $responses): array {
 		$pairs = [];
 		foreach ($responses as $response) {
 			foreach ($this->answersOf(response: $response) as $answer) {
-				$pair = $this->likertPair(answer: $answer);
-				if ($pair !== []) {
-					$pairs[] = $pair;
-				}
+				array_push($pairs, ...$this->likertPair(answer: $answer));
 			}
 		}
 
@@ -395,12 +392,12 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	}//end answersOf()
 
 	/**
-	 * One answer as a [dimension, value] pair, or [] when it carries no
-	 * numeric Likert value or no dimension.
+	 * One answer as a list holding its [dimension, value] pair, or an empty
+	 * list when it carries no numeric Likert value or no dimension.
 	 *
 	 * @param mixed $answer One answer of a response
 	 *
-	 * @return array{0: string, 1: float}|array{}
+	 * @return list<array{0: string, 1: float}>
 	 */
 	private function likertPair(mixed $answer): array {
 		if (is_array($answer) === false || is_numeric($answer['likertValue'] ?? null) === false) {
@@ -412,7 +409,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 			return [];
 		}
 
-		return [$dimension, (float)$answer['likertValue']];
+		return [[$dimension, (float)$answer['likertValue']]];
 	}//end likertPair()
 
 	/**
