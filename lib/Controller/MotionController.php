@@ -167,23 +167,11 @@ class MotionController extends Controller {
 		}
 
 		$uid = $user->getUID();
-		$meetingId = null;
-		if ($motionId !== null) {
-			$meetingId = $this->motionService->resolveMeetingId(motionId: $motionId);
-		}
+		$meetingId = $this->meetingOf(motionId: $motionId);
 
 		// Per-meeting role check when the motion resolves to a meeting.
 		if ($meetingId !== null) {
-			$authorized = $this->participantResolver->hasRole(
-				meetingId: $meetingId,
-				nextcloudUid: $uid,
-				roles: $roles
-			);
-			if ($authorized === true) {
-				return null;
-			}
-
-			return new JSONResponse(['message' => $scopedMessage], self::STATUS_FORBIDDEN);
+			return $this->scopedRoleRefusal(meetingId: $meetingId, uid: $uid, roles: $roles, message: $scopedMessage);
 		}
 
 		// Fallback: global chair_group or system-admin check (no meeting context available).
@@ -193,6 +181,42 @@ class MotionController extends Controller {
 
 		return null;
 	}//end requireMeetingRole()
+
+	/**
+	 * The meeting a motion belongs to, or null when it has none or no id is given.
+	 *
+	 * @param string|null $motionId The motion's id.
+	 *
+	 * @return string|null The meeting id, or null.
+	 */
+	private function meetingOf(?string $motionId): ?string {
+		if ($motionId === null) {
+			return null;
+		}
+
+		return $this->motionService->resolveMeetingId(motionId: $motionId);
+
+	}//end meetingOf()
+
+	/**
+	 * Refuse a user who holds none of the roles on the meeting; null when they do.
+	 *
+	 * @param string        $meetingId The meeting's id.
+	 * @param string        $uid       The user's Nextcloud UID.
+	 * @param array<string> $roles     The roles that may act.
+	 * @param string        $message   The refusal message.
+	 *
+	 * @return JSONResponse|null The refusal, or null when authorised.
+	 */
+	private function scopedRoleRefusal(string $meetingId, string $uid, array $roles, string $message): ?JSONResponse {
+		$authorized = $this->participantResolver->hasRole(meetingId: $meetingId, nextcloudUid: $uid, roles: $roles);
+		if ($authorized === true) {
+			return null;
+		}
+
+		return new JSONResponse(['message' => $message], self::STATUS_FORBIDDEN);
+
+	}//end scopedRoleRefusal()
 
 	/**
 	 * Global chair authority: chair_group membership, or system admin when unset.
