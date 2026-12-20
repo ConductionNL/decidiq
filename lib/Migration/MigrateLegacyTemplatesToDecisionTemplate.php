@@ -119,15 +119,54 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	/**
 	 * OpenRegister's ObjectService for the duration of one migration pass.
 	 *
-	 * A PROPERTY because the mappers are handed to migrateSchema() as
-	 * first-class callables (`$this->mapProcessTemplate(...)`) and invoked as
-	 * `$mapper($source, $uuid)` — so there is no argument slot to pass a
-	 * collaborator through without changing both mapper signatures and the
-	 * call contract between them.
+	 * A PROPERTY so the per-row units (readLegacy(), writeTemplate()) share it
+	 * without passing it down every call.
 	 *
 	 * @var object|null
 	 */
-	private ?object $mappingObjectService = null;
+	private ?object $passObjectService = null;
+
+	/**
+	 * Maps legacy rows to decision-template payloads for the running pass.
+	 *
+	 * @var LegacyTemplatePayloadMapper|null
+	 */
+	private ?LegacyTemplatePayloadMapper $payloadMapper = null;
+
+	/**
+	 * Progress reporting for the running pass.
+	 *
+	 * @var IOutput|null
+	 */
+	private ?IOutput $migrationOutput = null;
+
+	/**
+	 * Idempotency index of the running pass, keyed '<sourceSchema>|<sourceUuid>'.
+	 *
+	 * @var array<string,bool>
+	 */
+	private array $alreadyMigrated = [];
+
+	/**
+	 * Lower-cased names of the decision-templates that exist; a row created in this pass joins it.
+	 *
+	 * @var array<string,bool>
+	 */
+	private array $existingNames = [];
+
+	/**
+	 * Objects migrated in the running pass.
+	 *
+	 * @var integer
+	 */
+	private int $migrated = 0;
+
+	/**
+	 * Objects skipped in the running pass.
+	 *
+	 * @var integer
+	 */
+	private int $skipped = 0;
 
 	/**
 	 * Run the migration.
@@ -188,37 +227,19 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md
 	 */
 	private function migrateAll(object $objectService, IOutput $output): void {
-		$this->mappingObjectService = $objectService;
-		$alreadyMigrated = $this->buildMigratedIndex(objectService: $objectService);
-		$existingNames = $this->buildExistingNameIndex(objectService: $objectService);
+		$this->passObjectService = $objectService;
+		$this->payloadMapper = new LegacyTemplatePayloadMapper(objectService: $objectService, logger: $this->logger);
+		$this->migrationOutput = $output;
+		$this->migrated = 0;
+		$this->skipped = 0;
+		$this->alreadyMigrated = $this->buildMigratedIndex(objectService: $objectService);
+		$this->existingNames = $this->buildExistingNameIndex(objectService: $objectService);
 
-		$migrated = 0;
-		$skipped = 0;
-
-		$this->migrateSchema(
-			objectService: $objectService,
-			sourceSchema: self::SOURCE_PROCESS_TEMPLATE,
-			alreadyMigrated: $alreadyMigrated,
-			existingNames: $existingNames,
-			mapper: $this->mapProcessTemplate(...),
-			output: $output,
-			migrated: $migrated,
-			skipped: $skipped,
-		);
-
-		$this->migrateSchema(
-			objectService: $objectService,
-			sourceSchema: self::SOURCE_VVE_DECISION_TEMPLATE,
-			alreadyMigrated: $alreadyMigrated,
-			existingNames: $existingNames,
-			mapper: $this->mapVveDecisionTemplate(...),
-			output: $output,
-			migrated: $migrated,
-			skipped: $skipped,
-		);
+		$this->migrateSchema(sourceSchema: self::SOURCE_PROCESS_TEMPLATE);
+		$this->migrateSchema(sourceSchema: self::SOURCE_VVE_DECISION_TEMPLATE);
 
 		$output->info(
-			'Decidiq DecisionTemplate migration complete: ' . $migrated . ' migrated, ' . $skipped . ' skipped.'
+			'Decidiq DecisionTemplate migration complete: ' . $this->migrated . ' migrated, ' . $this->skipped . ' skipped.'
 		);
 
 	}//end migrateAll()
@@ -284,29 +305,21 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *  - a SEED already carries it, matched on name — see
 	 *    buildExistingNameIndex() for why that is the honest key.
 	 *
-	 * Extracted so migrateSchema() stays under the cyclomatic-complexity
-	 * threshold: adding the name check took it to exactly 10.
+	 * Reads the two indexes migrateAll() built for this pass.
 	 *
-	 * @param array<string,bool> $alreadyMigrated Index keyed '<sourceSchema>|<sourceUuid>'.
-	 * @param array<string,bool> $existingNames   Lower-cased names that already exist.
-	 * @param string             $sourceSchema    The legacy schema slug.
-	 * @param string             $uuid            The legacy row's uuid.
-	 * @param string             $sourceName      The legacy row's lower-cased name.
+	 * @param string              $sourceSchema The legacy schema slug.
+	 * @param array<string,mixed> $source       The legacy row.
 	 *
 	 * @return boolean True when it must be skipped.
 	 */
-	private function alreadyPresent(
-		array $alreadyMigrated,
-		array $existingNames,
-		string $sourceSchema,
-		string $uuid,
-		string $sourceName,
-	): bool {
-		if (($alreadyMigrated[$sourceSchema . '|' . $uuid] ?? false) === true) {
+	private function alreadyPresent(string $sourceSchema, array $source): bool {
+		$uuid = $this->uuidOf(source: $source);
+		if (($this->alreadyMigrated[$sourceSchema . '|' . $uuid] ?? false) === true) {
 			return true;
 		}
 
-		if ($sourceName !== '' && ($existingNames[$sourceName] ?? false) === true) {
+		$sourceName = $this->nameOf(source: $source);
+		if ($sourceName !== '' && ($this->existingNames[$sourceName] ?? false) === true) {
 			$this->logger->info(
 				'Decidiq: skipping legacy template already present by name',
 				['sourceSchema' => $sourceSchema, 'sourceUuid' => $uuid, 'name' => $sourceName]
@@ -385,280 +398,176 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	/**
 	 * Migrate every live object of one legacy schema into `decision-template`.
 	 *
-	 * @param object $objectService The OR ObjectService.
 	 * @param string $sourceSchema The legacy schema slug being read.
-	 * @param array<string,bool> $alreadyMigrated Idempotency index built before this call (migration.md step 2).
-	 * @param array<string,bool> $existingNames Lower-cased names of decision-templates that already exist (by-ref: a row created here joins it).
-	 * @param callable $mapper Maps a source object array to a decision-template payload.
-	 * @param IOutput $output Progress reporting.
-	 * @param integer $migrated Running count of migrated objects (by-ref accumulator).
-	 * @param integer $skipped Running count of skipped objects (by-ref accumulator).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
 	 */
-	private function migrateSchema(
-		object $objectService,
-		string $sourceSchema,
-		array $alreadyMigrated,
-		array &$existingNames,
-		callable $mapper,
-		IOutput $output,
-		int &$migrated,
-		int &$skipped,
-	): void {
-		try {
-			$objectService->setRegister(self::REGISTER);
-			$objectService->setSchema($sourceSchema);
-			$sourceObjects = $objectService->findAll(['limit' => 1000]);
-		} catch (Throwable $e) {
-			$output->info('No legacy ' . $sourceSchema . ' objects found — nothing to migrate.');
-			$this->logger->info(
-				'Decidiq: DecisionTemplate migration found no legacy ' . $sourceSchema . ' schema/objects',
-				['error' => $e->getMessage()]
-			);
-			return;
+	private function migrateSchema(string $sourceSchema): void {
+		foreach ($this->readLegacy(sourceSchema: $sourceSchema) as $entity) {
+			$this->migrateOne(entity: $entity, sourceSchema: $sourceSchema);
 		}
-
-		foreach ($sourceObjects as $entity) {
-			$source = $this->toArray(entity: $entity);
-			if ($source === null) {
-				$skipped++;
-				continue;
-			}
-
-			$uuid = (string)($source['id'] ?? $source['uuid'] ?? '');
-			if ($uuid === '') {
-				$skipped++;
-				continue;
-			}
-
-			$sourceName = mb_strtolower(trim((string)($source['name'] ?? '')));
-			if ($this->alreadyPresent(
-				alreadyMigrated: $alreadyMigrated,
-				existingNames: $existingNames,
-				sourceSchema: $sourceSchema,
-				uuid: $uuid,
-				sourceName: $sourceName,
-			) === true
-			) {
-				$skipped++;
-				continue;
-			}
-
-			try {
-				$payload = $mapper($source, $uuid);
-				$objectService->setRegister(self::REGISTER);
-				$objectService->setSchema(self::TARGET_SCHEMA);
-				$objectService->saveObject(
-					object: $payload,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
-				);
-				$migrated++;
-				// Record it, so a SECOND legacy row of the same name (a
-				// process-template and a vve-decision-template can share one)
-				// does not create a third copy in this same pass.
-				if ($sourceName !== '') {
-					$existingNames[$sourceName] = true;
-				}
-
-				$this->logger->info(
-					'Decidiq: migrated ' . $sourceSchema . ' to decision-template',
-					['sourceUuid' => $uuid]
-				);
-			} catch (Throwable $e) {
-				$skipped++;
-				$output->warning('Failed to migrate ' . $sourceSchema . ' ' . $uuid . ': ' . $e->getMessage());
-				$this->logger->warning(
-					'Decidiq: DecisionTemplate migration failed for one object',
-					['sourceSchema' => $sourceSchema, 'sourceUuid' => $uuid, 'error' => $e->getMessage()]
-				);
-			}//end try
-		}//end foreach
 
 	}//end migrateSchema()
 
 	/**
-	 * Map a legacy `process-template` object to a `decision-template` payload
-	 * (migration.md step 3). Every carried-forward field is copied verbatim;
-	 * `decisionType`/`templateCategory` are left absent (generic default).
+	 * Every live object of one legacy schema; none when the schema cannot be read.
 	 *
-	 * @param array<string,mixed> $source The legacy process-template object.
-	 * @param string $uuid The source object's UUID.
+	 * @param string $sourceSchema The legacy schema slug.
 	 *
-	 * @return array<string,mixed> The decision-template payload.
-	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
+	 * @return iterable<mixed> The legacy objects.
 	 */
-	private function mapProcessTemplate(array $source, string $uuid): array {
-		$payload = [
-			'name' => ($source['name'] ?? ''),
-			'description' => ($source['description'] ?? ''),
-			'context' => ($source['context'] ?? null),
-			'builtIn' => ($source['builtIn'] ?? false),
-			'initialState' => ($source['initialState'] ?? null),
-			'stateMachine' => ($source['stateMachine'] ?? null),
-			'votingRule' => ($source['votingRule'] ?? null),
-			'quorumRequired' => ($source['quorumRequired'] ?? null),
-			'quorumRule' => ($source['quorumRule'] ?? null),
-			'allowDecideWithoutVote' => ($source['allowDecideWithoutVote'] ?? null),
-			'checklist' => [],
-			'migratedFrom' => [
-				'sourceSchema' => self::SOURCE_PROCESS_TEMPLATE,
-				'sourceUuid' => $uuid,
-			],
-		];
-
-		if (isset($source['urgencyPolicy']) === true) {
-			$payload['urgencyPolicy'] = $this->resolveUrgencyPolicyRefs(
-				policy: (array)$source['urgencyPolicy'],
-			);
-		}
-
-		return $payload;
-	}//end mapProcessTemplate()
-
-	/**
-	 * Resolve slug-shaped body references inside an urgencyPolicy to UUIDs.
-	 *
-	 * `urgencyPolicy.ratifyingBody` declares `format: uuid`, and its own
-	 * description says seed refs "are stored by slug and mapped to UUID at
-	 * import". The IMPORTER does that mapping; this migration did not — it
-	 * copied the policy through verbatim, so a seeded template carrying
-	 * `gemeenteraad-amsterdam` was rejected by format validation.
-	 *
-	 * This was invisible until the runAsSystem fix landed: every template
-	 * previously failed on the identity error first, so the 2 that fail on
-	 * their DATA only became reachable once the other 12 started succeeding.
-	 * Fixing an outer error is what made the inner one observable.
-	 *
-	 * An unresolvable slug is left AS IS rather than blanked. The save then
-	 * fails loudly with the same format message, which is a better outcome than
-	 * silently dropping the body a template says must ratify its urgent
-	 * decisions.
-	 *
-	 * @param array<string, mixed> $policy The source urgencyPolicy.
-	 *
-	 * @return array<string, mixed> The policy with body refs resolved.
-	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md
-	 */
-	private function resolveUrgencyPolicyRefs(array $policy): array {
-		$ref = (string)($policy['ratifyingBody'] ?? '');
-		if ($ref === '' || $this->looksLikeUuid(value: $ref) === true) {
-			return $policy;
-		}
-
-		$uuid = $this->bodyUuidForSlug(slug: $ref);
-		if ($uuid !== null) {
-			$policy['ratifyingBody'] = $uuid;
-		}
-
-		return $policy;
-	}//end resolveUrgencyPolicyRefs()
-
-	/**
-	 * Whether a value is already a UUID.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return bool True when it is UUID-shaped.
-	 */
-	private function looksLikeUuid(string $value): bool {
-		return (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value) === 1);
-	}//end looksLikeUuid()
-
-	/**
-	 * The GovernanceBody UUID for a slug, or null when it cannot be resolved.
-	 *
-	 * @param string $slug The body slug.
-	 *
-	 * @return string|null The uuid, or null.
-	 */
-	private function bodyUuidForSlug(string $slug): ?string {
-		$objectService = $this->mappingObjectService;
-		if ($objectService === null) {
-			return null;
-		}
-
+	private function readLegacy(string $sourceSchema): iterable {
+		$objectService = $this->passObjectService;
 		try {
 			$objectService->setRegister(self::REGISTER);
-			$objectService->setSchema('governance-body');
-			// THE SLUG LIVES IN `@self`, NOT IN THE OBJECT BODY.
-			//
-			// A seeded `slug:` key is an import-time identifier that OpenRegister
-			// keeps as metadata; it is NOT a stored property. Filtering
-			// `['slug' => …]` therefore matches nothing — measured on a live
-			// instance: that filter returned 0 rows, and scanning all 60
-			// governance bodies found no object carrying `slug` as a field at
-			// all, while `['@self' => ['slug' => …]]` returned exactly 1.
-			$rows = $objectService->findAll(
-				['filters' => ['@self' => ['slug' => $slug]], 'limit' => 1]
-			);
+			$objectService->setSchema($sourceSchema);
+			return $objectService->findAll(['limit' => 1000]);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Decidiq: could not resolve a governance-body slug during template migration',
-				['slug' => $slug, 'error' => $e->getMessage()]
+			$this->migrationOutput->info('No legacy ' . $sourceSchema . ' objects found — nothing to migrate.');
+			$this->logger->info(
+				'Decidiq: DecisionTemplate migration found no legacy ' . $sourceSchema . ' schema/objects',
+				['error' => $e->getMessage()]
 			);
-			return null;
+			return [];
 		}
 
-		foreach (($rows ?? []) as $row) {
-			$body = $this->toArray(entity: $row);
-			$uuid = (string)($body['id'] ?? $body['uuid'] ?? '');
-			if ($uuid !== '') {
-				return $uuid;
-			}
-		}
-
-		return null;
-	}//end bodyUuidForSlug()
+	}//end readLegacy()
 
 	/**
-	 * Map a legacy `vve-decision-template` object to a `decision-template`
-	 * payload (migration.md step 4): `decisionCategory` -> `templateCategory`,
-	 * `defaultVoteThreshold` -> `votingRule.voteThreshold`,
-	 * `defaultQuorumFraction` -> `quorumRule`, `context` fixed to
-	 * `association`, `decisionType` fixed to `resolution`.
+	 * Migrate one legacy object, or count it skipped when it is unusable or already present.
 	 *
-	 * @param array<string,mixed> $source The legacy vve-decision-template object.
-	 * @param string $uuid The source object's UUID.
+	 * @param mixed  $entity       The legacy object as OpenRegister returned it.
+	 * @param string $sourceSchema The legacy schema slug.
 	 *
-	 * @return array<string,mixed> The decision-template payload.
-	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
+	 * @return void
 	 */
-	private function mapVveDecisionTemplate(array $source, string $uuid): array {
-		$payload = [
-			'name' => ($source['name'] ?? ''),
-			'description' => ($source['description'] ?? ''),
-			'context' => 'association',
-			'decisionType' => 'resolution',
-			'templateCategory' => ($source['decisionCategory'] ?? null),
-			'builtIn' => ($source['builtIn'] ?? false),
-			'proposedText' => ($source['proposedText'] ?? null),
-			'regulationSource' => ($source['regulationSource'] ?? null),
-			'checklist' => [],
-			'migratedFrom' => [
-				'sourceSchema' => self::SOURCE_VVE_DECISION_TEMPLATE,
-				'sourceUuid' => $uuid,
-			],
-		];
-
-		if (isset($source['defaultVoteThreshold']) === true) {
-			$payload['votingRule'] = ['voteThreshold' => $source['defaultVoteThreshold']];
+	private function migrateOne(mixed $entity, string $sourceSchema): void {
+		$source = $this->toArray(entity: $entity);
+		if ($source === null
+			|| $this->uuidOf(source: $source) === ''
+			|| $this->alreadyPresent(sourceSchema: $sourceSchema, source: $source) === true
+		) {
+			$this->skipped++;
+			return;
 		}
 
-		// `isset()` is already false for null — the `!== null` this replaces
-		// could never be reached as false.
-		if (isset($source['defaultQuorumFraction']) === true) {
-			$payload['quorumRule'] = $source['defaultQuorumFraction'];
+		$this->saveMigrated(sourceSchema: $sourceSchema, source: $source);
+
+	}//end migrateOne()
+
+	/**
+	 * Create the decision-template for one legacy row; a failed save is counted and reported.
+	 *
+	 * @param string              $sourceSchema The legacy schema slug.
+	 * @param array<string,mixed> $source       The legacy row.
+	 *
+	 * @return void
+	 */
+	private function saveMigrated(string $sourceSchema, array $source): void {
+		try {
+			$this->writeTemplate(payload: $this->payloadMapper->map(sourceSchema: $sourceSchema, source: $source));
+		} catch (Throwable $e) {
+			$this->recordFailure(
+				failed: ['sourceSchema' => $sourceSchema, 'sourceUuid' => $this->uuidOf(source: $source)],
+				error: $e
+			);
+			return;
 		}
 
-		return $payload;
-	}//end mapVveDecisionTemplate()
+		$this->recordMigrated(sourceSchema: $sourceSchema, source: $source);
+
+	}//end saveMigrated()
+
+	/**
+	 * Save one decision-template payload.
+	 *
+	 * @param array<string,mixed> $payload The decision-template payload.
+	 *
+	 * @return void
+	 */
+	private function writeTemplate(array $payload): void {
+		$objectService = $this->passObjectService;
+		$objectService->setRegister(self::REGISTER);
+		$objectService->setSchema(self::TARGET_SCHEMA);
+		$objectService->saveObject(
+			object: $payload,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+		);
+
+	}//end writeTemplate()
+
+	/**
+	 * Count a migrated row and remember its name.
+	 *
+	 * The name is recorded so a SECOND legacy row of the same name (a
+	 * process-template and a vve-decision-template can share one) does not
+	 * create a third copy in this same pass.
+	 *
+	 * @param string              $sourceSchema The legacy schema slug.
+	 * @param array<string,mixed> $source       The legacy row.
+	 *
+	 * @return void
+	 */
+	private function recordMigrated(string $sourceSchema, array $source): void {
+		$this->migrated++;
+		$sourceName = $this->nameOf(source: $source);
+		if ($sourceName !== '') {
+			$this->existingNames[$sourceName] = true;
+		}
+
+		$this->logger->info(
+			'Decidiq: migrated ' . $sourceSchema . ' to decision-template',
+			['sourceUuid' => $this->uuidOf(source: $source)]
+		);
+
+	}//end recordMigrated()
+
+	/**
+	 * Count a row whose save failed and report it.
+	 *
+	 * @param array{sourceSchema: string, sourceUuid: string} $failed The legacy schema and row uuid.
+	 * @param Throwable                                       $error  Why the save failed.
+	 *
+	 * @return void
+	 */
+	private function recordFailure(array $failed, Throwable $error): void {
+		$this->skipped++;
+		$this->migrationOutput->warning(
+			'Failed to migrate ' . $failed['sourceSchema'] . ' ' . $failed['sourceUuid'] . ': ' . $error->getMessage()
+		);
+		$this->logger->warning(
+			'Decidiq: DecisionTemplate migration failed for one object',
+			array_merge($failed, ['error' => $error->getMessage()])
+		);
+
+	}//end recordFailure()
+
+	/**
+	 * A legacy row's uuid, or '' when it carries none.
+	 *
+	 * @param array<string,mixed> $source The legacy row.
+	 *
+	 * @return string The uuid.
+	 */
+	private function uuidOf(array $source): string {
+		return (string)($source['id'] ?? $source['uuid'] ?? '');
+
+	}//end uuidOf()
+
+	/**
+	 * A legacy row's name, trimmed and lower-cased for matching.
+	 *
+	 * @param array<string,mixed> $source The legacy row.
+	 *
+	 * @return string The match key, '' when it has no name.
+	 */
+	private function nameOf(array $source): string {
+		return mb_strtolower(trim((string)($source['name'] ?? '')));
+
+	}//end nameOf()
 
 	/**
 	 * Normalise an OR find/findAll result into a plain array.
