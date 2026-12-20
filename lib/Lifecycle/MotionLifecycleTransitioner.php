@@ -163,74 +163,91 @@ class MotionLifecycleTransitioner {
 	 *
 	 * @return void
 	 */
-	public function transition(
-		string $objectId,
-		string $objectType,
-		string $newState,
-		string $actorId,
-		?string $outcome = null,
-	): void {
+	public function transition(string $objectId, string $objectType, string $newState, string $actorId, ?string $outcome=null): void {
 		// #317: Reject calls without an authenticated actor to prevent bare
 		// DI-path abuse.
 		if ($actorId === '') {
 			throw new InvalidArgumentException('actorId must be a non-empty Nextcloud user UID or the sentinel "system"');
 		}
 
-		$transitions = $this->transitionTableFor(objectType: $objectType);
-
-		$this->objectService->setRegister('decidiq');
-		$this->objectService->setSchema('decision');
-
-		$objectArray = $this->loadDecision(
-			objectService: $this->objectService,
-			objectId: $objectId,
-			objectType: $objectType
-		);
+		$objectArray = $this->loadFor(objectId: $objectId, objectType: $objectType);
 
 		// The register declares `initial: "draft"` for Decision.lifecycle, so an
 		// object that has never been transitioned is in `draft` — not in the
 		// retired Motion vocabulary's `submitted`, which is not a state this
 		// schema has ever accepted.
-		$currentState = $objectArray['lifecycle'] ?? 'draft';
+		$move = ['objectId' => $objectId, 'objectType' => $objectType, 'from' => (string)($objectArray['lifecycle'] ?? 'draft'), 'to' => $newState, 'actorId' => $actorId];
+		$this->assertAllowed(move: $move);
+		$this->assertCoSignerThreshold(objectType: $objectType, currentState: $move['from'], newState: $newState, objectArray: $objectArray);
 
-		if (in_array($newState, ($transitions[$currentState] ?? []), true) === false) {
+		$payload = $this->applyOutcome(objectArray: $objectArray, newState: $newState, outcome: $outcome);
+		$this->saveTransition(payload: $payload, move: $move);
+
+		$this->logger->info("Decidiq: $objectType $objectId transitioned from {$move['from']} to $newState by $actorId");
+	}//end transition()
+
+	/**
+	 * The motion- or amendment-typed Decision to move.
+	 *
+	 * @param string $objectId   UUID of the Decision.
+	 * @param string $objectType 'motion' or 'amendment'.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the object cannot be found
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 */
+	private function loadFor(string $objectId, string $objectType): array {
+		$this->objectService->setRegister('decidiq');
+		$this->objectService->setSchema('decision');
+
+		return $this->loadDecision(objectService: $this->objectService, objectId: $objectId, objectType: $objectType);
+	}//end loadFor()
+
+	/**
+	 * Refuse a move the type's transition table does not allow.
+	 *
+	 * @param array<string, string> $move The `objectType` and the states `from` and `to`.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the transition is not allowed
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 */
+	private function assertAllowed(array $move): void {
+		$transitions = $this->transitionTableFor(objectType: $move['objectType']);
+		if (in_array($move['to'], ($transitions[$move['from']] ?? []), true) === false) {
 			throw new InvalidArgumentException(
-				"Transition from '$currentState' to '$newState' is not allowed for $objectType"
+				"Transition from '{$move['from']}' to '{$move['to']}' is not allowed for {$move['objectType']}"
 			);
 		}
+	}//end assertAllowed()
 
-		$this->assertCoSignerThreshold(
-			objectType: $objectType,
-			currentState: (string)$currentState,
-			newState: $newState,
-			objectArray: $objectArray
-		);
-
-		$payload = $this->applyOutcome(
-			objectArray: $objectArray,
-			newState: $newState,
-			outcome: $outcome
-		);
-
-		// The `system` actor is a move the caller already authorised: opening
-		// and closing a round run VotingRoundGuard (the meeting's chair or
-		// secretary) first. Those people hold no OpenRegister update right on
-		// Decision, so under RBAC the move was refused and the motion never
-		// left `deliberating` (same convention as ConflictOfInterestService).
+	/**
+	 * Save the Decision in its new state.
+	 *
+	 * The `system` actor is a move the caller already authorised: opening
+	 * and closing a round run VotingRoundGuard (the meeting's chair or
+	 * secretary) first. Those people hold no OpenRegister update right on
+	 * Decision, so under RBAC the move was refused and the motion never
+	 * left `deliberating` (same convention as ConflictOfInterestService).
+	 *
+	 * @param array<string, mixed>  $payload The Decision with its outcome applied.
+	 * @param array<string, string> $move    The `objectId`, the state `to` and the `actorId`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 */
+	private function saveTransition(array $payload, array $move): void {
 		$this->objectService->saveObject(
-			object: array_merge($payload, ['lifecycle' => $newState, 'status' => $newState]),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $objectId
-			),
-			_rbac: ($actorId !== 'system')
+			object: array_merge($payload, ['lifecycle' => $move['to'], 'status' => $move['to']]),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $move['objectId']),
+			_rbac: ($move['actorId'] !== 'system')
 		);
-
-		$this->logger->info(
-			"Decidiq: $objectType $objectId transitioned from $currentState to $newState by $actorId"
-		);
-
-	}//end transition()
+	}//end saveTransition()
 
 	/**
 	 * Pick the transition table for a decisionType, refusing anything else.
