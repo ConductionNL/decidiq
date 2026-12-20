@@ -235,7 +235,7 @@ class PaperWatermarkPolicy {
 			return false;
 		}
 
-		$data = array_filter($data, static fn (mixed $value): bool => $value !== null) + ['scope' => '', $target['field'] => '', 'lifecycle' => ''];
+		$data += ['scope' => '', $target['field'] => '', 'lifecycle' => ''];
 
 		return $data['scope'] === $target['scope']
 			&& (string)$data[$target['field']] === $target['id']
