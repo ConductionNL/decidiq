@@ -250,6 +250,7 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with the version card first and an underline tab strip General, Meetings and voting, People and rights, Publication, Documents and Accessibility (board DcAdminSystem, hydra admin-settings-tabs). It MUST mount only the open tab's sections, MUST keep the open tab in the URL fragment, MUST draw every part of the page in a settings section, and MUST keep every part the page had on one of the tabs: General holds the organisation, the process templates, the organisation defaults, the menu structure and the decision types; Meetings and voting holds email voting, the voting groups, motion forwarding and office papers; People and rights holds member provisioning and the rights per record type; Publication holds the public publication, the ORI endpoint, the citizen participation defaults and the full export; Documents holds the confidential papers, the document accessibility check and the case system; Accessibility holds the accessibility settings.
 
 #### Scenario: An admin opens the Publication tab
+@e2e exclude The tab wiring is template configuration; proven by tests/vitest/adminSettingsTabs.spec.js (the tab in the fragment with lazyTabs, so only the open tab mounts; the publication panel holds PublicationSettings, the publication settings incl. ORI endpoint and citizen participation defaults, and FullExportSettings) (vitest)
 - **GIVEN** an administrator on /settings/admin/decidiq
 - **WHEN** they open the Publication tab
 - **THEN** the address MUST end in `#publication`
@@ -257,6 +258,7 @@ The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with
 - **AND** the sections of the other tabs MUST NOT be mounted
 
 #### Scenario: The ORI connection opens its tab
+@e2e exclude A reading of lib/Settings/connections.json; proven by tests/vitest/adminSettingsTabs.spec.js (links the ORI connection to the Publication tab: settingsUrl is /settings/admin/decidiq#publication) (vitest)
 - **GIVEN** the ORI connection declared in lib/Settings/connections.json
 - **WHEN** an administrator follows its settings link
 - **THEN** the link MUST be /settings/admin/decidiq#publication

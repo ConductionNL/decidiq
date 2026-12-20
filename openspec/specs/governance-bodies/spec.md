@@ -216,6 +216,7 @@ The Leden add and edit form on a body's page SHALL ask "Termijn begint" and "Ter
 The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en integriteit. The list MUST union the body's memberships and position holds whose end date falls in the chosen window, sorted by end date ascending, with name, position or "Lid", term number, end date and Herbenoembaar. The list MUST be computed on read; the system MUST NOT store a copy of it.
 
 #### Scenario: a position term ends before a membership term
+@e2e exclude The order of the schedule rows; proven by tests/vitest/stepDownSchedule.spec.js (lists a position term ending before a membership term first: the 2027-01-01 Plaatsvervanger hold precedes the 2030-03-29 membership line) (vitest)
 
 - GIVEN Lars de Koning's membership ends on 29 March 2030
 - AND his hold of Plaatsvervanger ends on 1 January 2027

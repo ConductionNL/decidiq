@@ -37,6 +37,7 @@ the required set is explicit future work, not silently deferred.
 key present in `l10n/en.json`.
 
 #### Scenario: Every English key has a Dutch translation
+@e2e exclude A catalogue check, not a screen; proven by tests/vitest/l10nParityGate.spec.js (every English key has a non-empty Dutch translation: no key of l10n/source/en.json is missing or blank in nl) (vitest)
 - **GIVEN** `l10n/en.json` and `l10n/nl.json`
 - **WHEN** `check-l10n-parity.js` runs with `L10N_REQUIRED_LOCALES=nl`
 - **THEN** it reports 0 missing keys and 0 empty values for `nl`

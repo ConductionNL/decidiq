@@ -239,6 +239,7 @@ enforce its own access server-side, and nothing SHALL depend on the guard for au
 @e2e exclude These inputs cannot occur in a browser: `currentPermissions()` always hands the guard a non-empty array, so a page load can never deliver an empty or malformed list to it. The fail-closed contract is pinned on the guard function itself by `tests/vitest/navPermissions.spec.js` ("fails CLOSED on an empty or malformed list, unlike CnAppNav").
 
 #### Scenario: The permission list is never empty and grants admin only on a real boolean true
+@e2e exclude A pure function, not a screen; proven by tests/vitest/navPermissions.spec.js (grants admin only for a real boolean true: currentPermissions(true) holds admin, false/undefined/null/'true'/1/{} do not; and the always-user case in the same describe) (vitest)
 - **GIVEN** initial state `isAdmin` of boolean `true`, boolean `false`, absent, or the string `"false"`
 - **WHEN** the frontend builds the permission list
 - **THEN** the list is `["user", "admin"]` for boolean `true` and `["user"]` for every other value, never empty
