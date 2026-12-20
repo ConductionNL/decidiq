@@ -46,6 +46,8 @@ use Throwable;
  * and conflict detection on overlapping paragraph edits.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
+ *
+ * @psalm-api Reached through its interface from MotionCoauthorController, a routes.php entry point psalm cannot see.
  */
 class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	/**

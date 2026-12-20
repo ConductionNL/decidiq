@@ -38,6 +38,8 @@ use OCP\IL10N;
  * the electorate rule replaces it.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
+ *
+ * @psalm-api Reached from WrittenRoundService, whose entry is a routes.php controller psalm cannot see.
  */
 class WrittenRoundOpener {
 

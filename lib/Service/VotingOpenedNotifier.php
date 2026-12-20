@@ -98,6 +98,8 @@ class VotingOpenedNotifier {
 	 * @return int How many members were notified.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-006-entitled-members-are-told-when-a-written-round-opens
+	 *
+	 * @psalm-suppress PossiblyUnusedReturnValue The opener ignores the count; tests read it.
 	 */
 	public function announceWritten(array $round, string $decisionId, string $decisionTitle): int {
 		$this->publishActivity(round: $round);

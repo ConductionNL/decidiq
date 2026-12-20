@@ -2293,23 +2293,6 @@
       <code><![CDATA[public function removeCoauthor(]]></code>
       <code><![CDATA[public function updateMotionText(]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[accessibleMotion]]></code>
-      <code><![CDATA[checkMotionAccess]]></code>
-      <code><![CDATA[detectParagraphConflict]]></code>
-      <code><![CDATA[findMotion]]></code>
-      <code><![CDATA[firstChangedParagraph]]></code>
-      <code><![CDATA[getObjectService]]></code>
-      <code><![CDATA[isConcurrentForeignEdit]]></code>
-      <code><![CDATA[motionOrNull]]></code>
-      <code><![CDATA[paragraphs]]></code>
-      <code><![CDATA[resolveParticipantUuid]]></code>
-      <code><![CDATA[saveMotion]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/MotionService.php">
     <MissingOverrideAttribute>
@@ -2817,20 +2800,6 @@
       <code><![CDATA[public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {]]></code>
       <code><![CDATA[public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[assertBelowProxyCap]]></code>
-      <code><![CDATA[eligibleDelegate]]></code>
-      <code><![CDATA[maxProxiesPerHolder]]></code>
-      <code><![CDATA[notesInMeeting]]></code>
-      <code><![CDATA[notifyDelegate]]></code>
-      <code><![CDATA[objectService]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ProxyHoldings.php">
     <UnusedMethod>
@@ -3378,13 +3347,6 @@
       <code><![CDATA[subjectType]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/VotingOpenedNotifier.php">
-    <UnusedMethod>
-      <code><![CDATA[dispatchToElectorate]]></code>
-      <code><![CDATA[preferenceService]]></code>
-      <code><![CDATA[validUids]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/VotingRecordService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function forPerson(string $personId): array {]]></code>
@@ -3549,25 +3511,6 @@
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>]]></code>
     </UnusedReturnValue>
-  </file>
-  <file src="lib/Service/WrittenRoundOpener.php">
-    <UnusedMethod>
-      <code><![CDATA[activeVoteStage]]></code>
-      <code><![CDATA[dateTimeOf]]></code>
-      <code><![CDATA[decision]]></code>
-      <code><![CDATA[isActiveVoteStageOf]]></code>
-      <code><![CDATA[now]]></code>
-      <code><![CDATA[requestDeadline]]></code>
-      <code><![CDATA[requestRules]]></code>
-      <code><![CDATA[requestSubject]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$electorate]]></code>
-      <code><![CDATA[$notifier]]></code>
-      <code><![CDATA[$scopes]]></code>
-      <code><![CDATA[$store]]></code>
-      <code><![CDATA[$time]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/WrittenRoundService.php">
     <MissingOverrideAttribute>
