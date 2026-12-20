@@ -217,6 +217,25 @@ class AuthorityUseLogTest extends TestCase {
 	}//end testTheUsesUnderADelegationAreListed()
 
 	/**
+	 * A window counts its own first and last moment, and an open side never excludes.
+	 *
+	 * @return void
+	 */
+	public function testAWindowIncludesItsBoundsAndAnOpenSideExcludesNothing(): void {
+		$log = $this->log();
+		foreach (['2026-06-01', '2026-06-02', '2026-06-03'] as $day) {
+			$log->record(new AuthorityUse(actor: 'alice', act: 'sign-fixture-letter', subject: 'case-' . $day, moment: new DateTimeImmutable($day . 'T09:00:00+00:00')));
+		}
+
+		$first = new DateTimeImmutable('2026-06-01T09:00:00+00:00');
+		$last  = new DateTimeImmutable('2026-06-03T09:00:00+00:00');
+
+		self::assertCount(3, $log->usesUnder(allocation: 'a-1', from: $first, until: $last));
+		self::assertSame(['case-2026-06-01', 'case-2026-06-02'], array_column($log->usesUnder(allocation: 'a-1', until: new DateTimeImmutable('2026-06-02T09:00:00+00:00')), 'subject'));
+		self::assertSame(['case-2026-06-02', 'case-2026-06-03'], array_column($log->usesUnder(allocation: 'a-1', from: new DateTimeImmutable('2026-06-02T09:00:00+00:00')), 'subject'));
+	}//end testAWindowIncludesItsBoundsAndAnOpenSideExcludesNothing()
+
+	/**
 	 * The schema is append-only: read for the secretariat and admins, no write.
 	 *
 	 * @return void
