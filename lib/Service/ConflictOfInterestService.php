@@ -266,11 +266,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 				'Decidiq: failed to record conflict-of-interest declaration',
 				['exception' => $e->getMessage()]
 			);
-			return [
-				'success' => false,
-				'declaration' => null,
-				'message' => $this->translate(text: 'Failed to record declaration.'),
-			];
+			return $this->failure(message: $this->translate(text: 'Failed to record declaration.'));
 		}//end try
 
 	}//end persistDeclaration()
@@ -342,11 +338,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	#[Override]
 	public function recordAction(string $declarationId, string $actionTaken, ?string $callerUid = null): array {
 		if (in_array($actionTaken, self::ACTIONS, true) === false) {
-			return [
-				'success' => false,
-				'declaration' => null,
-				'message' => 'Unknown action-taken: ' . $actionTaken,
-			];
+			return $this->failure(message: 'Unknown action-taken: ' . $actionTaken);
 		}
 
 		try {
@@ -356,11 +348,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			);
 
 			if ($entity === null) {
-				return [
-					'success' => false,
-					'declaration' => null,
-					'message' => $this->translate(text: 'Declaration not found.'),
-				];
+				return $this->failure(message: $this->translate(text: 'Declaration not found.'));
 			}
 
 			// `getObject(): array` is on ObjectEntityInterface — the
@@ -368,30 +356,13 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			$current = $entity->getObject();
 
 			if ($this->deniesCaller(declaration: $current, callerUid: $callerUid) === true) {
-				return [
-					'success' => false,
-					'declaration' => null,
-					'message' => 'Forbidden: only a chair or secretary of the relevant governance '
-						. 'body, or an admin, may record the action taken on a conflict-of-interest declaration.',
-				];
+				return $this->failure(
+					message: 'Forbidden: only a chair or secretary of the relevant governance '
+						. 'body, or an admin, may record the action taken on a conflict-of-interest declaration.'
+				);
 			}
 
-			$updated = array_merge($current, ['actionTaken' => $actionTaken]);
-
-			// _rbac: false — isAuthorizedToRecordAction() above already enforced the
-			// chair/secretary-only rule; see the class docblock note on declare().
-			$saved = $this->objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest'),
-					uuid: $declarationId
-				),
-				_rbac: false
-			);
-
-			// OpenRegister's saveObject() returns ObjectEntityInterface — is_object() could
-			// never be false, so `$updated` was never the value used.
-			$payload = $saved->jsonSerialize();
+			$payload = $this->storeAction(declarationId: $declarationId, updated: array_merge($current, ['actionTaken' => $actionTaken]));
 
 			return [
 				'success' => true,
@@ -403,14 +374,47 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 				'Decidiq: failed to update conflict action',
 				['declarationId' => $declarationId, 'exception' => $e->getMessage()]
 			);
-			return [
-				'success' => false,
-				'declaration' => null,
-				'message' => $this->translate(text: 'Failed to record action.'),
-			];
+			return $this->failure(message: $this->translate(text: 'Failed to record action.'));
 		}//end try
 
 	}//end recordAction()
+
+	/**
+	 * A refused or failed result.
+	 *
+	 * @param string $message Why.
+	 *
+	 * @return array{success: bool, declaration: array|null, message: string}
+	 */
+	private function failure(string $message): array {
+		return [
+			'success' => false,
+			'declaration' => null,
+			'message' => $message,
+		];
+	}//end failure()
+
+	/**
+	 * Save the declaration with its action taken.
+	 *
+	 * _rbac: false because the caller already enforced the chair/secretary-only
+	 * rule; see the class docblock note on declare().
+	 *
+	 * @param string               $declarationId The declaration UUID.
+	 * @param array<string, mixed> $updated       The declaration with the action set.
+	 *
+	 * @return array<string, mixed> The saved declaration.
+	 */
+	private function storeAction(string $declarationId, array $updated): array {
+		return $this->objectService->saveObject(
+			object: $updated,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest'),
+				uuid: $declarationId
+			),
+			_rbac: false
+		)->jsonSerialize();
+	}//end storeAction()
 
 	/**
 	 * Whether a named caller may not record the action taken on the declaration.
