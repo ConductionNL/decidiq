@@ -273,6 +273,8 @@ hierarchy. A body MAY have both.
 
 #### Scenario: A representation seat is a position
 
+@e2e exclude a property of the shipped register, not a screen; proven by tests/Unit/Settings/RepresentationSeatRegisterTest.php (testARepresentationSeatIsHeldThroughAPositionHold: a representation composition's seatPosition refers to position-type, a position-hold refers to that position and a membership, and the schema admits seats 2 and hold type interim) (phpunit)
+
 - GIVEN a `representation` composition with `seats: 2`
 - THEN `seatPosition` names a `PositionType` on the composite
 - AND the delegate holding it does so through a `PositionHold`

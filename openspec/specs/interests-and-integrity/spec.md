@@ -25,6 +25,8 @@ The system SHALL define a `Nevenfunctie` schema in the decidesk register via `li
 
 #### Scenario: Register fragment is additive
 
+@e2e exclude a property of the register files, not a screen; proven by tests/Unit/Settings/InterestsAndIntegrityFragmentTest.php (testTheFragmentAddsTheThreeSchemasAndTouchesNoBaseSchema: fragment 62 declares exactly Nevenfunctie, Geschenk and Integriteitsbeleid, none of which the base register declares by name or slug) (phpunit)
+
 - GIVEN a decidiq installation upgrading to this change
 - WHEN the register configuration is loaded
 - THEN the Nevenfunctie, Geschenk, and Integriteitsbeleid schemas are registered from fragment `62-interests-and-integrity.json`
