@@ -85,30 +85,68 @@ class PaperSummaryTaskListener implements IEventListener, PaperSummaryTaskListen
 			return;
 		}
 
-		$task = $event->getTask();
-		$customId = ($task->getCustomId() ?? '');
-		if ($task->getAppId() !== self::APP_ID || str_starts_with($customId, self::CUSTOM_ID_PREFIX) === false) {
+		$task      = $event->getTask();
+		$summaryId = self::summaryIdOf(task: $task);
+		$data      = null;
+		if ($summaryId !== null) {
+			$data = $this->requestedSummary(summaryId: $summaryId);
+		}
+
+		if ($data === null) {
 			return;
 		}
 
-		$summaryId = substr($customId, strlen(self::CUSTOM_ID_PREFIX));
-		$summary = $this->objectService->find(
-			id: $summaryId,
-			options: new ObjectFindOptions(register: 'decidiq', schema: 'paper-summary'),
-			_rbac: false,
-			_multitenancy: false
-		);
+		$this->saveSummary(data: array_merge($data, $this->outcome(event: $event, task: $task)), summaryId: (string)$summaryId);
+	}//end handle()
+
+	/**
+	 * The paper summary a task was started for, or null when the task is not one of ours.
+	 *
+	 * @param Task $task The finished task
+	 *
+	 * @return string|null The summary's uuid.
+	 */
+	private static function summaryIdOf(Task $task): ?string {
+		$customId = ($task->getCustomId() ?? '');
+		if ($task->getAppId() !== self::APP_ID || str_starts_with($customId, self::CUSTOM_ID_PREFIX) === false) {
+			return null;
+		}
+
+		return substr($customId, strlen(self::CUSTOM_ID_PREFIX));
+	}//end summaryIdOf()
+
+	/**
+	 * The summary's data while it still waits for the task; null when it is gone or no longer waiting.
+	 *
+	 * @param string $summaryId The summary's uuid.
+	 *
+	 * @return array<string, mixed>|null The summary data.
+	 */
+	private function requestedSummary(string $summaryId): ?array {
+		$options = new ObjectFindOptions(register: 'decidiq', schema: 'paper-summary');
+		$summary = $this->objectService->find(id: $summaryId, options: $options, _rbac: false, _multitenancy: false);
 		if ($summary === null) {
 			$this->logger->info('Decidiq: the paper summary of a finished task no longer exists', ['summary' => $summaryId]);
-			return;
+			return null;
 		}
 
 		$data = $summary->jsonSerialize();
 		if (($data['status'] ?? null) !== 'requested') {
-			return;
+			return null;
 		}
 
-		$data = array_merge($data, $this->outcome(event: $event, task: $task));
+		return $data;
+	}//end requestedSummary()
+
+	/**
+	 * Save the summary with the task's outcome.
+	 *
+	 * @param array<string, mixed> $data      The summary data.
+	 * @param string               $summaryId The summary's uuid.
+	 *
+	 * @return void
+	 */
+	private function saveSummary(array $data, string $summaryId): void {
 		$this->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
@@ -118,7 +156,7 @@ class PaperSummaryTaskListener implements IEventListener, PaperSummaryTaskListen
 			_rbac: false,
 			_multitenancy: false
 		);
-	}//end handle()
+	}//end saveSummary()
 
 	/**
 	 * The fields the task's outcome sets on the summary.
