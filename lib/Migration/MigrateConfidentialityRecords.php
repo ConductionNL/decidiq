@@ -23,19 +23,16 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Renames the confidentiality records into plain words.
  *
  * @spec openspec/specs/confidentiality-in-plain-words/spec.md
+ * @spec openspec/specs/confidentiality-in-plain-words/spec.md#requirement-existing-restrictions-are-carried-across
  */
-class MigrateConfidentialityRecords implements IRepairStep {
+class MigrateConfidentialityRecords extends SystemRepairStep {
 	use CopiesRenamedRows;
 
 	/**
@@ -96,35 +93,6 @@ class MigrateConfidentialityRecords implements IRepairStep {
 	];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
@@ -136,21 +104,4 @@ class MigrateConfidentialityRecords implements IRepairStep {
 		return 'Copy Decidiq confidentiality records onto schemas named in plain words';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/confidentiality-in-plain-words/spec.md#requirement-existing-restrictions-are-carried-across
-	 */
-	#[Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 }//end class

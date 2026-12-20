@@ -65,7 +65,7 @@ trait CopiesRenamedRows {
 	 * @spec openspec/specs/commitment-in-plain-words/spec.md#requirement-existing-commitments-are-carried-across
 	 * @spec openspec/specs/planning-cycle-in-plain-words/spec.md#requirement-existing-cycles-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$this->copiedIds = [];
 		$copied          = 0;
 
