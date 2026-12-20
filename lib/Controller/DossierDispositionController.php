@@ -198,32 +198,70 @@ class DossierDispositionController extends Controller {
 		}
 
 		try {
-			$status = Http::STATUS_OK;
-			if ($created === true) {
-				$status = Http::STATUS_CREATED;
-			}
-
-			return new JSONResponse(['dossier' => $action()], $status);
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (DossierRefusedException $e) {
-			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
-			if ($e->isConflict() === true) {
-				$status = Http::STATUS_CONFLICT;
-			}
-
-			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'refused' => $e->getGaps()], $status);
+			return new JSONResponse(['dossier' => $action()], $this->successStatus(created: $created));
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $e]);
-			return new JSONResponse(
-				['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->failure(error: $e);
 		}
 	}//end respond()
+
+	/**
+	 * The success status: 201 for a created dossier, else 200.
+	 *
+	 * @param bool $created Whether the action created a dossier.
+	 *
+	 * @return int The HTTP status.
+	 */
+	private function successStatus(bool $created): int {
+		if ($created === true) {
+			return Http::STATUS_CREATED;
+		}
+
+		return Http::STATUS_OK;
+	}//end successStatus()
+
+	/**
+	 * The answer to a failed action: 403, 404, the refusal, or a logged 500.
+	 *
+	 * @param Throwable $error What the action threw.
+	 *
+	 * @return JSONResponse The error answer.
+	 */
+	private function failure(Throwable $error): JSONResponse {
+		if ($error instanceof AccessDeniedException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof MissingObjectException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($error instanceof DossierRefusedException) {
+			return $this->refusal(refused: $error);
+		}
+
+		$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $error]);
+		return new JSONResponse(
+			['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
+			Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end failure()
+
+	/**
+	 * A refused disposition: 409 on a conflict, else 422, with the reason and the gaps.
+	 *
+	 * @param DossierRefusedException $refused The refusal.
+	 *
+	 * @return JSONResponse The refusal answer.
+	 */
+	private function refusal(DossierRefusedException $refused): JSONResponse {
+		$status = Http::STATUS_UNPROCESSABLE_ENTITY;
+		if ($refused->isConflict() === true) {
+			$status = Http::STATUS_CONFLICT;
+		}
+
+		return new JSONResponse(['message' => $refused->getMessage(), 'reason' => $refused->getReason(), 'refused' => $refused->getGaps()], $status);
+	}//end refusal()
 }//end class
