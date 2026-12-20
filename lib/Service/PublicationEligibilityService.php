@@ -358,32 +358,51 @@ class PublicationEligibilityService {
 			throw new AccessDeniedException(message: 'This kind of item cannot be published.');
 		}
 
-		switch ($sourceType) {
-			case 'decision':
-				$this->assertDecisionEligible(data: $data);
-				$this->assertDecisionNotRestricted(decisionId: $sourceId);
-				break;
-			case 'agenda':
-				$this->assertAgendaEligible(data: $data);
-				break;
-			case 'minutes':
-				$this->assertMinutesEligible(data: $data);
-				break;
-			case 'activity':
-				$this->assertActivityEligible(data: $data);
-				break;
-			case 'theme':
-				$this->assertThemeEligible(data: $data);
-				break;
-			case 'incoming-document':
-				$this->assertIncomingDocumentEligible(data: $data);
-				break;
-			default:
-				throw new AccessDeniedException(message: 'Unknown publication source type: ' . $sourceType);
-		}
+		$this->assertTypeEligible(sourceType: $sourceType, source: ['id' => $sourceId, 'data' => $data]);
 
 		return $data;
 	}//end assertEligible()
+
+	/**
+	 * Run the eligibility rule of one source type; a decision is also checked
+	 * for a confidentiality restriction.
+	 *
+	 * @param string                                    $sourceType One of the publishable source types.
+	 * @param array{id: string, data: array<string,mixed>} $source     The source's id and its object data.
+	 *
+	 * @throws AccessDeniedException When not eligible, or the type is unknown.
+	 *
+	 * @return void
+	 */
+	private function assertTypeEligible(string $sourceType, array $source): void {
+		if ($sourceType === 'decision') {
+			$this->assertDecisionEligible(data: $source['data']);
+			$this->assertDecisionNotRestricted(decisionId: $source['id']);
+			return;
+		}
+
+		$this->typeCheck(sourceType: $sourceType)($source['data']);
+	}//end assertTypeEligible()
+
+	/**
+	 * The eligibility rule of a non-decision source type.
+	 *
+	 * @param string $sourceType The source type.
+	 *
+	 * @throws AccessDeniedException When the type is unknown.
+	 *
+	 * @return callable(array<string,mixed>): void
+	 */
+	private function typeCheck(string $sourceType): callable {
+		return match ($sourceType) {
+			'agenda' => $this->assertAgendaEligible(...),
+			'minutes' => $this->assertMinutesEligible(...),
+			'activity' => $this->assertActivityEligible(...),
+			'theme' => $this->assertThemeEligible(...),
+			'incoming-document' => $this->assertIncomingDocumentEligible(...),
+			default => throw new AccessDeniedException(message: 'Unknown publication source type: ' . $sourceType),
+		};
+	}//end typeCheck()
 
 	/**
 	 * Assert a decision is in a publishable lifecycle (decided|enacted).
