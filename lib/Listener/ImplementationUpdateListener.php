@@ -157,39 +157,84 @@ class ImplementationUpdateListener implements IEventListener {
 				return;
 			}
 
-			$decisionId = trim((string)($row['decision'] ?? ''));
-			$reportedOn = substr(trim((string)($row['reportedOn'] ?? '')), 0, 10);
-			$status     = trim((string)($row['status'] ?? ''));
-			$decision   = $this->decision(decisionId: $decisionId);
-			if ($decision === null || $reportedOn === '' || $status === '') {
-				return;
+			$report   = self::reportOf(row: $row);
+			$decision = $this->decision(decisionId: $report['decision']);
+			if (self::appliesTo(decision: $decision, report: $report) === true) {
+				$this->stampStatus(decision: (array)$decision, report: $report);
 			}
-
-			$current = substr(trim((string)($decision['implementationStatusDate'] ?? '')), 0, 10);
-			if ($current !== '' && strcmp($reportedOn, $current) < 0) {
-				return;
-			}
-
-			$decision['implementationStatus']     = $status;
-			$decision['implementationStatusDate'] = $reportedOn;
-			// The two status fields are readOnly to clients; OpenRegister lets a trusted
-			// system operation stamp them, and refuses this save otherwise
-			// ("Cannot modify readOnly properties").
-			$this->objectService->runAsSystem(
-				fn () => $this->objectService->saveObject(
-					object: $decision,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-						uuid: $decisionId
-					),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Decidiq: the implementation status of a decision could not be updated', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end project()
+
+	/**
+	 * The decision, date and status an implementation update reports.
+	 *
+	 * @param array<string, mixed> $row The implementation update
+	 *
+	 * @return array{decision: string, reportedOn: string, status: string} The report
+	 */
+	private static function reportOf(array $row): array {
+		return [
+			'decision'   => trim((string)($row['decision'] ?? '')),
+			'reportedOn' => substr(trim((string)($row['reportedOn'] ?? '')), 0, 10),
+			'status'     => trim((string)($row['status'] ?? '')),
+		];
+	}//end reportOf()
+
+	/**
+	 * Whether the report moves the decision's status: the decision exists, the report is complete
+	 * and not older than the status the decision already carries.
+	 *
+	 * @param array<string, mixed>|null                                 $decision The decision, or null when it was not found
+	 * @param array{decision: string, reportedOn: string, status: string} $report   The report
+	 *
+	 * @return bool
+	 */
+	private static function appliesTo(?array $decision, array $report): bool {
+		if ($decision === null || self::isComplete(report: $report) === false) {
+			return false;
+		}
+
+		$current = substr(trim((string)($decision['implementationStatusDate'] ?? '')), 0, 10);
+
+		return $current === '' || strcmp($report['reportedOn'], $current) >= 0;
+	}//end appliesTo()
+
+	/**
+	 * Whether the report names both a date and a status.
+	 *
+	 * @param array{decision: string, reportedOn: string, status: string} $report The report
+	 *
+	 * @return bool
+	 */
+	private static function isComplete(array $report): bool {
+		return $report['reportedOn'] !== '' && $report['status'] !== '';
+	}//end isComplete()
+
+	/**
+	 * Stamp the reported status and date on the decision.
+	 *
+	 * @param array<string, mixed>                                      $decision The decision
+	 * @param array{decision: string, reportedOn: string, status: string} $report   The report
+	 *
+	 * @return void
+	 */
+	private function stampStatus(array $decision, array $report): void {
+		$decision['implementationStatus']     = $report['status'];
+		$decision['implementationStatusDate'] = $report['reportedOn'];
+		// The two status fields are readOnly to clients; OpenRegister lets a trusted
+		// system operation stamp them, and refuses this save otherwise
+		// ("Cannot modify readOnly properties").
+		$this->objectService->runAsSystem(
+			fn () => $this->objectService->saveObject(
+				object: $decision,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $report['decision']),
+				_rbac: false,
+				_multitenancy: false
+			)
+		);
+	}//end stampStatus()
 
 	/**
 	 * Whether a decision has been taken and adopted.
