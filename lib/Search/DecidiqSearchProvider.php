@@ -188,21 +188,7 @@ class DecidiqSearchProvider implements IProvider {
 					]
 				);
 
-				foreach ($rows as $entity) {
-					$row = $entity;
-					if (is_object($entity) === true) {
-						$row = (array)$entity->jsonSerialize();
-					}
-
-					if (is_array($row) === false) {
-						continue;
-					}
-
-					$entry = $this->buildEntry(row: $row, schema: $schema, segment: $segment);
-					if ($entry !== null) {
-						$entries[] = $entry;
-					}
-				}
+				$entries = array_merge($entries, $this->entriesOf(rows: $rows, target: ['schema' => $schema, 'segment' => $segment]));
 			}//end foreach
 		} catch (\Throwable $e) {
 			// Fail soft: a broken register must not take down unified search.
@@ -214,6 +200,33 @@ class DecidiqSearchProvider implements IProvider {
 
 		return SearchResult::complete($this->getName(), $entries);
 	}//end search()
+
+	/**
+	 * The search entries for one schema's rows; rows that are neither an
+	 * entity nor an array, or that build no entry, are left out.
+	 *
+	 * @param iterable<mixed>                       $rows   What findAll returned.
+	 * @param array{schema: string, segment: string} $target The schema and its route segment.
+	 *
+	 * @return list<SearchResultEntry>
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function entriesOf(iterable $rows, array $target): array {
+		$entries = [];
+		foreach ($rows as $entity) {
+			$row = $entity;
+			if (is_object($entity) === true) {
+				$row = (array)$entity->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				$entries[] = $this->buildEntry(row: $row, schema: $target['schema'], segment: $target['segment']);
+			}
+		}
+
+		return array_values(array_filter($entries, static fn (mixed $entry): bool => $entry !== null));
+	}//end entriesOf()
 
 	/**
 	 * Build one search result entry from an OpenRegister object row.
