@@ -165,6 +165,22 @@ class BudgetVotingServiceCoverageTest extends TestCase {
 	}//end testSubmitStoresTheCategory()
 
 	/**
+	 * A proposal may ask for exactly the round's total amount.
+	 *
+	 * @return void
+	 */
+	public function testSubmitAcceptsTheWholeRoundTotal(): void {
+		$this->objects->method('find')->willReturn($this->entity(['totalAmount' => 100]));
+		$this->lifecycle->method('budgetAcceptsProposals')->willReturn(true);
+		$this->objects->expects(self::once())->method('saveObject')
+			->willReturnCallback(fn (array $object): ObjectEntity => $this->entity($object));
+
+		$result = $this->service->submitProposal(budgetId: 'b1', title: 'Park', description: '', requested: 100, submitterId: 'alice');
+
+		$this->assertSame(100.0, $result['requestedAmount']);
+	}//end testSubmitAcceptsTheWholeRoundTotal()
+
+	/**
 	 * Validating a missing proposal is refused.
 	 *
 	 * @return void
