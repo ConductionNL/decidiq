@@ -253,55 +253,114 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	#[Override]
 	public function process(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
-
-		$consent = ($transcript['consent'] ?? null);
-		if (is_array($consent) === false || trim((string)($consent['confirmedBy'] ?? '')) === '') {
+		if ($this->hasConsent(transcript: $transcript) === false) {
 			return $this->markFailed(transcript: $transcript, reason: 'Consent missing at processing time.');
 		}
 
-		$transcript['status'] = 'processing';
-		$transcript = $this->repository->saveTranscript(transcript: $transcript);
+		$transcript = $this->repository->saveTranscript(transcript: array_replace($transcript, ['status' => 'processing']));
 
 		try {
-			$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
-			$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
-			$rawText = $manager->transcribeFile($file, null, 'decidesk');
-			$segments = $this->aligner->parseSegments(raw: $rawText);
+			$transcription = $this->transcribe(transcript: $transcript);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Decidiq TranscriptionService: transcription failed',
-				['transcriptId' => $transcriptId, 'error' => $e->getMessage()]
-			);
+			$this->logger->warning('Decidiq TranscriptionService: transcription failed', ['transcriptId' => $transcriptId, 'error' => $e->getMessage()]);
 			return $this->markFailed(transcript: $transcript, reason: $e->getMessage());
 		}
 
-		// Write the plain-text transcript file into the meeting folder.
-		$transcriptPath = $this->writeTranscriptFile(transcript: $transcript, segments: $segments);
+		return $this->complete(transcript: $transcript, transcription: $transcription);
+	}//end process()
 
-		$providerId = '';
+	/**
+	 * Whether the transcript carries a confirmed recording consent.
+	 *
+	 * @param array<string, mixed> $transcript The transcript
+	 *
+	 * @return bool
+	 */
+	private function hasConsent(array $transcript): bool {
+		$consent = ($transcript['consent'] ?? null);
+
+		return is_array($consent) === true && trim((string)($consent['confirmedBy'] ?? '')) !== '';
+	}//end hasConsent()
+
+	/**
+	 * Transcribe the transcript's source recording into segments.
+	 *
+	 * @param array<string, mixed> $transcript The transcript
+	 *
+	 * @return array{manager: object, segments: array<int, array<string, mixed>>}
+	 */
+	private function transcribe(array $transcript): array {
+		$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
+		$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
+		$rawText = $manager->transcribeFile($file, null, 'decidesk');
+
+		return ['manager' => $manager, 'segments' => $this->aligner->parseSegments(raw: $rawText)];
+	}//end transcribe()
+
+	/**
+	 * Store a finished transcription (file, segments, provider) and align it
+	 * to the agenda. Alignment is a derivation over stored data; it runs now
+	 * and on demand.
+	 *
+	 * @param array<string, mixed>                                              $transcript    The transcript
+	 * @param array{manager: object, segments: array<int, array<string, mixed>>} $transcription The transcription
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function complete(array $transcript, array $transcription): array {
+		// Write the plain-text transcript file into the meeting folder.
+		$transcriptPath = $this->writeTranscriptFile(transcript: $transcript, segments: $transcription['segments']);
+
+		$transcript = $this->repository->saveTranscript(
+			transcript: array_replace(
+				$transcript,
+				[
+					'status' => 'done',
+					'failureReason' => '',
+					'providerId' => $this->providerIdOf(manager: $transcription['manager']),
+					'segments' => $transcription['segments'],
+					'transcriptFilePath' => ($transcriptPath ?? ''),
+				]
+			)
+		);
+
+		return $this->align(transcriptId: (string)$this->repository->transcriptId(transcript: $transcript));
+	}//end complete()
+
+	/**
+	 * The name of the first speech-to-text provider, or '' when none answers.
+	 *
+	 * @param object $manager The speech-to-text manager
+	 *
+	 * @return string
+	 */
+	private function providerIdOf(object $manager): string {
 		try {
-			$providers = $manager->getProviders();
-			if (is_array($providers) === true && $providers !== []) {
-				$first = $providers[array_key_first($providers)];
-				if (is_object($first) === true && method_exists($first, 'getName') === true) {
-					$providerId = (string)$first->getName();
-				}
-			}
+			return $this->firstProviderName(providers: $manager->getProviders());
 		} catch (Throwable) {
-			$providerId = '';
+			return '';
+		}
+	}//end providerIdOf()
+
+	/**
+	 * The name of the first provider in a list, or ''.
+	 *
+	 * @param mixed $providers The providers the manager reports
+	 *
+	 * @return string
+	 */
+	private function firstProviderName(mixed $providers): string {
+		if (is_array($providers) === false || $providers === []) {
+			return '';
 		}
 
-		$transcript['status'] = 'done';
-		$transcript['failureReason'] = '';
-		$transcript['providerId'] = $providerId;
-		$transcript['segments'] = $segments;
-		$transcript['transcriptFilePath'] = ($transcriptPath ?? '');
+		$first = $providers[array_key_first($providers)];
+		if (is_object($first) === true && method_exists($first, 'getName') === true) {
+			return (string)$first->getName();
+		}
 
-		$transcript = $this->repository->saveTranscript(transcript: $transcript);
-
-		// Agenda alignment is a derivation over stored data; run it now and on demand.
-		return $this->align(transcriptId: (string)$this->repository->transcriptId(transcript: $transcript));
-	}//end process()
+		return '';
+	}//end firstProviderName()
 
 	/**
 	 * Parse a provider transcription result into neutral-label segments.
