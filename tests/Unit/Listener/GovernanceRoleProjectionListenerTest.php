@@ -32,6 +32,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCP\EventDispatcher\Event;
 use RuntimeException;
 
 /**
@@ -141,4 +142,33 @@ class GovernanceRoleProjectionListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectDeletedEvent($this->entity(uuid: 'part-1', schemaId: '12', payload: $row)));
 	}//end testAParticipantWriteReconcilesItsBody()
+	/**
+	 * An updated participant reconciles its body too, not only a deleted one.
+	 *
+	 * @return void
+	 */
+	public function testAParticipantUpdateReconcilesItsBody(): void {
+		$participant = $this->entity(uuid: 'part-2', schemaId: '12', payload: ['role' => 'member', 'governanceBody' => 'body-2']);
+		$this->projector->expects(self::once())->method('reconcileFromMemberRow');
+		$this->listener->handle(new ObjectUpdatedEvent($participant, $participant));
+	}//end testAParticipantUpdateReconcilesItsBody()
+
+	/**
+	 * An event that is no object write is ignored without a failure to log.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNoObjectWriteIsIgnored(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::never())->method('warning');
+		$this->projector->expects(self::never())->method('reconcileFromMemberRow');
+		$this->projector->expects(self::never())->method('removeBody');
+
+		$listener = new GovernanceRoleProjectionListener(
+			projector: $this->projector,
+			schemaResolver: new ListenerSchemaResolver(container: $this->createMock(ContainerInterface::class), logger: $logger),
+			logger: $logger,
+		);
+		$listener->handle(new Event());
+	}//end testAnEventThatIsNoObjectWriteIsIgnored()
 }//end class
