@@ -238,33 +238,14 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @return array{success: bool, proxies: array, count: int}
 	 */
 	public function forMeeting(string $meetingId, ?string $status = null): array {
-		try {
-			// ObjectService::prepareFindAllConfig() only reads the register/schema
-			// context from filters.register / filters.schema — a TOP-LEVEL
-			// 'register'/'schema' key is silently ignored, findAll() then runs with
-			// no register/schema context and returns an empty array. It does not
-			// throw, so the caller cannot tell "no proxies" from "never looked".
-			$rows = $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => 'decidiq',
-						'schema' => self::SCHEMA,
-						'meeting' => $meetingId,
-					],
-					'limit' => 1000,
-				]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: ProxyVoteService::forMeeting failed',
-				['exception' => $e->getMessage(), 'meeting' => $meetingId]
-			);
+		$rows = $this->meetingProxyRows(meetingId: $meetingId);
+		if ($rows === null) {
 			return [
 				'success' => false,
 				'proxies' => [],
 				'count' => 0,
 			];
-		}//end try
+		}
 
 		$out = [];
 		foreach ($rows as $row) {
@@ -281,6 +262,40 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 		];
 
 	}//end forMeeting()
+
+	/**
+	 * Read the proxy rows filed for one meeting.
+	 *
+	 * @param string $meetingId The meeting UUID.
+	 *
+	 * @return array|null The findAll() rows, or null (logged) when the read failed.
+	 */
+	private function meetingProxyRows(string $meetingId): ?array {
+		try {
+			// ObjectService::prepareFindAllConfig() only reads the register/schema
+			// context from filters.register / filters.schema — a TOP-LEVEL
+			// 'register'/'schema' key is silently ignored, findAll() then runs with
+			// no register/schema context and returns an empty array. It does not
+			// throw, so the caller cannot tell "no proxies" from "never looked".
+			return $this->objectService->findAll(
+				[
+					'filters' => [
+						'register' => 'decidiq',
+						'schema' => self::SCHEMA,
+						'meeting' => $meetingId,
+					],
+					'limit' => 1000,
+				]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Decidiq: ProxyVoteService::forMeeting failed',
+				['exception' => $e->getMessage(), 'meeting' => $meetingId]
+			);
+			return null;
+		}//end try
+
+	}//end meetingProxyRows()
 
 	/**
 	 * An entity as its array; anything else unchanged.
