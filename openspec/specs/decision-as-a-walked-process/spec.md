@@ -222,6 +222,8 @@ Candidate C-decisions-16, `could`, one documented passer
 
 #### Scenario: A company names its own authorised signatory
 
+@e2e exclude server-side route assignment with no screen of its own; proven by tests/Unit/Service/ApprovalNominationTest.php (testANominatedMemberOfTheGroupIsAssignedTheStep: the step bound to tekenbevoegden is assigned to the nominated member) (phpunit)
+
 - **GIVEN** a step with `nomination` bound to the group `tekenbevoegden`
 - **WHEN** the requester nominates a member of that group
 - **THEN** the open action is assigned to the nominated member

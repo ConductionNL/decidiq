@@ -66,16 +66,22 @@ SHALL update tagged objects instead of duplicating them. The command SHALL
 never modify or delete the source register.
 
 #### Scenario: Dry run reports counts without writing
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testADryRunWritesNothingAndReportsCounts) (phpunit)
 - **GIVEN** a source `ori` register containing N objects across the six schemas
 - **WHEN** `occ decidiq:import-ori --dry-run` runs
 - **THEN** it reports per-schema source counts and the target objects that would be created, and the decidesk register's object count is unchanged
 
 #### Scenario: Import is idempotent
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testASecondRunUpdatesInsteadOfDuplicating: the second run creates nothing and the count is unchanged) (phpunit)
 - **GIVEN** a completed import run
 - **WHEN** the command runs a second time against the same source
 - **THEN** no duplicate objects are created (matched by the `ori:<source-uuid>` tag) and the final counts equal the first run's
 
 #### Scenario: Dangling reference is reported, not dropped
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testADanglingReferenceIsReportedNotImported) and tests/Unit/Command/ImportOriCommandTest.php (testStrictWritesNothingWhenThePreviewFindsAProblem: strict mode fails the run) (phpunit)
 - **GIVEN** a source `agendapunt` whose `vergadering` slug matches no source meeting
 - **WHEN** the import runs
 - **THEN** the object is reported as unresolvable (and fails the run in strict mode) instead of being silently skipped or imported with a null meeting
@@ -88,6 +94,8 @@ never modify or delete the source register.
 - **THEN** exactly the objects tagged `ori:*` are deleted and every native object survives
 
 #### Scenario: Party aggregates are preserved, not decomposed
+
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testDocumentsAgendaItemsAndVotes: the round carries partyResults and no vote objects are created) (phpunit)
 - **GIVEN** a source `stemming` with `politicalGroupResults`
 - **WHEN** it is imported
 - **THEN** a `VotingRound` is created whose `partyResults` reproduces the aggregate per party, and no per-participant `Vote` objects are fabricated

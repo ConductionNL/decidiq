@@ -30,12 +30,16 @@ The system SHALL scan uploaded meeting/agenda document attachments of MIME type 
 
 #### Scenario: Malformed PDF yields not-scanned, not a crash
 
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAMalformedPdfIsNotScanned: status not-scanned with a parse-failure finding, no exception) (phpunit)
+
 - GIVEN an uploaded file with a `.pdf` extension whose content the parser cannot read
 - WHEN the scan runs
 - THEN no exception escapes the scan job
 - AND the resulting status is `not-scanned` with a `parse-failure` finding
 
 #### Scenario: Non-PDF attachment gets a basic sanity report only
+
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testANonPdfGetsATypeNoteOnly: not-scanned with only a size/type note saying content checks apply to PDF only) (phpunit)
 
 - GIVEN a secretary uploads a `.docx` attachment
 - WHEN the scan runs
@@ -69,12 +73,16 @@ When an agenda, meeting, or publication payload referencing document attachments
 
 #### Scenario: Block mode refuses publication of a failing document
 
+@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testBlockRefusesAFailingDocument: 409 listing the failing document and its findings) and tests/Unit/Service/PublicationAccessibilityGateTest.php (testARefusalPublishesNothing) (phpunit)
+
 - GIVEN enforcement mode `block` and a meeting agenda whose only attachment has status `fail`
 - WHEN the secretary attempts to publish the agenda without an override
 - THEN the publication is refused with a message listing the failing document and its findings
 - AND nothing is published
 
 #### Scenario: Override publishes and records the reason
+
+@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testBlockWithAReasonRecordsTheOverride) and tests/Unit/Service/PublicationAccessibilityGateTest.php (testAnOverrideIsRecordedOnThePublicationRecord: actor, reason, time and report references on the record) (phpunit)
 
 - GIVEN enforcement mode `block` and a failing attachment
 - WHEN an authorised user publishes with override reason "Origineel bij leverancier opgevraagd, publicatie wettelijk termijngebonden"
@@ -96,6 +104,8 @@ When an agenda, meeting, or publication payload referencing document attachments
 - THEN the request is rejected regardless of any UI state
 
 #### Scenario: Mode off preserves current behaviour
+
+@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testOffChangesNothing: no report read, no scan, publication passes) (phpunit)
 
 - GIVEN enforcement mode `off`
 - WHEN an agenda with a failing attachment is published

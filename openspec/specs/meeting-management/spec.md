@@ -292,12 +292,14 @@ For a meeting with `meetingType=extraordinary` that is linked to an urgent decis
 - AND the meeting records `shortenedNotice=true`, `actualNoticeHours=72`, and the deviation reason
 
 #### Scenario: Floor enforcement rejects too-short notice
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ShortenedNoticeServiceTest.php (testANoticeBelowTheFloorIsRefused: the convocation is not sent, naming the 48-hour floor) (phpunit)
 
 - GIVEN the same body (`minimumNoticeFloorHours=48`) and a meeting scheduled 24 hours out
 - WHEN the secretary attempts to send the convocation
 - THEN the send is rejected naming the 48-hour floor and no deliveries or deviation are recorded
 
 #### Scenario: Regular meetings cannot use the deviation path
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ShortenedNoticeServiceTest.php (testARegularMeetingCannotDeviate: only an extraordinary meeting can record a shortened notice) (phpunit)
 
 - GIVEN a `regular` meeting whose convocation would be sent after the statutory deadline
 - WHEN the secretary sends the notice
@@ -346,6 +348,7 @@ The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached thr
 - THEN it is refused
 
 #### Scenario: A meeting of a governing body takes no guests from outside
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/GuestInvitationServiceTest.php (testAMeetingOfAGoverningBodyTakesNoGuests) (phpunit)
 - GIVEN a council meeting whose folder can hold confidential papers
 - WHEN the organiser tries to invite a guest by email
 - THEN it is refused, because a public link to that folder must never reach confidential papers
