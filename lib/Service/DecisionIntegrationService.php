@@ -593,15 +593,21 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		$updated = $this->toArray(value: $entity);
 		$updated['outcomeCallbackUrl'] = $callbackUrl;
 
-		$objectService->saveObject(
-			object: $updated,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $decisionId
-			)
-		);
+		$objectService->saveObject(object: $updated, options: $this->decisionSaveOptions(uuid: $decisionId));
 
 	}//end storeCallbackUrl()
+
+	/**
+	 * The save options that update an existing decision.
+	 *
+	 * @param string $uuid The decision's id.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function decisionSaveOptions(string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $uuid);
+
+	}//end decisionSaveOptions()
 
 	/**
 	 * Validate that a callback URL belongs to a known ADR-019 integration
