@@ -48,6 +48,16 @@ use RuntimeException;
  */
 class MotionAmendmentService {
 	/**
+	 * The refusal for a missing decision, per expected type.
+	 *
+	 * @var array<string, string>
+	 */
+	private const NOT_FOUND = [
+		'amendment' => 'Amendment not found.',
+		'motion'    => 'Motion not found.',
+	];
+
+	/**
 	 * Constructor for the MotionAmendmentService.
 	 *
 	 * @param ContainerInterface $container The DI container (for ObjectService / MotionLinkResolver)
@@ -457,37 +467,10 @@ class MotionAmendmentService {
 	 * @return void
 	 */
 	public function applyAmendment(string $motionId, string $amendmentId): void {
-		$objectService = $this->getObjectService();
-
 		// ADR-005: both sides are `decision` objects; the discriminator carries
 		// the identity the retired schemas used to carry.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$amendmentObject = $objectService->find($amendmentId);
-		$amendmentData = [];
-		if ($amendmentObject !== null) {
-			$amendmentData = $amendmentObject->getObject();
-		}
-
-		if ($amendmentObject === null
-			|| ($amendmentData['decisionType'] ?? null) !== 'amendment'
-		) {
-			throw new RuntimeException('Amendment not found.');
-		}
-
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$motionObject = $objectService->find($motionId);
-		$motionData = [];
-		if ($motionObject !== null) {
-			$motionData = $motionObject->getObject();
-		}
-
-		if ($motionObject === null
-			|| ($motionData['decisionType'] ?? null) !== 'motion'
-		) {
-			throw new RuntimeException('Motion not found.');
-		}
+		$amendmentData = $this->decisionOfType(id: $amendmentId, type: 'amendment');
+		$motionData    = $this->decisionOfType(id: $motionId, type: 'motion');
 
 		// #1394: work the amendment's structured change into the wording and
 		// keep the original plus a before/after history, instead of pasting the
@@ -501,7 +484,7 @@ class MotionAmendmentService {
 			return;
 		}
 
-		$objectService->saveObject(
+		$this->getObjectService()->saveObject(
 			object: array_merge($motionData, $merged),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
@@ -510,4 +493,33 @@ class MotionAmendmentService {
 		);
 
 	}//end applyAmendment()
+
+	/**
+	 * A `decision` object's data, refused unless its discriminator is the expected type.
+	 *
+	 * @param string $id   The decision's UUID.
+	 * @param string $type The decisionType it must carry (`amendment` or `motion`).
+	 *
+	 * @return array<string, mixed> The object's data.
+	 *
+	 * @throws RuntimeException When the object is missing or of another type.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 */
+	private function decisionOfType(string $id, string $type): array {
+		$objectService = $this->getObjectService();
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$found = $objectService->find($id);
+		$data  = [];
+		if ($found !== null) {
+			$data = $found->getObject();
+		}
+
+		if (($data['decisionType'] ?? null) !== $type) {
+			throw new RuntimeException(self::NOT_FOUND[$type]);
+		}
+
+		return $data;
+	}//end decisionOfType()
 }//end class
