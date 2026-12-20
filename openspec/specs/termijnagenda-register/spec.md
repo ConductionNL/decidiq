@@ -272,6 +272,8 @@ these filters".
 
 #### Scenario: The griffier takes the list into a committee
 
+@e2e exclude the report is built and saved server-side; proven by tests/Unit/Service/PlannedAgendaReportServiceTest.php (testRendersTheFilteredRowsAsAPdfInTheReportsFolder) (phpunit)
+
 - GIVEN the filters "Portfolio holder: De Boer" and "Status: planned"
 - WHEN the griffier presses "Download report" on the long-term agenda
 - THEN a PDF opens that lists De Boer's planned items grouped by topic, headed "Portfolio holder: De Boer, status: planned" and today's date
@@ -284,6 +286,8 @@ these filters".
 - @e2e exclude access contract; covered by PHPUnit on PlannedAgendaReportService with a denied object
 
 #### Scenario: Without filinq the source is saved with a note
+
+@e2e exclude the fallback is decided server-side and returned as a note; proven by tests/Unit/Service/PlannedAgendaReportServiceTest.php (testWithoutFilinqTheHtmlIsSavedWithANote) (phpunit)
 
 - GIVEN filinq is not installed
 - WHEN the griffier presses "Download report"
