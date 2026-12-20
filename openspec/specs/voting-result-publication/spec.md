@@ -31,6 +31,7 @@ The app SHALL allow users with role `chair` or `secretary` to publish VotingRoun
 - **GIVEN** a closed VotingRound with `result: "adopted"`
 - **WHEN** the secretary clicks "Publiceren naar ORI"
 - **THEN** `OriPublicationService.publish()` sends a `POST` request to the configured ORI endpoint with the VotingRound result as JSON-LD, and the VotingRound status badge updates to "Gepubliceerd"
+@e2e exclude the publication call; proven by tests/Unit/Service/OriPublicationServiceTest.php (testARoundIsPostedAsJsonLdAndStamped: POST to the configured endpoint as application/ld+json VoteAction with the result, then oriPublishedAt stamped on the round, which the badge reads) (phpunit)
 
 #### Scenario: ORI endpoint is unreachable — retry queued
 - **GIVEN** the ORI endpoint returns a network error or `5xx`

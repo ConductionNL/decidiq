@@ -73,6 +73,7 @@ A written round SHALL count its result against every entitled member, not agains
 - GIVEN a `threshold` written round with `voteThreshold: simple-majority` and five entitled members of weight 1
 - WHEN three answer for and two do not answer before the deadline
 - THEN the result is `adopted`, because three of five is a majority of the whole electorate
+@e2e exclude a result rule with no screen of its own; proven by tests/Unit/Service/WrittenRoundResultTest.php (testAMajorityOfTheWholeElectorateAdopts: threshold simple-majority, five members, three for and two silent is adopted, two for is not) (phpunit)
 
 #### Scenario: One member wants a meeting
 

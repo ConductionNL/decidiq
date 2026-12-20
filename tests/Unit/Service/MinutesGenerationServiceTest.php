@@ -424,4 +424,19 @@ class MinutesGenerationServiceTest extends TestCase {
 		return $mock;
 	}//end createEntityMock()
 
+	/**
+	 * The service class and generateDraft() both carry a @spec tag
+	 * (p2-minutes-and-decisions, "PHPDoc tag present on service class").
+	 *
+	 * @spec openspec/specs/p2-minutes-and-decisions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheServiceAndGenerateDraftCarryASpecTag(): void {
+		$class = new \ReflectionClass(MinutesGenerationService::class);
+
+		self::assertStringContainsString('@spec openspec/', (string)$class->getDocComment());
+		self::assertStringContainsString('@spec openspec/', (string)$class->getMethod('generateDraft')->getDocComment());
+
+	}//end testTheServiceAndGenerateDraftCarryASpecTag()
 }//end class

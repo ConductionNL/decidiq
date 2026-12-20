@@ -74,12 +74,14 @@ When a meeting is live, decidiq SHALL send the current speaker to the room's aud
 - WHEN the chair gives the floor to member Sem
 - THEN decidiq sends the room system that Sem is speaking, with his seat
 - AND the room system's camera and microphone switch to Sem
+@e2e exclude the outbound call to the room system; proven by tests/Unit/Service/RoomSystemFeedTest.php (testGivingTheFloorSendsTheSpeakerWithTheSeat: POST /room-system/floor with participant, name and seat) (phpunit)
 
 #### Scenario: No room system is linked
 
 - GIVEN a live meeting in a room without a linked room system
 - WHEN the chair gives a member the floor
 - THEN decidiq makes no outbound call and the speaker list updates as usual
+@e2e exclude the outbound call to the room system; proven by tests/Unit/Service/RoomSystemFeedTest.php (testTheFloorIsNotSentWithoutARoomSystemOrAMember: no linked room system means no call) (phpunit)
 
 ### Requirement: REQ-PLB-007 Residents read members' ancillary positions without an account
 

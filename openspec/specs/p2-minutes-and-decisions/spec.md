@@ -133,6 +133,7 @@ The system SHALL provide a "Concept genereren" action on the Minutes detail page
 - **WHEN** `MinutesGenerationService::generateDraft()` is called
 - **THEN** a minimal Dutch template is returned (meeting metadata only, no agenda sections)
 - **AND** no error is thrown
+@e2e exclude a generator with no screen of its own; proven by tests/Unit/Service/MinutesGenerationServiceTest.php (testGenerateDraftWithNoAgendaItemsReturnsMinimalTemplate: the meeting title, Opening and Sluiting, no agenda section, no exception) (phpunit)
 
 #### Scenario: No linked meeting
 - **GIVEN** the Minutes object has no linked Meeting relation
@@ -144,6 +145,7 @@ The system SHALL provide a "Concept genereren" action on the Minutes detail page
 <!-- Schema.org: custom:Decision (ORI: meeting:DecisionItem)     -->
 <!-- ORI API fields: title, text, decisionDate, outcome          -->
 <!-- ============================================================ -->
+@e2e exclude a server refusal with no screen of its own; proven by tests/Unit/Service/MinutesGenerationServiceTest.php (testGenerateDraftMissingMeetingThrowsRuntimeException: 'No linked Meeting') and tests/Unit/Controller/MinutesControllerTest.php (testGenerateDraftWithMissingMeetingReturns422: HTTP 422 with a message) (phpunit)
 
 ### Requirement: REQ-DR-001 Record a formal decision
 The system SHALL allow a clerk to create a Decision linked to a Meeting, specifying title, text, decisionDate, outcome (adopted / rejected), and optional legalBasis. The Decision SHALL be created with `isPublished: false`.
@@ -383,6 +385,7 @@ Every new PHP class and public method introduced by this change SHALL carry a `@
 - **THEN** the class and `generateDraft()` method both carry a `@spec` PHPDoc tag
 
 ---
+@e2e exclude a source check with no screen; proven by tests/Unit/Service/MinutesGenerationServiceTest.php (testTheServiceAndGenerateDraftCarryASpecTag: the class and generateDraft() docblocks both hold @spec openspec/...) (phpunit)
 
 ### Requirement: REQ-AF-001 Register object stores for Minutes, Decision, and ActionItem
 The `initializeStores()` function in `src/store/store.js` SHALL register Pinia object stores for Minutes, Decision, and ActionItem (using `createObjectStore(name)` with `files`, `auditTrails`, and `relations` plugins) after fetching settings from `SettingsService`.
