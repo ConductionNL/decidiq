@@ -287,7 +287,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @param array<string, mixed> $transcript The transcript
 	 *
-	 * @return array{manager: object, segments: array<int, array<string, mixed>>}
+	 * @return array{manager: mixed, segments: array<int, array<string, mixed>>}
 	 */
 	private function transcribe(array $transcript): array {
 		$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
@@ -303,7 +303,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 * and on demand.
 	 *
 	 * @param array<string, mixed>                                              $transcript    The transcript
-	 * @param array{manager: object, segments: array<int, array<string, mixed>>} $transcription The transcription
+	 * @param array{manager: mixed, segments: array<int, array<string, mixed>>} $transcription The transcription
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -312,29 +312,38 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		$transcriptPath = $this->writeTranscriptFile(transcript: $transcript, segments: $transcription['segments']);
 
 		$transcript = $this->repository->saveTranscript(
-			transcript: array_replace(
-				$transcript,
-				[
-					'status' => 'done',
-					'failureReason' => '',
-					'providerId' => $this->providerIdOf(manager: $transcription['manager']),
-					'segments' => $transcription['segments'],
-					'transcriptFilePath' => ($transcriptPath ?? ''),
-				]
-			)
+			transcript: array_replace($transcript, $this->doneFields(transcription: $transcription, transcriptPath: $transcriptPath))
 		);
 
 		return $this->align(transcriptId: (string)$this->repository->transcriptId(transcript: $transcript));
 	}//end complete()
 
 	/**
+	 * The fields a finished transcription sets on its transcript.
+	 *
+	 * @param array{manager: mixed, segments: array<int, array<string, mixed>>} $transcription  The transcription
+	 * @param string|null                                                      $transcriptPath The written transcript file, if any
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function doneFields(array $transcription, ?string $transcriptPath): array {
+		return [
+			'status' => 'done',
+			'failureReason' => '',
+			'providerId' => $this->providerIdOf(manager: $transcription['manager']),
+			'segments' => $transcription['segments'],
+			'transcriptFilePath' => ($transcriptPath ?? ''),
+		];
+	}//end doneFields()
+
+	/**
 	 * The name of the first speech-to-text provider, or '' when none answers.
 	 *
-	 * @param object $manager The speech-to-text manager
+	 * @param mixed $manager The speech-to-text manager
 	 *
 	 * @return string
 	 */
-	private function providerIdOf(object $manager): string {
+	private function providerIdOf(mixed $manager): string {
 		try {
 			return $this->firstProviderName(providers: $manager->getProviders());
 		} catch (Throwable) {
