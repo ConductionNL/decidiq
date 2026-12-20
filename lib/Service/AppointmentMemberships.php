@@ -110,59 +110,7 @@ class AppointmentMemberships {
 		}
 
 		try {
-			$targetPosts = (array)($decision['targetPosts'] ?? []);
-			$targetRole = (string)($decision['targetRole'] ?? '');
-			$targetBody = $this->contextResolver->resolveRelationId(value: ($decision['targetBody'] ?? null));
-			$enactedAt = (string)($decision['enactedAt'] ?? '');
-
-			$membershipIds = [];
-			foreach (array_values($candidates) as $index => $candidate) {
-				$candidate = (array)$candidate;
-
-				// D1 pairing: an empty `targetPosts` never has index 0, so the
-				// null-coalesce below is what makes the empty case a role-only
-				// Membership (no position hold) without a separate branch for it.
-				$position = $this->contextResolver->resolveRelationId(
-					value: ($targetPosts[($index % max(count($targetPosts), 1))] ?? null)
-				);
-
-				$personId = $this->contextResolver->resolveRelationId(value: ($candidate['person'] ?? null));
-
-				$label = null;
-				if ($personId === null) {
-					$label = (string)($candidate['externalName'] ?? '');
-				}
-
-				$membership = array_filter(
-					[
-						'role' => $targetRole,
-						'startDate' => $enactedAt,
-						'governanceBody' => $targetBody,
-						'person' => $personId,
-						'label' => $label,
-					],
-					static fn (mixed $value): bool => $value !== null
-				);
-
-				$created = $this->objectService->saveObject(
-					object: $membership,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'membership'))
-				);
-
-				$membershipId = (string)($created->jsonSerialize()['id'] ?? '');
-				$membershipIds[] = $membershipId;
-
-				$this->positionHolds->write(
-					membershipId: $membershipId,
-					positionId: $position,
-					appointment: ['body' => $targetBody, 'startDate' => $enactedAt, 'decision' => $decisionId]
-				);
-			}
-
-			// The appointed memberships go back onto the decision they came from.
-			$decisionTarget = new ObjectFindTarget(register: 'decidiq', schema: 'decision');
-			$decision['appointedMemberships'] = $membershipIds;
-			$this->objectService->saveObject(object: $decision, options: new ObjectSaveOptions(target: $decisionTarget, uuid: $decisionId));
+			$this->appointAll(decision: $decision, decisionId: $decisionId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: decision enacted but appointment Membership materialization failed',
@@ -171,4 +119,128 @@ class AppointmentMemberships {
 		}//end try
 
 	}//end materialize()
+
+	/**
+	 * Create every candidate's membership and put the ids back onto the decision.
+	 *
+	 * @param array<string, mixed> $decision   The enacted decision
+	 * @param string               $decisionId UUID of the decision
+	 *
+	 * @return void
+	 */
+	private function appointAll(array $decision, string $decisionId): void {
+		$context = $this->appointmentContext(decision: $decision, decisionId: $decisionId);
+		$ids     = [];
+		foreach (array_values((array)$decision['candidates']) as $index => $candidate) {
+			$ids[] = $this->appointOne(
+				context: $context + ['candidate' => (array)$candidate, 'position' => $this->positionAt(context: $context, index: $index)]
+			);
+		}
+
+		// The appointed memberships go back onto the decision they came from.
+		$decision['appointedMemberships'] = $ids;
+		$this->objectService->saveObject(
+			object: $decision,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $decisionId)
+		);
+	}//end appointAll()
+
+	/**
+	 * What every appointed membership of one decision shares.
+	 *
+	 * @param array<string, mixed> $decision   The enacted decision
+	 * @param string               $decisionId UUID of the decision
+	 *
+	 * @return array<string, mixed> role, enactedAt, body, posts and decisionId
+	 */
+	private function appointmentContext(array $decision, string $decisionId): array {
+		return [
+			'role'       => (string)($decision['targetRole'] ?? ''),
+			'enactedAt'  => (string)($decision['enactedAt'] ?? ''),
+			'body'       => $this->contextResolver->resolveRelationId(value: ($decision['targetBody'] ?? null)),
+			'posts'      => (array)($decision['targetPosts'] ?? []),
+			'decisionId' => $decisionId,
+		];
+	}//end appointmentContext()
+
+	/**
+	 * The position the candidate at an index holds.
+	 *
+	 * D1 pairing: an empty `targetPosts` never has index 0, so the
+	 * null-coalesce below is what makes the empty case a role-only
+	 * Membership (no position hold) without a separate branch for it.
+	 *
+	 * @param array<string, mixed> $context The shared appointment context
+	 * @param int                  $index   The candidate's index
+	 *
+	 * @return string|null The position id, or null when there is none
+	 */
+	private function positionAt(array $context, int $index): ?string {
+		return $this->contextResolver->resolveRelationId(
+			value: ($context['posts'][($index % max(count($context['posts']), 1))] ?? null)
+		);
+	}//end positionAt()
+
+	/**
+	 * Create one candidate's membership and its position hold.
+	 *
+	 * @param array<string, mixed> $context The shared context plus `candidate` and `position`
+	 *
+	 * @return string The new membership's id
+	 */
+	private function appointOne(array $context): string {
+		$created      = $this->objectService->saveObject(
+			object: $this->membershipFor(context: $context),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'membership'))
+		);
+		$membershipId = (string)($created->jsonSerialize()['id'] ?? '');
+
+		$this->positionHolds->write(
+			membershipId: $membershipId,
+			positionId: $context['position'],
+			appointment: ['body' => $context['body'], 'startDate' => $context['enactedAt'], 'decision' => $context['decisionId']]
+		);
+
+		return $membershipId;
+	}//end appointOne()
+
+	/**
+	 * The membership object for one candidate; unknown fields are dropped, not written as null.
+	 *
+	 * @param array<string, mixed> $context The shared context plus `candidate`
+	 *
+	 * @return array<string, mixed> The membership to save
+	 */
+	private function membershipFor(array $context): array {
+		$candidate = $context['candidate'];
+		$personId  = $this->contextResolver->resolveRelationId(value: ($candidate['person'] ?? null));
+		$label     = $this->labelFor(candidate: $candidate, personId: $personId);
+
+		return array_filter(
+			[
+				'role'           => $context['role'],
+				'startDate'      => $context['enactedAt'],
+				'governanceBody' => $context['body'],
+				'person'         => $personId,
+				'label'          => $label,
+			],
+			static fn (mixed $value): bool => $value !== null
+		);
+	}//end membershipFor()
+
+	/**
+	 * The free-text label of a candidate who is not a known person.
+	 *
+	 * @param array<string, mixed> $candidate The candidate
+	 * @param string|null          $personId  The resolved person id
+	 *
+	 * @return string|null The external name, or null for a known person
+	 */
+	private function labelFor(array $candidate, ?string $personId): ?string {
+		if ($personId !== null) {
+			return null;
+		}
+
+		return (string)($candidate['externalName'] ?? '');
+	}//end labelFor()
 }//end class
