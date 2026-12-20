@@ -57,6 +57,7 @@ A version whose parent could not be copied SHALL be skipped rather than written 
 - **THEN** all three versions reference the copied document
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateRegulationsToGoverningDocumentsTest.php (testASecondRunCopiesNothing: a regulation already carried across saves no governing document on the next run) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional document or version is created

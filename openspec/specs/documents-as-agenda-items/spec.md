@@ -25,6 +25,7 @@ A technical question SHALL be an `AgendaItem` whose `parentItem` is the item its
 It SHALL NOT be a schema of its own: its parent reference was required, so it never had an identity without one.
 
 #### Scenario: A question hangs off its letter
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateDocumentsToAgendaItemsTest.php (testAQuestionPointsAtItsCopiedLetter: the migrated question's parentItem is the id of the agenda item its letter became) (phpunit)
 
 - **WHEN** a technical question about a letter is migrated
 - **THEN** its `parentItem` names the agenda item the letter became, not the retired letter
@@ -43,11 +44,13 @@ A title SHALL be truncated to fit while the full text is kept in `typeFields`.
 - **THEN** each is an agenda item carrying its sender, category and lifecycle
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateDocumentsToAgendaItemsTest.php (testASecondRunCopiesNothing: a document already carried across writes no agenda item on the next run) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional agenda item is created
 
 #### Scenario: A long question keeps its text
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateDocumentsToAgendaItemsTest.php (testALongQuestionKeepsItsWholeText: a question over 250 characters gets a 250-character title and typeFields.question holds the whole text) (phpunit)
 
 - **WHEN** a question longer than the title allows is migrated
 - **THEN** the title is truncated and `typeFields.question` holds the whole thing

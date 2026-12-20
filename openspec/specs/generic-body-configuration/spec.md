@@ -19,6 +19,7 @@ Majority overrides SHALL key on `templateCategory`, a free string matching `Deci
 - **THEN** the configuration is valid without any VvE-specific field
 
 #### Scenario: One configuration per body
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunSkipsABodyThatAlreadyHasAConfiguration: a body with a configuration gets no second one; testRunCreatesOneConfigurationWhenTwoSourcesShareABody: two sources for one body make one) (phpunit)
 
 - **WHEN** a body already has a configuration
 - **THEN** no second configuration is created for it
@@ -37,6 +38,7 @@ It SHALL be idempotent, keyed on the governance body, and SHALL NOT edit or dele
 - **THEN** each body has one generic configuration carrying the same facts
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunSkipsABodyThatAlreadyHasAConfiguration and testRunDoesNotDuplicateWhenTheSourceHoldsASlugAndTheTargetAUuid: a rerun over an already migrated body saves nothing) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional configuration is created

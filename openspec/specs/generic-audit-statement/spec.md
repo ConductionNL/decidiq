@@ -44,6 +44,7 @@ It SHALL be idempotent and SHALL NOT edit or delete any source row.
 - **THEN** each statement exists on the generic schema with the same year, verdict and body
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateKascommissieToAuditStatementTest.php (testRunKeysOnBodyAndYearTogether: a body and year that already has a statement is skipped, only the new year is saved) (phpunit)
 
 - **WHEN** it runs a second time
 - **THEN** no additional statement is created

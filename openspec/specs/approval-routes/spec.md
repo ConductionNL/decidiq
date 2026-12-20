@@ -309,6 +309,7 @@ The owner SHALL be able to start an active approval route on a decision from its
 - THEN the page shows the route with Wethouder as the open step
 
 #### Scenario: not on the agenda before approval
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/DecisionAgendaClearanceGuardTest.php (testPlacingAProposalWithAnOpenStepIsRefusedNamingTheStep: placing Parkeerbeleid on an agenda item while its route is open stops the save with a message naming the open step) (phpunit)
 - GIVEN the route of Parkeerbeleid has an open step
 - WHEN the griffier adds it to a meeting agenda
 - THEN it is refused with a message naming the open step

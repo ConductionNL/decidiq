@@ -184,6 +184,7 @@ Every string of decidiq's citizen contribution that a portal visitor reads (`lab
 - THEN the section reads "Raad en inspraak" with "Mijn stemmen", "Mijn meldingen" and "Vergaderkalender", and no English label
 
 #### Scenario: A new label without a translation
+@e2e exclude a build-time check with no screen; proven by tests/Unit/Portal/PortalContributionProviderTest.php (testEveryVisibleLabelHasADutchTranslation: every visible label of the contribution must have an en and nl entry, and the failure message lists the missing labels) (phpunit)
 - GIVEN a developer adds a collection with an English label and no Dutch entry
 - WHEN the unit tests run
 - THEN they fail and name the label
