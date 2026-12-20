@@ -166,16 +166,13 @@ class TranscriptionController extends Controller {
 	 * @return JSONResponse 201 with the transcript, or the refusal
 	 */
 	private function attachRequested(string $meetingId): JSONResponse {
-		$sourceType = (string)$this->request->getParam('sourceType', '');
-		$sourcePath = (string)$this->request->getParam('sourcePath', '');
-		$language   = (string)$this->request->getParam('language', '');
 		try {
 			$transcript = $this->transcriptionService->attach(
 				meetingId: $meetingId,
-				sourceType: $sourceType,
-				sourcePath: $sourcePath,
+				sourceType: (string)$this->request->getParam('sourceType', ''),
+				sourcePath: (string)$this->request->getParam('sourcePath', ''),
 				confirmedBy: $this->staffGuard->currentUserId(),
-				language: $language
+				language: (string)$this->request->getParam('language', '')
 			);
 		} catch (\InvalidArgumentException $e) {
 			return $this->attachRefusal(refusal: $e);
