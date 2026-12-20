@@ -223,6 +223,7 @@ The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en inte
 - THEN the Plaatsvervanger line for 1 January 2027 is listed before the membership line for 29 March 2030
 
 #### Scenario: nothing is stored
+@e2e exclude a register property, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored: no step-down-schedule or term-of-office schema exists to store one) (phpunit)
 
 - GIVEN the griffier opened the schedule
 - WHEN the register is searched for a schedule object
@@ -244,6 +245,7 @@ For a position hold, Herbenoembaar MUST read "nee" when the position type is not
 The register SHALL declare a notification to the body's secretary group a number of days before a membership or position hold ends. The number of days MUST come from the body's `termReminderDays`, default 90.
 
 #### Scenario: a reminder 90 days ahead
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheReminderFiresNinetyDaysBeforeTheEndDate, testTheReminderNamesExistingProperties, testTheReminderGoesToTheSecretariat: daily sweep, endDate within P90D, subject naming the end date, sent to the secretariat group) (phpunit)
 
 - GIVEN a body without its own reminder setting
 - AND a position hold ending on 1 January 2027
@@ -361,11 +363,13 @@ The app SHALL let the secretariat record, per position hold and year, a fixed an
 - THEN the record is saved and shows on the chair's position hold
 
 #### Scenario: A member cannot read a colleague's pay
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: neither authenticated nor public reads an undisclosed record) (phpunit)
 - GIVEN the chair's record is not disclosed
 - WHEN a member of the supervisory board lists remuneration
 - THEN the chair's record is not returned
 
 #### Scenario: Disclosed pay is public
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: the public group reads a record once disclosed and its publicationDate has passed) (phpunit)
 - GIVEN the chair's record is disclosed with publication date 30 April 2026
 - WHEN an anonymous visitor reads it on 1 May 2026
 - THEN the record is returned
