@@ -155,8 +155,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 
 		$this->assertBelowProxyCap(
 			notes: $this->notesInMeeting(round: $round, votingRoundId: $votingRoundId),
-			fromParticipantId: $fromParticipantId,
-			toParticipantId: $toParticipantId
+			delegation: ['from' => $fromParticipantId, 'to' => $toParticipantId]
 		);
 
 		$notes[] = [
@@ -216,9 +215,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 * grantor of this request is left out, so a repeated grant does not count
 	 * twice.
 	 *
-	 * @param array<int,mixed> $notes The notes of every round the cap spans
-	 * @param string $fromParticipantId The delegating participant UUID
-	 * @param string $toParticipantId The receiving participant UUID
+	 * @param array<int,mixed>                  $notes      The notes of every round the cap spans
+	 * @param array{from: string, to: string} $delegation The delegating and the receiving participant UUID
 	 *
 	 * @return void
 	 *
@@ -226,25 +224,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
-	private function assertBelowProxyCap(array $notes, string $fromParticipantId, string $toParticipantId): void {
-		$grantors = [];
-		foreach ($notes as $note) {
-			if (is_array($note) === false || ($note['title'] ?? '') !== 'Proxy') {
-				continue;
-			}
-
-			$body = json_decode((string)($note['body'] ?? '{}'), true);
-			if (is_array($body) === false || ($body['toParticipantId'] ?? '') !== $toParticipantId) {
-				continue;
-			}
-
-			$grantor = (string)($body['fromParticipantId'] ?? '');
-			if ($grantor !== $fromParticipantId) {
-				$grantors[$grantor] = true;
-			}
-		}
-
-		$held = count($grantors);
+	private function assertBelowProxyCap(array $notes, array $delegation): void {
+		$held       = self::heldProxies(notes: $notes, delegation: $delegation);
 		$maxProxies = $this->maxProxiesPerHolder();
 		if ($held >= $maxProxies) {
 			throw new InvalidArgumentException(
@@ -256,6 +237,49 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}
 
 	}//end assertBelowProxyCap()
+
+	/**
+	 * How many distinct grantors other than this request's hold a proxy note naming the holder.
+	 *
+	 * @param array<int,mixed>                  $notes      The notes of every round the cap spans
+	 * @param array{from: string, to: string} $delegation The delegating and the receiving participant UUID
+	 *
+	 * @return int
+	 */
+	private static function heldProxies(array $notes, array $delegation): int {
+		$grantors = [];
+		foreach ($notes as $note) {
+			$grantor = self::proxyGrantorTo(note: $note, holder: $delegation['to']);
+			if ($grantor !== false && $grantor !== $delegation['from']) {
+				$grantors[$grantor] = true;
+			}
+		}
+
+		return count($grantors);
+
+	}//end heldProxies()
+
+	/**
+	 * The grantor of a proxy note naming this holder, or false for any other note.
+	 *
+	 * @param mixed  $note   A round note
+	 * @param string $holder The receiving participant UUID
+	 *
+	 * @return string|false
+	 */
+	private static function proxyGrantorTo(mixed $note, string $holder): string|false {
+		if (is_array($note) === false || ($note['title'] ?? '') !== 'Proxy') {
+			return false;
+		}
+
+		$body = json_decode((string)($note['body'] ?? '{}'), true);
+		if (is_array($body) === false || ($body['toParticipantId'] ?? '') !== $holder) {
+			return false;
+		}
+
+		return (string)($body['fromParticipantId'] ?? '');
+
+	}//end proxyGrantorTo()
 
 	/**
 	 * The notes of the round and of every other round of its meeting.

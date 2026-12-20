@@ -334,6 +334,26 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 	}//end testAFailingCapLookupFallsBackToTheDefault()
 
 	/**
+	 * Only proxy notes count toward the cap: another note naming the holder in
+	 * the same shape is no proxy, so the grant under a cap of 2 goes through.
+	 *
+	 * @return void
+	 */
+	public function testANoteThatIsNoProxyDoesNotCountTowardTheCap(): void {
+		$agenda = array_merge($this->proxyNote(from: 'b', to: 'delegate-uuid'), ['title' => 'Agenda']);
+		$this->stubFind(
+			delegate: null,
+			round: ['id' => 'round-uuid', 'notes' => [$this->proxyNote(from: 'a', to: 'delegate-uuid'), $agenda]]
+		);
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			callback: fn (array $object): ObjectEntity => $this->entity(data: $object)
+		);
+
+		$this->makeService()->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid', toParticipantId: 'delegate-uuid');
+
+	}//end testANoteThatIsNoProxyDoesNotCountTowardTheCap()
+
+	/**
 	 * Revoking removes only the revoker's proxy notes and keeps every other note.
 	 *
 	 * @return void
