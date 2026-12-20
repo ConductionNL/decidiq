@@ -150,35 +150,74 @@ final class MeetingRuleSource {
 	 */
 	public function meetingTypeThreshold(string $meetingId): ?string {
 		try {
-			$meeting = (array)$this->objectService->find(
-				id: $meetingId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting')
-			)?->jsonSerialize();
-			$typeId = ($meeting['type'] ?? null);
-			if (is_array($typeId) === true) {
-				$typeId = ($typeId['id'] ?? null);
-			}
-
-			if (is_string($typeId) === false || $typeId === '') {
-				return null;
-			}
-
-			$type = (array)$this->objectService->find(
-				id: $typeId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting-type')
-			)?->jsonSerialize();
+			$type = $this->meetingTypeOf(meetingId: $meetingId);
 		} catch (Throwable) {
 			return null;
 		}
 
+		return self::thresholdOf(type: $type);
+	}//end meetingTypeThreshold()
+
+	/**
+	 * The meeting type of a meeting, or an empty array when it names none.
+	 *
+	 * @param string $meetingId The meeting
+	 *
+	 * @return array<array-key, mixed>
+	 *
+	 * @throws Throwable When OpenRegister cannot read the meeting or its type.
+	 */
+	private function meetingTypeOf(string $meetingId): array {
+		$meeting = (array)$this->objectService->find(
+			id: $meetingId,
+			options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting')
+		)?->jsonSerialize();
+		$typeId = self::typeIdOf(meeting: $meeting);
+		if ($typeId === '') {
+			return [];
+		}
+
+		return (array)$this->objectService->find(
+			id: $typeId,
+			options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting-type')
+		)?->jsonSerialize();
+	}//end meetingTypeOf()
+
+	/**
+	 * The id of a meeting's type, given as an id or an embedded object; '' when none.
+	 *
+	 * @param array<array-key, mixed> $meeting The meeting
+	 *
+	 * @return string
+	 */
+	private static function typeIdOf(array $meeting): string {
+		$typeId = ($meeting['type'] ?? null);
+		if (is_array($typeId) === true) {
+			$typeId = ($typeId['id'] ?? null);
+		}
+
+		if (is_string($typeId) === false) {
+			return '';
+		}
+
+		return $typeId;
+	}//end typeIdOf()
+
+	/**
+	 * A meeting type's default vote threshold, or null when it sets none.
+	 *
+	 * @param array<array-key, mixed> $type The meeting type
+	 *
+	 * @return string|null
+	 */
+	private static function thresholdOf(array $type): ?string {
 		$threshold = ($type['defaultVoteThreshold'] ?? null);
 		if (is_string($threshold) === false || $threshold === '') {
 			return null;
 		}
 
 		return $threshold;
-
-	}//end meetingTypeThreshold()
+	}//end thresholdOf()
 
 	/**
 	 * The governance body as an array, or null (fails soft).
