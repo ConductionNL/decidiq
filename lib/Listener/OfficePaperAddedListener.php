@@ -110,12 +110,8 @@ class OfficePaperAddedListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof NodeCreatedEvent === false && $event instanceof NodeWrittenEvent === false) {
-			return;
-		}
-
-		$node = $event->getNode();
-		if ($node instanceof File === false) {
+		$node = self::writtenFile(event: $event);
+		if ($node === null) {
 			return;
 		}
 
@@ -126,6 +122,38 @@ class OfficePaperAddedListener implements IEventListener {
 			return;
 		}
 
+		$this->actOn(node: $node, reportPaper: $reportPaper);
+	}//end handle()
+
+	/**
+	 * The file a node create or write event is about, or null.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return File|null
+	 */
+	private static function writtenFile(Event $event): ?File {
+		if ($event instanceof NodeCreatedEvent === false && $event instanceof NodeWrittenEvent === false) {
+			return null;
+		}
+
+		$node = $event->getNode();
+		if ($node instanceof File === false) {
+			return null;
+		}
+
+		return $node;
+	}//end writtenFile()
+
+	/**
+	 * Report the new paper, or queue its conversion, for the meeting or item that owns it.
+	 *
+	 * @param File $node        The paper.
+	 * @param bool $reportPaper True to report it, false to convert it.
+	 *
+	 * @return void
+	 */
+	private function actOn(File $node, bool $reportPaper): void {
 		$owner = $this->owners->paperOwner(node: $node);
 		if ($owner === null) {
 			return;
@@ -140,7 +168,7 @@ class OfficePaperAddedListener implements IEventListener {
 			ConvertPaperToPdfJob::class,
 			['fileId' => (int)$node->getId(), 'objectId' => $owner['objectId'], 'schema' => $owner['schema']]
 		);
-	}//end handle()
+	}//end actOn()
 
 	/**
 	 * Whether a file is an Office paper that is converted, with conversion switched on.
