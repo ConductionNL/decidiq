@@ -153,29 +153,69 @@ class ArchivalDossierController extends Controller {
 		}
 
 		try {
-			$status = Http::STATUS_OK;
-			if ($created === true) {
-				$status = Http::STATUS_CREATED;
-			}
-
-			return new JSONResponse(['dossier' => $action()], $status);
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
-		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
-		} catch (DossierRefusedException $e) {
-			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
-			if ($e->getReason() === DossierRefusedException::FROZEN) {
-				$status = Http::STATUS_CONFLICT;
-			}
-
-			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'gaps' => $e->getGaps()], $status);
+			return new JSONResponse(['dossier' => $action()], $this->successStatus(created: $created));
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: archival dossier action failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate(text: 'The dossier could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failure(error: $e);
 		}
 	}//end respond()
+
+	/**
+	 * The status of a successful action: 201 for a new dossier, 200 otherwise.
+	 *
+	 * @param bool $created Whether the action created the dossier
+	 *
+	 * @return int
+	 */
+	private function successStatus(bool $created): int {
+		if ($created === true) {
+			return Http::STATUS_CREATED;
+		}
+
+		return Http::STATUS_OK;
+	}//end successStatus()
+
+	/**
+	 * The answer to an action that threw: 403, 404 and a refusal keep their
+	 * meaning, anything else is logged and answers 500.
+	 *
+	 * @param Throwable $error What the action threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function failure(Throwable $error): JSONResponse {
+		if ($error instanceof AccessDeniedException) {
+			return new JSONResponse(['message' => $this->translate(text: $error->getMessage())], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof MissingObjectException) {
+			return new JSONResponse(['message' => $this->translate(text: $error->getMessage())], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($error instanceof DossierRefusedException) {
+			return $this->refused(refusal: $error);
+		}
+
+		$this->logger->error('Decidiq: archival dossier action failed', ['exception' => $error]);
+		return new JSONResponse(['message' => $this->translate(text: 'The dossier could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failure()
+
+	/**
+	 * A refused action: 409 for a frozen dossier, 422 for any other refusal,
+	 * with its reason and gaps.
+	 *
+	 * @param DossierRefusedException $refusal The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function refused(DossierRefusedException $refusal): JSONResponse {
+		$status = Http::STATUS_UNPROCESSABLE_ENTITY;
+		if ($refusal->getReason() === DossierRefusedException::FROZEN) {
+			$status = Http::STATUS_CONFLICT;
+		}
+
+		return new JSONResponse(['message' => $refusal->getMessage(), 'reason' => $refusal->getReason(), 'gaps' => $refusal->getGaps()], $status);
+	}//end refused()
 }//end class
