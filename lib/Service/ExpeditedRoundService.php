@@ -151,7 +151,13 @@ class ExpeditedRoundService {
 			return $found;
 		}
 
-		$refused = $this->refusal(objectService: $objectService, decision: $found['decision'], meeting: $found['meeting'], policy: $found['policy'], userId: $request['userId']);
+		$refused = $this->refusal(
+			objectService: $objectService,
+			decision: $found['decision'],
+			meeting: $found['meeting'],
+			policy: $found['policy'],
+			userId: $request['userId']
+		);
 		if ($refused !== null) {
 			return self::envelope(status: $refused['status'], message: $refused['message']);
 		}
@@ -186,8 +192,8 @@ class ExpeditedRoundService {
 	/**
 	 * Write the round on the decisive stage.
 	 *
-	 * @param object                                                   $objectService OpenRegister's object service.
-	 * @param array{stage: array<string, mixed>, hours: int, decisionId: string} $ready         The stage and deadline.
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $ready         The `stage`, the deadline in `hours` and the `decisionId`.
 	 *
 	 * @return array{status: int, data: array<string, mixed>}
 	 *
@@ -195,7 +201,7 @@ class ExpeditedRoundService {
 	 */
 	private function writeRound(object $objectService, array $ready): array {
 		try {
-			$round = $this->writer->write(objectService: $objectService, stage: $ready['stage'], hours: $ready['hours']);
+			$round = $this->writer->write(objectService: $objectService, stage: (array) $ready['stage'], hours: (int) $ready['hours']);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: opening an expedited round failed', ['decision' => $ready['decisionId'], 'reason' => $e->getMessage()]);
 			return self::envelope(status: Http::STATUS_INTERNAL_SERVER_ERROR, message: 'The expedited round could not be opened.');
