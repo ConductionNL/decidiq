@@ -223,6 +223,14 @@ class OpenCatalogiPublisherTest extends TestCase {
 		self::assertSame('s-3', $this->publisher(true, $this->store($serialised(['@self' => ['id' => 's-3']])))->publish('c', 'p', []));
 		self::assertSame('', $this->publisher(true, $this->store($serialised(['id' => ''])))->publish('c', 'p', []));
 		self::assertSame('', $this->publisher(true, $this->store(['id' => 'an array is no publication']))->publish('c', 'p', []));
+		self::assertSame(
+			[
+				'Decidiq publication: OpenCatalogi publication has no derivable reference: ',
+				'Decidiq publication: OpenCatalogi publication has no derivable reference: ',
+			],
+			$this->logged,
+			'only the two publications without a reference warn'
+		);
 	}//end testTheReferenceFallsBackToTheSerialisedId()
 
 	/**
