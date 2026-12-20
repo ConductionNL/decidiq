@@ -138,7 +138,7 @@ class PaperWatermarkPolicy {
 		}
 
 		foreach ($targets as $target) {
-			if ($this->targets(scope: $target['scope'], field: $target['field'], id: $target['id']) === true) {
+			if ($this->targets(target: $target) === true) {
 				return true;
 			}
 		}
@@ -149,41 +149,86 @@ class PaperWatermarkPolicy {
 	/**
 	 * Whether an active restriction of this scope targets this object.
 	 *
-	 * @param string $scope The restriction scope
-	 * @param string $field The target field
-	 * @param string $id    The target id
+	 * @param array{scope: string, field: string, id: string} $target The restriction scope, the target field and the target id
 	 *
 	 * @return bool
 	 */
-	private function targets(string $scope, string $field, string $id): bool {
-		try {
-			$rows = $this->objectService->findAll(
-				config: ['filters' => ['register' => 'decidiq', 'schema' => 'confidentiality-restriction', 'scope' => $scope, $field => $id]],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Decidiq: confidentiality could not be read for a paper; stamping it', ['target' => $id, 'exception' => $e->getMessage()]);
+	private function targets(array $target): bool {
+		$rows = $this->restrictionRows(target: $target);
+		if ($rows === null) {
 			return true;
 		}
 
 		// The filter narrows the read; this check decides, so a filter
 		// OpenRegister ignores can only widen the read, never skip a stamp.
-		foreach ((array)($rows['results'] ?? $rows) as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$data = $row->jsonSerialize();
-			}
-
-			if (is_array($data) === true
-				&& ($data['scope'] ?? '') === $scope
-				&& (string)($data[$field] ?? '') === $id
-				&& in_array(($data['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === true
-			) {
+		foreach ($rows as $row) {
+			if (self::isActiveOn(data: self::dataOf(row: $row), target: $target) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end targets()
+
+	/**
+	 * The restrictions the filter finds for a target, or null when they could not be read.
+	 *
+	 * @param array{scope: string, field: string, id: string} $target The target
+	 *
+	 * @return array<array-key, mixed>|null
+	 */
+	private function restrictionRows(array $target): ?array {
+		try {
+			$rows = $this->objectService->findAll(
+				config: [
+					'filters' => ['register' => 'decidiq', 'schema' => 'confidentiality-restriction', 'scope' => $target['scope'], $target['field'] => $target['id']],
+				],
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: confidentiality could not be read for a paper; stamping it',
+				['target' => $target['id'], 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		return (array)($rows['results'] ?? $rows);
+	}//end restrictionRows()
+
+	/**
+	 * A stored row as its data: an entity is serialised, anything else is kept.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return mixed
+	 */
+	private static function dataOf(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return $row->jsonSerialize();
+		}
+
+		return $row;
+	}//end dataOf()
+
+	/**
+	 * Whether a restriction is active and names this target.
+	 *
+	 * @param mixed                                           $data   The restriction's data.
+	 * @param array{scope: string, field: string, id: string} $target The target
+	 *
+	 * @return bool
+	 */
+	private static function isActiveOn(mixed $data, array $target): bool {
+		if (is_array($data) === false) {
+			return false;
+		}
+
+		$data = array_filter($data, static fn (mixed $value): bool => $value !== null) + ['scope' => '', $target['field'] => '', 'lifecycle' => ''];
+
+		return $data['scope'] === $target['scope']
+			&& (string)$data[$target['field']] === $target['id']
+			&& in_array($data['lifecycle'], self::ACTIVE_STATES, true) === true;
+	}//end isActiveOn()
 }//end class
