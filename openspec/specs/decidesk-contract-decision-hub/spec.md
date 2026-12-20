@@ -93,6 +93,8 @@ machine (ADR-031).
 
 #### Scenario: Approved + signed contract reports a complete outcome
 
+@e2e exclude an app-to-app API answer with no screen; proven by tests/Unit/Service/DecisionIntegrationServiceCoverageTest.php (testGetOutcomeEnvelopeCarriesResolvedSignatureStage: status approved, signed true, signingReference, signedAt, signers and decidedAt) (phpunit)
+
 - GIVEN a `decisionType=contract` Decision whose route is decided with `outcome=adopted` and whose
   `method=signature` stage is resolved
 - WHEN a consumer GETs `/api/v1/decisions/{id}/outcome`
@@ -135,6 +137,8 @@ avoiding imperative leaf-app dispatch.
 
 #### Scenario: Callback to a non-registry URL is rejected
 
+@e2e exclude an app-to-app API call with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeRejectsUnregisteredCallbackWith403) and tests/Unit/Service/DecisionIntegrationServiceTest.php (testSubscribeRejectsHttpCallbackUrl, testSubscribeRejectsLoopbackCallbackUrl, testSubscribeRejectsPrivateIpCallbackUrl) (phpunit)
+
 - WHEN a subscription request supplies a callback URL not matching any registry consumer entry
 - THEN the subscription is rejected and no callback is ever dispatched to that URL
 
@@ -166,6 +170,8 @@ its own document e-signature engine.
   signatories in order, and stores the returned signing request id on the stage
 
 #### Scenario: Completed filinq signing resolves the stage
+
+@e2e exclude a cross-app event handler with no screen; proven by tests/Unit/Service/SigningConclusionTest.php (testASignedRequestLinksTheDocumentAndResolvesTheStage: the stage is resolved and the signed copy linked) and tests/Unit/Service/DecisionIntegrationServiceCoverageTest.php (testGetOutcomeEnvelopeCarriesResolvedSignatureStage: the envelope then reports signed with its reference) (phpunit)
 
 - GIVEN filinq dispatches `SigningConcludedEvent` with status `signed` for that signing request id
 - WHEN decidiq's listener handles it

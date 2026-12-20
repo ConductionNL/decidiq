@@ -15,12 +15,14 @@ method, and MUST NOT accept a submitter, author or voter identity from the reque
 session MUST be refused with `401`.
 
 #### Scenario: Authenticated citizen submits under their own identity
+@e2e exclude a server-side intake rule; proven by tests/Unit/Controller/ParticipationCitizenActionAuthorizationTest.php (testSubmitReactionAllowedForAnyAuthenticatedUserAndRecordsTheSessionUid) (phpunit)
 
 - **GIVEN** an authenticated user `alice` and an open consultation
 - **WHEN** they `POST /api/participation/consultations/{id}/reactions`
 - **THEN** the created `ConsultationReaction` carries `submitterId = alice`
 
 #### Scenario: A request-supplied identity is ignored
+@e2e exclude a server-side intake rule; proven by tests/Unit/Controller/ParticipationCitizenActionAuthorizationTest.php (testNoIntakeEndpointAcceptsAnActorIdentityParameter: no intake action takes an identity from the request, and the three *RecordsTheSessionUid tests store the session user) (phpunit)
 
 - **GIVEN** an authenticated user `alice`
 - **WHEN** they submit a proposal, a reaction or an advisory vote whose request body also
@@ -28,6 +30,7 @@ session MUST be refused with `401`.
 - **THEN** the stored object records `alice`, taken from the session
 
 #### Scenario: Anonymous caller refused at intake
+@e2e exclude a server-side intake rule; proven by tests/Unit/Controller/ParticipationCitizenActionAuthorizationTest.php (testSubmitReactionRefusedWithoutASession, testSubmitProposalRefusedWithoutASession, testCastAdvisoryVoteRefusedWithoutASession: 401, nothing saved) (phpunit)
 
 - **GIVEN** no signed-in session
 - **WHEN** any of the three intake endpoints is called
@@ -43,12 +46,14 @@ exists — with the same static voting-closed message used for a round that is p
 open round.
 
 #### Scenario: Vote on a proposal whose round reference is missing
+@e2e exclude a server-side window check; proven by tests/Unit/Service/ParticipationAdvisoryVoteWindowTest.php (testVoteRefusedWhenTheProposalNamesNoRound) (phpunit)
 
 - **GIVEN** a `validated` `BudgetProposal` with no resolvable `participatoryBudget` reference
 - **WHEN** an authenticated citizen casts an advisory vote on it
 - **THEN** the vote is refused with the static voting-closed message and no `CitizenVote` is created
 
 #### Scenario: Vote on a proposal whose round row has been deleted
+@e2e exclude a server-side window check; proven by tests/Unit/Service/ParticipationAdvisoryVoteWindowTest.php (testVoteRefusedWhenTheNamedRoundDoesNotResolve) (phpunit)
 
 - **GIVEN** a `validated` `BudgetProposal` referencing a round UUID that no longer resolves
 - **WHEN** an authenticated citizen casts an advisory vote on it
@@ -92,12 +97,14 @@ another participant's data or an error that discloses one.
 - **THEN** only `P`'s record is returned and `Q`'s record is not disclosed
 
 #### Scenario: Unrelated authenticated caller learns nothing
+@e2e exclude an API answer; proven by tests/Unit/Controller/EngagementControllerTest.php (testIndexReturnsNothingForACallerWithNoParticipantRecord) (phpunit)
 
 - **GIVEN** an authenticated user with no linked `Participant` record
 - **WHEN** they call `GET /api/engagement?meeting=M` for a meeting with records
 - **THEN** an empty record list is returned
 
 #### Scenario: Anonymous caller refused the engagement list
+@e2e exclude an API answer; proven by tests/Unit/Controller/EngagementControllerTest.php (testIndexUnauthenticatedReturns401) (phpunit)
 
 - **GIVEN** no signed-in session
 - **WHEN** `GET /api/engagement?meeting=M` is called

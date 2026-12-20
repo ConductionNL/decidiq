@@ -50,12 +50,16 @@ The system MUST support assembling an `ArchivalDossier` OpenRegister object (Sch
 
 #### Scenario: Closing freezes the member list
 
+@e2e exclude a service-side refusal with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testAClosedDossierIsFrozen: close moves the dossier to closed, a later assemble or close is refused with the FROZEN reason naming closed, and the late decision is not added)
+
 - GIVEN an `ArchivalDossier` in state `forming`
 - WHEN the secretary closes the dossier
 - THEN the lifecycle MUST transition to `closed`
 - AND any subsequent attempt to add or remove a member MUST be rejected with an error naming the frozen state
 
 #### Scenario: Close of an incomplete dossier requires an override
+
+@e2e exclude a service-side refusal with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testClosingWithGapsNeedsAReason: close without a reason is refused naming minutes-not-approved, with a reason it closes and stores closeOverrideReason)
 
 - GIVEN a meeting dossier whose minutes are not yet `approved`
 - WHEN the secretary attempts to close the dossier
@@ -190,6 +194,8 @@ The system MUST support a `securityClassification` label on `ArchivalDossier` an
 
 #### Scenario: Classification is a documented subset of OR's ordinal
 
+@e2e exclude a value mapping with no screen; proven by tests/Unit/Service/Records/SecurityClassificationTest.php (testTheLabelsAreAnOrderedSubsetOfOpenRegistersOrdinal) and tests/Unit/Service/Records/SecurityClassificationBehaviourTest.php (testEachLabelLandsOnItsOpenRegisterLevel)
+
 - GIVEN a dossier classified `vertrouwelijk`
 - WHEN its classification is compared to OpenRegister's confidentiality ordinal
 - THEN the value MUST map onto `VERTROUWELIJKHEIDAANDUIDING_LEVELS` at the same relative position
@@ -197,11 +203,15 @@ The system MUST support a `securityClassification` label on `ArchivalDossier` an
 
 #### Scenario: Dossier classification is at least as restrictive as its members
 
+@e2e exclude a computed warning with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testALessRestrictiveDossierWarnsNamingTheMember: the warning names the vertrouwelijk decision; a geheim dossier carries no warning)
+
 - GIVEN a dossier classified `openbaar` containing a decision classified `vertrouwelijk`
 - WHEN the dossier is viewed
 - THEN the computed-classification warning MUST surface naming the more restrictive member
 
 #### Scenario: Classified record refused for public publication
+
+@e2e exclude a server-side publication refusal with no screen; proven by tests/Unit/Service/PublicationEligibilityServiceTest.php (testAClassifiedRecordIsRefusedBeforeEligibility: intern, vertrouwelijk and geheim minutes are denied before the lifecycle check, openbaar and unlabelled pass)
 
 - GIVEN minutes classified `vertrouwelijk`
 - WHEN a publish request targets those minutes

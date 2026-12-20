@@ -27,6 +27,8 @@ use OCA\Decidiq\Service\OriVotePublicationRule;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -682,6 +684,30 @@ class OriControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'events', id: 'm-2')->getStatus());
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'events', id: 'm-3')->getStatus());
 	}//end testShowEventByTheSameRule()
+
+	/**
+	 * REQ-ORI-005-S1: the events list needs no session. The list action is a
+	 * public page without a CSRF token, so Nextcloud lets an anonymous GET
+	 * through, and that GET answers 200 with the public meeting in it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-005-ori-endpoint-public-access
+	 */
+	public function testTheEventsListIsPublicAndAnswersAnonymously(): void {
+		$method = new \ReflectionMethod(objectOrMethod: OriController::class, method: 'index');
+		self::assertCount(expectedCount: 1, haystack: $method->getAttributes(PublicPage::class));
+		self::assertCount(expectedCount: 1, haystack: $method->getAttributes(NoCSRFRequired::class));
+
+		$this->objectService->method('findAll')->willReturn(
+			[$this->makeEntity(data: ['uuid' => 'm-1', 'isPublic' => true, 'lifecycle' => 'scheduled', 'title' => 'Raad'])]
+		);
+
+		$response = $this->controller->index(resource: 'events');
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 1, actual: $response->getData()['count']);
+		self::assertSame(expected: 'm-1', actual: $response->getData()['items'][0]['id']);
+	}//end testTheEventsListIsPublicAndAnswersAnonymously()
 
 	/**
 	 * Agenda items of a public meeting are listed unless confidential; items of a

@@ -59,6 +59,8 @@ An answer whose ask could not be copied SHALL be skipped rather than bound to no
 
 #### Scenario: Rows survive the fold
 
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateConsultationsToOneSchemaTest.php (testAnAdviceRequestBecomesABindingConsultation and testAMemberPollKeepsItsAudienceAndIsNotBinding: subject, asking body, audience and lifecycle carried onto the consultation) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding advice requests and views
 - **THEN** each is a consultation or a response carrying its subject, party, position and status
 
@@ -69,10 +71,14 @@ An answer whose ask could not be copied SHALL be skipped rather than bound to no
 
 #### Scenario: Running twice changes nothing
 
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateConsultationsToOneSchemaTest.php (testASecondRunCopiesNothing: an already-migrated row is not copied again) (phpunit)
+
 - **WHEN** the repair step runs a second time
 - **THEN** no additional consultation or response is created
 
 #### Scenario: Two spellings of no view become one
+
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateConsultationsToOneSchemaTest.php (testBothWaysOfDecliningBecomeOneValue: no-advice and no-view both land as none) (phpunit)
 
 - **WHEN** an advice recorded `no-advice` and a view recorded `no-view`
 - **THEN** both are `none` after the fold

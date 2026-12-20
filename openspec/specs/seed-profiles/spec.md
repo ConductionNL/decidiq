@@ -67,11 +67,13 @@ The value MAY name several sets. A value that names neither a shipped set nor
 SHALL reject the whole pick.
 
 #### Scenario: A pick is persisted
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testTheChoiceIsPersisted: example_profile is stored and echoed back)
 
 - **WHEN** an administrator posts `example_profile: municipality`
 - **THEN** the value is stored and echoed back
 
 #### Scenario: An unknown set is refused
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testAnUnknownSetIsRejectedRatherThanStored: 400 and nothing written)
 
 - **WHEN** an administrator posts an id no descriptor declares
 - **THEN** the response is 400 and nothing is stored
@@ -87,6 +89,7 @@ A failure SHALL be reported to the operator and SHALL NOT record the step as dec
 Running the action with no set chosen SHALL be refused with 400 rather than defaulting to one.
 
 #### Scenario: Loading reports what landed
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadReportsHowMuchLanded: the message names the 199 objects that landed)
 
 - **WHEN** an administrator runs `load-example-set` after choosing a set
 - **THEN** the response names a non-zero object count
@@ -97,11 +100,13 @@ Running the action with no set chosen SHALL be refused with 400 rather than defa
 - **THEN** it succeeds and the object count in the register is unchanged
 
 #### Scenario: Loading without a choice refuses
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadingWithoutAChoiceRefusesRatherThanGuessing: 400 and install is never called)
 
 - **WHEN** the action runs and no set has been chosen
 - **THEN** the response is 400 and no object is created
 
 #### Scenario: A failed import leaves the step open
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED: 500 naming the failure, nothing written)
 
 - **WHEN** the import throws
 - **THEN** the response reports the failure
@@ -118,6 +123,7 @@ thanks" has to be expressible.
 Choosing it alongside a set SHALL NOT be an error: the set wins.
 
 #### Scenario: Choosing none closes the wizard
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testSkippingClosesBOTHStepsOrTheWizardNeverCloses: both steps decided, none recorded; testChoosingNoneClosesTheStepWithoutRunningAnything: nothing imported)
 
 - **WHEN** an administrator chooses `none`
 - **THEN** both setup steps report `done: true`
@@ -146,6 +152,7 @@ Descriptors SHALL live in `lib/Settings/profiles/`, not `lib/Settings/`, because
 The set id arrives from an HTTP request. The system SHALL resolve a descriptor by matching the id declared INSIDE each file, and SHALL NOT build a path by concatenating the id.
 
 #### Scenario: A traversal id resolves to nothing
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Service/SeedProfileServiceTest.php (testASetIdCannotEscapeTheProfileDirectory)
 
 - **WHEN** an id such as `../../config/config` is submitted
 - **THEN** it is not recognised as a set and the import throws

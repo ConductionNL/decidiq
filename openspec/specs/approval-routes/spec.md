@@ -120,6 +120,8 @@ Instantiating a route twice for the same subject SHALL NOT produce a second set 
 
 #### Scenario: Instantiation is idempotent
 
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: a re-run while the run is open sends nothing and answers the existing stages) (phpunit)
+
 - GIVEN a subject that already has stages from this route
 - WHEN instantiate is called again
 - THEN no additional stages are created
@@ -188,6 +190,8 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 
 #### Scenario: The wrong actor is refused
 
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: refused, no task completed) (phpunit)
+
 - GIVEN an active stage assigned to person A
 - WHEN person B records an approval
 - THEN the request is refused
@@ -200,6 +204,8 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 - THEN the action is recorded and the route advances
 
 #### Scenario: An action with no active stage is refused
+
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testAnActionWithNothingOpenIsRefused: a concluded run has nothing to act on and no task is completed) (phpunit)
 
 - GIVEN a subject whose route is complete
 - WHEN a further action is recorded
