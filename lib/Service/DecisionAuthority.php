@@ -81,42 +81,79 @@ class DecisionAuthority implements DecisionAuthorityInterface {
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
 	 */
 	public function forDecision(string $decisionId): ?array {
-		try {
-			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
-		} catch (Throwable) {
-			return null;
-		}
-
+		$decision = $this->readableDecision(decisionId: $decisionId);
 		if ($decision === null) {
 			return null;
 		}
 
-		$self = [];
-		if (is_array($decision['@self'] ?? null) === true) {
-			$self = $decision['@self'];
-		}
-
-		$actor  = (string)($self['owner'] ?? '');
+		$actor  = $this->ownerOf(decision: $decision);
 		$act    = (string)($decision['decisionType'] ?? '');
 		$answer = $this->check->check(actor: $actor, act: $act);
 
-		$subject      = null;
-		$restrictions = null;
-		if ($answer['authorised'] === true && ($answer['allocation'] ?? '') !== '') {
-			$allocation   = $this->allocation(uuid: (string)$answer['allocation']);
-			$subject      = $this->text(value: $allocation['subject'] ?? null);
-			$restrictions = $this->text(value: $allocation['beperkingen'] ?? null);
+		return [
+			'authorised' => $answer['authorised'],
+			'reason'     => $answer['reason'],
+			'actor'      => $actor,
+			'act'        => $act,
+		] + $this->scopeOf(answer: $answer);
+	}//end forDecision()
+
+	/**
+	 * The decision as the caller may read it, or null.
+	 *
+	 * @param string $decisionId UUID of the decision.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
+	 */
+	private function readableDecision(string $decisionId): ?array {
+		try {
+			return $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end readableDecision()
+
+	/**
+	 * Who drafted the decision: its owner.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
+	 */
+	private function ownerOf(array $decision): string {
+		$self = ($decision['@self'] ?? null);
+		if (is_array($self) === false) {
+			return '';
 		}
 
+		return (string)($self['owner'] ?? '');
+	}//end ownerOf()
+
+	/**
+	 * The subject and restrictions of the covering allocation, when the
+	 * answer is authorised by one.
+	 *
+	 * @param array<string, mixed> $answer The authority check's answer.
+	 *
+	 * @return array{subject: string|null, restrictions: string|null}
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
+	 */
+	private function scopeOf(array $answer): array {
+		if ($answer['authorised'] !== true || ($answer['allocation'] ?? '') === '') {
+			return ['subject' => null, 'restrictions' => null];
+		}
+
+		$allocation = $this->allocation(uuid: (string)$answer['allocation']);
 		return [
-			'authorised'   => $answer['authorised'],
-			'reason'       => $answer['reason'],
-			'actor'        => $actor,
-			'act'          => $act,
-			'subject'      => $subject,
-			'restrictions' => $restrictions,
+			'subject'      => $this->text(value: $allocation['subject'] ?? null),
+			'restrictions' => $this->text(value: $allocation['beperkingen'] ?? null),
 		];
-	}//end forDecision()
+	}//end scopeOf()
 
 	/**
 	 * The covering allocation, or an empty row when it cannot be read.
