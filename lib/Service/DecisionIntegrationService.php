@@ -525,31 +525,13 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return ['success' => false, 'message' => 'OpenRegister is not available.'];
 		}
 
-		// Load and guard the target Decision.
-		try {
-			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (Throwable $e) {
-			$entity = null;
-		}
-
+		$entity = $this->loadDecision(objectService: $objectService, decisionId: $decisionId);
 		if ($entity === null) {
 			return ['success' => false, 'code' => 'not_found', 'message' => "Decision '{$decisionId}' not found."];
 		}
 
-		// Persist the callback URL on the Decision object (declarative delivery
-		// is then handled by the x-openregister-notifications outcomeDecided,
-		// outcomeEnacted and outcomeWithdrawn rules).
-		$updated = $this->toArray(value: $entity);
-		$updated['outcomeCallbackUrl'] = $callbackUrl;
-
 		try {
-			$objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $decisionId
-				)
-			);
+			$this->storeCallbackUrl(objectService: $objectService, entity: $entity, callbackUrl: $callbackUrl, decisionId: $decisionId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'DecisionIntegrationService: registerOutcomeCallback saveObject failed',
@@ -575,6 +557,51 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		];
 
 	}//end registerOutcomeCallback()
+
+	/**
+	 * Load a decision, or null when it is unknown or cannot be read.
+	 *
+	 * @param mixed  $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return mixed The decision entity, or null.
+	 */
+	private function loadDecision(mixed $objectService, string $decisionId): mixed {
+		try {
+			return $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		} catch (Throwable) {
+			return null;
+		}
+
+	}//end loadDecision()
+
+	/**
+	 * Persist the callback URL on the decision. Delivery is then handled by the
+	 * x-openregister-notifications outcomeDecided, outcomeEnacted and
+	 * outcomeWithdrawn rules.
+	 *
+	 * @param mixed  $objectService OpenRegister's object service.
+	 * @param mixed  $entity        The decision entity.
+	 * @param string $callbackUrl   The subscriber's callback URL.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the save fails.
+	 */
+	private function storeCallbackUrl(mixed $objectService, mixed $entity, string $callbackUrl, string $decisionId): void {
+		$updated = $this->toArray(value: $entity);
+		$updated['outcomeCallbackUrl'] = $callbackUrl;
+
+		$objectService->saveObject(
+			object: $updated,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+				uuid: $decisionId
+			)
+		);
+
+	}//end storeCallbackUrl()
 
 	/**
 	 * Validate that a callback URL belongs to a known ADR-019 integration

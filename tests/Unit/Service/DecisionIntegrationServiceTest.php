@@ -1123,6 +1123,34 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testSubscribeAcceptsValidHttpsCallbackUrl()
 
 	/**
+	 * Subscribing stores the callback URL on the decision it names.
+	 *
+	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 *
+	 * @return void
+	 */
+	public function testSubscribeStoresTheCallbackUrlOnTheDecision(): void {
+		$this->objectService->method('find')->willReturn($this->entity(['id' => 'dec-1', 'decisionType' => 'contract']));
+		$stored = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$stored) {
+				$stored = $object;
+				return $this->entity(['id' => 'dec-1']);
+			}
+		);
+
+		$this->service->registerOutcomeCallback(
+			decisionId: 'dec-1',
+			callbackUrl: 'https://openregister.example.com/callback/hook',
+			actorId: 'alice'
+		);
+
+		self::assertSame('https://openregister.example.com/callback/hook', $stored['outcomeCallbackUrl']);
+		self::assertSame('contract', $stored['decisionType']);
+
+	}//end testSubscribeStoresTheCallbackUrlOnTheDecision()
+
+	/**
 	 * Subscribe returns not_found when the Decision does not exist.
 	 *
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
