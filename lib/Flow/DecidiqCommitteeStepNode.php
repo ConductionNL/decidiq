@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCP\IL10N;
-use OCP\WorkflowEngine\IManager;
 use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -55,6 +54,8 @@ use UnexpectedValueException;
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
+	use HeartbeatFlowNode;
+
 	/**
 	 * The catalogue id.
 	 *
@@ -100,18 +101,6 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	}//end __construct()
 
 	/**
-	 * This node's catalogue id.
-	 *
-	 * @return string The id.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	#[Override]
-	public function getId(): string {
-		return self::NODE_ID;
-	}//end getId()
-
-	/**
 	 * This node's name in the catalogue.
 	 *
 	 * @return string The name.
@@ -146,32 +135,6 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	public function getIcon(): string {
 		return 'account-group';
 	}//end getIcon()
-
-	/**
-	 * Where the node may be used.
-	 *
-	 * @param int $scope The workflow scope.
-	 *
-	 * @return bool True for admin and user flows.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	#[Override]
-	public function isAvailableForScope(int $scope): bool {
-		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
-	}//end isAvailableForScope()
-
-	/**
-	 * The config keys this node reads.
-	 *
-	 * @return list<string> The keys.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	#[Override]
-	public function configKeys(): array {
-		return self::CONFIG_KEYS;
-	}//end configKeys()
 
 	/**
 	 * Refuse a step that names no committee or no outcome key.
@@ -291,45 +254,17 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	}//end place()
 
 	/**
-	 * The items with the step's outcome written under its key.
+	 * What the paused run waits for, for the suspension's reason.
 	 *
-	 * @param array<int, mixed>    $items   The items.
-	 * @param string               $key     The step's outcome key.
-	 * @param array<string, mixed> $outcome The outcome.
+	 * @param array<string, mixed> $config The step configuration.
 	 *
-	 * @return array<int, mixed> The items.
+	 * @return string The reason.
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
-	private static function withOutcome(array $items, string $key, array $outcome): array {
-		$out = [];
-		foreach ($items as $item) {
-			if (is_array($item) === true) {
-				$json         = (array)($item['json'] ?? []);
-				$json[$key]   = $outcome;
-				$item['json'] = $json;
-			}
+	#[Override]
+	protected function waitingFor(array $config): string {
+		return sprintf('waiting for the committee: %s', trim((string)($config['title'] ?? '')));
 
-			$out[] = $item;
-		}
-
-		return $out;
-	}//end withOutcome()
-
-	/**
-	 * Wait until the next look at the committee.
-	 *
-	 * @param array<string, mixed> $config The step's config.
-	 *
-	 * @return FlowSuspension The suspension.
-	 */
-	private function suspension(array $config): FlowSuspension {
-		$minutes = (int)($config['heartbeatMinutes'] ?? self::DEFAULT_HEARTBEAT_MINUTES);
-		if ($minutes < self::MIN_HEARTBEAT_MINUTES) {
-			$minutes = self::MIN_HEARTBEAT_MINUTES;
-		}
-
-		return new FlowSuspension(
-			resumeAt: (new DateTime())->modify('+'.$minutes.' minutes'),
-			reason: sprintf('waiting for the committee: %s', trim((string)($config['title'] ?? '')))
-		);
-	}//end suspension()
+	}//end waitingFor()
 }//end class
