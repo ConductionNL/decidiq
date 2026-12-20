@@ -404,12 +404,10 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 			$payload['governanceBody'] = $ids['governanceBody'];
 		}
 
-		if (isset($participant['party']) === true) {
-			$payload['party'] = $participant['party'];
-		}
-
-		if (isset($participant['votingWeight']) === true) {
-			$payload['votingWeight'] = $participant['votingWeight'];
+		foreach (['party', 'votingWeight'] as $key) {
+			if (isset($participant[$key]) === true) {
+				$payload[$key] = $participant[$key];
+			}
 		}
 
 		return $payload;

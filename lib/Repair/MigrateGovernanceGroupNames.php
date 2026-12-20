@@ -144,7 +144,7 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 
 		$copied = 0;
 		foreach ($oldGroup->getUsers() as $user) {
-			$copied += $this->copyMember(user: $user, group: $newGroup, new: $new);
+			$copied += $this->copyMember(user: $user, group: $newGroup);
 		}
 
 		return $copied;
@@ -180,11 +180,10 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 	 *
 	 * @param IUser  $user  The member of the retired group.
 	 * @param IGroup $group The renamed group.
-	 * @param string $new   The renamed group's id, for the log.
 	 *
 	 * @return int 1 when the membership was added, 0 otherwise.
 	 */
-	private function copyMember(IUser $user, IGroup $group, string $new): int {
+	private function copyMember(IUser $user, IGroup $group): int {
 		try {
 			if ($group->inGroup($user) === true) {
 				return 0;
@@ -195,7 +194,7 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not copy a user into the renamed group',
-				['user' => $user->getUID(), 'group' => $new, 'exception' => $e->getMessage()]
+				['user' => $user->getUID(), 'group' => $group->getGID(), 'exception' => $e->getMessage()]
 			);
 			return 0;
 		}

@@ -279,17 +279,13 @@ class OnboardingProvisioningService {
 		$removed = $this->groupChanges->removeFromGroups(user: $plan['user'], names: $plan['names']);
 		$remaining = $this->groupChanges->stillIn(uid: $plan['user']->getUID(), names: $plan['names']);
 		if ($remaining !== []) {
-			return new PathwayResult(
-				outcome: PathwayResult::FAILED,
-				message: sprintf('The member is still in: %s. The step stays open.', implode(', ', $remaining))
-			);
+			$message = sprintf('The member is still in: %s. The step stays open.', implode(', ', $remaining));
+			return new PathwayResult(outcome: PathwayResult::FAILED, message: $message);
 		}
 
 		if ($this->endMembership(membershipId: $plan['membershipId'], endDate: $plan['endDate']) === false) {
-			return new PathwayResult(
-				outcome: PathwayResult::FAILED,
-				message: 'The groups were revoked, but the membership could not be ended. The step stays open.'
-			);
+			$message = 'The groups were revoked, but the membership could not be ended. The step stays open.';
+			return new PathwayResult(outcome: PathwayResult::FAILED, message: $message);
 		}
 
 		return $removed;

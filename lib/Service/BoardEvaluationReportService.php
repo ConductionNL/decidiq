@@ -89,56 +89,74 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 		$title = sprintf('Board evaluation %s', (string)($evaluation['cycleLabel'] ?? $evaluationId));
 
 		return $this->storeReport(
-			evaluation: $evaluation,
-			bodyName: $bodyName,
-			report: ['title' => $title, 'markdown' => $markdown]
+			report: ['evaluation' => $evaluation, 'bodyName' => $bodyName, 'title' => $title, 'markdown' => $markdown]
 		);
 	}//end generate()
 
 	/**
 	 * Store the report as a Docudesk PDF, falling back to the markdown.
 	 *
-	 * @param array<string, mixed>                  $evaluation The BoardEvaluation payload
-	 * @param string                                $bodyName   Display name of the owning GovernanceBody
-	 * @param array{title: string, markdown: string} $report     The report title and its markdown body
+	 * @param array{evaluation: array<string, mixed>, bodyName: string, title: string, markdown: string} $report The evaluation,
+	 *        its body's display name, the report title and its markdown body
 	 *
 	 * @return array{path: string, format: string, docudesk: bool, note?: string}
 	 *
 	 * @throws RuntimeException When Files is unavailable (503).
 	 */
-	private function storeReport(array $evaluation, string $bodyName, array $report): array {
-		$title = $report['title'];
-		$markdown = $report['markdown'];
-
-		// Assume the markdown fallback; the Docudesk branch below clears the note.
-		$note = 'Docudesk is not available on this instance — a markdown document was produced instead of a PDF.';
-		$docudesk = false;
-		$path = null;
-
-		$pdfBytes = $this->tryDocudeskPdf(markdown: $markdown, title: $title);
-		if ($pdfBytes !== null) {
-			$path = $this->writeFile(bodyName: $bodyName, evaluation: $evaluation, fileName: $title . '.pdf', content: $pdfBytes);
-			$docudesk = true;
-			$note = null;
+	private function storeReport(array $report): array {
+		$pdfBytes = $this->tryDocudeskPdf(markdown: $report['markdown'], title: $report['title']);
+		$docudesk = ($pdfBytes !== null);
+		$path     = null;
+		if ($docudesk === true) {
+			$path = $this->writeReport(report: $report, file: ['ext' => '.pdf', 'content' => $pdfBytes]);
 		}
 
 		$format = 'pdf';
 		if ($path === null) {
-			$path = $this->writeFile(bodyName: $bodyName, evaluation: $evaluation, fileName: $title . '.md', content: $markdown);
+			$path   = $this->writeReport(report: $report, file: ['ext' => '.md', 'content' => $report['markdown']]);
 			$format = 'markdown';
 		}
 
-		if ($path === null) {
+		return $this->reportResult(stored: ['path' => $path, 'format' => $format, 'docudesk' => $docudesk]);
+	}//end storeReport()
+
+	/**
+	 * Write one rendering of the report into the body's folder.
+	 *
+	 * @param array{evaluation: array<string, mixed>, bodyName: string, title: string, markdown: string} $report The report
+	 * @param array{ext: string, content: string}                                                       $file   The file extension and content
+	 *
+	 * @return string|null The stored path, or null when Files is unavailable
+	 */
+	private function writeReport(array $report, array $file): ?string {
+		return $this->writeFile(
+			bodyName: $report['bodyName'],
+			evaluation: $report['evaluation'],
+			fileName: $report['title'] . $file['ext'],
+			content: $file['content']
+		);
+	}//end writeReport()
+
+	/**
+	 * The generate() answer: refuse a report nobody could store, note a markdown fallback.
+	 *
+	 * @param array{path: string|null, format: string, docudesk: bool} $stored Where and how the report was stored
+	 *
+	 * @return array{path: string, format: string, docudesk: bool, note?: string}
+	 *
+	 * @throws RuntimeException When Files is unavailable (503).
+	 */
+	private function reportResult(array $stored): array {
+		if ($stored['path'] === null) {
 			throw new RuntimeException('The evaluation report could not be stored because Files is unavailable.', 503);
 		}
 
-		$result = ['path' => $path, 'format' => $format, 'docudesk' => $docudesk];
-		if ($note !== null) {
-			$result['note'] = $note;
+		if ($stored['docudesk'] === false) {
+			$stored['note'] = 'Docudesk is not available on this instance — a markdown document was produced instead of a PDF.';
 		}
 
-		return $result;
-	}//end storeReport()
+		return $stored;
+	}//end reportResult()
 
 	/**
 	 * Render the report body. Honours REQ-EVAL-004's threshold suppression:

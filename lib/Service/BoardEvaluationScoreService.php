@@ -218,32 +218,57 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 */
 	private function closeOpenCycle(string $evaluationId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
-		if ($entity === null) {
+		$evaluation    = $this->evaluationOf(objectService: $objectService, evaluationId: $evaluationId);
+		if ($evaluation === null) {
 			return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
 		}
 
-		$evaluation = $entity->jsonSerialize();
 		if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
 			return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
 		}
 
-		$evaluation = $this->closedEvaluation(
-			evaluation: $evaluation,
-			responses: $this->responsesFor(objectService: $objectService, evaluationId: $evaluationId)
-		);
+		$responses  = $this->responsesFor(objectService: $objectService, evaluationId: $evaluationId);
+		$evaluation = $this->closedEvaluation(evaluation: $evaluation, responses: $responses);
 
+		return ['success' => true, 'evaluation' => $this->saveEvaluation(objectService: $objectService, evaluation: $evaluation)];
+
+	}//end closeOpenCycle()
+
+	/**
+	 * The BoardEvaluation as an array, or null when it does not exist.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $evaluationId  UUID of the BoardEvaluation.
+	 *
+	 * @return array<string, mixed>|null The evaluation payload.
+	 */
+	private function evaluationOf(object $objectService, string $evaluationId): ?array {
+		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		if ($entity === null) {
+			return null;
+		}
+
+		return $entity->jsonSerialize();
+
+	}//end evaluationOf()
+
+	/**
+	 * Save the evaluation and answer it as stored.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $evaluation    The evaluation to save.
+	 *
+	 * @return array<string, mixed> The saved evaluation.
+	 */
+	private function saveEvaluation(object $objectService, array $evaluation): array {
 		$saved = $objectService->saveObject(
 			object: $evaluation,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
 		);
 
-		return [
-			'success' => true,
-			'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation),
-		];
+		return $this->normaliseSaved(saved: $saved, fallback: $evaluation);
 
-	}//end closeOpenCycle()
+	}//end saveEvaluation()
 
 	/**
 	 * The responses of one evaluation cycle, as plain arrays.

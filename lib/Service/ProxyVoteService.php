@@ -277,21 +277,10 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			// 'register'/'schema' key is silently ignored, findAll() then runs with
 			// no register/schema context and returns an empty array. It does not
 			// throw, so the caller cannot tell "no proxies" from "never looked".
-			return $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => 'decidiq',
-						'schema' => self::SCHEMA,
-						'meeting' => $meetingId,
-					],
-					'limit' => 1000,
-				]
-			);
+			$filters = ['register' => 'decidiq', 'schema' => self::SCHEMA, 'meeting' => $meetingId];
+			return $this->objectService->findAll(['filters' => $filters, 'limit' => 1000]);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: ProxyVoteService::forMeeting failed',
-				['exception' => $e->getMessage(), 'meeting' => $meetingId]
-			);
+			$this->logger->error('Decidiq: ProxyVoteService::forMeeting failed', ['exception' => $e->getMessage(), 'meeting' => $meetingId]);
 			return null;
 		}//end try
 

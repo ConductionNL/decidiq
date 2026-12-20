@@ -225,43 +225,31 @@ class MotionService implements MotionServiceInterface {
 			}
 		}
 
-		$this->rememberPendingSigners(
-			objectService: $objectService,
-			motion: ['id' => $motionId, 'data' => $motionData],
-			signerUids: $pendingSignerUids
-		);
+		$this->rememberPendingSigners(motion: ['id' => $motionId, 'data' => $motionData], signerUids: $pendingSignerUids);
 
 	}//end requestCoSignature()
 
 	/**
 	 * Persist the invited Nextcloud UIDs so coSignConfirm can verify authorization.
 	 *
-	 * @param object                                         $objectService The OpenRegister ObjectService
-	 * @param array{id: string, data: array<string, mixed>} $motion        The motion's UUID and payload
-	 * @param array<int, string>                             $signerUids    UIDs invited in this request
+	 * @param array{id: string, data: array<string, mixed>} $motion     The motion's UUID and payload
+	 * @param array<int, string>                             $signerUids UIDs invited in this request
 	 *
 	 * @return void
 	 */
-	private function rememberPendingSigners(object $objectService, array $motion, array $signerUids): void {
+	private function rememberPendingSigners(array $motion, array $signerUids): void {
 		if (empty($signerUids) === true) {
 			return;
 		}
 
-		$motionData = $motion['data'];
-		$existing = array_unique(
-			array_merge(
-				$motionData['pendingCoSignerUids'] ?? [],
-				$signerUids,
-			)
-		);
+		$existing = array_unique(array_merge($motion['data']['pendingCoSignerUids'] ?? [], $signerUids));
+
+		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
 		$objectService->setSchema('decision');
 		$objectService->saveObject(
-			object: array_merge($motionData, ['pendingCoSignerUids' => array_values($existing)]),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $motion['id']
-			)
+			object: array_merge($motion['data'], ['pendingCoSignerUids' => array_values($existing)]),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $motion['id'])
 		);
 
 	}//end rememberPendingSigners()

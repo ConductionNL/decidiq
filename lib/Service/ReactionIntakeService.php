@@ -467,7 +467,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 */
 	private function consultationIdOf(array $reaction): ?string {
 		foreach ((array)($reaction['relations'] ?? []) as $rel) {
-			if (is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true) {
+			if ($this->isConsultationRelation(rel: $rel) === true) {
 				return (string)$rel['id'];
 			}
 		}
@@ -475,6 +475,18 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		return null;
 
 	}//end consultationIdOf()
+
+	/**
+	 * Whether a relation points at a public consultation by id.
+	 *
+	 * @param mixed $rel One entry of the reaction's relations.
+	 *
+	 * @return bool
+	 */
+	private function isConsultationRelation(mixed $rel): bool {
+		return is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true;
+
+	}//end isConsultationRelation()
 
 	/**
 	 * Reject a pending reaction (staff action).
