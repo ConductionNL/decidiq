@@ -338,32 +338,10 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	private function computeDimensionScores(array $responses): array {
 		$sums = [];
 		$counts = [];
-
-		foreach ($responses as $response) {
-			$answers = [];
-			if (is_array($response['answers'] ?? null) === true) {
-				$answers = $response['answers'];
-			}
-
-			foreach ($answers as $answer) {
-				if (is_array($answer) === false) {
-					continue;
-				}
-
-				$likertValue = $answer['likertValue'] ?? null;
-				if (is_numeric($likertValue) === false) {
-					continue;
-				}
-
-				$dimension = (string)($answer['dimension'] ?? '');
-				if ($dimension === '') {
-					continue;
-				}
-
-				$sums[$dimension] = ($sums[$dimension] ?? 0.0) + (float)$likertValue;
-				$counts[$dimension] = ($counts[$dimension] ?? 0) + 1;
-			}
-		}//end foreach
+		foreach ($this->likertPairs(responses: $responses) as [$dimension, $likertValue]) {
+			$sums[$dimension] = ($sums[$dimension] ?? 0.0) + $likertValue;
+			$counts[$dimension] = ($counts[$dimension] ?? 0) + 1;
+		}
 
 		$dimensionScores = [];
 		foreach ($sums as $dimension => $sum) {
@@ -378,6 +356,53 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		return [$dimensionScores, $overallScore];
 	}//end computeDimensionScores()
+
+	/**
+	 * Every scored Likert answer of the responses as a [dimension, value] pair.
+	 *
+	 * @param array<int, array<string, mixed>> $responses The response payloads
+	 *
+	 * @return array<int, array{0: string, 1: float}>
+	 */
+	private function likertPairs(array $responses): array {
+		$pairs = [];
+		foreach ($responses as $response) {
+			$answers = [];
+			if (is_array($response['answers'] ?? null) === true) {
+				$answers = $response['answers'];
+			}
+
+			foreach ($answers as $answer) {
+				$pair = $this->likertPair(answer: $answer);
+				if ($pair !== []) {
+					$pairs[] = $pair;
+				}
+			}
+		}
+
+		return $pairs;
+	}//end likertPairs()
+
+	/**
+	 * One answer as a [dimension, value] pair, or [] when it carries no
+	 * numeric Likert value or no dimension.
+	 *
+	 * @param mixed $answer One answer of a response
+	 *
+	 * @return array{0: string, 1: float}|array{}
+	 */
+	private function likertPair(mixed $answer): array {
+		if (is_array($answer) === false || is_numeric($answer['likertValue'] ?? null) === false) {
+			return [];
+		}
+
+		$dimension = (string)($answer['dimension'] ?? '');
+		if ($dimension === '') {
+			return [];
+		}
+
+		return [$dimension, (float)$answer['likertValue']];
+	}//end likertPair()
 
 	/**
 	 * Group free-text answers by dimension and extract a lightweight
