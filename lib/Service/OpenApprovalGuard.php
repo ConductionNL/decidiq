@@ -115,26 +115,81 @@ final class OpenApprovalGuard {
 	public function routesFromOpenTasks(array $tasks): array {
 		$routes = [];
 		foreach ($tasks as $task) {
-			if (is_array($task) === false
-				|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
-			) {
-				continue;
+			$open = self::openStageOf(task: $task);
+			if ($open !== null) {
+				$routes = self::withStage(routes: $routes, open: $open);
 			}
+		}
 
-			$run = (string)($task['run'] ?? '');
-			if (isset($routes[$run]) === false) {
-				$routes[$run] = ['id' => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')), 'run' => $run, 'stages' => []];
-			}
+		return self::stagesInOrder(routes: $routes);
+	}//end routesFromOpenTasks()
 
-			$routes[$run]['stages'][] = [
-				'sequence'       => (int)$match[1],
-				'label'          => (string)($task['title'] ?? ''),
-				'assignedPerson' => (string)($task['assignee'] ?? ''),
-				'dueAt'          => (string)($task['dueAt'] ?? ''),
-				'status'         => 'active',
-			];
-		}//end foreach
+	/**
+	 * The open stage a step task stands for, with the run and flow it belongs to.
+	 *
+	 * @param mixed $task An open task.
+	 *
+	 * @return array{run: string, flow: string, stage: array<string, mixed>}|null Null when the task is not a step.
+	 */
+	private static function openStageOf(mixed $task): ?array {
+		if (is_array($task) === false
+			|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
+		) {
+			return null;
+		}
 
+		return [
+			'run'   => (string)($task['run'] ?? ''),
+			'flow'  => (string)($task['flow'] ?? ''),
+			'stage' => self::activeStageOf(task: $task, sequence: (int)$match[1]),
+		];
+	}//end openStageOf()
+
+	/**
+	 * The active stage row of an open step task.
+	 *
+	 * @param array<string, mixed> $task     The task.
+	 * @param int                  $sequence The step's order in its route.
+	 *
+	 * @return array<string, mixed> The stage.
+	 */
+	private static function activeStageOf(array $task, int $sequence): array {
+		return [
+			'sequence'       => $sequence,
+			'label'          => (string)($task['title'] ?? ''),
+			'assignedPerson' => (string)($task['assignee'] ?? ''),
+			'dueAt'          => (string)($task['dueAt'] ?? ''),
+			'status'         => 'active',
+		];
+	}//end activeStageOf()
+
+	/**
+	 * The routes with one more open stage on the route of its run.
+	 *
+	 * @param array<string, array<string, mixed>>                        $routes The routes so far, by run.
+	 * @param array{run: string, flow: string, stage: array<string, mixed>} $open   The stage to add.
+	 *
+	 * @return array<string, array<string, mixed>> The routes.
+	 */
+	private static function withStage(array $routes, array $open): array {
+		$run = $open['run'];
+		if (isset($routes[$run]) === false) {
+			$routes[$run] = ['id' => self::routeIdOfFlow(flow: $open['flow']), 'run' => $run, 'stages' => []];
+		}
+
+		$routes[$run]['stages'][] = $open['stage'];
+
+		return $routes;
+	}//end withStage()
+
+	/**
+	 * The routes as a list, each route's stages in sequence order.
+	 *
+	 * @param array<string, array<string, mixed>> $routes The routes, by run.
+	 *
+	 * @return list<array<string, mixed>> The routes.
+	 */
+	private static function stagesInOrder(array $routes): array {
 		foreach ($routes as $run => $route) {
 			usort(
 				$route['stages'],
@@ -144,7 +199,7 @@ final class OpenApprovalGuard {
 		}
 
 		return array_values($routes);
-	}//end routesFromOpenTasks()
+	}//end stagesInOrder()
 
 	/**
 	 * A subject's route steps, read from its approval runs' tasks, oldest run first.

@@ -93,4 +93,33 @@ class OpenApprovalGuardTest extends TestCase {
 		$this->assertSame('u2', $steps[1]['assignedPerson']);
 		$this->assertSame('2026-12-09', $steps[1]['dueAt']);
 	}//end testRunTasksBecomeOrderedStepRows()
+
+	/**
+	 * Open step tasks become one route per run, its stages in sequence order, bookkeeping tasks left out.
+	 *
+	 * @return void
+	 */
+	public function testOpenStepTasksBecomeOneRoutePerRunInSequenceOrder(): void {
+		$flow   = 'decidiq-approval-route:r-9:1';
+		$routes = (new OpenApprovalGuard())->routesFromOpenTasks(
+			[
+				['node' => 'step-2-1', 'run' => 'a', 'flow' => $flow, 'title' => 'Two', 'assignee' => 'u2', 'dueAt' => '2026-12-02'],
+				'junk',
+				['node' => 'bookkeeping', 'run' => 'a', 'flow' => $flow],
+				['node' => 'step-1-1', 'run' => 'a', 'flow' => $flow, 'title' => 'One'],
+				['node' => 'step-1-1', 'run' => 'b', 'flow' => $flow],
+			]
+		);
+
+		$this->assertSame(['a', 'b'], array_column($routes, 'run'));
+		$this->assertSame(['r-9', 'r-9'], array_column($routes, 'id'));
+		$this->assertSame(
+			[
+				['sequence' => 1, 'label' => 'One', 'assignedPerson' => '', 'dueAt' => '', 'status' => 'active'],
+				['sequence' => 2, 'label' => 'Two', 'assignedPerson' => 'u2', 'dueAt' => '2026-12-02', 'status' => 'active'],
+			],
+			$routes[0]['stages']
+		);
+		$this->assertCount(1, $routes[1]['stages']);
+	}//end testOpenStepTasksBecomeOneRoutePerRunInSequenceOrder()
 }//end class
