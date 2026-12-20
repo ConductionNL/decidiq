@@ -235,14 +235,7 @@ class ProcessTemplateStore {
 	 * @return array<string, mixed>
 	 */
 	public function toArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array)$row->jsonSerialize();
-		}
+		return (new RowArrayNormaliser())->toArray(row: $row);
 
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		return [];
 	}//end toArray()
 }//end class
