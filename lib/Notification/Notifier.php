@@ -152,41 +152,89 @@ class Notifier implements INotifier {
 
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $languageCode);
 		$subject = $notification->getSubject();
-		$params = $notification->getSubjectParameters();
 		$notification->setIcon($this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg')));
 
 		// Subjects with a shape of their own: a free message, and the export notices.
 		if ($subject === 'decidiq_message') {
-			return $this->prepareMessage(notification: $notification, l10n: $l10n, subject: $subject, params: $params);
+			return $this->prepareMessage(notification: $notification, l10n: $l10n, subject: $subject, params: $notification->getSubjectParameters());
 		}
 
 		if (isset(self::OWN_SHAPE[$subject]) === true) {
-			return $this->prepareExportBundle(notification: $notification, l10n: $l10n, subject: $subject, params: $params);
+			return $this->prepareExportBundle(notification: $notification, l10n: $l10n, subject: $subject, params: $notification->getSubjectParameters());
 		}
 
+		return $this->prepareStandard(notification: $notification, l10n: $l10n);
+	}//end prepare()
+
+	/**
+	 * A standard subject: its sentence naming the meeting or motion, its
+	 * detail, and a link to the object's page.
+	 *
+	 * @param INotification $notification The notification
+	 * @param IL10N         $l10n         Translations in the recipient's language
+	 *
+	 * @return INotification
+	 *
+	 * @throws UnknownNotificationException For an unknown subject
+	 *
+	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
+	 */
+	private function prepareStandard(INotification $notification, IL10N $l10n): INotification {
+		$subject = $notification->getSubject();
 		if (isset(self::SUBJECTS[$subject]) === false) {
 			throw new UnknownNotificationException();
 		}
 
 		[$sentence, $page] = self::SUBJECTS[$subject];
-		$named = (string)($params['meetingTitle'] ?? $params['motionTitle'] ?? $params['title'] ?? '');
-		if ($named === '') {
-			$named = $l10n->t('this meeting');
-			if ($page === 'motions/') {
-				$named = $l10n->t('this motion');
-			}
-		}
-
-		$notification->setParsedSubject($l10n->t($sentence, [$named]));
-		$this->setDetail(notification: $notification, l10n: $l10n, subject: $subject, params: $params);
-		$path = '';
-		if ($page !== '' && $notification->getObjectId() !== '') {
-			$path = $page . rawurlencode($notification->getObjectId());
-		}
-
-		$notification->setLink($this->appLink(path: $path));
+		$notification->setParsedSubject($l10n->t($sentence, [$this->objectName(notification: $notification, l10n: $l10n)]));
+		$this->setDetail(notification: $notification, l10n: $l10n, subject: $subject, params: $notification->getSubjectParameters());
+		$notification->setLink($this->appLink(path: $this->objectPath(notification: $notification, page: $page)));
 		return $notification;
-	}//end prepare()
+	}//end prepareStandard()
+
+	/**
+	 * What a standard notice calls its object: the title the sender gave, or
+	 * "this motion" / "this meeting" by the page the subject links to.
+	 *
+	 * @param INotification $notification The notification, of a known standard subject
+	 * @param IL10N         $l10n         Translations in the recipient's language
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
+	 */
+	private function objectName(INotification $notification, IL10N $l10n): string {
+		$params = $notification->getSubjectParameters();
+		$named = (string)($params['meetingTitle'] ?? $params['motionTitle'] ?? $params['title'] ?? '');
+		if ($named !== '') {
+			return $named;
+		}
+
+		if (self::SUBJECTS[$notification->getSubject()][1] === 'motions/') {
+			return $l10n->t('this motion');
+		}
+
+		return $l10n->t('this meeting');
+	}//end objectName()
+
+	/**
+	 * The app path of the notice's object, or the app's start page when the
+	 * subject has no page or the notice no object.
+	 *
+	 * @param INotification $notification The notification
+	 * @param string        $page         The page the subject links to
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
+	 */
+	private function objectPath(INotification $notification, string $page): string {
+		if ($page === '' || $notification->getObjectId() === '') {
+			return '';
+		}
+
+		return $page . rawurlencode($notification->getObjectId());
+	}//end objectPath()
 
 	/**
 	 * A free message: its own title, sentence and link.
