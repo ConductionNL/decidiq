@@ -94,10 +94,7 @@ class MotionForwardingService {
 
 		$forwardedMotion = $this->buildForwardedMotion(
 			sourceMotionData: $sourceMotionData,
-			motionId: $motionId,
-			targetBodyId: $targetBodyId,
-			actorId: $actorId,
-			justification: $justification
+			forwarding: ['motionId' => $motionId, 'targetBodyId' => $targetBodyId, 'actorId' => $actorId, 'justification' => $justification]
 		);
 		$created         = $this->saveForwarded(forwardedMotion: $forwardedMotion);
 
@@ -197,61 +194,80 @@ class MotionForwardingService {
 	/**
 	 * Build the copy of the motion that lands in the target body.
 	 *
-	 * @param array<string,mixed> $sourceMotionData The source motion object
-	 * @param string $motionId The source motion UUID
-	 * @param string $targetBodyId The target governance body UUID
-	 * @param string $actorId The Nextcloud user ID of the person forwarding
-	 * @param string $justification The reason for forwarding
+	 * @param array<string,mixed>  $sourceMotionData The source motion object
+	 * @param array<string,string> $forwarding       The source motion UUID (`motionId`), the target body
+	 *                                               (`targetBodyId`), who forwards it (`actorId`) and why
+	 *                                               (`justification`).
 	 *
 	 * @return array<string,mixed> The forwarded motion payload.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-3
 	 */
-	private function buildForwardedMotion(
-		array $sourceMotionData,
-		string $motionId,
-		string $targetBodyId,
-		string $actorId,
-		string $justification,
-	): array {
-		return [
+	private function buildForwardedMotion(array $sourceMotionData, array $forwarding): array {
+		return array_merge(
 			// ADR-005: the copy is a `decision`; `decisionType` carries the
 			// motion identity the retired schema used to carry. It is `required`
 			// on the Decision schema and defaults to `meeting-outcome`, so
 			// omitting it would silently mistype every forwarded motion.
-			'decisionType' => 'motion',
-			'title' => $sourceMotionData['title'] ?? '',
-			'text' => $sourceMotionData['text'] ?? '',
-			'motionType' => $sourceMotionData['motionType'] ?? 'motion',
-			'proposer' => $sourceMotionData['proposer'] ?? '',
-			'coSigners' => $sourceMotionData['coSigners'] ?? [],
-			// ADR-005: `submitted` is the retired Motion vocabulary and is
-			// outside the Decision.lifecycle enum, so this write was refused
-			// outright. The forwarded copy HAS been submitted to the receiving
-			// body, which is exactly what this schema calls `proposed`.
-			'lifecycle' => 'proposed',
-			'submittedAt' => $this->nowIso(),
-			'relations' => [
-				['register' => 'decidiq', 'schema' => 'governance-body', 'id' => $targetBodyId],
-				['register' => 'decidiq', 'schema' => 'decision', 'id' => $motionId],
-			],
-			'notes' => [
-				[
-					'title' => 'Doorgestuurd van',
-					'body' => json_encode(
-						[
-							'sourceMotionId' => $motionId,
-							'targetBodyId' => $targetBodyId,
-							'forwardedBy' => $actorId,
-							'justification' => $justification,
-							'forwardedAt' => $this->nowIso(),
-						]
-					),
+			['decisionType' => 'motion'],
+			self::copiedMotionFields(sourceMotionData: $sourceMotionData),
+			[
+				// ADR-005: `submitted` is the retired Motion vocabulary and is
+				// outside the Decision.lifecycle enum, so this write was refused
+				// outright. The forwarded copy HAS been submitted to the receiving
+				// body, which is exactly what this schema calls `proposed`.
+				'lifecycle'   => 'proposed',
+				'submittedAt' => $this->nowIso(),
+				'relations'   => [
+					['register' => 'decidiq', 'schema' => 'governance-body', 'id' => $forwarding['targetBodyId']],
+					['register' => 'decidiq', 'schema' => 'decision', 'id' => $forwarding['motionId']],
 				],
-			],
-		];
+				'notes'       => [$this->forwardingNote(forwarding: $forwarding)],
+			]
+		);
 
 	}//end buildForwardedMotion()
+
+	/**
+	 * The fields the forwarded copy takes over from the source motion.
+	 *
+	 * @param array<string,mixed> $sourceMotionData The source motion object.
+	 *
+	 * @return array<string,mixed> Title, text, motion type, proposer and co-signers.
+	 */
+	private static function copiedMotionFields(array $sourceMotionData): array {
+		return [
+			'title'      => $sourceMotionData['title'] ?? '',
+			'text'       => $sourceMotionData['text'] ?? '',
+			'motionType' => $sourceMotionData['motionType'] ?? 'motion',
+			'proposer'   => $sourceMotionData['proposer'] ?? '',
+			'coSigners'  => $sourceMotionData['coSigners'] ?? [],
+		];
+
+	}//end copiedMotionFields()
+
+	/**
+	 * The note on the forwarded copy that records where it came from.
+	 *
+	 * @param array<string,string> $forwarding The forwarding (see buildForwardedMotion()).
+	 *
+	 * @return array{title: string, body: string|false} The note.
+	 */
+	private function forwardingNote(array $forwarding): array {
+		return [
+			'title' => 'Doorgestuurd van',
+			'body'  => json_encode(
+				[
+					'sourceMotionId' => $forwarding['motionId'],
+					'targetBodyId'   => $forwarding['targetBodyId'],
+					'forwardedBy'    => $forwarding['actorId'],
+					'justification'  => $forwarding['justification'],
+					'forwardedAt'    => $this->nowIso(),
+				]
+			),
+		];
+
+	}//end forwardingNote()
 
 	/**
 	 * Append the "forwarded to" audit note to the source motion and persist it.
