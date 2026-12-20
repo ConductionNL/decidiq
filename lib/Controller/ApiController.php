@@ -587,20 +587,9 @@ class ApiController extends CorsJsonController {
 	 * @return JSONResponse The stored entity, or an error.
 	 */
 	private function write(string $resource, ?string $id): JSONResponse {
-		if (in_array($resource, self::RESOURCE_WRITABLE, true) === false) {
-			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
-		}
-
-		// No `?? null` guard here, deliberately: RESOURCE_WRITABLE is a subset of
-		// RESOURCE_MAP, so the check above has already proved this key exists.
-		// A defensive null branch would be unreachable, and phpstan says so.
-		// The containment is an INVARIANT, not a hope — ApiControllerWriteTest
-		// asserts it, so adding a writable slug without a schema mapping fails a
-		// test rather than 500ing a request.
-		$schema = self::RESOURCE_MAP[$resource];
-
-		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
+		$refusal = $this->writeRefusal(resource: $resource);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$body = $this->request->getParams();
@@ -609,34 +598,85 @@ class ApiController extends CorsJsonController {
 			return $this->errorResponse(message: 'Empty body', status: self::STATUS_BAD_REQUEST);
 		}
 
+		$outcome = $this->saveBody(write: ['resource' => $resource, 'id' => $id, 'body' => $body]);
+		if ($outcome instanceof JSONResponse) {
+			return $outcome;
+		}
+
+		return $this->writeResponse(outcome: $outcome, id: $id);
+	}//end write()
+
+	/**
+	 * Why a write may not go ahead: an unknown resource (404) or no signed-in user (401); null when it may.
+	 *
+	 * @param string $resource The REST resource slug.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function writeRefusal(string $resource): ?JSONResponse {
+		if (in_array($resource, self::RESOURCE_WRITABLE, true) === false) {
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
+		}
+
+		if ($this->userSession->getUser() === null) {
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
+		}
+
+		return null;
+	}//end writeRefusal()
+
+	/**
+	 * Save the body as the resource's schema; a failed save answers 400 (logged).
+	 *
+	 * @param array{resource: string, id: string|null, body: array<string, mixed>} $write The resource, the id when updating, and the body.
+	 *
+	 * @return array<string, mixed>|JSONResponse The save outcome, or the error response.
+	 */
+	private function saveBody(array $write): array|JSONResponse {
+		// No `?? null` guard here, deliberately: RESOURCE_WRITABLE is a subset of
+		// RESOURCE_MAP, so writeRefusal() has already proved this key exists.
+		// A defensive null branch would be unreachable, and phpstan says so.
+		// The containment is an INVARIANT, not a hope — ApiControllerWriteTest
+		// asserts it, so adding a writable slug without a schema mapping fails a
+		// test rather than 500ing a request.
+		$schema = self::RESOURCE_MAP[$write['resource']];
 		try {
-			$outcome = (new ApiObjects(container: $this->container))->save(body: $body, schema: $schema, id: $id);
+			return (new ApiObjects(container: $this->container))->save(body: $write['body'], schema: $schema, id: $write['id']);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
 			// the same way here, so the message says which fields were rejected
 			// rather than claiming the server broke.
 			$this->logger->error(
 				message: 'ApiController write failed',
-				context: ['resource' => $resource, 'id' => $id, 'exception' => $e]
+				context: ['resource' => $write['resource'], 'id' => $write['id'], 'exception' => $e]
 			);
 			return $this->errorResponse(message: $e->getMessage(), status: self::STATUS_BAD_REQUEST);
 		}//end try
+	}//end saveBody()
 
+	/**
+	 * The answer to a save: 403 when it was refused, else the stored entity (201 created, 200 updated).
+	 *
+	 * @param array<string, mixed> $outcome The save outcome.
+	 * @param string|null          $id      The entity UUID when updating, or null when creating.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function writeResponse(array $outcome, ?string $id): JSONResponse {
 		if (isset($outcome['refused']) === true) {
 			return $this->errorResponse(message: $outcome['refused'], status: self::STATUS_FORBIDDEN);
 		}
 
-		$stored = ($outcome['stored'] ?? null);
 		$status = self::STATUS_CREATED;
 		if ($id !== null) {
 			$status = self::STATUS_OK;
 		}
 
-		$response = new JSONResponse($stored, $status);
+		$response = new JSONResponse(($outcome['stored'] ?? null), $status);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;
-	}//end write()
+	}//end writeResponse()
 
 	/**
 	 * CORS preflight handler for `/api/v1/{resource}`.
