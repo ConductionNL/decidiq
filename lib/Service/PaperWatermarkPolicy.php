@@ -179,11 +179,7 @@ class PaperWatermarkPolicy {
 	 */
 	private function restrictionRows(array $target): ?array {
 		try {
-			$rows = $this->objectService->findAll(
-				config: ['filters' => self::filtersFor(target: $target)],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$rows = $this->objectService->findAll(config: ['filters' => self::filtersFor(target: $target)], _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: confidentiality could not be read for a paper; stamping it',
