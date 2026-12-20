@@ -181,30 +181,32 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 			return ['sequence' => 0, 'assignedPerson' => '', 'label' => ''];
 		}
 
-		$active = null;
-		$pending = null;
-		foreach ($stages as $stage) {
-			if (is_array($stage) === false) {
-				continue;
-			}
+		return $this->firstLiveStage(stages: $stages);
+	}//end liveStageOf()
 
-			$status = (string)($stage['status'] ?? '');
-			if (in_array($status, self::UNFINISHED, true) === false) {
-				continue;
-			}
-
-			if ($status === 'active' && $active === null) {
-				$active = $stage;
-				continue;
-			}
-
-			if ($pending === null) {
-				$pending = $stage;
+	/**
+	 * The first active stage, else the first pending one, else null.
+	 *
+	 * @param array<int|string, mixed> $stages The route's stages.
+	 *
+	 * @return array<string, mixed>|null The live stage.
+	 */
+	private function firstLiveStage(array $stages): ?array {
+		$unfinished = array_values(
+			array_filter(
+				$stages,
+				static fn (mixed $stage): bool => is_array($stage) === true
+					&& in_array((string)($stage['status'] ?? ''), self::UNFINISHED, true) === true
+			)
+		);
+		foreach ($unfinished as $stage) {
+			if ($stage['status'] === 'active') {
+				return $stage;
 			}
 		}
 
-		return ($active ?? $pending);
-	}//end liveStageOf()
+		return ($unfinished[0] ?? null);
+	}//end firstLiveStage()
 
 	/**
 	 * The newest admissibility verdict on a subject, or null.
