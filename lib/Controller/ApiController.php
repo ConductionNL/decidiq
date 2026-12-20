@@ -225,41 +225,64 @@ class ApiController extends CorsJsonController {
 			);
 		}
 
-		// ObjectService::findAll() takes a single $config array. The previous
-		// named-argument form (register:/schema:/params:) threw "Unknown named
-		// parameter" — and `params:` was never a real key at all — so every list
-		// request fell into the catch below and returned a 500. Register/schema
-		// are read from inside `filters`; limit/offset are top-level config keys.
 		try {
-			$objectService = (new ApiObjects(container: $this->container))->objectService();
-			$offset = (($page - 1) * $limit);
-			$results = $objectService->findAll(
-				[
-					'filters' => array_merge($fieldFilters, $this->listFilters(resource: $resource, schema: $schema)),
-					'limit' => $limit,
-					'offset' => $offset,
-				]
+			$list = $this->fetchPage(
+				resource: $resource,
+				schema: $schema,
+				paging: ['filters' => $fieldFilters, 'page' => $page, 'limit' => $limit]
 			);
-			$total = $this->countOf(results: $results);
-
-			$pages = ((int)ceil((float)$total / max(1, $limit)));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController index failed', context: ['resource' => $resource, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+		}
 
 		$response = new JSONResponse(
 			[
-				'total' => $total,
+				'total' => $list['total'],
 				'page' => $page,
-				'pages' => $pages,
-				'results' => ($results ?? []),
+				'pages' => $list['pages'],
+				'results' => ($list['results'] ?? []),
 			]
 		);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;
 	}//end index()
+
+	/**
+	 * Read one page of a resource's objects and count them.
+	 *
+	 * ObjectService::findAll() takes a single $config array. The previous
+	 * named-argument form (register:/schema:/params:) threw "Unknown named
+	 * parameter", and `params:` was never a real key at all, so every list
+	 * request returned a 500. Register/schema are read from inside `filters`;
+	 * limit/offset are top-level config keys.
+	 *
+	 * @param string                                                         $resource The resource name.
+	 * @param string                                                         $schema   The schema it maps to.
+	 * @param array{filters: array<string, mixed>, page: int, limit: int} $paging   Field filters and the page asked for.
+	 *
+	 * @return array{results: mixed, total: int, pages: int} The page of results, the count and the page count.
+	 */
+	private function fetchPage(string $resource, string $schema, array $paging): array {
+		$objectService = (new ApiObjects(container: $this->container))->objectService();
+		$results       = $objectService->findAll(
+			[
+				'filters' => array_merge($paging['filters'], $this->listFilters(resource: $resource, schema: $schema)),
+				'limit' => $paging['limit'],
+				'offset' => (((int)$paging['page'] - 1) * (int)$paging['limit']),
+			]
+		);
+		$total = $this->countOf(results: $results);
+		$limit = max(1, (int)$paging['limit']);
+
+		return [
+			'results' => $results,
+			'total' => $total,
+			'pages' => intdiv(($total + $limit - 1), $limit),
+		];
+
+	}//end fetchPage()
 
 	/**
 	 * Whether the page and page size are in range: page from 1, limit 1 to 100.

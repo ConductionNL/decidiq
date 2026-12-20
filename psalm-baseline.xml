@@ -14,11 +14,6 @@
       <code><![CDATA[(array)$found->getObject()]]></code>
     </RedundantCast>
   </file>
-  <file src="lib/Controller/ApiController.php">
-    <InvalidOperand>
-      <code><![CDATA[(float)$total / max(1, $limit)]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Controller/ChangeRecommendationController.php">
     <RedundantCast>
       <code><![CDATA[(string) ($this->userSession->getUser()?->getUID() ?? '')]]></code>

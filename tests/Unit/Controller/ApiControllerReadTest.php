@@ -292,6 +292,23 @@ class ApiControllerReadTest extends TestCase {
 	}
 
 	/**
+	 * A last, partly filled page still counts as a page.
+	 *
+	 * @return void
+	 */
+	public function testIndexRoundsThePageCountUp(): void {
+		$this->signIn();
+		$this->paginate(page: '1', limit: '2');
+		$this->wireObjectService();
+		$this->objectService->listResult = [['id' => 'm-1'], ['id' => 'm-2'], ['id' => 'm-3']];
+
+		$response = $this->controller()->index(resource: 'meetings');
+
+		$this->assertSame(2, $response->getData()['pages']);
+
+	}//end testIndexRoundsThePageCountUp()
+
+	/**
 	 * A list returns the envelope and passes register, schema, limit and offset in one config.
 	 *
 	 * @return void
