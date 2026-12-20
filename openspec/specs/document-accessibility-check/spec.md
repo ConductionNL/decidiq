@@ -73,8 +73,6 @@ When an agenda, meeting, or publication payload referencing document attachments
 
 #### Scenario: Block mode refuses publication of a failing document
 
-@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testBlockRefusesAFailingDocument: 409 listing the failing document and its findings) and tests/Unit/Service/PublicationAccessibilityGateTest.php (testARefusalPublishesNothing) (phpunit)
-
 - GIVEN enforcement mode `block` and a meeting agenda whose only attachment has status `fail`
 - WHEN the secretary attempts to publish the agenda without an override
 - THEN the publication is refused with a message listing the failing document and its findings
