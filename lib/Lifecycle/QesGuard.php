@@ -85,40 +85,51 @@ class QesGuard {
 			return $this->refuse(reason: 'resolutionId is required.', missing: [], invalid: []);
 		}
 
+		$signed = $this->signedByOrNull(resolutionId: $resolutionId);
+		if ($signed === null) {
+			return $this->refuse(reason: 'Failed to inspect minutes for QES signatures.', missing: $requiredSigners, invalid: []);
+		}
+
+		return $this->verdict(verified: $this->verifySignatures(signed: $signed), requiredSigners: $requiredSigners);
+
+	}//end canConclude()
+
+	/**
+	 * The resolution's signed-by list, or null (logged) when it cannot be read.
+	 *
+	 * @param string $resolutionId The resolution UUID
+	 *
+	 * @return array<int, array<string, mixed>>|null The signed-by entries.
+	 */
+	private function signedByOrNull(string $resolutionId): ?array {
 		try {
-			$signed = $this->loadSignedBy(resolutionId: $resolutionId);
+			return $this->loadSignedBy(resolutionId: $resolutionId);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Decidiq: QesGuard could not load signed-by list',
 				['resolutionId' => $resolutionId, 'exception' => $e->getMessage()]
 			);
-			return $this->refuse(
-				reason: 'Failed to inspect minutes for QES signatures.',
-				missing: $requiredSigners,
-				invalid: []
-			);
+			return null;
 		}
+	}//end signedByOrNull()
 
-		$verified = $this->verifySignatures(signed: $signed);
+	/**
+	 * Allow when every required signer signed and every signature verified; refuse otherwise.
+	 *
+	 * @param array{present: array<string, mixed>, invalid: array<int, mixed>} $verified        The verified signatures
+	 * @param array<int, string>                                               $requiredSigners Who must have signed
+	 *
+	 * @return array{allowed: bool, reason: string, missing: array<int, string>, invalid: array<int, mixed>}
+	 */
+	private function verdict(array $verified, array $requiredSigners): array {
 		$invalid = $verified['invalid'];
 		$missing = array_values(array_diff($requiredSigners, array_keys($verified['present'])));
-
 		if ($missing !== [] || $invalid !== []) {
-			return $this->refuse(
-				reason: $this->buildReason(missing: $missing, invalid: $invalid),
-				missing: $missing,
-				invalid: $invalid
-			);
+			return $this->refuse(reason: $this->buildReason(missing: $missing, invalid: $invalid), missing: $missing, invalid: $invalid);
 		}
 
-		return [
-			'allowed' => true,
-			'reason' => 'QES present and verified.',
-			'missing' => [],
-			'invalid' => [],
-		];
-
-	}//end canConclude()
+		return ['allowed' => true, 'reason' => 'QES present and verified.', 'missing' => [], 'invalid' => []];
+	}//end verdict()
 
 	/**
 	 * Verify every persisted signature entry against the eIDAS adapter.
