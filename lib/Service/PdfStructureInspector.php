@@ -102,6 +102,8 @@ class PdfStructureInspector {
 	 * @param string $bytes The file's content.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
 	 */
 	private function inflatedStreams(string $bytes): array {
 		$streams = [];
@@ -129,15 +131,8 @@ class PdfStructureInspector {
 				continue;
 			}
 
-			// A corrupt stream makes gzuncompress() warn and return false; it is skipped.
-			set_error_handler(static fn (): bool => true);
-			try {
-				$decoded = gzuncompress($raw, $budget);
-			} finally {
-				restore_error_handler();
-			}
-
-			if ($decoded === false) {
+			$decoded = self::inflate(raw: $raw, budget: $budget);
+			if ($decoded === null) {
 				continue;
 			}
 
@@ -147,6 +142,32 @@ class PdfStructureInspector {
 
 		return $streams;
 	}//end inflatedStreams()
+
+	/**
+	 * One FlateDecode stream inflated within the budget, or null when it is
+	 * corrupt (gzuncompress() warns and returns false; the stream is skipped).
+	 *
+	 * @param string $raw    The stream's raw bytes.
+	 * @param int    $budget The bytes it may inflate to.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
+	 */
+	private static function inflate(string $raw, int $budget): ?string {
+		set_error_handler(static fn (): bool => true);
+		try {
+			$decoded = gzuncompress($raw, $budget);
+		} finally {
+			restore_error_handler();
+		}
+
+		if ($decoded === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end inflate()
 
 	/**
 	 * The document language from the catalog's /Lang, or null.
