@@ -416,31 +416,10 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 		$minutes = $this->reader->require(minutesId: $minutesId);
 
 		if (($minutes['lifecycle'] ?? 'draft') !== 'review') {
-			throw new InvalidArgumentException(
-				'Only minutes in the "review" state can be rejected.',
-				422
-			);
+			throw new InvalidArgumentException('Only minutes in the "review" state can be rejected.', 422);
 		}
 
-		$reviewComments = [];
-		if (is_array($minutes['reviewComments'] ?? null) === true) {
-			$reviewComments = $minutes['reviewComments'];
-		}
-
-		$reviewComments[] = [
-			'action' => 'rejected',
-			'comment' => trim($comment),
-			'author' => $userId,
-			'createdAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
-		];
-
-		$updated = array_merge(
-			$minutes,
-			[
-				'lifecycle' => 'draft',
-				'reviewComments' => $reviewComments,
-			]
-		);
+		$updated = self::withRejection(minutes: $minutes, rejection: ['comment' => trim($comment), 'author' => $userId]);
 
 		$saved = $objectService->saveObject(
 			object: $updated,
@@ -449,6 +428,30 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 
 		return $this->normaliseSaved(saved: $saved, fallback: $updated);
 	}//end reject()
+
+	/**
+	 * The minutes sent back to draft, with the rejection appended to its review comments.
+	 *
+	 * @param array<string, mixed>                    $minutes   The minutes in review.
+	 * @param array{comment: string, author: string} $rejection The (trimmed) comment and who rejected.
+	 *
+	 * @return array<string, mixed> The updated minutes.
+	 */
+	private static function withRejection(array $minutes, array $rejection): array {
+		$reviewComments = [];
+		if (is_array($minutes['reviewComments'] ?? null) === true) {
+			$reviewComments = $minutes['reviewComments'];
+		}
+
+		$reviewComments[] = [
+			'action' => 'rejected',
+			'comment' => $rejection['comment'],
+			'author' => $rejection['author'],
+			'createdAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
+		];
+
+		return array_merge($minutes, ['lifecycle' => 'draft', 'reviewComments' => $reviewComments]);
+	}//end withRejection()
 
 	/**
 	 * Fetch ALL objects of a given type linked to a meeting using offset-based pagination.
