@@ -227,37 +227,14 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 					continue;
 				}
 
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::TARGET_SCHEMA);
-					$objectService->saveObject(
-						object: $this->mapItem(
-							source: $source,
-							mapping: $mapping,
-							typeId: $typeId,
-							origin: $origin,
-							fallbackOrder: ($index + 1),
-							// Resolved HERE, where the service is in scope: the
-							// target property validates as a uuid and a seeded
-							// row holds a slug.
-							meeting: $this->resolveReference(
-								objectService: $objectService,
-								schema: 'meeting',
-								reference: (string)($source[$mapping['meetingField']] ?? '')
-							)
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
-					);
-					$alreadyMigrated[$origin] = true;
-					$migrated++;
-				} catch (Throwable $e) {
+				$row = ['source' => $source, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'index' => $index, 'schema' => $sourceSchema];
+				if ($this->migrateRow(objectService: $objectService, row: $row, output: $output) === false) {
 					$skipped++;
-					$output->warning('Failed to migrate a question: ' . $e->getMessage());
-					$this->logger->warning(
-						'Decidiq: agenda-item migration failed for one row',
-						['error' => $e->getMessage(), 'source' => $sourceSchema, 'origin' => $origin]
-					);
-				}//end try
+					continue;
+				}
+
+				$alreadyMigrated[$origin] = true;
+				$migrated++;
 			}//end foreach
 		}//end foreach
 
@@ -268,6 +245,54 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Save one question as an agenda item; a failure is reported and counted
+	 * as skipped by the caller.
+	 *
+	 * @param object                                                                                         $objectService OpenRegister's object service.
+	 * @param array{source: array<string, mixed>, mapping: array<string, string>, typeId: string, origin: string, index: int, schema: string} $row The source row and what was resolved for it.
+	 * @param IOutput                                                                                        $output        Repair-step output.
+	 *
+	 * @return bool True when the item was saved.
+	 *
+	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	private function migrateRow(object $objectService, array $row, IOutput $output): bool {
+		$source  = $row['source'];
+		$mapping = $row['mapping'];
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TARGET_SCHEMA);
+			$objectService->saveObject(
+				object: $this->mapItem(
+					source: $source,
+					mapping: $mapping,
+					typeId: $row['typeId'],
+					origin: $row['origin'],
+					fallbackOrder: ($row['index'] + 1),
+					// Resolved HERE, where the service is in scope: the
+					// target property validates as a uuid and a seeded
+					// row holds a slug.
+					meeting: $this->resolveReference(
+						objectService: $objectService,
+						schema: 'meeting',
+						reference: (string)($source[$mapping['meetingField']] ?? '')
+					)
+				),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+			);
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a question: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: agenda-item migration failed for one row',
+				['error' => $e->getMessage(), 'source' => $row['schema'], 'origin' => $row['origin']]
+			);
+			return false;
+		}//end try
+
+		return true;
+	}//end migrateRow()
 
 	/**
 	 * Source rows already copied, keyed by their origin identifier.
