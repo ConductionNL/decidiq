@@ -79,30 +79,12 @@ class PlannedAgendaItemRulesGuardListener implements IEventListener {
 			return;
 		}
 
-		$old    = [];
-		$entity = null;
-		if ($event instanceof ObjectCreatingEvent) {
-			$entity = $event->getObject();
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-			$before = $event->getOldObject();
-			if (is_object($before) === true) {
-				$old = (new EntityPayloadReader())->payloadOf(entity: $before);
-			}
-		}
-
-		if (is_object($entity) === false) {
+		$payloads = $this->payloads(event: $event);
+		if ($payloads === null) {
 			return;
 		}
 
-		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->isAnotherSchema(row: $row) === true) {
-			return;
-		}
-
-		$message = $this->refusal(row: $row, old: $old);
+		$message = $this->refusal(row: $payloads['row'], old: $payloads['old']);
 		if ($message === null) {
 			return;
 		}
@@ -110,6 +92,62 @@ class PlannedAgendaItemRulesGuardListener implements IEventListener {
 		$event->setErrors(['message' => $message]);
 		$event->stopPropagation();
 	}//end handle()
+
+	/**
+	 * The item as it would be saved and as it was, or null when it is not an item.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 *
+	 * @return array{row: array<string, mixed>, old: array<string, mixed>}|null
+	 */
+	private function payloads(ObjectCreatingEvent|ObjectUpdatingEvent $event): ?array {
+		$entity = $this->savedEntity(event: $event);
+		if (is_object($entity) === false) {
+			return null;
+		}
+
+		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		if ($this->isAnotherSchema(row: $row) === true) {
+			return null;
+		}
+
+		return ['row' => $row, 'old' => $this->oldPayload(event: $event)];
+	}//end payloads()
+
+	/**
+	 * The item as it was before an update; nothing on a create.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function oldPayload(ObjectCreatingEvent|ObjectUpdatingEvent $event): array {
+		if ($event instanceof ObjectCreatingEvent) {
+			return [];
+		}
+
+		$before = $event->getOldObject();
+		if (is_object($before) === false) {
+			return [];
+		}
+
+		return (new EntityPayloadReader())->payloadOf(entity: $before);
+	}//end oldPayload()
+
+	/**
+	 * The object the event would save.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 *
+	 * @return mixed
+	 */
+	private function savedEntity(ObjectCreatingEvent|ObjectUpdatingEvent $event): mixed {
+		if ($event instanceof ObjectUpdatingEvent) {
+			return $event->getNewObject();
+		}
+
+		return $event->getObject();
+	}//end savedEntity()
 
 	/**
 	 * Why the item may not be saved, or null when it may.
