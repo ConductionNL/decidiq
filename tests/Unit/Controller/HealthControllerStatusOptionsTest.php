@@ -147,6 +147,7 @@ class HealthControllerStatusOptionsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.5
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-health-check-shows-degraded-state
 	 */
 	public function testDegradedBodyReportsTheInstalledVersion(): void {
 		$this->config->method('getSystemValueString')->willReturn('');

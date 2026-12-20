@@ -601,6 +601,39 @@ class OriControllerTest extends TestCase {
 	}//end testOrganizationsListIsNotLifecycleFiltered()
 
 	/**
+	 * Scenario: ORI organizations endpoint returns JSON-LD. The list answers
+	 * application/ld+json with an @context, and every governance body is an
+	 * ORI Organization with its own @context, @type and fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md
+	 */
+	public function testOriOrganizationsEndpointReturnsJsonLd(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				$this->makeEntity(data: ['uuid' => 'gb-1', 'name' => 'Gemeenteraad']),
+				$this->makeEntity(data: ['uuid' => 'gb-2', 'name' => 'College van B&W']),
+			]
+		);
+
+		$response = $this->controller->index(resource: 'organizations');
+		$data     = $response->getData();
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 'application/ld+json', actual: $this->controllerHeaders($response)['Content-Type']);
+		self::assertArrayHasKey(key: '@context', array: $data);
+		self::assertSame(expected: 2, actual: $data['count']);
+		foreach ($data['items'] as $index => $item) {
+			self::assertArrayHasKey(key: '@context', array: $item);
+			self::assertSame(expected: 'Organization', actual: $item['@type']);
+			self::assertSame(expected: ['gb-1', 'gb-2'][$index], actual: $item['id']);
+			self::assertSame(expected: ['Gemeenteraad', 'College van B&W'][$index], actual: $item['name']);
+		}
+
+	}//end testOriOrganizationsEndpointReturnsJsonLd()
+
+	/**
 	 * A scheduled public meeting is listed and served; a draft one is not (REQ-ORI-008).
 	 *
 	 * @return void

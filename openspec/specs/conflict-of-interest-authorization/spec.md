@@ -17,6 +17,9 @@ user) MUST NOT be sufficient authorization for recording a declaration about ano
 - **THEN** the declaration is recorded (`201 Created`)
 
 #### Scenario: Chair records a declaration on behalf of another member
+
+@e2e exclude a server-side authorization rule; proven by tests/Unit/Service/ConflictOfInterestServiceTest.php (testDeclareAllowsChairOnBehalfOfAnotherMember) and tests/Unit/Controller/ConflictOfInterestControllerTest.php (testDeclareSucceedsReturns201) (phpunit)
+
 - **GIVEN** an authenticated user who is chair of the relevant meeting's GovernanceBody
 - **WHEN** the chair calls `POST /api/conflicts` with `membershipId = B` (not the chair)
 - **THEN** the declaration is recorded (`201 Created`)

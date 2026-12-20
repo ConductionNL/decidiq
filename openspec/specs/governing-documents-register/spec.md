@@ -94,6 +94,8 @@ The system MUST resolve, for any GoverningDocument and any date X, which Governi
 
 #### Scenario: No version in force before the first inwerkingtreding
 
+@e2e exclude a consolidation service answer; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testBeforeTheFirstEffectiveDateNoVersionIsInForce) (phpunit)
+
 - GIVEN the same GoverningDocument
 - WHEN the resolution is asked for date 1985-01-01
 - THEN it MUST return "no version in force"

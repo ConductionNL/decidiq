@@ -324,6 +324,31 @@ class MotionCoauthorControllerTest extends TestCase {
 	}//end testUpdateTextForwardsBodyAndReturnsMotion()
 
 	/**
+	 * Scenario: Non-author cannot edit motion text. The service's refusal of a
+	 * caller who is not an author answers 403.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p4-collaboration/spec.md
+	 */
+	public function testUpdateTextByANonAuthorIs403(): void {
+		$this->signIn(uid: 'buitenstaander');
+		$this->request->method('getParam')->willReturnMap(
+			[
+				['text', '', 'Gekaapt.'],
+				['summary', '', ''],
+			]
+		);
+		$this->coauthorService->method('updateMotionText')
+			->willThrowException(new \InvalidArgumentException('You may not change this motion.'));
+
+		$response = $this->controller->updateText(id: 'motion-1');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+
+	}//end testUpdateTextByANonAuthorIs403()
+
+	/**
 	 * A concurrent-edit rejection on updateText is 409 — NOT the 404 the same
 	 * RuntimeException maps to on the coauthor routes. The client needs the two
 	 * apart to decide between "reload and merge" and "this motion is gone".

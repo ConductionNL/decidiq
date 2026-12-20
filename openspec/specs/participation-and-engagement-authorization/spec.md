@@ -56,6 +56,8 @@ open round.
 
 #### Scenario: Vote in an open round still succeeds
 
+@e2e exclude a server-side window check; proven by tests/Unit/Service/ParticipationAdvisoryVoteWindowTest.php (testVoteAcceptedWhileTheRoundIsOpen: validated proposal, voting round with a future deadline, the tally is returned) (phpunit)
+
 - **GIVEN** a `validated` `BudgetProposal` in a round with `status: "voting"` and a future
   `votingDeadline`
 - **WHEN** an authenticated citizen casts a `voor` vote
@@ -73,12 +75,16 @@ another participant's data or an error that discloses one.
 
 #### Scenario: Chair lists the whole meeting
 
+@e2e exclude an API answer; proven by tests/Unit/Controller/EngagementControllerTest.php (testIndexReturnsTheWholeMeetingForTheChair) (phpunit)
+
 - **GIVEN** an authenticated user holding the `chair` role on meeting `M`, which has
   engagement records for five participants
 - **WHEN** they call `GET /api/engagement?meeting=M`
 - **THEN** all five records are returned
 
 #### Scenario: Plain participant sees only their own record
+
+@e2e exclude a server-side read narrowing; proven by tests/Unit/Controller/EngagementControllerTest.php (testIndexNarrowsAPlainParticipantToTheirOwnRecord) (phpunit)
 
 - **GIVEN** an authenticated user linked to participant `P`, with no chair/secretary role on
   meeting `M` and no admin rights, and `M` has records for `P` and for `Q`

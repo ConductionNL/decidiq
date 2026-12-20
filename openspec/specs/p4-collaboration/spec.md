@@ -381,6 +381,9 @@ co-authors on a Motion via the CoauthorList component. Co-authors SHALL be store
 political endorsers only.
 
 #### Scenario: Co-author added to motion
+
+@e2e exclude a service write with no screen of its own; proven by tests/Unit/Service/MotionCoauthoringScenariosTest.php (testCoAuthorAddedToMotion: coAuthors holds B, and B then edits the text) (phpunit)
+
 - **GIVEN** a Motion in `lifecycle: draft` with a proposer
 - **WHEN** the proposer adds Person B as a co-author
 - **THEN** Person B is added to `Motion.coAuthors`
@@ -400,12 +403,18 @@ text at that point, and an optional change summary. Motion editing SHALL be lock
 `lifecycle` advances beyond `draft`.
 
 #### Scenario: Co-author edit captured in version history
+
+@e2e exclude a service write with no screen of its own; proven by tests/Unit/Service/MotionCoauthoringScenariosTest.php (testCoAuthorEditCapturedInVersionHistory) (phpunit)
+
 - **GIVEN** a Motion in `lifecycle: draft` with co-author C
 - **WHEN** C updates the motion text
 - **THEN** the new text is persisted
 - **THEN** a version snapshot is appended to `versionHistory` with C as author and current timestamp
 
 #### Scenario: Non-author cannot edit motion text
+
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/MotionCoauthoringScenariosTest.php (testNonAuthorCannotEditMotionText: refused, nothing saved) and tests/Unit/Controller/MotionCoauthorControllerTest.php (testUpdateTextByANonAuthorIs403) (phpunit)
+
 - **GIVEN** a Motion in `lifecycle: draft`
 - **WHEN** an authenticated user not in `coAuthors` and not the proposer attempts to update `text`
 - **THEN** the system returns HTTP 403

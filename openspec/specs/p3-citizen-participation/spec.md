@@ -28,14 +28,23 @@ Residents SHALL find the motions they can advise on through decidiq's portal con
 The system SHALL let a signed-in resident cast a `CitizenVote` (`schema:VoteAction`) on a motion as an OpenRegister object (the portal's Give your advice on this motion action, REQ-CAV-002). Before the row is persisted decidiq SHALL refuse it, whatever path it arrives by (`PortalCreateOpenParentGuardListener` and `MotionAdviceGuard`), when the motion's advisory vote is not open, when the value is not `voor`, `tegen` or `onthoud`, or when the same resident already advised on that motion. The voter is the session's account, never a value the request claims. There is no app-local `/api/citizens/motions/{motionId}/votes` route.
 
 #### Scenario: Citizen successfully casts a vote
+
+@e2e exclude server-side guard on the stored row, the portal's create action has no decidiq screen; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testMotionAdviceWhileOpenAllowed) and tests/Unit/Listener/MotionAdviceGuardTest.php (testRefusesAResidentVotingUnderAnotherVoterId, testAcceptsTheResidentAsHerselfAnAdminPaperVoteAndAWriteWithoutSession) (phpunit)
+
 - **WHEN** a signed-in resident creates a citizen vote `{ "voteValue": "voor" }` on a motion whose advisory vote is open
 - **THEN** the CitizenVote object is stored with the resident as voter
 
 #### Scenario: Duplicate vote rejected
+
+@e2e exclude server-side refusal before the row is persisted; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testSecondMotionAdviceBySameResidentRejected) and tests/Unit/Listener/MotionAdviceGuardTest.php (testRefusesASecondVoteFromTheSameVoter) (phpunit)
+
 - **WHEN** the same resident tries to cast a second vote on the same motion
 - **THEN** the vote is refused with "You have already given your advice on this motion" and nothing is stored
 
 #### Scenario: Vote rejected after deadline
+
+@e2e exclude server-side refusal on any write path; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testMotionAdviceWhenNotOpenRejected: closed, not-open and unset) (phpunit)
+
 - **WHEN** a vote reaches OpenRegister for a motion whose advisory vote is not open (closed, or never opened)
 - **THEN** it is refused and nothing is stored
 
@@ -211,6 +220,9 @@ When staff publish a closed round's results (`POST /api/participation/budgets/{b
 Published `PublicConsultation` objects SHALL be readable by the public through OpenRegister's object API (public-group read rule on `publicationDate <= $now`), each with `title`, `description`, `submissionDeadline`, `status` and `submissionCount`. decidiq SHALL NOT serve an app-local `/api/citizens/consultations` endpoint.
 
 #### Scenario: Active consultations listed
+
+@e2e exclude a read through OpenRegister's object API, no decidiq screen; proven by tests/Unit/Settings/PublicConsultationRegisterTest.php (testActiveConsultationsListed: the shipped public read rule matches publicationDate <= now, with the listed fields) (phpunit)
+
 - **WHEN** an unauthenticated caller lists `public-consultation` objects through the OpenRegister object API, sorted by `submissionDeadline` descending
 - **THEN** HTTP 200 is returned with the published open and recently-closed consultations
 
@@ -220,6 +232,9 @@ Published `PublicConsultation` objects SHALL be readable by the public through O
 The system SHALL allow citizens to submit feedback (a `ConsultationReaction`) on an open consultation via `POST /api/participation/consultations/{consultationId}/reactions` (signed in) or, when the consultation allows anonymous reactions, `POST /api/participation/public/consultations/{consultationId}/reactions` (rate-limited). After the `submissionDeadline` the system SHALL reject new submissions. Feedback becomes public only when staff approved it and published it (`POST /api/participation/reactions/{reactionId}/approve` and `.../publish`); the public reads it through OpenRegister's object API.
 
 #### Scenario: Anonymous feedback submitted before deadline
+
+@e2e exclude anonymous intake endpoint, no screen; proven by tests/Unit/Controller/ParticipationAnonymousReactionTest.php (testAnonymousReactionReturns201AndCarriesNoUserIdentity) and tests/Unit/Service/ReactionIntakeServiceTest.php (testAnonymousAlwaysPendingPseudonymous: moderationStatus pending) (phpunit)
+
 - **WHEN** an unauthenticated POST with feedback content is sent to the public reaction intake of a consultation that allows anonymous reactions, before `submissionDeadline`
 - **THEN** HTTP 201 is returned and the reaction enters the moderation queue
 
@@ -483,10 +498,16 @@ The `Meeting` schema definition in `decidesk_register.json` SHALL include `isPub
 - **THEN** those meetings behave as `isPublic: false` (staff-only) — no change in behavior
 
 #### Scenario: Governance body sets default publication policy
+
+@e2e exclude a create-time default filled server-side, no screen of its own; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testAPublicBodyMakesANewMeetingPublic) (phpunit)
+
 - **WHEN** a governance body configures `publishingPolicy: "public"` in GovernanceBody settings
 - **THEN** new meetings created for that body default to `isPublic: true`
 
 #### Scenario: An entered public flag wins over the body's policy
+
+@e2e exclude a create-time default filled server-side, no screen of its own; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testAnEnteredFlagOrAStaffBodyKeepsTheMeetingAsIs) (phpunit)
+
 - **WHEN** staff create a meeting for a body with `publishingPolicy: "public"` and enter `isPublic: false`
 - **THEN** the meeting is saved with `isPublic: false`
 
@@ -616,6 +637,9 @@ pipelinq-sourced responses where present.
 - THEN `awardedTo` is set and the status advances to `awarded`, treated as a decision outcome.
 
 #### Scenario: Authoring and bidding are out of scope
+
+@e2e exclude a property of the shipped schema, not of a page; proven by tests/Unit/Settings/PublicConsultationRegisterTest.php (testAuthoringAndBiddingAreOutOfScope) (phpunit)
+
 - GIVEN a tender consultation
 - WHEN a user looks for tender-document authoring or bid submission
 - THEN decidiq does not provide them; the schema carries a `procestProcessRef` link-back field for

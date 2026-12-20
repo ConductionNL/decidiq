@@ -45,6 +45,8 @@ ref); `GovernanceBody.bodyType` value `political-group`,
 - **THEN** every pre-existing object still validates against its schema and no property was removed or renamed
 
 #### Scenario: New enum values are accepted
+
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Settings/OriAdoptionRegisterTest.php (testNewEnumValuesAreAcceptedBesideTheOldOnes) (phpunit)
 - **GIVEN** the updated register is active
 - **WHEN** a Meeting is written with `lifecycle: cancelled` and `meetingType: informational-session`, and a GovernanceBody with `bodyType: political-group`
 - **THEN** both writes succeed with HTTP 201/200 and no validation error
@@ -79,6 +81,8 @@ never modify or delete the source register.
 - **THEN** the object is reported as unresolvable (and fails the run in strict mode) instead of being silently skipped or imported with a null meeting
 
 #### Scenario: Rollback removes only imported objects
+
+@e2e exclude an import rollback with no screen; proven by tests/Unit/Service/Ori/OriImportServiceTest.php (testRollbackDeletesOnlyImportedObjectsAndNeverTheSource) (phpunit)
 - **GIVEN** a completed import and pre-existing native decidiq objects
 - **WHEN** `occ decidiq:import-ori --rollback` runs
 - **THEN** exactly the objects tagged `ori:*` are deleted and every native object survives

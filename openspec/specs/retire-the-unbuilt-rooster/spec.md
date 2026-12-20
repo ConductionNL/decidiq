@@ -42,6 +42,8 @@ Both were a projection whose generator was never written, and `position-hold` re
 
 #### Scenario: No position hold is invented
 
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateTermRulesToPositionTypesTest.php (testNoPositionHoldIsInventedFromTheProjection) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding seeded rooster rows
 - **THEN** no position hold is created from them
 
