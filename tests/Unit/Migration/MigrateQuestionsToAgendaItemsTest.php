@@ -80,6 +80,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 					'subject' => 'Opvangcapaciteit',
 					'rationale' => 'Graag inzicht.',
 					'questionNumber' => 'MV-2026-004',
+					'submitter' => 'raadslid-jansen',
 					'politicalGroup' => 'fractie-a',
 					'governanceBody' => 'raad',
 					'targetMeeting' => 'meeting-1',
@@ -110,6 +111,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 		// 🔑 THE DISTINCTIVE FIELDS MOVE, THEY ARE NOT DROPPED. Collapsing the
 		// schema is only non-destructive if what made it distinctive survives.
 		self::assertSame(expected: 'MV-2026-004', actual: $item['typeFields']['questionNumber']);
+		self::assertSame(expected: 'raadslid-jansen', actual: $item['typeFields']['submitter']);
 		self::assertSame(expected: 'fractie-a', actual: $item['typeFields']['politicalGroup']);
 		self::assertSame(expected: 'answered', actual: $item['typeFields']['lifecycle']);
 		self::assertSame(expected: 'mv-1', actual: $item['typeFields']['migratedFromObject']);
