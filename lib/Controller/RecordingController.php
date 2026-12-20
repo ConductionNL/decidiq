@@ -107,7 +107,7 @@ class RecordingController extends Controller {
 		}
 
 		try {
-			$slice = $this->slice(transcriptId: $transcriptId);
+			$slice = $this->withBody(slice: $this->slice(transcriptId: $transcriptId));
 		} catch (MissingObjectException | RuntimeException | \OCP\Files\NotFoundException $e) {
 			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], self::STATUS_NOT_FOUND);
 		}
@@ -120,12 +120,12 @@ class RecordingController extends Controller {
 	}//end play()
 
 	/**
-	 * The requested byte range of the transcript's recording, copied into a
-	 * stream, or a 416 response when the range cannot be satisfied.
+	 * The requested byte span of the transcript's recording, or a 416
+	 * response when the range cannot be satisfied.
 	 *
 	 * @param string $transcriptId UUID of the transcript
 	 *
-	 * @return Response|array{file: mixed, size: int, partial: bool, first: int, last: int, body: resource}
+	 * @return Response|array{file: mixed, size: int, partial: bool, span: array{0: int, 1: int}}
 	 */
 	private function slice(string $transcriptId): Response|array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
@@ -136,17 +136,29 @@ class RecordingController extends Controller {
 			return new Response(self::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
 		}
 
-		[$first, $last] = ($range ?? [0, ($size - 1)]);
-
 		return [
 			'file' => $file,
 			'size' => $size,
 			'partial' => ($range !== null),
-			'first' => $first,
-			'last' => $last,
-			'body' => $this->copyRange(file: $file, span: [$first, $last]),
+			'span' => ($range ?? [0, ($size - 1)]),
 		];
 	}//end slice()
+
+	/**
+	 * A slice with its bytes copied into a stream; a response passes through.
+	 *
+	 * @param Response|array{file: mixed, size: int, partial: bool, span: array{0: int, 1: int}} $slice The slice
+	 *
+	 * @return Response|array{file: mixed, size: int, partial: bool, span: array{0: int, 1: int}, body: mixed}
+	 */
+	private function withBody(Response|array $slice): Response|array {
+		if ($slice instanceof Response) {
+			return $slice;
+		}
+
+		$slice['body'] = $this->copyRange(file: $slice['file'], span: $slice['span']);
+		return $slice;
+	}//end withBody()
 
 	/**
 	 * Copy a byte span of a file into a rewound temporary stream.
@@ -154,7 +166,7 @@ class RecordingController extends Controller {
 	 * @param \OCP\Files\File $file The recording
 	 * @param array{0: int, 1: int} $span The first and last byte
 	 *
-	 * @return resource
+	 * @return mixed The stream
 	 */
 	private function copyRange($file, array $span) {
 		[$first, $last] = $span;
@@ -173,20 +185,21 @@ class RecordingController extends Controller {
 	/**
 	 * Stream a slice: the whole recording (200) or a range of it (206).
 	 *
-	 * @param array{file: mixed, size: int, partial: bool, first: int, last: int, body: resource} $slice The slice
+	 * @param array{file: mixed, size: int, partial: bool, span: array{0: int, 1: int}, body: mixed} $slice The slice
 	 *
 	 * @return StreamResponse
 	 */
 	private function respond(array $slice): StreamResponse {
+		[$first, $last] = $slice['span'];
 		$headers = [
 			'Content-Type' => $slice['file']->getMimeType(),
-			'Content-Length' => (string)($slice['last'] - $slice['first'] + 1),
+			'Content-Length' => (string)($last - $first + 1),
 			'Accept-Ranges' => 'bytes',
 		];
 		$status = self::STATUS_OK;
 		if ($slice['partial'] === true) {
 			$status = self::STATUS_PARTIAL_CONTENT;
-			$headers['Content-Range'] = 'bytes '.$slice['first'].'-'.$slice['last'].'/'.$slice['size'];
+			$headers['Content-Range'] = 'bytes '.$first.'-'.$last.'/'.$slice['size'];
 		}
 
 		return new StreamResponse($slice['body'], $status, $headers);
