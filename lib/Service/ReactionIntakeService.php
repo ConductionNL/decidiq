@@ -409,43 +409,66 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function incrementConsultationSubmissionCount(array $reaction, mixed $objectService): void {
-		$relations = $reaction['relations'] ?? [];
-		$consultationId = null;
-		foreach ((array)$relations as $rel) {
-			if (is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true) {
-				$consultationId = (string)$rel['id'];
-				break;
-			}
-		}
-
+		$consultationId = $this->consultationIdOf(reaction: $reaction);
 		if ($consultationId === null) {
 			return;
 		}
 
 		try {
-			$consultationEntity = $objectService->find(
-				id: $consultationId,
-				options: (new RegisterOptions())->find(schema: 'public-consultation')
-			);
-			if ($consultationEntity === null) {
-				return;
-			}
-
-			$consultation = $consultationEntity->jsonSerialize();
-			$consultation['submissionCount'] = ((int)($consultation['submissionCount'] ?? 0)) + 1;
-			$objectService->saveObject(
-				object: $consultation,
-				options: (new RegisterOptions())->save(schema: 'public-consultation'),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->bumpSubmissionCount(consultationId: $consultationId, objectService: $objectService);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ReactionIntakeService: could not increment consultation submissionCount: ' . $e->getMessage()
 			);
-		}//end try
+		}
 
 	}//end incrementConsultationSubmissionCount()
+
+	/**
+	 * Resolve the public-consultation id from a reaction's relations.
+	 *
+	 * @param array<string,mixed> $reaction The reaction.
+	 *
+	 * @return string|null The consultation id, or null when none is related.
+	 */
+	private function consultationIdOf(array $reaction): ?string {
+		foreach ((array)($reaction['relations'] ?? []) as $rel) {
+			if (is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true) {
+				return (string)$rel['id'];
+			}
+		}
+
+		return null;
+
+	}//end consultationIdOf()
+
+	/**
+	 * Add one to a consultation's submissionCount and save it.
+	 *
+	 * @param string $consultationId The consultation id.
+	 * @param mixed  $objectService  The OR object service.
+	 *
+	 * @return void
+	 */
+	private function bumpSubmissionCount(string $consultationId, mixed $objectService): void {
+		$consultationEntity = $objectService->find(
+			id: $consultationId,
+			options: (new RegisterOptions())->find(schema: 'public-consultation')
+		);
+		if ($consultationEntity === null) {
+			return;
+		}
+
+		$consultation = $consultationEntity->jsonSerialize();
+		$consultation['submissionCount'] = ((int)($consultation['submissionCount'] ?? 0)) + 1;
+		$objectService->saveObject(
+			object: $consultation,
+			options: (new RegisterOptions())->save(schema: 'public-consultation'),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+	}//end bumpSubmissionCount()
 
 	/**
 	 * Reject a pending reaction (staff action).
