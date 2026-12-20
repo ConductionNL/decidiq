@@ -174,8 +174,19 @@ class TranscriptRetentionJob extends TimedJob {
 			return $currentState;
 		}
 
-		$policy = $this->duePolicy(objectService: $objectService, ask: ['meeting' => $meeting, 'meetingId' => $meetingId, 'now' => $now]);
-		if ($policy === null) {
+		$approvedAt = $this->resolveMinutesApprovedAt(objectService: $objectService, meetingId: $meetingId);
+		if ($approvedAt === null) {
+			// Minutes not approved yet — retention window has not started.
+			return $currentState;
+		}
+
+		[$policy, $days] = $this->resolveBodyPolicy(objectService: $objectService, meeting: $meeting);
+		if ($policy === 'keep') {
+			return $currentState;
+		}
+
+		$threshold = $approvedAt->modify('+' . $days . ' days');
+		if ($now < $threshold) {
 			return $currentState;
 		}
 
@@ -190,56 +201,6 @@ class TranscriptRetentionJob extends TimedJob {
 		}
 
 		$transcript['retentionState'] = $currentState;
-		$this->saveTranscript(objectService: $objectService, transcript: $transcript);
-
-		$this->appendAudit(meetingId: $meetingId, deleted: $deleted, policy: $policy);
-
-		return $currentState;
-	}//end enforceForTranscript()
-
-	/**
-	 * The body's retention policy when the transcript's retention window has
-	 * passed, else null (minutes not approved, policy keep, or still inside
-	 * the window).
-	 *
-	 * @param object              $objectService The OR ObjectService.
-	 * @param array<string,mixed> $ask           The transcript's meeting (meeting), its id (meetingId) and the current time (now).
-	 *
-	 * @return string|null The policy to enforce now, or null.
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md
-	 */
-	private function duePolicy(object $objectService, array $ask): ?string {
-		$approvedAt = $this->resolveMinutesApprovedAt(objectService: $objectService, meetingId: $ask['meetingId']);
-		if ($approvedAt === null) {
-			// Minutes not approved yet — retention window has not started.
-			return null;
-		}
-
-		[$policy, $days] = $this->resolveBodyPolicy(objectService: $objectService, meeting: $ask['meeting']);
-		if ($policy === 'keep') {
-			return null;
-		}
-
-		$threshold = $approvedAt->modify('+' . $days . ' days');
-		if ($ask['now'] < $threshold) {
-			return null;
-		}
-
-		return $policy;
-	}//end duePolicy()
-
-	/**
-	 * Save a transcript after its retention state advanced.
-	 *
-	 * @param object              $objectService The OR ObjectService.
-	 * @param array<string,mixed> $transcript    The Transcript object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md
-	 */
-	private function saveTranscript(object $objectService, array $transcript): void {
 		$objectService->saveObject(
 			object: $transcript,
 			options: new ObjectSaveOptions(
@@ -247,7 +208,11 @@ class TranscriptRetentionJob extends TimedJob {
 				uuid: $this->objectId(object: $transcript)
 			)
 		);
-	}//end saveTranscript()
+
+		$this->appendAudit(meetingId: $meetingId, deleted: $deleted, policy: $policy);
+
+		return $currentState;
+	}//end enforceForTranscript()
 
 	/**
 	 * Delete the files the policy calls for and advance the retention state.
