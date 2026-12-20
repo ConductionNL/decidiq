@@ -354,15 +354,32 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 		}
 
 		foreach ($candidates as $value) {
-			if (is_array($value) === true) {
-				$value = ($value['id'] ?? ($value[0] ?? null));
-			}
-
-			if (is_string($value) === true && $value !== '') {
-				return $value;
+			$reference = $this->referenceOf(value: $value);
+			if ($reference !== '') {
+				return $reference;
 			}
 		}
 
 		return null;
 	}//end extractRelation()
+
+	/**
+	 * A relation value as a reference: a string as is, a list or object by
+	 * its id or first entry, anything else as ''.
+	 *
+	 * @param mixed $value The relation value
+	 *
+	 * @return string
+	 */
+	private function referenceOf(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? ($value[0] ?? null));
+		}
+
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return $value;
+	}//end referenceOf()
 }//end class
