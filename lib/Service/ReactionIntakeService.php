@@ -143,15 +143,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		$body = $this->validBody(body: $body);
 
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
-		if ($entity === null) {
-			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
-		}
-
-		$consultation = $entity->jsonSerialize();
-
-		// Server-side window guard (open + future deadline), independent of stored status.
-		$this->lifecycleService->assertConsultationAcceptsSubmissions(consultation: $consultation);
+		$consultation  = $this->openConsultation(objectService: $objectService, consultationId: $consultationId);
 
 		$isAnonymous = $this->anonymousAllowedOrRefused(consultation: $consultation, ncUid: $ncUid);
 
@@ -190,6 +182,32 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		return $result;
 	}//end submitReaction()
+
+	/**
+	 * A consultation whose window accepts reactions.
+	 *
+	 * The window guard (open + future deadline) runs server-side,
+	 * independent of the stored status.
+	 *
+	 * @param object $objectService  OpenRegister's ObjectService.
+	 * @param string $consultationId The PublicConsultation UUID.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the consultation is not found.
+	 * @throws ParticipationWindowClosedException When its window is closed.
+	 */
+	private function openConsultation(object $objectService, string $consultationId): array {
+		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
+		if ($entity === null) {
+			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
+		}
+
+		$consultation = $entity->jsonSerialize();
+		$this->lifecycleService->assertConsultationAcceptsSubmissions(consultation: $consultation);
+
+		return $consultation;
+	}//end openConsultation()
 
 	/**
 	 * Import one response of the consultation's intake form as a reaction.
