@@ -183,18 +183,8 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 				return $refusal;
 			}
 
-			$response = self::anonymousResponse(
-				responseToken: $this->responseToken(participantId: $participantId, evaluationId: $evaluationId),
-				evaluationId: $evaluationId
-			);
-			$response['answers'] = $this->sanitiseAnswers(answers: $answers);
-
-			$objectService->setRegister('decidiq');
-			$objectService->setSchema('evaluation-response');
-			$saved = $objectService->saveObject(
-				object: $response,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'evaluation-response'))
-			);
+			$response = $this->buildResponse(submission: ['evaluationId' => $evaluationId, 'participantId' => $participantId, 'answers' => $answers]);
+			$saved    = $this->saveResponse(objectService: $objectService, response: $response);
 
 			// Completion tracking lives on the BoardEvaluation roster, entirely
 			// separate from the response content saved above.
@@ -210,6 +200,43 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		}//end try
 
 	}//end submitResponse()
+
+	/**
+	 * The response row for a submission: the opaque token, the evaluation and the sanitised answers.
+	 *
+	 * @param array{evaluationId: string, participantId: string, answers: array<int, array<string,mixed>>} $submission The submission.
+	 *
+	 * @return array<string, mixed> The response row (it never carries the participant id).
+	 */
+	private function buildResponse(array $submission): array {
+		$response = self::anonymousResponse(
+			responseToken: $this->responseToken(participantId: $submission['participantId'], evaluationId: $submission['evaluationId']),
+			evaluationId: $submission['evaluationId']
+		);
+		$response['answers'] = $this->sanitiseAnswers(answers: $submission['answers']);
+
+		return $response;
+
+	}//end buildResponse()
+
+	/**
+	 * Save a response row in the evaluation-response schema.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $response      The response row.
+	 *
+	 * @return mixed What OpenRegister returned.
+	 */
+	private function saveResponse(object $objectService, array $response): mixed {
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('evaluation-response');
+
+		return $objectService->saveObject(
+			object: $response,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'evaluation-response'))
+		);
+
+	}//end saveResponse()
 
 	/**
 	 * The response row, keyed on the opaque token (never the participant id).
