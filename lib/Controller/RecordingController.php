@@ -114,23 +114,28 @@ class RecordingController extends Controller {
 				return new Response(Http::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
 			}
 
-			[$first, $last] = ($range ?? [0, ($size - 1)]);
-			$stream = $file->fopen('r');
-			if ($first > 0) {
-				fseek($stream, $first);
-			}
-
-			$length = ($last - $first + 1);
-			$body = fopen('php://temp', 'w+');
-			stream_copy_to_stream($stream, $body, $length);
-			rewind($body);
+			return $this->streamed(file: $file, range: $range);
 		} catch (MissingObjectException | \RuntimeException | \OCP\Files\NotFoundException $e) {
 			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], Http::STATUS_NOT_FOUND);
 		}//end try
+	}//end play()
 
+	/**
+	 * The recording, whole (200) or the requested byte range (206).
+	 *
+	 * @param \OCP\Files\File      $file  The recording file
+	 * @param array{int, int}|null $range The first and last byte asked for, or null for all
+	 *
+	 * @return StreamResponse
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
+	 */
+	private function streamed($file, ?array $range): StreamResponse {
+		$size = (int)$file->getSize();
+		[$first, $last] = ($range ?? [0, ($size - 1)]);
 		$headers = [
 			'Content-Type' => $file->getMimeType(),
-			'Content-Length' => (string)$length,
+			'Content-Length' => (string)($last - $first + 1),
 			'Accept-Ranges' => 'bytes',
 		];
 		$status = Http::STATUS_OK;
@@ -139,6 +144,29 @@ class RecordingController extends Controller {
 			$headers['Content-Range'] = 'bytes '.$first.'-'.$last.'/'.$size;
 		}
 
-		return new StreamResponse($body, $status, $headers);
-	}//end play()
+		return new StreamResponse($this->bytes(file: $file, span: [$first, $last]), $status, $headers);
+	}//end streamed()
+
+	/**
+	 * A seekable copy of the bytes first..last of the recording.
+	 *
+	 * @param \OCP\Files\File $file The recording file
+	 * @param array{int, int}  $span The first and last byte
+	 *
+	 * @return resource|false
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
+	 */
+	private function bytes($file, array $span) {
+		[$first, $last] = $span;
+		$stream = $file->fopen('r');
+		if ($first > 0) {
+			fseek($stream, $first);
+		}
+
+		$body = fopen('php://temp', 'w+');
+		stream_copy_to_stream($stream, $body, ($last - $first + 1));
+		rewind($body);
+		return $body;
+	}//end bytes()
 }//end class
