@@ -26,6 +26,7 @@ A single `src/assets/nl-design.css` file SHALL map government NL Design System t
 - **THEN** it contains at minimum `--nldesign-color-brand-1` mapped to `var(--color-primary)`
 
 ---
+@e2e exclude a source file with no screen of its own; proven by tests/Unit/Frontend/NlDesignTokenFileTest.php (testTheTokenFileMapsTheBrandColourToThePrimaryColour: src/assets/nl-design.css ships and maps --nldesign-color-brand-1 to var(--color-primary)) (phpunit)
 
 ### Requirement: REQ-THM-003 Theme survives Nextcloud dark mode toggle
 All UI elements SHALL remain readable and correctly themed when the Nextcloud user switches between light and dark mode, because Nextcloud CSS variables automatically switch.
