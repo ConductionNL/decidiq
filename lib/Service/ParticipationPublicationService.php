@@ -733,11 +733,9 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 */
 	private function resolveGovernanceBodyId(array $object): ?string {
 		foreach (($object['relations'] ?? []) as $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === 'governance-body') {
-				$id = ($relation['id'] ?? null);
-				if ($id !== null && $id !== '') {
-					return (string)$id;
-				}
+			$id = $this->bodyIdOfRelation(relation: $relation);
+			if ($id !== '') {
+				return $id;
 			}
 		}
 
@@ -748,4 +746,20 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		return null;
 	}//end resolveGovernanceBodyId()
+
+	/**
+	 * The governance-body id a relation points at, or '' when it points
+	 * elsewhere or carries no id.
+	 *
+	 * @param mixed $relation One relation entry
+	 *
+	 * @return string
+	 */
+	private function bodyIdOfRelation(mixed $relation): string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== 'governance-body') {
+			return '';
+		}
+
+		return (string)($relation['id'] ?? '');
+	}//end bodyIdOfRelation()
 }//end class
