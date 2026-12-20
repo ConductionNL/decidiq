@@ -384,22 +384,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 				];
 			}
 
-			$updated = array_merge($current, ['actionTaken' => $actionTaken]);
-
-			// _rbac: false — isAuthorizedToRecordAction() above already enforced the
-			// chair/secretary-only rule; see the class docblock note on declare().
-			$saved = $this->objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest'),
-					uuid: $declarationId
-				),
-				_rbac: false
-			);
-
-			// OpenRegister's saveObject() returns ObjectEntityInterface — is_object() could
-			// never be false, so `$updated` was never the value used.
-			$payload = $saved->jsonSerialize();
+			$payload = $this->saveAction(declarationId: $declarationId, current: $current, actionTaken: $actionTaken);
 
 			return [
 				'success' => true,
@@ -419,6 +404,31 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 		}//end try
 
 	}//end recordAction()
+
+	/**
+	 * Save the declaration with its action taken and answer the stored data.
+	 *
+	 * @param string               $declarationId UUID of the conflict-of-interest record.
+	 * @param array<string, mixed> $current       The declaration as stored.
+	 * @param string               $actionTaken   One of self::ACTIONS.
+	 *
+	 * @return mixed The saved declaration's data.
+	 */
+	private function saveAction(string $declarationId, array $current, string $actionTaken): mixed {
+		// _rbac: false: deniesCaller() in recordAction() already enforced the
+		// chair/secretary-only rule; see the class docblock note on declare().
+		$saved = $this->objectService->saveObject(
+			object: array_merge($current, ['actionTaken' => $actionTaken]),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest'),
+				uuid: $declarationId
+			),
+			_rbac: false
+		);
+
+		return $saved->jsonSerialize();
+
+	}//end saveAction()
 
 	/**
 	 * Whether a named caller may not record the action taken on the declaration.
