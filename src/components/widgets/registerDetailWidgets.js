@@ -452,6 +452,80 @@ export function detailObjectId(objectId, objectData) {
  * @return {Promise<void>}
  */
 export async function registerDetailWidgets() {
+	const {
+		registerDashboardWidget,
+		ConfidentialityStatusTimelineWidget,
+		DelegationChainWidget,
+		RegisterVersionTimelineWidget,
+		DetailSectionsWidget,
+		ConfidentialityHeaderWidget,
+	} = await loadWidgetModules()
+
+	// `detail-sections` lets ONE tab hold more than one panel
+	// (simple-decision-page). It has to be in the shared catalog and not in
+	// src/registry.js: the detail page reads `container` from the catalog
+	// only, and only a container is handed the schema, the integration
+	// context and the app registry its children need.
+	registerDashboardWidget('detail-sections', {
+		renderer: DetailSectionsWidget,
+		form: null,
+		container: true,
+		surfaces: ['detail-page'],
+		displayName: 'Sections',
+		icon: 'LibraryOutline',
+	})
+
+	registerDashboardWidget('version-timeline', {
+		renderer: RegisterVersionTimelineWidget,
+		form: null,
+		defaultContent: {},
+		displayName: 'Version timeline',
+		icon: 'Timeline',
+		surfaces: ['detail-page'],
+		ownsTitle: true,
+	})
+
+	registerDashboardWidget('delegation-chain', {
+		renderer: DelegationChainWidget,
+		form: null,
+		defaultContent: {},
+		displayName: 'Ondermandaat chain',
+		icon: 'Sitemap',
+		surfaces: ['detail-page'],
+		ownsTitle: true,
+	})
+
+	registerDashboardWidget('confidentiality-status-timeline', {
+		renderer: ConfidentialityStatusTimelineWidget,
+		form: null,
+		defaultContent: {},
+		displayName: 'Confidentiality status timeline',
+		icon: 'ShieldLockOutline',
+		surfaces: ['detail-page'],
+		ownsTitle: true,
+	})
+
+	// The confidentiality page's header row (confidentiality-term-and-lapse
+	// REQ-EMB-023): the ratification line and the stepper, placed through
+	// the page's `headerWidget`.
+	registerDashboardWidget('confidentiality-header', {
+		renderer: ConfidentialityHeaderWidget,
+		form: null,
+		defaultContent: {},
+		displayName: 'Confidentiality steps',
+		icon: 'ShieldLockOutline',
+		surfaces: ['detail-page'],
+		ownsTitle: true,
+	})
+}
+
+/**
+ * Load the library's registration function and the five widget components
+ * on demand, so a spec that imports only the pure exports never loads them.
+ *
+ * @return {Promise<object>} registerDashboardWidget and the five components, by name.
+ */
+async function loadWidgetModules() {
 	const [
 		{ registerDashboardWidget },
 		{ default: ConfidentialityStatusTimelineWidget },
@@ -472,67 +546,12 @@ export async function registerDetailWidgets() {
 		import('./DetailSectionsWidget.vue'),
 		import('./ConfidentialityHeaderWidget.vue'),
 	])
-
-	// `detail-sections` lets ONE tab hold more than one panel
-	// (simple-decision-page). It has to be in the shared catalog and not in
-	// src/registry.js: the detail page reads `container` from the catalog
-	// only, and only a container is handed the schema, the integration
-	// context and the app registry its children need.
-	registerDashboardWidget('detail-sections', {
-		renderer: DetailSectionsWidget,
-		form: null,
-		container: true,
-		surfaces: ['detail-page'],
-		displayName: 'Sections',
-		icon: 'LibraryOutline',
-	})
-
-	const own = (key, renderer, displayName, icon) =>
-		registerOwnTitleWidget(registerDashboardWidget, {
-			key,
-			renderer,
-			displayName,
-			icon,
-		})
-	own(
-		'version-timeline',
-		RegisterVersionTimelineWidget,
-		'Version timeline',
-		'Timeline',
-	)
-	own('delegation-chain', DelegationChainWidget, 'Ondermandaat chain', 'Sitemap')
-	own(
-		'confidentiality-status-timeline',
+	return {
+		registerDashboardWidget,
 		ConfidentialityStatusTimelineWidget,
-		'Confidentiality status timeline',
-		'ShieldLockOutline',
-	)
-	// The confidentiality page's header row (confidentiality-term-and-lapse
-	// REQ-EMB-023): the ratification line and the stepper, placed through
-	// the page's `headerWidget`.
-	own(
-		'confidentiality-header',
+		DelegationChainWidget,
+		RegisterVersionTimelineWidget,
+		DetailSectionsWidget,
 		ConfidentialityHeaderWidget,
-		'Confidentiality steps',
-		'ShieldLockOutline',
-	)
-}
-
-/**
- * Register a detail-page widget that draws its own title and has no form.
- *
- * @param {Function} register The library's registerDashboardWidget.
- * @param {{key: string, renderer: object, displayName: string, icon: string}} widget The widget.
- * @return {void}
- */
-function registerOwnTitleWidget(register, { key, renderer, displayName, icon }) {
-	register(key, {
-		renderer,
-		form: null,
-		defaultContent: {},
-		displayName,
-		icon,
-		surfaces: ['detail-page'],
-		ownsTitle: true,
-	})
+	}
 }
