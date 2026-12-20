@@ -143,42 +143,80 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 		$meeting = $this->meeting(meetingId: $meetingId);
 		$this->assertCanCarryTeams(meeting: $meeting);
 
-		[$start, $end] = $this->period(meeting: $meeting);
-		$answer        = $this->call(
-			body: [
-				'subject' => (string)($meeting['title'] ?? ''),
-				'startDateTime' => $start,
-				'endDateTime' => $end,
-			]
-		);
+		$teams = $this->teamsFrom(answer: $this->requestTeams(meeting: $meeting));
+		$meeting['teamsMeeting'] = $teams;
+		$this->saveMeeting(meeting: $meeting, meetingId: $meetingId);
 
+		return $teams;
+	}//end create()
+
+	/**
+	 * Ask Microsoft 365 for an online meeting over the meeting's title and period.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 *
+	 * @return array<string, mixed> Microsoft 365's answer
+	 */
+	private function requestTeams(array $meeting): array {
+		[$start, $end] = $this->period(meeting: $meeting);
+
+		return $this->call(body: ['subject' => (string)($meeting['title'] ?? ''), 'startDateTime' => $start, 'endDateTime' => $end]);
+	}//end requestTeams()
+
+	/**
+	 * The Teams fields stored on the meeting, from Microsoft 365's answer.
+	 *
+	 * @param array<string, mixed> $answer Microsoft 365's answer
+	 *
+	 * @return array{joinUrl: string, externalId: string|null, createdBy: string, createdAt: string} The Teams fields
+	 *
+	 * @throws TeamsMeetingRefusedException When the answer carries no Teams join address (502).
+	 */
+	private function teamsFrom(array $answer): array {
 		$joinUrl = (string)($answer['joinWebUrl'] ?? ($answer['joinUrl'] ?? ''));
 		if (str_starts_with($joinUrl, self::JOIN_PREFIX) === false) {
 			throw new TeamsMeetingRefusedException(message: 'Microsoft 365 answered without a Teams join address', status: 502);
 		}
 
-		$externalId = null;
-		if (isset($answer['id']) === true) {
-			$externalId = (string)$answer['id'];
-		}
-
-		$teams = [
+		return [
 			'joinUrl' => $joinUrl,
-			'externalId' => $externalId,
+			'externalId' => self::externalIdOf(answer: $answer),
 			'createdBy' => $this->author(),
 			'createdAt' => $this->time->getDateTime()->format(DATE_ATOM),
 		];
+	}//end teamsFrom()
 
-		$meeting['teamsMeeting'] = $teams;
+	/**
+	 * Microsoft 365's id for the online meeting, or null when it gave none.
+	 *
+	 * @param array<string, mixed> $answer Microsoft 365's answer
+	 *
+	 * @return string|null The id
+	 */
+	private static function externalIdOf(array $answer): ?string {
+		if (isset($answer['id']) === true) {
+			return (string)$answer['id'];
+		}
+
+		return null;
+	}//end externalIdOf()
+
+	/**
+	 * Save the meeting with its Teams fields.
+	 *
+	 * @param array<string, mixed> $meeting   The meeting
+	 * @param string               $meetingId The meeting's UUID
+	 *
+	 * @return void
+	 */
+	private function saveMeeting(array $meeting, string $meetingId): void {
 		$this->objectService->saveObject(
 			object: $meeting,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $meetingId),
 			_rbac: false,
 			_multitenancy: false
 		);
-
-		return $teams;
-	}//end create()
+	}//end saveMeeting()
 
 	/**
 	 * Refuse a meeting that is not digital or hybrid, or that already has a Teams meeting.
