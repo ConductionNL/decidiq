@@ -41,6 +41,18 @@ use Throwable;
  * @spec openspec/specs/public-publication/spec.md#requirement-a-decision-under-a-confidentiality-restriction-is-never-published
  */
 class ConfidentialityRestrictions {
+
+	/**
+	 * The filters that select decision-scoped restrictions.
+	 *
+	 * @var array<string, string>
+	 */
+	private const DECISION_RESTRICTION_FILTERS = [
+		'register' => 'decidiq',
+		'schema' => 'confidentiality-restriction',
+		'scope' => 'decision',
+	];
+
 	/**
 	 * Restriction states that keep a decision out of the public.
 	 */
@@ -95,14 +107,7 @@ class ConfidentialityRestrictions {
 	private function restrictionRows(string $decisionId): iterable {
 		try {
 			$rows = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => 'decidiq',
-						'schema' => 'confidentiality-restriction',
-						'scope' => 'decision',
-						'targetDecision' => $decisionId,
-					],
-				],
+				config: ['filters' => (self::DECISION_RESTRICTION_FILTERS + ['targetDecision' => $decisionId])],
 				_rbac: false,
 				_multitenancy: false
 			);
