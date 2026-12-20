@@ -205,6 +205,7 @@ The system SHALL expose a public, read-only endpoint `GET /api/ori/v1/reports` t
 - **THEN** the ORI Report object SHALL contain `"name": "Notulen raadsvergadering Westerbork 15-01-2026"` and `"date": "2026-01-22"` mapped from `approvedAt`
 
 #### Scenario: Unpublished minutes not exposed
+@e2e exclude a public API answer with no screen; proven by tests/Unit/Controller/OriControllerTest.php (testReportsListIsLifecycleFiltered: the reports list asks only for published minutes; testShowWithholdsDraftMinutes: a draft by id answers 404) (phpunit)
 - **GIVEN** a Minutes object with `lifecycle: draft`
 - **WHEN** a client sends `GET /api/ori/v1/reports`
 - **THEN** the response SHALL NOT include the draft Minutes object
