@@ -90,6 +90,32 @@ final class SubjectClearanceServiceTest extends TestCase {
 	}//end testAWaitingRouteBlocksAndNamesWhoItWaitsOn()
 
 	/**
+	 * A stage stored in the step's own field names still names its step, its
+	 * name and its person; a route without an id is named by its name. A null
+	 * field falls through to the next name, the way an unset one does.
+	 *
+	 * @return void
+	 */
+	public function testAStageInTheStepsFieldNamesStillNamesWhatItWaitsOn(): void {
+		$route = [
+			'id' => null,
+			'name' => 'Advies',
+			'stages' => [
+				['sequence' => null, 'order' => 3, 'status' => 'active', 'name' => 'Jurist', 'assignedPerson' => null, 'actor' => 'p.pieters'],
+			],
+		];
+
+		$waiting = $this->service->clearanceFor([$route])['waitingOn'][0];
+
+		$this->assertSame('Advies', $waiting['route']);
+		$this->assertSame('Advies', $waiting['routeName']);
+		$this->assertSame(3, $waiting['stage']);
+		$this->assertSame('Jurist', $waiting['stageName']);
+		$this->assertSame('p.pieters', $waiting['actor']);
+		$this->assertSame('', $waiting['dueAt']);
+	}//end testAStageInTheStepsFieldNamesStillNamesWhatItWaitsOn()
+
+	/**
 	 * Every stage finished, so the subject is cleared.
 	 *
 	 * @return void
