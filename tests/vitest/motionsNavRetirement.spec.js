@@ -15,7 +15,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const manifest = readJson('src', 'manifest.json')
 
@@ -43,22 +45,30 @@ function schemaNames() {
 			.filter((name) => name.endsWith('.json'))
 			.map((name) => path.join('lib', 'Settings', 'register.d', name)),
 	]
-	return files.flatMap((file) => Object.keys(readJson(file).components?.schemas ?? {}))
+	return files.flatMap((file) =>
+		Object.keys(readJson(file).components?.schemas ?? {}),
+	)
 }
 
 describe('Motions as a filtered view of Decisions', () => {
 	it('has no Motions entry in the manifest menu, at any depth', () => {
-		const motions = flat(manifest.menu).filter((entry) => entry.id === 'Motions' || entry.route === 'Motions')
+		const motions = flat(manifest.menu).filter(
+			(entry) => entry.id === 'Motions' || entry.route === 'Motions',
+		)
 		expect(flat(manifest.menu).length).toBeGreaterThan(0)
 		expect(motions).toEqual([])
 	})
 
 	it('links the Decisions filter to the one existing Motions page', () => {
-		const motionsPages = manifest.pages.filter((page) => page.route === '/motions')
+		const motionsPages = manifest.pages.filter(
+			(page) => page.route === '/motions',
+		)
 		expect(motionsPages.map((page) => page.id)).toEqual(['Motions'])
 
 		const decisions = manifest.pages.find((page) => page.id === 'Decisions')
-		const chip = decisions.config.quickFilters.find((filter) => filter.filter?.decisionType === 'motion')
+		const chip = decisions.config.quickFilters.find(
+			(filter) => filter.filter?.decisionType === 'motion',
+		)
 		expect(chip).toBeDefined()
 		expect(chip.page).toBe('Motions')
 		expect(chip.route).toBe('Motions')

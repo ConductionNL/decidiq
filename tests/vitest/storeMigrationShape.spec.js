@@ -43,25 +43,38 @@ describe('the store after the migration', () => {
 
 	it('creates one object store, under the id decidiq-objects, and none under object', () => {
 		const ids = files.flatMap((file) =>
-			[...fs.readFileSync(file, 'utf8').matchAll(/(?:createObjectStore|defineStore)\(\s*['"]([^'"]+)['"]/g)].map(
-				(match) => match[1],
-			),
+			[
+				...fs
+					.readFileSync(file, 'utf8')
+					.matchAll(
+						/(?:createObjectStore|defineStore)\(\s*['"]([^'"]+)['"]/g,
+					),
+			].map((match) => match[1]),
 		)
 		expect(ids.filter((id) => id === 'decidiq-objects')).toHaveLength(1)
 		expect(ids).not.toContain('object')
-		expect(STORE).toMatch(/export const useObjectStore = createObjectStore\('decidiq-objects'/)
+		expect(STORE).toMatch(
+			/export const useObjectStore = createObjectStore\('decidiq-objects'/,
+		)
 	})
 
 	it('has no call to objectStore.fetchObjects anywhere under src/', () => {
-		const callers = files.filter((file) => fs.readFileSync(file, 'utf8').includes('objectStore.fetchObjects'))
+		const callers = files.filter((file) =>
+			fs.readFileSync(file, 'utf8').includes('objectStore.fetchObjects'),
+		)
 		expect(callers).toEqual([])
 	})
 
 	it('re-exports the settings store from store.js as the binding of modules/settings.js', () => {
-		expect(STORE).toMatch(/import \{ useSettingsStore \} from '\.\/modules\/settings\.js'/)
-		expect(STORE).toMatch(/export \{ useSettingsStore \}/)
-		expect(fs.readFileSync(path.join(SRC, 'store', 'modules', 'settings.js'), 'utf8')).toMatch(
-			/export const useSettingsStore\b/,
+		expect(STORE).toMatch(
+			/import \{ useSettingsStore \} from '\.\/modules\/settings\.js'/,
 		)
+		expect(STORE).toMatch(/export \{ useSettingsStore \}/)
+		expect(
+			fs.readFileSync(
+				path.join(SRC, 'store', 'modules', 'settings.js'),
+				'utf8',
+			),
+		).toMatch(/export const useSettingsStore\b/)
 	})
 })
