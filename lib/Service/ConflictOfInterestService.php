@@ -487,6 +487,29 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 * @throws RuntimeException When the declarations cannot be read (fail closed).
 	 */
 	private function findDeclarations(string $membershipId, string $agendaItemId): array {
+		$out = [];
+		foreach ($this->declarationRows(membershipId: $membershipId, agendaItemId: $agendaItemId) as $row) {
+			$row = $this->storedDeclaration(row: $row);
+			if (($row['boardMember'] ?? null) === $membershipId && ($row['agendaItem'] ?? null) === $agendaItemId) {
+				$out[] = $row;
+			}
+		}
+
+		return $out;
+	}//end findDeclarations()
+
+	/**
+	 * The stored declarations of a member on an agenda item, as OpenRegister
+	 * returns them (the caller re-checks both fields).
+	 *
+	 * @param string $membershipId UUID of the member's Membership
+	 * @param string $agendaItemId UUID of the agenda item
+	 *
+	 * @return iterable<mixed>
+	 *
+	 * @throws RuntimeException When the declarations cannot be read (fail closed).
+	 */
+	private function declarationRows(string $membershipId, string $agendaItemId): iterable {
 		try {
 			// ObjectService::prepareFindAllConfig() only reads the register/schema
 			// context from filters.register / filters.schema — a TOP-LEVEL
@@ -516,25 +539,27 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			throw new RuntimeException('Conflict-of-interest declarations could not be read.', 0, $e);
 		}//end try
 
-		$out = [];
-		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = (array)$row->jsonSerialize();
-			}
+		return $rows;
+	}//end declarationRows()
 
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$memberMatches = (($row['boardMember'] ?? null) === $membershipId);
-			$itemMatches = (($row['agendaItem'] ?? null) === $agendaItemId);
-			if ($memberMatches === true && $itemMatches === true) {
-				$out[] = $row;
-			}
+	/**
+	 * A declaration row as an array; [] for anything that is not one.
+	 *
+	 * @param mixed $row An entity or array row
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function storedDeclaration(mixed $row): array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = (array)$row->jsonSerialize();
 		}
 
-		return $out;
-	}//end findDeclarations()
+		if (is_array($row) === false) {
+			return [];
+		}
+
+		return $row;
+	}//end storedDeclaration()
 
 	/**
 	 * Authorize access to one member's conflict-of-interest declarations:
