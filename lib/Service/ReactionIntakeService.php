@@ -428,15 +428,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function incrementConsultationSubmissionCount(array $reaction, mixed $objectService): void {
-		$relations = $reaction['relations'] ?? [];
-		$consultationId = null;
-		foreach ((array)$relations as $rel) {
-			if (is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true) {
-				$consultationId = (string)$rel['id'];
-				break;
-			}
-		}
-
+		$consultationId = $this->consultationIdOf(reaction: $reaction);
 		if ($consultationId === null) {
 			return;
 		}
@@ -465,6 +457,24 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		}//end try
 
 	}//end incrementConsultationSubmissionCount()
+
+	/**
+	 * The id of the public consultation a reaction relates to.
+	 *
+	 * @param array<string, mixed> $reaction The reaction payload.
+	 *
+	 * @return string|null The consultation id, or null when the reaction names none.
+	 */
+	private function consultationIdOf(array $reaction): ?string {
+		foreach ((array)($reaction['relations'] ?? []) as $rel) {
+			if (is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true) {
+				return (string)$rel['id'];
+			}
+		}
+
+		return null;
+
+	}//end consultationIdOf()
 
 	/**
 	 * Reject a pending reaction (staff action).
