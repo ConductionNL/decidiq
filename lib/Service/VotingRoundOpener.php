@@ -281,8 +281,7 @@ class VotingRoundOpener {
 	private function saveRound(VotingRoundRequest $request, array $resolution): array {
 		$meetingId = $request->meetingId;
 		$group = $this->writer->groupParticipants(request: $request, governanceBodyId: $request->rules()->governanceBodyId);
-		$chosen = ($group['participantIds'] ?? $request->presetParticipantIds());
-		$presetIds = $this->ruleSource->seatHoldersFor(meetingId: $meetingId, participantIds: $chosen);
+		$presetIds = $this->presetIdsFor(request: $request, group: $group);
 
 		return $this->writer->save(
 			resolution: [
@@ -295,6 +294,21 @@ class VotingRoundOpener {
 			excludedGroupMembers: ($group['excluded'] ?? [])
 		);
 	}//end saveRound()
+
+	/**
+	 * The seat holders the round is preset with: the voting group's members,
+	 * else the request's own presets.
+	 *
+	 * @param VotingRoundRequest   $request The round request
+	 * @param array<string, mixed> $group   The voting group's participants, if any
+	 *
+	 * @return array<int, string>
+	 */
+	private function presetIdsFor(VotingRoundRequest $request, array $group): array {
+		$chosen = ($group['participantIds'] ?? $request->presetParticipantIds());
+
+		return $this->ruleSource->seatHoldersFor(meetingId: $request->meetingId, participantIds: $chosen);
+	}//end presetIdsFor()
 
 	/**
 	 * The quorum outcome; refused when the meeting has no quorum.
