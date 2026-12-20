@@ -317,10 +317,12 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 		$body = $this->systemRead(id: $this->rules->reference(value: ($document['governingBody'] ?? null)), schema: 'governance-body');
 
 		return $this->projection->publicPayload(
-			document: $document,
-			version: $version,
-			bodyName: (string)($body['name'] ?? ($body['title'] ?? '')),
-			files: $this->versionFiles(version: $version)
+			source: [
+				'document' => $document,
+				'version' => $version,
+				'bodyName' => (string)($body['name'] ?? ($body['title'] ?? '')),
+				'files' => $this->versionFiles(version: $version),
+			]
 		);
 	}//end publicView()
 

@@ -86,10 +86,12 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 	 */
 	public function testThePublicPayloadSkipsOddFilesAndHasNoExpiry(): void {
 		$payload = (new GoverningDocumentProjection())->publicPayload(
-			['id' => 7, 'citationTitle' => 'Statuten', 'type' => 'statutes'],
-			['versionNumber' => 2, 'effectiveDate' => '2022-01-01'],
-			'Algemene ledenvergadering',
-			['stray', ['name' => 'statuten.pdf', 'mimeType' => 'application/pdf']]
+			[
+				'document' => ['id' => 7, 'citationTitle' => 'Statuten', 'type' => 'statutes'],
+				'version' => ['versionNumber' => 2, 'effectiveDate' => '2022-01-01'],
+				'bodyName' => 'Algemene ledenvergadering',
+				'files' => ['stray', ['name' => 'statuten.pdf', 'mimeType' => 'application/pdf']],
+			]
 		);
 
 		self::assertSame('7', $payload['id']);
@@ -101,7 +103,7 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 			$payload['currentVersion']['consolidatedText']
 		);
 
-		$expiring = (new GoverningDocumentProjection())->publicPayload(['id' => 'd'], ['effectiveDate' => '2022-01-01', 'expiryDate' => '2030-01-01'], '', []);
+		$expiring = (new GoverningDocumentProjection())->publicPayload(['document' => ['id' => 'd'], 'version' => ['effectiveDate' => '2022-01-01', 'expiryDate' => '2030-01-01'], 'bodyName' => '', 'files' => []]);
 		self::assertSame('2030-01-01', $expiring['currentVersion']['expiryDate']);
 		self::assertSame([], $expiring['currentVersion']['consolidatedText']);
 	}//end testThePublicPayloadSkipsOddFilesAndHasNoExpiry()
