@@ -161,28 +161,30 @@ class EIDASSignatureController extends Controller {
 			);
 		}
 
+		return $this->verifyRequested(minutesId: $minutesId);
+
+	}//end verify()
+
+	/**
+	 * Verify the signature the request names, for minutes the caller may sign.
+	 *
+	 * @param string $minutesId The minutes UUID
+	 *
+	 * @return JSONResponse The verification, or a 422 when the request names no signature
+	 */
+	private function verifyRequested(string $minutesId): JSONResponse {
 		$requestId = (string)$this->request->getParam('requestId', '');
 		$signature = (string)$this->request->getParam('signature', '');
 		if ($requestId === '' || $signature === '') {
-			return new JSONResponse(
-				['message' => "Missing required parameter 'requestId' or 'signature'."],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return new JSONResponse(['message' => "Missing required parameter 'requestId' or 'signature'."], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$result = $this->signatureService->verifySignature($requestId, $signature);
 
-		return new JSONResponse(
-			[
-				'valid' => $result['valid'],
-				'certificateThumbprint' => $result['certificateThumbprint'],
-				'timestamp' => $result['timestamp'],
-				'message' => $result['message'],
-				'minutesId' => $minutesId,
-			]
-		);
+		$verified = ['valid' => $result['valid'], 'certificateThumbprint' => $result['certificateThumbprint'], 'timestamp' => $result['timestamp']];
+		return new JSONResponse($verified + ['message' => $result['message'], 'minutesId' => $minutesId]);
 
-	}//end verify()
+	}//end verifyRequested()
 
 	/**
 	 * Finalise a signed Minutes record (collect signatures, archive PDF).
