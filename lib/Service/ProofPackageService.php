@@ -533,33 +533,20 @@ class ProofPackageService implements ProofPackageServiceInterface {
 		$objectService->setSchema($schema);
 
 		do {
-			try {
-				$entities = $objectService->findAll(
-					[
-						'filters' => [
-							'register' => 'decidiq',
-							'schema' => $schema,
-							'_relations.meeting' => $meetingId,
-						],
-						'limit' => $pageSize,
-						'offset' => $offset,
-					]
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Decidiq: failed to fetch related objects for proof package',
-					['schema' => $schema, 'meetingId' => $meetingId, 'error' => $e->getMessage()]
-				);
+			$page = $this->pageOf(
+				objectService: $objectService,
+				query: [
+					'filters' => [
+						'register' => 'decidiq',
+						'schema' => $schema,
+						'_relations.meeting' => $meetingId,
+					],
+					'limit' => $pageSize,
+					'offset' => $offset,
+				]
+			);
+			if ($page === null) {
 				break;
-			}
-
-			$page = [];
-			foreach ($entities as $entity) {
-				if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
-					$page[] = (array)$entity->jsonSerialize();
-				} elseif (is_array($entity) === true) {
-					$page[] = $entity;
-				}
 			}
 
 			$pageCount = count($page);
@@ -569,6 +556,48 @@ class ProofPackageService implements ProofPackageServiceInterface {
 
 		return $result;
 	}//end fetchRelated()
+
+	/**
+	 * One page of related objects as arrays, or null when the read failed (logged).
+	 *
+	 * @param object               $objectService OpenRegister ObjectService.
+	 * @param array<string, mixed> $query         The findAll query, filters included.
+	 *
+	 * @return array<int,array<string,mixed>>|null The page.
+	 */
+	private function pageOf(object $objectService, array $query): ?array {
+		try {
+			$entities = $objectService->findAll($query);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: failed to fetch related objects for proof package',
+				['schema' => $query['filters']['schema'], 'meetingId' => $query['filters']['_relations.meeting'], 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		return self::rowsOf(entities: $entities);
+	}//end pageOf()
+
+	/**
+	 * The entities of a page as arrays; anything else is skipped.
+	 *
+	 * @param iterable<mixed> $entities The entities findAll returned.
+	 *
+	 * @return array<int,array<string,mixed>> The rows.
+	 */
+	private static function rowsOf(iterable $entities): array {
+		$rows = [];
+		foreach ($entities as $entity) {
+			if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+				$rows[] = (array)$entity->jsonSerialize();
+			} elseif (is_array($entity) === true) {
+				$rows[] = $entity;
+			}
+		}
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * Lazy-load the OpenRegister ObjectService from the container.
