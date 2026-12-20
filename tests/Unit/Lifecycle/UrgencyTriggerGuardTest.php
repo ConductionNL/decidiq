@@ -172,4 +172,15 @@ class UrgencyTriggerGuardTest extends TestCase {
 		$this->assertSame(422, $tooLong['status']);
 		$this->assertStringContainsString('urgencyReason', $tooLong['message']);
 	}//end testTheReasonIsRequiredAndBounded()
+
+	/**
+	 * A reason of exactly the maximum length is still accepted.
+	 *
+	 * @return void
+	 */
+	public function testAReasonOfTheMaximumLengthIsAccepted(): void {
+		$guard = $this->guard(hasRole: false);
+
+		$this->assertNull($guard->refusal(policy: self::policy(['chair']), meetingId: 'meet-1', chairUserId: 'burgemeester', userId: 'burgemeester', reason: str_repeat('a', UrgencyTriggerGuard::MAX_REASON_LENGTH)));
+	}//end testAReasonOfTheMaximumLengthIsAccepted()
 }//end class

@@ -79,6 +79,17 @@ class UrgencyTriggerGuard {
 			return ['status' => 403, 'message' => 'Only the chair or a role the urgency policy allows may declare this decision urgent.'];
 		}
 
+		return $this->reasonRefusal(reason: $reason);
+	}//end refusal()
+
+	/**
+	 * Why the urgency reason is unusable, or null when it is fine.
+	 *
+	 * @param string $reason The urgency reason given.
+	 *
+	 * @return array{status: int, message: string}|null The refusal, or null.
+	 */
+	private function reasonRefusal(string $reason): ?array {
 		$reason = trim($reason);
 		if ($reason === '') {
 			return ['status' => 422, 'message' => 'urgencyReason is required.'];
@@ -89,7 +100,8 @@ class UrgencyTriggerGuard {
 		}
 
 		return null;
-	}//end refusal()
+
+	}//end reasonRefusal()
 
 	/**
 	 * Whether the actor holds the chair or an allowed role on the decision's meeting.
