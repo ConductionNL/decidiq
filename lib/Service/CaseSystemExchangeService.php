@@ -114,29 +114,10 @@ class CaseSystemExchangeService implements CaseSystemExchangeServiceInterface {
 		$bySource = array_column($file['documents'], null, 'source');
 		$written  = [];
 		foreach ($file['items'] as $itemId => $item) {
-			$case      = (array)($item['caseReference'] ?? []);
-			$decisions = array_values(
-				array_filter(
-					$file['documents'],
-					static fn (array $doc): bool => $doc['kind'] === 'decision' && ($doc['agendaItem'] ?? '') === (string)$itemId
-				)
-			);
-			if ((string)($case['url'] ?? '') === '' || $decisions === []) {
-				continue;
+			$row = $this->itemRecordRow(documents: $file['documents'], send: ['itemId' => (string)$itemId, 'item' => $item, 'meetingId' => $meetingId]);
+			if ($row !== null) {
+				$written[] = $this->deliver(record: $this->records->write(record: $row, userId: $userId), bySource: $bySource);
 			}
-
-			$record    = $this->records->write(
-				record: [
-					'meeting' => $meetingId,
-					'agendaItem' => (string)$itemId,
-					'direction' => 'send',
-					'target' => (string)$case['url'],
-					'targetLabel' => (string)($case['identification'] ?? ''),
-					'lines' => $this->lines(documents: $decisions),
-				],
-				userId: $userId
-			);
-			$written[] = $this->deliver(record: $record, bySource: $bySource);
 		}
 
 		$record    = $this->records->write(
@@ -147,6 +128,50 @@ class CaseSystemExchangeService implements CaseSystemExchangeServiceInterface {
 
 		return $written;
 	}//end send()
+
+	/**
+	 * The exchange record of one agenda item: its decision documents, to its case.
+	 *
+	 * @param list<array<string,mixed>> $documents The meeting file's documents.
+	 * @param array<string,mixed>       $send      The item's id (`itemId`) and row (`item`), and the meeting (`meetingId`).
+	 *
+	 * @return array<string,mixed>|null The record to write, or null when the item has no case or no decision document.
+	 */
+	private function itemRecordRow(array $documents, array $send): ?array {
+		$case      = (array)($send['item']['caseReference'] ?? []);
+		$decisions = self::decisionsOf(documents: $documents, itemId: $send['itemId']);
+		if ((string)($case['url'] ?? '') === '' || $decisions === []) {
+			return null;
+		}
+
+		return [
+			'meeting' => $send['meetingId'],
+			'agendaItem' => $send['itemId'],
+			'direction' => 'send',
+			'target' => (string)$case['url'],
+			'targetLabel' => (string)($case['identification'] ?? ''),
+			'lines' => $this->lines(documents: $decisions),
+		];
+
+	}//end itemRecordRow()
+
+	/**
+	 * The decision documents of one agenda item.
+	 *
+	 * @param list<array<string,mixed>> $documents The meeting file's documents.
+	 * @param string                    $itemId    The agenda item.
+	 *
+	 * @return list<array<string,mixed>> Its decision documents.
+	 */
+	private static function decisionsOf(array $documents, string $itemId): array {
+		return array_values(
+			array_filter(
+				$documents,
+				static fn (array $doc): bool => $doc['kind'] === 'decision' && ($doc['agendaItem'] ?? '') === $itemId
+			)
+		);
+
+	}//end decisionsOf()
 
 	/**
 	 * Send the failed lines of one record again: runs in SendMeetingFileJob.
