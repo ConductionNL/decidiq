@@ -136,4 +136,18 @@ class NamedVotesControllerTest extends TestCase {
 
 		$this->assertSame(200, $controller->record(id: 'round-1')->getStatus());
 	}//end testMalformedParametersAreNormalised()
+
+	/**
+	 * Entries sent keyed by participant reach the writer as a plain list.
+	 *
+	 * @return void
+	 */
+	public function testKeyedEntriesReachTheWriterAsAList(): void {
+		$controller = $this->controller(guardAnswer: null, params: ['entries' => ['p-1' => ['participantId' => 'p-1', 'value' => 'for']]]);
+		$this->writer->expects($this->once())->method('record')
+			->with('round-1', $this->identicalTo([['participantId' => 'p-1', 'value' => 'for']]), null, 'griffier1')
+			->willReturn(['votingRoundId' => 'round-1', 'recorded' => 1]);
+
+		$this->assertSame(200, $controller->record(id: 'round-1')->getStatus());
+	}//end testKeyedEntriesReachTheWriterAsAList()
 }//end class

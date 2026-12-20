@@ -154,7 +154,7 @@ class ProxyVoteControllerTest extends TestCase {
 		$service->expects($this->once())->method('isAuthorizedToList')
 			->with('m-1', 'alice')->willReturn(true);
 		$service->expects($this->once())->method('forMeeting')
-			->with('m-1', null)
+			->with('m-1', $this->isNull())
 			->willReturn(['success' => true, 'proxies' => [['id' => 'p-1']], 'count' => 1]);
 
 		$controller = $this->makeController($service, requestParams: ['meetingId' => 'm-1']);
