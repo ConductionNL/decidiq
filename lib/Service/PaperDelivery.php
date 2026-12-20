@@ -81,29 +81,57 @@ class PaperDelivery {
 
 		// The opening of a paper under an active restriction is recorded
 		// before a byte is read; when it cannot be, nothing is sent.
-		$file    = $paper['file'];
-		$refused = $this->views->record(readerUid: $reader['uid'], agendaItemId: $paper['agendaItemId'], fileId: $paper['fileId']);
-		if ($refused === null && $located['schema'] === 'agenda-item') {
-			$refused = $this->reads->record(
-				readerUid: $reader['uid'],
-				paper: ['agendaItemId' => $paper['agendaItemId'], 'item' => $located['data'], 'fileId' => $paper['fileId'], 'name' => $file->getName()]
-			);
-		}
-
+		$refused = $this->refusedOpening(paper: $paper, opening: ['reader' => $reader['uid'], 'schema' => $located['schema'], 'item' => $located['data']]);
 		if ($refused !== null) {
 			return ['refusal' => $refused, 'status' => 503];
 		}
 
+		return $this->contentOf(paper: $paper, reader: $reader);
+	}//end deliver()
+
+	/**
+	 * Record the opening of a paper: under an active restriction, and for a
+	 * closed agenda item's paper. Null when it may go ahead, else the refusal.
+	 *
+	 * @param array<string, mixed>                                            $paper   The located paper
+	 * @param array{reader: string, schema: string, item: array<string, mixed>} $opening Who opens it, from which object
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-006-every-read-of-a-closed-paper-is-logged
+	 */
+	private function refusedOpening(array $paper, array $opening): ?string {
+		$refused = $this->views->record(readerUid: $opening['reader'], agendaItemId: $paper['agendaItemId'], fileId: $paper['fileId']);
+		if ($refused !== null || $opening['schema'] !== 'agenda-item') {
+			return $refused;
+		}
+
+		return $this->reads->record(
+			readerUid: $opening['reader'],
+			paper: ['agendaItemId' => $paper['agendaItemId'], 'item' => $opening['item'], 'fileId' => $paper['fileId'], 'name' => $paper['file']->getName()]
+		);
+	}//end refusedOpening()
+
+	/**
+	 * The paper's bytes: as stored, or stamped with the reader's name when the
+	 * meeting asks for it.
+	 *
+	 * @param array<string, mixed>                    $paper  The located paper
+	 * @param array{uid: string, displayName: string} $reader The reader
+	 *
+	 * @return array{content: string, name: string, mimeType: string}|array{refusal: string, status: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-agenda-paper-watermark/specs/agenda-paper-watermark/spec.md#requirement-req-wmk-002-a-paper-opened-through-decidiq-carries-the-readers-name-and-the-date
+	 */
+	private function contentOf(array $paper, array $reader): array {
 		try {
 			if ($this->stamper->mustStamp(meeting: $paper['meeting'], agendaItemId: $paper['agendaItemId']) === false) {
-				return ['content' => $file->getContent(), 'name' => $file->getName(), 'mimeType' => $file->getMimetype()];
+				return ['content' => $paper['file']->getContent(), 'name' => $paper['file']->getName(), 'mimeType' => $paper['file']->getMimetype()];
 			}
 
-			$stamped = $this->stamper->stamped(
-				meeting: $paper['meeting'],
-				paper: ['fileId' => $paper['fileId'], 'etag' => (string)$file->getEtag(), 'content' => $file->getContent()],
-				reader: $reader
-			);
+			$input   = ['fileId' => $paper['fileId'], 'etag' => (string)$paper['file']->getEtag(), 'content' => $paper['file']->getContent()];
+			$stamped = $this->stamper->stamped(meeting: $paper['meeting'], paper: $input, reader: $reader);
 		} catch (PaperStampRefusedException $e) {
 			return ['refusal' => $e->getMessage(), 'status' => $e->getStatus()];
 		} catch (Throwable $e) {
@@ -111,6 +139,6 @@ class PaperDelivery {
 			return ['refusal' => 'The paper could not be opened.', 'status' => 500];
 		}
 
-		return ['content' => $stamped, 'name' => $file->getName(), 'mimeType' => 'application/pdf'];
-	}//end deliver()
+		return ['content' => $stamped, 'name' => $paper['file']->getName(), 'mimeType' => 'application/pdf'];
+	}//end contentOf()
 }//end class
