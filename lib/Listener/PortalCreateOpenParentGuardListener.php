@@ -205,13 +205,39 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		$parentId = $this->resolveParentId(row: $row, constraint: $constraint);
-		$satisfied = ($parentId !== '' && $this->parentSatisfiesConstraint(parentId: $parentId, constraint: $constraint) === true);
-		if ($satisfied === false) {
+		if ($this->parentIsSatisfied(row: $row, constraint: $constraint) === false) {
 			$this->reject(event: $event, schema: $schema, constraint: $constraint);
 			return;
 		}
 
+		$this->refuseBySchema(event: $event, schema: $schema, row: $row);
+
+	}//end evaluate()
+
+	/**
+	 * Whether the row names a parent that satisfies the declared constraint.
+	 *
+	 * @param array<string, mixed> $row        The raw object data.
+	 * @param array<string, mixed> $constraint The declared parent constraint.
+	 *
+	 * @return bool True when the parent satisfies the constraint.
+	 */
+	private function parentIsSatisfied(array $row, array $constraint): bool {
+		$parentId = $this->resolveParentId(row: $row, constraint: $constraint);
+		return ($parentId !== '' && $this->parentSatisfiesConstraint(parentId: $parentId, constraint: $constraint) === true);
+
+	}//end parentIsSatisfied()
+
+	/**
+	 * Apply the schema-specific refusal once the parent is satisfied.
+	 *
+	 * @param ObjectCreatingEvent  $event  The event to stop.
+	 * @param string               $schema The identified schema.
+	 * @param array<string, mixed> $row    The raw object data.
+	 *
+	 * @return void
+	 */
+	private function refuseBySchema(ObjectCreatingEvent $event, string $schema, array $row): void {
 		if ($schema === PortalCreateSchemaIdentifier::SCHEMA_BUDGET_PROPOSAL) {
 			$this->refuseUncleanProposal(event: $event, row: $row);
 			return;
@@ -221,7 +247,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			$this->refuseMotionAdvice(event: $event, row: $row);
 		}
 
-	}//end evaluate()
+	}//end refuseBySchema()
 
 	/**
 	 * Read the row's object data, or an empty array when the entity carries none.
