@@ -343,7 +343,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @return string
 	 */
-	private function providerIdOf(mixed $manager): string {
+	private function providerIdOf($manager): string {
 		try {
 			return $this->firstProviderName(providers: $manager->getProviders());
 		} catch (Throwable) {
@@ -358,7 +358,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @return string
 	 */
-	private function firstProviderName(mixed $providers): string {
+	private function firstProviderName($providers): string {
 		if (is_array($providers) === false || $providers === []) {
 			return '';
 		}
