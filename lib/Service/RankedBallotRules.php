@@ -84,13 +84,43 @@ class RankedBallotRules {
 	 */
 	public function openingOptions(string $votingMethod, array $options, string $tieBreakRule): array {
 		if ($votingMethod !== self::METHOD) {
-			if ($options !== []) {
-				throw new InvalidArgumentException(message: 'Options can only be given for a ranked-choice round');
-			}
-
-			return [];
+			return $this->noOptionsOrRefuse(options: $options);
 		}
 
+		$this->assertRankedRound(options: $options, tieBreakRule: $tieBreakRule);
+
+		return $this->uniqueOptions(options: $options);
+	}//end openingOptions()
+
+	/**
+	 * Answer no options for a non-ranked round, refusing any that were given.
+	 *
+	 * @param array<int, mixed> $options The options as requested.
+	 *
+	 * @return array<int, mixed> Always empty.
+	 *
+	 * @throws InvalidArgumentException When options were given.
+	 */
+	private function noOptionsOrRefuse(array $options): array {
+		if ($options !== []) {
+			throw new InvalidArgumentException(message: 'Options can only be given for a ranked-choice round');
+		}
+
+		return [];
+
+	}//end noOptionsOrRefuse()
+
+	/**
+	 * Refuse a ranked round whose tie-break rule or option count does not fit.
+	 *
+	 * @param array<int, mixed> $options      The options as requested.
+	 * @param string            $tieBreakRule The round's resolved tie-break rule.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException With the reason.
+	 */
+	private function assertRankedRound(array $options, string $tieBreakRule): void {
 		if ($tieBreakRule === 'chair-decides') {
 			throw new InvalidArgumentException(message: 'In a ranked-choice round the chair cannot break a tie');
 		}
@@ -103,6 +133,18 @@ class RankedBallotRules {
 			throw new InvalidArgumentException(message: 'A ranked-choice round can have at most twenty options');
 		}
 
+	}//end assertRankedRound()
+
+	/**
+	 * Clean each option and refuse a repeated key.
+	 *
+	 * @param array<int, mixed> $options The options as requested.
+	 *
+	 * @return array<int, array{key: string, label: string, person?: string}> The options to store.
+	 *
+	 * @throws InvalidArgumentException When two options share a key.
+	 */
+	private function uniqueOptions(array $options): array {
 		$clean = [];
 		foreach ($options as $option) {
 			$entry = $this->option(option: $option);
@@ -114,7 +156,8 @@ class RankedBallotRules {
 		}
 
 		return array_values($clean);
-	}//end openingOptions()
+
+	}//end uniqueOptions()
 
 	/**
 	 * Check a ballot against its round and answer the Vote.value to store.
