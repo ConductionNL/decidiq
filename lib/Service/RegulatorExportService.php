@@ -367,12 +367,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function regenerate(array $record, string $actor): array {
-		$result = $this->generate(
-			boardId: (string)($record['boardIntegration'] ?? ''),
-			scope: (string)($record['scope'] ?? ''),
-			format: (string)($record['format'] ?? 'pdf'),
-			actor: $actor
-		);
+		$result = $this->generateFor(record: $record, actor: $actor);
 		if ($result['success'] === false) {
 			return $this->failureDownload(message: $result['message']);
 		}
@@ -386,6 +381,23 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			'message' => $this->translate(text: 'Export ready.'),
 		];
 	}//end regenerate()
+
+	/**
+	 * Generate the export a stored record describes.
+	 *
+	 * @param array<string, mixed> $record The stored export record
+	 * @param string               $actor  Nextcloud UID of the downloader
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function generateFor(array $record, string $actor): array {
+		return $this->generate(
+			boardId: (string)($record['boardIntegration'] ?? ''),
+			scope: (string)($record['scope'] ?? ''),
+			format: (string)($record['format'] ?? 'pdf'),
+			actor: $actor
+		);
+	}//end generateFor()
 
 	/**
 	 * List previously generated regulator exports for a board.
