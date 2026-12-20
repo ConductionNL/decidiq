@@ -74,18 +74,45 @@ final class StepDownSchedule {
 	 * @return string yes, no or last-term.
 	 */
 	public function holdReappointable(array $hold, ?array $positionType): string {
-		if (($positionType['reappointable'] ?? null) === false || ($hold['reappointable'] ?? null) === false) {
+		if ($this->reappointmentOff(hold: $hold, positionType: $positionType) === true) {
 			return 'no';
 		}
 
-		$max  = $positionType['maxConsecutiveTerms'] ?? null;
-		$term = (int) ($hold['termNumber'] ?? 1);
-		if (is_numeric($max) === true && (float) (int) $max === (float) $max && (int) $max > 0 && $term >= (int) $max) {
+		if ($this->atLastTerm(hold: $hold, positionType: $positionType) === true) {
 			return 'last-term';
 		}
 
 		return 'yes';
 	}//end holdReappointable()
+
+	/**
+	 * Whether the position type or the hold itself switches reappointment off.
+	 *
+	 * @param array<string, mixed>      $hold         The hold.
+	 * @param array<string, mixed>|null $positionType Its position type.
+	 *
+	 * @return bool
+	 */
+	private function reappointmentOff(array $hold, ?array $positionType): bool {
+		return ($positionType['reappointable'] ?? null) === false || ($hold['reappointable'] ?? null) === false;
+	}//end reappointmentOff()
+
+	/**
+	 * Whether the hold's term number has reached the position type's whole, positive maximum.
+	 *
+	 * @param array<string, mixed>      $hold         The hold.
+	 * @param array<string, mixed>|null $positionType Its position type.
+	 *
+	 * @return bool
+	 */
+	private function atLastTerm(array $hold, ?array $positionType): bool {
+		$max = $positionType['maxConsecutiveTerms'] ?? null;
+		if (is_numeric($max) === false || (float) (int) $max !== (float) $max) {
+			return false;
+		}
+
+		return (int) $max > 0 && (int) ($hold['termNumber'] ?? 1) >= (int) $max;
+	}//end atLastTerm()
 
 	/**
 	 * Every membership and position hold whose end date falls from today up

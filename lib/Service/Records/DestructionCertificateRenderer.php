@@ -266,7 +266,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 			return 'false';
 		}
 
-		if (is_array($value) === true && array_is_list($value) === true && array_filter($value, 'is_scalar') === $value) {
+		if (is_array($value) === true && $this->isScalarList(value: $value) === true) {
 			return implode(', ', array_map('strval', $value));
 		}
 
@@ -276,6 +276,17 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 
 		return (string)json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 	}//end value()
+
+	/**
+	 * Whether a value is a list holding only scalars.
+	 *
+	 * @param array<mixed> $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isScalarList(array $value): bool {
+		return array_is_list($value) === true && array_filter($value, 'is_scalar') === $value;
+	}//end isScalarList()
 
 	/**
 	 * File the rendering with the meeting: a PDF when filinq makes one,

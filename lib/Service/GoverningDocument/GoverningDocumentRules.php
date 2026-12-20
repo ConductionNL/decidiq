@@ -110,7 +110,7 @@ class GoverningDocumentRules {
 		$latestDate = '';
 		foreach ($versions as $version) {
 			$effective = $this->sealedEffectiveDate(version: $version);
-			if ($effective !== '' && $effective <= $date && ($latest === null || $effective > $latestDate)) {
+			if ($this->isLater(effective: $effective, date: $date, latestDate: $latestDate) === true) {
 				$latest     = $version;
 				$latestDate = $effective;
 			}
@@ -118,6 +118,19 @@ class GoverningDocumentRules {
 
 		return $latest;
 	}//end latestSealedOn()
+
+	/**
+	 * Whether a sealed effective date is on or before the date and later than the best so far.
+	 *
+	 * @param string $effective  The version's effective date.
+	 * @param string $date       The date asked about.
+	 * @param string $latestDate The best effective date so far, '' when none.
+	 *
+	 * @return bool
+	 */
+	private function isLater(string $effective, string $date, string $latestDate): bool {
+		return $effective !== '' && $effective <= $date && $effective > $latestDate;
+	}//end isLater()
 
 	/**
 	 * A sealed version's effective date, or '' for an unsealed or undated one.
