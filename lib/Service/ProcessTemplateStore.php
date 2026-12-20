@@ -182,10 +182,7 @@ class ProcessTemplateStore {
 			id: $governanceBodyId,
 			options: (new RegisterOptions())->find(schema: 'governance-body')
 		);
-		if ($bodyEntity === null) {
-			return '';
-		}
-
+		// A missing body (null) normalises to an empty array, so it names no template.
 		$templateRef = ($this->toArray(row: $bodyEntity)['processTemplate'] ?? null);
 		if (is_string($templateRef) === false) {
 			return '';
