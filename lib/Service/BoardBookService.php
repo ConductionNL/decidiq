@@ -151,42 +151,75 @@ class BoardBookService implements BoardBookServiceInterface {
 
 		$version = $check['nextVersion'];
 		$fileName = $this->composer->fileName(meeting: $meeting, version: $version);
-		if ($this->folders->meetingFile(meeting: $meeting, subfolder: self::SUBFOLDER, fileName: $fileName) !== null) {
-			// Never overwrite an earlier version's file.
-			$message = sprintf('%s already exists; it is not overwritten.', $fileName);
-			return ['success' => false, 'code' => 'version_exists', 'message' => $message];
-		}
-
-		$path = $this->folders->writeMeetingFile(meeting: $meeting, subfolder: self::SUBFOLDER, fileName: $fileName, content: $rendered['pdf']);
-		if ($path === null) {
-			return ['success' => false, 'code' => 'files_unavailable', 'message' => 'The meeting pack could not be written to Files.'];
-		}
-
-		// The pack's read rule admits the participants of the meeting's body.
-		$bodyId = $this->agenda->bodyId(meeting: $meeting);
-		if ($bodyId === '') {
-			$bodyId = null;
+		$written = $this->writePack(meeting: $meeting, file: ['name' => $fileName, 'pdf' => $rendered['pdf']]);
+		if (isset($written['path']) === false) {
+			return $written;
 		}
 
 		$pack = [
 			'meeting' => $meetingId,
-			'governanceBody' => $bodyId,
+			'governanceBody' => $this->governanceBodyOf(meeting: $meeting),
 			'version' => $version,
 			'changeNote' => mb_substr(trim($changeNote), 0, self::MAX_CHANGE_NOTE),
 			'generatedAt' => $this->now(),
 			'generatedBy' => $userId,
 			'fingerprint' => $this->composer->fingerprint(items: $items, attachments: $attachments['rows']),
-			'filePath' => $path,
+			'filePath' => $written['path'],
 			'pageCount' => $this->composer->pageCount(pdf: $rendered['pdf']),
 			'skipped' => $rendered['skipped'],
-			'deliveryFailures' => $this->deliver(meeting: $meeting, fileName: $fileName, userId: $userId),
 		];
+		$pack['deliveryFailures'] = $this->deliver(meeting: $meeting, fileName: $fileName, userId: $userId);
 		$this->agenda->savePack(pack: $pack);
 		$this->logger->info('Decidiq: meeting pack compiled', ['meetingId' => $meetingId, 'version' => $version, 'skipped' => count($pack['skipped'])]);
 
 		$message = sprintf('Vergaderbundel versie %d is samengesteld.', $version);
 		return ['success' => true, 'code' => 'compiled', 'pdf' => true, 'message' => $message] + $pack;
 	}//end compile()
+
+	/**
+	 * Write a pack version's PDF into the meeting's folder, never over an
+	 * earlier version's file.
+	 *
+	 * @param array<string, mixed>            $meeting The meeting
+	 * @param array{name: string, pdf: string} $file    The version's file name and the rendered PDF bytes
+	 *
+	 * @return array<string, mixed> `['path' => ...]` on success, else the refusal
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 */
+	private function writePack(array $meeting, array $file): array {
+		$fileName = $file['name'];
+		if ($this->folders->meetingFile(meeting: $meeting, subfolder: self::SUBFOLDER, fileName: $fileName) !== null) {
+			// Never overwrite an earlier version's file.
+			$message = sprintf('%s already exists; it is not overwritten.', $fileName);
+			return ['success' => false, 'code' => 'version_exists', 'message' => $message];
+		}
+
+		$path = $this->folders->writeMeetingFile(meeting: $meeting, subfolder: self::SUBFOLDER, fileName: $fileName, content: $file['pdf']);
+		if ($path === null) {
+			return ['success' => false, 'code' => 'files_unavailable', 'message' => 'The meeting pack could not be written to Files.'];
+		}
+
+		return ['path' => $path];
+	}//end writePack()
+
+	/**
+	 * The governance body whose participants the pack's read rule admits.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 *
+	 * @return string|null The body id, or null when the meeting has none
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
+	 */
+	private function governanceBodyOf(array $meeting): ?string {
+		$bodyId = $this->agenda->bodyId(meeting: $meeting);
+		if ($bodyId === '') {
+			return null;
+		}
+
+		return $bodyId;
+	}//end governanceBodyOf()
 
 	/**
 	 * The latest pack's version, fingerprint and reports, and whether the
