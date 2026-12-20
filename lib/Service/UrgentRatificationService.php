@@ -212,16 +212,11 @@ class UrgentRatificationService {
 
 		$placed = 0;
 		foreach ($pending as $stage) {
-			if (($stage['placementPending'] ?? false) !== true || ($stage['status'] ?? 'pending') !== 'pending') {
+			if ($this->awaitsPlacement(stage: $stage) === false) {
 				continue;
 			}
 
-			$decisionId = self::refOf(value: ($stage['decision'] ?? null));
-			$decision   = null;
-			if ($decisionId !== '') {
-				$decision = $this->find(objectService: $objectService, schema: 'decision', id: $decisionId);
-			}
-
+			$decision = $this->decisionOfStage(objectService: $objectService, stage: $stage);
 			if ($decision === null) {
 				continue;
 			}
@@ -232,6 +227,34 @@ class UrgentRatificationService {
 
 		return $placed;
 	}//end placePending()
+
+	/**
+	 * Whether a ratifying stage still waits to be placed on a meeting.
+	 *
+	 * @param array<string, mixed> $stage The decision stage.
+	 *
+	 * @return bool
+	 */
+	private function awaitsPlacement(array $stage): bool {
+		return ($stage['placementPending'] ?? false) === true && ($stage['status'] ?? 'pending') === 'pending';
+	}//end awaitsPlacement()
+
+	/**
+	 * The decision a stage belongs to, or null when it names none or it is gone.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $stage         The decision stage.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function decisionOfStage(object $objectService, array $stage): ?array {
+		$decisionId = self::refOf(value: ($stage['decision'] ?? null));
+		if ($decisionId === '') {
+			return null;
+		}
+
+		return $this->find(objectService: $objectService, schema: 'decision', id: $decisionId);
+	}//end decisionOfStage()
 
 	/**
 	 * The ratifying body's next regular meeting that is still open, or null.
