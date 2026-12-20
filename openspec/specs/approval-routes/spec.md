@@ -124,6 +124,8 @@ Instantiating a route twice for the same subject SHALL NOT produce a second set 
 - WHEN instantiate is called again
 - THEN no additional stages are created
 
+@e2e exclude a server-side rule with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: holding the route again while its run is open sends nothing, so no extra stages) (phpunit)
+
 ### Requirement: REQ-AR-005 Recording an action advances the route
 
 The system SHALL provide `ApprovalRouteService::record()`, which appends an `ApprovalAction`, applies it to the subject's ACTIVE stage, and advances.
@@ -193,17 +195,23 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 - THEN the request is refused
 - AND no ApprovalAction is created and no stage changes
 
+@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: an actor the step does not name is refused and completeTask is never called, so no action and no stage change) (phpunit)
+
 #### Scenario: An unassigned step accepts any actor
 
 - GIVEN an active stage naming no person or body
 - WHEN any authenticated actor approves
 - THEN the action is recorded and the route advances
 
+@e2e exclude a server-side rule with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAStepNamingNobodyAcceptsAnyActor: a step with no person and no candidates completes its task for any actor; mutation of the named check fails it) (phpunit)
+
 #### Scenario: An action with no active stage is refused
 
 - GIVEN a subject whose route is complete
 - WHEN a further action is recorded
 - THEN it is refused
+
+@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testAnActionWithNothingOpenIsRefused: a subject with no open step refuses the action and completeTask is never called) (phpunit)
 
 ### Requirement: REQ-AR-008 A route can be held from named users
 
