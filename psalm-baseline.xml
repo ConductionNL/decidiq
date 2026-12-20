@@ -1687,12 +1687,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DraftProvenance.php">
-    <UnusedProperty>
-      <code><![CDATA[$generatedAt]]></code>
-      <code><![CDATA[$providerId]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/EIDASSignatureService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function fetchSigningResult(string $requestId): array {]]></code>
@@ -2174,41 +2168,11 @@
       <code><![CDATA[public function generate(string $minutesId, string $format, string $displayName): array {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Service/MinutesDraftComposer.php">
-    <UnusedMethod>
-      <code><![CDATA[buildItemSection]]></code>
-      <code><![CDATA[buildSection]]></code>
-      <code><![CDATA[collectRecords]]></code>
-      <code><![CDATA[hasTimeline]]></code>
-      <code><![CDATA[outcomeLines]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Service/MinutesDraftRun.php">
-    <UnusedProperty>
-      <code><![CDATA[$outcomes]]></code>
-      <code><![CDATA[$provenance]]></code>
-      <code><![CDATA[$runner]]></code>
-      <code><![CDATA[$segments]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/MinutesDraftService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function generate(string $transcriptId): array {]]></code>
       <code><![CDATA[public function isProviderAvailable(): bool {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[fetchObject]]></code>
-      <code><![CDATA[fetchRelated]]></code>
-      <code><![CDATA[getComposer]]></code>
-      <code><![CDATA[preferredProviderId]]></code>
-      <code><![CDATA[resolveMeetingId]]></code>
-      <code><![CDATA[runPrompt]]></code>
-      <code><![CDATA[saveTranscript]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/MinutesGenerationService.php">
     <MissingOverrideAttribute>
@@ -2216,15 +2180,6 @@
       <code><![CDATA[public function reject(string $minutesId, string $comment, string $userId): array {]]></code>
       <code><![CDATA[public function transition(string $minutesId, string $newLifecycle, string $displayName): array {]]></code>
     </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/MinutesOutcomes.php">
-    <UnusedMethod>
-      <code><![CDATA[linkedTo]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$decisions]]></code>
-      <code><![CDATA[$votingRounds]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/MinutesService.php">
     <UnusedMethod>
@@ -3107,17 +3062,6 @@
     </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$sourceResolver]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/TranscriptionSourceResolver.php">
-    <UnusedMethod>
-      <code><![CDATA[listMeetingFolderAudio]]></code>
-      <code><![CDATA[listTalkRecordings]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$folderService]]></code>
-      <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/TranscriptionStaffGuard.php">

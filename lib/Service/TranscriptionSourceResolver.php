@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  *    Files sources are still returned and the Talk family is simply empty.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Reached through TranscriptionService from TranscriptionController, a routes.php entry point psalm cannot see.
  */
 class TranscriptionSourceResolver {
 

@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * non-matches are flagged unverified.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Reached through MinutesDraftServiceInterface from TranscriptionController, a routes.php entry point psalm cannot see.
  */
 class MinutesDraftService implements MinutesDraftServiceInterface {
 	/**
