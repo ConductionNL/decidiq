@@ -96,7 +96,7 @@ class MeetingDossierBackfillTest extends TestCase {
 	 */
 	public function testImportedDossiersAreNamedByTheirMeetings(): void {
 		$this->store['meeting'] = [
-			'm-1' => ['title' => 'Raadsvergadering 15 januari 2025', 'lifecycle' => 'closed'],
+			'm-1' => ['id' => 'm-1', '@self' => ['id' => 'm-1'], 'title' => 'Raadsvergadering 15 januari 2025', 'lifecycle' => 'closed'],
 			'm-2' => ['title' => 'Raadsvergadering 10 april 2025', 'lifecycle' => 'closed'],
 			'm-3' => ['title' => 'Auditcommissie', 'lifecycle' => 'closed'],
 		];
@@ -109,6 +109,8 @@ class MeetingDossierBackfillTest extends TestCase {
 		self::assertSame(expected: 2, actual: $backfill->fill());
 		self::assertSame(expected: 'd-1', actual: $this->store['meeting']['m-1']['archivalDossier']);
 		self::assertSame(expected: 'd-2', actual: $this->store['meeting']['m-2']['archivalDossier']);
+		self::assertArrayNotHasKey(key: '@self', array: $this->store['meeting']['m-1']);
+		self::assertArrayNotHasKey(key: 'id', array: $this->store['meeting']['m-1']);
 		self::assertArrayNotHasKey(key: 'archivalDossier', array: $this->store['meeting']['m-3']);
 		self::assertSame(expected: 0, actual: $backfill->fill());
 	}//end testImportedDossiersAreNamedByTheirMeetings()
