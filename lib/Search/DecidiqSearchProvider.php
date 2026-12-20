@@ -214,15 +214,16 @@ class DecidiqSearchProvider implements IProvider {
 	 */
 	private function entriesOf(iterable $rows, array $target): array {
 		$entries = [];
-		foreach ($rows as $entity) {
-			$row = $entity;
-			if (is_object($entity) === true) {
-				$row = (array)$entity->jsonSerialize();
+		foreach ($rows as $row) {
+			if (is_object($row) === true) {
+				$row = (array)$row->jsonSerialize();
 			}
 
-			if (is_array($row) === true) {
-				$entries[] = $this->buildEntry(row: $row, schema: $target['schema'], segment: $target['segment']);
+			if (is_array($row) === false) {
+				continue;
 			}
+
+			$entries[] = $this->buildEntry(row: $row, schema: $target['schema'], segment: $target['segment']);
 		}
 
 		return array_values(array_filter($entries, static fn (mixed $entry): bool => $entry !== null));
