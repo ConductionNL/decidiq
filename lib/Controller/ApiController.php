@@ -361,17 +361,29 @@ class ApiController extends CorsJsonController {
 				return null;
 			}
 
-			// A date-only upper bound includes that whole day: a meeting at
-			// 19:30 on the 30th is "within June" (spec: Date range filter).
-			if ($operator === 'lte' && strlen($bound) === 10) {
-				$bound .= 'T23:59:59';
-			}
-
-			$range[$operator] = $bound;
+			$range[$operator] = $this->boundOf(operator: $operator, bound: $bound);
 		}
 
 		return $range;
 	}//end dateRange()
+
+	/**
+	 * A date-only upper bound includes that whole day: a meeting at 19:30 on
+	 * the 30th is "within June" (spec: Date range filter).
+	 *
+	 * @param string $operator The range operator, gte or lte.
+	 * @param string $bound    The validated date bound.
+	 *
+	 * @return string The bound to filter on.
+	 */
+	private function boundOf(string $operator, string $bound): string {
+		if ($operator === 'lte' && strlen($bound) === 10) {
+			return $bound.'T23:59:59';
+		}
+
+		return $bound;
+
+	}//end boundOf()
 
 	/**
 	 * Whether a raw range bound is a well-formed ISO date or date-time on a real calendar day.
