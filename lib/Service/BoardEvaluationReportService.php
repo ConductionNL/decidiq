@@ -88,6 +88,28 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 
 		$title = sprintf('Board evaluation %s', (string)($evaluation['cycleLabel'] ?? $evaluationId));
 
+		return $this->storeReport(
+			evaluation: $evaluation,
+			bodyName: $bodyName,
+			report: ['title' => $title, 'markdown' => $markdown]
+		);
+	}//end generate()
+
+	/**
+	 * Store the report as a Docudesk PDF, falling back to the markdown.
+	 *
+	 * @param array<string, mixed>                  $evaluation The BoardEvaluation payload
+	 * @param string                                $bodyName   Display name of the owning GovernanceBody
+	 * @param array{title: string, markdown: string} $report     The report title and its markdown body
+	 *
+	 * @return array{path: string, format: string, docudesk: bool, note?: string}
+	 *
+	 * @throws RuntimeException When Files is unavailable (503).
+	 */
+	private function storeReport(array $evaluation, string $bodyName, array $report): array {
+		$title = $report['title'];
+		$markdown = $report['markdown'];
+
 		// Assume the markdown fallback; the Docudesk branch below clears the note.
 		$note = 'Docudesk is not available on this instance — a markdown document was produced instead of a PDF.';
 		$docudesk = false;
@@ -116,7 +138,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 		}
 
 		return $result;
-	}//end generate()
+	}//end storeReport()
 
 	/**
 	 * Render the report body. Honours REQ-EVAL-004's threshold suppression:
