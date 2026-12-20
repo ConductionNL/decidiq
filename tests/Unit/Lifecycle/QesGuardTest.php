@@ -226,4 +226,32 @@ class QesGuardTest extends TestCase {
 
 	}//end testTreatsMissingSignedMinutesAsAllMissing()
 
+	/**
+	 * Signatures on minutes that are not yet the signed version do not count:
+	 * an approved row carrying a signedBy list still leaves every signer missing.
+	 *
+	 * @return void
+	 */
+	public function testSignaturesOnUnsignedMinutesDoNotCount(): void {
+		$guard = $this->makeGuard(
+			resolution: ['meetingIntegration' => 'meet-1'],
+			minutesRows: [
+				[
+					'meetingIntegration' => 'meet-1',
+					'version' => 'approved',
+					'signedBy' => [
+						['signerUuid' => 'm-1', 'certificateThumbprint' => 'thumb-a'],
+					],
+				],
+			],
+			certResults: ['thumb-a' => ['valid' => true]]
+		);
+
+		$result = $guard->canConclude('res-1', ['m-1']);
+
+		$this->assertFalse($result['allowed']);
+		$this->assertSame(['m-1'], $result['missing']);
+
+	}//end testSignaturesOnUnsignedMinutesDoNotCount()
+
 }//end class
