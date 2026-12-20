@@ -217,6 +217,36 @@ final class DecisionWalkedProcessTest extends TestCase {
 	}//end testAWithdrawalWithNoActorKindIsRefused()
 
 	/**
+	 * A decision that is already withdrawn cannot be withdrawn again.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawnDecisionCannotBeWithdrawnAgain(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('already been withdrawn');
+
+		(new DecisionWithdrawalService())->withdraw(['outcome' => 'granted', 'withdrawn' => true], DecisionWithdrawalService::BY_BESTUURSORGAAN);
+	}//end testAWithdrawnDecisionCannotBeWithdrawnAgain()
+
+	/**
+	 * The history line names who withdrew and the trimmed reason.
+	 *
+	 * @return void
+	 */
+	public function testTheHistoryLineNamesWhoAndWhy(): void {
+		$withdrawn = (new DecisionWithdrawalService())->withdraw(
+			['outcome' => 'granted'],
+			DecisionWithdrawalService::BY_BELANGHEBBENDE,
+			'  Niet meer nodig  ',
+			'2026-10-02T14:00:00+00:00'
+		);
+
+		self::assertSame('belanghebbende', $withdrawn['history'][0]['by']);
+		self::assertSame('Niet meer nodig', $withdrawn['history'][0]['reason']);
+		self::assertSame('2026-10-02T14:00:00+00:00', $withdrawn['history'][0]['at']);
+	}//end testTheHistoryLineNamesWhoAndWhy()
+
+	/**
 	 * A decision still in flight is withdrawn without acquiring an outcome:
 	 * the lifecycle lets a draft be withdrawn, and inventing a result for it
 	 * would write a verdict that was never given (#1380).

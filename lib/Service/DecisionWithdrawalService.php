@@ -105,26 +105,7 @@ final class DecisionWithdrawalService {
 		string $reason = '',
 		string $withdrawnAt = '',
 	): array {
-		if (in_array($withdrawnBy, self::ACTOR_KINDS, true) === false) {
-			throw new InvalidArgumentException(
-				sprintf(
-					'A withdrawal has to say who withdrew it: %s. The two are different acts with different consequences.',
-					implode(' or ', self::ACTOR_KINDS)
-				)
-			);
-		}
-
-		if (($decision['withdrawn'] ?? false) === true) {
-			throw new InvalidArgumentException('This decision has already been withdrawn.');
-		}
-
-		// A decision still in flight has no outcome; it is withdrawn without
-		// acquiring one (null below), never with a placeholder.
-		$outcome = (string)($decision['outcome'] ?? '');
-		$outcomeAtWithdrawal = null;
-		if ($outcome !== '') {
-			$outcomeAtWithdrawal = $outcome;
-		}
+		$this->assertWithdrawable(decision: $decision, withdrawnBy: $withdrawnBy);
 
 		$when = $withdrawnAt;
 		if ($when === '') {
@@ -143,17 +124,63 @@ final class DecisionWithdrawalService {
 			$history = [];
 		}
 
-		$history[] = [
-			'event' => 'withdrawn',
-			'at' => $when,
-			'by' => $withdrawnBy,
-			'reason' => trim($reason),
-			'outcomeAtWithdrawal' => $outcomeAtWithdrawal,
-		];
+		$history[] = $this->historyEntry(decision: $decision, when: $when);
 		$decision['history'] = $history;
 
 		return $decision;
 	}//end withdraw()
+
+	/**
+	 * Refuse an unknown actor kind and a decision that is already withdrawn.
+	 *
+	 * @param array<string, mixed> $decision    The decision.
+	 * @param string               $withdrawnBy Who withdraws it.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the actor kind is missing or unknown, or the decision is already withdrawn.
+	 */
+	private function assertWithdrawable(array $decision, string $withdrawnBy): void {
+		if (in_array($withdrawnBy, self::ACTOR_KINDS, true) === false) {
+			throw new InvalidArgumentException(
+				sprintf(
+					'A withdrawal has to say who withdrew it: %s. The two are different acts with different consequences.',
+					implode(' or ', self::ACTOR_KINDS)
+				)
+			);
+		}
+
+		if (($decision['withdrawn'] ?? false) === true) {
+			throw new InvalidArgumentException('This decision has already been withdrawn.');
+		}
+	}//end assertWithdrawable()
+
+	/**
+	 * The history line of a withdrawal, from the already-updated decision.
+	 *
+	 * A decision still in flight has no outcome; it is withdrawn without
+	 * acquiring one (null), never with a placeholder.
+	 *
+	 * @param array<string, mixed> $decision The decision, with its withdrawal fields set.
+	 * @param string               $when     When it was withdrawn.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function historyEntry(array $decision, string $when): array {
+		$outcome = (string)($decision['outcome'] ?? '');
+		$outcomeAtWithdrawal = null;
+		if ($outcome !== '') {
+			$outcomeAtWithdrawal = $outcome;
+		}
+
+		return [
+			'event' => 'withdrawn',
+			'at' => $when,
+			'by' => $decision['withdrawnBy'],
+			'reason' => $decision['withdrawnReason'],
+			'outcomeAtWithdrawal' => $outcomeAtWithdrawal,
+		];
+	}//end historyEntry()
 
 	/**
 	 * How a withdrawn decision reads: withdrawn, by whom, and still showing what
