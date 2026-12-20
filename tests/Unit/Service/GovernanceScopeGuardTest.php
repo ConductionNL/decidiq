@@ -259,6 +259,9 @@ class GovernanceScopeGuardTest extends TestCase {
 			'meet-nobody' => ['id' => 'meet-nobody', 'governanceBody' => ''],
 			'meet-obj' => ['id' => 'meet-obj', 'relations' => ['GovernanceBody' => ['id' => 'body-9']]],
 			'dec-obj' => ['id' => 'dec-obj', 'meeting' => ['id' => 'meet-obj']],
+			// An empty or numeric relation falls through to the direct property.
+			'meet-fallback' => ['id' => 'meet-fallback', 'relations' => ['GovernanceBody' => ''], 'governanceBody' => 'body-9'],
+			'meet-numeric' => ['id' => 'meet-numeric', 'relations' => ['GovernanceBody' => 42], 'governanceBody' => 'body-9'],
 		];
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
@@ -297,6 +300,8 @@ class GovernanceScopeGuardTest extends TestCase {
 		$this->assertTrue($guard->isSignatoryForMinutes('alice', 'min-list'));
 		$this->assertTrue($guard->isSignatoryForSubject('alice', 'decision', 'dec-obj'));
 		$this->assertTrue($guard->isSignatoryForSubject('alice', 'meeting', 'meet-obj'));
+		$this->assertTrue($guard->isSignatoryForSubject('alice', 'meeting', 'meet-fallback'));
+		$this->assertTrue($guard->isSignatoryForSubject('alice', 'meeting', 'meet-numeric'));
 	}//end testUnresolvableLinksDenyAndRelationShapesResolve()
 
 	/**
