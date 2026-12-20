@@ -378,6 +378,68 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testCreateDecisionCreatesNewWhenNoTupleMatch()
 
 	/**
+	 * A request that names no subject is never matched against an existing
+	 * decision: idempotency needs both the source app and the subject.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionWithoutASubjectSkipsTheIdempotencyLookup(): void {
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->objectService->method('saveObject')->willReturn($this->entity(['id' => 'dec-free', 'uuid' => 'dec-free']));
+
+		$result = $this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'contract',
+				'title' => 'No subject',
+				'text' => 'Body',
+				'decisionDate' => '2026-06-14T10:00:00Z',
+				'sourceApp' => 'openregister',
+			],
+			actorId: 'alice'
+		);
+
+		self::assertSame('dec-free', $result['decisionId']);
+		self::assertTrue($result['created']);
+
+	}//end testCreateDecisionWithoutASubjectSkipsTheIdempotencyLookup()
+
+	/**
+	 * The audit entry of a created decision names its source app, subject and type.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionAuditsTheSourceSubjectAndType(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('saveObject')->willReturn($this->entity(['id' => 'dec-aud', 'uuid' => 'dec-aud']));
+		$payload = null;
+		$this->auditLog->expects(self::once())->method('append')->willReturnCallback(
+			static function (string $actor, string $action, array $objectUids, array $given = []) use (&$payload): array {
+				$payload = $given;
+				return [];
+			}
+		);
+
+		$this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'contract',
+				'title' => 'Audited',
+				'text' => 'Body',
+				'decisionDate' => '2026-06-14T10:00:00Z',
+				'sourceApp' => 'openregister',
+				'subjectId' => 'obj-789',
+			],
+			actorId: 'carol'
+		);
+
+		self::assertSame(['sourceApp' => 'openregister', 'subjectId' => 'obj-789', 'decisionType' => 'contract'], $payload);
+
+	}//end testCreateDecisionAuditsTheSourceSubjectAndType()
+
+	/**
 	 * A record of a taken decision is written with its fields, as decided.
 	 *
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
