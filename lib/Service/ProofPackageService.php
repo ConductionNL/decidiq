@@ -770,15 +770,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 				break;
 			}
 
-			$page = [];
-			foreach ($entities as $entity) {
-				if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
-					$page[] = (array)$entity->jsonSerialize();
-				} elseif (is_array($entity) === true) {
-					$page[] = $entity;
-				}
-			}
-
+			$page = $this->rowsOf(entities: $entities);
 			$pageCount = count($page);
 			$result = array_merge($result, $page);
 			$offset += $pageSize;
@@ -786,6 +778,29 @@ class ProofPackageService implements ProofPackageServiceInterface {
 
 		return $result;
 	}//end fetchRelated()
+
+	/**
+	 * A findAll page as plain rows: entities serialised, arrays kept, anything
+	 * else dropped.
+	 *
+	 * @param iterable<mixed> $entities The page findAll returned
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/resolution-minutes/spec.md
+	 */
+	private function rowsOf(iterable $entities): array {
+		$rows = [];
+		foreach ($entities as $entity) {
+			if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+				$rows[] = (array)$entity->jsonSerialize();
+			} elseif (is_array($entity) === true) {
+				$rows[] = $entity;
+			}
+		}
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * Lazy-load the OpenRegister ObjectService from the container.
