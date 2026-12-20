@@ -177,52 +177,82 @@ class AdvisoryVoteService {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function tallyAdvisoryProposal(string $proposalId): array {
-		$objectService = $this->objectService();
+		$tally = self::countVotes(voteEntities: $this->votesOn(proposalId: $proposalId));
+		$this->writeTally(proposalId: $proposalId, tally: $tally);
 
+		return $tally;
+
+	}//end tallyAdvisoryProposal()
+
+	/**
+	 * The citizen votes cast on a budget proposal.
+	 *
+	 * Same correction as applyAdvisoryTally(): the filter key is
+	 * ObjectRelationFilter::filterFor()'s, not the schema slug. With
+	 * `_relations.budget-proposal` this query returned nothing, so every
+	 * advisory tally wrote back votesFor=0 / votesAgainst=0 over real votes.
+	 *
+	 * @param string $proposalId UUID of the budget proposal
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function votesOn(string $proposalId): array {
+		$objectService = $this->objectService();
 		$objectService->setRegister('decidiq');
 		$objectService->setSchema('citizen-vote');
-		// Same correction as applyAdvisoryTally(): the filter key is
-		// ObjectRelationFilter::filterFor()'s, not the schema slug. With
-		// `_relations.budget-proposal` this query returned nothing, so every
-		// advisory tally wrote back votesFor=0 / votesAgainst=0 over real votes.
-		$voteEntities = $this->relationFilter->matching(
+
+		return $this->relationFilter->matching(
 			entities: $objectService->findAll(['filters' => $this->relationFilter->filterFor(targetId: $proposalId)]),
 			schema: 'budget-proposal',
 			targetId: $proposalId
 		);
+	}//end votesOn()
 
-		$for = 0;
-		$against = 0;
+	/**
+	 * Count the 'voor' and 'tegen' votes; any other value counts for neither.
+	 *
+	 * @param array<int, mixed> $voteEntities The vote entities
+	 *
+	 * @return array{votesFor: int, votesAgainst: int}
+	 */
+	private static function countVotes(array $voteEntities): array {
+		$tally = ['votesFor' => 0, 'votesAgainst' => 0];
 		foreach ($voteEntities as $voteEntity) {
-			$vote = $voteEntity->jsonSerialize();
-			$val = (string)($vote['voteValue'] ?? '');
+			$val = (string)($voteEntity->jsonSerialize()['voteValue'] ?? '');
 			if ($val === 'voor') {
-				$for++;
+				$tally['votesFor']++;
 			} elseif ($val === 'tegen') {
-				$against++;
+				$tally['votesAgainst']++;
 			}
 		}
 
+		return $tally;
+	}//end countVotes()
+
+	/**
+	 * Write the recount onto the proposal, when it exists. The recount is a
+	 * trusted write (BudgetProposalTallyGuardListener).
+	 *
+	 * @param string                                  $proposalId UUID of the budget proposal
+	 * @param array{votesFor: int, votesAgainst: int} $tally      The recount
+	 *
+	 * @return void
+	 */
+	private function writeTally(string $proposalId, array $tally): void {
+		$objectService = $this->objectService();
 		$proposalEntity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
-		if ($proposalEntity !== null) {
-			$proposal = $proposalEntity->jsonSerialize();
-			$proposal['votesFor'] = $for;
-			$proposal['votesAgainst'] = $against;
-			// The recount is a trusted write (BudgetProposalTallyGuardListener).
-			(new ProposalTallyWriteScope())->run(
-				write: fn (): mixed => $objectService->saveObject(
-					object: $proposal,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-				)
-			);
+		if ($proposalEntity === null) {
+			return;
 		}
 
-		return [
-			'votesFor' => $for,
-			'votesAgainst' => $against,
-		];
-
-	}//end tallyAdvisoryProposal()
+		$proposal = array_replace($proposalEntity->jsonSerialize(), $tally);
+		(new ProposalTallyWriteScope())->run(
+			write: fn (): mixed => $objectService->saveObject(
+				object: $proposal,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
+			)
+		);
+	}//end writeTally()
 
 	/**
 	 * Resolve OpenRegister ObjectService.
