@@ -229,31 +229,8 @@ class AdvisoryVoteService {
 			targetId: $proposalId
 		);
 
-		$for = 0;
-		$against = 0;
-		foreach ($voteEntities as $voteEntity) {
-			$vote = $voteEntity->jsonSerialize();
-			$val = (string)($vote['voteValue'] ?? '');
-			if ($val === 'voor') {
-				$for++;
-			} elseif ($val === 'tegen') {
-				$against++;
-			}
-		}
-
-		$proposalEntity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
-		if ($proposalEntity !== null) {
-			$proposal = $proposalEntity->jsonSerialize();
-			$proposal['votesFor'] = $for;
-			$proposal['votesAgainst'] = $against;
-			// The recount is a trusted write (BudgetProposalTallyGuardListener).
-			ProposalTallyWriteScope::run(
-				write: fn (): mixed => $objectService->saveObject(
-					object: $proposal,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-				)
-			);
-		}
+		[$for, $against] = self::countVotes(voteEntities: $voteEntities);
+		$this->writeTally(proposalId: $proposalId, tally: ['votesFor' => $for, 'votesAgainst' => $against]);
 
 		return [
 			'votesFor' => $for,
@@ -261,6 +238,54 @@ class AdvisoryVoteService {
 		];
 
 	}//end tallyAdvisoryProposal()
+
+	/**
+	 * Count the voor and tegen votes among citizen votes.
+	 *
+	 * @param iterable<mixed> $voteEntities The proposal's CitizenVote entities
+	 *
+	 * @return array{0: int, 1: int} Votes for, votes against.
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	private static function countVotes(iterable $voteEntities): array {
+		$counts = ['voor' => 0, 'tegen' => 0];
+		foreach ($voteEntities as $voteEntity) {
+			$val = (string)($voteEntity->jsonSerialize()['voteValue'] ?? '');
+			if (isset($counts[$val]) === true) {
+				$counts[$val]++;
+			}
+		}
+
+		return [$counts['voor'], $counts['tegen']];
+	}//end countVotes()
+
+	/**
+	 * Write the recounted tally onto the budget proposal, when it exists.
+	 *
+	 * @param string                                  $proposalId The BudgetProposal UUID
+	 * @param array{votesFor: int, votesAgainst: int} $tally      The recount
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	private function writeTally(string $proposalId, array $tally): void {
+		$objectService  = $this->objectService();
+		$proposalEntity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
+		if ($proposalEntity === null) {
+			return;
+		}
+
+		$proposal = array_merge($proposalEntity->jsonSerialize(), $tally);
+		// The recount is a trusted write (BudgetProposalTallyGuardListener).
+		ProposalTallyWriteScope::run(
+			write: fn (): mixed => $objectService->saveObject(
+				object: $proposal,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
+			)
+		);
+	}//end writeTally()
 
 	/**
 	 * Resolve OpenRegister ObjectService.
