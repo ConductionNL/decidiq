@@ -44,6 +44,7 @@ It SHALL be idempotent, keyed on the governance body, and SHALL NOT edit or dele
 - **THEN** no additional configuration is created
 
 #### Scenario: The source is untouched
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunNeverDeletesASourceRow: the run deletes nothing and saves only to body-governance-configuration, never over a vve-configuration row) (phpunit)
 
 - **WHEN** the repair step runs
 - **THEN** every `vve-configuration` row still exists, unedited

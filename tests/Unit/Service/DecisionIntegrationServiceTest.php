@@ -429,6 +429,50 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testCreateDecisionWritesARecordAsATakenDecision()
 
 	/**
+	 * A contract decision raised by procest for its case is saved with every
+	 * provenance field it named, and the answer carries the decision's id.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-002-generic-create-decision-integration-endpoint
+	 *
+	 * @return void
+	 */
+	public function testAContractDecisionFromProcestCarriesItsProvenance(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$captured    = null;
+		$savedEntity = $this->entity(data: ['id' => 'dec-contract', 'uuid' => 'dec-contract']);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured, $savedEntity) {
+				$captured = $object;
+				return $savedEntity;
+			}
+		);
+
+		$provenance = [
+			'sourceApp'          => 'procest',
+			'subjectRegister'    => 'zgw',
+			'subjectSchema'      => 'zaak',
+			'subjectId'          => 'zaak-2026-0042',
+			'subjectLabel'       => 'Gunning schoonmaakcontract',
+			'outcomeCallbackUrl' => 'https://procest.example/callback',
+			'externalReference'  => 'gunning-1',
+		];
+		$result     = $this->service->createDecision(
+			decisionData: array_merge(['decisionType' => 'contract', 'title' => 'Gunning schoonmaakcontract'], $provenance),
+			actorId: 'alice'
+		);
+
+		self::assertTrue(condition: $result['success']);
+		self::assertTrue(condition: $result['created']);
+		self::assertSame(expected: 'dec-contract', actual: $result['decisionId']);
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'contract', actual: $captured['decisionType']);
+		foreach ($provenance as $field => $value) {
+			self::assertSame(expected: $value, actual: ($captured[$field] ?? null), message: $field);
+		}
+
+	}//end testAContractDecisionFromProcestCarriesItsProvenance()
+
+	/**
 	 * The governance body a request names is written on the decision, so the
 	 * transition guard resolves its domain instead of the restricted default.
 	 *

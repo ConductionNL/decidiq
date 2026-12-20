@@ -58,6 +58,7 @@ a pass-through wrapper of OpenRegister's ObjectService (ADR-022); it composes th
 optional route/method) and returns its id.
 
 #### Scenario: Create a contract decision from procest
+@e2e exclude an integration API with no screen; proven by tests/Unit/Service/DecisionIntegrationServiceTest.php (testAContractDecisionFromProcestCarriesItsProvenance: a decisionType=contract raise from procest is saved with all seven provenance fields and answers created with its decisionId) (phpunit)
 
 - GIVEN procest manages a ZGW case for a contract award
 - WHEN procest POSTs to `/api/v1/decisions` with `decisionType=contract` and the case as the subject
