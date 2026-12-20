@@ -114,15 +114,31 @@ class IntegriqConnection {
 	 * @return int
 	 */
 	public function statusOf(mixed $response): int {
+		$raw = $this->rawResponse(response: $response);
+		return (int)($raw['statusCode'] ?? 200);
+	}//end statusOf()
+
+	/**
+	 * The raw response array of a call answer, from getResponse() or getObject().
+	 *
+	 * @param mixed $response The call answer
+	 *
+	 * @return array<mixed> The raw response, empty when it names none
+	 */
+	private function rawResponse(mixed $response): array {
+		if (is_object($response) === false) {
+			return [];
+		}
+
 		$raw = [];
-		if (is_object($response) === true && method_exists($response, 'getResponse') === true) {
+		if (method_exists($response, 'getResponse') === true) {
 			$raw = (array)$response->getResponse();
 		}
 
-		if ($raw === [] && is_object($response) === true && method_exists($response, 'getObject') === true) {
+		if ($raw === [] && method_exists($response, 'getObject') === true) {
 			$raw = (array)(((array)$response->getObject())['response'] ?? []);
 		}
 
-		return (int)($raw['statusCode'] ?? 200);
-	}//end statusOf()
+		return $raw;
+	}//end rawResponse()
 }//end class

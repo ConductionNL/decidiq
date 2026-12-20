@@ -98,20 +98,31 @@ final class MemberGroupPolicy {
 			return [];
 		}
 
+		return $this->cleanMapping(mapping: $mapping);
+	}//end mappedGroups()
+
+	/**
+	 * A role to groups mapping with only string roles and non-empty group lists.
+	 *
+	 * @param array<mixed> $mapping The stored mapping.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private function cleanMapping(array $mapping): array {
 		$clean = [];
 		foreach ($mapping as $role => $groups) {
-			if (is_string($role) === false || is_array($groups) === false) {
-				continue;
+			$names = [];
+			if (is_string($role) === true && is_array($groups) === true) {
+				$names = $this->groupNames(groups: $groups);
 			}
 
-			$names = $this->groupNames(groups: $groups);
 			if ($names !== []) {
 				$clean[$role] = $names;
 			}
 		}
 
 		return $clean;
-	}//end mappedGroups()
+	}//end cleanMapping()
 
 	/**
 	 * The non-empty group names of one role's mapping, trimmed and unique.

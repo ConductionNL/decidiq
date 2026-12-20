@@ -68,21 +68,32 @@ class MeetingBodyResolver {
 	 * @spec openspec/specs/meeting-efficiency/spec.md
 	 */
 	private function collectBodyIdCandidates(array $meetingData): array {
-		$candidates = [];
 		$relations = ($meetingData['relations'] ?? []);
-
-		foreach (['governanceBody', 'GovernanceBody'] as $key) {
-			if (is_array($relations) === true && isset($relations[$key]) === true) {
-				$candidates[] = $relations[$key];
-			}
+		if (is_array($relations) === false) {
+			$relations = [];
 		}
 
-		foreach (['governanceBody', 'GovernanceBody'] as $key) {
-			if (isset($meetingData[$key]) === true) {
-				$candidates[] = $meetingData[$key];
-			}
-		}
-
-		return $candidates;
+		return array_merge(
+			$this->bodyKeysIn(source: $relations),
+			$this->bodyKeysIn(source: $meetingData)
+		);
 	}//end collectBodyIdCandidates()
+
+	/**
+	 * The values a source holds under either spelling of the body key.
+	 *
+	 * @param array<mixed> $source A relations map or the meeting data
+	 *
+	 * @return array<int, mixed> The values found, camelCase first
+	 */
+	private function bodyKeysIn(array $source): array {
+		$found = [];
+		foreach (['governanceBody', 'GovernanceBody'] as $key) {
+			if (isset($source[$key]) === true) {
+				$found[] = $source[$key];
+			}
+		}
+
+		return $found;
+	}//end bodyKeysIn()
 }//end class
