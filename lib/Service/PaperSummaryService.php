@@ -148,10 +148,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 			throw new PaperSummaryRefusedException(message: 'No AI provider is installed that can do this.', status: 503);
 		}
 
-		$titles = [];
-		foreach ($files as $file) {
-			$titles[] = $this->paperText->titleOf(agendaItemId: $agendaItemId, fileId: $file);
-		}
+		$titles = $this->titlesOf(agendaItemId: $agendaItemId, files: $files);
 
 		$record = ['agendaItem' => $agendaItemId, 'paperFileId' => $fileId, 'paperTitle' => $titles[0], 'kind' => $kind];
 		if (count($files) === 2) {
@@ -161,12 +158,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 		[$input, $chunked] = $this->taskInput(files: $files, titles: $titles, uid: $uid);
 		$uuid = $this->uuid();
 		$task = new Task(self::TASK_TYPES[$kind], ['input' => $input], self::APP_ID, $uid, PaperSummaryTaskListenerInterface::CUSTOM_ID_PREFIX . $uuid);
-		try {
-			$this->taskManager->scheduleTask($task);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Decidiq: a paper summary task could not be scheduled', ['error' => $e->getMessage()]);
-			throw new PaperSummaryRefusedException(message: 'The AI provider could not take the request. Try again later.', status: 503);
-		}
+		$this->schedule(task: $task);
 
 		$record += ['status' => 'requested', 'taskId' => $task->getId(), 'chunked' => $chunked];
 		$saved = $this->objectService->saveObject(
@@ -181,6 +173,41 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 
 		return ['id' => ($saved->getUuid() ?? $uuid)] + $record;
 	}//end request()
+
+	/**
+	 * The titles of the papers, in the order given.
+	 *
+	 * @param string          $agendaItemId The agenda item.
+	 * @param array<int, int> $files        The paper file ids.
+	 *
+	 * @return array<int, string>
+	 */
+	private function titlesOf(string $agendaItemId, array $files): array {
+		$titles = [];
+		foreach ($files as $file) {
+			$titles[] = $this->paperText->titleOf(agendaItemId: $agendaItemId, fileId: $file);
+		}
+
+		return $titles;
+	}//end titlesOf()
+
+	/**
+	 * Hand a task to the AI provider, refusing with a 503 when it cannot take it.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return void
+	 *
+	 * @throws PaperSummaryRefusedException 503.
+	 */
+	private function schedule(Task $task): void {
+		try {
+			$this->taskManager->scheduleTask($task);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Decidiq: a paper summary task could not be scheduled', ['error' => $e->getMessage()]);
+			throw new PaperSummaryRefusedException(message: 'The AI provider could not take the request. Try again later.', status: 503);
+		}
+	}//end schedule()
 
 	/**
 	 * The papers a request is about: the paper, and for a comparison the
