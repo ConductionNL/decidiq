@@ -320,14 +320,7 @@ class ApprovalRouteController extends Controller {
 		}
 
 		try {
-			$this->service->assertSubjectAccessible(
-				subject: $subject,
-				subjectSchema: $subjectSchema,
-				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
-			);
-			$clearance = $this->clearanceService->clearanceFor(
-				routes: $this->service->routesWithStagesFor(subject: $subject)
-			);
+			$clearance = $this->accessibleClearance(subject: $subject, subjectSchema: $subjectSchema);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not answer a clearance question',
@@ -336,13 +329,49 @@ class ApprovalRouteController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		return new JSONResponse($this->explained(clearance: $clearance, subject: $subject), Http::STATUS_OK);
+	}//end clearance()
+
+	/**
+	 * The subject's clearance over its routes, once the caller may reach it.
+	 *
+	 * @param string $subject       The subject's id
+	 * @param string $subjectSchema The subject's schema
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws Throwable When the subject is not reachable or its routes cannot be read
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 */
+	private function accessibleClearance(string $subject, string $subjectSchema): array {
+		$this->service->assertSubjectAccessible(
+			subject: $subject,
+			subjectSchema: $subjectSchema,
+			subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+		);
+		return $this->clearanceService->clearanceFor(
+			routes: $this->service->routesWithStagesFor(subject: $subject)
+		);
+	}//end accessibleClearance()
+
+	/**
+	 * The clearance with its reason in words and the intake verdict.
+	 *
+	 * @param array<string, mixed> $clearance The clearance
+	 * @param string               $subject   The subject's id
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 */
+	private function explained(array $clearance, string $subject): array {
 		$clearance['reason'] = $this->clearanceService->describe(clearance: $clearance);
 		// The case app reads the intake verdict here too: the verdict, its
 		// ground and who gave it, or null when no intake step answered yet.
 		$clearance['admissibility'] = $this->clearanceService->admissibilityOn(subject: $subject);
-
-		return new JSONResponse($clearance, Http::STATUS_OK);
-	}//end clearance()
+		return $clearance;
+	}//end explained()
 
 	/**
 	 * A subject's route steps, read from its approval runs.
