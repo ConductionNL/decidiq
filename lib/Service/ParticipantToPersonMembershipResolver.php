@@ -364,22 +364,10 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 			}
 		}
 
-		$payload = [
-			'person' => $personId,
-			'role' => (string)($participant['role'] ?? 'member'),
-		];
-
-		if ($governanceBodyId !== '') {
-			$payload['governanceBody'] = $governanceBodyId;
-		}
-
-		if (isset($participant['party']) === true) {
-			$payload['party'] = $participant['party'];
-		}
-
-		if (isset($participant['votingWeight']) === true) {
-			$payload['votingWeight'] = $participant['votingWeight'];
-		}
+		$payload = $this->membershipPayload(
+			ids: ['person' => $personId, 'governanceBody' => $governanceBodyId],
+			participant: $participant
+		);
 
 		try {
 			$saved = $this->objectService->saveObject(
@@ -397,6 +385,36 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 		$membership = ($this->toArray(entity: $saved) ?? $payload);
 		return (string)($membership['id'] ?? $membership['uuid'] ?? '');
 	}//end resolveMembership()
+
+	/**
+	 * The new Membership: the person, their role, and the body, party and weight when known.
+	 *
+	 * @param array{person: string, governanceBody: string} $ids         The Person UUID and GovernanceBody UUID (may be empty)
+	 * @param array<string, mixed>                          $participant The source Participant row
+	 *
+	 * @return array<string, mixed> The Membership payload
+	 */
+	private function membershipPayload(array $ids, array $participant): array {
+		$payload = [
+			'person' => $ids['person'],
+			'role' => (string)($participant['role'] ?? 'member'),
+		];
+
+		if ($ids['governanceBody'] !== '') {
+			$payload['governanceBody'] = $ids['governanceBody'];
+		}
+
+		if (isset($participant['party']) === true) {
+			$payload['party'] = $participant['party'];
+		}
+
+		if (isset($participant['votingWeight']) === true) {
+			$payload['votingWeight'] = $participant['votingWeight'];
+		}
+
+		return $payload;
+
+	}//end membershipPayload()
 
 	/**
 	 * Find an existing Membership for a Person in a GovernanceBody.
