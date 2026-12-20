@@ -48,6 +48,8 @@ use Throwable;
  * @link     https://github.com/ConductionNL/decidiq
  *
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+ *
+ * @psalm-api Reached through ConfidentialPapersInterface from PortalContributionProvider, which the portal app calls; psalm cannot see that entry point.
  */
 class ConfidentialPapers implements ConfidentialPapersInterface {
 

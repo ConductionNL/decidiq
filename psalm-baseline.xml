@@ -255,11 +255,6 @@
       <code><![CDATA[array<string, mixed>]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Kernel/Contracts/AuditLogServiceInterface.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array{success: bool, entry: array|null, message: string}]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Kernel/Contracts/CaseSystemExchangeServiceInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array{queued:bool}]]></code>
@@ -1209,9 +1204,6 @@
       <code><![CDATA[public function query(array $filters = []): array {]]></code>
       <code><![CDATA[public function verify(?string $entryUuid = null): array {]]></code>
     </MissingOverrideAttribute>
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array{success: bool, entry: array|null, message: string}]]></code>
-    </PossiblyUnusedReturnValue>
     <UnusedMethod>
       <code><![CDATA[actionFilter]]></code>
       <code><![CDATA[entryId]]></code>
@@ -1452,20 +1444,6 @@
       <code><![CDATA[public function opened(string $itemId, string $documentId, array $subject): bool {]]></code>
       <code><![CDATA[public function papers(string $itemId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[confidentialItem]]></code>
-      <code><![CDATA[entry]]></code>
-      <code><![CDATA[idOf]]></code>
-      <code><![CDATA[idsOf]]></code>
-      <code><![CDATA[papersOf]]></code>
-      <code><![CDATA[personOf]]></code>
-      <code><![CDATA[rows]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$auditLog]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ConfidentialReaders.php">
     <UnusedMethod>
