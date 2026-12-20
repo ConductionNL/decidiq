@@ -23,121 +23,449 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
-import AncillaryCompliancePanel from './components/AncillaryCompliancePanel.vue'
-import UrgencyBanner from './components/decision/UrgencyBanner.vue'
-import MyDeclarationsPanel from './components/MyDeclarationsPanel.vue'
-import ActionItemsSurface from './components/tabs/ActionItemsSurface.vue'
-import AgendaItemCaseTab from './components/tabs/AgendaItemCaseTab.vue'
-import AgendaItemConflictsTab from './components/tabs/AgendaItemConflictsTab.vue'
-import AgendaItemPhaseTab from './components/tabs/AgendaItemPhaseTab.vue'
-import AgendaItemReadersTab from './components/tabs/AgendaItemReadersTab.vue'
-import AgendaItemSpeakersTab from './components/tabs/AgendaItemSpeakersTab.vue'
-import AgendaItemThemesTab from './components/tabs/AgendaItemThemesTab.vue'
-import AgendaItemTypeFieldsTab from './components/tabs/AgendaItemTypeFieldsTab.vue'
-import AgendaMotionsTab from './components/tabs/AgendaMotionsTab.vue'
-import AgendaPaperRenditionsTab from './components/tabs/AgendaPaperRenditionsTab.vue'
-import AgendaPaperSummariesTab from './components/tabs/AgendaPaperSummariesTab.vue'
-import AgendaPublicationTab from './components/tabs/AgendaPublicationTab.vue'
-import AmendmentDiffTab from './components/tabs/AmendmentDiffTab.vue'
-import AmendmentParentMotionTab from './components/tabs/AmendmentParentMotionTab.vue'
-import AmendmentVotingRoundTab from './components/tabs/AmendmentVotingRoundTab.vue'
-import BodyParticipationsTab from './components/tabs/BodyParticipationsTab.vue'
-import CommitmentProgressTab from './components/tabs/CommitmentProgressTab.vue'
-import CommitmentPublicationTab from './components/tabs/CommitmentPublicationTab.vue'
-import ConsultationReactionsTab from './components/tabs/ConsultationReactionsTab.vue'
-import DecisionActionItemsTab from './components/tabs/DecisionActionItemsTab.vue'
-import DecisionApprovalTab from './components/tabs/DecisionApprovalTab.vue'
-import DecisionLifecycleTab from './components/tabs/DecisionLifecycleTab.vue'
+import { lazyComponent } from '@conduction/nextcloud-vue'
+
+// Every component here loads with the page, widget or dialog that uses it, not
+// with the app: the entry bundle holds the registry, not the components.
+const AncillaryCompliancePanel = lazyComponent(
+	() => import('./components/AncillaryCompliancePanel.vue'),
+	'AncillaryCompliancePanel',
+)
+const UrgencyBanner = lazyComponent(
+	() => import('./components/decision/UrgencyBanner.vue'),
+	'UrgencyBanner',
+)
+const MyDeclarationsPanel = lazyComponent(
+	() => import('./components/MyDeclarationsPanel.vue'),
+	'MyDeclarationsPanel',
+)
+const ActionItemsSurface = lazyComponent(
+	() => import('./components/tabs/ActionItemsSurface.vue'),
+	'ActionItemsSurface',
+)
+const AgendaItemCaseTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemCaseTab.vue'),
+	'AgendaItemCaseTab',
+)
+const AgendaItemConflictsTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemConflictsTab.vue'),
+	'AgendaItemConflictsTab',
+)
+const AgendaItemPhaseTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemPhaseTab.vue'),
+	'AgendaItemPhaseTab',
+)
+const AgendaItemReadersTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemReadersTab.vue'),
+	'AgendaItemReadersTab',
+)
+const AgendaItemSpeakersTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemSpeakersTab.vue'),
+	'AgendaItemSpeakersTab',
+)
+const AgendaItemThemesTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemThemesTab.vue'),
+	'AgendaItemThemesTab',
+)
+const AgendaItemTypeFieldsTab = lazyComponent(
+	() => import('./components/tabs/AgendaItemTypeFieldsTab.vue'),
+	'AgendaItemTypeFieldsTab',
+)
+const AgendaMotionsTab = lazyComponent(
+	() => import('./components/tabs/AgendaMotionsTab.vue'),
+	'AgendaMotionsTab',
+)
+const AgendaPaperRenditionsTab = lazyComponent(
+	() => import('./components/tabs/AgendaPaperRenditionsTab.vue'),
+	'AgendaPaperRenditionsTab',
+)
+const AgendaPaperSummariesTab = lazyComponent(
+	() => import('./components/tabs/AgendaPaperSummariesTab.vue'),
+	'AgendaPaperSummariesTab',
+)
+const AgendaPublicationTab = lazyComponent(
+	() => import('./components/tabs/AgendaPublicationTab.vue'),
+	'AgendaPublicationTab',
+)
+const AmendmentDiffTab = lazyComponent(
+	() => import('./components/tabs/AmendmentDiffTab.vue'),
+	'AmendmentDiffTab',
+)
+const AmendmentParentMotionTab = lazyComponent(
+	() => import('./components/tabs/AmendmentParentMotionTab.vue'),
+	'AmendmentParentMotionTab',
+)
+const AmendmentVotingRoundTab = lazyComponent(
+	() => import('./components/tabs/AmendmentVotingRoundTab.vue'),
+	'AmendmentVotingRoundTab',
+)
+const BodyParticipationsTab = lazyComponent(
+	() => import('./components/tabs/BodyParticipationsTab.vue'),
+	'BodyParticipationsTab',
+)
+const CommitmentProgressTab = lazyComponent(
+	() => import('./components/tabs/CommitmentProgressTab.vue'),
+	'CommitmentProgressTab',
+)
+const CommitmentPublicationTab = lazyComponent(
+	() => import('./components/tabs/CommitmentPublicationTab.vue'),
+	'CommitmentPublicationTab',
+)
+const ConsultationReactionsTab = lazyComponent(
+	() => import('./components/tabs/ConsultationReactionsTab.vue'),
+	'ConsultationReactionsTab',
+)
+const DecisionActionItemsTab = lazyComponent(
+	() => import('./components/tabs/DecisionActionItemsTab.vue'),
+	'DecisionActionItemsTab',
+)
+const DecisionApprovalTab = lazyComponent(
+	() => import('./components/tabs/DecisionApprovalTab.vue'),
+	'DecisionApprovalTab',
+)
+const DecisionLifecycleTab = lazyComponent(
+	() => import('./components/tabs/DecisionLifecycleTab.vue'),
+	'DecisionLifecycleTab',
+)
 // Public-publication tabs (publish-decisions-via-opencatalogi): publish /
 // withdraw / rectify actions on the decision, meeting (agenda), and minutes
 // detail views. Three thin wrappers around the shared PublicationActionsTab.
-import DecisionListSignersTab from './components/tabs/DecisionListSignersTab.vue'
-import DecisionPublicationTab from './components/tabs/DecisionPublicationTab.vue'
-import DecisionRouteTab from './components/tabs/DecisionRouteTab.vue'
-import DecisionThemesTab from './components/tabs/DecisionThemesTab.vue'
-import DecisionVotingTab from './components/tabs/DecisionVotingTab.vue'
-import DocumentAccessibilityTab from './components/tabs/DocumentAccessibilityTab.vue'
-import DocumentAnnotationsTab from './components/tabs/DocumentAnnotationsTab.vue'
-import DocumentMetadataTab from './components/tabs/DocumentMetadataTab.vue'
-import DossierDispositionPanel from './components/tabs/DossierDispositionPanel.vue'
-import GovernanceBodyCompositionTab from './components/tabs/GovernanceBodyCompositionTab.vue'
-import GovernanceBodyEfficiencyTab from './components/tabs/GovernanceBodyEfficiencyTab.vue'
-import GovernanceBodyEvaluationsTab from './components/tabs/GovernanceBodyEvaluationsTab.vue'
-import GovernanceBodyMembersTab from './components/tabs/GovernanceBodyMembersTab.vue'
-import GovernanceBodyRetentionTab from './components/tabs/GovernanceBodyRetentionTab.vue'
-import GovernanceBodyTemplateTab from './components/tabs/GovernanceBodyTemplateTab.vue'
-import GoverningDocumentCitationsTab from './components/tabs/GoverningDocumentCitationsTab.vue'
-import GoverningDocumentCitedByTab from './components/tabs/GoverningDocumentCitedByTab.vue'
-import MeetingAgendaTab from './components/tabs/MeetingAgendaTab.vue'
+const DecisionListSignersTab = lazyComponent(
+	() => import('./components/tabs/DecisionListSignersTab.vue'),
+	'DecisionListSignersTab',
+)
+const DecisionPublicationTab = lazyComponent(
+	() => import('./components/tabs/DecisionPublicationTab.vue'),
+	'DecisionPublicationTab',
+)
+const DecisionRouteTab = lazyComponent(
+	() => import('./components/tabs/DecisionRouteTab.vue'),
+	'DecisionRouteTab',
+)
+const DecisionThemesTab = lazyComponent(
+	() => import('./components/tabs/DecisionThemesTab.vue'),
+	'DecisionThemesTab',
+)
+const DecisionVotingTab = lazyComponent(
+	() => import('./components/tabs/DecisionVotingTab.vue'),
+	'DecisionVotingTab',
+)
+const DocumentAccessibilityTab = lazyComponent(
+	() => import('./components/tabs/DocumentAccessibilityTab.vue'),
+	'DocumentAccessibilityTab',
+)
+const DocumentAnnotationsTab = lazyComponent(
+	() => import('./components/tabs/DocumentAnnotationsTab.vue'),
+	'DocumentAnnotationsTab',
+)
+const DocumentMetadataTab = lazyComponent(
+	() => import('./components/tabs/DocumentMetadataTab.vue'),
+	'DocumentMetadataTab',
+)
+const DossierDispositionPanel = lazyComponent(
+	() => import('./components/tabs/DossierDispositionPanel.vue'),
+	'DossierDispositionPanel',
+)
+const GovernanceBodyCompositionTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyCompositionTab.vue'),
+	'GovernanceBodyCompositionTab',
+)
+const GovernanceBodyEfficiencyTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyEfficiencyTab.vue'),
+	'GovernanceBodyEfficiencyTab',
+)
+const GovernanceBodyEvaluationsTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyEvaluationsTab.vue'),
+	'GovernanceBodyEvaluationsTab',
+)
+const GovernanceBodyMembersTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyMembersTab.vue'),
+	'GovernanceBodyMembersTab',
+)
+const GovernanceBodyRetentionTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyRetentionTab.vue'),
+	'GovernanceBodyRetentionTab',
+)
+const GovernanceBodyTemplateTab = lazyComponent(
+	() => import('./components/tabs/GovernanceBodyTemplateTab.vue'),
+	'GovernanceBodyTemplateTab',
+)
+const GoverningDocumentCitationsTab = lazyComponent(
+	() => import('./components/tabs/GoverningDocumentCitationsTab.vue'),
+	'GoverningDocumentCitationsTab',
+)
+const GoverningDocumentCitedByTab = lazyComponent(
+	() => import('./components/tabs/GoverningDocumentCitedByTab.vue'),
+	'GoverningDocumentCitedByTab',
+)
+const MeetingAgendaTab = lazyComponent(
+	() => import('./components/tabs/MeetingAgendaTab.vue'),
+	'MeetingAgendaTab',
+)
 // Meeting-scoped facet composition (meeting-facet-composition): kascommissie
 // verklaringen (VvE mode-gated) and incoming documents routed onto this
 // meeting's agenda (two-hop join). See design.md Decisions 3/4 for why each
 // needs a thin wrapper rather than a pure declarative object-list widget.
-import MeetingAuditStatementTab from './components/tabs/MeetingAuditStatementTab.vue'
-import MeetingBroadcastTab from './components/tabs/MeetingBroadcastTab.vue'
-import MeetingCaseSystemTab from './components/tabs/MeetingCaseSystemTab.vue'
-import MeetingDecisionsTab from './components/tabs/MeetingDecisionsTab.vue'
-import MeetingMinutesTab from './components/tabs/MeetingMinutesTab.vue'
-import MeetingPackTab from './components/tabs/MeetingPackTab.vue'
-import MeetingParticipantsTab from './components/tabs/MeetingParticipantsTab.vue'
-import MeetingRoomSystemTab from './components/tabs/MeetingRoomSystemTab.vue'
-import MeetingRoutedDocumentsTab from './components/tabs/MeetingRoutedDocumentsTab.vue'
-import MeetingSeriesTab from './components/tabs/MeetingSeriesTab.vue'
-import MeetingSessionsTab from './components/tabs/MeetingSessionsTab.vue'
-import MeetingSpeakersTab from './components/tabs/MeetingSpeakersTab.vue'
-import MeetingStageTab from './components/tabs/MeetingStageTab.vue'
-import MeetingTeamsTab from './components/tabs/MeetingTeamsTab.vue'
-import MeetingTechnicalQuestionsTab from './components/tabs/MeetingTechnicalQuestionsTab.vue'
-import MeetingTranscriptionTab from './components/tabs/MeetingTranscriptionTab.vue'
-import MeetingVideoCallTab from './components/tabs/MeetingVideoCallTab.vue'
-import MeetingVotesTab from './components/tabs/MeetingVotesTab.vue'
-import MinutesActionsTab from './components/tabs/MinutesActionsTab.vue'
-import MinutesApprovalTab from './components/tabs/MinutesApprovalTab.vue'
-import MinutesDocumentTab from './components/tabs/MinutesDocumentTab.vue'
-import MinutesItemNotesTab from './components/tabs/MinutesItemNotesTab.vue'
-import MinutesPublicationTab from './components/tabs/MinutesPublicationTab.vue'
-import MinutesSignersTab from './components/tabs/MinutesSignersTab.vue'
-import MotionAmendmentOrderTab from './components/tabs/MotionAmendmentOrderTab.vue'
-import MotionAmendmentsTab from './components/tabs/MotionAmendmentsTab.vue'
-import MotionChangeRecommendationsTab from './components/tabs/MotionChangeRecommendationsTab.vue'
-import MotionCitizenAdviceTab from './components/tabs/MotionCitizenAdviceTab.vue'
-import MotionConflictsTab from './components/tabs/MotionConflictsTab.vue'
-import MotionSignersTab from './components/tabs/MotionSignersTab.vue'
-import MotionStageTab from './components/tabs/MotionStageTab.vue'
-import MotionTextLinesTab from './components/tabs/MotionTextLinesTab.vue'
-import MotionVotesTab from './components/tabs/MotionVotesTab.vue'
-import MotionVotingRoundTab from './components/tabs/MotionVotingRoundTab.vue'
-import OnboardingChecklistTab from './components/tabs/OnboardingChecklistTab.vue'
-import ParticipantProfileLink from './components/tabs/ParticipantProfileLink.vue'
-import PersonMembershipsTab from './components/tabs/PersonMembershipsTab.vue'
-import PersonVotingRecordTab from './components/tabs/PersonVotingRecordTab.vue'
-import PlannedAgendaActionsTab from './components/tabs/PlannedAgendaActionsTab.vue'
-import PlanningCycleStepsTab from './components/tabs/PlanningCycleStepsTab.vue'
-import RelatedDecisionsTab from './components/tabs/RelatedDecisionsTab.vue'
-import RestrictedPaperViewsTab from './components/tabs/RestrictedPaperViewsTab.vue'
-import SyncConflictResolvePanel from './components/tabs/SyncConflictResolvePanel.vue'
-import ThemePublicationTab from './components/tabs/ThemePublicationTab.vue'
-import ThemeTimelineTab from './components/tabs/ThemeTimelineTab.vue'
-import WorksCouncilResponseTab from './components/tabs/WorksCouncilResponseTab.vue'
-import WrittenResolutionTab from './components/tabs/WrittenResolutionTab.vue'
-import AmendmentStepBar from './components/widgets/AmendmentStepBar.vue'
-import DecisionGoalWidget from './components/widgets/DecisionGoalWidget.vue'
-import DecisionStepBar from './components/widgets/DecisionStepBar.vue'
-import GoalContributionsWidget from './components/widgets/GoalContributionsWidget.vue'
-import GoalParentWidget from './components/widgets/GoalParentWidget.vue'
-import GoalProgressWidget from './components/widgets/GoalProgressWidget.vue'
-import GoalStepBar from './components/widgets/GoalStepBar.vue'
-import InForceOnDateFilter from './components/widgets/InForceOnDateFilter.vue'
-import MeetingStepBar from './components/widgets/MeetingStepBar.vue'
-import StepDownScheduleWidget from './components/widgets/StepDownScheduleWidget.vue'
-import ConfidentialityDecisionDialog from './dialogs/ConfidentialityDecisionDialog.vue'
-import ConfidentialityImposeDialog from './dialogs/ConfidentialityImposeDialog.vue'
-import DecisionFormDialog from './dialogs/DecisionFormDialog.vue'
-import SpeakingRequestApproveDialog from './dialogs/SpeakingRequestApproveDialog.vue'
-import SpeakingRequestReferDialog from './dialogs/SpeakingRequestReferDialog.vue'
-import SpeakingRequestRejectDialog from './dialogs/SpeakingRequestRejectDialog.vue'
-import AnnotationView from './views/AnnotationView.vue'
-import ActiveDecisionsKpiWidget from './views/dashboard/widgets/ActiveDecisionsKpiWidget.vue'
+const MeetingAuditStatementTab = lazyComponent(
+	() => import('./components/tabs/MeetingAuditStatementTab.vue'),
+	'MeetingAuditStatementTab',
+)
+const MeetingBroadcastTab = lazyComponent(
+	() => import('./components/tabs/MeetingBroadcastTab.vue'),
+	'MeetingBroadcastTab',
+)
+const MeetingCaseSystemTab = lazyComponent(
+	() => import('./components/tabs/MeetingCaseSystemTab.vue'),
+	'MeetingCaseSystemTab',
+)
+const MeetingDecisionsTab = lazyComponent(
+	() => import('./components/tabs/MeetingDecisionsTab.vue'),
+	'MeetingDecisionsTab',
+)
+const MeetingMinutesTab = lazyComponent(
+	() => import('./components/tabs/MeetingMinutesTab.vue'),
+	'MeetingMinutesTab',
+)
+const MeetingPackTab = lazyComponent(
+	() => import('./components/tabs/MeetingPackTab.vue'),
+	'MeetingPackTab',
+)
+const MeetingParticipantsTab = lazyComponent(
+	() => import('./components/tabs/MeetingParticipantsTab.vue'),
+	'MeetingParticipantsTab',
+)
+const MeetingRoomSystemTab = lazyComponent(
+	() => import('./components/tabs/MeetingRoomSystemTab.vue'),
+	'MeetingRoomSystemTab',
+)
+const MeetingRoutedDocumentsTab = lazyComponent(
+	() => import('./components/tabs/MeetingRoutedDocumentsTab.vue'),
+	'MeetingRoutedDocumentsTab',
+)
+const MeetingSeriesTab = lazyComponent(
+	() => import('./components/tabs/MeetingSeriesTab.vue'),
+	'MeetingSeriesTab',
+)
+const MeetingSessionsTab = lazyComponent(
+	() => import('./components/tabs/MeetingSessionsTab.vue'),
+	'MeetingSessionsTab',
+)
+const MeetingSpeakersTab = lazyComponent(
+	() => import('./components/tabs/MeetingSpeakersTab.vue'),
+	'MeetingSpeakersTab',
+)
+const MeetingStageTab = lazyComponent(
+	() => import('./components/tabs/MeetingStageTab.vue'),
+	'MeetingStageTab',
+)
+const MeetingTeamsTab = lazyComponent(
+	() => import('./components/tabs/MeetingTeamsTab.vue'),
+	'MeetingTeamsTab',
+)
+const MeetingTechnicalQuestionsTab = lazyComponent(
+	() => import('./components/tabs/MeetingTechnicalQuestionsTab.vue'),
+	'MeetingTechnicalQuestionsTab',
+)
+const MeetingTranscriptionTab = lazyComponent(
+	() => import('./components/tabs/MeetingTranscriptionTab.vue'),
+	'MeetingTranscriptionTab',
+)
+const MeetingVideoCallTab = lazyComponent(
+	() => import('./components/tabs/MeetingVideoCallTab.vue'),
+	'MeetingVideoCallTab',
+)
+const MeetingVotesTab = lazyComponent(
+	() => import('./components/tabs/MeetingVotesTab.vue'),
+	'MeetingVotesTab',
+)
+const MinutesActionsTab = lazyComponent(
+	() => import('./components/tabs/MinutesActionsTab.vue'),
+	'MinutesActionsTab',
+)
+const MinutesApprovalTab = lazyComponent(
+	() => import('./components/tabs/MinutesApprovalTab.vue'),
+	'MinutesApprovalTab',
+)
+const MinutesDocumentTab = lazyComponent(
+	() => import('./components/tabs/MinutesDocumentTab.vue'),
+	'MinutesDocumentTab',
+)
+const MinutesItemNotesTab = lazyComponent(
+	() => import('./components/tabs/MinutesItemNotesTab.vue'),
+	'MinutesItemNotesTab',
+)
+const MinutesPublicationTab = lazyComponent(
+	() => import('./components/tabs/MinutesPublicationTab.vue'),
+	'MinutesPublicationTab',
+)
+const MinutesSignersTab = lazyComponent(
+	() => import('./components/tabs/MinutesSignersTab.vue'),
+	'MinutesSignersTab',
+)
+const MotionAmendmentOrderTab = lazyComponent(
+	() => import('./components/tabs/MotionAmendmentOrderTab.vue'),
+	'MotionAmendmentOrderTab',
+)
+const MotionAmendmentsTab = lazyComponent(
+	() => import('./components/tabs/MotionAmendmentsTab.vue'),
+	'MotionAmendmentsTab',
+)
+const MotionChangeRecommendationsTab = lazyComponent(
+	() => import('./components/tabs/MotionChangeRecommendationsTab.vue'),
+	'MotionChangeRecommendationsTab',
+)
+const MotionCitizenAdviceTab = lazyComponent(
+	() => import('./components/tabs/MotionCitizenAdviceTab.vue'),
+	'MotionCitizenAdviceTab',
+)
+const MotionConflictsTab = lazyComponent(
+	() => import('./components/tabs/MotionConflictsTab.vue'),
+	'MotionConflictsTab',
+)
+const MotionSignersTab = lazyComponent(
+	() => import('./components/tabs/MotionSignersTab.vue'),
+	'MotionSignersTab',
+)
+const MotionStageTab = lazyComponent(
+	() => import('./components/tabs/MotionStageTab.vue'),
+	'MotionStageTab',
+)
+const MotionTextLinesTab = lazyComponent(
+	() => import('./components/tabs/MotionTextLinesTab.vue'),
+	'MotionTextLinesTab',
+)
+const MotionVotesTab = lazyComponent(
+	() => import('./components/tabs/MotionVotesTab.vue'),
+	'MotionVotesTab',
+)
+const MotionVotingRoundTab = lazyComponent(
+	() => import('./components/tabs/MotionVotingRoundTab.vue'),
+	'MotionVotingRoundTab',
+)
+const OnboardingChecklistTab = lazyComponent(
+	() => import('./components/tabs/OnboardingChecklistTab.vue'),
+	'OnboardingChecklistTab',
+)
+const ParticipantProfileLink = lazyComponent(
+	() => import('./components/tabs/ParticipantProfileLink.vue'),
+	'ParticipantProfileLink',
+)
+const PersonMembershipsTab = lazyComponent(
+	() => import('./components/tabs/PersonMembershipsTab.vue'),
+	'PersonMembershipsTab',
+)
+const PersonVotingRecordTab = lazyComponent(
+	() => import('./components/tabs/PersonVotingRecordTab.vue'),
+	'PersonVotingRecordTab',
+)
+const PlannedAgendaActionsTab = lazyComponent(
+	() => import('./components/tabs/PlannedAgendaActionsTab.vue'),
+	'PlannedAgendaActionsTab',
+)
+const PlanningCycleStepsTab = lazyComponent(
+	() => import('./components/tabs/PlanningCycleStepsTab.vue'),
+	'PlanningCycleStepsTab',
+)
+const RelatedDecisionsTab = lazyComponent(
+	() => import('./components/tabs/RelatedDecisionsTab.vue'),
+	'RelatedDecisionsTab',
+)
+const RestrictedPaperViewsTab = lazyComponent(
+	() => import('./components/tabs/RestrictedPaperViewsTab.vue'),
+	'RestrictedPaperViewsTab',
+)
+const SyncConflictResolvePanel = lazyComponent(
+	() => import('./components/tabs/SyncConflictResolvePanel.vue'),
+	'SyncConflictResolvePanel',
+)
+const ThemePublicationTab = lazyComponent(
+	() => import('./components/tabs/ThemePublicationTab.vue'),
+	'ThemePublicationTab',
+)
+const ThemeTimelineTab = lazyComponent(
+	() => import('./components/tabs/ThemeTimelineTab.vue'),
+	'ThemeTimelineTab',
+)
+const WorksCouncilResponseTab = lazyComponent(
+	() => import('./components/tabs/WorksCouncilResponseTab.vue'),
+	'WorksCouncilResponseTab',
+)
+const WrittenResolutionTab = lazyComponent(
+	() => import('./components/tabs/WrittenResolutionTab.vue'),
+	'WrittenResolutionTab',
+)
+const AmendmentStepBar = lazyComponent(
+	() => import('./components/widgets/AmendmentStepBar.vue'),
+	'AmendmentStepBar',
+)
+const DecisionGoalWidget = lazyComponent(
+	() => import('./components/widgets/DecisionGoalWidget.vue'),
+	'DecisionGoalWidget',
+)
+const DecisionStepBar = lazyComponent(
+	() => import('./components/widgets/DecisionStepBar.vue'),
+	'DecisionStepBar',
+)
+const GoalContributionsWidget = lazyComponent(
+	() => import('./components/widgets/GoalContributionsWidget.vue'),
+	'GoalContributionsWidget',
+)
+const GoalParentWidget = lazyComponent(
+	() => import('./components/widgets/GoalParentWidget.vue'),
+	'GoalParentWidget',
+)
+const GoalProgressWidget = lazyComponent(
+	() => import('./components/widgets/GoalProgressWidget.vue'),
+	'GoalProgressWidget',
+)
+const GoalStepBar = lazyComponent(
+	() => import('./components/widgets/GoalStepBar.vue'),
+	'GoalStepBar',
+)
+const InForceOnDateFilter = lazyComponent(
+	() => import('./components/widgets/InForceOnDateFilter.vue'),
+	'InForceOnDateFilter',
+)
+const MeetingStepBar = lazyComponent(
+	() => import('./components/widgets/MeetingStepBar.vue'),
+	'MeetingStepBar',
+)
+const StepDownScheduleWidget = lazyComponent(
+	() => import('./components/widgets/StepDownScheduleWidget.vue'),
+	'StepDownScheduleWidget',
+)
+const ConfidentialityDecisionDialog = lazyComponent(
+	() => import('./dialogs/ConfidentialityDecisionDialog.vue'),
+	'ConfidentialityDecisionDialog',
+)
+const ConfidentialityImposeDialog = lazyComponent(
+	() => import('./dialogs/ConfidentialityImposeDialog.vue'),
+	'ConfidentialityImposeDialog',
+)
+const DecisionFormDialog = lazyComponent(
+	() => import('./dialogs/DecisionFormDialog.vue'),
+	'DecisionFormDialog',
+)
+const SpeakingRequestApproveDialog = lazyComponent(
+	() => import('./dialogs/SpeakingRequestApproveDialog.vue'),
+	'SpeakingRequestApproveDialog',
+)
+const SpeakingRequestReferDialog = lazyComponent(
+	() => import('./dialogs/SpeakingRequestReferDialog.vue'),
+	'SpeakingRequestReferDialog',
+)
+const SpeakingRequestRejectDialog = lazyComponent(
+	() => import('./dialogs/SpeakingRequestRejectDialog.vue'),
+	'SpeakingRequestRejectDialog',
+)
+const AnnotationView = lazyComponent(
+	() => import('./views/AnnotationView.vue'),
+	'AnnotationView',
+)
+const ActiveDecisionsKpiWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/ActiveDecisionsKpiWidget.vue'),
+	'ActiveDecisionsKpiWidget',
+)
 // Dashboard v2 widgets (decidesk-dashboard-v2-widgets). Bespoke CnDashboardPage
 // slot components registered under kind: "widget".
 //
@@ -150,35 +478,107 @@ import ActiveDecisionsKpiWidget from './views/dashboard/widgets/ActiveDecisionsK
 // dashboard simply rendered fewer widgets than the spec requires and nothing
 // anywhere said so. All twelve are registered below; manifest.json now carries
 // the matching `slots` entries.
-import CreateMeetingAction from './views/dashboard/widgets/CreateMeetingAction.vue'
-import DashboardEmptyState from './views/dashboard/widgets/DashboardEmptyState.vue'
-import DashboardQuickActions from './views/dashboard/widgets/DashboardQuickActions.vue'
-import GovernanceHealthWidget from './views/dashboard/widgets/GovernanceHealthWidget.vue'
-import IncomingDocumentsWidget from './views/dashboard/widgets/IncomingDocumentsWidget.vue'
-import MyActionItemsWidget from './views/dashboard/widgets/MyActionItemsWidget.vue'
-import OverdueActionsKpiWidget from './views/dashboard/widgets/OverdueActionsKpiWidget.vue'
-import OverduePlannedAgendaKpiWidget from './views/dashboard/widgets/OverduePlannedAgendaKpiWidget.vue'
+const CreateMeetingAction = lazyComponent(
+	() => import('./views/dashboard/widgets/CreateMeetingAction.vue'),
+	'CreateMeetingAction',
+)
+const DashboardEmptyState = lazyComponent(
+	() => import('./views/dashboard/widgets/DashboardEmptyState.vue'),
+	'DashboardEmptyState',
+)
+const DashboardQuickActions = lazyComponent(
+	() => import('./views/dashboard/widgets/DashboardQuickActions.vue'),
+	'DashboardQuickActions',
+)
+const GovernanceHealthWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/GovernanceHealthWidget.vue'),
+	'GovernanceHealthWidget',
+)
+const IncomingDocumentsWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/IncomingDocumentsWidget.vue'),
+	'IncomingDocumentsWidget',
+)
+const MyActionItemsWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/MyActionItemsWidget.vue'),
+	'MyActionItemsWidget',
+)
+const OverdueActionsKpiWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/OverdueActionsKpiWidget.vue'),
+	'OverdueActionsKpiWidget',
+)
+const OverduePlannedAgendaKpiWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/OverduePlannedAgendaKpiWidget.vue'),
+	'OverduePlannedAgendaKpiWidget',
+)
 // interests-and-integrity (REQ-INT-010): the overdue-review KPI card.
-import OverdueReviewsKpiWidget from './views/dashboard/widgets/OverdueReviewsKpiWidget.vue'
-import PendingVotesKpiWidget from './views/dashboard/widgets/PendingVotesKpiWidget.vue'
-import PendingVotesListWidget from './views/dashboard/widgets/PendingVotesListWidget.vue'
-import RecentDecisionsWidget from './views/dashboard/widgets/RecentDecisionsWidget.vue'
-import RunningProcessesWidget from './views/dashboard/widgets/RunningProcessesWidget.vue'
-import StartProcessAction from './views/dashboard/widgets/StartProcessAction.vue'
-import UpcomingMeetingsKpiWidget from './views/dashboard/widgets/UpcomingMeetingsKpiWidget.vue'
-import UpcomingMeetingsListWidget from './views/dashboard/widgets/UpcomingMeetingsListWidget.vue'
-import LiveMeetingView from './views/LiveMeeting.vue'
-import AdhocMeetingPage from './views/meetings/AdhocMeetingPage.vue'
-import MeetingCalendarView from './views/meetings/MeetingCalendarView.vue'
-import MeetingViewToggle from './views/meetings/MeetingViewToggle.vue'
-import MotionIntegrations from './views/MotionIntegrations.vue'
-import ModerationQueuePage from './views/participation/ModerationQueuePage.vue'
+const OverdueReviewsKpiWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/OverdueReviewsKpiWidget.vue'),
+	'OverdueReviewsKpiWidget',
+)
+const PendingVotesKpiWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/PendingVotesKpiWidget.vue'),
+	'PendingVotesKpiWidget',
+)
+const PendingVotesListWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/PendingVotesListWidget.vue'),
+	'PendingVotesListWidget',
+)
+const RecentDecisionsWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/RecentDecisionsWidget.vue'),
+	'RecentDecisionsWidget',
+)
+const RunningProcessesWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/RunningProcessesWidget.vue'),
+	'RunningProcessesWidget',
+)
+const StartProcessAction = lazyComponent(
+	() => import('./views/dashboard/widgets/StartProcessAction.vue'),
+	'StartProcessAction',
+)
+const UpcomingMeetingsKpiWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/UpcomingMeetingsKpiWidget.vue'),
+	'UpcomingMeetingsKpiWidget',
+)
+const UpcomingMeetingsListWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/UpcomingMeetingsListWidget.vue'),
+	'UpcomingMeetingsListWidget',
+)
+const LiveMeetingView = lazyComponent(
+	() => import('./views/LiveMeeting.vue'),
+	'LiveMeetingView',
+)
+const AdhocMeetingPage = lazyComponent(
+	() => import('./views/meetings/AdhocMeetingPage.vue'),
+	'AdhocMeetingPage',
+)
+const MeetingCalendarView = lazyComponent(
+	() => import('./views/meetings/MeetingCalendarView.vue'),
+	'MeetingCalendarView',
+)
+const MeetingViewToggle = lazyComponent(
+	() => import('./views/meetings/MeetingViewToggle.vue'),
+	'MeetingViewToggle',
+)
+const MotionIntegrations = lazyComponent(
+	() => import('./views/MotionIntegrations.vue'),
+	'MotionIntegrations',
+)
+const ModerationQueuePage = lazyComponent(
+	() => import('./views/participation/ModerationQueuePage.vue'),
+	'ModerationQueuePage',
+)
 // Citizen-participation pages (citizen-participation). The consultation/budget
 // list+detail pages are auto-rendered by CnPageRenderer from the manifest
 // schema config; these two are bespoke action surfaces (citizen + staff
 // participation, and the staff moderation queue).
-import ParticipationPage from './views/participation/ParticipationPage.vue'
-import PlannedAgendaBoard from './views/plannedAgenda/PlannedAgendaBoard.vue'
+const ParticipationPage = lazyComponent(
+	() => import('./views/participation/ParticipationPage.vue'),
+	'ParticipationPage',
+)
+const PlannedAgendaBoard = lazyComponent(
+	() => import('./views/plannedAgenda/PlannedAgendaBoard.vue'),
+	'PlannedAgendaBoard',
+)
 // User settings (user-settings-v1): in-app mount of the personal settings
 // sections (notification / display / delegation / communication). The
 // canonical mount is the Nextcloud personal settings panel (ISettings).

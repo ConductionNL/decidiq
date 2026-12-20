@@ -291,6 +291,7 @@ class DashboardControllerTest extends TestCase {
 				['griffier', 'decidiq', 'pref_walkthroughcompletedversion-progress', '', ''],
 			]
 		);
+		$config->method('getUserKeys')->willReturn(['pref_walkthroughcompletedversion', 'pref_cnsavedviewmenu', 'pref_emptyone', 'other']);
 		$controller = new DashboardController(
 			$this->createMock(IRequest::class),
 			$this->initialState,
@@ -303,6 +304,7 @@ class DashboardControllerTest extends TestCase {
 		$controller->page();
 
 		$this->assertSame(['seen' => '0.5.1', 'progress' => null], $lazy['walkthrough_preferences']());
+		$this->assertEquals(['values' => (object) ['walkthroughcompletedversion' => '0.5.1']], $lazy['user_preferences']());
 	}//end testThePageCarriesTheWalkthroughPreferences()
 
 	/**
@@ -321,5 +323,6 @@ class DashboardControllerTest extends TestCase {
 		$this->controller->page();
 
 		$this->assertSame([], $lazy['walkthrough_preferences']());
+		$this->assertNull($lazy['user_preferences']());
 	}//end testWithoutTheConfigThePageCarriesNoPreferences()
 }//end class
