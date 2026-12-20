@@ -114,18 +114,54 @@ class ConfidentialityLifter {
 	 */
 	public function lift(string $userId, string $restrictionId, array $params): array {
 		$restriction = $this->readable(id: $restrictionId);
+		$this->requireMayLift(userId: $userId, restriction: $restriction);
 
+		$request = self::request(params: $params);
+		$this->requireLiftable(restriction: $restriction);
+		$this->requireDecision(decisionId: $request['dissolutionDecision']);
+
+		$lifted = $this->liftedRow(restriction: $restriction, request: $request);
+		$saved  = $this->objectService->saveObject(
+			object: $lifted,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $restrictionId),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return [
+			'restriction' => (new EntityPayloadReader())->payloadOf(entity: $saved),
+			'classifier'  => $this->reopenTarget(restriction: $lifted, restrictionId: $restrictionId),
+		];
+	}//end lift()
+
+	/**
+	 * Refuse a caller who may not lift the restriction.
+	 *
+	 * @param string               $userId      The caller.
+	 * @param array<string, mixed> $restriction The restriction.
+	 *
+	 * @return void
+	 *
+	 * @throws ConfidentialityImposeRefusedException When the caller may not (403).
+	 */
+	private function requireMayLift(string $userId, array $restriction): void {
 		if ($this->imposer->mayImpose(userId: $userId, bodyId: (string)($restriction['imposedByBody'] ?? '')) === false) {
 			throw new ConfidentialityImposeRefusedException(
 				message: 'Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.',
 				status: Http::STATUS_FORBIDDEN
 			);
 		}
+	}//end requireMayLift()
 
-		$request = self::request(params: $params);
-		$this->requireLiftable(restriction: $restriction);
-		$this->requireDecision(decisionId: $request['dissolutionDecision']);
-
+	/**
+	 * The restriction as it is stored once lifted.
+	 *
+	 * @param array<string, mixed>                                            $restriction The restriction.
+	 * @param array{dissolutionDecision: string, liftingConditions: string|null} $request     The validated request.
+	 *
+	 * @return array<string, mixed> The lifted restriction.
+	 */
+	private function liftedRow(array $restriction, array $request): array {
 		$lifted = array_merge(
 			$restriction,
 			[
@@ -139,18 +175,8 @@ class ConfidentialityLifter {
 			$lifted['liftingConditions'] = $request['liftingConditions'];
 		}
 
-		$saved = $this->objectService->saveObject(
-			object: $lifted,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $restrictionId),
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		return [
-			'restriction' => (new EntityPayloadReader())->payloadOf(entity: $saved),
-			'classifier'  => $this->reopenTarget(restriction: $lifted, restrictionId: $restrictionId),
-		];
-	}//end lift()
+		return $lifted;
+	}//end liftedRow()
 
 	/**
 	 * The validated request.
