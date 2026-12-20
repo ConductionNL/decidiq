@@ -169,6 +169,8 @@ The annual review prompt SHALL be declared exclusively via the canonical `x-open
 
 #### Scenario: Stale declaration triggers a rappel
 
+@e2e exclude a declarative scheduled notification trigger, no screen; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testTheAnnualReviewReminderHasItsTwelveMonthCutoff: a public declaration whose review is older than P12M is selected, recipients are the object's readers) (phpunit)
+
 - GIVEN an `openbaar` Nevenfunctie last reviewed 13 months ago
 - WHEN the scheduled notification trigger evaluates
 - THEN the holder receives a Nextcloud notification prompting review of their declarations

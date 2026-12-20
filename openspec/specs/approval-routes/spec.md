@@ -66,6 +66,8 @@ A route SHALL be independent of any one subject. It describes a sequence to be t
 
 #### Scenario: A route without steps is rejected
 
+@e2e exclude a schema validation refusal, no screen; proven by tests/Unit/Settings/ApprovalRouteProvenanceRegisterTest.php (testARouteWithoutStepsOrNameIsRefused: the merged approval-route schema refuses the seeded route without steps or without name) (phpunit)
+
 - GIVEN a create omitting `steps` or `name`
 - WHEN it is saved
 - THEN OpenRegister schema validation rejects it
