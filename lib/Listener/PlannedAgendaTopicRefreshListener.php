@@ -134,30 +134,12 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 */
 	private function refresh(string $topicId): void {
 		try {
-			$found = $this->objectService->find(
-				id: $topicId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA),
-				_rbac: false,
-				_multitenancy: false
-			);
-			if ($found === null) {
+			$topic = $this->storedTopic(topicId: $topicId);
+			if ($topic === null) {
 				return;
 			}
 
-			$topic = (new EntityPayloadReader())->payloadOf(entity: $found);
-			unset($topic['@self']);
-			// The counts are readOnly; OpenRegister writes them on a system save.
-			$this->objectService->runAsSystem(
-				fn () => $this->objectService->saveObject(
-					object: $topic,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-						uuid: $topicId
-					),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
+			$this->saveAsSystem(topicId: $topicId, topic: $topic);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Decidiq: the track counts of topic {topic} could not be refreshed: {msg}',
@@ -165,6 +147,41 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 			);
 		}//end try
 	}//end refresh()
+
+	/**
+	 * The topic's payload without its @self, or null when it does not exist.
+	 *
+	 * @param string $topicId The topic UUID.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function storedTopic(string $topicId): ?array {
+		$options = new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA);
+		$found   = $this->objectService->find(id: $topicId, options: $options, _rbac: false, _multitenancy: false);
+		if ($found === null) {
+			return null;
+		}
+
+		$topic = (new EntityPayloadReader())->payloadOf(entity: $found);
+		unset($topic['@self']);
+		return $topic;
+	}//end storedTopic()
+
+	/**
+	 * Save the topic as the system, so OpenRegister rewrites its readOnly counts.
+	 *
+	 * @param string               $topicId The topic UUID.
+	 * @param array<string, mixed> $topic   The topic payload.
+	 *
+	 * @return void
+	 */
+	private function saveAsSystem(string $topicId, array $topic): void {
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $topicId);
+		// The counts are readOnly; OpenRegister writes them on a system save.
+		$this->objectService->runAsSystem(
+			fn () => $this->objectService->saveObject(object: $topic, options: $options, _rbac: false, _multitenancy: false)
+		);
+	}//end saveAsSystem()
 
 	/**
 	 * The topic a row names, or an empty string.
