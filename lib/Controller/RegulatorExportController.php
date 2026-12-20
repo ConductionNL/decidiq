@@ -84,36 +84,55 @@ class RegulatorExportController extends Controller {
 			return $deny;
 		}
 
-		$user = $this->userSession->getUser();
-		$uid = 'system';
-		if ($user !== null) {
-			$uid = $user->getUID();
-		}
-
 		$boardId = (string)$this->request->getParam('boardId', '');
-		$scope = (string)$this->request->getParam('scope', 'resolutions');
-		$format = (string)$this->request->getParam('format', 'pdf');
-
 		if ($boardId === '') {
-			return new JSONResponse(
-				['message' => "Missing required parameter 'boardId'."],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return self::unprocessable(message: "Missing required parameter 'boardId'.");
 		}
 
-		$result = $this->exportService->generate($boardId, $scope, $format, $uid);
+		$scope  = (string)$this->request->getParam('scope', 'resolutions');
+		$format = (string)$this->request->getParam('format', 'pdf');
+		$result = $this->exportService->generate($boardId, $scope, $format, $this->actingUid());
 		if ($result['success'] === false) {
-			return new JSONResponse(
-				['message' => $result['message']],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return self::unprocessable(message: $result['message']);
 		}
 
-		$response = new DataDisplayResponse(
-			$result['body'],
-			Http::STATUS_OK,
-			['Content-Type' => $result['contentType']]
-		);
+		return self::attachment(result: $result);
+	}//end generate()
+
+	/**
+	 * The signed-in user's id, or `system` without a session.
+	 *
+	 * @return string The uid.
+	 */
+	private function actingUid(): string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return 'system';
+		}
+
+		return $user->getUID();
+	}//end actingUid()
+
+	/**
+	 * A 422 answer with one message.
+	 *
+	 * @param string $message Why the export was refused.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private static function unprocessable(string $message): JSONResponse {
+		return new JSONResponse(['message' => $message], Http::STATUS_UNPROCESSABLE_ENTITY);
+	}//end unprocessable()
+
+	/**
+	 * The generated export as a download, with its digest header.
+	 *
+	 * @param array<string, mixed> $result The export service's successful result.
+	 *
+	 * @return DataDisplayResponse The download.
+	 */
+	private static function attachment(array $result): DataDisplayResponse {
+		$response = new DataDisplayResponse($result['body'], Http::STATUS_OK, ['Content-Type' => $result['contentType']]);
 		$response->addHeader('Content-Disposition', 'attachment; filename="' . $result['filename'] . '"');
 		// FROZEN at the pre-rename spelling across the decidesk -> decidiq app-id
 		// rename. This is a response WIRE HEADER: supervisory-body clients read the
@@ -122,7 +141,7 @@ class RegulatorExportController extends Controller {
 		// they were given silently stops being performed.
 		$response->addHeader('X-Decidesk-Export-Sha256', (string)($result['export']['sha256'] ?? ''));
 		return $response;
-	}//end generate()
+	}//end attachment()
 
 	/**
 	 * Re-emit a persisted export by id (idempotent regeneration).
