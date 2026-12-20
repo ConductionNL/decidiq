@@ -199,6 +199,35 @@ class MotionAmendmentService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
 	public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {
+		$this->assertOrderRequest(orderedAmendmentIds: $orderedAmendmentIds, actorId: $actorId);
+		$byId = $this->amendmentsById(motionId: $motionId, orderedAmendmentIds: $orderedAmendmentIds);
+
+		$updated = [];
+		foreach (array_values($orderedAmendmentIds) as $position => $amendmentId) {
+			$amendment = $byId[$amendmentId];
+			$amendment['votingOrder'] = ($position + 1);
+			$updated[] = $this->saveOrderedAmendment(amendment: $amendment, amendmentId: $amendmentId);
+		}
+
+		$this->logger->info(
+			"Decidiq: amendment voting order set on motion $motionId by $actorId",
+			['order' => array_values($orderedAmendmentIds)]
+		);
+
+		return $updated;
+	}//end setAmendmentVotingOrder()
+
+	/**
+	 * Refuse an ordering request without an actor, without ids or with repeated ids.
+	 *
+	 * @param array<int, string> $orderedAmendmentIds The amendment ids in voting order
+	 * @param string             $actorId             The acting user's UID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When actorId is empty or the ids are empty or repeat
+	 */
+	private function assertOrderRequest(array $orderedAmendmentIds, string $actorId): void {
 		if ($actorId === '') {
 			throw new InvalidArgumentException('actorId must be a non-empty Nextcloud user UID');
 		}
@@ -210,7 +239,20 @@ class MotionAmendmentService {
 		if (count($orderedAmendmentIds) !== count(array_unique($orderedAmendmentIds))) {
 			throw new InvalidArgumentException('orderedAmendmentIds must not contain duplicates');
 		}
+	}//end assertOrderRequest()
 
+	/**
+	 * A motion's amendments by id, refusing an id that is not one of them.
+	 *
+	 * @param string             $motionId            The motion
+	 * @param array<int, string> $orderedAmendmentIds The amendment ids in voting order
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When an id does not belong to the motion
+	 * @throws RuntimeException When the motion has no amendments to order
+	 */
+	private function amendmentsById(string $motionId, array $orderedAmendmentIds): array {
 		$amendments = $this->getAmendmentsForMotion(motionId: $motionId);
 		if ($amendments === []) {
 			throw new RuntimeException("Motion $motionId has no amendments to order");
@@ -221,44 +263,45 @@ class MotionAmendmentService {
 			$byId[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
 		}
 
-		foreach ($orderedAmendmentIds as $amendmentId) {
-			if (isset($byId[$amendmentId]) === false) {
-				throw new InvalidArgumentException(
-					"Amendment $amendmentId does not belong to motion $motionId"
-				);
-			}
+		$unknown = array_diff($orderedAmendmentIds, array_keys($byId));
+		if ($unknown !== []) {
+			$amendmentId = reset($unknown);
+			throw new InvalidArgumentException(
+				"Amendment $amendmentId does not belong to motion $motionId"
+			);
 		}
+
+		return $byId;
+	}//end amendmentsById()
+
+	/**
+	 * Save one amendment with its voting order, keeping it an amendment.
+	 *
+	 * @param array<string, mixed> $amendment   The amendment with its votingOrder set
+	 * @param string               $amendmentId Its id
+	 *
+	 * @return array<string, mixed> The amendment as written
+	 */
+	private function saveOrderedAmendment(array $amendment, string $amendmentId): array {
+		// `decisionType` is required on the Decision schema and defaults to
+		// `meeting-outcome`, so a write that dropped it would retype the
+		// amendment. These came from a decisionType=amendment query, so this
+		// restates what is already true rather than deciding anything.
+		$amendment['decisionType'] = 'amendment';
 
 		$objectService = $this->getObjectService();
-		$updated = [];
-		foreach (array_values($orderedAmendmentIds) as $position => $amendmentId) {
-			$amendment = $byId[$amendmentId];
-			$amendment['votingOrder'] = ($position + 1);
-			// `decisionType` is required on the Decision schema and defaults to
-			// `meeting-outcome`, so a write that dropped it would retype the
-			// amendment. These came from a decisionType=amendment query, so this
-			// restates what is already true rather than deciding anything.
-			$amendment['decisionType'] = 'amendment';
-
-			$objectService->setRegister('decidiq');
-			$objectService->setSchema('decision');
-			$objectService->saveObject(
-				object: $amendment,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $amendmentId
-				)
-			);
-			$updated[] = $amendment;
-		}
-
-		$this->logger->info(
-			"Decidiq: amendment voting order set on motion $motionId by $actorId",
-			['order' => array_values($orderedAmendmentIds)]
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$objectService->saveObject(
+			object: $amendment,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+				uuid: $amendmentId
+			)
 		);
 
-		return $updated;
-	}//end setAmendmentVotingOrder()
+		return $amendment;
+	}//end saveOrderedAmendment()
 
 	/**
 	 * Detect text overlap between a new amendment and existing amendments on a motion.
