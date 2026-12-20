@@ -151,14 +151,7 @@ class DecisionOutcomeEffects {
 		}
 
 		$sourceApp = (string)$decision['sourceApp'];
-		$this->eventDispatcher->dispatchTyped(
-			DecisionConcludedEvent::fromEnvelope(
-				envelope: $envelope,
-				outcome: (string)($decision['outcome'] ?? ''),
-				sourceApp: $sourceApp,
-				correlationId: (string)($decision['externalReference'] ?? ''),
-			)
-		);
+		$this->eventDispatcher->dispatchTyped($this->conclusionEvent(envelope: $envelope, decision: $decision));
 
 		$this->logger->info(
 			'Decidiq: dispatched DecisionConcludedEvent',
@@ -166,6 +159,24 @@ class DecisionOutcomeEffects {
 		);
 
 	}//end dispatchConclusion()
+
+	/**
+	 * The conclusion event for a delegated decision's outcome envelope.
+	 *
+	 * @param array<string, mixed> $envelope Outcome envelope from getOutcomeEnvelope()
+	 * @param array<string, mixed> $decision Decision object array (post-transition)
+	 *
+	 * @return DecisionConcludedEvent
+	 */
+	private function conclusionEvent(array $envelope, array $decision): DecisionConcludedEvent {
+		return DecisionConcludedEvent::fromEnvelope(
+			envelope: $envelope,
+			outcome: (string)($decision['outcome'] ?? ''),
+			sourceApp: (string)$decision['sourceApp'],
+			correlationId: (string)($decision['externalReference'] ?? ''),
+		);
+
+	}//end conclusionEvent()
 
 	/**
 	 * Generate the formal resolution record for an enacted decision
