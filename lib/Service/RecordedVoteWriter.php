@@ -172,26 +172,7 @@ class RecordedVoteWriter {
 			throw new RecordedVotesRefusedException(message: 'The list names nobody.');
 		}
 
-		$active = $this->activeParticipantIds(round: $round);
-		$choices = [];
-		$wrong = [];
-		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
-				$entry = [];
-			}
-
-			$participantId = (string)($entry['participantId'] ?? '');
-			$value = ($entry['value'] ?? null);
-			if ($participantId === '' || isset($active[$participantId]) === false || isset($choices[$participantId]) === true
-				|| in_array($value, self::VALUES, true) === false
-			) {
-				$wrong[] = $participantId;
-				continue;
-			}
-
-			$choices[$participantId] = $value;
-		}
-
+		[$choices, $wrong] = $this->sortEntries(entries: $entries, active: $this->activeParticipantIds(round: $round));
 		if ($wrong !== []) {
 			throw new RecordedVotesRefusedException(
 				message: 'These entries are not active participants of the meeting, are listed twice or have no for, against or abstain: '.implode(', ', $wrong),
@@ -201,6 +182,50 @@ class RecordedVoteWriter {
 
 		return $choices;
 	}//end validEntries()
+
+	/**
+	 * Split the posted entries into the right choices and the wrong participant ids.
+	 *
+	 * An entry is wrong when it names nobody active (an empty id never is),
+	 * repeats a participant or carries no for, against or abstain.
+	 *
+	 * @param array<int, array<string, mixed>|mixed> $entries The posted entries.
+	 * @param array<string, true>                    $active  The active participants, by id.
+	 *
+	 * @return array{0: array<string, string>, 1: list<string>} The choices and the wrong ids.
+	 */
+	private function sortEntries(array $entries, array $active): array {
+		$choices = [];
+		$wrong   = [];
+		foreach ($entries as $entry) {
+			[$participantId, $value] = self::entryParts(entry: $entry);
+			if (isset($active[$participantId]) === false || isset($choices[$participantId]) === true
+				|| in_array($value, self::VALUES, true) === false
+			) {
+				$wrong[] = $participantId;
+				continue;
+			}
+
+			$choices[$participantId] = $value;
+		}
+
+		return [$choices, $wrong];
+	}//end sortEntries()
+
+	/**
+	 * The participant id and value of one posted entry.
+	 *
+	 * @param mixed $entry The posted entry.
+	 *
+	 * @return array{0: string, 1: mixed} The id ('' when absent) and the value.
+	 */
+	private static function entryParts(mixed $entry): array {
+		if (is_array($entry) === false) {
+			return ['', null];
+		}
+
+		return [(string)($entry['participantId'] ?? ''), ($entry['value'] ?? null)];
+	}//end entryParts()
 
 	/**
 	 * The meeting's participants who have not left, by id.
