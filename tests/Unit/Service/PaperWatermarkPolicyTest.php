@@ -111,6 +111,19 @@ final class PaperWatermarkPolicyTest extends TestCase {
 		self::assertFalse($foreign->mustStamp(meeting: ['isPublic' => true], agendaItemId: 'item-1', documentIds: ['', 'doc-1']));
 	}//end testARestrictedDocumentStampsAndADissolvedOrForeignOneDoesNot()
 
+	/**
+	 * A plain-array row is read as it is, and a row that is no record is skipped.
+	 *
+	 * @return void
+	 */
+	public function testAPlainRowCountsAndAJunkRowIsSkipped(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn(['results' => ['junk', 7, ['scope' => 'item', 'targetAgendaItem' => 'item-1', 'lifecycle' => 'imposed']]]);
+		$policy = new PaperWatermarkPolicy(objectService: $objects, logger: new NullLogger());
+
+		self::assertTrue($policy->mustStamp(meeting: ['isPublic' => true], agendaItemId: 'item-1'));
+	}//end testAPlainRowCountsAndAJunkRowIsSkipped()
+
 	public function testOffNeverStampsAndOnAlwaysDoes(): void {
 		$restricted = $this->policy(restrictions: [['scope' => 'item', 'targetAgendaItem' => 'item-1', 'lifecycle' => 'imposed']]);
 		self::assertFalse($restricted->mustStamp(meeting: ['watermarkPapers' => 'off', 'isPublic' => false], agendaItemId: 'item-1'));
