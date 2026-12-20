@@ -95,25 +95,8 @@ class MotionAdviceGuard {
 			return 'You can only give your advice on a motion as yourself';
 		}
 
-		if ($this->hasVotedBefore(row: $row, objectService: $objectService) === true) {
-			return 'You have already given your advice on this motion';
-		}
-
-		return null;
-	}//end refusal()
-
-	/**
-	 * Whether the voter already has a vote on the motion.
-	 *
-	 * @param array<string, mixed> $row           The raw citizen vote being created.
-	 * @param object               $objectService OpenRegister's ObjectService.
-	 *
-	 * @return bool
-	 */
-	private function hasVotedBefore(array $row, object $objectService): bool {
-		$voterId  = self::scalar(row: $row, field: 'voterId');
 		$motionId = self::scalar(row: $row, field: 'motionId');
-		$earlier  = $objectService->findAll(
+		$earlier = $objectService->findAll(
 			config: [
 				'filters' => [
 					'register' => self::REGISTER,
@@ -131,12 +114,12 @@ class MotionAdviceGuard {
 			if (self::scalar(row: $vote, field: 'voterId') === $voterId
 				&& self::scalar(row: $vote, field: 'motionId') === $motionId
 			) {
-				return true;
+				return 'You have already given your advice on this motion';
 			}
 		}
 
-		return false;
-	}//end hasVotedBefore()
+		return null;
+	}//end refusal()
 
 	/**
 	 * Read a field as a trimmed string, or '' when it is absent or not a scalar.
