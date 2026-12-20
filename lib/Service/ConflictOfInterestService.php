@@ -517,25 +517,13 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			// ignored, so findAll() ran with no register/schema context and
 			// returned nothing (same landmine documented on
 			// ProxyVoteService::forMeeting(), decidiq#443).
-			$rows = $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => 'decidiq',
-						'schema' => 'conflict-of-interest',
-						'boardMember' => $membershipId,
-						'agendaItem' => $agendaItemId,
-					],
-					'limit' => 100,
-				]
-			);
+			$filters = ['register' => 'decidiq', 'schema' => 'conflict-of-interest', 'boardMember' => $membershipId, 'agendaItem' => $agendaItemId];
+			$rows    = $this->objectService->findAll(['filters' => $filters, 'limit' => 100]);
 		} catch (Throwable $e) {
 			// Fail closed: an empty answer here would read as "no declaration"
 			// and let a recused member vote (RecusalGuard), so the failure
 			// travels to the caller instead.
-			$this->logger->error(
-				'Decidiq: failed to query conflict declarations',
-				['exception' => $e->getMessage()]
-			);
+			$this->logger->error('Decidiq: failed to query conflict declarations', ['exception' => $e->getMessage()]);
 			throw new RuntimeException('Conflict-of-interest declarations could not be read.', 0, $e);
 		}//end try
 
