@@ -324,7 +324,7 @@ class ConfidentialityLifter {
 	 * @param array<string, mixed> $restriction   The restriction (its scope is a REOPENED key)
 	 * @param string               $restrictionId UUID of the restriction
 	 *
-	 * @return array{scope: string, field: string, value: string, targetField: string, schema: string, targetId: string, restrictionId: string}
+	 * @return array<string, string> scope, field, value, targetField, schema, targetId, restrictionId
 	 */
 	private static function targetOf(array $restriction, string $restrictionId): array {
 		$scope = (string)$restriction['scope'];
@@ -346,12 +346,12 @@ class ConfidentialityLifter {
 	 * Reopen the target's classifier unless another restriction still holds it
 	 * or it is no longer confidential.
 	 *
-	 * @param array{scope: string, field: string, value: string, targetField: string, schema: string, targetId: string, restrictionId: string} $target What to reopen
+	 * @param array<string, string> $target What to reopen (see targetOf())
 	 *
 	 * @return string 'reopened', 'still-restricted', 'not-needed' or 'not-updated'
 	 */
 	private function reopen(array $target): string {
-		if ($this->otherActive(scope: $target['scope'], targetField: $target['targetField'], targetId: $target['targetId'], restrictionId: $target['restrictionId']) === true) {
+		if ($this->stillHeld(target: $target) === true) {
 			return 'still-restricted';
 		}
 
@@ -369,17 +369,36 @@ class ConfidentialityLifter {
 	}//end reopen()
 
 	/**
+	 * Whether another active restriction still holds the target.
+	 *
+	 * @param array<string, string> $target What to reopen (see targetOf())
+	 *
+	 * @return bool
+	 */
+	private function stillHeld(array $target): bool {
+		return $this->otherActive(
+			scope: $target['scope'],
+			targetField: $target['targetField'],
+			targetId: $target['targetId'],
+			restrictionId: $target['restrictionId']
+		);
+	}//end stillHeld()
+
+	/**
 	 * Save the target with its classifier reopened.
 	 *
-	 * @param array{scope: string, field: string, value: string, targetField: string, schema: string, targetId: string, restrictionId: string} $target What to reopen
-	 * @param array<string, mixed>                                                                                                             $row    The target row
+	 * @param array<string, string> $target What to reopen (see targetOf())
+	 * @param array<string, mixed>  $row    The target row
 	 *
 	 * @return void
 	 */
 	private function saveReopened(array $target, array $row): void {
 		$this->objectService->saveObject(
 			object: array_merge($row, [$target['field'] => $target['value']]),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $target['schema']), uuid: $target['targetId']),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: $target['schema']),
+				uuid: $target['targetId']
+			),
 			_rbac: false,
 			_multitenancy: false
 		);
