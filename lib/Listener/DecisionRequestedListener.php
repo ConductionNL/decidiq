@@ -241,17 +241,14 @@ class DecisionRequestedListener implements IEventListener {
 		// `text` from it when no explicit text was supplied. Dropping the
 		// context here is what left flow-raised decisions without a `text`,
 		// schema-invalid from birth.
-		$context = ($payload['context'] ?? null);
-		if (is_array($context) === true) {
-			$decisionData['context'] = $context;
-		}
-
-		// A record of a decision already taken (dossiq's BRC sends the ZGW
+		//
+		// The record: a decision already taken (dossiq's BRC sends the ZGW
 		// besluit's fields here). The service keeps only the record fields it
 		// knows and writes the decision as taken.
-		$record = ($payload['record'] ?? null);
-		if (is_array($record) === true) {
-			$decisionData['record'] = $record;
+		foreach (['context', 'record'] as $key) {
+			if (is_array($payload[$key] ?? null) === true) {
+				$decisionData[$key] = $payload[$key];
+			}
 		}
 
 		return $decisionData;
