@@ -167,6 +167,8 @@ class DecisionOutcomeEffects {
 	 * @param array<string, mixed> $decision Decision object array (post-transition)
 	 *
 	 * @return DecisionConcludedEvent
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The event's named constructor is the one place an envelope maps onto it
 	 */
 	private function conclusionEvent(array $envelope, array $decision): DecisionConcludedEvent {
 		return DecisionConcludedEvent::fromEnvelope(
