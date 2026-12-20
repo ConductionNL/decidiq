@@ -155,35 +155,78 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function row(string $personId, string $participant, string $voteId, array $vote): ?array {
-		$choice = ($vote['value'] ?? null);
-		if ($this->context->memberOf(vote: $vote) !== $participant || is_string($choice) === false || $choice === '') {
+		$choice = $this->recordedChoice(participant: $participant, vote: $vote);
+		if ($choice === '') {
 			return null;
 		}
 
 		$round = $this->context->roundOf(vote: $vote);
-		if ($round === null || ($round[1]['isSecret'] ?? false) !== false || empty($round[1]['closedAt']) === true) {
+		if ($round === null || $this->isClosedOpenRound(round: $round[1]) === false) {
 			return null;
 		}
 
 		$date = ($vote['castAt'] ?? $round[1]['closedAt']);
-		$decision = $this->context->decisionOf(roundId: $round[0], round: $round[1]);
-		$body = null;
-		$decisionRow = null;
-		if ($decision !== null) {
-			$body = $this->context->bodyOfRound(roundId: $round[0], round: $round[1], decision: $decision[1]);
-			$decisionRow = ['id' => $decision[0], 'title' => (string)($decision[1]['title'] ?? '')];
-		}
+		$link = $this->decisionLink(round: $round);
 
 		return [
 			'vote' => $voteId,
 			'date' => $date,
-			'decision' => $decisionRow,
+			'decision' => $link['decision'],
 			'choice' => $choice,
 			'result' => ($round[1]['result'] ?? null),
-			'party' => $this->partyAt(personId: $personId, participant: $participant, bodyId: $body, date: (string)$date),
-			'body' => $body,
+			'party' => $this->partyAt(personId: $personId, participant: $participant, bodyId: $link['body'], date: (string)$date),
+			'body' => $link['body'],
 		];
 	}//end row()
+
+	/**
+	 * The choice a ballot of this participant records, or '' when the ballot
+	 * is someone else's or holds no choice.
+	 *
+	 * @param string               $participant The participant id
+	 * @param array<string, mixed> $vote        The ballot
+	 *
+	 * @return string
+	 */
+	private function recordedChoice(string $participant, array $vote): string {
+		$choice = ($vote['value'] ?? null);
+		if ($this->context->memberOf(vote: $vote) !== $participant || is_string($choice) === false) {
+			return '';
+		}
+
+		return $choice;
+	}//end recordedChoice()
+
+	/**
+	 * Whether a round is a closed vote that was not secret (a round without
+	 * the flag counts as open).
+	 *
+	 * @param array<string, mixed> $round The voting round
+	 *
+	 * @return bool
+	 */
+	private function isClosedOpenRound(array $round): bool {
+		return ($round['isSecret'] ?? false) === false && empty($round['closedAt']) === false;
+	}//end isClosedOpenRound()
+
+	/**
+	 * The decision row and the body of a round, both null without a decision.
+	 *
+	 * @param array{0: string, 1: array<string, mixed>} $round The round id and the round
+	 *
+	 * @return array{decision: array{id: string, title: string}|null, body: string|null}
+	 */
+	private function decisionLink(array $round): array {
+		$decision = $this->context->decisionOf(roundId: $round[0], round: $round[1]);
+		if ($decision === null) {
+			return ['decision' => null, 'body' => null];
+		}
+
+		return [
+			'decision' => ['id' => $decision[0], 'title' => (string)($decision[1]['title'] ?? '')],
+			'body' => $this->context->bodyOfRound(roundId: $round[0], round: $round[1], decision: $decision[1]),
+		];
+	}//end decisionLink()
 
 	/**
 	 * The ballots that name a participant, in either stored shape, by vote id.
