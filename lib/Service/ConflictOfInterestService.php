@@ -219,64 +219,10 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 * @return array{success: bool, declaration: array|null, message: string}
 	 */
 	private function persistDeclaration(ConflictDeclaration $declaration): array {
-		$membershipId = $declaration->membershipId;
-		$agendaItemId = $declaration->agendaItemId;
-		$type = $declaration->type;
-		$severity = $declaration->severity();
-
 		try {
-			// The ConflictOfInterest schema declares 'boardMember'/'agendaItem'
-			// (decidesk_register.json); this previously wrote 'boardMemberKoppeling'/
-			// 'agendaItemKoppeling' instead, an undeclared pair no filter or reader
-			// ever matched — every declaration silently stored its member/agenda-item
-			// link nowhere the schema (or the model-debt-cleanup-code repair step)
-			// could find it. Fixed in the same edit that renames the parameter,
-			// since both touch this exact line.
-			$row = [
-				'boardMember' => $membershipId,
-				'agendaItem' => $agendaItemId,
-				'declarationType' => $type,
-				'description' => $declaration->description,
-				'severity' => $severity,
-				'actionTaken' => $declaration->actionTaken(),
-				'declarationTimestamp' => gmdate('Y-m-d\TH:i:s\Z'),
-			];
-
-			// _rbac: false — isAuthorizedForMember() above already enforced the
-			// per-object authorization rule (declaring member, chair/secretary, or
-			// admin); the schema's own authorization block declares only read/list
-			// (decidesk_register.json), so this consumer declares, per the
-			// ObjectServiceInterface RBAC contract, that authorization already ran
-			// (same convention as ProxyVoteService::transition()).
-			$saved = $this->objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest')),
-				_rbac: false
-			);
-
-			// OpenRegister's saveObject() returns ObjectEntityInterface (a real return type,
-			// enforced by PHP) and that interface extends JsonSerializable, so
-			// both probes were always true and `$row` was never the value used.
-			$serialized = $saved->jsonSerialize();
-
-			if ($severity === 'material') {
-				$this->auditLogService->append(
-					actor: $membershipId,
-					action: 'conflict-declaration',
-					objectUids: [(string)($serialized['id'] ?? $serialized['uuid'] ?? ''), $agendaItemId],
-					payload: ['type' => $type, 'severity' => $severity]
-				);
-			}
-
-			$this->logger->info(
-				'Decidiq: conflict-of-interest declared',
-				[
-					'membershipId' => $membershipId,
-					'agendaItemId' => $agendaItemId,
-					'type' => $type,
-					'severity' => $severity,
-				]
-			);
+			$serialized = $this->saveDeclarationRow(row: $this->declarationRow(declaration: $declaration));
+			$this->auditMaterialDeclaration(declaration: $declaration, serialized: $serialized);
+			$this->logDeclared(declaration: $declaration);
 
 			return [
 				'success' => true,
@@ -296,6 +242,93 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 		}//end try
 
 	}//end persistDeclaration()
+
+	/**
+	 * The ConflictOfInterest row for a declaration.
+	 *
+	 * The schema declares 'boardMember'/'agendaItem' (decidesk_register.json);
+	 * an earlier version wrote 'boardMemberKoppeling'/'agendaItemKoppeling', an
+	 * undeclared pair no filter or reader ever matched.
+	 *
+	 * @param ConflictDeclaration $declaration The validated declaration
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function declarationRow(ConflictDeclaration $declaration): array {
+		return [
+			'boardMember' => $declaration->membershipId,
+			'agendaItem' => $declaration->agendaItemId,
+			'declarationType' => $declaration->type,
+			'description' => $declaration->description,
+			'severity' => $declaration->severity(),
+			'actionTaken' => $declaration->actionTaken(),
+			'declarationTimestamp' => gmdate('Y-m-d\TH:i:s\Z'),
+		];
+	}//end declarationRow()
+
+	/**
+	 * Save a declaration row and return the stored object.
+	 *
+	 * _rbac: false: isAuthorizedForMember() already enforced the per-object
+	 * rule (declaring member, chair/secretary, or admin); the schema's own
+	 * authorization block declares only read/list, so this consumer declares,
+	 * per the ObjectServiceInterface RBAC contract, that authorization already
+	 * ran (same convention as ProxyVoteService::transition()).
+	 *
+	 * @param array<string, mixed> $row The row to save
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function saveDeclarationRow(array $row): array {
+		$saved = $this->objectService->saveObject(
+			object: $row,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'conflict-of-interest')),
+			_rbac: false
+		);
+
+		return $saved->jsonSerialize();
+	}//end saveDeclarationRow()
+
+	/**
+	 * Mirror a material declaration to the audit log.
+	 *
+	 * @param ConflictDeclaration  $declaration The declaration
+	 * @param array<string, mixed> $serialized  The stored object
+	 *
+	 * @return void
+	 */
+	private function auditMaterialDeclaration(ConflictDeclaration $declaration, array $serialized): void {
+		$severity = $declaration->severity();
+		if ($severity !== 'material') {
+			return;
+		}
+
+		$this->auditLogService->append(
+			actor: $declaration->membershipId,
+			action: 'conflict-declaration',
+			objectUids: [(string)($serialized['id'] ?? $serialized['uuid'] ?? ''), $declaration->agendaItemId],
+			payload: ['type' => $declaration->type, 'severity' => $severity]
+		);
+	}//end auditMaterialDeclaration()
+
+	/**
+	 * Log a recorded declaration.
+	 *
+	 * @param ConflictDeclaration $declaration The declaration
+	 *
+	 * @return void
+	 */
+	private function logDeclared(ConflictDeclaration $declaration): void {
+		$this->logger->info(
+			'Decidiq: conflict-of-interest declared',
+			[
+				'membershipId' => $declaration->membershipId,
+				'agendaItemId' => $declaration->agendaItemId,
+				'type' => $declaration->type,
+				'severity' => $declaration->severity(),
+			]
+		);
+	}//end logDeclared()
 
 	/**
 	 * Update the action-taken on an existing declaration.
