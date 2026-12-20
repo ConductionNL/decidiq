@@ -87,28 +87,15 @@ class PublicationPayloadService {
 	 * @return array<string,mixed> The allow-list payload, ready to persist.
 	 */
 	public function build(string $sourceType, array $source, ?string $bodyId, int $version = 1): array {
-		switch ($sourceType) {
-			case 'decision':
-				$payload = $this->buildDecisionPayload(source: $source, version: $version);
-				break;
-			case 'agenda':
-				$payload = $this->buildAgendaPayload(source: $source, version: $version);
-				break;
-			case 'minutes':
-				$payload = $this->buildMinutesPayload(source: $source, bodyId: $bodyId, version: $version);
-				break;
-			case 'activity':
-				$payload = $this->buildActivityPayload(source: $source, version: $version);
-				break;
-			case 'theme':
-				$payload = $this->buildThemePayload(source: $source, version: $version);
-				break;
-			case 'incoming-document':
-				$payload = self::buildIncomingDocumentPayload(source: $source, version: $version);
-				break;
-			default:
-				throw new InvalidArgumentException('Unknown publication source type: ' . $sourceType);
-		}
+		$payload = match ($sourceType) {
+			'decision' => $this->buildDecisionPayload(source: $source, version: $version),
+			'agenda' => $this->buildAgendaPayload(source: $source, version: $version),
+			'minutes' => $this->buildMinutesPayload(source: $source, bodyId: $bodyId, version: $version),
+			'activity' => $this->buildActivityPayload(source: $source, version: $version),
+			'theme' => $this->buildThemePayload(source: $source, version: $version),
+			'incoming-document' => self::buildIncomingDocumentPayload(source: $source, version: $version),
+			default => throw new InvalidArgumentException('Unknown publication source type: ' . $sourceType),
+		};
 
 		$payload['documentType'] = $sourceType;
 		return $payload;
