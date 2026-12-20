@@ -15,6 +15,7 @@ The app SHALL NOT declare a schema named in one country's word for a cycle every
 
 - **WHEN** a company plans its budget year and reports against it
 - **THEN** it is a planning cycle, and no Dutch-named schema is involved
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/PlainWordsCycleAndTermRegisterTest.php (testTheAnnualCycleUsesOnlyPlainWordsSchemas: cycle, template and step point at each other and at no retired Dutch-named schema) (phpunit)
 
 ### Requirement: Existing cycles are carried across
 

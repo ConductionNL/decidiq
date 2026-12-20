@@ -15,6 +15,7 @@ The app SHALL NOT declare a second schema keyed on a fixed role enum for the sam
 
 - **WHEN** an organisation sets a term length for its chair
 - **THEN** it is recorded on the chair position, not on a separate rule
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/PlainWordsCycleAndTermRegisterTest.php (testTheTermLengthIsRecordedOnThePosition: termDurationMonths and maxConsecutiveTerms on position-type, no reference to termijn-regeling) (phpunit)
 
 ### Requirement: Term rules are carried across
 
