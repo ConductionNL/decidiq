@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Service\StepDown;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Decidiq\Exception\ExportBundleException;
+use OCA\Decidiq\Service\RowArrayNormaliser;
 use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -344,7 +345,7 @@ class StepDownScheduleExport {
 	 * @return array<string, mixed>
 	 */
 	private static function toArray(mixed $row): array {
-		$data = self::rowData(row: $row);
+		$data = (new RowArrayNormaliser())->toArray(row: $row);
 
 		$data['id'] = (string) ($data['id'] ?? $data['@self']['id'] ?? $data['uuid'] ?? '');
 		foreach (['person', 'membership', 'position'] as $relation) {
@@ -355,23 +356,4 @@ class StepDownScheduleExport {
 
 		return $data;
 	}//end toArray()
-
-	/**
-	 * The array form of an object or array row.
-	 *
-	 * @param mixed $row ObjectEntity or array.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function rowData(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array) $row->jsonSerialize();
-		}
-
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		return [];
-	}//end rowData()
 }//end class
