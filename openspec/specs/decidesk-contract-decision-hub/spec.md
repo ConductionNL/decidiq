@@ -58,6 +58,7 @@ a pass-through wrapper of OpenRegister's ObjectService (ADR-022); it composes th
 optional route/method) and returns its id.
 
 #### Scenario: Create a contract decision from procest
+@e2e exclude an integration API with no screen; proven by tests/Unit/Service/DecisionIntegrationServiceTest.php (testAContractDecisionFromProcestCarriesItsProvenance: a decisionType=contract raise from procest is saved with all seven provenance fields and answers created with its decisionId) (phpunit)
 
 - GIVEN procest manages a ZGW case for a contract award
 - WHEN procest POSTs to `/api/v1/decisions` with `decisionType=contract` and the case as the subject
@@ -73,6 +74,8 @@ optional route/method) and returns its id.
 - THEN the existing `decisionId` is returned and no duplicate Decision is created
 
 #### Scenario: Unauthenticated create is rejected
+
+@e2e exclude an API refusal with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerResponsesTest.php (testCreateWithoutSessionIs401: 401 with the error envelope, the request is never read) (phpunit)
 
 - WHEN a request to `/api/v1/decisions` carries no valid Nextcloud session/registry credential
 - THEN the response is HTTP 401 with the standard error envelope and no Decision is created
@@ -92,6 +95,8 @@ echoed subject reference + `externalReference`. `status` SHALL be DERIVED, intro
 machine (ADR-031).
 
 #### Scenario: Approved + signed contract reports a complete outcome
+
+@e2e exclude an app-to-app API answer with no screen; proven by tests/Unit/Service/DecisionIntegrationServiceCoverageTest.php (testGetOutcomeEnvelopeCarriesResolvedSignatureStage: status approved, signed true, signingReference, signedAt, signers and decidedAt) (phpunit)
 
 - GIVEN a `decisionType=contract` Decision whose route is decided with `outcome=adopted` and whose
   `method=signature` stage is resolved
@@ -133,7 +138,11 @@ avoiding imperative leaf-app dispatch.
 - WHEN that Decision becomes `decided` with `outcome=adopted`
 - THEN decidiq dispatches the outcome envelope to shillinq's registry callback
 
+@e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testDecidedAndEnactedEachPostToTheSubscribersCallback: the decided and the enacted rule each post to the decision's outcomeCallbackUrl) (phpunit)
+
 #### Scenario: Callback to a non-registry URL is rejected
+
+@e2e exclude an app-to-app API call with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeRejectsUnregisteredCallbackWith403) and tests/Unit/Service/DecisionIntegrationServiceTest.php (testSubscribeRejectsHttpCallbackUrl, testSubscribeRejectsLoopbackCallbackUrl, testSubscribeRejectsPrivateIpCallbackUrl) (phpunit)
 
 - WHEN a subscription request supplies a callback URL not matching any registry consumer entry
 - THEN the subscription is rejected and no callback is ever dispatched to that URL
@@ -166,6 +175,8 @@ its own document e-signature engine.
   signatories in order, and stores the returned signing request id on the stage
 
 #### Scenario: Completed filinq signing resolves the stage
+
+@e2e exclude a cross-app event handler with no screen; proven by tests/Unit/Service/SigningConclusionTest.php (testASignedRequestLinksTheDocumentAndResolvesTheStage: the stage is resolved and the signed copy linked) and tests/Unit/Service/DecisionIntegrationServiceCoverageTest.php (testGetOutcomeEnvelopeCarriesResolvedSignatureStage: the envelope then reports signed with its reference) (phpunit)
 
 - GIVEN filinq dispatches `SigningConcludedEvent` with status `signed` for that signing request id
 - WHEN decidiq's listener handles it
@@ -285,6 +296,8 @@ without either compiler noticing (ADR-066 decisions 4 and 7).
 
 #### Scenario: A non-matching event contributes nothing
 
+@e2e exclude a listener contract; proven by tests/Unit/Listener/RegisterDecisionsLeafListenerTest.php (testIgnoresNonMatchingEvent: another event contributes nothing and throws nothing) (phpunit)
+
 - GIVEN some other event is dispatched to the same listener
 - WHEN it is not a `RegisterLeafProvidersEvent`
 - THEN no leaf is contributed and nothing is thrown
@@ -349,6 +362,8 @@ When a decision with a stored `outcomeCallbackUrl` reaches `decided`, `enacted` 
 - WHEN the decision moves to `decided`
 - THEN one POST with the outcome envelope reaches shillinq's callback URL
 - AND moving the same decision to `enacted` later sends a second POST
+
+@e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testDecidedAndEnactedEachPostToTheSubscribersCallback: the decided and the enacted rule each post to the decision's outcomeCallbackUrl) (phpunit)
 
 #### Scenario: A decision nobody subscribed to
 

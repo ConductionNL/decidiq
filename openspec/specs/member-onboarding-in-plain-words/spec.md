@@ -33,6 +33,8 @@ They fixed one country's turnover, one country's membership, and one country's o
 
 #### Scenario: Existing values stay valid
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsVocabulariesRegisterTest.php (testEveryRetiredValueStillValidates with data sets 'onboarding trigger', 'offboarding trigger', 'offboarding reason': council-turnover-batch and every other retired value validate unchanged) (phpunit)
+
 - **WHEN** a migrated record carries `council-turnover-batch`
 - **THEN** it is stored unchanged, because the field no longer constrains it
 

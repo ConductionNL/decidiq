@@ -25,11 +25,13 @@ The app SHALL NOT declare a schema named in one country's word for a concept eve
 A repair step SHALL fold each policy onto the configuration for the SAME body, UPDATING an existing configuration rather than replacing it.
 
 #### Scenario: An existing configuration keeps its other fields
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateIntegrityDisclosuresTest.php (testAPolicyFoldsIntoTheExistingConfiguration: a configuration carrying a constitutive document is updated in place under its own id with the integrity fields, and the update never names the document) (phpunit)
 
 - **WHEN** a body already has a configuration carrying a constitutive document
 - **THEN** folding its integrity policy adds the integrity fields and leaves the document in place
 
 #### Scenario: A body with no configuration gets one
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateIntegrityDisclosuresTest.php (testAPolicyWithoutAConfigurationCreatesOne: one new configuration is saved carrying the policy's giftsPublic) (phpunit)
 
 - **WHEN** a body has an integrity policy and no configuration
 - **THEN** a configuration is created carrying both the body and the policy's fields
@@ -44,10 +46,13 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 #### Scenario: Rows survive the rename
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateIntegrityDisclosuresTest.php (testAnAncillaryPositionIsCarriedAcross, testADeclaredGiftIsCarriedAcross) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding disclosures
 - **THEN** each is readable under the new schema with the same values
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateIntegrityDisclosuresTest.php (testASecondRunCopiesNothing: a gift already carried across writes no declared gift on the next run) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional disclosure is created
@@ -57,6 +62,8 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 `Nevenfunctie`, `Geschenk` and `Integriteitsbeleid` SHALL remain declared with `active: false` and `hardDelete: false`.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set integrity-disclosures-in-plain-words: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the change is applied
 - **THEN** every source row is still readable under its original schema

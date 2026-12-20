@@ -20,6 +20,8 @@ Imposing a geheimhouding MUST drive the target's EXISTING classifier instead of 
 
 #### Scenario: College imposes geheimhouding on a document for the raad
 
+@e2e exclude server-side write and publication filter with no screen of their own; proven by tests/Unit/Service/ConfidentialityImposerTest.php (testImposingOnAPaperRecordsTheRestriction: an imposed restriction on the document with ground, imposing body and timestamp) and tests/Unit/Service/PublicationConfidentialityTest.php (testAConfidentialItemReachesNoPublicSurface: neither the item nor its papers reach any public surface)
+
 - GIVEN a `DigitalDocument` attached to an agenda item of an upcoming council meeting
 - WHEN the griffier records a geheimhouding with ground "Gemeentewet art. 87-89", imposedBy `college`, scope `document`
 - THEN a `Geheimhouding` object MUST exist in state `opgelegd` referencing the document UUID, the ground, the college's governance body, and the imposition timestamp
@@ -102,6 +104,8 @@ Lifting a geheimhouding MUST require an opheffingsbesluit by the imposing or con
 - AND the decision's `isPublished` MUST return to `internal` (not `public`)
 
 #### Scenario: Opheffing never auto-publishes
+
+@e2e exclude lifecycle write and publication filter, not a page; proven by tests/Unit/Service/ConfidentialityLifterTest.php (testLiftingRecordsTheDecisionAndReopensToInternal: a lift reopens to internal, never public) and tests/Unit/Service/PublicationConfidentialityTest.php (testADissolvedRestrictionNoLongerKeepsTheItemOut: the publish flow accepts the item again)
 
 - GIVEN a geheimhouding that was just opgeheven on a document
 - WHEN no griffie member has run the publish flow
@@ -245,6 +249,8 @@ A confidentiality restriction SHALL carry an optional `imposingDecision` (refere
 - AND Voorwaarden opheffing reads "Na gunning van de grondexploitatie, uiterlijk 1 juli 2027"
 
 #### Scenario: An end date before the start
+
+
 - GIVEN a restriction imposed on 10 September 2026
 - WHEN a clerk saves liftBy 1 September 2026
 - THEN the save is refused with a message naming both dates
@@ -259,11 +265,15 @@ A confidentiality restriction SHALL carry an optional `imposingDecision` (refere
 The restriction lifecycle SHALL have a terminal state `lapsed`, reachable from `imposed` only. When a meeting closes that carries a restriction's `ratificationAgendaItem`, and the restriction is still `imposed` on a ground with `requiresRatification`, and the item records neither a ratification decision nor that it was postponed, the system SHALL move the restriction to `lapsed`, write an audit entry naming the meeting and the item, and notify the secretariat. A clerk SHALL also be able to record "niet bekrachtigd" on the item, with the same effect. A lapsed restriction SHALL no longer keep its target from publication, and its target SHALL go through the normal publication check rather than becoming public.
 
 #### Scenario: The council does not ratify
+
+@e2e exclude a meeting-close listener; proven by tests/Unit/Listener/ConfidentialityLapseListenerTest.php (testTheCouncilDoesNotRatify: lapsed with lapsedAtMeeting) and tests/Unit/Settings/ConfidentialityTermRegisterTest.php (testTheSecretariatIsNotifiedOnLapse) (phpunit)
 - GIVEN a restriction imposed by the college on a ground that needs ratification, with its ratification item on the council meeting of 15 October
 - WHEN that meeting closes and the item records no ratification
 - THEN the restriction is lapsed, the timeline step reads Vervallen with the meeting, and the griffie gets a notification
 
 #### Scenario: The item was postponed
+
+@e2e exclude a meeting-close listener; proven by tests/Unit/Listener/ConfidentialityLapseListenerTest.php (testThePostponedItemKeepsTheRestriction: nothing saved, the restriction stays imposed with its deadline) (phpunit)
 - GIVEN the same restriction
 - WHEN the meeting closes with the item marked postponed
 - THEN the restriction stays imposed and its ratification deadline shows overdue
@@ -295,6 +305,8 @@ When a restriction in `imposed` or `ratified` has a `liftBy` within the lead tim
 - AND the restriction stays ratified
 
 #### Scenario: The date passes
+
+@e2e exclude a daily background job, not a page; proven by tests/Unit/BackgroundJob/ConfidentialityLiftBySweepTest.php (testTheDatePasses: liftStatus overdue, lifecycle still ratified, no agenda item) (phpunit)
 - GIVEN the same restriction with no lifting decision on 2 July 2027
 - WHEN the register loads
 - THEN the restriction shows overdue for lifting and is still ratified

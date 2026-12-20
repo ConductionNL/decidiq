@@ -18,6 +18,8 @@ A meeting SHALL carry `watermarkPapers` with the values `automatic`, `on` and `o
 - THEN the paper is stamped
 
 #### Scenario: A clerk switches it off
+
+@e2e exclude the stamping decision of a restricted item on a meeting set to off; proven by tests/Unit/Service/PaperWatermarkPolicyTest.php (testOffNeverStampsAndOnAlwaysDoes) (phpunit)
 - GIVEN a public meeting with a restricted agenda item and watermarking set to off
 - WHEN a member opens the restricted item's paper
 - THEN the paper is not stamped
@@ -27,11 +29,15 @@ A meeting SHALL carry `watermarkPapers` with the values `automatic`, `on` and `o
 When a paper must be stamped, decidiq SHALL serve it only as a PDF with the reader's display name, the date and time, and the meeting's watermark text on every page. It SHALL check the reader may read the agenda item or meeting first. When the stamping service is not available it SHALL refuse with a reason and SHALL NOT serve the unstamped paper.
 
 #### Scenario: A member reads a confidential paper
+
+@e2e exclude the stamp text is built server-side; proven by tests/Unit/Service/PaperWatermarkPolicyTest.php (testTheStampNamesTheReaderTheMomentAndTheMeetingText) (phpunit)
 - GIVEN council member Aisha may read the agenda item Grondtransactie Noord, which is under a confidentiality restriction
 - WHEN she opens its paper on 3 October at 20:15
 - THEN every page shows "Aisha Bakker, 2026-10-03 20:15, Vertrouwelijk"
 
 #### Scenario: No stamping service
+
+@e2e exclude the refusal is a server answer with no file; proven by tests/Unit/Controller/PaperControllerTest.php (testWithoutAStampingServiceItIs503AndNoFile) (phpunit)
 - GIVEN filinq is not installed
 - WHEN Aisha opens the same paper
 - THEN she sees "This paper can only be shown with a watermark, and the watermark service is not installed" and no file is sent

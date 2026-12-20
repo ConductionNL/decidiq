@@ -258,6 +258,8 @@ The proof package of a meeting SHALL hold the approved minutes, the result of ev
 
 #### Scenario: The secretary makes a proof package
 
+@e2e exclude the server-built proof package; proven by tests/Unit/Service/ProofPackageServiceTest.php (testTwoClosedRoundsAndSignedMinutesGiveOneSealedPackage) (phpunit)
+
 - **GIVEN** a meeting with signed, approved minutes and two closed voting rounds
 - **WHEN** the secretary chooses to make the proof package
 - **THEN** one package is stored in the meeting folder holding the minutes, both round results, the attendance list and the signatures
