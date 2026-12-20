@@ -115,17 +115,7 @@ class ProofPackageMarkdownRenderer {
 	 * @return list<string>
 	 */
 	private function renderQuorumSection(array $quorum): array {
-		$lines = [
-			'## 2. Quorum',
-			'',
-			sprintf(
-				'Aanwezig: %d van %d (vereist: %d) — quorum behaald: %s',
-				$quorum['present'],
-				$quorum['total'],
-				$quorum['required'],
-				$this->quorumLabel(met: $quorum['met'])
-			),
-		];
+		$lines = ['## 2. Quorum', '', $this->quorumLine(quorum: $quorum)];
 		if ($quorum['attendanceRecorded'] === false) {
 			$lines[] = '';
 			$lines[] = '_Let op: er is geen aanwezigheidsregistratie vastgelegd voor deze vergadering._';
@@ -133,6 +123,23 @@ class ProofPackageMarkdownRenderer {
 
 		return $lines;
 	}//end renderQuorumSection()
+
+	/**
+	 * The attendance line: present, total, required, and whether the quorum was met.
+	 *
+	 * @param array<string, mixed> $quorum The quorum part of the package
+	 *
+	 * @return string
+	 */
+	private function quorumLine(array $quorum): string {
+		return sprintf(
+			'Aanwezig: %d van %d (vereist: %d) — quorum behaald: %s',
+			$quorum['present'],
+			$quorum['total'],
+			$quorum['required'],
+			$this->quorumLabel(met: $quorum['met'])
+		);
+	}//end quorumLine()
 
 	/**
 	 * Whether the quorum was met, as the proof package words it.
