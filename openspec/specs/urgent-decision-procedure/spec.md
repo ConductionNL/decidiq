@@ -14,6 +14,8 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Chair declares a college spoedbesluit
 
+@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testTheChairDeclaresAndTheRatificationFollows: the spec's decision and reason, isUrgent/urgencyReason/urgencyDeclaredBy/urgencyDeclaredAt saved through OpenRegister (which writes the audit entry), lifecycle stays proposed) (phpunit)
+
 - GIVEN a Decision "Noodopvang statushouders" in lifecycle `proposed` for a body whose `urgencyPolicy.allowedTriggerRoles` includes `chair`
 - WHEN the resolved chair declares it urgent with reason "Acute opvangcrisis; eerstvolgende raadsvergadering is pas over drie weken"
 - THEN `isUrgent` is true, `urgencyReason`, `urgencyDeclaredBy`, and `urgencyDeclaredAt` are stored
@@ -21,6 +23,8 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 - AND the decision's lifecycle state is unchanged
 
 #### Scenario: Unauthorised actor is rejected
+
+@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403, nothing saved so no audit entry) and tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testAnotherUserIsRefused) (phpunit)
 
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
@@ -30,11 +34,15 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 #### Scenario: Body without urgency policy fails closed
 @e2e exclude a server-side refusal; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testABodyWithoutAPolicyFailsClosed: 422 naming the unconfigured procedure, nothing saved) and tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testWithoutAPolicyTheProcedureIsUnavailable) (phpunit)
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testABodyWithoutAPolicyFailsClosed: 422 'The urgent procedure is not configured for this body.', nothing saved) (phpunit)
+
 - GIVEN a Decision for a body whose process template has no `urgencyPolicy`
 - WHEN any user (including the chair) attempts the urgency declaration
 - THEN the request is rejected indicating the urgent procedure is not configured for this body
 
 #### Scenario: Declaration without justification is rejected
+
+@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnEmptyReasonIsRefused: 422 'urgencyReason is required.') (phpunit)
 
 - GIVEN an authorised chair on an eligible decision
 - WHEN they submit the urgency declaration with an empty `urgencyReason`
@@ -54,6 +62,8 @@ The system SHALL support scheduling an emergency meeting for an urgent decision 
 #### Scenario: Notice below the configured floor is rejected
 @e2e exclude a server-side refusal; proven by tests/Unit/Service/ShortenedNoticeServiceTest.php (testANoticeBelowTheFloorIsRefused: the convocation is not sent, naming the 48-hour floor) (phpunit)
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testBelowTheFloorNothingIsSentOrSaved: refused naming the 48-hour floor, nothing saved, nobody notified) (phpunit)
+
 - GIVEN a body whose `urgencyPolicy.minimumNoticeFloorHours` is 48
 - WHEN the secretary attempts to send an emergency convocation for a meeting starting in 12 hours
 - THEN the send is rejected naming the configured 48-hour floor
@@ -71,6 +81,8 @@ The system SHALL support an expedited written round for an urgent decision by re
 - AND the stage outcome derives from the round result exactly as for a regular written resolution
 
 #### Scenario: Deadline outside the configured bounds is rejected
+
+@e2e exclude a service contract; proven by tests/Unit/Service/ExpeditedRoundServiceTest.php (testHoursOutsideTheBoundsAreRefused: 1 hour (and 73, fractions, text) answers 422 naming 4 and 72, and no round is saved) (phpunit)
 
 - GIVEN a body whose `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair attempts to open an expedited round with a 1-hour deadline
@@ -168,6 +180,9 @@ The system SHALL record on an urgent decision the date it was first reported to 
 - AND the list line reads "Burgemeester · gemeld aan de raad op 6 okt"
 
 #### Scenario: The agenda item comes later
+
+@e2e exclude a listener rule with no screen of its own; proven by tests/Unit/Listener/RatificationPlacedReportListenerTest.php (testAnEarlierReportDateStays) (phpunit)
+
 - GIVEN a decision reported on 6 October
 - WHEN the ratification agenda item is placed on 15 October
 - THEN the report date stays 6 October
@@ -180,6 +195,9 @@ The system SHALL record on an urgent decision the date it was first reported to 
 - AND a later letter naming it leaves 8 October
 
 #### Scenario: A member without the role
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/UrgentReportServiceTest.php (testAMemberWithoutTheRoleIsRefused: 403, nothing saved) (phpunit)
+
 - GIVEN a council member who may not declare urgency
 - WHEN they call the report action
 - THEN the request is refused and nothing changes

@@ -40,6 +40,8 @@ A title SHALL be truncated to fit while the full text is kept in `typeFields`.
 
 #### Scenario: Rows survive the collapse
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateDocumentsToAgendaItemsTest.php (testAnIncomingDocumentBecomesAnAgendaItem: sender, category and lifecycle carried onto the agenda item) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding incoming documents
 - **THEN** each is an agenda item carrying its sender, category and lifecycle
 
@@ -60,6 +62,8 @@ A title SHALL be truncated to fit while the full text is kept in `typeFields`.
 `IngekomenStuk`, `Raadsinformatiebrief` and `TechnischeVraag` SHALL remain declared with `active: false` and `hardDelete: false`.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set documents-as-agenda-items: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the change is applied
 - **THEN** every source row is still readable under its original schema

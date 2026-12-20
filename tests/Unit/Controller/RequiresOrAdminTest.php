@@ -108,4 +108,40 @@ class RequiresOrAdminTest extends TestCase {
 		$this->assertSame('admin', $asked);
 
 	}//end testAdminPasses()
+
+	/**
+	 * Scenario "A controller using the admin guard delegates to the trait": all
+	 * four controllers use the trait and none defines its own requireAdmin().
+	 *
+	 * @spec openspec/specs/governance-controller-shared-helpers/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheFourAdminControllersDelegateToTheTrait(): void {
+		foreach (['AuditLogController', 'RegulatorExportController', 'GovernanceReportController', 'MultilingualReconciliationController'] as $name) {
+			$class = new \ReflectionClass('OCA\\Decidiq\\Controller\\' . $name);
+			$this->assertContains(RequiresOrAdmin::class, $class->getTraitNames(), $name . ' uses the trait');
+			$this->assertStringNotContainsString('function requireAdmin', (string) file_get_contents((string) $class->getFileName()), $name . ' does not re-implement the guard');
+		}
+	}//end testTheFourAdminControllersDelegateToTheTrait()
+
+	/**
+	 * Scenario "A per-object-gated controller keeps its own check":
+	 * ConflictOfInterestController stays off the admin guard and keeps
+	 * #[NoAdminRequired] endpoints.
+	 *
+	 * @spec openspec/specs/governance-controller-shared-helpers/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAPerObjectGatedControllerKeepsItsOwnCheck(): void {
+		$class = new \ReflectionClass(\OCA\Decidiq\Controller\ConflictOfInterestController::class);
+		$this->assertNotContains(RequiresOrAdmin::class, $class->getTraitNames());
+		$noAdmin = 0;
+		foreach ($class->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			$noAdmin += count($method->getAttributes(\OCP\AppFramework\Http\Attribute\NoAdminRequired::class));
+		}
+
+		$this->assertGreaterThan(0, $noAdmin);
+	}//end testAPerObjectGatedControllerKeepsItsOwnCheck()
 }//end class

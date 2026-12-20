@@ -15,10 +15,14 @@ Both SHALL use qualified slugs, because schema slugs are global on a shared Open
 
 #### Scenario: A works council records a constituency poll
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OneConsultationSchemaRegisterTest.php (testAConstituencyPollIsAGenericConsultation) (phpunit)
+
 - **WHEN** a works council asks its constituency a question
 - **THEN** it is a consultation, and no council-specific schema is involved
 
 #### Scenario: A board records a formal advice request
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OneConsultationSchemaRegisterTest.php (testAFormalAdviceIsABindingConsultationAndItsResponse) (phpunit)
 
 - **WHEN** a board asks an advisory committee for a formal advice
 - **THEN** it is a consultation with `binding` set, and the advice is a response
@@ -31,6 +35,8 @@ The retired schemas drew that line in prose, which nothing can filter on.
 
 #### Scenario: An operator finds every binding consultation
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OneConsultationSchemaRegisterTest.php (testBindingIsAFilterableBoolean) (phpunit)
+
 - **WHEN** an operator filters consultations by binding
 - **THEN** formal instruments are listed and informal polls are not
 
@@ -41,6 +47,8 @@ The retired schemas drew that line in prose, which nothing can filter on.
 The retired round schema fixed seven values from one arrangement, which is a vocabulary the app should not ship.
 
 #### Scenario: An organisation uses its own word
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OneConsultationSchemaRegisterTest.php (testTheSubjectTypeIsAFreeString) (phpunit)
 
 - **WHEN** an organisation consults on something its own vocabulary names
 - **THEN** it records that word, without the app declaring it first
@@ -66,6 +74,8 @@ An answer whose ask could not be copied SHALL be skipped rather than bound to no
 
 #### Scenario: Answers point at their ask
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateConsultationsToOneSchemaTest.php (testFourViewsAllPointAtTheCopiedRound) (phpunit)
+
 - **WHEN** a round with four views is migrated
 - **THEN** all four responses reference the copied consultation
 
@@ -89,6 +99,8 @@ An answer whose ask could not be copied SHALL be skipped rather than bound to no
 
 #### Scenario: The works-council request still resolves
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OneConsultationSchemaRegisterTest.php (testTheWorksCouncilRequestReferencesTheLiveSchema) (phpunit)
+
 - **WHEN** a works-council request naming a constituency consultation is read
 - **THEN** its reference resolves to a live schema
 
@@ -97,6 +109,8 @@ An answer whose ask could not be copied SHALL be skipped rather than bound to no
 `Adviesaanvraag`, `Advies`, `Zienswijzeronde`, `Zienswijze`, `MemberConsultation` and `MemberConsultationResponse` SHALL remain declared with `active: false` and `hardDelete: false`.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/OneConsultationSchemaRegisterTest.php (testTheRetiredSchemasAreKeptInactiveAndNeverHardDeleted) (phpunit)
 
 - **WHEN** the change is applied to an instance holding these records
 - **THEN** every source row is still readable under its original schema

@@ -155,4 +155,45 @@ final class WorksCouncilConsultationRegisterTest extends TestCase {
 		$this->assertContains('contrary-to-advice', $request['properties']['decisionOutcome']['enum']);
 		$this->assertContains('adviceRequest', $request['properties']['type']['enum']);
 	}//end testTheSuspensionEndIsDerivedOnlyForADeviatingAdviceDecision()
+
+	/**
+	 * Scenario "Traject runs the full statutory flow": every step of
+	 * received -> in-progress -> consultationMeeting -> adopted -> sent ->
+	 * decision-received -> completed (ontvangen ... afgerond) is a declared
+	 * transition, and the walk ends in a terminal state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/works-council-consultation/spec.md
+	 */
+	public function testTheFullStatutoryFlowIsADeclaredWalk(): void {
+		$lifecycle = $this->request()['x-openregister-lifecycle'];
+		$edges     = array_map(static fn (array $edge): string => $edge['from'].'>'.$edge['to'], $lifecycle['transitions']);
+		$walk      = ['received', 'in-progress', 'consultationMeeting', 'adopted', 'sent', 'decision-received', 'completed'];
+
+		for ($step = 1; $step < count($walk); $step++) {
+			$this->assertContains($walk[$step - 1].'>'.$walk[$step], $edges);
+		}
+
+		$this->assertSame($lifecycle['initial'], $walk[0]);
+		$this->assertContains(end($walk), $lifecycle['terminal']);
+	}//end testTheFullStatutoryFlowIsADeclaredWalk()
+
+	/**
+	 * Scenario "Invalid transition rejected declaratively": no declared
+	 * transition leaves completed or withdrawn, so completed -> in-progress
+	 * (afgerond -> in-behandeling) is refused by the map alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/works-council-consultation/spec.md
+	 */
+	public function testNoTransitionLeavesACompletedOrWithdrawnTraject(): void {
+		$lifecycle = $this->request()['x-openregister-lifecycle'];
+		foreach ($lifecycle['transitions'] as $edge) {
+			$this->assertNotContains($edge['from'], $lifecycle['terminal'], $edge['from'].'>'.$edge['to'].' leaves a terminal state');
+		}
+
+		$this->assertContains('completed', $lifecycle['terminal']);
+	}//end testNoTransitionLeavesACompletedOrWithdrawnTraject()
 }//end class

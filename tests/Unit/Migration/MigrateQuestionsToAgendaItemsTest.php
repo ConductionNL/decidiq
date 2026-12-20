@@ -113,6 +113,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 		self::assertSame(expected: 'MV-2026-004', actual: $item['typeFields']['questionNumber']);
 		self::assertSame(expected: 'raadslid-jansen', actual: $item['typeFields']['submitter']);
 		self::assertSame(expected: 'fractie-a', actual: $item['typeFields']['politicalGroup']);
+		// Scenario "Rows survive the collapse": number, submitter, fraction and lifecycle are carried.
 		self::assertSame(expected: 'answered', actual: $item['typeFields']['lifecycle']);
 		self::assertSame(expected: 'mv-1', actual: $item['typeFields']['migratedFromObject']);
 

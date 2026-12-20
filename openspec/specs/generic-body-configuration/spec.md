@@ -34,6 +34,8 @@ It SHALL be idempotent, keyed on the governance body, and SHALL NOT edit or dele
 
 #### Scenario: Rows survive the rename
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunMapsEveryFactOntoItsGenericName, testRunCreatesOneConfigurationWhenTwoSourcesShareABody) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding VvE configurations
 - **THEN** each body has one generic configuration carrying the same facts
 
@@ -54,6 +56,8 @@ It SHALL be idempotent, keyed on the governance body, and SHALL NOT edit or dele
 `VveConfiguration` SHALL remain declared with `active: false` and `hardDelete: false`, so its rows persist and a rollback finds its data.
 
 #### Scenario: The old schema still holds its rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set generic-body-configuration: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the generic schema is in use
 - **THEN** the `vve-configuration` rows are still present

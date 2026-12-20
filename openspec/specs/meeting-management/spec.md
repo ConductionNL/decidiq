@@ -205,6 +205,9 @@ universal `meeting`; its CalDAV sync uses the universal `meeting` path
 When a meeting is created, fields left empty SHALL be filled from its meeting type and then from its governance body.
 
 #### Scenario: The clerk plans a committee meeting
+
+@e2e exclude a save-listener contract; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testTheClerkPlansACommitteeMeeting: a Commissie meeting saved without either gets quorumRequired 5 and an end date 90 minutes after the start; the meeting page reads these fields) (phpunit)
+
 - GIVEN meeting type Commissie sets 90 minutes and quorum 5
 - WHEN the clerk creates a meeting of type Commissie without entering either
 - THEN the meeting page shows 90 minutes and quorum 5
@@ -285,6 +288,8 @@ A governance body SHALL be able to declare the voting methods its meetings may u
 For a meeting with `meetingType=extraordinary` that is linked to an urgent decision's expedited procedure, the system SHALL allow the convocation to be sent with an actual notice below the body's regular notice period (`noticePeriodDays`), and MUST record the deviation on the meeting: `shortenedNotice` (boolean), `actualNoticeHours` (the notice actually given at send time), and `noticeDeviationReason` (string, required when `shortenedNotice` is true — defaulting to the decision's `urgencyReason`). The send MUST be rejected when the actual notice is below the governing body's `urgencyPolicy.minimumNoticeFloorHours`, and MUST be rejected for a `regular` meeting (the deviation path is exclusive to `extraordinary` meetings). The existing "overdue/warning" pre-send hint (noticeRules) SHALL, for a recorded deviation, present as a deliberate shortened-notice state rather than an error. Per-recipient delivery tracking SHALL apply unchanged.
 
 #### Scenario: Deviation recorded on an emergency convocation
+
+@e2e exclude a service write, not a page; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testTheDeviationIsRecordedWithTheConvocation: every member notified, shortenedNotice, actualNoticeHours 72 and the reason saved) (phpunit)
 
 - GIVEN an `extraordinary` meeting for an urgent decision, a body with `noticePeriodDays=15` and `urgencyPolicy.minimumNoticeFloorHours=48`, and a meeting scheduled 72 hours out
 - WHEN the secretary sends the convocation confirming the shortened notice

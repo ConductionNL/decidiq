@@ -60,11 +60,17 @@ demonstrable on install.
 
 
 #### Scenario: Pre-filled meeting from a corporate governance body
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testASupervisoryBoardMeetsInTheUniversalMeeting: no board-meeting schema, a meeting referencing the body fits) (phpunit)
+
 - GIVEN a `governance-body` with `bodyType=supervisory-board`
 - WHEN a meeting is created from it
 - THEN a universal `meeting` is created (no `board-meeting` schema is used)
 
 #### Scenario: Corporate meeting + minutes seeded
+
+@e2e exclude seed data, not a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheCorporateSetSeedsTheBoardMeetingAndItsMinutes) (phpunit)
+
 - GIVEN the register is imported on a clean instance
 - WHEN meetings and minutes are listed
 - THEN a `meeting` seed `rvc-vergadering-2025-q2` and a `minutes` seed `notulen-rvc-2025-q2` exist
@@ -223,8 +229,12 @@ The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en inte
 - WHEN the griffier opens Rooster van aftreden with the window "alles"
 - THEN the Plaatsvervanger line for 1 January 2027 is listed before the membership line for 29 March 2030
 
+@e2e exclude the order is computed on read by a pure function the page only renders; proven by tests/vitest/stepDownSchedule.spec.js (lists a position term ending before a membership term first: the Plaatsvervanger line of 2027-01-01 comes before the membership line of 2030-03-29; sorting by end date descending fails it) (vitest)
+
 #### Scenario: nothing is stored
 @e2e exclude a register property, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored: no step-down-schedule or term-of-office schema exists to store one) (phpunit)
+
+@e2e exclude absence of a stored schema, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored) (phpunit)
 
 - GIVEN the griffier opened the schedule
 - WHEN the register is searched for a schedule object
@@ -247,6 +257,8 @@ The register SHALL declare a notification to the body's secretary group a number
 
 #### Scenario: a reminder 90 days ahead
 @e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheReminderFiresNinetyDaysBeforeTheEndDate, testTheReminderNamesExistingProperties, testTheReminderGoesToTheSecretariat: daily sweep, endDate within P90D, subject naming the end date, sent to the secretariat group) (phpunit)
+
+@e2e exclude a declared scheduled notification, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testABodyCarriesItsReminderDays: 90 by default; testTheReminderFiresNinetyDaysBeforeTheEndDate: endDate withinNext P90D; testTheReminderGoesToTheSecretariat; testTheReminderNamesExistingProperties) (phpunit)
 
 - GIVEN a body without its own reminder setting
 - AND a position hold ending on 1 January 2027
@@ -302,6 +314,8 @@ A user in a body's signatory scope SHALL be able to create, edit and deactivate 
 - THEN the competence exists for that body and appears as a column in the skills matrix
 
 #### Scenario: A member cannot change the profile
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/MemberCompetenceServiceTest.php (testOnlyASignatoryChangesTheBodysCompetences: mark is refused, nothing saved) (phpunit)
 
 - GIVEN Mark van den Berg is an ordinary member of the board
 - WHEN Mark tries to edit the required holders of "Legal"
@@ -359,6 +373,9 @@ The "Composition" widget SHALL show the current members by gender, age band, nat
 The app SHALL let the secretariat record, per position hold and year, a fixed annual fee, a fee per meeting, an expense allowance, the currency, the decision that set them, and whether the record is disclosed with a publication date. Only the secretariat and administrators SHALL read these records, except that anyone SHALL read a record that is disclosed and whose publication date has passed.
 
 #### Scenario: The company secretary records the chair's fee
+
+@e2e exclude a property of the merged register and seed, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheSecretaryRecordsTheChairsFeeOnTheHold) (phpunit)
+
 - GIVEN the general meeting decided the supervisory board's fees for 2026
 - WHEN the company secretary records 32000 EUR fixed and 1500 EUR expenses for the chair, linked to that decision
 - THEN the record is saved and shows on the chair's position hold

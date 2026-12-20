@@ -26,6 +26,9 @@ registry's calendar leaf. The system SHALL NOT add a calendar surface for action
 - **THEN** the calendar leaf widget renders next to the existing deck/talk/files/notes widgets
 
 #### Scenario: No duplicate deadline surface
+
+@e2e exclude manifest configuration, not a rendered page; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testTheMeetingOffersTheOnlyCalendarLeaf: one calendar leaf, on MeetingIntegrations) (phpunit)
+
 - **GIVEN** the manifest after this change
 - **WHEN** all `integrationId: "calendar"` widgets are collected
 - **THEN** exactly one exists, on `MeetingIntegrations`, and none on `ActionItemDetail` or `AgendaItemIntegrations`

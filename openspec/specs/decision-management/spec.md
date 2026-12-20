@@ -695,6 +695,8 @@ existing quorum-before-`voting` and outcome-before-`enact` gates.
 
 #### Scenario: A mismatched posts/candidates count blocks enactment
 
+@e2e exclude a service contract; proven by tests/Unit/Service/DecisionLifecycleServiceTest.php (testEnactRejectsMismatchedPostsCandidatesCount: 2 posts, 3 candidates, enact refused naming targetPosts and candidates, nothing saved) (phpunit)
+
 - GIVEN a `decisionType = appointment` decision with 3 candidates and
   `targetPosts` containing 2 Post references
 - WHEN the `enact` transition is attempted
@@ -938,6 +940,8 @@ The `decision` schema SHALL expose an `awaitingRatification` field derived decla
 
 #### Scenario: Derivation over the route
 
+@e2e exclude a declarative calculation of the merged register, not a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage: urgent and ratifying stages exceed decided plus skipped ones) (phpunit)
+
 - GIVEN an urgent decision with a ratifying stage in `status=pending`
 - WHEN the decision is loaded
 - THEN `awaitingRatification` is true
@@ -1057,6 +1061,8 @@ pair would look like tidying and would lose a distinction the BRC makes.
   as unformatted strings.
 
 #### Scenario: The bestuursorgaan is not the appointment target
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionGoverningBodyRegisterTest.php (testGoverningBodyIsFreeTextAndTargetBodyIsAUuid: governingBody has no format, targetBody is a uuid) (phpunit)
 
 - **WHEN** the merged `Decision` is inspected
 - **THEN** `governingBody` carries no `format`, and `targetBody` is still a

@@ -40,6 +40,8 @@ It SHALL be idempotent and SHALL NOT edit or delete any source row.
 
 #### Scenario: Rows survive the rename
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateKascommissieToAuditStatementTest.php (testRunCarriesTheStatementAcross: year, verdict, body) (phpunit)
+
 - **WHEN** the repair step runs
 - **THEN** each statement exists on the generic schema with the same year, verdict and body
 

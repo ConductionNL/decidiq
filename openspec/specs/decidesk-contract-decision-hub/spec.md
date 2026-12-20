@@ -75,6 +75,8 @@ optional route/method) and returns its id.
 
 #### Scenario: Unauthenticated create is rejected
 
+@e2e exclude an API refusal with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerResponsesTest.php (testCreateWithoutSessionIs401: 401 with the error envelope, the request is never read) (phpunit)
+
 - WHEN a request to `/api/v1/decisions` carries no valid Nextcloud session/registry credential
 - THEN the response is HTTP 401 with the standard error envelope and no Decision is created
 
@@ -135,6 +137,8 @@ avoiding imperative leaf-app dispatch.
 - GIVEN shillinq has registered a callback for a `decisionType=contract` Decision
 - WHEN that Decision becomes `decided` with `outcome=adopted`
 - THEN decidiq dispatches the outcome envelope to shillinq's registry callback
+
+@e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testDecidedAndEnactedEachPostToTheSubscribersCallback: the decided and the enacted rule each post to the decision's outcomeCallbackUrl) (phpunit)
 
 #### Scenario: Callback to a non-registry URL is rejected
 
@@ -292,6 +296,8 @@ without either compiler noticing (ADR-066 decisions 4 and 7).
 
 #### Scenario: A non-matching event contributes nothing
 
+@e2e exclude a listener contract; proven by tests/Unit/Listener/RegisterDecisionsLeafListenerTest.php (testIgnoresNonMatchingEvent: another event contributes nothing and throws nothing) (phpunit)
+
 - GIVEN some other event is dispatched to the same listener
 - WHEN it is not a `RegisterLeafProvidersEvent`
 - THEN no leaf is contributed and nothing is thrown
@@ -356,6 +362,8 @@ When a decision with a stored `outcomeCallbackUrl` reaches `decided`, `enacted` 
 - WHEN the decision moves to `decided`
 - THEN one POST with the outcome envelope reaches shillinq's callback URL
 - AND moving the same decision to `enacted` later sends a second POST
+
+@e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testDecidedAndEnactedEachPostToTheSubscribersCallback: the decided and the enacted rule each post to the decision's outcomeCallbackUrl) (phpunit)
 
 #### Scenario: A decision nobody subscribed to
 

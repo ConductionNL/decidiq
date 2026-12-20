@@ -103,6 +103,7 @@ class MigrateDocumentsToAgendaItemsTest extends TestCase {
 						'sender' => 'Provincie Utrecht',
 						'receivedAt' => '2026-03-02',
 						'routingAdvice' => '',
+						'category' => 'letter',
 						'lifecycle' => 'registered',
 					],
 				],
@@ -119,6 +120,9 @@ class MigrateDocumentsToAgendaItemsTest extends TestCase {
 		self::assertSame(expected: 'informational', actual: $item['itemType']);
 		self::assertNotSame(expected: '', actual: $item['type']);
 		self::assertSame(expected: 'Provincie Utrecht', actual: $item['typeFields']['sender']);
+		// Scenario "Rows survive the collapse": sender, category and lifecycle are carried.
+		self::assertSame(expected: 'letter', actual: $item['typeFields']['category']);
+		self::assertSame(expected: 'registered', actual: $item['typeFields']['lifecycle']);
 		self::assertSame(expected: 'is-1', actual: $item['typeFields']['migratedFromObject']);
 		self::assertArrayNotHasKey(key: 'routingAdvice', array: $item['typeFields']);
 		self::assertSame(expected: [], actual: MergedRegisterSchema::violations(slug: 'agenda-item', payload: $item));

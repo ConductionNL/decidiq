@@ -43,6 +43,8 @@ The app SHALL read permitted `motionType` values from `GovernanceBody.workflowTe
 The majority rule used by `VotingService::tallyResults()` SHALL be read from `GovernanceBody.workflowTemplate.majorityRule`. Supported values: `simple` (more For than Against), `absolute` (For > half of eligible voters), `qualified-two-thirds` (For ≥ ⌈2/3 × eligible⌉). Default: `simple`.
 
 #### Scenario: Simple majority — motion adopted
+
+@e2e exclude a server-side tally; proven by tests/Unit/Service/VotingServiceTallyMatrixTest.php (testTallyMatrix row 'simple/exclude motion-status spec example': 25/20/5 is adopted) (phpunit)
 - **GIVEN** `majorityRule: "simple"`, 25 For, 20 Against, 5 Abstain
 - **WHEN** `VotingService::tallyResults()` is called
 - **THEN** `VotingRound.result` is set to `"adopted"`
@@ -53,6 +55,8 @@ The majority rule used by `VotingService::tallyResults()` SHALL be read from `Go
 - **THEN** `VotingRound.result` is set to `"rejected"` because 18 < 20 (half of 40)
 
 #### Scenario: Two-thirds qualified majority — motion adopted
+
+@e2e exclude a server-side tally; proven by tests/Unit/Service/VotingServiceTallyMatrixTest.php (testTallyMatrix row 'twothirds/exclude motion-status spec example': 24/12/0 is adopted, exactly two thirds) (phpunit)
 - **GIVEN** `majorityRule: "qualified-two-thirds"`, 36 eligible voters, 24 For, 12 Against, 0 Abstain
 - **WHEN** `VotingService::tallyResults()` is called
 - **THEN** `VotingRound.result` is set to `"adopted"` because 24 ≥ ⌈24⌉ = 24 (= 2/3 × 36)

@@ -160,6 +160,29 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testAFourStepRouteCompilesToFourUserTasksInOrder()
 
 	/**
+	 * Scenario "a four-step route compiles", its second half: each of the four
+	 * user-task nodes lists the outcomes its own step allows (an advisory step
+	 * advises, a decisive one approves; every step can reject or return).
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md
+	 */
+	public function testEachOfTheFourNodesListsTheOutcomesItsStepAllows(): void {
+		$flow = $this->compiler->compile(self::raadscyclus());
+		$this->assertSame(
+			[
+				'step-1-1' => ['advised', 'rejected', 'returned'],
+				'step-2-1' => ['approved', 'rejected', 'returned'],
+				'step-3-1' => ['advised', 'rejected', 'returned'],
+				'step-4-1' => ['approved', 'rejected', 'returned'],
+			],
+			array_combine(
+				self::taskIds($flow),
+				array_map(static fn (string $id): array => self::node($flow, $id)['config']['outcomes'], self::taskIds($flow))
+			)
+		);
+	}//end testEachOfTheFourNodesListsTheOutcomesItsStepAllows()
+
+	/**
 	 * Each node lists the outcomes its step allows: its stage type's granting verb, a rejection and a return (REQ-PRR-001).
 	 */
 	public function testEachNodeListsTheOutcomesItsStepAllows(): void {

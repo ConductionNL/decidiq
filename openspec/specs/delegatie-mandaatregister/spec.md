@@ -18,6 +18,8 @@ The system MUST provide a `Bevoegdheidstoedeling` OpenRegister schema in the dec
 
 #### Scenario: Register a mandaat traced to its mandaatbesluit
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testAMandateTracedToItsGrantingDecisionFits: the mandate payload fits, body and decision are UUID references) (phpunit)
+
 - GIVEN the governance body "College van B&W" and a seed Decision "Algemeen mandaatbesluit 2026"
 - WHEN staff create a Bevoegdheidstoedeling with type `mandaat`, delegans = College van B&W, delegatarisFunctie "gemeentesecretaris", onderwerp "afdoening subsidieaanvragen", financieelPlafond 25000, besluit = that Decision, geldigVanaf 2026-01-01
 - THEN a `bevoegdheidstoedeling` object MUST be created in the decidesk register referencing the GovernanceBody and Decision by UUID
@@ -32,6 +34,8 @@ The system MUST provide a `Bevoegdheidstoedeling` OpenRegister schema in the dec
 
 #### Scenario: Register fragment is additive
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testTheDelegationSchemaComesOnlyFromFragments: the base register declares no delegation schema; fragment 54 and its rename in 86 carry it) (phpunit)
+
 - GIVEN a decidiq installation upgrading to this change
 - WHEN the register configuration is loaded
 - THEN the Bevoegdheidstoedeling schema is registered from fragment `54-delegatie-mandaatregister.json`
@@ -42,6 +46,8 @@ The system MUST provide a `Bevoegdheidstoedeling` OpenRegister schema in the dec
 The `Bevoegdheidstoedeling` schema MUST declare its status workflow exclusively via the canonical `x-openregister-lifecycle` dialect (ADR-031; keys `field`/`initial`/`states`/`terminal`/`transitions`, keyword `initial` — never `initialState`/`default`): field `status`, initial `concept`, states `concept → van-kracht → ingetrokken | vervallen`, with `ingetrokken` and `vervallen` terminal. Transitions outside the declared map MUST be rejected by OpenRegister; the app SHALL NOT implement a parallel state machine. The intrekking UI action MUST require selecting the revoking Decision and MUST store it in `ingetrokkenDoor` in the same save, so every `ingetrokken` toedeling traces to the besluit that revoked it. `vervallen` records lapse by time (geldigTot passed) or by the underlying besluit expiring, without a revoking decision.
 
 #### Scenario: Toedeling comes into force and is later revoked
+
+@e2e exclude a declared lifecycle, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testADelegationComesIntoForceAndIsRevokedByADecision) and tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove) (phpunit)
 
 - GIVEN a Bevoegdheidstoedeling in status `concept`
 - WHEN staff set it to `van-kracht`, and later revoke it selecting the Decision "Intrekkingsbesluit mandaat inkoop 2026"
@@ -140,6 +146,8 @@ The existing `Decision` schema MUST gain a nullable `bevoegdheidsgrondslag` prop
 - THEN the Decision detail shows the toedeling as "genomen krachtens" linking to its detail page
 
 #### Scenario: No enforcement without or outside a mandate
+
+@e2e exclude absence of a guard, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testADecisionIsNeverGatedOnItsAuthorityBasis: optional, no lifecycle guard, no lib reader) (phpunit)
 
 - GIVEN a Decision with no bevoegdheidsgrondslag, and another Decision referencing an `ingetrokken` toedeling
 - WHEN either Decision is created, transitioned, or enacted
