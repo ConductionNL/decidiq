@@ -205,7 +205,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 		$participants = [];
 		foreach ($entities as $entity) {
 			$participant = $entity->jsonSerialize();
-			if ($this->relationsReference(object: $participant, schema: 'governance-body', targetId: $governanceBodyId) === false) {
+			if ($this->relationsReference(object: $participant, target: ['schema' => 'governance-body', 'id' => $governanceBodyId]) === false) {
 				continue;
 			}
 
@@ -222,36 +222,59 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 * "relations.N.schema": "..."}`) and the legacy flat (`{"<field>": "<id>"}`)
 	 * relation shapes returned by OpenRegister.
 	 *
-	 * @param array<string, mixed> $object The serialised object (jsonSerialize()).
-	 * @param string $schema The expected related schema slug.
-	 * @param string $targetId The related UUID to look for.
+	 * @param array<string, mixed>               $object The serialised object (jsonSerialize()).
+	 * @param array{schema: string, id: string} $target The expected related schema slug and the related UUID to look for.
 	 *
-	 * @return bool True when $targetId is referenced.
+	 * @return bool True when the target id is referenced.
 	 */
-	private function relationsReference(array $object, string $schema, string $targetId): bool {
+	private function relationsReference(array $object, array $target): bool {
 		$relations = ($object['@self']['relations'] ?? ($object['relations'] ?? []));
 		if (is_array($relations) === false) {
 			return false;
 		}
 
 		foreach ($relations as $value) {
-			if (is_array($value) === true) {
-				$relSchema = ($value['schema'] ?? null);
-				$relId = ($value['id'] ?? null);
-				if ($relId === $targetId && ($relSchema === null || $relSchema === $schema)) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if (is_string($value) === true && $value === $targetId) {
+			if (self::namesTarget(value: $value, target: $target) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end relationsReference()
+
+	/**
+	 * Whether one relation entry names the target: a bare id, or an object with its id and (when given) its schema.
+	 *
+	 * @param mixed                              $value  The relation entry.
+	 * @param array{schema: string, id: string} $target The expected schema and id.
+	 *
+	 * @return bool
+	 */
+	private static function namesTarget(mixed $value, array $target): bool {
+		if (is_string($value) === true) {
+			return $value === $target['id'];
+		}
+
+		if (is_array($value) === false) {
+			return false;
+		}
+
+		return ($value['id'] ?? null) === $target['id'] && self::schemaMatches(value: $value, schema: $target['schema']);
+	}//end namesTarget()
+
+	/**
+	 * Whether a relation object's schema, when it names one, is the expected one.
+	 *
+	 * @param array<string, mixed> $value  The relation object.
+	 * @param string               $schema The expected schema slug.
+	 *
+	 * @return bool
+	 */
+	private static function schemaMatches(array $value, string $schema): bool {
+		$relSchema = ($value['schema'] ?? null);
+
+		return $relSchema === null || $relSchema === $schema;
+	}//end schemaMatches()
 
 	/**
 	 * Check whether a Nextcloud UID is a participant in a meeting.
