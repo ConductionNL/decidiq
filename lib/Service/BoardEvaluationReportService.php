@@ -131,39 +131,20 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
 	private function renderMarkdown(array $evaluation, string $bodyName): string {
-		$cycleLabel = (string)($evaluation['cycleLabel'] ?? '');
 		$summary = $this->decodeSummary(evaluation: $evaluation);
-
-		$bodyDisplayName = 'Governance body';
-		if ($bodyName !== '') {
-			$bodyDisplayName = $bodyName;
-		}
-
-		$lines = [];
-		$lines[] = '# Board evaluation report — ' . $bodyDisplayName . ' (' . $cycleLabel . ')';
-		$lines[] = '';
-		$lines[] = sprintf(
-			'Respondents: %d of %d invited.',
-			(int)($summary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0)),
-			(int)($summary['invitedMemberCount'] ?? ($evaluation['invitedMemberCount'] ?? 0))
-		);
-		$lines[] = '';
+		$lines   = [
+			self::titleLine(evaluation: $evaluation, bodyName: $bodyName),
+			'',
+			self::respondentsLine(evaluation: $evaluation, summary: $summary),
+			'',
+		];
 
 		if (empty($summary) === true) {
 			$lines[] = '_No score summary has been materialised yet — close the cycle to generate scores._';
 			return implode("\n", $lines);
 		}
 
-		$overall = $summary['overallScore'] ?? null;
-		$overallLine = '_Not available (no Likert answers recorded)._';
-		if ($overall !== null) {
-			$overallLine = (string)$overall;
-		}
-
-		$lines[] = '## Overall board-effectiveness score';
-		$lines[] = $overallLine;
-		$lines[] = '';
-
+		$lines = array_merge($lines, self::overallLines(summary: $summary));
 		if (($summary['suppressed'] ?? false) === true) {
 			$lines[] = '_Per-dimension and free-text breakdowns are suppressed: respondent count is below the '
 				. 'minimum threshold, protecting anonymity on a small body._';
@@ -172,6 +153,56 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 
 		return implode("\n", array_merge($lines, $this->renderBreakdown(summary: $summary)));
 	}//end renderMarkdown()
+
+	/**
+	 * The report's title line: the body (or a generic name) and the cycle.
+	 *
+	 * @param array<string, mixed> $evaluation The BoardEvaluation payload
+	 * @param string               $bodyName   Display name of the owning GovernanceBody
+	 *
+	 * @return string The title line
+	 */
+	private static function titleLine(array $evaluation, string $bodyName): string {
+		$bodyDisplayName = 'Governance body';
+		if ($bodyName !== '') {
+			$bodyDisplayName = $bodyName;
+		}
+
+		return '# Board evaluation report — ' . $bodyDisplayName . ' (' . (string)($evaluation['cycleLabel'] ?? '') . ')';
+	}//end titleLine()
+
+	/**
+	 * How many invited members responded, from the summary or else the evaluation's own counts.
+	 *
+	 * @param array<string, mixed> $evaluation The BoardEvaluation payload
+	 * @param array<string, mixed> $summary    The decoded score summary
+	 *
+	 * @return string The respondents line
+	 */
+	private static function respondentsLine(array $evaluation, array $summary): string {
+		return sprintf(
+			'Respondents: %d of %d invited.',
+			(int)($summary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0)),
+			(int)($summary['invitedMemberCount'] ?? ($evaluation['invitedMemberCount'] ?? 0))
+		);
+	}//end respondentsLine()
+
+	/**
+	 * The overall board-effectiveness score section.
+	 *
+	 * @param array<string, mixed> $summary The decoded score summary
+	 *
+	 * @return list<string> The section's lines
+	 */
+	private static function overallLines(array $summary): array {
+		$overall     = $summary['overallScore'] ?? null;
+		$overallLine = '_Not available (no Likert answers recorded)._';
+		if ($overall !== null) {
+			$overallLine = (string)$overall;
+		}
+
+		return ['## Overall board-effectiveness score', $overallLine, ''];
+	}//end overallLines()
 
 	/**
 	 * Decode the materialised `scoreSummary` JSON blob into an array.
