@@ -39,15 +39,15 @@ It SHALL create one `AgendaItemType` per (owning body, kind), not one per row, a
 A row with no identifier SHALL be skipped, because without one there is no idempotency key.
 
 #### Scenario: Rows survive the collapse
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testAnOralQuestionBecomesATypedAgendaItem: the agenda item carries questionNumber, submitter, politicalGroup and lifecycle) (phpunit)
 
-@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testAnOralQuestionBecomesATypedAgendaItem: number, submitter, political group and lifecycle carried onto the agenda item) (phpunit)
 
 - **WHEN** the repair step runs on an instance holding oral questions
 - **THEN** each is an agenda item carrying its number, submitter, fraction and lifecycle
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testASecondRunCopiesNothing) (phpunit)
 
-@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testASecondRunCopiesNothing: no agenda item saved on the second run) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional agenda item is created
@@ -71,15 +71,15 @@ A row with no identifier SHALL be skipped, because without one there is no idemp
 The submission window SHALL apply to every kind of question. The support threshold SHALL apply only to the kind that needs support before it is admitted.
 
 #### Scenario: The window applies to both kinds
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: both kinds take the 24 hour window) (phpunit)
 
-@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: both types take submissionWindowHours 24) (phpunit)
 
 - **WHEN** a body's configuration sets a 24 hour window
 - **THEN** both its question kinds take that window
 
 #### Scenario: The threshold applies to one kind
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: only the kind requiring support carries the threshold) (phpunit)
 
-@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: only one type carries the support threshold) (phpunit)
 
 - **WHEN** a body's configuration sets a support threshold
 - **THEN** only the kind requiring support carries it
@@ -93,15 +93,15 @@ A fresh install seeding a retired schema demonstrates the superseded model, and 
 Each set's advertised `objectCount` SHALL equal the number of objects it carries, because the setup wizard shows that number to an operator before they choose.
 
 #### Scenario: A retired schema is refused
+@e2e exclude the scenario is a test-suite rule; proven by tests/Unit/RegisterJsonTest.php (testNoExampleSetSeedsARetiredSchema) (phpunit)
 
-@e2e exclude a test-suite guard; proven by tests/Unit/RegisterJsonTest.php (testNoExampleSetSeedsARetiredSchema: fails naming the seeded retired schema) (phpunit)
 
 - **WHEN** a schema is retired and an example set still seeds it
 - **THEN** the test suite fails, naming the schema
 
 #### Scenario: A drifted count is refused
+@e2e exclude the scenario is a test-suite rule; proven by tests/Unit/RegisterJsonTest.php (testExampleSetsCountTheirOwnObjects) (phpunit)
 
-@e2e exclude a test-suite guard; proven by tests/Unit/RegisterJsonTest.php (testExampleSetsCountTheirOwnObjects: fails naming the set whose objectCount does not match) (phpunit)
 
 - **WHEN** a set's seeds change and its `objectCount` does not
 - **THEN** the test suite fails, naming the set

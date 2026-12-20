@@ -14,7 +14,6 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Chair declares a college spoedbesluit
 
-@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testTheChairDeclaresAndTheRatificationFollows: the spec's decision and reason, isUrgent/urgencyReason/urgencyDeclaredBy/urgencyDeclaredAt saved through OpenRegister (which writes the audit entry), lifecycle stays proposed) (phpunit)
 
 - GIVEN a Decision "Noodopvang statushouders" in lifecycle `proposed` for a body whose `urgencyPolicy.allowedTriggerRoles` includes `chair`
 - WHEN the resolved chair declares it urgent with reason "Acute opvangcrisis; eerstvolgende raadsvergadering is pas over drie weken"
@@ -24,7 +23,6 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Unauthorised actor is rejected
 
-@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403, nothing saved so no audit entry) and tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testAnotherUserIsRefused) (phpunit)
 
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
@@ -32,8 +30,8 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 - AND `isUrgent` remains false and no audit entry is created
 
 #### Scenario: Body without urgency policy fails closed
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testABodyWithoutAPolicyFailsClosed: 422 naming the unconfigured procedure, nothing saved) and tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testWithoutAPolicyTheProcedureIsUnavailable) (phpunit)
 
-@e2e exclude a server refusal; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testABodyWithoutAPolicyFailsClosed: 422 'The urgent procedure is not configured for this body.', nothing saved) (phpunit)
 
 - GIVEN a Decision for a body whose process template has no `urgencyPolicy`
 - WHEN any user (including the chair) attempts the urgency declaration
@@ -41,7 +39,6 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Declaration without justification is rejected
 
-@e2e exclude a service contract; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnEmptyReasonIsRefused: 422 'urgencyReason is required.') (phpunit)
 
 - GIVEN an authorised chair on an eligible decision
 - WHEN they submit the urgency declaration with an empty `urgencyReason`
@@ -59,8 +56,8 @@ The system SHALL support scheduling an emergency meeting for an urgent decision 
 - AND the meeting still enforces its domain's quorum rules when opened
 
 #### Scenario: Notice below the configured floor is rejected
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ShortenedNoticeServiceTest.php (testANoticeBelowTheFloorIsRefused: the convocation is not sent, naming the 48-hour floor) (phpunit)
 
-@e2e exclude a server refusal; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testBelowTheFloorNothingIsSentOrSaved: refused naming the 48-hour floor, nothing saved, nobody notified) (phpunit)
 
 - GIVEN a body whose `urgencyPolicy.minimumNoticeFloorHours` is 48
 - WHEN the secretary attempts to send an emergency convocation for a meeting starting in 12 hours
@@ -80,7 +77,6 @@ The system SHALL support an expedited written round for an urgent decision by re
 
 #### Scenario: Deadline outside the configured bounds is rejected
 
-@e2e exclude a service contract; proven by tests/Unit/Service/ExpeditedRoundServiceTest.php (testHoursOutsideTheBoundsAreRefused: 1 hour (and 73, fractions, text) answers 422 naming 4 and 72, and no round is saved) (phpunit)
 
 - GIVEN a body whose `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair attempts to open an expedited round with a 1-hour deadline

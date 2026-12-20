@@ -19,7 +19,7 @@ unpopulated scope, OpenRegister error) MUST deny.
 
 #### Scenario: A signatory finalizes the minutes they signed
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testSignatoryIsAllowedAndTheGuardIsAskedAboutTheRoutedMinutes, testFinalizeReturnsServiceShape: 200 with archive reference and hash) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testSignatoryIsAllowedAndTheGuardIsAskedAboutTheRoutedMinutes: the guard is asked about the routed minutes, finalizeMinutes runs once, 200 with the archive reference)
 
 - **GIVEN** an authenticated user who is in the signatory scope of the GovernanceBody owning
   Minutes `M`
@@ -28,7 +28,7 @@ unpopulated scope, OpenRegister error) MUST deny.
 
 #### Scenario: A non-signatory cannot mark minutes as signed
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testFinalizeReturnsForbiddenWhenNotASignatory: 403, finalizeMinutes never called) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testFinalizeReturnsForbiddenWhenNotASignatory: 403, finalizeMinutes never invoked)
 
 - **GIVEN** an authenticated user who holds no signatory role on the GovernanceBody owning
   Minutes `M`
@@ -46,7 +46,7 @@ signer's `certificateThumbprint`, which under eIDAS identifies a natural person.
 
 #### Scenario: A signatory verifies a signature on their body's minutes
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testVerifyReturnsServiceVerdict: 200, minutesId echoed) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testVerifyReturnsServiceVerdict: 200 with the verdict and minutesId echoed)
 
 - **GIVEN** an authenticated user in the signatory scope of the GovernanceBody owning Minutes `M`
 - **WHEN** the user calls `POST /api/minutes/M/eidas/verify` with a `requestId` and `signature`
@@ -54,7 +54,7 @@ signer's `certificateThumbprint`, which under eIDAS identifies a natural person.
 
 #### Scenario: A non-signatory cannot verify against another body's minutes
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testVerifyReturnsForbiddenWhenNotASignatory: 403, verifySignature never called) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testVerifyReturnsForbiddenWhenNotASignatory: 403, verifySignature never invoked)
 
 - **GIVEN** an authenticated user who holds no signatory role on the GovernanceBody owning
   Minutes `M`
@@ -73,7 +73,7 @@ chain validation remains server-side inside `finalizeMinutes()`, which REQ-SIG-1
 
 #### Scenario: Any authenticated caller may check a certificate thumbprint
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testCertStatusStaysOpenToAnyAuthenticatedCaller, testCertStatusReturnsServiceVerdict) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/EIDASSignatureControllerTest.php (testCertStatusStaysOpenToAnyAuthenticatedCaller: a caller with no signatory role gets 200 with the verdict)
 
 - **GIVEN** any authenticated Nextcloud user
 - **WHEN** the user calls `POST /api/eidas/validate-cert` with a `certificateThumbprint`
@@ -81,7 +81,7 @@ chain validation remains server-side inside `finalizeMinutes()`, which REQ-SIG-1
 
 #### Scenario: An unauthenticated caller is refused
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/EIDASSignatureControllerRefusalTest.php (testEveryActionRefusesAnUnauthenticatedCaller) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/EIDASSignatureControllerRefusalTest.php (testEveryActionRefusesAnUnauthenticatedCaller: certStatus, verify and finalize answer 401 without a session)
 
 - **GIVEN** a request with no Nextcloud session or credential
 - **WHEN** it targets `POST /api/eidas/validate-cert`
@@ -105,7 +105,7 @@ assembler; the guard MUST NOT turn a miss into a `403`.
 
 #### Scenario: The consumer that raised the decision polls its outcome
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeAllowsTheRaisingConsumer) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeAllowsTheRaisingConsumer) and tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testOutcomeReadAllowsTheRaisingOwner)
 
 - **GIVEN** a Decision raised through `POST /api/v1/decisions` by user `svc-shillinq`
 - **WHEN** `svc-shillinq` calls `GET /api/v1/decisions/{id}/outcome`
@@ -113,7 +113,7 @@ assembler; the guard MUST NOT turn a miss into a `403`.
 
 #### Scenario: An unrelated authenticated user cannot read an internal decision's envelope
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeDeniesAnUnrelatedCallerWith403: no envelope assembled) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeDeniesAnUnrelatedCallerWith403) and tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testOutcomeReadDeniesAnUnrelatedCaller)
 
 - **GIVEN** a Decision with `isPublished = internal` raised by another user
 - **WHEN** an unrelated authenticated user calls `GET /api/v1/decisions/{id}/outcome` by guessing
@@ -122,7 +122,7 @@ assembler; the guard MUST NOT turn a miss into a `403`.
 
 #### Scenario: A published decision's outcome stays readable
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testOutcomeReadAllowsAnyCallerOnAPublishedDecision) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testOutcomeReadAllowsAnyCallerOnAPublishedDecision)
 
 - **GIVEN** a Decision with `isPublished = public`
 - **WHEN** any authenticated user calls `GET /api/v1/decisions/{id}/outcome`
@@ -130,7 +130,7 @@ assembler; the guard MUST NOT turn a miss into a `403`.
 
 #### Scenario: An admin may read any outcome envelope
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeAllowsAnAdministratorViaTheBypass) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeAllowsAnAdministratorViaTheBypass)
 
 - **GIVEN** an authenticated Nextcloud administrator
 - **WHEN** the admin calls `GET /api/v1/decisions/{id}/outcome` for any Decision
@@ -138,7 +138,7 @@ assembler; the guard MUST NOT turn a miss into a `403`.
 
 #### Scenario: A missing decision is still not found when reading its outcome
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeMissingDecisionStays404NotForbidden) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testGetOutcomeMissingDecisionStays404NotForbidden) and tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testOutcomeReadLetsAMissFallThroughToNotFound)
 
 - **GIVEN** a Decision UUID that does not exist
 - **WHEN** an authenticated user calls `GET /api/v1/decisions/{id}/outcome`
@@ -166,7 +166,7 @@ WHERE data may go and never WHO may redirect it.
 
 #### Scenario: The consumer that raised the decision attaches its callback
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeAllowsTheRaisingConsumer: persisted; the controller answers 201 Created) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeAllowsTheRaisingConsumer) and tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testSubscribeGuardAllowsTheRaisingOwner)
 
 - **GIVEN** a Decision whose OpenRegister owner is the calling consumer
 - **WHEN** that consumer calls `POST /api/v1/decisions/{id}/subscriptions`
@@ -174,7 +174,7 @@ WHERE data may go and never WHO may redirect it.
 
 #### Scenario: An unrelated authenticated user cannot attach a callback
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeDeniesAnUnrelatedCallerWith403AndNeverWrites, testSubscribeRefusalPersistsNoCallbackUrl) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeDeniesAnUnrelatedCallerWith403AndNeverWrites, testSubscribeRefusalPersistsNoCallbackUrl)
 
 - **GIVEN** a Decision raised by another user
 - **WHEN** an unrelated authenticated user calls `POST /api/v1/decisions/{id}/subscriptions`
@@ -182,7 +182,7 @@ WHERE data may go and never WHO may redirect it.
 
 #### Scenario: An unrelated user cannot attach a callback to a published decision
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testSubscribeGuardDeniesAnUnrelatedCallerOnAPublishedDecision) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testSubscribeGuardDeniesAnUnrelatedCallerOnAPublishedDecision)
 
 - **GIVEN** a Decision with `isPublished = public` raised by another user
 - **WHEN** an unrelated authenticated user calls `POST /api/v1/decisions/{id}/subscriptions`
@@ -191,7 +191,7 @@ WHERE data may go and never WHO may redirect it.
 
 #### Scenario: An admin may attach a callback to any decision
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeAllowsAnAdministratorViaTheBypass; 201 Created) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeAllowsAnAdministratorViaTheBypass)
 
 - **GIVEN** an authenticated Nextcloud administrator
 - **WHEN** the admin calls `POST /api/v1/decisions/{id}/subscriptions` for any Decision
@@ -199,7 +199,7 @@ WHERE data may go and never WHO may redirect it.
 
 #### Scenario: A missing decision is still not found when subscribing
 
-@e2e exclude an API authorization rule with no screen of its own; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeMissingDecisionStays404NotForbidden) (phpunit)
+@e2e exclude an API authorization answer with no screen; proven by tests/Unit/Controller/IntegrationControllerTest.php (testSubscribeMissingDecisionStays404NotForbidden) and tests/Unit/Service/DecisionIntegrationAuthorizationGuardTest.php (testSubscribeGuardLetsAMissFallThroughToNotFound)
 
 - **GIVEN** a Decision UUID that does not exist
 - **WHEN** an authenticated user calls `POST /api/v1/decisions/{id}/subscriptions`

@@ -134,12 +134,14 @@ in force.
 Candidate C-decisions-3, `must`, one driven passer (huly).
 
 #### Scenario: A verordening takes effect on 1 January
+@e2e exclude a background job with no screen; proven by tests/Unit/Service/GoverningDocument/GoverningDocumentReleaseTest.php (testAnApprovedDocumentTakesEffectOnItsDate: an adopted document planned for 2027-01-01 is patched with effectiveDate 2027-01-01 through OpenRegister, which keeps the audit trail; testAReleaseIsLoggedWithItsDate: the release is logged with its date) (phpunit)
 
 - **GIVEN** an approved document with `plannedEffectiveDate` of 2027-01-01
 - **WHEN** the job runs on 2027-01-01
 - **THEN** `effectiveDate` is set to 2027-01-01 and the release is in the audit trail
 
 #### Scenario: An unapproved document does not take effect
+@e2e exclude a background job with no screen; proven by tests/Unit/Service/GoverningDocument/GoverningDocumentReleaseTest.php (testAnUnapprovedDocumentIsLeftAloneAndOverdue: a document in preparation with yesterday's planned date is not patched and is reported overdue) (phpunit)
 
 - **GIVEN** a document with a planned date of yesterday and no approval
 - **WHEN** the job runs
@@ -223,6 +225,8 @@ Candidate C-decisions-16, `could`, one documented passer
 (D21).
 
 #### Scenario: A company names its own authorised signatory
+
+@e2e exclude server-side route assignment with no screen of its own; proven by tests/Unit/Service/ApprovalNominationTest.php (testANominatedMemberOfTheGroupIsAssignedTheStep: the step bound to tekenbevoegden is assigned to the nominated member) (phpunit)
 
 - **GIVEN** a step with `nomination` bound to the group `tekenbevoegden`
 - **WHEN** the requester nominates a member of that group

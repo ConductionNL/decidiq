@@ -78,6 +78,7 @@ instantiate the route against it through the EXISTING
 - **AND** the event reports `stageCount = 3`
 
 #### Scenario: Instantiating twice does not double the stages
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: a repeated command while the run is open starts nothing and answers the same stage count) (phpunit)
 
 - **GIVEN** a subject already travelling the route
 - **WHEN** the identical command is dispatched again
@@ -107,21 +108,21 @@ the seam delegates to them.
 - **AND** the event reports `handled = true`, `completed = false`
 
 #### Scenario: The last approval completes the route
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testTheLastStepCompletesTheRouteAndNamesItsOutcome: the action answers completed = true and no step is left open) (phpunit)
 
 - **GIVEN** a subject on the final step
 - **WHEN** an approval is dispatched
 - **THEN** no stage is left active
 - **AND** the event reports `completed = true`
 
-@e2e exclude a server-side event result with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testTheLastStepCompletesTheRouteAndNamesItsOutcome: with no step left open the action reports completed true and the run's outcome is approved; forcing completed to false fails it) (phpunit)
 
 #### Scenario: An actor the stage does not name is refused
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: refused and no task is completed) (phpunit)
 
 - **GIVEN** a stage assigned to another person
 - **WHEN** a different actor dispatches an action
 - **THEN** it is refused, no action row is written, no stage changes, and `handled` is false
 
-@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: an actor the step does not name is refused and the task is never completed, so no action row and no stage change) and tests/Unit/Listener/ApprovalRouteListenersTest.php (testRefusalCarriesTheReason: the event stays unhandled and carries the reason) (phpunit)
 
 #### Scenario: A return sends the route back through the same engine
 

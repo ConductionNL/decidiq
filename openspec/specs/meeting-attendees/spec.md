@@ -104,7 +104,6 @@ The meeting's Participants widget SHALL record for each participant whether they
 
 #### Scenario: The clerk records apologies
 
-@e2e exclude a service contract; proven by tests/Unit/Service/MeetingAttendanceTest.php (testEachMeetingReadsItsOwnAttendance: Anna excused on 14 October, still present on 7 October) (phpunit)
 
 - GIVEN council member Anna sent apologies for the meeting of 14 October
 - WHEN the clerk marks her as excused on that meeting
@@ -164,7 +163,7 @@ The system SHALL refuse to start or end a substitution while a voting round of t
 
 #### Scenario: Not during a vote
 
-@e2e exclude a server refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testNotDuringAVote: 409 while a round of the meeting is open) (phpunit)
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testNotDuringAVote: 409 while a round is open, nothing saved) (phpunit)
 
 - GIVEN an open voting round in the meeting
 - WHEN `griffier1` tries to swap Mrs Kaya for a substitute
@@ -173,7 +172,7 @@ The system SHALL refuse to start or end a substitution while a voting round of t
 
 #### Scenario: The chair is not swapped
 
-@e2e exclude a server refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testTheSeatPlanRefusals: swapping the chair answers 400) (phpunit)
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testTheSeatPlanRefusals: swapping the chair answers 400, only members can be substituted) (phpunit)
 
 - GIVEN the chair of the meeting
 - WHEN `griffier1` tries to swap the chair for a substitute

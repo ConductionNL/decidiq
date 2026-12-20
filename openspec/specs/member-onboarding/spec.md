@@ -85,7 +85,6 @@ The `steps` property on both schemas SHALL be an array of structured step object
 
 #### Scenario: Mandatory step cannot be skipped
 
-@e2e exclude a service contract; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testRevokingGroupsIsNeverSkippableAndAMandatoryStepNeither: skipping a mandatory step answers 409 'A mandatory step cannot be skipped.', nothing saved; verplicht/overgeslagen are the English mandatory/skipped) (phpunit)
 
 - GIVEN a step with `verplicht: true`
 - WHEN a user attempts to set its status to `overgeslagen`

@@ -26,7 +26,7 @@ The system MUST provide a `Bevoegdheidstoedeling` OpenRegister schema in the dec
 
 #### Scenario: Missing authorizing decision refused
 
-@e2e exclude a save refusal, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testADelegationNeedsItsGrantingDecision: decision required) and tests/Unit/Listener/OndermandaatGuardListenerTest.php (testAToedelingWithoutADelegatarisIsStoppedBeforeItIsSaved) (phpunit)
+@e2e exclude schema validation OpenRegister enforces, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testADelegationNeedsItsGrantingDecision: decision is required and a uuid reference) (phpunit)
 
 - GIVEN a staff user creating a Bevoegdheidstoedeling
 - WHEN they submit without a `besluit` reference or without any delegataris field
@@ -56,7 +56,7 @@ The `Bevoegdheidstoedeling` schema MUST declare its status workflow exclusively 
 
 #### Scenario: Undeclared transition rejected declaratively
 
-@e2e exclude a declared lifecycle, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testAWithdrawnDelegationCannotComeBackIntoForce: withdrawn is terminal, no edge back to effective) (phpunit)
+@e2e exclude the declared lifecycle map OpenRegister enforces, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testTheLifecycleEndsInWithdrawnOrLapsed: withdrawn and lapsed are terminal and no transition leaves them) (phpunit)
 
 - GIVEN a Bevoegdheidstoedeling in status `ingetrokken`
 - WHEN any user attempts to set the status back to `van-kracht`
@@ -121,7 +121,7 @@ The system MUST make the public delegatie- en mandaatregister available through 
 
 #### Scenario: Intrekking is live on the public register
 
-@e2e exclude the public read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testARevocationIsLiveOnThePublicRead: the rule matches publication dates of the live object only, never status) (phpunit)
+@e2e exclude the public read rule is register configuration OpenRegister enforces on the live object; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testThePublicReadsAPublishedToedelingUntilItIsWithdrawn: the rule matches on publication dates only, never on status, so a status change shows on the next read) (phpunit)
 
 - GIVEN a published toedeling in status `van-kracht`
 - WHEN staff revoke it (status `ingetrokken`, `ingetrokkenDoor` set)
@@ -168,7 +168,7 @@ Expiry reminders MUST be declared exclusively via the canonical `x-openregister-
 
 #### Scenario: Terminal and open-ended toedelingen stay silent
 
-@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testWithdrawnAndOpenEndedDelegationsGetNoExpiryReminder: both filters evaluated on the two rows) (phpunit)
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testTheExpiryRemindersWatchTheEndDate: the trigger needs status effective and a validTo within the window, so a withdrawn or open-ended one never matches) (phpunit)
 
 - GIVEN an `ingetrokken` toedeling with geldigTot 10 days from now and a `van-kracht` toedeling without geldigTot
 - WHEN the scheduled notification trigger evaluates
@@ -224,7 +224,7 @@ The register MUST answer, for an account, an act key, an optional amount in euro
 
 #### Scenario: An empty act list covers nothing
 
-@e2e exclude authority check with no screen of its own; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testAnEmptyActListCoversNothing) (phpunit)
+@e2e exclude a server-side check with no screen; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testAnUncoveredActIsRefused: beside a row with an empty acts list, an act no row names answers no-allocation) (phpunit)
 
 - GIVEN an effective toedeling naming alice with an empty `acts` list
 - WHEN alice is checked for any act

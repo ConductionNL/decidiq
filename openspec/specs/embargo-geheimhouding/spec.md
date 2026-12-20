@@ -20,6 +20,8 @@ Imposing a geheimhouding MUST drive the target's EXISTING classifier instead of 
 
 #### Scenario: College imposes geheimhouding on a document for the raad
 
+@e2e exclude server-side write and publication filter with no screen of their own; proven by tests/Unit/Service/ConfidentialityImposerTest.php (testImposingOnAPaperRecordsTheRestriction: an imposed restriction on the document with ground, imposing body and timestamp) and tests/Unit/Service/PublicationConfidentialityTest.php (testAConfidentialItemReachesNoPublicSurface: neither the item nor its papers reach any public surface)
+
 - GIVEN a `DigitalDocument` attached to an agenda item of an upcoming council meeting
 - WHEN the griffier records a geheimhouding with ground "Gemeentewet art. 87-89", imposedBy `college`, scope `document`
 - THEN a `Geheimhouding` object MUST exist in state `opgelegd` referencing the document UUID, the ground, the college's governance body, and the imposition timestamp
@@ -103,7 +105,7 @@ Lifting a geheimhouding MUST require an opheffingsbesluit by the imposing or con
 
 #### Scenario: Opheffing never auto-publishes
 
-@e2e exclude a service contract; proven by tests/Unit/Service/ConfidentialityLifterTest.php (testAnImposedRestrictionWithoutRatificationIsLifted and testLiftingRecordsTheDecisionAndReopensToInternal: the lifted target returns to internal and not public, awaitingPublication set) and tests/Unit/Service/PublicationConfidentialityTest.php (testADissolvedRestrictionNoLongerKeepsTheItemOut: the publish flow accepts it again) (phpunit)
+@e2e exclude lifecycle write and publication filter, not a page; proven by tests/Unit/Service/ConfidentialityLifterTest.php (testLiftingRecordsTheDecisionAndReopensToInternal: a lift reopens to internal, never public) and tests/Unit/Service/PublicationConfidentialityTest.php (testADissolvedRestrictionNoLongerKeepsTheItemOut: the publish flow accepts the item again)
 
 - GIVEN a geheimhouding that was just opgeheven on a document
 - WHEN no griffie member has run the publish flow
@@ -248,7 +250,6 @@ A confidentiality restriction SHALL carry an optional `imposingDecision` (refere
 
 #### Scenario: An end date before the start
 
-@e2e exclude a save-guard contract; proven by tests/Unit/Listener/ConfidentialityTermGuardListenerTest.php (testALiftByBeforeTheImposedDayIsRefusedNamingBothDates: imposed 2026-09-10, liftBy 2026-09-01 refused, message names both dates) (phpunit)
 
 - GIVEN a restriction imposed on 10 September 2026
 - WHEN a clerk saves liftBy 1 September 2026

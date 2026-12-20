@@ -222,17 +222,17 @@ The Leden add and edit form on a body's page SHALL ask "Termijn begint" and "Ter
 The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en integriteit. The list MUST union the body's memberships and position holds whose end date falls in the chosen window, sorted by end date ascending, with name, position or "Lid", term number, end date and Herbenoembaar. The list MUST be computed on read; the system MUST NOT store a copy of it.
 
 #### Scenario: a position term ends before a membership term
+@e2e exclude The order of the schedule rows; proven by tests/vitest/stepDownSchedule.spec.js (lists a position term ending before a membership term first: the 2027-01-01 Plaatsvervanger hold precedes the 2030-03-29 membership line) (vitest)
 
 - GIVEN Lars de Koning's membership ends on 29 March 2030
 - AND his hold of Plaatsvervanger ends on 1 January 2027
 - WHEN the griffier opens Rooster van aftreden with the window "alles"
 - THEN the Plaatsvervanger line for 1 January 2027 is listed before the membership line for 29 March 2030
 
-@e2e exclude the order is computed on read by a pure function the page only renders; proven by tests/vitest/stepDownSchedule.spec.js (lists a position term ending before a membership term first: the Plaatsvervanger line of 2027-01-01 comes before the membership line of 2030-03-29; sorting by end date descending fails it) (vitest)
 
 #### Scenario: nothing is stored
+@e2e exclude a register property, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored: no step-down-schedule or term-of-office schema exists to store one) (phpunit)
 
-@e2e exclude absence of a stored schema, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored) (phpunit)
 
 - GIVEN the griffier opened the schedule
 - WHEN the register is searched for a schedule object
@@ -254,8 +254,8 @@ For a position hold, Herbenoembaar MUST read "nee" when the position type is not
 The register SHALL declare a notification to the body's secretary group a number of days before a membership or position hold ends. The number of days MUST come from the body's `termReminderDays`, default 90.
 
 #### Scenario: a reminder 90 days ahead
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheReminderFiresNinetyDaysBeforeTheEndDate, testTheReminderNamesExistingProperties, testTheReminderGoesToTheSecretariat: daily sweep, endDate within P90D, subject naming the end date, sent to the secretariat group) (phpunit)
 
-@e2e exclude a declared scheduled notification, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testABodyCarriesItsReminderDays: 90 by default; testTheReminderFiresNinetyDaysBeforeTheEndDate: endDate withinNext P90D; testTheReminderGoesToTheSecretariat; testTheReminderNamesExistingProperties) (phpunit)
 
 - GIVEN a body without its own reminder setting
 - AND a position hold ending on 1 January 2027
@@ -378,17 +378,13 @@ The app SHALL let the secretariat record, per position hold and year, a fixed an
 - THEN the record is saved and shows on the chair's position hold
 
 #### Scenario: A member cannot read a colleague's pay
-
-@e2e exclude a read rule OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: only secretariat and administrators read an undisclosed record) (phpunit)
-
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: neither authenticated nor public reads an undisclosed record) (phpunit)
 - GIVEN the chair's record is not disclosed
 - WHEN a member of the supervisory board lists remuneration
 - THEN the chair's record is not returned
 
 #### Scenario: Disclosed pay is public
-
-@e2e exclude a read rule OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: public reads a disclosed record once its publication date has passed) (phpunit)
-
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: the public group reads a record once disclosed and its publicationDate has passed) (phpunit)
 - GIVEN the chair's record is disclosed with publication date 30 April 2026
 - WHEN an anonymous visitor reads it on 1 May 2026
 - THEN the record is returned
