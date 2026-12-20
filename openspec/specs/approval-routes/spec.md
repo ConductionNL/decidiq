@@ -327,7 +327,6 @@ The system SHALL compile an `ApprovalRoute` into an OpenRegister flow definition
 
 #### Scenario: a four-step route compiles
 
-@e2e exclude a flow-compiler contract; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAFourStepRouteCompilesToFourUserTasksInOrder: four user-task nodes in route order; testEachOfTheFourNodesListsTheOutcomesItsStepAllows: each node's outcomes per its step type) (phpunit)
 
 - GIVEN route "Raadscyclus Zuiddrecht" with steps Team Mobiliteit (advice), College van B&W (vote), Commissie Ruimte (advice) and Gemeenteraad (vote)
 - WHEN the secretary saves the route
@@ -356,7 +355,6 @@ Pressing Send for approval on a decision MUST start exactly one run of the route
 
 #### Scenario: the same proposal is not sent twice
 
-@e2e exclude a service contract; proven by tests/Unit/Service/ApprovalRouteFlowStarterTest.php (testASecondSendWhileTheRouteIsOpenIsRefusedNamingTheOpenStep: refused naming 'step 2 (College van B&W)', no run started, nothing patched) (phpunit)
 
 - GIVEN a decision whose route run is still open
 - WHEN someone presses Send for approval again
@@ -375,7 +373,6 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 
 #### Scenario: rejecting concludes the route
 
-@e2e exclude a flow-compiler contract; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testRejectingConcludesTheRoute: step 2 rejected leads to route-rejected and end-rejected, no later order node, status rejected) (phpunit)
 
 - GIVEN step 2 is open for College van B&W
 - WHEN the college completes the task with outcome rejected

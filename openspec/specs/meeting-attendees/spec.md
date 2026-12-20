@@ -104,7 +104,6 @@ The meeting's Participants widget SHALL record for each participant whether they
 
 #### Scenario: The clerk records apologies
 
-@e2e exclude a service contract; proven by tests/Unit/Service/MeetingAttendanceTest.php (testEachMeetingReadsItsOwnAttendance: Anna excused on 14 October, still present on 7 October) (phpunit)
 
 - GIVEN council member Anna sent apologies for the meeting of 14 October
 - WHEN the clerk marks her as excused on that meeting

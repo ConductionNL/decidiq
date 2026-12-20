@@ -250,7 +250,6 @@ A confidentiality restriction SHALL carry an optional `imposingDecision` (refere
 
 #### Scenario: An end date before the start
 
-@e2e exclude a save-guard contract; proven by tests/Unit/Listener/ConfidentialityTermGuardListenerTest.php (testALiftByBeforeTheImposedDayIsRefusedNamingBothDates: imposed 2026-09-10, liftBy 2026-09-01 refused, message names both dates) (phpunit)
 
 - GIVEN a restriction imposed on 10 September 2026
 - WHEN a clerk saves liftBy 1 September 2026

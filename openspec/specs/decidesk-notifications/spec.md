@@ -101,7 +101,6 @@ decidiq SHALL send a notice when a meeting is scheduled and a reminder before it
 
 #### Scenario: Pieter is reminded
 
-@e2e exclude a background-job contract; proven by tests/Unit/Service/MeetingReminderServiceTest.php (testPieterIsReminded: one meeting_reminder for pieter on the meeting object 24 hours before, none for the member who switched it off, none on a second run) (phpunit)
 
 - GIVEN Pieter left Meeting reminder on and a council meeting starts tomorrow at 19:00
 - WHEN the reminder job runs 24 hours before

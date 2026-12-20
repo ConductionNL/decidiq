@@ -105,7 +105,6 @@ The chair or secretary SHALL be able to mark agenda items as formalities, and th
 
 #### Scenario: The chair adopts the formalities
 
-@e2e exclude a service contract; proven by tests/Unit/Service/AgendaServiceTest.php (testFormalitiesAreAdoptedWithoutDebate: items 3, 4 and 7 patched adopted-without-debate with adoptedAt) (phpunit)
 
 - GIVEN items 3, 4 and 7 are marked as formalities
 - WHEN the chair presses Adopt formalities on the live screen

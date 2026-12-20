@@ -101,7 +101,6 @@ The chair or secretary SHALL be able to publish the agenda from the meeting page
 
 #### Scenario: Members are invited
 
-@e2e exclude a service contract; proven by tests/Unit/Service/AgendaInvitationTest.php (testMembersAreInvited: every member gets the agenda_published in-app notice and the message lists the five items with date and place, ics attached) (phpunit)
 
 - GIVEN a council meeting with five agenda items and 30 members
 - WHEN the secretary presses Publish agenda
