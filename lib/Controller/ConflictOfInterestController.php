@@ -130,10 +130,7 @@ class ConflictOfInterestController extends Controller {
 		$type = (string)$this->request->getParam('declarationType', 'none');
 		$description = (string)$this->request->getParam('description', '');
 		$severity = (string)$this->request->getParam('severity', 'material');
-		$initialAction = 'no-action-needed';
-		if (filter_var($this->request->getParam('recuseFromVote', false), FILTER_VALIDATE_BOOLEAN) === true) {
-			$initialAction = 'recused-from-vote';
-		}
+		$initialAction = $this->requestedInitialAction();
 
 		// A member declaring from a page does not know her Membership id: an
 		// omitted one means "me" (bod-10).
@@ -164,6 +161,19 @@ class ConflictOfInterestController extends Controller {
 		);
 
 	}//end declare()
+
+	/**
+	 * The declaration's initial action: recused from the vote when the request asks for it.
+	 *
+	 * @return string
+	 */
+	private function requestedInitialAction(): string {
+		if (filter_var($this->request->getParam('recuseFromVote', false), FILTER_VALIDATE_BOOLEAN) === true) {
+			return 'recused-from-vote';
+		}
+
+		return 'no-action-needed';
+	}//end requestedInitialAction()
 
 	/**
 	 * List active conflicts for a member's Membership (optionally narrowed
