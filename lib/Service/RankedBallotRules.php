@@ -141,6 +141,21 @@ class RankedBallotRules {
 			return $value;
 		}
 
+		if ($ranking === null || (new BordaCount())->isFullRanking(ranking: $ranking, keys: $this->optionKeys(round: $round)) === false) {
+			throw new InvalidArgumentException(message: 'Every option must be ranked exactly once');
+		}
+
+		return self::VALUE;
+	}//end ballotValue()
+
+	/**
+	 * The option keys of a round, in their stored order.
+	 *
+	 * @param array $round The voting round
+	 *
+	 * @return string[]
+	 */
+	private function optionKeys(array $round): array {
 		$keys = [];
 		foreach ((array)($round['options'] ?? []) as $option) {
 			if (is_array($option) === true) {
@@ -148,12 +163,8 @@ class RankedBallotRules {
 			}
 		}
 
-		if ($ranking === null || (new BordaCount())->isFullRanking(ranking: $ranking, keys: $keys) === false) {
-			throw new InvalidArgumentException(message: 'Every option must be ranked exactly once');
-		}
-
-		return self::VALUE;
-	}//end ballotValue()
+		return $keys;
+	}//end optionKeys()
 
 	/**
 	 * Whether a round is counted as a ranked ballot: a ranked-choice round
