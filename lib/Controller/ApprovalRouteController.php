@@ -113,18 +113,7 @@ class ApprovalRouteController extends Controller {
 			// named them come from the request and the session, never from the
 			// route body (REQ-DWP-009). Every send runs as a flow (sendsAsFlow()).
 			if ($this->sendsAsFlow() === true) {
-				$started = $this->flows->send(
-					route: $route,
-					request: [
-						'subject'         => $subject,
-						'subjectSchema'   => $subjectSchema,
-						'subjectRegister' => (string)$this->request->getParam('subjectRegister', ''),
-						'nominations'     => $this->nominations(),
-						'requester'       => $this->requester(),
-						'deadline'        => (string)$this->request->getParam('deadline', ''),
-						'stages'          => $this->service->stagesFor(subject: $subject),
-					]
-				);
+				$started = $this->flows->send(route: $route, request: $this->sendRequest(subject: $subject, subjectSchema: $subjectSchema));
 
 				return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
 			}
@@ -143,6 +132,30 @@ class ApprovalRouteController extends Controller {
 		}
 
 	}//end instantiate()
+
+	/**
+	 * The flow send request for a route on a subject: the nominees and who
+	 * named them come from the request and the session, never from the route
+	 * body (REQ-DWP-009).
+	 *
+	 * @param string $subject       The subject object UUID
+	 * @param string $subjectSchema The subject's schema
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md
+	 */
+	private function sendRequest(string $subject, string $subjectSchema): array {
+		return [
+			'subject'         => $subject,
+			'subjectSchema'   => $subjectSchema,
+			'subjectRegister' => (string)$this->request->getParam('subjectRegister', ''),
+			'nominations'     => $this->nominations(),
+			'requester'       => $this->requester(),
+			'deadline'        => (string)$this->request->getParam('deadline', ''),
+			'stages'          => $this->service->stagesFor(subject: $subject),
+		];
+	}//end sendRequest()
 
 	/**
 	 * Whether this send runs as a flow.
