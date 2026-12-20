@@ -199,16 +199,8 @@ class PublicationEventRecorder implements PublicationEventRecorderInterface {
 	 */
 	public function paperAdded(string $schema, string $objectId, string $fileName): void {
 		try {
-			$meetingId = $objectId;
-			if ($schema === 'agenda-item') {
-				$item      = $this->read(schema: 'agenda-item', id: $objectId);
-				$meetingId = (string)self::relationId(value: ($item['meeting'] ?? null));
-			}
-
-			$meeting = [];
-			if ($meetingId !== '') {
-				$meeting = $this->read(schema: 'meeting', id: $meetingId);
-			}
+			$meetingId = $this->paperMeetingId(schema: $schema, objectId: $objectId);
+			$meeting   = $this->meetingOrNone(meetingId: $meetingId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: no publication event for a paper, its meeting could not be read',
@@ -221,19 +213,63 @@ class PublicationEventRecorder implements PublicationEventRecorderInterface {
 			return;
 		}
 
-		$this->record(
-			event: [
-				'kind'           => 'paper',
-				'governanceBody' => self::relationId(value: ($meeting['governanceBody'] ?? null)),
-				'meeting'        => $meetingId,
-				'objectType'     => $schema,
-				'objectId'       => $objectId,
-				'title'          => (string)($meeting['title'] ?? ''),
-				'summary'        => 'Paper added: ' . $fileName,
-				'isPublished'    => false,
-			]
-		);
+		$paper = ['meetingId' => $meetingId, 'schema' => $schema, 'objectId' => $objectId, 'fileName' => $fileName];
+		$this->record(event: self::paperEvent(meeting: $meeting, paper: $paper));
 	}//end paperAdded()
+
+	/**
+	 * The meeting a paper belongs to: the object itself, or an agenda item's meeting.
+	 *
+	 * @param string $schema   The schema the paper was added to.
+	 * @param string $objectId The object it was added to.
+	 *
+	 * @return string The meeting id ('' when an agenda item names none).
+	 */
+	private function paperMeetingId(string $schema, string $objectId): string {
+		if ($schema !== 'agenda-item') {
+			return $objectId;
+		}
+
+		$item = $this->read(schema: 'agenda-item', id: $objectId);
+
+		return (string)self::relationId(value: ($item['meeting'] ?? null));
+	}//end paperMeetingId()
+
+	/**
+	 * The meeting, or none without an id.
+	 *
+	 * @param string $meetingId The meeting id.
+	 *
+	 * @return array<string, mixed> The meeting.
+	 */
+	private function meetingOrNone(string $meetingId): array {
+		if ($meetingId === '') {
+			return [];
+		}
+
+		return $this->read(schema: 'meeting', id: $meetingId);
+	}//end meetingOrNone()
+
+	/**
+	 * The publication event for a paper added to a meeting whose agenda is published.
+	 *
+	 * @param array<string, mixed>  $meeting The meeting.
+	 * @param array<string, string> $paper   The `meetingId`, and the `schema`, `objectId` and `fileName` of the paper.
+	 *
+	 * @return array<string, mixed> The event.
+	 */
+	private static function paperEvent(array $meeting, array $paper): array {
+		return [
+			'kind'           => 'paper',
+			'governanceBody' => self::relationId(value: ($meeting['governanceBody'] ?? null)),
+			'meeting'        => $paper['meetingId'],
+			'objectType'     => $paper['schema'],
+			'objectId'       => $paper['objectId'],
+			'title'          => (string)($meeting['title'] ?? ''),
+			'summary'        => 'Paper added: ' . $paper['fileName'],
+			'isPublished'    => false,
+		];
+	}//end paperEvent()
 
 	/**
 	 * One line on what changed between two agenda snapshots.
