@@ -334,44 +334,18 @@ class VotingRoundCloser {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function resolveDecisionStage(array $round, string $result, string $votingRoundId): void {
-		$outcome = match ($result) {
-			'adopted' => 'adopted',
-			'rejected', 'tied' => 'rejected',
-			default => null,
-		};
-
+		$outcome = self::stageOutcomeOf(result: $result);
 		$stageId = $this->stageIdOf(round: $round);
 		if ($stageId === null || $outcome === null) {
 			return;
 		}
 
+		$ctx = ['votingRoundId' => $votingRoundId, 'stageId' => $stageId, 'outcome' => $outcome];
 		try {
-			$stage = $this->findObject(objectId: $stageId, schema: 'decision-stage');
-			if ($stage === null) {
-				return;
+			$stage = $this->activeStage(ctx: $ctx);
+			if ($stage !== null) {
+				$this->decideStage(stage: $stage, ctx: $ctx);
 			}
-
-			if ((string)($stage['status'] ?? '') !== 'active') {
-				$this->logger->info(
-					'Decidiq: round closed on a decision stage that is not active, outcome not recorded',
-					['votingRoundId' => $votingRoundId, 'stageId' => $stageId, 'status' => ($stage['status'] ?? null)]
-				);
-
-				return;
-			}
-
-			$stage['status'] = 'decided';
-			$stage['outcome'] = $outcome;
-			$stage['decidedAt'] = date(DATE_ATOM);
-			$this->objectService()->saveObject(
-				object: $stage,
-				options: (new RegisterOptions())->save(schema: 'decision-stage')
-			);
-
-			$this->logger->info(
-				'Decidiq: decision stage resolved by its voting round',
-				['votingRoundId' => $votingRoundId, 'stageId' => $stageId, 'outcome' => $outcome]
-			);
 		} catch (Throwable $e) {
 			// Fail soft, exactly as the subject transition does: the round is
 			// closed and its result is recorded, and losing the stage write must
@@ -383,6 +357,68 @@ class VotingRoundCloser {
 		}//end try
 
 	}//end resolveDecisionStage()
+
+	/**
+	 * The outcome a round result gives its decision stage, or null for none.
+	 *
+	 * @param string $result The round's result.
+	 *
+	 * @return string|null `adopted`, `rejected`, or null.
+	 */
+	private static function stageOutcomeOf(string $result): ?string {
+		return match ($result) {
+			'adopted' => 'adopted',
+			'rejected', 'tied' => 'rejected',
+			default => null,
+		};
+	}//end stageOutcomeOf()
+
+	/**
+	 * The round's decision stage when it is still active; null (logged) when it is not.
+	 *
+	 * @param array{votingRoundId: string, stageId: string, outcome: string} $ctx The round, the stage and the outcome.
+	 *
+	 * @return array<string, mixed>|null The stage.
+	 */
+	private function activeStage(array $ctx): ?array {
+		$stage = $this->findObject(objectId: $ctx['stageId'], schema: 'decision-stage');
+		if ($stage === null) {
+			return null;
+		}
+
+		if ((string)($stage['status'] ?? '') !== 'active') {
+			$this->logger->info(
+				'Decidiq: round closed on a decision stage that is not active, outcome not recorded',
+				['votingRoundId' => $ctx['votingRoundId'], 'stageId' => $ctx['stageId'], 'status' => ($stage['status'] ?? null)]
+			);
+			return null;
+		}
+
+		return $stage;
+	}//end activeStage()
+
+	/**
+	 * Record the round's outcome on its decision stage.
+	 *
+	 * @param array<string, mixed>                                           $stage The active stage.
+	 * @param array{votingRoundId: string, stageId: string, outcome: string} $ctx   The round, the stage and the outcome.
+	 *
+	 * @return void
+	 */
+	private function decideStage(array $stage, array $ctx): void {
+		$stage['status']    = 'decided';
+		$stage['outcome']   = $ctx['outcome'];
+		$stage['decidedAt'] = date(DATE_ATOM);
+		$this->objectService()->saveObject(
+			object: $stage,
+			options: (new RegisterOptions())->save(schema: 'decision-stage')
+		);
+
+		$this->logger->info(
+			'Decidiq: decision stage resolved by its voting round',
+			['votingRoundId' => $ctx['votingRoundId'], 'stageId' => $ctx['stageId'], 'outcome' => $ctx['outcome']]
+		);
+	}//end decideStage()
 
 	/**
 	 * Pick the DecisionStage this round resolves, if it has one.
