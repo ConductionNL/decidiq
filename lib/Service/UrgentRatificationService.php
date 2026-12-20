@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -46,6 +47,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
  */
 class UrgentRatificationService {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The register every object lives in.
@@ -72,18 +75,6 @@ class UrgentRatificationService {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Append the ratifying stage for an urgent decision and place it on the agenda.

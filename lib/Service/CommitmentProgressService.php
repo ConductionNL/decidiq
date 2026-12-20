@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\CommitmentProgressServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -43,6 +44,8 @@ use Override;
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
  */
 class CommitmentProgressService implements CommitmentProgressServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The longest note an entry may carry.
@@ -64,18 +67,6 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Whether the caller may add progress to this commitment: chair or

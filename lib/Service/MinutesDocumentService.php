@@ -34,6 +34,7 @@ use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesDocumentServiceInterface;
 use OCA\Decidiq\Support\FilinqPdf;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Override;
@@ -48,6 +49,8 @@ use Throwable;
  * @spec openspec/specs/resolution-minutes/spec.md
  */
 class MinutesDocumentService implements MinutesDocumentServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Formats the caller may request.
@@ -98,18 +101,6 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	) {
 		$this->reader = new MinutesRecordReader(objectService: $objectService, logger: $logger);
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Generate a minutes document and persist it into the meeting folder.

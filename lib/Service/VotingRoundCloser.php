@@ -36,6 +36,7 @@ namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
@@ -53,6 +54,8 @@ use Throwable;
  * @spec openspec/specs/voting-system/spec.md
  */
 class VotingRoundCloser {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Constructor for the VotingRoundCloser.
 	 *
@@ -78,18 +81,6 @@ class VotingRoundCloser {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Close a VotingRound, optionally anonymising vote values.

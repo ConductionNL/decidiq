@@ -33,6 +33,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -50,6 +51,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
  */
 class ProxyDelegationService implements ProxyDelegationServiceInterface {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Participant roles that may never receive a proxy.
 	 *
@@ -93,18 +96,6 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	) {
 
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Grant proxy: delegate voting right from one participant to another for a VotingRound.

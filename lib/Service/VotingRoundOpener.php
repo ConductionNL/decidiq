@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use RuntimeException;
@@ -40,6 +41,8 @@ use RuntimeException;
  * @spec openspec/specs/voting-system/spec.md
  */
 class VotingRoundOpener {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Parliamentary amendment ordering + subject/meeting resolution.
@@ -106,18 +109,6 @@ class VotingRoundOpener {
 		);
 
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Check whether quorum is met for a given meeting.

@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -48,6 +49,8 @@ use Throwable;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ReactionIntakeService implements ReactionIntakeServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Maximum reaction body length in bytes (server-side payload cap).
@@ -75,18 +78,6 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.

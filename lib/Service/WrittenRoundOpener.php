@@ -27,6 +27,7 @@ use DateTimeInterface;
 use Exception;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 
@@ -42,6 +43,8 @@ use OCP\IL10N;
  * @psalm-api Reached from WrittenRoundService, whose entry is a routes.php controller psalm cannot see.
  */
 class WrittenRoundOpener {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The lifecycle states a decision can be put in writing from.
@@ -76,18 +79,6 @@ class WrittenRoundOpener {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Open a written round.

@@ -33,90 +33,6 @@
 			"source": "tree",
 			"from": "the value labels of the citizen portal contribution in lib/Portal"
 		},
-		"lib/Service/WrittenRoundOpener.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/WrittenRoundAnswerer.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/VotingRoundPreflight.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/ReactionIntakeService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/MinutesWorkflowService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/CommitmentProgressService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/RosterTurnoverService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/ParticipationPublicationService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/DecisionTypeRegistry.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/ApprovalRouteService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/VotingRoundResults.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/PublicationService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/VotingRecordService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/MinutesDocumentService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/ProofPackageService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/UrgentRatificationService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/ProxyDelegationService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals (and class constants) its callers in the same class pass"
-		},
-		"lib/Service/SeatHolderGuard.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals (and class constants) its callers in the same class pass"
-		},
-		"lib/Service/VoteCastGuard.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals (and class constants) its callers in the same class pass"
-		},
-		"lib/Service/VotingRoundCloser.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals (and class constants) its callers in the same class pass"
-		},
-		"lib/Service/VotingRoundOpener.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals (and class constants) its callers in the same class pass"
-		},
 		"lib/Service/ConsultationResponseDocumentService.php::markdown::self::OUTCOMES[(string)$traject['responseOutcome']]": {
 			"source": "tree",
 			"from": "the class constant OUTCOMES"
@@ -180,6 +96,10 @@
 		"lib/Support/TranslatesText.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal messages of every class that uses the trait, and for a controller also the literal sentences the services behind it throw (a message built at runtime has no catalogue entry and stays English)"
+		},
+		"lib/Support/TranslatesParameterisedText.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages of every class that uses the trait (a message built at runtime has no catalogue entry and stays English)"
 		}
 	}
 }

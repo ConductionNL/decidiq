@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\ProofPackageServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
@@ -50,6 +51,8 @@ use Throwable;
  * @spec openspec/specs/resolution-minutes/spec.md
  */
 class ProofPackageService implements ProofPackageServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Minutes states that count as approved: approval comes before signing and publication.
@@ -102,18 +105,6 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	) {
 		$this->markdown = new ProofPackageMarkdownRenderer();
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Assemble the notarial proof package for a meeting and store it.
