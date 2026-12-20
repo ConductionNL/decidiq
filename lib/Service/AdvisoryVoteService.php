@@ -104,6 +104,39 @@ class AdvisoryVoteService {
 
 		$objectService = $this->objectService();
 
+		$this->assertNotVotedYet(objectService: $objectService, proposalId: $proposalId, voterId: $voterId);
+		$vote = $this->citizenVote(proposalId: $proposalId, voterId: $voterId, value: $value);
+
+		$saved = $objectService->saveObject(
+			object: $vote,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'citizen-vote'))
+		);
+		$savedArr = $this->normaliseSaved(saved: $saved, fallback: $vote);
+
+		// Re-tally all CitizenVotes for this proposal (atomic count path) and persist
+		// onto the BudgetProposal. CitizenVote objects only — never statutory Votes.
+		$tally = $this->tallyAdvisoryProposal(proposalId: $proposalId);
+
+		return [
+			'vote' => $savedArr,
+			'votesFor' => $tally['votesFor'],
+			'votesAgainst' => $tally['votesAgainst'],
+		];
+
+	}//end applyAdvisoryTally()
+
+	/**
+	 * Refuse a second advisory vote by the same citizen on a proposal.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $proposalId    The BudgetProposal UUID.
+	 * @param string $voterId       The citizen NC UID.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the citizen already voted.
+	 */
+	private function assertNotVotedYet(object $objectService, string $proposalId, string $voterId): void {
 		// Duplicate detection — reuse the relation filter (the statutory dedup path):
 		// scope to the proposal, then to the voterId.
 		//
@@ -133,10 +166,22 @@ class AdvisoryVoteService {
 			}
 		}
 
+	}//end assertNotVotedYet()
+
+	/**
+	 * The CitizenVote to store for an advisory vote.
+	 *
+	 * @param string $proposalId The BudgetProposal UUID.
+	 * @param string $voterId    The citizen NC UID.
+	 * @param string $value      'voor' | 'tegen'.
+	 *
+	 * @return array<string,mixed> The vote object.
+	 */
+	private function citizenVote(string $proposalId, string $voterId, string $value): array {
 		// Atomic upsert via deterministic slug (same idempotency strategy as castVote()).
 		$idempotencySlug = 'cvote-' . substr($proposalId, 0, 8) . '-' . substr(hash('sha256', $voterId), 0, 16);
 
-		$vote = [
+		return [
 			'@self' => ['slug' => $idempotencySlug],
 			'voteValue' => $value,
 			'voterId' => $voterId,
@@ -149,23 +194,7 @@ class AdvisoryVoteService {
 			],
 		];
 
-		$saved = $objectService->saveObject(
-			object: $vote,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'citizen-vote'))
-		);
-		$savedArr = $this->normaliseSaved(saved: $saved, fallback: $vote);
-
-		// Re-tally all CitizenVotes for this proposal (atomic count path) and persist
-		// onto the BudgetProposal. CitizenVote objects only — never statutory Votes.
-		$tally = $this->tallyAdvisoryProposal(proposalId: $proposalId);
-
-		return [
-			'vote' => $savedArr,
-			'votesFor' => $tally['votesFor'],
-			'votesAgainst' => $tally['votesAgainst'],
-		];
-
-	}//end applyAdvisoryTally()
+	}//end citizenVote()
 
 	/**
 	 * Recount advisory CitizenVotes for a BudgetProposal and persist the tally.
