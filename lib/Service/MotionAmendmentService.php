@@ -103,66 +103,51 @@ class MotionAmendmentService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
 	public function getAmendmentsForMotion(string $motionId): array {
-		$objectService = $this->getObjectService();
-
-		$found = [];
-
 		// Shape 1: flat parent-decision property (canonical UI shape).
 		// ADR-005: amendments are `decision` objects discriminated by
 		// decisionType=amendment, and the retired Amendment schema's flat
 		// `parentMotion` property is now the `amends` relation declared on
 		// Decision.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$byProperty = $objectService->findAll(
-			[
-				'filters' => [
-					'amends' => $motionId,
-					'decisionType' => 'amendment',
-				],
-			]
-		);
-		foreach ($byProperty as $entity) {
-			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
-			if ($amendment !== null && $this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
-				$key = (string)($amendment['id'] ?? $amendment['uuid'] ?? '');
-				$found[$key] = $amendment;
-			}
-		}
-
 		// Shape 2: structured relations entry. OpenRegister's dotted
 		// `_relations.<field>` filter keys on the RELATION PROPERTY name (see
 		// MagicSearchHandler::applyRelationFieldFilter), which ADR-005 moved from
 		// the retired `parentMotion` to `amends`. Each hit is still re-checked
-		// for an exact motion-id reference before it counts.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$byRelation = $objectService->findAll(
-			[
-				'filters' => [
-					'_relations.amends' => $motionId,
-					'decisionType' => 'amendment',
-				],
-			]
-		);
-		foreach ($byRelation as $entity) {
-			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
-			if ($amendment === null) {
-				continue;
-			}
-
-			$key = (string)($amendment['id'] ?? $amendment['uuid'] ?? '');
-			if (isset($found[$key]) === true) {
-				continue;
-			}
-
-			if ($this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
-				$found[$key] = $amendment;
+		// for an exact motion-id reference before it counts, and an amendment
+		// already found through shape 1 keeps that copy.
+		$found = [];
+		foreach (['amends', '_relations.amends'] as $filter) {
+			foreach ($this->amendmentsMatching(filter: [$filter => $motionId], motionId: $motionId) as $key => $amendment) {
+				$found[$key] = ($found[$key] ?? $amendment);
 			}
 		}
 
 		return array_values($found);
 	}//end getAmendmentsForMotion()
+
+	/**
+	 * The amendments one filter finds that really reference the motion, by id.
+	 *
+	 * @param array<string, string> $filter   The motion filter (flat or relation)
+	 * @param string                $motionId UUID of the parent Motion
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function amendmentsMatching(array $filter, string $motionId): array {
+		$objectService = $this->getObjectService();
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$entities = $objectService->findAll(['filters' => ($filter + ['decisionType' => 'amendment'])]);
+
+		$matching = [];
+		foreach ($entities as $entity) {
+			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
+			if ($amendment !== null && $this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
+				$matching[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
+			}
+		}
+
+		return $matching;
+	}//end amendmentsMatching()
 
 	/**
 	 * Determine whether a serialized amendment references the given motion.
