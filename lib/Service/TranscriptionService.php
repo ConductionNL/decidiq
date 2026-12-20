@@ -272,8 +272,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	public function process(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
-		$consent = ($transcript['consent'] ?? null);
-		if (is_array($consent) === false || trim((string)($consent['confirmedBy'] ?? '')) === '') {
+		if ($this->consentConfirmed(transcript: $transcript) === false) {
 			return $this->markFailed(transcript: $transcript, reason: 'Consent missing at processing time.');
 		}
 
@@ -296,30 +295,72 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		// Write the plain-text transcript file into the meeting folder.
 		$transcriptPath = $this->writeTranscriptFile(transcript: $transcript, segments: $segments);
 
-		$providerId = '';
+		return $this->markDone(
+			transcript: $transcript,
+			result: ['segments' => $segments, 'path' => ($transcriptPath ?? ''), 'provider' => $this->providerName(manager: $manager)]
+		);
+	}//end process()
+
+	/**
+	 * Whether the transcript carries a confirmed consent.
+	 *
+	 * @param array<string,mixed> $transcript The Transcript object.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	private function consentConfirmed(array $transcript): bool {
+		$consent = ($transcript['consent'] ?? null);
+		return is_array($consent) === true && trim((string)($consent['confirmedBy'] ?? '')) !== '';
+	}//end consentConfirmed()
+
+	/**
+	 * The name of the first speech-to-text provider, or '' when none answers.
+	 *
+	 * @param \OCP\SpeechToText\ISpeechToTextManager $manager The speech-to-text manager.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	private function providerName($manager): string {
 		try {
 			$providers = $manager->getProviders();
-			if (is_array($providers) === true && $providers !== []) {
-				$first = $providers[array_key_first($providers)];
-				if (is_object($first) === true && method_exists($first, 'getName') === true) {
-					$providerId = (string)$first->getName();
-				}
-			}
 		} catch (\Throwable) {
-			$providerId = '';
+			return '';
 		}
 
+		$first = (array_values($providers)[0] ?? null);
+		if (is_object($first) === false || method_exists($first, 'getName') === false) {
+			return '';
+		}
+
+		return $first->getName();
+	}//end providerName()
+
+	/**
+	 * Store a finished transcription and align it with the agenda.
+	 *
+	 * @param array<string,mixed>                                                    $transcript The Transcript object.
+	 * @param array{segments: array<int,mixed>, path: string, provider: string} $result     What the run produced.
+	 *
+	 * @return array<string,mixed> The aligned Transcript object.
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	private function markDone(array $transcript, array $result): array {
 		$transcript['status'] = 'done';
 		$transcript['failureReason'] = '';
-		$transcript['providerId'] = $providerId;
-		$transcript['segments'] = $segments;
-		$transcript['transcriptFilePath'] = ($transcriptPath ?? '');
+		$transcript['providerId'] = $result['provider'];
+		$transcript['segments'] = $result['segments'];
+		$transcript['transcriptFilePath'] = $result['path'];
 
 		$transcript = $this->repository->saveTranscript(transcript: $transcript);
 
 		// Agenda alignment is a derivation over stored data; run it now and on demand.
 		return $this->align(transcriptId: (string)$this->repository->transcriptId(transcript: $transcript));
-	}//end process()
+	}//end markDone()
 
 	/**
 	 * Parse a provider transcription result into neutral-label segments.
