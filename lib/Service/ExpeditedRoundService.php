@@ -151,13 +151,7 @@ class ExpeditedRoundService {
 			return $found;
 		}
 
-		$refused = $this->refusal(
-			objectService: $objectService,
-			decision: $found['decision'],
-			meeting: $found['meeting'],
-			policy: $found['policy'],
-			userId: $request['userId']
-		);
+		$refused = $this->refusal(objectService: $objectService, found: $found + ['userId' => $request['userId']]);
 		if ($refused !== null) {
 			return self::envelope(status: $refused['status'], message: $refused['message']);
 		}
@@ -213,22 +207,19 @@ class ExpeditedRoundService {
 	/**
 	 * Why the user may not open the round on this decision, or null when they may.
 	 *
-	 * @param object                    $objectService OpenRegister's object service.
-	 * @param array<string, mixed>      $decision      The decision.
-	 * @param array<string, mixed>|null $meeting       Its meeting.
-	 * @param array<string, mixed>      $policy        The body's urgency policy.
-	 * @param string                    $userId        The acting user.
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $found         The `decision`, its `meeting` (or null), the body's `policy` and the acting `userId`.
 	 *
 	 * @return array{status: int, message: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
 	 */
-	private function refusal(object $objectService, array $decision, ?array $meeting, array $policy, string $userId): ?array {
+	private function refusal(object $objectService, array $found): ?array {
 		$allowed = $this->guard->mayTrigger(
-			policy: $policy,
-			meetingId: $this->context->resolveRelationId(value: $this->context->readMeetingReference(decision: $decision)),
-			chairUserId: $this->context->resolveChairUserId(objectService: $objectService, meeting: $meeting),
-			userId: $userId
+			policy: $found['policy'],
+			meetingId: $this->context->resolveRelationId(value: $this->context->readMeetingReference(decision: $found['decision'])),
+			chairUserId: $this->context->resolveChairUserId(objectService: $objectService, meeting: $found['meeting']),
+			userId: $found['userId']
 		);
 		if ($allowed === false) {
 			return [
@@ -237,7 +228,7 @@ class ExpeditedRoundService {
 			];
 		}
 
-		if (($decision['isUrgent'] ?? false) !== true) {
+		if (($found['decision']['isUrgent'] ?? false) !== true) {
 			return ['status' => Http::STATUS_UNPROCESSABLE_ENTITY, 'message' => $this->translate(text: 'Only an urgent decision has an expedited round.')];
 		}
 
