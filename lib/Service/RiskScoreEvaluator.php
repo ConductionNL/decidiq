@@ -210,6 +210,23 @@ final class RiskScoreEvaluator {
 			throw new InvalidArgumentException($label . ' is not an object.');
 		}
 
+		return self::checkedHead(rule: $rule, label: $label) + [
+			'value'  => self::checkedValue(rule: $rule, label: $label),
+			'values' => self::listedValues(rule: $rule),
+		];
+	}//end checkedRule()
+
+	/**
+	 * A rule's property, operator and points, checked.
+	 *
+	 * @param array<array-key, mixed> $rule  The declared rule.
+	 * @param string                  $label The rule's name, for the message.
+	 *
+	 * @return array{property: string, operator: string, points: float|int}
+	 *
+	 * @throws InvalidArgumentException When one is missing, unknown or not numeric.
+	 */
+	private static function checkedHead(array $rule, string $label): array {
 		$property = trim((string)($rule['property'] ?? ''));
 		$operator = (string)($rule['operator'] ?? '');
 		$points   = ($rule['points'] ?? null);
@@ -217,24 +234,42 @@ final class RiskScoreEvaluator {
 			throw new InvalidArgumentException($label . ' needs a property, a known operator and numeric points.');
 		}
 
+		return ['property' => $property, 'operator' => $operator, 'points' => $points + 0];
+	}//end checkedHead()
+
+	/**
+	 * A rule's comparison value as text; a numeric operator needs a number.
+	 *
+	 * @param array<array-key, mixed> $rule  The declared rule.
+	 * @param string                  $label The rule's name, for the message.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When a numeric operator has a non-numeric value.
+	 */
+	private static function checkedValue(array $rule, string $label): string {
 		$value = ($rule['value'] ?? '');
-		if (in_array($operator, self::NUMERIC_OPERATORS, true) === true && is_numeric($value) === false) {
+		if (in_array(($rule['operator'] ?? ''), self::NUMERIC_OPERATORS, true) === true && is_numeric($value) === false) {
 			throw new InvalidArgumentException($label . ' compares as a number, so its value must be a number.');
 		}
 
-		$values = [];
-		if (is_array($rule['values'] ?? null) === true) {
-			$values = array_map(self::asText(...), array_values($rule['values']));
+		return self::asText(value: $value);
+	}//end checkedValue()
+
+	/**
+	 * A rule's list of values as text, or an empty list when it has none.
+	 *
+	 * @param array<array-key, mixed> $rule The declared rule.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function listedValues(array $rule): array {
+		if (is_array($rule['values'] ?? null) === false) {
+			return [];
 		}
 
-		return [
-			'property' => $property,
-			'operator' => $operator,
-			'points'   => $points + 0,
-			'value'    => self::asText(value: $value),
-			'values'   => $values,
-		];
-	}//end checkedRule()
+		return array_map(self::asText(...), array_values($rule['values']));
+	}//end listedValues()
 
 	/**
 	 * Whether a property's value matches a checked rule.

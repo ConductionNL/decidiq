@@ -75,6 +75,25 @@ class RiskScoreEvaluatorTest extends TestCase {
 	}//end testAHighAmountInARiskyCategoryScoresHighAndSaysWhy()
 
 	/**
+	 * Points written as a numeric string count as a number, and listed values
+	 * are compared as text, so a numeric list entry matches its stored string.
+	 *
+	 * @return void
+	 */
+	public function testStringPointsAreNumbersAndListedValuesAreText(): void {
+		$result = (new RiskScoreEvaluator())->evaluate(
+			expression: [
+				'rules' => [['property' => 'year', 'operator' => 'in', 'values' => [2026, ' 2027 '], 'points' => '2']],
+				'bands' => [['band' => 'low', 'min' => 0]],
+			],
+			subject: ['year' => '2027']
+		);
+
+		self::assertSame(expected: 2, actual: $result['score']);
+		self::assertSame(expected: [['property' => 'year', 'value' => '2027', 'points' => 2]], actual: $result['basis']);
+	}//end testStringPointsAreNumbersAndListedValuesAreText()
+
+	/**
 	 * The band is the one with the highest minimum the score reaches, whatever
 	 * order the bands are declared in.
 	 *
