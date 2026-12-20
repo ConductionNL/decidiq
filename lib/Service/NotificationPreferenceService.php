@@ -528,11 +528,29 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		}
 
 		if ($method === 'email' || $method === 'both') {
-			$sent += $this->sendEmail(recipientId: $recipientId, title: $notice['title'], message: $notice['message'], deepLink: $notice['deepLink'], attachments: $notice['attachments']);
+			$sent += $this->emailNotice(recipientId: $recipientId, notice: $notice);
 		}
 
 		return $sent;
 	}//end deliver()
+
+	/**
+	 * Email one notice to one recipient.
+	 *
+	 * @param string               $recipientId The recipient's person id
+	 * @param array<string, mixed> $notice      title, message, deepLink and attachments
+	 *
+	 * @return int Number of deliveries performed (0 or 1)
+	 */
+	private function emailNotice(string $recipientId, array $notice): int {
+		return $this->sendEmail(
+			recipientId: $recipientId,
+			title: $notice['title'],
+			message: $notice['message'],
+			deepLink: $notice['deepLink'],
+			attachments: $notice['attachments']
+		);
+	}//end emailNotice()
 
 	/**
 	 * The generic bell notice: the notifier shows its title, message and link.
