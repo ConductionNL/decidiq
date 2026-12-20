@@ -225,22 +225,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 		$severity = $declaration->severity();
 
 		try {
-			// The ConflictOfInterest schema declares 'boardMember'/'agendaItem'
-			// (decidesk_register.json); this previously wrote 'boardMemberKoppeling'/
-			// 'agendaItemKoppeling' instead, an undeclared pair no filter or reader
-			// ever matched — every declaration silently stored its member/agenda-item
-			// link nowhere the schema (or the model-debt-cleanup-code repair step)
-			// could find it. Fixed in the same edit that renames the parameter,
-			// since both touch this exact line.
-			$row = [
-				'boardMember' => $membershipId,
-				'agendaItem' => $agendaItemId,
-				'declarationType' => $type,
-				'description' => $declaration->description,
-				'severity' => $severity,
-				'actionTaken' => $declaration->actionTaken(),
-				'declarationTimestamp' => gmdate('Y-m-d\TH:i:s\Z'),
-			];
+			$row = $this->declarationRow(declaration: $declaration);
 
 			// _rbac: false — isAuthorizedForMember() above already enforced the
 			// per-object authorization rule (declaring member, chair/secretary, or
@@ -259,14 +244,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			// both probes were always true and `$row` was never the value used.
 			$serialized = $saved->jsonSerialize();
 
-			if ($severity === 'material') {
-				$this->auditLogService->append(
-					actor: $membershipId,
-					action: 'conflict-declaration',
-					objectUids: [(string)($serialized['id'] ?? $serialized['uuid'] ?? ''), $agendaItemId],
-					payload: ['type' => $type, 'severity' => $severity]
-				);
-			}
+			$this->mirrorMaterialToAudit(declaration: $declaration, serialized: $serialized);
 
 			$this->logger->info(
 				'Decidiq: conflict-of-interest declared',
@@ -296,6 +274,53 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 		}//end try
 
 	}//end persistDeclaration()
+
+	/**
+	 * The stored row of a declaration.
+	 *
+	 * @param ConflictDeclaration $declaration The validated declaration
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function declarationRow(ConflictDeclaration $declaration): array {
+		// The ConflictOfInterest schema declares 'boardMember'/'agendaItem'
+		// (decidesk_register.json); this previously wrote 'boardMemberKoppeling'/
+		// 'agendaItemKoppeling' instead, an undeclared pair no filter or reader
+		// ever matched — every declaration silently stored its member/agenda-item
+		// link nowhere the schema (or the model-debt-cleanup-code repair step)
+		// could find it. Fixed in the same edit that renames the parameter,
+		// since both touch this exact line.
+		return [
+			'boardMember' => $declaration->membershipId,
+			'agendaItem' => $declaration->agendaItemId,
+			'declarationType' => $declaration->type,
+			'description' => $declaration->description,
+			'severity' => $declaration->severity(),
+			'actionTaken' => $declaration->actionTaken(),
+			'declarationTimestamp' => gmdate('Y-m-d\TH:i:s\Z'),
+		];
+	}//end declarationRow()
+
+	/**
+	 * Mirror a material declaration to the audit log.
+	 *
+	 * @param ConflictDeclaration $declaration The declaration
+	 * @param array<string, mixed> $serialized The saved row
+	 *
+	 * @return void
+	 */
+	private function mirrorMaterialToAudit(ConflictDeclaration $declaration, array $serialized): void {
+		if ($declaration->severity() !== 'material') {
+			return;
+		}
+
+		$this->auditLogService->append(
+			actor: $declaration->membershipId,
+			action: 'conflict-declaration',
+			objectUids: [(string)($serialized['id'] ?? $serialized['uuid'] ?? ''), $declaration->agendaItemId],
+			payload: ['type' => $declaration->type, 'severity' => $declaration->severity()]
+		);
+	}//end mirrorMaterialToAudit()
 
 	/**
 	 * Update the action-taken on an existing declaration.
