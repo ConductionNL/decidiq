@@ -13,11 +13,15 @@ Each `DecisionStage` SHALL declare HOW it is resolved via a `method` enum with t
 
 #### Scenario: Method enum offers the five coarse methods
 
+@e2e exclude a property of the shipped register, not a screen; proven by tests/Unit/Settings/DecisionMethodsRegisterTest.php (testTheMethodEnumHoldsExactlyTheFiveCoarseMethods: the merged decision-stage method enum is exactly manual, vote, signature, chair-register, advice with default manual and no sign) (phpunit)
+
 - **GIVEN** the DecisionStage schema
 - **WHEN** the `method` enum is inspected
 - **THEN** it contains exactly `manual`, `vote`, `signature`, `chair-register`, `advice` with default `manual`, and does NOT contain `sign`
 
 #### Scenario: Anonymous vote is expressed via VotingRound, not a new method value
+
+@e2e exclude a property of the shipped register, not a screen; proven by tests/Unit/Settings/DecisionMethodsRegisterTest.php (testASecretBallotLivesOnTheVotingRound: isSecret is a boolean on the voting round the stage links to; the method enum has no secret or anonymous value and the schema refuses one) (phpunit)
 
 - **GIVEN** a stage with `method=vote` linked to a `VotingRound` whose `isSecret=true`
 - **WHEN** the stage is inspected
@@ -97,6 +101,8 @@ The system SHALL support `method=signature` as a decision method available to AN
 - **THEN** the service links the signed document to the stage and sets the stage `outcome=adopted` with `decidedAt` stamped
 
 #### Scenario: Signature is available regardless of mode
+
+@e2e exclude a property of the shipped register, not a screen; proven by tests/Unit/Settings/DecisionMethodsRegisterTest.php (testSignatureNeedsNoCorporateOnlySchema: signature is a value of the shared stage method and signedDocument refers to digital-document; no stage property refers to a board-* schema) (phpunit)
 
 - **GIVEN** any Decision in any organisation mode (`gov`/`corp`/`assoc`/`ops`/`citizen`)
 - **WHEN** a stage is created with `method=signature`
