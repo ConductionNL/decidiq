@@ -217,22 +217,12 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 			return $this->isSignatoryForMinutes(userId: $userId, minutesId: $subjectId);
 		}
 
-		if ($userId === '' || $subjectId === '' || in_array($schema, ['meeting', 'decision'], true) === false) {
+		if ($userId === '') {
 			return false;
 		}
 
 		try {
-			$meetingId = $this->meetingOf(schema: $schema, subjectId: $subjectId);
-			if ($meetingId === null) {
-				return false;
-			}
-
-			$meeting = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-			if ($meeting === null) {
-				return false;
-			}
-
-			$bodyId = $this->extractRelation(record: $meeting->jsonSerialize(), key: 'GovernanceBody');
+			$bodyId = $this->bodyOfSubject(schema: $schema, subjectId: $subjectId);
 			if ($bodyId === null) {
 				return false;
 			}
@@ -246,6 +236,49 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 			return false;
 		}//end try
 	}//end isSignatoryForSubject()
+
+	/**
+	 * The governing body a meeting or decision belongs to, through its meeting; null when a hop does not resolve.
+	 *
+	 * @param string $schema    meeting or decision
+	 * @param string $subjectId UUID of the record
+	 *
+	 * @return string|null The body id.
+	 */
+	private function bodyOfSubject(string $schema, string $subjectId): ?string {
+		if ($subjectId === '' || in_array($schema, ['meeting', 'decision'], true) === false) {
+			return null;
+		}
+
+		$meeting = $this->meetingRecordOf(schema: $schema, subjectId: $subjectId);
+		if ($meeting === null) {
+			return null;
+		}
+
+		return $this->extractRelation(record: $meeting, key: 'GovernanceBody');
+	}//end bodyOfSubject()
+
+	/**
+	 * The meeting record of a meeting or decision, or null.
+	 *
+	 * @param string $schema    meeting or decision
+	 * @param string $subjectId UUID of the record
+	 *
+	 * @return array<string, mixed>|null The meeting.
+	 */
+	private function meetingRecordOf(string $schema, string $subjectId): ?array {
+		$meetingId = $this->meetingOf(schema: $schema, subjectId: $subjectId);
+		if ($meetingId === null) {
+			return null;
+		}
+
+		$meeting = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+		if ($meeting === null) {
+			return null;
+		}
+
+		return $meeting->jsonSerialize();
+	}//end meetingRecordOf()
 
 	/**
 	 * The meeting a meeting or decision record belongs to: a meeting is its
