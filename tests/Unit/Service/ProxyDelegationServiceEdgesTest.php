@@ -339,7 +339,8 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevokeRemovesOnlyTheRevokersProxies(): void {
-		$agenda = ['title' => 'Agenda', 'body' => 'not a proxy'];
+		// Not a proxy note, though its body names the revoker: it stays.
+		$agenda = ['title' => 'Agenda', 'body' => '{"fromParticipantId":"granter-uuid"}'];
 		$bodyless = ['title' => 'Proxy'];
 		$other = $this->proxyNote('other-uuid', 'delegate-uuid');
 		$this->objectService->expects($this->once())->method('find')

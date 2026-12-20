@@ -338,42 +338,73 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	#[Override]
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
-		$round = null;
-		if ($roundEntity !== null) {
-			$round = $roundEntity->jsonSerialize();
-		}
+		$round = $this->unopenedRound(objectService: $objectService, votingRoundId: $votingRoundId);
+		$round['notes'] = self::withoutProxyFrom(notes: ($round['notes'] ?? []), fromParticipantId: $fromParticipantId);
 
-		if ($round === null) {
-			throw new RuntimeException('Voting round not found.');
-		}
-
-		if (($round['openedAt'] ?? null) !== null) {
-			throw new RuntimeException($this->translate(text: 'The voting round is already open, so the proxy can no longer be revoked.'));
-		}
-
-		$notes = ($round['notes'] ?? []);
-		$filtered = array_values(
-			array_filter(
-				$notes,
-				static function (array $note) use ($fromParticipantId): bool {
-					if (($note['title'] ?? '') !== 'Proxy') {
-						return true;
-					}
-
-					$body = json_decode($note['body'] ?? '{}', true);
-					return ($body['fromParticipantId'] ?? '') !== $fromParticipantId;
-				}
-			)
-		);
-
-		$round['notes'] = $filtered;
 		$objectService->saveObject(
 			object: $round,
 			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
 	}//end revokeProxy()
+
+	/**
+	 * A voting round that has not opened yet.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService
+	 * @param string $votingRoundId UUID of the voting round
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the round does not exist or is already open
+	 */
+	private function unopenedRound(object $objectService, string $votingRoundId): array {
+		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
+		if ($roundEntity === null) {
+			throw new RuntimeException('Voting round not found.');
+		}
+
+		$round = $roundEntity->jsonSerialize();
+		if (($round['openedAt'] ?? null) !== null) {
+			throw new RuntimeException($this->translate(text: 'The voting round is already open, so the proxy can no longer be revoked.'));
+		}
+
+		return $round;
+	}//end unopenedRound()
+
+	/**
+	 * The round's notes without the proxy the participant gave.
+	 *
+	 * @param array<int, array<string, mixed>> $notes             The round's notes
+	 * @param string                           $fromParticipantId The participant who gave the proxy
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function withoutProxyFrom(array $notes, string $fromParticipantId): array {
+		return array_values(
+			array_filter(
+				$notes,
+				static fn (array $note): bool => self::isProxyFrom(note: $note, fromParticipantId: $fromParticipantId) === false
+			)
+		);
+	}//end withoutProxyFrom()
+
+	/**
+	 * Whether a note is the proxy the participant gave.
+	 *
+	 * @param array<string, mixed> $note              A round note
+	 * @param string               $fromParticipantId The participant
+	 *
+	 * @return bool
+	 */
+	private static function isProxyFrom(array $note, string $fromParticipantId): bool {
+		if (($note['title'] ?? '') !== 'Proxy') {
+			return false;
+		}
+
+		$body = json_decode($note['body'] ?? '{}', true);
+		return ($body['fromParticipantId'] ?? '') === $fromParticipantId;
+	}//end isProxyFrom()
 
 	/**
 	 * Notify the delegate that a proxy was granted to them (fail-soft).
