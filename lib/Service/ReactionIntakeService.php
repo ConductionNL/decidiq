@@ -195,7 +195,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When the consultation is not found.
-	 * @throws ParticipationWindowClosedException When its window is closed.
+	 * @throws \OCA\Decidiq\Exception\ParticipationWindowClosedException When its window is closed.
 	 */
 	private function openConsultation(object $objectService, string $consultationId): array {
 		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
