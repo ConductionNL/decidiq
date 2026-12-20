@@ -258,11 +258,7 @@ class MotionAmendmentService {
 			throw new RuntimeException("Motion $motionId has no amendments to order");
 		}
 
-		$byId = [];
-		foreach ($amendments as $amendment) {
-			$byId[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
-		}
-
+		$byId    = $this->indexById(amendments: $amendments);
 		$unknown = array_diff($orderedAmendmentIds, array_keys($byId));
 		if ($unknown !== []) {
 			$amendmentId = reset($unknown);
@@ -273,6 +269,22 @@ class MotionAmendmentService {
 
 		return $byId;
 	}//end amendmentsById()
+
+	/**
+	 * Amendments keyed by their id (or uuid).
+	 *
+	 * @param array<int, array<string, mixed>> $amendments The amendments
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function indexById(array $amendments): array {
+		$byId = [];
+		foreach ($amendments as $amendment) {
+			$byId[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
+		}
+
+		return $byId;
+	}//end indexById()
 
 	/**
 	 * Save one amendment with its voting order, keeping it an amendment.
