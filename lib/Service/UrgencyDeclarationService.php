@@ -116,9 +116,8 @@ class UrgencyDeclarationService {
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	public function declare(string $decisionId, string $userId, string $reason, ?string $bodyOverride=null, array $declarer=[]): array {
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable) {
+		$objectService = $this->objectService();
+		if ($objectService === null) {
 			return self::envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: 'OpenRegister is not available.');
 		}
 
@@ -133,6 +132,52 @@ class UrgencyDeclarationService {
 		}
 
 		$declaredBy = self::declaredBy(declarer: $declarer);
+		$refusal    = self::declarationRefusal(decision: $decision, declaredBy: $declaredBy);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$saved = $this->markUrgent(
+			objectService: $objectService,
+			declaration: ['decision' => $decision, 'id' => $decisionId, 'userId' => $userId, 'reason' => $reason, 'declaredBy' => $declaredBy]
+		);
+		if ($saved === null) {
+			return self::envelope(status: Http::STATUS_INTERNAL_SERVER_ERROR, message: 'The urgency declaration could not be saved.');
+		}
+
+		$accepted = [
+			'decisionId'   => $decisionId,
+			'saved'        => (array)$saved->jsonSerialize(),
+			'policy'       => (array)$checked['policy'],
+			'bodyOverride' => $bodyOverride,
+		];
+		return ['status' => Http::STATUS_OK, 'data' => $this->withRatification(objectService: $objectService, accepted: $accepted)];
+	}//end declare()
+
+	/**
+	 * OpenRegister's object service, or null when OpenRegister is not available.
+	 *
+	 * @return object|null The object service.
+	 */
+	private function objectService(): ?object {
+		try {
+			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (Throwable) {
+			return null;
+		}
+	}//end objectService()
+
+	/**
+	 * Why a declaration is refused before anything is written, or null when it may proceed.
+	 *
+	 * The declarer fields are checked first, then whether the decision is urgent already.
+	 *
+	 * @param array<string, mixed>                     $decision   The decision.
+	 * @param array<string, string|null>|string        $declaredBy The declarer fields, or the refusal message.
+	 *
+	 * @return array{status: int, data: array<string, mixed>}|null The refusal envelope.
+	 */
+	private static function declarationRefusal(array $decision, array|string $declaredBy): ?array {
 		if (is_string($declaredBy) === true) {
 			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $declaredBy);
 		}
@@ -141,29 +186,31 @@ class UrgencyDeclarationService {
 			return self::envelope(status: Http::STATUS_CONFLICT, message: 'This decision has already been declared urgent.');
 		}
 
+		return null;
+	}//end declarationRefusal()
+
+	/**
+	 * Write the urgency marks onto the decision; null (logged) when the save fails.
+	 *
+	 * The declaration carries the decision, its id, the acting user, the
+	 * reason and the declarer fields.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $declaration   What is declared, and by whom.
+	 *
+	 * @return object|null The saved entity.
+	 */
+	private function markUrgent(object $objectService, array $declaration): ?object {
 		$marks = [
 			'isUrgent'          => true,
-			'urgencyReason'     => trim($reason),
-			'urgencyDeclaredBy' => $userId,
+			'urgencyReason'     => trim($declaration['reason']),
+			'urgencyDeclaredBy' => $declaration['userId'],
 			'urgencyDeclaredAt' => $this->timeFactory->getDateTime()->format(DATE_ATOM),
 		];
-		$row   = self::urgentRow(decision: $decision, marks: array_merge($marks, $declaredBy));
-		$saved = $this->saveUrgent(objectService: $objectService, write: ['id' => $decisionId, 'row' => $row]);
-		if ($saved === null) {
-			return self::envelope(status: Http::STATUS_INTERNAL_SERVER_ERROR, message: 'The urgency declaration could not be saved.');
-		}
+		$row   = self::urgentRow(decision: $declaration['decision'], marks: array_merge($marks, $declaration['declaredBy']));
 
-		return [
-			'status' => Http::STATUS_OK,
-			'data'   => $this->withRatification(
-				objectService: $objectService,
-				decisionId: $decisionId,
-				saved: (array)$saved->jsonSerialize(),
-				policy: (array)$checked['policy'],
-				bodyOverride: $bodyOverride
-			),
-		];
-	}//end declare()
+		return $this->saveUrgent(objectService: $objectService, write: ['id' => $declaration['id'], 'row' => $row]);
+	}//end markUrgent()
 
 	/**
 	 * The body's urgency policy and the guard's refusal (null when the user may declare).
@@ -230,21 +277,21 @@ class UrgencyDeclarationService {
 	 * The response body: the saved decision with its appended ratification stage,
 	 * or with a warning when the stage could not be added (the decision stays urgent).
 	 *
+	 * The accepted declaration carries the decision id, its saved row, the
+	 * body's urgency policy and the ratifying body asked for, if any.
+	 *
 	 * @param object               $objectService OpenRegister's object service.
-	 * @param string               $decisionId    The decision.
-	 * @param array<string, mixed> $saved         The saved urgent decision.
-	 * @param array<string, mixed> $policy        The body's urgency policy.
-	 * @param string|null          $bodyOverride  The ratifying body asked for, if any.
+	 * @param array<string, mixed> $accepted      The accepted declaration.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-001-guarded-urgency-declaration
 	 */
-	private function withRatification(object $objectService, string $decisionId, array $saved, array $policy, ?string $bodyOverride): array {
-		$override = null;
-		if ($bodyOverride !== null && trim($bodyOverride) !== '') {
-			$override = trim($bodyOverride);
-		}
+	private function withRatification(object $objectService, array $accepted): array {
+		$decisionId = $accepted['decisionId'];
+		$saved      = $accepted['saved'];
+		$policy     = $accepted['policy'];
+		$override   = self::ratifyingOverride(bodyOverride: $accepted['bodyOverride']);
 
 		try {
 			$ratification = $this->ratification->appendRatification(
@@ -264,6 +311,21 @@ class UrgencyDeclarationService {
 
 		return ['decision' => $saved, 'ratification' => $ratification];
 	}//end withRatification()
+
+	/**
+	 * The ratifying body asked for, trimmed; null when none was asked for.
+	 *
+	 * @param string|null $bodyOverride The ratifying body as posted.
+	 *
+	 * @return string|null The body, or null.
+	 */
+	private static function ratifyingOverride(?string $bodyOverride): ?string {
+		if ($bodyOverride === null || trim($bodyOverride) === '') {
+			return null;
+		}
+
+		return trim($bodyOverride);
+	}//end ratifyingOverride()
 
 	/**
 	 * The declaring body and office as decision fields, or why they are refused.
