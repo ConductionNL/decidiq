@@ -176,7 +176,8 @@ class MotionLifecycleTransitioner {
 		// object that has never been transitioned is in `draft` — not in the
 		// retired Motion vocabulary's `submitted`, which is not a state this
 		// schema has ever accepted.
-		$move = ['objectId' => $objectId, 'objectType' => $objectType, 'from' => (string)($objectArray['lifecycle'] ?? 'draft'), 'to' => $newState, 'actorId' => $actorId];
+		$from = (string)($objectArray['lifecycle'] ?? 'draft');
+		$move = ['objectId' => $objectId, 'objectType' => $objectType, 'from' => $from, 'to' => $newState, 'actorId' => $actorId];
 		$this->assertAllowed(move: $move);
 		$this->assertCoSignerThreshold(objectType: $objectType, currentState: $move['from'], newState: $newState, objectArray: $objectArray);
 
