@@ -110,36 +110,10 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 		string $actorId,
 		string $governanceBody='',
 	): string {
-		// The object's label titles the decision, as it did for dossiq's
-		// delegation; an object with no label is titled by the question, which
-		// reads better in a decision list than "Decision requested by
-		// decidiq-flow".
-		$title = trim((string)($subject['subjectLabel'] ?? ''));
-		if ($title === '') {
-			$title = trim((string)($context['question'] ?? ''));
-		}
-
-		$decisionData = [
-			'decisionType' => $decisionType,
-			'sourceApp' => self::SOURCE_APP,
-			'subjectRegister' => (string)($subject['subjectRegister'] ?? ''),
-			'subjectSchema' => (string)($subject['subjectSchema'] ?? ''),
-			'subjectId' => (string)($subject['subjectId'] ?? ''),
-			'subjectLabel' => (string)($subject['subjectLabel'] ?? ''),
-			'externalReference' => $externalReference,
-			'title' => $title,
-			'context' => $context,
-		];
-
-		// The body's domain decides which transitions the decision may take.
-		// Without one the domain resolves to restricted and nothing can be
-		// decided, so a step that names none still fails closed, with the
-		// refusal naming the missing body (decision 30 Nov 2026).
-		$governanceBody = trim($governanceBody);
-		if ($governanceBody !== '') {
-			$decisionData['governanceBody'] = $governanceBody;
-		}
-
+		$decisionData = $this->decisionData(
+			decisionType: $decisionType,
+			ask: ['externalReference' => $externalReference, 'subject' => $subject, 'context' => $context, 'governanceBody' => trim($governanceBody)]
+		);
 		$result = $this->integrationService->createDecision($decisionData, $actorId);
 
 		$decisionId = trim((string)($result['decisionId'] ?? ''));
@@ -151,6 +125,75 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 
 		return $decisionId;
 	}//end raise()
+
+	/**
+	 * The decision to create for a raise.
+	 *
+	 * @param string               $decisionType The configured decision type slug
+	 * @param array<string, mixed> $ask          The caller's `externalReference`, the `subject` fields, the
+	 *                                           `context` and the deciding `governanceBody` (trimmed, '' for none)
+	 *
+	 * @return array<string, mixed> The decision data
+	 */
+	private function decisionData(string $decisionType, array $ask): array {
+		$decisionData = array_merge(
+			['decisionType' => $decisionType, 'sourceApp' => self::SOURCE_APP],
+			self::subjectFields(subject: $ask['subject']),
+			[
+				'externalReference' => $ask['externalReference'],
+				'title'             => self::titleOf(subject: $ask['subject'], context: $ask['context']),
+				'context'           => $ask['context'],
+			]
+		);
+
+		// The body's domain decides which transitions the decision may take.
+		// Without one the domain resolves to restricted and nothing can be
+		// decided, so a step that names none still fails closed, with the
+		// refusal naming the missing body (decision 30 Nov 2026).
+		if ($ask['governanceBody'] !== '') {
+			$decisionData['governanceBody'] = $ask['governanceBody'];
+		}
+
+		return $decisionData;
+	}//end decisionData()
+
+	/**
+	 * The subject fields a raised decision carries.
+	 *
+	 * @param array<string, string> $subject subjectRegister, subjectSchema, subjectId, subjectLabel
+	 *
+	 * @return array<string, string> The same four fields, as strings
+	 */
+	private static function subjectFields(array $subject): array {
+		return [
+			'subjectRegister' => (string)($subject['subjectRegister'] ?? ''),
+			'subjectSchema' => (string)($subject['subjectSchema'] ?? ''),
+			'subjectId' => (string)($subject['subjectId'] ?? ''),
+			'subjectLabel' => (string)($subject['subjectLabel'] ?? ''),
+		];
+	}//end subjectFields()
+
+	/**
+	 * The decision's title.
+	 *
+	 * The object's label titles the decision, as it did for dossiq's
+	 * delegation; an object with no label is titled by the question, which
+	 * reads better in a decision list than "Decision requested by
+	 * decidiq-flow".
+	 *
+	 * @param array<string, string> $subject The subject fields
+	 * @param array<string, mixed>  $context The ask itself (question, advisor)
+	 *
+	 * @return string The title
+	 */
+	private static function titleOf(array $subject, array $context): string {
+		$title = trim((string)($subject['subjectLabel'] ?? ''));
+		if ($title === '') {
+			$title = trim((string)($context['question'] ?? ''));
+		}
+
+		return $title;
+	}//end titleOf()
 
 	/**
 	 * Read what became of a decision, as the identity it is scoped to.
