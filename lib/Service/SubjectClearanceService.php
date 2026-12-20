@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
+use OCA\Decidiq\Support\PicksFirstSet;
 use Override;
 
 /**
@@ -50,6 +51,8 @@ use Override;
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
  */
 final class SubjectClearanceService implements SubjectClearanceServiceInterface {
+	use PicksFirstSet;
+
 	/**
 	 * The stage statuses that mean a route is still going.
 	 *
@@ -117,32 +120,14 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 		// stage answers step zero and nobody, which is an answer that names
 		// nothing and still reads as a complete one.
 		return [
-			'route' => (string)self::firstSet(row: $route, keys: ['id', 'name']),
-			'routeName' => (string)self::firstSet(row: $route, keys: ['name']),
-			'stage' => (int)self::firstSet(row: $stage, keys: ['sequence', 'order']),
-			'stageName' => (string)self::firstSet(row: $stage, keys: ['label', 'name']),
-			'actor' => (string)self::firstSet(row: $stage, keys: ['assignedPerson', 'actor']),
-			'dueAt' => (string)self::firstSet(row: $stage, keys: ['dueAt']),
+			'route' => (string)self::firstSet(from: $route, keys: ['id', 'name']),
+			'routeName' => (string)self::firstSet(from: $route, keys: ['name']),
+			'stage' => (int)self::firstSet(from: $stage, keys: ['sequence', 'order']),
+			'stageName' => (string)self::firstSet(from: $stage, keys: ['label', 'name']),
+			'actor' => (string)self::firstSet(from: $stage, keys: ['assignedPerson', 'actor']),
+			'dueAt' => (string)self::firstSet(from: $stage, keys: ['dueAt']),
 		];
 	}//end waitingEntryFor()
-
-	/**
-	 * The first of the given keys that holds a non-null value, or null.
-	 *
-	 * @param array<string, mixed> $row  The record to read.
-	 * @param array<int, string>   $keys The keys, in order of preference.
-	 *
-	 * @return mixed The value.
-	 */
-	private static function firstSet(array $row, array $keys): mixed {
-		foreach ($keys as $key) {
-			if (isset($row[$key]) === true) {
-				return $row[$key];
-			}
-		}
-
-		return null;
-	}//end firstSet()
 
 	/**
 	 * A one-line answer for a consumer that wants to show why.
