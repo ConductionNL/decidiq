@@ -135,45 +135,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				return self::noTransitions(message: "Decision '$decisionId' not found.");
 			}
 
-			$lifecycle = (string)($decision['lifecycle'] ?? 'draft');
-			$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
-			$domain = $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting);
-
-			// Process-configuration: when the decision's body has an assigned
-			// process template, its policy drives the guard; null otherwise so
-			// the built-in hardcoded domain policy applies unchanged.
-			$policyOverride = $this->resolvePolicyOverride(decision: $decision, meeting: $meeting);
-
-			$actions = [];
-
-			$availableActions = $this->transitionGuard->getAvailableActions(
-				currentLifecycle: $lifecycle,
-				domain: $domain,
-				policyOverride: $policyOverride
-			);
-			foreach ($availableActions as $action) {
-				$transition = $this->transitionGuard->resolveTransition(action: $action);
-				$actions[] = [
-					'action' => $action,
-					'to' => ($transition['to'] ?? ''),
-					'chairOnly' => $this->transitionGuard->requiresChairAuthorization(
-						domain: $domain,
-						from: $lifecycle,
-						to: ($transition['to'] ?? ''),
-						policyOverride: $policyOverride
-					),
-				];
-			}
-
-			return [
-				'success' => true,
-				'lifecycle' => $lifecycle,
-				'domain' => $domain,
-				'actions' => $actions,
-				'withdrawable' => $this->transitionGuard->isWithdrawable(lifecycle: $lifecycle),
-				'states' => DecisionTransitionGuardInterface::STATES,
-				'message' => 'OK',
-			];
+			return $this->transitionsOf(decision: $decision);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to resolve available decision transitions',
@@ -183,6 +145,99 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		}//end try
 
 	}//end getAvailableTransitions()
+
+	/**
+	 * The lifecycle state of a loaded decision and its allowed next transitions.
+	 *
+	 * @param array<string, mixed> $decision The decision
+	 *
+	 * @return array{success: bool, lifecycle: ?string, domain: ?string, actions: array<int, array<string, mixed>>,
+	 *     withdrawable: bool, states: string[], message: string}
+	 */
+	private function transitionsOf(array $decision): array {
+		$context = $this->transitionContext(decision: $decision);
+
+		return [
+			'success' => true,
+			'lifecycle' => $context['lifecycle'],
+			'domain' => $context['domain'],
+			'actions' => $this->actionsFor(context: $context),
+			'withdrawable' => $this->transitionGuard->isWithdrawable(lifecycle: $context['lifecycle']),
+			'states' => DecisionTransitionGuardInterface::STATES,
+			'message' => 'OK',
+		];
+
+	}//end transitionsOf()
+
+	/**
+	 * What the guard needs to judge a decision's transitions: its lifecycle,
+	 * its domain, and the policy of its body's process template.
+	 *
+	 * Process-configuration: when the decision's body has an assigned process
+	 * template, its policy drives the guard; null otherwise so the built-in
+	 * hardcoded domain policy applies unchanged.
+	 *
+	 * @param array<string, mixed> $decision The decision
+	 *
+	 * @return array{lifecycle: string, domain: string, policyOverride: mixed}
+	 */
+	private function transitionContext(array $decision): array {
+		$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
+
+		return [
+			'lifecycle' => (string)($decision['lifecycle'] ?? 'draft'),
+			'domain' => $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting),
+			'policyOverride' => $this->resolvePolicyOverride(decision: $decision, meeting: $meeting),
+		];
+
+	}//end transitionContext()
+
+	/**
+	 * The actions available from the decision's lifecycle state.
+	 *
+	 * @param array{lifecycle: string, domain: string, policyOverride: mixed} $context The transition context
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function actionsFor(array $context): array {
+		$availableActions = $this->transitionGuard->getAvailableActions(
+			currentLifecycle: $context['lifecycle'],
+			domain: $context['domain'],
+			policyOverride: $context['policyOverride']
+		);
+
+		$actions = [];
+		foreach ($availableActions as $action) {
+			$actions[] = $this->describeAction(action: $action, context: $context);
+		}
+
+		return $actions;
+
+	}//end actionsFor()
+
+	/**
+	 * One available action: its target state and whether only the chair may take it.
+	 *
+	 * @param string                                                          $action  The action
+	 * @param array{lifecycle: string, domain: string, policyOverride: mixed} $context The transition context
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function describeAction(string $action, array $context): array {
+		$to = ($this->transitionGuard->resolveTransition(action: $action)['to'] ?? '');
+
+		return [
+			'action' => $action,
+			'to' => $to,
+			'chairOnly' => $this->transitionGuard->requiresChairAuthorization(
+				domain: $context['domain'],
+				from: $context['lifecycle'],
+				to: $to,
+				policyOverride: $context['policyOverride']
+			),
+		];
+
+	}//end describeAction()
 
 	/**
 	 * The answer when a decision's transitions cannot be listed.
