@@ -167,16 +167,10 @@ class VotingRoundProjection {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function preselectedOption(int $votesFor, int $votesAgainst, int $votesAbstain): ?string {
-		if ($votesFor > $votesAgainst && $votesFor > $votesAbstain) {
-			return 'for';
-		}
-
-		if ($votesAgainst > $votesFor && $votesAgainst > $votesAbstain) {
-			return 'against';
-		}
-
-		if ($votesAbstain > $votesFor && $votesAbstain > $votesAgainst) {
-			return 'abstain';
+		$counts  = ['for' => $votesFor, 'against' => $votesAgainst, 'abstain' => $votesAbstain];
+		$leaders = array_keys(array: $counts, filter_value: max(value: $counts), strict: true);
+		if (count(value: $leaders) === 1) {
+			return $leaders[0];
 		}
 
 		return null;

@@ -108,11 +108,7 @@ class SelectionCategoryReader {
 	public function forObject(string $schemaKey, array $object): ?array {
 		$schemaRow = $this->forSchema(schemaKey: $schemaKey);
 		$property = $this->overrideProperty(schemaKey: $schemaKey);
-		$own = '';
-		if ($property !== null && is_string($object[$property] ?? null) === true) {
-			$own = $object[$property];
-		}
-
+		$own = $this->ownCategory(object: $object, property: $property);
 		$ownRow = null;
 		if ($own !== '' && $own !== ($schemaRow['category'] ?? null)) {
 			$ownRow = $this->row(rows: ($this->settings->mergedRegisterConfig()['components']['selectionLists'] ?? []), category: $own);
@@ -128,6 +124,22 @@ class SelectionCategoryReader {
 
 		return $schemaRow + ['overridden' => false];
 	}//end forObject()
+
+	/**
+	 * The category an object names itself under the given property, '' when it names none.
+	 *
+	 * @param array<string, mixed> $object   The object
+	 * @param string|null          $property The property that holds the category, if any
+	 *
+	 * @return string
+	 */
+	private function ownCategory(array $object, ?string $property): string {
+		if ($property === null || is_string($object[$property] ?? null) === false) {
+			return '';
+		}
+
+		return $object[$property];
+	}//end ownCategory()
 
 	/**
 	 * The property a schema names for an object's own category, or null when it names none.
