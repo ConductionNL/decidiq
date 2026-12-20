@@ -116,40 +116,61 @@ class TranscriptionSourceResolver {
 			return [];
 		}
 
-		try {
-			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
-			$folderNode = $fileService->createFolder($meetingPath);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Decidiq TranscriptionSourceResolver: cannot open meeting folder',
-				['path' => $meetingPath, 'error' => $e->getMessage()]
-			);
+		$folderNode = $this->openFolder(path: $meetingPath);
+		if ($folderNode === null) {
 			return [];
 		}
 
-		$sources = [];
-		try {
-			foreach ($folderNode->getDirectoryListing() as $node) {
-				$name = (string)$node->getName();
-				if ($this->isAudioFile(fileName: $name) === false) {
-					continue;
-				}
+		return $this->audioIn(folder: $folderNode, path: $meetingPath);
+	}//end listMeetingFolderAudio()
 
-				$sources[] = [
-					'type' => 'uploaded-file',
-					'path' => $meetingPath . '/' . $name,
-					'name' => $name,
-				];
-			}
+	/**
+	 * The meeting folder's node, or null (logged) when it cannot be opened.
+	 *
+	 * @param string $path The meeting folder path
+	 *
+	 * @return object|null
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	private function openFolder(string $path): ?object {
+		try {
+			return $this->container->get('OCA\OpenRegister\Service\FileService')->createFolder($path);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'Decidiq TranscriptionSourceResolver: directory listing failed',
-				['path' => $meetingPath, 'error' => $e->getMessage()]
+				'Decidiq TranscriptionSourceResolver: cannot open meeting folder',
+				['path' => $path, 'error' => $e->getMessage()]
 			);
+			return null;
+		}
+	}//end openFolder()
+
+	/**
+	 * The audio files in a folder as uploaded-file sources; a failed listing
+	 * is logged and yields what was read so far.
+	 *
+	 * @param object $folder The meeting folder node
+	 * @param string $path   The meeting folder path
+	 *
+	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	private function audioIn(object $folder, string $path): array {
+		$sources = [];
+		try {
+			foreach ($folder->getDirectoryListing() as $node) {
+				$name = (string)$node->getName();
+				if ($this->isAudioFile(fileName: $name) === true) {
+					$sources[] = ['type' => 'uploaded-file', 'path' => $path . '/' . $name, 'name' => $name];
+				}
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning('Decidiq TranscriptionSourceResolver: directory listing failed', ['path' => $path, 'error' => $e->getMessage()]);
 		}
 
 		return $sources;
-	}//end listMeetingFolderAudio()
+	}//end audioIn()
 
 	/**
 	 * Best-effort discovery of Talk call recordings for the meeting.
