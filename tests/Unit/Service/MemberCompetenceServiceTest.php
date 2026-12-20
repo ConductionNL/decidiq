@@ -468,6 +468,12 @@ class MemberCompetenceServiceTest extends TestCase {
 		[, $object] = $this->lastSave();
 		self::assertSame(['governanceBody' => self::BOARD, 'name' => 'Legal', 'description' => 'Corporate law', 'order' => 3], $object);
 
+		// Numeric strings from a form are stored as integers.
+		$service->saveCompetence(data: ['governanceBody' => self::BOARD, 'name' => 'Legal', 'requiredHolders' => '2', 'order' => '4'], id: null);
+		[, $object] = $this->lastSave();
+		self::assertSame(2, $object['requiredHolders']);
+		self::assertSame(4, $object['order']);
+
 		$this->expectException(MissingObjectException::class);
 		$service->saveCompetence(data: ['governanceBody' => '6a1c0000-0000-4000-8000-000000000098', 'name' => 'Legal'], id: null);
 	}//end testACompetenceNeedsANameAndAHolderAndAnAdminMayManage()

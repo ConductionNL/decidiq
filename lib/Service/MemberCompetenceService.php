@@ -217,7 +217,8 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 			throw new CompetenceRefusedException(message: 'A competence needs a name.');
 		}
 
-		$competence = $this->withCheckedHolders(competence: $competence);
+		$competence = $this->withIntegerFields(competence: $competence);
+		$this->assertHolders(competence: $competence);
 
 		if (isset($competence['active']) === true) {
 			$competence['active'] = filter_var($competence['active'], FILTER_VALIDATE_BOOL);
@@ -227,28 +228,36 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	}//end checkedCompetence()
 
 	/**
-	 * A competence with its numeric fields as integers and at least one
-	 * required holder when it states a number of holders.
+	 * A competence with its numeric holder count and order as integers.
 	 *
 	 * @param array<string, mixed> $competence The competence to write
 	 *
 	 * @return array<string, mixed>
-	 *
-	 * @throws CompetenceRefusedException When it states fewer than one required holder
 	 */
-	private function withCheckedHolders(array $competence): array {
+	private function withIntegerFields(array $competence): array {
 		foreach (['requiredHolders', 'order'] as $field) {
 			if (isset($competence[$field]) === true && is_numeric($competence[$field]) === true) {
 				$competence[$field] = (int)$competence[$field];
 			}
 		}
 
+		return $competence;
+	}//end withIntegerFields()
+
+	/**
+	 * Refuse a competence that states fewer than one required holder.
+	 *
+	 * @param array<string, mixed> $competence The competence to write
+	 *
+	 * @return void
+	 *
+	 * @throws CompetenceRefusedException When it states fewer than one required holder
+	 */
+	private function assertHolders(array $competence): void {
 		if (isset($competence['requiredHolders']) === true && (is_int($competence['requiredHolders']) === false || $competence['requiredHolders'] < 1)) {
 			throw new CompetenceRefusedException(message: 'A competence needs at least one required holder.');
 		}
-
-		return $competence;
-	}//end withCheckedHolders()
+	}//end assertHolders()
 
 	/**
 	 * The signed-in account.
