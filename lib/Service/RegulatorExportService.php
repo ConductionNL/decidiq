@@ -160,7 +160,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		$generatedAt = gmdate('Y-m-d\TH:i:s\Z');
 		$body = $this->renderer->render(
 			format: $format,
-			title: $this->titleOf(scope: $scope, boardId: $boardId),
+			title: 'Decidiq Regulator Export — ' . $scope . ' — board ' . $boardId,
 			generatedAt: $generatedAt,
 			scope: $scope,
 			rows: $rows
@@ -183,60 +183,16 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		$exportRecord = $this->persistExportRecord(objectService: $objectService, exportRecord: $record);
 		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $checksum), record: $record);
 
-		return $this->succeeded(
-			document: ['body' => $body, 'filename' => $filename, 'format' => $format],
-			exportRecord: $exportRecord
-		);
-
-	}//end generate()
-
-	/**
-	 * The title printed on an export.
-	 *
-	 * @param string $scope   The scope.
-	 * @param string $boardId The board UUID.
-	 *
-	 * @return string
-	 */
-	private function titleOf(string $scope, string $boardId): string {
-		return 'Decidiq Regulator Export — ' . $scope . ' — board ' . $boardId;
-	}//end titleOf()
-
-	/**
-	 * The result of a generated export.
-	 *
-	 * @param array{body: string, filename: string, format: string} $document     The rendered document, its filename and format (one of self::FORMATS).
-	 * @param array<string, mixed>|null                             $exportRecord The stored export record.
-	 *
-	 * @return array{success: bool, export: array|null, body: string, contentType: string, filename: string, message: string}
-	 */
-	private function succeeded(array $document, ?array $exportRecord): array {
 		return [
 			'success' => true,
 			'export' => $exportRecord,
-			'body' => $document['body'],
-			'contentType' => self::CONTENT_TYPES[$document['format']],
-			'filename' => $document['filename'],
+			'body' => $body,
+			'contentType' => self::CONTENT_TYPES[$format],
+			'filename' => $filename,
 			'message' => $this->translate(text: 'Export generated.'),
 		];
-	}//end succeeded()
 
-	/**
-	 * Resolve OpenRegister's ObjectService, logging and returning null when it is unavailable.
-	 *
-	 * @return object|null
-	 */
-	private function resolveObjectService(): ?object {
-		try {
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService unable to resolve ObjectService',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end resolveObjectService()
+	}//end generate()
 
 	/**
 	 * Resolve OpenRegister's ObjectService, logging and returning null when it is unavailable.
