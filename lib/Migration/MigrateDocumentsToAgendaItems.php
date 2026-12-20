@@ -231,44 +231,68 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 					continue;
 				}
 
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::TARGET);
-					$saved = $objectService->saveObject(
-						object: $this->coerceToTarget(
-							objectService: $objectService,
-							properties: $this->declaredProperties(slug: self::TARGET),
-							// `type` comes from the resolved type id and
-							// `parentItem` from what this run already copied.
-							alreadyResolved: ['type', 'parentItem'],
-							payload: $this->mapItem(
-								objectService: $objectService,
-								row: $row,
-								mapping: $mapping,
-								typeId: $typeId,
-								origin: $origin,
-								order: $position,
-								copiedIds: $copiedIds
-							),
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET))
-					);
-					$existing[$origin]  = true;
-					$copiedIds[$origin] = $this->identifierOf(object: $this->toArray(entity: $saved));
-					$copied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to migrate a routed document: ' . $e->getMessage());
-					$this->logger->warning(
-						'Decidiq: routed-document migration failed for one row',
-						['error' => $e->getMessage(), 'schema' => $schema, 'origin' => $origin]
-					);
-				}//end try
+				$copy  = ['row' => $row, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'order' => $position, 'schema' => $schema];
+				$newId = $this->copyRow(objectService: $objectService, copy: $copy, copiedIds: $copiedIds, output: $output);
+				if ($newId === null) {
+					continue;
+				}
+
+				$existing[$origin]  = true;
+				$copiedIds[$origin] = $newId;
+				$copied++;
 			}//end foreach
 		}//end foreach
 
 		$output->info('Decidiq routed-document migration complete: ' . $copied . ' agenda item(s).');
 
 	}//end migrateAll()
+
+	/**
+	 * Copy one routed document into an agenda item; a failure is reported.
+	 *
+	 * @param object                                                                                                       $objectService OpenRegister's object service.
+	 * @param array{row: array<string,mixed>, mapping: array<string,mixed>, typeId: string, origin: string, order: int, schema: string} $copy The row and what was resolved for it.
+	 * @param array<string,string>                                                                                         $copiedIds     Origin => new id of what this run already copied.
+	 * @param IOutput                                                                                                      $output        Repair-step output.
+	 *
+	 * @return string|null The new item's id, or null when the copy failed.
+	 *
+	 * @spec openspec/specs/documents-as-agenda-items/spec.md#requirement-existing-documents-are-carried-across
+	 */
+	private function copyRow(object $objectService, array $copy, array $copiedIds, IOutput $output): ?string {
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TARGET);
+			$saved = $objectService->saveObject(
+				object: $this->coerceToTarget(
+					objectService: $objectService,
+					properties: $this->declaredProperties(slug: self::TARGET),
+					// `type` comes from the resolved type id and
+					// `parentItem` from what this run already copied.
+					alreadyResolved: ['type', 'parentItem'],
+					payload: $this->mapItem(
+						objectService: $objectService,
+						row: $copy['row'],
+						mapping: $copy['mapping'],
+						typeId: $copy['typeId'],
+						origin: $copy['origin'],
+						order: $copy['order'],
+						copiedIds: $copiedIds
+					),
+				),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET))
+			);
+
+			return $this->identifierOf(object: $this->toArray(entity: $saved));
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a routed document: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: routed-document migration failed for one row',
+				['error' => $e->getMessage(), 'schema' => $copy['schema'], 'origin' => $copy['origin']]
+			);
+			return null;
+		}//end try
+	}//end copyRow()
 
 	/**
 	 * The body reference a row's kind should be scoped to.
