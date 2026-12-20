@@ -133,47 +133,13 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 */
 	#[Override]
 	public function publish(string $votingRoundId): void {
-		if ($this->passesDenyList() === false) {
-			return;
-		}
-
-		$endpoint = $this->publishEndpoint();
+		$endpoint = $this->allowedEndpoint();
 		if ($endpoint === null) {
 			return;
 		}
 
 		try {
-			$this->objectService->setRegister('decidiq');
-			$this->objectService->setSchema('voting-round');
-			$roundObject = $this->objectService->find($votingRoundId);
-
-			if ($roundObject === null) {
-				$this->logger->warning("Decidiq ORI: VotingRound $votingRoundId not found for publication");
-				return;
-			}
-
-			$roundData = $roundObject->getObject();
-
-			$body = $this->oriBody(votingRoundId: $votingRoundId, roundData: $roundData);
-			$headers = $this->oriHeaders();
-
-			$client = $this->clientService->newClient();
-			$client->post(
-				$endpoint,
-				[
-					'headers' => $headers,
-					'body' => $body,
-					'timeout' => 10,
-				]
-			);
-
-			// Stamp oriPublishedAt to distinguish "published" from merely "closed".
-			$this->objectService->saveObject(
-				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
-				options: (new RegisterOptions())->save(schema: 'voting-round', uuid: $votingRoundId)
-			);
-
-			$this->logger->info("Decidiq ORI: VotingRound $votingRoundId published successfully to $endpoint");
+			$this->publishTo(votingRoundId: $votingRoundId, endpoint: $endpoint);
 		} catch (Throwable $e) {
 			// M3: log here for diagnostics, then rethrow so the caller (VotingService)
 			// can attach the error to the round data and surface it in the response.
@@ -184,6 +150,68 @@ class OriPublicationService implements OriPublicationServiceInterface {
 		}//end try
 
 	}//end publish()
+
+	/**
+	 * The endpoint to publish to, or null when the host is deny-listed or no
+	 * valid endpoint is configured.
+	 *
+	 * @return string|null
+	 */
+	private function allowedEndpoint(): ?string {
+		if ($this->passesDenyList() === false) {
+			return null;
+		}
+
+		return $this->publishEndpoint();
+	}//end allowedEndpoint()
+
+	/**
+	 * Post a voting round to the ORI endpoint and stamp it as published.
+	 *
+	 * @param string $votingRoundId UUID of the voting round
+	 * @param string $endpoint      The ORI endpoint
+	 *
+	 * @return void
+	 */
+	private function publishTo(string $votingRoundId, string $endpoint): void {
+		$roundData = $this->loadRound(votingRoundId: $votingRoundId);
+		if ($roundData === null) {
+			$this->logger->warning("Decidiq ORI: VotingRound $votingRoundId not found for publication");
+			return;
+		}
+
+		$this->clientService->newClient()->post(
+			$endpoint,
+			[
+				'headers' => $this->oriHeaders(),
+				'body' => $this->oriBody(votingRoundId: $votingRoundId, roundData: $roundData),
+				'timeout' => 10,
+			]
+		);
+
+		// Stamp oriPublishedAt to distinguish "published" from merely "closed".
+		$this->objectService->saveObject(
+			object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
+			options: (new RegisterOptions())->save(schema: 'voting-round', uuid: $votingRoundId)
+		);
+
+		$this->logger->info("Decidiq ORI: VotingRound $votingRoundId published successfully to $endpoint");
+	}//end publishTo()
+
+	/**
+	 * A voting round's data, or null when it does not exist.
+	 *
+	 * @param string $votingRoundId UUID of the voting round
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function loadRound(string $votingRoundId): ?array {
+		$this->objectService->setRegister('decidiq');
+		$this->objectService->setSchema('voting-round');
+		$roundObject = $this->objectService->find($votingRoundId);
+
+		return $roundObject?->getObject();
+	}//end loadRound()
 
 	/**
 	 * Whether the publication deny-list lets a voting round be published.
