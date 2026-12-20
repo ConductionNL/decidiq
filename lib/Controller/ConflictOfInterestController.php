@@ -125,42 +125,93 @@ class ConflictOfInterestController extends Controller {
 			return $auth;
 		}
 
-		$membershipId = (string)$this->request->getParam('membershipId', '');
 		$agendaItemId = (string)$this->request->getParam('agendaItemId', '');
-		$type = (string)$this->request->getParam('declarationType', 'none');
-		$description = (string)$this->request->getParam('description', '');
-		$severity = (string)$this->request->getParam('severity', 'material');
-		$initialAction = $this->requestedInitialAction();
-
-		// A member declaring from a page does not know her Membership id: an
-		// omitted one means "me" (bod-10).
-		if ($membershipId === '' && $agendaItemId !== '') {
-			$membershipId = (string)$this->conflictService->membershipForUser((string)$this->userSession->getUser()?->getUID());
-			if ($membershipId === '') {
-				return new JSONResponse(
-					['message' => $this->translate(text: 'You are not a member of a governance body, so there is no declaration to record.')],
-					Http::STATUS_UNPROCESSABLE_ENTITY
-				);
-			}
+		$membershipId = $this->requestedOrOwnMembershipId(agendaItemId: $agendaItemId);
+		$error = $this->declarationTargetError(membershipId: $membershipId, agendaItemId: $agendaItemId);
+		if ($error !== null) {
+			return $error;
 		}
 
-		if ($membershipId === '' || $agendaItemId === '') {
+		$declaration = $this->requestedDeclaration(membershipId: $membershipId, agendaItemId: $agendaItemId);
+		$result = $this->conflictService->declare($declaration, $this->resolveCallerUid());
+
+		return $this->respondFromAuthorizedResult(result: $result, payloadKey: 'declaration', successCode: Http::STATUS_CREATED);
+
+	}//end declare()
+
+	/**
+	 * The Membership a declaration is for: the one in the request, or, when a
+	 * member declares from a page without one, the caller's own (bod-10). An
+	 * empty string when neither is known.
+	 *
+	 * @param string $agendaItemId The agenda item from the request
+	 *
+	 * @return string The Membership id, or ''.
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-001-declare-a-conflict-of-interest-from-the-page
+	 */
+	private function requestedOrOwnMembershipId(string $agendaItemId): string {
+		$membershipId = (string)$this->request->getParam('membershipId', '');
+		if ($membershipId !== '' || $agendaItemId === '') {
+			return $membershipId;
+		}
+
+		return (string)$this->conflictService->membershipForUser((string)$this->userSession->getUser()?->getUID());
+	}//end requestedOrOwnMembershipId()
+
+	/**
+	 * The 422 for a declaration without a target, or null when it has both.
+	 * With an agenda item but no Membership, the caller's own lookup found
+	 * none: they are not a member of any governance body.
+	 *
+	 * @param string $membershipId The resolved Membership id
+	 * @param string $agendaItemId The agenda item from the request
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-001-declare-a-conflict-of-interest-from-the-page
+	 */
+	private function declarationTargetError(string $membershipId, string $agendaItemId): ?JSONResponse {
+		if ($membershipId !== '' && $agendaItemId !== '') {
+			return null;
+		}
+
+		if ($agendaItemId !== '') {
 			return new JSONResponse(
-				['message' => "Missing required parameter 'membershipId' or 'agendaItemId'."],
+				['message' => $this->translate(text: 'You are not a member of a governance body, so there is no declaration to record.')],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
-		$callerUid = $this->resolveCallerUid();
-		$declaration = new ConflictDeclaration(membershipId: $membershipId, agendaItemId: $agendaItemId, type: $type, description: $description);
+		return new JSONResponse(
+			['message' => "Missing required parameter 'membershipId' or 'agendaItemId'."],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end declarationTargetError()
 
-		return $this->respondFromAuthorizedResult(
-			result: $this->conflictService->declare($declaration->assessed(severity: $severity, initialAction: $initialAction), $callerUid),
-			payloadKey: 'declaration',
-			successCode: Http::STATUS_CREATED
+	/**
+	 * The declaration the request describes, with its severity and initial action.
+	 *
+	 * @param string $membershipId The resolved Membership id
+	 * @param string $agendaItemId The agenda item
+	 *
+	 * @return ConflictDeclaration The assessed declaration.
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-001-declare-a-conflict-of-interest-from-the-page
+	 */
+	private function requestedDeclaration(string $membershipId, string $agendaItemId): ConflictDeclaration {
+		$declaration = new ConflictDeclaration(
+			membershipId: $membershipId,
+			agendaItemId: $agendaItemId,
+			type: (string)$this->request->getParam('declarationType', 'none'),
+			description: (string)$this->request->getParam('description', '')
 		);
 
-	}//end declare()
+		return $declaration->assessed(
+			severity: (string)$this->request->getParam('severity', 'material'),
+			initialAction: $this->requestedInitialAction()
+		);
+	}//end requestedDeclaration()
 
 	/**
 	 * The declaration's initial action: recused from the vote when the request asks for it.
