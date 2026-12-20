@@ -338,6 +338,8 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Administrator configures urgency for a municipal council template
 
+@e2e exclude a server save with the policy echoed back; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testUpdateChecksTheUrgencyPolicy: the Gemeenteraad policy with chair, 24 hours, 12-96 hours saves and is returned unchanged) (phpunit)
+
 - GIVEN an administrator editing a custom "Municipal council" process template
 - WHEN they set `urgencyPolicy` with `allowedTriggerRoles=["chair"]`, `minimumNoticeFloorHours=24`, `responseDeadlineHours={min:12, max:96}`, `ratificationRequired=true`, `ratifyingBody=Gemeenteraad`
 - THEN the template saves and bodies assigned this template can run the urgent procedure within those limits
