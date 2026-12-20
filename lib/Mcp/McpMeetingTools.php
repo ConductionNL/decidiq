@@ -181,21 +181,27 @@ class McpMeetingTools {
 			return $resolved['error'];
 		}
 
-		$meeting = $resolved['meeting'];
-		$meetingUuid = $resolved['uuid'];
-
 		// State guard: only scheduled meetings can be opened (REQ-DMCP-005).
-		$stateError = $this->openStateError(meeting: $meeting);
+		$stateError = $this->openStateError(meeting: $resolved['meeting']);
 		if ($stateError !== null) {
 			return $stateError;
 		}
 
-		$result = $this->meetingService->transition(
-			meetingId: $meetingUuid,
-			action: 'open',
-			currentUserId: $resolved['userId'],
-		);
+		return $this->openResolved(resolved: $resolved);
 
+	}//end startMeeting()
+
+	/**
+	 * Open an authorised, scheduled meeting and answer with when it started.
+	 *
+	 * @param array<string, mixed> $resolved The gate's answer: meeting, uuid and userId
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	private function openResolved(array $resolved): array {
+		$result = $this->meetingService->transition(meetingId: $resolved['uuid'], action: 'open', currentUserId: $resolved['userId']);
 		if ($result['success'] === false) {
 			return $this->formatter->error(code: 'internal_error', message: $result['message']);
 		}
@@ -203,14 +209,11 @@ class McpMeetingTools {
 		return [
 			'success' => true,
 			'started' => true,
-			'meetingUuid' => $meetingUuid,
+			'meetingUuid' => $resolved['uuid'],
 			'startedAt' => $this->formatter->nowIso(),
-			'sources' => [
-				$this->formatter->meetingSource(meetingUuid: $meetingUuid, meeting: $meeting),
-			],
+			'sources' => [$this->formatter->meetingSource(meetingUuid: $resolved['uuid'], meeting: $resolved['meeting'])],
 		];
-
-	}//end startMeeting()
+	}//end openResolved()
 
 	/**
 	 * Query and shape the caller's recent meetings.
