@@ -129,6 +129,37 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	public function invite(string $meetingId, string $name, string $email, string $userId): array {
 		$meeting = $this->requireOrganiserOf(meetingId: $meetingId, userId: $userId);
 
+		$email = $this->guestEmail(meeting: $meeting, email: $email);
+
+		$name = trim($name);
+		if ($name === '') {
+			$name = $email;
+		}
+
+		$link = $this->papersLink(meetingId: $meetingId);
+
+		$enrolled = $this->enrolGuest(meetingId: $meetingId, guest: ['name' => $name, 'email' => $email]);
+
+		$mailed = $this->sendInvitation(meeting: $meeting, meetingId: $meetingId, email: $email, name: $name, link: $link);
+
+		return [
+			'participant' => $enrolled['participant'],
+			'attendance' => $enrolled['attendance'],
+			'mailed' => $mailed,
+		];
+	}//end invite()
+
+	/**
+	 * The guest's trimmed email, after refusing a body meeting or an invalid address.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param string               $email   The email address as entered
+	 *
+	 * @return string The trimmed, valid email address
+	 *
+	 * @throws GuestInvitationRefusedException 422 for a body meeting or an invalid address
+	 */
+	private function guestEmail(array $meeting, string $email): string {
 		if (trim((string)($meeting['governanceBody'] ?? '')) !== '') {
 			throw new GuestInvitationRefusedException(
 				message: $this->l10n->t('Guests can only be invited to a meeting without a governing body.'),
@@ -141,15 +172,21 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			throw new GuestInvitationRefusedException(message: $this->l10n->t('Enter a valid email address.'), status: 422);
 		}
 
-		$name = trim($name);
-		if ($name === '') {
-			$name = $email;
-		}
+		return $email;
 
-		$link = $this->papersLink(meetingId: $meetingId);
+	}//end guestEmail()
 
+	/**
+	 * Store the guest as a participant and record their attendance of the meeting.
+	 *
+	 * @param string                             $meetingId The meeting UUID
+	 * @param array{name: string, email: string} $guest     The guest's name and email
+	 *
+	 * @return array{participant: string, attendance: string} The stored ids
+	 */
+	private function enrolGuest(string $meetingId, array $guest): array {
 		$participant = $this->objectService->saveObject(
-			object: ['displayName' => $name, 'role' => 'guest', 'email' => $email],
+			object: ['displayName' => $guest['name'], 'role' => 'guest', 'email' => $guest['email']],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participant'))
 		);
 		$participantId = $this->idOf(entity: $participant);
@@ -159,14 +196,12 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting-attendance'))
 		);
 
-		$mailed = $this->sendInvitation(meeting: $meeting, meetingId: $meetingId, email: $email, name: $name, link: $link);
-
 		return [
 			'participant' => $participantId,
 			'attendance' => $this->idOf(entity: $attendance),
-			'mailed' => $mailed,
 		];
-	}//end invite()
+
+	}//end enrolGuest()
 
 	/**
 	 * The invitation text: the meeting, when and where, the agenda and the link.
