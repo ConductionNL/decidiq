@@ -92,17 +92,59 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 		}
 
 		$round = $roundEntity->jsonSerialize();
-		$totals = [
-			'for' => (int)($round['votesFor'] ?? 0),
-			'against' => (int)($round['votesAgainst'] ?? 0),
-			'abstain' => (int)($round['votesAbstain'] ?? 0),
-		];
-
+		$totals = $this->totalsOf(round: $round);
 		if (($round['isSecret'] ?? false) === true) {
 			return ['secret' => true, 'totals' => $totals, 'members' => [], 'factions' => []];
 		}
 
-		$ballots = $this->relationFilter->matching(
+		$members = $this->memberRows(roundId: $roundId);
+
+		return ['secret' => false, 'totals' => $totals, 'members' => $members, 'factions' => $this->factionRows(members: $members)];
+	}//end forRound()
+
+	/**
+	 * The round's stored vote totals.
+	 *
+	 * @param array<string, mixed> $round The voting round
+	 *
+	 * @return array{for: int, against: int, abstain: int}
+	 */
+	private function totalsOf(array $round): array {
+		return [
+			'for' => (int)($round['votesFor'] ?? 0),
+			'against' => (int)($round['votesAgainst'] ?? 0),
+			'abstain' => (int)($round['votesAbstain'] ?? 0),
+		];
+	}//end totalsOf()
+
+	/**
+	 * One row per ballot of the round that names a member.
+	 *
+	 * @param string $roundId UUID of the voting round
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function memberRows(string $roundId): array {
+		$members = [];
+		foreach ($this->ballotsOf(roundId: $roundId) as $ballot) {
+			$member = $this->memberRow(ballot: $ballot->jsonSerialize());
+			if ($member !== null) {
+				$members[] = $member;
+			}
+		}
+
+		return $members;
+	}//end memberRows()
+
+	/**
+	 * The ballots cast in a round.
+	 *
+	 * @param string $roundId UUID of the voting round
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function ballotsOf(string $roundId): array {
+		return $this->relationFilter->matching(
 			entities: $this->objectService->findAll(
 				config: ['filters' => (['register' => 'decidiq', 'schema' => 'vote'] + $this->relationFilter->filterFor(targetId: $roundId))],
 				_rbac: false,
@@ -111,17 +153,7 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 			schema: 'voting-round',
 			targetId: $roundId
 		);
-
-		$members = [];
-		foreach ($ballots as $ballot) {
-			$member = $this->memberRow(ballot: $ballot->jsonSerialize());
-			if ($member !== null) {
-				$members[] = $member;
-			}
-		}
-
-		return ['secret' => false, 'totals' => $totals, 'members' => $members, 'factions' => $this->factionRows(members: $members)];
-	}//end forRound()
+	}//end ballotsOf()
 
 	/**
 	 * One member's line: who the vote counts for, their faction, the value
@@ -139,32 +171,77 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 			return null;
 		}
 
-		$member = $this->person(participantId: $memberId);
-		$row = [
-			'participant' => $memberId,
+		return $this->rowFor(ballot: $ballot, who: ['member' => $memberId, 'castBy' => $castBy]);
+	}//end memberRow()
+
+	/**
+	 * The breakdown row of a ballot for the member it counts for.
+	 *
+	 * @param array<string, mixed>                      $ballot The ballot
+	 * @param array{member: string, castBy: string|null} $who    The member and who cast it
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowFor(array $ballot, array $who): array {
+		$member = $this->person(participantId: $who['member']);
+
+		return [
+			'participant' => $who['member'],
 			'name' => $member['name'],
 			'faction' => $member['faction'],
 			'value' => $this->valueOf(ballot: $ballot),
 			'weight' => (int)($ballot['weight'] ?? 1),
-			'castBy' => null,
-			'castAt' => null,
-			'ranking' => null,
+			'castBy' => $this->castByName(who: $who),
+			'castAt' => $this->castAtOf(ballot: $ballot),
+			'ranking' => $this->rankingOf(ballot: $ballot),
 		];
+	}//end rowFor()
 
+	/**
+	 * The name of a proxy who cast the ballot for the member, or null when the
+	 * member cast it.
+	 *
+	 * @param array{member: string, castBy: string|null} $who The member and who cast it
+	 *
+	 * @return string|null
+	 */
+	private function castByName(array $who): ?string {
+		if ($who['castBy'] !== null && $who['castBy'] !== $who['member']) {
+			return $this->person(participantId: $who['castBy'])['name'];
+		}
+
+		return null;
+	}//end castByName()
+
+	/**
+	 * When the ballot was cast, or null.
+	 *
+	 * @param array<string, mixed> $ballot The ballot
+	 *
+	 * @return string|null
+	 */
+	private function castAtOf(array $ballot): ?string {
 		if (is_string($ballot['castAt'] ?? null) === true) {
-			$row['castAt'] = $ballot['castAt'];
+			return $ballot['castAt'];
 		}
 
+		return null;
+	}//end castAtOf()
+
+	/**
+	 * The ballot's ranking (ranked-choice), or null.
+	 *
+	 * @param array<string, mixed> $ballot The ballot
+	 *
+	 * @return list<mixed>|null
+	 */
+	private function rankingOf(array $ballot): ?array {
 		if (is_array($ballot['ranking'] ?? null) === true) {
-			$row['ranking'] = array_values($ballot['ranking']);
+			return array_values($ballot['ranking']);
 		}
 
-		if ($castBy !== null && $castBy !== $memberId) {
-			$row['castBy'] = $this->person(participantId: $castBy)['name'];
-		}
-
-		return $row;
-	}//end memberRow()
+		return null;
+	}//end rankingOf()
 
 	/**
 	 * The participant ids a ballot names: the voter, and the member a proxy
