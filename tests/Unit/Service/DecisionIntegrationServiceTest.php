@@ -605,6 +605,40 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end capturedCreate()
 
 	/**
+	 * A created decision is a draft that carries its outcome (adopted by default) and its provenance.
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionWritesADraftWithItsOutcomeAndProvenance(): void {
+		$defaulted = $this->capturedCreate(extra: []);
+		$stated    = $this->capturedCreate(extra: ['outcome' => 'rejected']);
+
+		self::assertSame('draft', $defaulted['lifecycle']);
+		self::assertSame('adopted', $defaulted['outcome']);
+		self::assertSame('rejected', $stated['outcome']);
+		self::assertSame('advice', $stated['decisionType']);
+		self::assertSame('dossiq', $stated['sourceApp']);
+		self::assertSame('case-7', $stated['subjectId']);
+	}//end testCreateDecisionWritesADraftWithItsOutcomeAndProvenance()
+
+	/**
+	 * Without a subject id there is no provenance tuple to look up, so nothing is searched and a new decision is saved.
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionSearchesNoExistingDecisionWithoutASubjectId(): void {
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->objectService->method('saveObject')->willReturn($this->entity(['id' => 'dec-n', 'uuid' => 'dec-n']));
+
+		$result = $this->service->createDecision(
+			decisionData: ['decisionType' => 'advice', 'title' => 'T', 'text' => 'B', 'sourceApp' => 'dossiq'],
+			actorId: 'alice'
+		);
+
+		self::assertTrue($result['created']);
+	}//end testCreateDecisionSearchesNoExistingDecisionWithoutASubjectId()
+
+	/**
 	 * A flow-raised decision without a `text` derives it from the delegation
 	 * context (the ask's question), so the created object carries the full
 	 * schema-required triple (title, text, decisionType) from birth. An empty
