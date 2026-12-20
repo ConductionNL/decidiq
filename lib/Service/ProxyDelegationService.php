@@ -140,16 +140,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 
 		$toParticipant = $this->eligibleDelegate(objectService: $objectService, toParticipantId: $toParticipantId);
 
-		$proxyRecord = [
-			'fromParticipantId' => $fromParticipantId,
-			'toParticipantId' => $toParticipantId,
-			'votingRoundId' => $votingRoundId,
-			'grantedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-		];
-
 		// Store proxy as a structured note on the VotingRound.
 		$round = $this->votingRound(objectService: $objectService, votingRoundId: $votingRoundId);
-		$notes = ($round['notes'] ?? []);
 
 		$this->assertBelowProxyCap(
 			notes: $this->notesInMeeting(round: $round, votingRoundId: $votingRoundId),
@@ -157,25 +149,43 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			toParticipantId: $toParticipantId
 		);
 
-		$notes[] = [
-			'title' => 'Proxy',
-			'body' => json_encode($proxyRecord),
+		$this->saveProxyNote(
+			objectService: $objectService,
+			grant: ['round' => $round, 'fromParticipantId' => $fromParticipantId, 'toParticipantId' => $toParticipantId, 'votingRoundId' => $votingRoundId]
+		);
+
+		if ($toParticipant !== null) {
+			$this->notifyDelegate(toParticipant: $toParticipant, votingRoundId: $votingRoundId, fromParticipantId: $fromParticipantId);
+		}
+
+	}//end grantProxy()
+
+	/**
+	 * Append the proxy as a structured note on the voting round and save the round.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $grant         The voting round (`round`) and the grant's
+	 *                                            `fromParticipantId`, `toParticipantId` and `votingRoundId`.
+	 *
+	 * @return void
+	 */
+	private function saveProxyNote(object $objectService, array $grant): void {
+		$proxyRecord = [
+			'fromParticipantId' => $grant['fromParticipantId'],
+			'toParticipantId' => $grant['toParticipantId'],
+			'votingRoundId' => $grant['votingRoundId'],
+			'grantedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 		];
-		$round['notes'] = $notes;
+
+		$round = $grant['round'];
+		$round['notes'] = ($round['notes'] ?? []);
+		$round['notes'][] = ['title' => 'Proxy', 'body' => json_encode($proxyRecord)];
 		$objectService->saveObject(
 			object: $round,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
 		);
 
-		if ($toParticipant !== null) {
-			$this->notifyDelegate(
-				toParticipant: $toParticipant,
-				votingRoundId: $votingRoundId,
-				fromParticipantId: $fromParticipantId
-			);
-		}
-
-	}//end grantProxy()
+	}//end saveProxyNote()
 
 	/**
 	 * The voting round a proxy is granted in. Without the round the held
