@@ -147,13 +147,8 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			return $this->failure(message: $rejection);
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService unable to resolve ObjectService',
-				['exception' => $e->getMessage()]
-			);
+		$objectService = $this->resolveObjectService();
+		if ($objectService === null) {
 			return $this->failure(message: $this->translate(text: 'The data is not available right now.'));
 		}
 
@@ -198,6 +193,24 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		];
 
 	}//end generate()
+
+	/**
+	 * Resolve OpenRegister's ObjectService, logging and returning null when it is unavailable.
+	 *
+	 * @return object|null The object service, or null.
+	 */
+	private function resolveObjectService(): ?object {
+		try {
+			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: RegulatorExportService unable to resolve ObjectService',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+	}//end resolveObjectService()
 
 	/**
 	 * Collect the rows for a scope, logging and returning null on failure.
