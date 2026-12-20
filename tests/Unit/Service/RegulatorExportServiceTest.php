@@ -370,6 +370,8 @@ class RegulatorExportServiceTest extends TestCase {
 		$this->assertSame('text/csv', $result['contentType']);
 		$this->assertSame('persisted.csv', $result['filename']);
 		$this->assertStringContainsString('id,meetingIntegration', $result['body']);
+		$this->assertSame('exp-1', $result['export']['id']);
+		$this->assertSame('resolutions', $result['export']['scope']);
 
 	}//end testDownloadRegeneratesPersistedExport()
 
