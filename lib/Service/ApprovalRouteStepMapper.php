@@ -41,6 +41,22 @@ use RuntimeException;
  */
 class ApprovalRouteStepMapper {
 	/**
+	 * The text fields a step may declare, in the order the stage carries them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TEXT_STEP_FIELDS = [
+		'actorRule',
+		'actorRuleSubject',
+		'onSilence',
+		'thresholdKind',
+		'stepKind',
+		'committeeBody',
+		'nominationGroup',
+		'nominatedBy',
+	];
+
+	/**
 	 * The route key the approvers a requester named travel under, keyed by step order.
 	 *
 	 * @var string
@@ -288,15 +304,41 @@ class ApprovalRouteStepMapper {
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
 	 */
 	public function declaredStepFields(array $step): array {
-		$fields = [];
+		return self::textFields(step: $step, keys: self::TEXT_STEP_FIELDS)
+			+ self::numberFields(step: $step)
+			+ self::basisField(step: $step)
+			+ self::textFields(step: $step, keys: ['dueAt']);
+	}//end declaredStepFields()
 
-		foreach (['actorRule', 'actorRuleSubject', 'onSilence', 'thresholdKind', 'stepKind', 'committeeBody', 'nominationGroup', 'nominatedBy'] as $key) {
+	/**
+	 * The named text fields a step declares, trimmed; blank ones are left out.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 * @param array<int, string>   $keys The fields to read, in order.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function textFields(array $step, array $keys): array {
+		$fields = [];
+		foreach ($keys as $key) {
 			$value = trim((string)($step[$key] ?? ''));
 			if ($value !== '') {
 				$fields[$key] = $value;
 			}
 		}
 
+		return $fields;
+	}//end textFields()
+
+	/**
+	 * The numeric fields a step declares, as numbers; non-numeric ones are left out.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return array<string, float>
+	 */
+	private static function numberFields(array $step): array {
+		$fields = [];
 		foreach (['askSubstituteAfter', 'thresholdValue'] as $key) {
 			$number = ($step[$key] ?? null);
 			if (is_numeric($number) === true) {
@@ -304,27 +346,36 @@ class ApprovalRouteStepMapper {
 			}
 		}
 
-		// An EMPTY basis is not the same as no basis: an empty one never
-		// withdraws anything, which is what keeps staleness opt-in, so an empty
-		// array is dropped here and the stage carries nothing rather than a
-		// basis that reads as declared-and-empty.
+		return $fields;
+	}//end numberFields()
+
+	/**
+	 * The step's approval basis, its blank paths left out.
+	 *
+	 * An EMPTY basis is not the same as no basis: an empty one never
+	 * withdraws anything, which is what keeps staleness opt-in, so an empty
+	 * array is dropped here and the stage carries nothing rather than a
+	 * basis that reads as declared-and-empty.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return array{approvalBasis?: array<int, string>}
+	 */
+	private static function basisField(array $step): array {
 		$basis = ($step['approvalBasis'] ?? null);
-		if (is_array($basis) === true && $basis !== []) {
-			$fields['approvalBasis'] = array_values(
+		if (is_array($basis) === false || $basis === []) {
+			return [];
+		}
+
+		return [
+			'approvalBasis' => array_values(
 				array_filter(
 					array_map(static fn (mixed $path): string => trim((string)$path), $basis),
 					static fn (string $path): bool => ($path !== '')
 				)
-			);
-		}
-
-		$dueAt = trim((string)($step['dueAt'] ?? ''));
-		if ($dueAt !== '') {
-			$fields['dueAt'] = $dueAt;
-		}
-
-		return $fields;
-	}//end declaredStepFields()
+			),
+		];
+	}//end basisField()
 
 	/**
 	 * The people an ad-hoc route's steps name, in step order.
