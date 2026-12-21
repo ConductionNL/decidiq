@@ -50,6 +50,7 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 - **THEN** its `ground` names the copied ground, not the retired one
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateConfidentialityRecordsTest.php (testASecondRunCopiesNothing: a row already carried across, keyed on the declared migratedFromObject, is not copied again) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional record is created
