@@ -318,6 +318,21 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 			return new JSONResponse(['message' => $this->translate(text: 'The motion does not belong to this meeting')], Http::STATUS_FORBIDDEN);
 		}
 
+		return $this->revoteRefusal(objectService: $objectService, params: $params, subject: $subject);
+	}//end subjectRefusal()
+
+	/**
+	 * The 403 for a revote of a round that is on another subject than the request's.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService
+	 * @param array<string,mixed> $params The open-round request parameters
+	 * @param array<string,mixed> $subject The request's subject (schema and id)
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 *
+	 * @return JSONResponse|null The 403 response, or null when this is no revote of a foreign round
+	 */
+	private function revoteRefusal(object $objectService, array $params, array $subject): ?JSONResponse {
 		$revoteOf = ($params['revoteOfRound'] ?? null);
 		if (is_string($revoteOf) === false || $revoteOf === '') {
 			return null;
