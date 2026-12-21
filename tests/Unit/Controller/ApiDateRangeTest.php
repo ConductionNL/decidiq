@@ -43,7 +43,7 @@ class ApiDateRangeTest extends TestCase {
 			'unknown operator'      => [['gt' => '2026-06-01'], null],
 			'not a calendar day'    => [['gte' => '2026-02-30'], null],
 			'not a date'            => [['gte' => 'yesterday'], null],
-			'a bound that is a list' => [['gte' => ['2026-06-01']], null],
+			'a list as the bound'   => [['gte' => ['2026-06-01']], null],
 			'whole upper day'       => [['gte' => '2026-06-01', 'lte' => '2026-06-30'], ['gte' => '2026-06-01', 'lte' => '2026-06-30T23:59:59']],
 			'date-time kept'        => [['lte' => '2026-06-30T19:30:00Z'], ['lte' => '2026-06-30T19:30:00Z']],
 			'lower day not widened' => [['gte' => '2026-06-30'], ['gte' => '2026-06-30']],
