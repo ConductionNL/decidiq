@@ -107,15 +107,26 @@ class VoteCastGuard {
 	 */
 	public function loadOpenRound(string $votingRoundId): array {
 		$roundEntity = $this->objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
-		$round = null;
-		if ($roundEntity !== null) {
-			$round = $roundEntity->jsonSerialize();
-		}
-
-		if ($round === null) {
+		if ($roundEntity === null) {
 			throw new RuntimeException('Voting round not found.');
 		}
 
+		$round = $roundEntity->jsonSerialize();
+		$this->assertCastable(round: $round);
+
+		return $round;
+	}//end loadOpenRound()
+
+	/**
+	 * Refuse a round that is closed, not yet opened or written.
+	 *
+	 * @param array<string,mixed> $round The voting round
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the round cannot take a meeting cast.
+	 */
+	private function assertCastable(array $round): void {
 		// Closing stamps closedAt with the current second, so a cast in that same
 		// second is already late: the round is closed from its closedAt on.
 		if (($round['closedAt'] ?? null) !== null && strtotime($round['closedAt']) <= time()) {
@@ -131,9 +142,7 @@ class VoteCastGuard {
 		if (($round['procedure'] ?? 'in-meeting') === 'written') {
 			throw new RuntimeException('A written round is answered by the members it was put to, not as a meeting participant');
 		}
-
-		return $round;
-	}//end loadOpenRound()
+	}//end assertCastable()
 
 	/**
 	 * Verify the participant belongs to the meeting that owns the round (#300).

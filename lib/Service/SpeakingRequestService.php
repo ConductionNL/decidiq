@@ -307,9 +307,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	#[Override]
 	public function approve(string $requestId, ?int $minutes=null, ?int $position=null): array {
 		$request = $this->requireRegistered(requestId: $requestId);
-		if (($minutes !== null && $minutes < 1) || ($position !== null && $position < 1)) {
-			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking time and order must be at least 1.'), status: 400);
-		}
+		$this->assertAtLeastOne(minutes: $minutes, position: $position);
 
 		$policy = $this->policies->findPolicy(bodyId: (string)($request['governanceBody'] ?? ''));
 
@@ -319,6 +317,33 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		return $this->write(request: $request);
 	}//end approve()
+
+	/**
+	 * Refuse a speaking time or order below 1, when given.
+	 *
+	 * @param int|null $minutes  The allotted minutes, or null.
+	 * @param int|null $position The place in the order, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws SpeakingRequestRefusedException 400 when either is below 1.
+	 */
+	private function assertAtLeastOne(?int $minutes, ?int $position): void {
+		if (self::isBelowOne(value: $minutes) === true || self::isBelowOne(value: $position) === true) {
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking time and order must be at least 1.'), status: 400);
+		}
+	}//end assertAtLeastOne()
+
+	/**
+	 * Whether a value is given and below 1.
+	 *
+	 * @param int|null $value The value, or null.
+	 *
+	 * @return bool
+	 */
+	private static function isBelowOne(?int $value): bool {
+		return $value !== null && $value < 1;
+	}//end isBelowOne()
 
 	/**
 	 * Reject a registered request with a reason.

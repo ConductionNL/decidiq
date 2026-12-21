@@ -59,17 +59,7 @@ class AdmissibilityTrail {
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function verdictOn(string $subject): ?array {
-		$newest = null;
-		foreach ($this->store->findAll(schema: 'approval-action', filters: ['subject' => $subject]) as $action) {
-			if (in_array((string)($action['action'] ?? ''), AdmissibilityVerdictService::VERDICTS, true) === false) {
-				continue;
-			}
-
-			if ($newest === null || strcmp((string)($action['recordedAt'] ?? ''), (string)($newest['recordedAt'] ?? '')) >= 0) {
-				$newest = $action;
-			}
-		}
-
+		$newest = $this->newestVerdictAction(subject: $subject);
 		if ($newest === null) {
 			return null;
 		}
@@ -81,4 +71,26 @@ class AdmissibilityTrail {
 			'decidedAt'        => (string)($newest['recordedAt'] ?? ''),
 		];
 	}//end verdictOn()
+
+	/**
+	 * The newest approval action on the subject that is an admissibility verdict.
+	 *
+	 * @param string $subject The subject's uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function newestVerdictAction(string $subject): ?array {
+		$newest = null;
+		foreach ($this->store->findAll(schema: 'approval-action', filters: ['subject' => $subject]) as $action) {
+			if (in_array((string)($action['action'] ?? ''), AdmissibilityVerdictService::VERDICTS, true) === false) {
+				continue;
+			}
+
+			if ($newest === null || strcmp((string)($action['recordedAt'] ?? ''), (string)($newest['recordedAt'] ?? '')) >= 0) {
+				$newest = $action;
+			}
+		}
+
+		return $newest;
+	}//end newestVerdictAction()
 }//end class

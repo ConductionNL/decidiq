@@ -310,15 +310,30 @@ class AnnotationInput {
 
 		$points = [];
 		foreach ($value as $entry) {
-			if (is_array($entry) === false || count($entry) !== $size) {
-				throw new AnnotationRefusedException(message: 'Each entry of ' . $label . ' must hold ' . $size . ' numbers.');
-			}
-
-			$points[] = $this->numbersOf(entry: $entry, label: $label);
+			$points[] = $this->pointOf(entry: $entry, size: $size, label: $label);
 		}
 
 		return $points;
 	}//end points()
+
+	/**
+	 * One entry of a point list, as numbers.
+	 *
+	 * @param mixed  $entry The entry as submitted.
+	 * @param int    $size  How many numbers it must hold.
+	 * @param string $label The field's name, for the refusal.
+	 *
+	 * @return float[]
+	 *
+	 * @throws AnnotationRefusedException When the entry is not a list of that many numbers.
+	 */
+	private function pointOf(mixed $entry, int $size, string $label): array {
+		if (is_array($entry) === false || count($entry) !== $size) {
+			throw new AnnotationRefusedException(message: 'Each entry of ' . $label . ' must hold ' . $size . ' numbers.');
+		}
+
+		return $this->numbersOf(entry: $entry, label: $label);
+	}//end pointOf()
 
 	/**
 	 * The positions of one entry as floats, each between 0 and 1.

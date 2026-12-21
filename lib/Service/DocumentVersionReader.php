@@ -155,18 +155,7 @@ class DocumentVersionReader {
 	 * @throws MissingObjectException When it is there but a folder or unreadable.
 	 */
 	private function readableFile(string $userId, int $fileId): array {
-		$node = null;
-		$path = null;
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($userId);
-			$node = $userFolder->getFirstNodeById($fileId);
-			if ($node !== null) {
-				$path = $userFolder->getRelativePath($node->getPath());
-			}
-		} catch (NotFoundException) {
-			$node = null;
-		}
-
+		[$node, $path] = $this->ownFileNode(userId: $userId, fileId: $fileId);
 		if ($node === null) {
 			return [null, ''];
 		}
@@ -177,6 +166,28 @@ class DocumentVersionReader {
 
 		return [$node, $path];
 	}//end readableFile()
+
+	/**
+	 * The node with the id in the user's own files and its path there; nulls when it is not there.
+	 *
+	 * @param string $userId The user
+	 * @param int    $fileId The file id
+	 *
+	 * @return array{0: \OCP\Files\Node|null, 1: string|null}
+	 */
+	private function ownFileNode(string $userId, int $fileId): array {
+		try {
+			$userFolder = $this->rootFolder->getUserFolder($userId);
+			$node = $userFolder->getFirstNodeById($fileId);
+			if ($node === null) {
+				return [null, null];
+			}
+
+			return [$node, $userFolder->getRelativePath($node->getPath())];
+		} catch (NotFoundException) {
+			return [null, null];
+		}
+	}//end ownFileNode()
 
 	/**
 	 * How many earlier versions Nextcloud keeps of the file.

@@ -142,25 +142,40 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 		}
 
 		foreach (['registers', 'schemas'] as $section) {
-			$items = ($config['components'][$section] ?? []);
-			if (is_array($items) === false) {
-				continue;
-			}
-
-			foreach ($items as $key => $item) {
-				if (is_array($item) === false || is_array($item['authorization'] ?? null) === false) {
-					continue;
-				}
-
-				$config['components'][$section][$key]['authorization'] = $this->rewriteBlock(
-					block: $item['authorization'],
-					extra: $extra
-				);
-			}
+			$config = $this->rewriteSection(config: $config, section: $section, extra: $extra);
 		}
 
 		return $config;
 	}//end rewrite()
+
+	/**
+	 * The configuration with the authorization blocks of one section rewritten.
+	 *
+	 * @param array<string,mixed>         $config  The merged register configuration.
+	 * @param string                      $section The components section.
+	 * @param array<string, list<string>> $extra   The extra groups by name.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function rewriteSection(array $config, string $section, array $extra): array {
+		$items = ($config['components'][$section] ?? []);
+		if (is_array($items) === false) {
+			return $config;
+		}
+
+		foreach ($items as $key => $item) {
+			if (is_array($item) === false || is_array($item['authorization'] ?? null) === false) {
+				continue;
+			}
+
+			$config['components'][$section][$key]['authorization'] = $this->rewriteBlock(
+				block: $item['authorization'],
+				extra: $extra
+			);
+		}
+
+		return $config;
+	}//end rewriteSection()
 
 	/**
 	 * Per record type, who may read, create, change and delete it: the
