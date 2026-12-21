@@ -123,11 +123,14 @@ class DemoDataService {
 			$objects = count($components['objects']);
 		}
 
-		$result = $this->configurationService()->importFromApp(
-			appId: self::CONFIG_APP_ID,
-			data: $data,
-			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $this->configurationService(),
+			import: [
+				'appId'   => self::CONFIG_APP_ID,
+				'data'    => $data,
+				'version' => $this->appManager->getAppVersion(AppIdentity::APP_ID),
+				'force'   => true,
+			]
 		);
 
 		$imported = [
