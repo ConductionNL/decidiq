@@ -187,21 +187,30 @@ class MotionLinkResolver {
 		}
 
 		foreach (($amendment['relations'] ?? []) as $relation) {
-			if (is_array($relation) === true) {
-				if ($this->relationEntryMatches(relation: $relation, motionId: $motionId) === true) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if (is_string($relation) === true && $relation === $motionId) {
+			if ($this->relationNamesMotion(relation: $relation, motionId: $motionId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end amendmentReferencesMotion()
+
+	/**
+	 * Whether one relation of an amendment names the motion: a structured
+	 * entry that matches it, or the motion's UUID as a plain string.
+	 *
+	 * @param mixed  $relation One relation of the amendment
+	 * @param string $motionId UUID of the motion
+	 *
+	 * @return bool True when the relation names the motion
+	 */
+	private function relationNamesMotion(mixed $relation, string $motionId): bool {
+		if (is_array($relation) === true) {
+			return $this->relationEntryMatches(relation: $relation, motionId: $motionId);
+		}
+
+		return is_string($relation) === true && $relation === $motionId;
+	}//end relationNamesMotion()
 
 	/**
 	 * Determine whether the flat parent-decision property points at the motion.
