@@ -272,12 +272,7 @@ class VotingRoundPreflight {
 			return null;
 		}
 
-		$tiedKeys = [];
-		foreach ((array)($original['rankingResult'] ?? []) as $row) {
-			if (is_array($row) === true && (int)($row['rank'] ?? 0) === 1) {
-				$tiedKeys[] = (string)($row['key'] ?? '');
-			}
-		}
+		$tiedKeys = self::firstRankKeys(rankingResult: (array)($original['rankingResult'] ?? []));
 
 		return array_values(
 			array_filter(
@@ -286,6 +281,24 @@ class VotingRoundPreflight {
 			)
 		);
 	}//end tiedOptionsOf()
+
+	/**
+	 * The option keys that share first place in a ranking result.
+	 *
+	 * @param array<int|string, mixed> $rankingResult The round's ranking rows.
+	 *
+	 * @return list<string>
+	 */
+	private static function firstRankKeys(array $rankingResult): array {
+		$keys = [];
+		foreach ($rankingResult as $row) {
+			if (is_array($row) === true && (int)($row['rank'] ?? 0) === 1) {
+				$keys[] = (string)($row['key'] ?? '');
+			}
+		}
+
+		return $keys;
+	}//end firstRankKeys()
 
 	/**
 	 * Split preset participant UUIDs into the eligible ones (active members of
