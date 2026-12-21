@@ -164,11 +164,23 @@ class RecordedVoteWriter {
 			throw new RecordedVotesRefusedException(message: 'Votes are recorded by name only on a roll call round.');
 		}
 
-		$closedAt = ($round['closedAt'] ?? null);
-		if (($round['openedAt'] ?? null) === null || ($closedAt !== null && $closedAt !== '')) {
+		if (self::isOpen(round: $round) === false) {
 			throw new RecordedVotesRefusedException(message: 'Votes can only be recorded while the round is open.');
 		}
 	}//end assertRecordableByName()
+
+	/**
+	 * Whether the round has opened and not closed.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return bool
+	 */
+	private static function isOpen(array $round): bool {
+		$closedAt = ($round['closedAt'] ?? null);
+
+		return ($round['openedAt'] ?? null) !== null && ($closedAt === null || $closedAt === '');
+	}//end isOpen()
 
 	/**
 	 * The choices by participant, when every entry is right.
