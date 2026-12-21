@@ -1013,6 +1013,7 @@ The Motions and Decisions lists SHALL show the implementation status as a column
 The decision schema SHALL declare a scheduled notification that tells the secretariat about each adopted decision whose status is not completed or will not be implemented and whose last update, or decision date when there is none, is more than 90 days old.
 
 #### Scenario: A silent motion is flagged
+@e2e exclude a scheduled notification rule with no screen; proven by tests/Unit/Settings/ImplementationSilentNotificationRegisterTest.php (testASilentMotionIsFlaggedToTheSecretariatDaily: a daily rule over adopted decisions not completed whose update is older than 90 days, on-track included, notifies the secretariat group "No progress reported: <title>") (phpunit)
 - GIVEN an adopted motion whose last update is 100 days old and says on track
 - WHEN the daily notification run fires
 - THEN each member of the secretariat gets "No progress reported: Motie meer groen in de wijk"
