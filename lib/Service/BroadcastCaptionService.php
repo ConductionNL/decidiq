@@ -318,18 +318,29 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 */
 	private function windowAt(float $second, array $windows): ?array {
 		foreach ($windows as $window) {
-			if (is_array($window) === false || isset($window['start']) === false) {
-				continue;
-			}
-
-			$open = ($second >= (float)$window['start']);
-			if ($open === true && (isset($window['end']) === false || $second < (float)$window['end'])) {
+			if (self::covers(window: $window, second: $second) === true) {
 				return $window;
 			}
 		}
 
 		return null;
 	}//end windowAt()
+
+	/**
+	 * Whether a caption window is open at the given second (an end-less window stays open).
+	 *
+	 * @param mixed $window The window: `{start, end?}` in seconds.
+	 * @param float $second The second in the broadcast.
+	 *
+	 * @return bool True when it covers that second.
+	 *
+	 * @psalm-assert-if-true array $window
+	 */
+	private static function covers(mixed $window, float $second): bool {
+		return is_array($window) === true && isset($window['start']) === true
+			&& $second >= (float)$window['start']
+			&& (isset($window['end']) === false || $second < (float)$window['end']);
+	}//end covers()
 
 	/**
 	 * A WebVTT timestamp.

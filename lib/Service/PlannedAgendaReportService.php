@@ -148,11 +148,7 @@ class PlannedAgendaReportService {
 		$filters = [];
 		foreach ($filter as $key => $value) {
 			$key = (string)$key;
-			if ($key === '' || $key[0] === '_' || in_array($key, ['register', 'schema', 'action', 'page', 'limit'], true) === true) {
-				continue;
-			}
-
-			if ($value === null || $value === '' || $value === []) {
+			if (self::isReservedKey(key: $key) === true || self::isBlank(value: $value) === true) {
 				continue;
 			}
 
@@ -161,6 +157,28 @@ class PlannedAgendaReportService {
 
 		return $filters;
 	}//end listFilters()
+
+	/**
+	 * Whether a filter key is empty, underscore-prefixed or one of the routing keys.
+	 *
+	 * @param string $key The filter key.
+	 *
+	 * @return bool True when it is not a list filter.
+	 */
+	private static function isReservedKey(string $key): bool {
+		return $key === '' || $key[0] === '_' || in_array($key, ['register', 'schema', 'action', 'page', 'limit'], true) === true;
+	}//end isReservedKey()
+
+	/**
+	 * Whether a filter value is null, an empty string or an empty list.
+	 *
+	 * @param mixed $value The filter value.
+	 *
+	 * @return bool True when it filters nothing.
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || $value === '' || $value === [];
+	}//end isBlank()
 
 	/**
 	 * The signed-in requester.
