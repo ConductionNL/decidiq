@@ -626,24 +626,43 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @return bool True when the URL is a recognised registry consumer
 	 */
 	private function isRegistryConsumer(string $url): bool {
-		// Scheme must be https (no plain-http callbacks for security).
+		// Scheme must be https (no plain-http callbacks for security), and
+		// RFC-1918 / loopback / link-local targets are rejected (SSRF prevention).
+		$host = self::httpsHost(url: $url);
+		if ($host === '' || $this->isPrivateHost(host: $host) === true) {
+			return false;
+		}
+
+		// Fallback when the registry cannot answer: accept any HTTPS URL that
+		// isn't a private host (permissive for local/dev deployments; tighten
+		// to an explicit allowlist in prod by wiring the registry consumer check).
+		return $this->registryVerdict(url: $url) ?? true;
+	}//end isRegistryConsumer()
+
+	/**
+	 * The host of an https URL, or '' for any other URL.
+	 *
+	 * @param string $url The callback URL.
+	 *
+	 * @return string The host, or ''.
+	 */
+	private static function httpsHost(string $url): string {
 		$parsed = parse_url($url);
 		if (is_array($parsed) === false || ($parsed['scheme'] ?? '') !== 'https') {
-			return false;
+			return '';
 		}
 
-		$host = ($parsed['host'] ?? '');
-		if ($host === '') {
-			return false;
-		}
+		return (string)($parsed['host'] ?? '');
+	}//end httpsHost()
 
-		// Reject RFC-1918 / loopback / link-local targets (SSRF prevention).
-		if ($this->isPrivateHost(host: $host) === true) {
-			return false;
-		}
-
-		// Try to ask the openconnector/openregister registry whether this URL
-		// is a known consumer. Degrade gracefully if registry is absent.
+	/**
+	 * Ask the integriq registry whether this URL is a known consumer.
+	 *
+	 * @param string $url The callback URL.
+	 *
+	 * @return bool|null The registry's answer, or null when it is absent or fails.
+	 */
+	private function registryVerdict(string $url): ?bool {
 		try {
 			$registry = FleetAppId::getService($this->container, 'integriq', 'Service\\IntegrationService');
 			if ($registry !== null && method_exists($registry, 'isRegisteredConsumer') === true) {
@@ -653,14 +672,11 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 				return (bool)$registry->isRegisteredConsumer($url);
 			}
 		} catch (Throwable) {
-			// Registry unavailable — fall through to the domain allowlist.
+			// Registry unavailable: the caller falls back.
 		}
 
-		// Fallback: accept any HTTPS URL that isn't a private host (permissive
-		// for local/dev deployments; tighten to an explicit allowlist in prod
-		// by wiring the registry consumer check above).
-		return true;
-	}//end isRegistryConsumer()
+		return null;
+	}//end registryVerdict()
 
 	/**
 	 * Check whether a hostname resolves to a private / loopback / link-local

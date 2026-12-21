@@ -397,23 +397,46 @@ class ConfidentialReaders {
 			return null;
 		}
 
-		$found = $this->objectService->findAll(
-			config: ['filters' => ['register' => self::REGISTER, 'schema' => $schema]],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$config = ['filters' => ['register' => self::REGISTER, 'schema' => $schema]];
+		$found  = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
 		foreach (($found['results'] ?? $found) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true && in_array($id, self::idsOf(row: $row), true) === true) {
+			$row = self::plain(row: $row);
+			if (self::carriesId(row: $row, id: $id) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end row()
+
+	/**
+	 * A found row as a plain array when it serialises, otherwise as found.
+	 *
+	 * @param mixed $row The row as the object service returned it.
+	 *
+	 * @return mixed The row.
+	 */
+	private static function plain(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return $row->jsonSerialize();
+		}
+
+		return $row;
+	}//end plain()
+
+	/**
+	 * Whether a row is an array that carries the id among its ids.
+	 *
+	 * @param mixed  $row The row.
+	 * @param string $id  The id looked for.
+	 *
+	 * @return bool True when it does.
+	 *
+	 * @psalm-assert-if-true array $row
+	 */
+	private static function carriesId(mixed $row, string $id): bool {
+		return is_array($row) === true && in_array($id, self::idsOf(row: $row), true) === true;
+	}//end carriesId()
 
 	/**
 	 * Save a row back under its own uuid.
