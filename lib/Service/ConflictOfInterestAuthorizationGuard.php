@@ -292,21 +292,38 @@ class ConflictOfInterestAuthorizationGuard {
 	 * @return string|null The meeting UUID, or null when not linked
 	 */
 	private function meetingIdFromRelations(array $agendaItem): ?string {
-		$relations = ($agendaItem['@self']['relations'] ?? ($agendaItem['relations'] ?? []));
-		if (is_array($relations) === false) {
-			return null;
-		}
-
-		foreach ($relations as $key => $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === 'meeting') {
-				return ($relation['id'] ?? null);
-			}
-
-			if (is_string($relation) === true && $key === 'meeting') {
-				return $relation;
+		foreach (self::relationsOf(agendaItem: $agendaItem) as $key => $relation) {
+			if (self::namesMeeting(key: $key, relation: $relation) === true) {
+				return is_array($relation) === true ? ($relation['id'] ?? null) : $relation;
 			}
 		}
 
 		return null;
 	}//end meetingIdFromRelations()
+
+	/**
+	 * Whether one relations entry is the meeting link: a schema-tagged list
+	 * entry for `meeting`, or a flat `meeting` => uuid map entry.
+	 *
+	 * @param int|string $key      The entry's key.
+	 * @param mixed      $relation The entry.
+	 *
+	 * @return bool True when the entry points at the meeting.
+	 */
+	private static function namesMeeting(int|string $key, mixed $relation): bool {
+		return (is_array($relation) === true && ($relation['schema'] ?? '') === 'meeting')
+			|| (is_string($relation) === true && $key === 'meeting');
+	}//end namesMeeting()
+
+	/**
+	 * The agenda item's relations structure, or an empty list when it has none.
+	 *
+	 * @param array<string, mixed> $agendaItem The serialised agenda item
+	 *
+	 * @return array<mixed> The relations.
+	 */
+	private static function relationsOf(array $agendaItem): array {
+		$relations = ($agendaItem['@self']['relations'] ?? ($agendaItem['relations'] ?? []));
+		return is_array($relations) === true ? $relations : [];
+	}//end relationsOf()
 }//end class
