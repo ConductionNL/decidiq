@@ -143,18 +143,44 @@ class WrittenRoundAnswerer {
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
 	 */
 	public static function memberOf(array $round, string $userId): ?array {
-		if ($userId === '' || in_array($userId, (array)($round['electorateUserIds'] ?? []), true) === false) {
+		if (self::isEntitled(round: $round, userId: $userId) === false) {
 			return null;
 		}
 
 		foreach ((array)($round['electorate'] ?? []) as $member) {
-			if (is_array($member) === true && ($member['userId'] ?? null) === $userId && (string)($member['membership'] ?? '') !== '') {
+			if (self::isMemberRow(member: $member, userId: $userId) === true) {
 				return $member;
 			}
 		}
 
 		return null;
 	}//end memberOf()
+
+	/**
+	 * Whether the user id is on the round's electorate list.
+	 *
+	 * @param array<string, mixed> $round  The round
+	 * @param string               $userId The user id
+	 *
+	 * @return bool
+	 */
+	private static function isEntitled(array $round, string $userId): bool {
+		return $userId !== '' && in_array($userId, (array)($round['electorateUserIds'] ?? []), true) === true;
+	}//end isEntitled()
+
+	/**
+	 * Whether an electorate entry is the user's, with a membership.
+	 *
+	 * @param mixed  $member The electorate entry
+	 * @param string $userId The user id
+	 *
+	 * @return bool
+	 */
+	private static function isMemberRow(mixed $member, string $userId): bool {
+		return is_array($member) === true
+			&& ($member['userId'] ?? null) === $userId
+			&& (string)($member['membership'] ?? '') !== '';
+	}//end isMemberRow()
 
 	/**
 	 * The vote object of an answer, replacing the member's earlier answer.

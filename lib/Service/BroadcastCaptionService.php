@@ -318,18 +318,29 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 */
 	private function windowAt(float $second, array $windows): ?array {
 		foreach ($windows as $window) {
-			if (is_array($window) === false || isset($window['start']) === false) {
-				continue;
-			}
-
-			$open = ($second >= (float)$window['start']);
-			if ($open === true && (isset($window['end']) === false || $second < (float)$window['end'])) {
+			if ($this->windowHolds(second: $second, window: $window) === true) {
 				return $window;
 			}
 		}
 
 		return null;
 	}//end windowAt()
+
+	/**
+	 * Whether a window has opened at the second and not yet closed (no end means still open).
+	 *
+	 * @param float $second Seconds from the meeting's opening
+	 * @param mixed $window One window
+	 *
+	 * @return bool
+	 */
+	private function windowHolds(float $second, mixed $window): bool {
+		if (is_array($window) === false || isset($window['start']) === false) {
+			return false;
+		}
+
+		return $second >= (float)$window['start'] && (isset($window['end']) === false || $second < (float)$window['end']);
+	}//end windowHolds()
 
 	/**
 	 * A WebVTT timestamp.

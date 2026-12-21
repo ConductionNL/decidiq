@@ -152,4 +152,16 @@ class VoteContextReaderTest extends TestCase {
 		self::assertSame(expected: 'body-college', actual: $reader->bodyOfRound(roundId: 'r', round: ['decisionStage' => 's-1'], decision: ['meeting' => 'm-2']));
 		self::assertNull(actual: $reader->bodyOfRound(roundId: 'r', round: ['decisionStage' => 's-2'], decision: []));
 	}//end testTheBodyOfARound()
-}//end class
+
+	/**
+	 * A vote whose round reference is not a string has no round.
+	 *
+	 * @return void
+	 */
+	public function testAVoteWithANonStringRoundReferenceHasNoRound(): void {
+		$reader = $this->reader(objects: ['voting-round' => ['r-1' => ['title' => 'Round']]]);
+
+		self::assertNull(actual: $reader->roundOf(vote: ['votingRound' => 5]));
+		self::assertNull(actual: $reader->roundOf(vote: ['votingRound' => ['r-1']]));
+	}//end testAVoteWithANonStringRoundReferenceHasNoRound()
+}

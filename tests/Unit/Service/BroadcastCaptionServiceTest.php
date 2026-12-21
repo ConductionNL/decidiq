@@ -707,4 +707,24 @@ final class BroadcastCaptionServiceTest extends TestCase {
 		);
 
 	}//end service()
-}//end class
+
+	/**
+	 * A window is closed at its end second and a window with no end stays open.
+	 *
+	 * @return void
+	 */
+	public function testAWindowClosesAtItsEndAndOneWithoutAnEndStaysOpen(): void {
+		$closed = $this->service()->webVtt(
+			segments: [['startTime' => 100.0, 'endTime' => 104.0, 'text' => 'Precies op het einde.']],
+			windows: [['start' => 0, 'end' => 100, 'recordingStart' => 0]]
+		);
+		$open = $this->service()->webVtt(
+			segments: [['startTime' => 9000.0, 'endTime' => 9004.0, 'text' => 'Nog open.']],
+			windows: [['start' => 0, 'recordingStart' => 0]]
+		);
+
+		self::assertStringNotContainsString('einde', $closed);
+		self::assertStringContainsString('Nog open.', $open);
+
+	}//end testAWindowClosesAtItsEndAndOneWithoutAnEndStaysOpen()
+}

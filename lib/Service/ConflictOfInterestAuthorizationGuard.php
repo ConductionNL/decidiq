@@ -298,15 +298,42 @@ class ConflictOfInterestAuthorizationGuard {
 		}
 
 		foreach ($relations as $key => $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === 'meeting') {
-				return ($relation['id'] ?? null);
-			}
-
-			if (is_string($relation) === true && $key === 'meeting') {
-				return $relation;
+			if ($this->isMeetingRelation(key: $key, relation: $relation) === true) {
+				return $this->meetingIdOf(relation: $relation);
 			}
 		}
 
 		return null;
 	}//end meetingIdFromRelations()
+
+	/**
+	 * Whether a relation entry points at the meeting, as a schema-tagged object or under the key 'meeting'.
+	 *
+	 * @param int|string $key      The entry's key
+	 * @param mixed      $relation The entry
+	 *
+	 * @return bool
+	 */
+	private function isMeetingRelation(int|string $key, mixed $relation): bool {
+		if (is_array($relation) === true) {
+			return ($relation['schema'] ?? '') === 'meeting';
+		}
+
+		return is_string($relation) === true && $key === 'meeting';
+	}//end isMeetingRelation()
+
+	/**
+	 * The meeting id of a meeting relation entry.
+	 *
+	 * @param mixed $relation The entry
+	 *
+	 * @return string|null
+	 */
+	private function meetingIdOf(mixed $relation): ?string {
+		if (is_array($relation) === true) {
+			return ($relation['id'] ?? null);
+		}
+
+		return $relation;
+	}//end meetingIdOf()
 }//end class

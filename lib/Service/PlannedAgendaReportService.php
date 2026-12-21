@@ -147,20 +147,29 @@ class PlannedAgendaReportService {
 	public static function listFilters(array $filter): array {
 		$filters = [];
 		foreach ($filter as $key => $value) {
-			$key = (string)$key;
-			if ($key === '' || $key[0] === '_' || in_array($key, ['register', 'schema', 'action', 'page', 'limit'], true) === true) {
-				continue;
+			if (self::isListFilter(key: (string)$key, value: $value) === true) {
+				$filters[(string)$key] = $value;
 			}
-
-			if ($value === null || $value === '' || $value === []) {
-				continue;
-			}
-
-			$filters[$key] = $value;
 		}
 
 		return $filters;
 	}//end listFilters()
+
+	/**
+	 * Whether a request entry is a list filter: not a routing or paging key, not private, not empty.
+	 *
+	 * @param string $key   The entry's key
+	 * @param mixed  $value The entry's value
+	 *
+	 * @return bool
+	 */
+	private static function isListFilter(string $key, mixed $value): bool {
+		if ($key === '' || $key[0] === '_' || in_array($key, ['register', 'schema', 'action', 'page', 'limit'], true) === true) {
+			return false;
+		}
+
+		return in_array($value, [null, '', []], true) === false;
+	}//end isListFilter()
 
 	/**
 	 * The signed-in requester.
