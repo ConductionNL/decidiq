@@ -116,6 +116,9 @@ class GovernanceRoleProjectionListener implements IEventListener {
 	 * @param Event $event The dispatched event
 	 *
 	 * @return bool
+	 *
+	 * @phpstan-assert-if-true ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent $event
+	 * @psalm-assert-if-true ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent $event
 	 */
 	private static function isObjectWrite(Event $event): bool {
 		return ($event instanceof ObjectCreatedEvent)

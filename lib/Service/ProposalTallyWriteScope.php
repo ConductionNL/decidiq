@@ -83,7 +83,7 @@ final class ProposalTallyWriteScope {
 	 */
 	public static function saveProposal(object $objectService, array $proposal): mixed {
 		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'));
-		return self::run(write: fn (): mixed => $objectService->saveObject(object: $proposal, options: $options));
+		return (new self())->run(write: fn (): mixed => $objectService->saveObject(object: $proposal, options: $options));
 	}//end saveProposal()
 
 	/**
