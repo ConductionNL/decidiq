@@ -79,13 +79,13 @@ class UrgencyFieldGuardListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+		if ($this->isSave(event: $event) === false) {
 			return;
 		}
 
 		[$entity, $old] = $this->entityAndOld(event: $event);
 		$new = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->grant->isGranted(decisionId: $this->uuidOf(entity: $entity, row: $new)) === true || $this->userSession->getUser() === null) {
+		if ($this->isExempt(entity: $entity, new: $new) === true) {
 			return;
 		}
 
@@ -100,6 +100,29 @@ class UrgencyFieldGuardListener implements IEventListener {
 			$event->setModifiedData(array_merge($event->getModifiedData(), $carry));
 		}
 	}//end handle()
+
+	/**
+	 * Whether the save is exempt: an urgency grant covers it, or no user is signed in.
+	 *
+	 * @param object               $entity The entity being saved
+	 * @param array<string, mixed> $new    The payload being saved
+	 *
+	 * @return bool
+	 */
+	private function isExempt(object $entity, array $new): bool {
+		return $this->grant->isGranted(decisionId: $this->uuidOf(entity: $entity, row: $new)) === true || $this->userSession->getUser() === null;
+	}//end isExempt()
+
+	/**
+	 * Whether the event is the before-save of a create or an update.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return bool
+	 */
+	private function isSave(Event $event): bool {
+		return $event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent;
+	}//end isSave()
 
 	/**
 	 * The object being saved, and the stored payload it replaces (empty on create).

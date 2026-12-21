@@ -83,32 +83,48 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+		$saved = $this->savedRow(event: $event);
+		if ($saved === []) {
 			return;
 		}
 
-		// The new object on an update, the object on a create.
-		$entity = (new SaveGuardEvent())->entityOf(event: $event);
-		if (is_object($entity) === false) {
-			return;
-		}
-
-		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->isAnotherSchema(row: $row) === true) {
-			return;
-		}
-
-		$parentId = self::reference(value: ($row['parentItem'] ?? null));
+		$parentId = self::reference(value: ($saved['row']['parentItem'] ?? null));
 		if ($parentId === '') {
 			return;
 		}
 
-		$refusal = $this->refusal(row: $row, ids: ['own' => $this->ownId(row: $row, entity: $entity), 'parent' => $parentId]);
+		$refusal = $this->refusal(row: $saved['row'], ids: ['own' => $this->ownId(row: $saved['row'], entity: $saved['entity']), 'parent' => $parentId]);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();
 		}
 	}//end handle()
+
+	/**
+	 * The row and entity being saved, or an empty array when the event is not a save of an item.
+	 *
+	 * @param Event $event The before-save event.
+	 *
+	 * @return array{row: array<string, mixed>, entity: object}|array{} Empty when the event is not a save of an item.
+	 */
+	private function savedRow(Event $event): array {
+		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+			return [];
+		}
+
+		// The new object on an update, the object on a create.
+		$entity = (new SaveGuardEvent())->entityOf(event: $event);
+		if (is_object($entity) === false) {
+			return [];
+		}
+
+		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		if ($this->isAnotherSchema(row: $row) === true) {
+			return [];
+		}
+
+		return ['row' => $row, 'entity' => $entity];
+	}//end savedRow()
 
 	/**
 	 * The item's own id: from the row, else the entity's uuid, else ''.
