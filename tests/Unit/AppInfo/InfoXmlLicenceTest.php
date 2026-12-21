@@ -34,7 +34,10 @@ class InfoXmlLicenceTest extends TestCase {
 	 * @return \SimpleXMLElement
 	 */
 	private static function info(): \SimpleXMLElement {
-		$xml = simplexml_load_file(__DIR__ . '/../../../appinfo/info.xml');
+		// String parse, not simplexml_load_file(): under the Nextcloud bootstrap
+		// the libxml external entity loader returns null and load_file() then
+		// returns false for a well-formed info.xml (see ConnectionReportJobTest).
+		$xml = simplexml_load_string((string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml'));
 		self::assertNotFalse($xml);
 		return $xml;
 
