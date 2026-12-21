@@ -102,6 +102,20 @@ class AnnotationVisibilityService {
 			return true;
 		}
 
+		return $this->isSharedWith(annotation: $annotation, author: $author, userId: $userId);
+	}//end canRead()
+
+	/**
+	 * Whether another member's annotation is shared with the user by its
+	 * visibility: a shared faction, or taking part in the annotated meeting.
+	 *
+	 * @param array<string, mixed> $annotation The annotation row.
+	 * @param string               $author     The annotation's author.
+	 * @param string               $userId     The reading user.
+	 *
+	 * @return bool True when the visibility lets the user read it.
+	 */
+	private function isSharedWith(array $annotation, string $author, string $userId): bool {
 		$visibility = (string)($annotation['visibility'] ?? 'private');
 		if ($visibility === 'faction') {
 			return array_intersect($this->factionsOf(userId: $author), $this->factionsOf(userId: $userId)) !== [];
@@ -113,7 +127,7 @@ class AnnotationVisibilityService {
 		}
 
 		return false;
-	}//end canRead()
+	}//end isSharedWith()
 
 	/**
 	 * Refuse anyone but the author.
