@@ -175,6 +175,18 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 			return null;
 		}
 
+		return $this->findByReference(sourceApp: $sourceApp, externalReference: $externalReference);
+	}//end findBody()
+
+	/**
+	 * The body that source app and external reference name, or null.
+	 *
+	 * @param string $sourceApp         The source app.
+	 * @param string $externalReference The reference in that app.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function findByReference(string $sourceApp, string $externalReference): ?array {
 		$rows = $this->store->findAll(
 			schema: self::SCHEMA_BODY,
 			filters: ['sourceApp' => $sourceApp, 'externalReference' => $externalReference],
@@ -189,8 +201,7 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 		}
 
 		return null;
-
-	}//end findBody()
+	}//end findByReference()
 
 	/**
 	 * The roster of one body: one entry per membership, with the person's uid.
