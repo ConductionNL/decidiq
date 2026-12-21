@@ -65,32 +65,6 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const STATUS_FAILED = 'failed';
 
 	/**
-	 * The task-row shape of a step that waits on a committee, not a person.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const UNTASKED_ROW = [
-		'uuid'       => '',
-		'run'        => '',
-		'flow'       => '',
-		'node'       => '',
-		'title'      => '',
-		'assignee'   => '',
-		'dueAt'      => '',
-		'terminal'   => false,
-		'outcome'    => '',
-		'decidedBy'  => '',
-		'decidedAt'  => '',
-		'comment'    => '',
-		'lapsed'     => false,
-		'createdAt'  => '',
-		'candidates' => [],
-		'outcomes'   => [],
-		'waitingOn'  => 'committee',
-		'agendaItem' => '',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container   Resolves OpenRegister's flow services.
@@ -382,10 +356,11 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			return [];
 		}
 
-		$at = $this->runAt(run: $run, flow: $flow);
+		$rows = new CommitteeStepRows();
+		$at   = $this->runAt(run: $run, flow: $flow);
 		return array_map(
-			fn (string $node): array => self::committeeRow(at: $at, node: $node),
-			self::untaskedSteps(run: $run, openNodes: $openNodes)
+			fn (string $node): array => $rows->row(at: $at, node: $node),
+			$rows->untaskedSteps(run: $run, openNodes: $openNodes)
 		);
 	}//end waitingStepsOfRun()
 
@@ -407,26 +382,6 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	}//end runAt()
 
 	/**
-	 * The approval steps a run holds a token on that have no open task.
-	 *
-	 * @param object             $run       The flow run.
-	 * @param array<string,bool> $openNodes The `run|node` keys that have an open task.
-	 *
-	 * @return list<string> The step node ids.
-	 */
-	private static function untaskedSteps(object $run, array $openNodes): array {
-		$runId = (string)$run->getUuid();
-		$steps = [];
-		foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
-			if (self::isUntaskedStep(node: (string)$node, hasTask: isset($openNodes[$runId.'|'.$node])) === true) {
-				$steps[] = (string)$node;
-			}
-		}
-
-		return $steps;
-	}//end untaskedSteps()
-
-	/**
 	 * The run's flow when it is an approval-route flow, else null.
 	 *
 	 * @param object $run The flow run.
@@ -441,40 +396,6 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 
 		return $flow;
 	}//end approvalFlowOf()
-
-	/**
-	 * Whether a marked node is an approval step that waits without a task.
-	 *
-	 * @param string $node    The node id.
-	 * @param bool   $hasTask Whether the run has an open task on it.
-	 *
-	 * @return bool True for a `step-<n>-<m>` node with no open task.
-	 */
-	private static function isUntaskedStep(string $node, bool $hasTask): bool {
-		return $hasTask === false && preg_match('/^step-\d+-\d+$/', $node) === 1;
-	}//end isUntaskedStep()
-
-	/**
-	 * One waiting committee step, in the shape of a task row.
-	 *
-	 * @param array<string, mixed> $at   The run, its flow name, node labels and resume state.
-	 * @param string               $node The step's node id.
-	 *
-	 * @return array<string, mixed> The row.
-	 */
-	private static function committeeRow(array $at, string $node): array {
-		$resume = (array)($at['resume'][$node] ?? []);
-		return array_replace(
-			self::UNTASKED_ROW,
-			[
-				'run'        => $at['run'],
-				'flow'       => $at['flow'],
-				'node'       => $node,
-				'title'      => (string)($at['labels'][$node] ?? ''),
-				'agendaItem' => (string)($resume['agendaItem'] ?? ''),
-			]
-		);
-	}//end committeeRow()
 
 	/**
 	 * A run's flow entity, or null when it is gone.
