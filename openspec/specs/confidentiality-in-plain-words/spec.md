@@ -12,6 +12,7 @@ Restricting what an organisation circulates is named for what it is, and the gro
 The app SHALL NOT declare a schema named in one country's word for something every organisation does.
 
 #### Scenario: A company restricts a board paper
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsCommitmentConfidentialityRegisterTest.php (testACompanyRestrictsABoardPaper: the restriction fits confidentiality-restriction and the geheimhouding schemas are inactive) (phpunit)
 
 - **WHEN** a board restricts circulation of a paper on a stated ground
 - **THEN** it is a confidentiality restriction, and no Dutch-named schema is involved
@@ -23,6 +24,7 @@ The app SHALL NOT declare a schema named in one country's word for something eve
 The schema already declares grounds to be data rather than code, and an enum of one country's statutes contradicts that.
 
 #### Scenario: An organisation groups grounds its own way
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsCommitmentConfidentialityRegisterTest.php (testAnOrganisationGroupsGroundsItsOwnWay: category is a free string, an undeclared term validates) (phpunit)
 
 - **WHEN** an organisation classifies a ground in its own terms
 - **THEN** it records that term, without the app declaring it first

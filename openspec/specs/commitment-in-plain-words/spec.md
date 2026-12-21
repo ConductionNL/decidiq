@@ -14,6 +14,7 @@ It SHALL use a qualified slug, because schema slugs are global on a shared OpenR
 The app SHALL NOT declare a schema named in one country's word for something every organisation does.
 
 #### Scenario: A works council records a promise from the board
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsCommitmentConfidentialityRegisterTest.php (testAWorksCouncilRecordsAPromiseFromTheBoard: the promise fits governance-commitment and toezegging is inactive) (phpunit)
 
 - **WHEN** a director promises the works council a figure at a meeting
 - **THEN** it is a commitment, and no Dutch-named schema is involved
