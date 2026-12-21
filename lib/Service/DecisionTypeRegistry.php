@@ -123,23 +123,11 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	public function setTypes(array $types): array {
 		$clean = [];
 		foreach ($types as $type) {
-			if (is_string($type) === false) {
-				throw new InvalidArgumentException($this->translate(text: 'Every decision type must be text.'));
+			$valid = $this->validType(type: $type);
+			if ($valid !== null) {
+				$clean[] = $valid;
 			}
-
-			$type = trim($type);
-			if ($type === '') {
-				continue;
-			}
-
-			if (preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $type) !== 1) {
-				throw new InvalidArgumentException(
-					$this->translate(text: '"%s" is not a valid decision type. Use lowercase letters, digits and hyphens.', parameters: [$type])
-				);
-			}
-
-			$clean[] = $type;
-		}//end foreach
+		}
 
 		$clean = array_values(array_unique($clean));
 		if ($clean === []) {
@@ -151,6 +139,34 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 		return $clean;
 
 	}//end setTypes()
+
+	/**
+	 * One submitted decision type, trimmed; null for a blank entry.
+	 *
+	 * @param mixed $type The submitted entry.
+	 *
+	 * @return string|null The type.
+	 *
+	 * @throws InvalidArgumentException When the entry is not text or not a valid slug.
+	 */
+	private function validType(mixed $type): ?string {
+		if (is_string($type) === false) {
+			throw new InvalidArgumentException($this->translate(text: 'Every decision type must be text.'));
+		}
+
+		$type = trim($type);
+		if ($type === '') {
+			return null;
+		}
+
+		if (preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $type) !== 1) {
+			throw new InvalidArgumentException(
+				$this->translate(text: '"%s" is not a valid decision type. Use lowercase letters, digits and hyphens.', parameters: [$type])
+			);
+		}
+
+		return $type;
+	}//end validType()
 
 	/**
 	 * Whether a decisionType is part of the configured vocabulary.
