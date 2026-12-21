@@ -23,11 +23,13 @@ The `assoc` organisatie_modus SHALL render the surface as *Kascommissie verklari
 The agenda rule SHALL keep `kascommissie` and `kascontrole` as synonyms so Dutch agendas still match, while its label reads generically.
 
 #### Scenario: An association still reads its own word
+@e2e exclude the label map, not a page state; proven by tests/vitest/genericAuditStatementWords.spec.js (an association still reads its own word: the Audit statements surface resolves to Kascommissie verklaringen in assoc mode only) (vitest)
 
 - **WHEN** the tenant's organisatie_modus is `assoc`
 - **THEN** the surface is labelled Kascommissie verklaringen
 
 #### Scenario: A Dutch agenda still matches
+@e2e exclude the agenda rule, not a page state; proven by tests/vitest/genericAuditStatementWords.spec.js (a Dutch agenda still matches: an item titled kascontrole satisfies the statutory audit-committee item) (vitest)
 
 - **WHEN** an agenda item is titled "kascontrole"
 - **THEN** the statutory audit-committee item is recognised as present
