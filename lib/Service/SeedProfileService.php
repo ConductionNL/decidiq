@@ -245,12 +245,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		$version  = $this->appManager->getAppVersion(AppIdentity::APP_ID);
 		$import   = static fn (): mixed => (new OpenRegisterAppImport())->run(
 			importer: $importer,
-			import: [
-				'appId'   => AppIdentity::APP_ID . '.profile.' . $profileId,
-				'data'    => $data,
-				'version' => $version,
-				'force'   => true,
-			]
+			import: ['appId' => AppIdentity::APP_ID . '.profile.' . $profileId, 'data' => $data, 'version' => $version, 'force' => true]
 		);
 
 		// The set's own urgent decisions pass the urgency field guard while it

@@ -358,12 +358,8 @@ class SettingsService implements SettingsServiceInterface {
 		$version    = $this->configVersion(configData: $configData, fragmentSig: $fragmentSig);
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Service\ConfigurationService');
-		return $this->importResult(
-			result: $this->importIntoOpenRegister(
-				importer: $configurationService,
-				import: ['appId' => AppIdentity::APP_ID, 'data' => $configData, 'version' => $version, 'force' => $force]
-			)
-		);
+		$import = ['appId' => AppIdentity::APP_ID, 'data' => $configData, 'version' => $version, 'force' => $force];
+		return $this->importResult(result: $this->importIntoOpenRegister(importer: $configurationService, import: $import));
 	}//end importMergedConfig()
 
 	/**
