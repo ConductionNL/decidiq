@@ -394,21 +394,20 @@ class ApprovalRouteStepMapper {
 
 		usort(
 			$steps,
-			static function (mixed $first, mixed $second): int {
-				$orderOfFirst = 0;
-				if (is_array($first) === true) {
-					$orderOfFirst = (int)($first['order'] ?? 0);
-				}
-
-				$orderOfSecond = 0;
-				if (is_array($second) === true) {
-					$orderOfSecond = (int)($second['order'] ?? 0);
-				}
-
-				return ($orderOfFirst <=> $orderOfSecond);
-			}
+			static fn(mixed $first, mixed $second): int => (self::orderOf(step: $first) <=> self::orderOf(step: $second))
 		);
 
+		return $this->namedActors(steps: $steps);
+	}//end actorsOf()
+
+	/**
+	 * The non-empty actors the steps name, in the order given.
+	 *
+	 * @param array<int|string, mixed> $steps The steps.
+	 *
+	 * @return array<int, string> The actors.
+	 */
+	private function namedActors(array $steps): array {
 		$actors = [];
 		foreach ($steps as $step) {
 			if (is_array($step) === true && trim((string)($step['actor'] ?? '')) !== '') {
@@ -417,6 +416,21 @@ class ApprovalRouteStepMapper {
 		}
 
 		return $actors;
-	}//end actorsOf()
+	}//end namedActors()
+
+	/**
+	 * The order a step declares, 0 when it declares none.
+	 *
+	 * @param mixed $step One step of an ad-hoc route.
+	 *
+	 * @return int The order.
+	 */
+	private static function orderOf(mixed $step): int {
+		if (is_array($step) === false) {
+			return 0;
+		}
+
+		return (int)($step['order'] ?? 0);
+	}//end orderOf()
 
 }//end class

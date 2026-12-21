@@ -85,23 +85,68 @@ class AuthorityHolders {
 			return ['readable' => true, 'authorities' => []];
 		}
 
-		$moment = ($moment ?? new DateTimeImmutable());
-		$rules  = new AllocationInForce(store: $this->store);
-		$naming = new DelegatedAuthorityCheck(store: $this->store, groups: $this->groups);
-		$held   = [];
-		foreach ($rows as $row) {
-			$acts = $rules->acts(row: $row);
-			if ($acts === [] || $naming->namesActor(row: $row, actor: $actor) === false) {
-				continue;
-			}
+		$context = $this->contextFor(actor: $actor, moment: ($moment ?? new DateTimeImmutable()));
 
-			if ($rules->inForce(row: $row, moment: $moment) === true) {
-				$held[] = $this->describe(row: $row, acts: $acts, rules: $rules);
+		return ['readable' => true, 'authorities' => $this->authoritiesIn(rows: $rows, context: $context)];
+	}//end heldBy()
+
+	/**
+	 * The actor, the moment and the two rule objects one lookup shares.
+	 *
+	 * @param string            $actor  The Nextcloud account.
+	 * @param DateTimeImmutable $moment The moment.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function contextFor(string $actor, DateTimeImmutable $moment): array {
+		return [
+			'actor'  => $actor,
+			'moment' => $moment,
+			'rules'  => new AllocationInForce(store: $this->store),
+			'naming' => new DelegatedAuthorityCheck(store: $this->store, groups: $this->groups),
+		];
+	}//end contextFor()
+
+	/**
+	 * The authorities the rows give the context's actor now.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    The allocation rows.
+	 * @param array<string, mixed>             $context The lookup context.
+	 *
+	 * @return array<int, array<string, mixed>> The described authorities.
+	 */
+	private function authoritiesIn(array $rows, array $context): array {
+		$held = [];
+		foreach ($rows as $row) {
+			$authority = $this->authorityHeld(row: $row, context: $context);
+			if ($authority !== null) {
+				$held[] = $authority;
 			}
 		}
 
-		return ['readable' => true, 'authorities' => $held];
-	}//end heldBy()
+		return $held;
+	}//end authoritiesIn()
+
+	/**
+	 * The authority one row gives the actor, or null when it gives none now.
+	 *
+	 * @param array<string, mixed> $row     The allocation row.
+	 * @param array<string, mixed> $context The actor, the moment and the two rule objects.
+	 *
+	 * @return array<string, mixed>|null The described authority.
+	 */
+	private function authorityHeld(array $row, array $context): ?array {
+		$acts = $context['rules']->acts(row: $row);
+		if ($acts === [] || $context['naming']->namesActor(row: $row, actor: $context['actor']) === false) {
+			return null;
+		}
+
+		if ($context['rules']->inForce(row: $row, moment: $context['moment']) === false) {
+			return null;
+		}
+
+		return $this->describe(row: $row, acts: $acts, rules: $context['rules']);
+	}//end authorityHeld()
 
 	/**
 	 * The accounts, groups and delegations that cover the act (REQ-DMR-012).
