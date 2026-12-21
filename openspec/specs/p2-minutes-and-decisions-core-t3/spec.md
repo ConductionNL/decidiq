@@ -141,6 +141,9 @@ The system SHALL automatically run the `ActionItemExtractor` service when a Minu
 - **THEN** the system SHALL create a CalDAV VTODO with `SUMMARY: "griffier publiceert besluit vóór 22 januari"`, `STATUS: NEEDS-ACTION`, and `X-DECIDESK-MEETING-UID` set to the meeting's CalDAV UID
 
 #### Scenario: Extraction preview before VTODO creation
+
+@e2e exclude a service preview with no screen of its own; proven by tests/Unit/Service/MinutesWorkflowServiceTest.php (testExtractionPreviewOnSubmittedMinutesWritesNothing: the preview of minutes in review returns the candidates and saves nothing; testSaveExtractedActionItemsPersistsOnDraftMinutes: only the confirmed list is written). Action items are OpenRegister objects now, not CalDAV VTODOs (phpunit)
+
 - **GIVEN** a Minutes object with `lifecycle: submitted` containing extractable action items
 - **WHEN** the clerk selects "Actiepunten voorvertonen" before approving
 - **THEN** the system SHALL display the list of to-be-created ActionItems WITHOUT creating any VTODOs, allowing the clerk to edit or remove items before committing

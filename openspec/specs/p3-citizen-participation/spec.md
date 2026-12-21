@@ -205,6 +205,9 @@ When staff publish a closed round's results (`POST /api/participation/budgets/{b
 - **THEN** it holds the ranked proposals, each with `allocatedAmount` and whether it is funded
 
 #### Scenario: Results withheld before publication
+
+@e2e exclude no screen of its own, the public reads the round through OpenRegister; proven by tests/Unit/Settings/ParticipatoryBudgetResultsRegisterTest.php (testResultsWithheldBeforePublication: the only public read rule matches publicationDate <= now, and neither publicationDate nor resultsSummary has a default) and tests/Unit/Service/ParticipationPublicationServiceEdgesTest.php (testPublishBudgetResultsRoutesToTheBodysCatalog: publishing is what writes the summary and sets resultsPublished) (phpunit)
+
 - **WHEN** `resultsPublished = false`
 - **THEN** no published result summary exists, so the public reads none
 
@@ -491,10 +494,16 @@ The `Meeting` schema definition in `decidesk_register.json` SHALL include `isPub
 - **THEN** it appears in `GET /api/citizens/meetings/calendar` response
 
 #### Scenario: Non-public meeting hidden from citizens
+
+@e2e exclude a server-side visibility rule; the anonymous meeting surface is the public ORI events feed (there is no /api/citizens/ route). Proven by tests/Unit/Service/OriMeetingVisibilityTest.php (testAMeetingNotMarkedPublicIsWithheld: isPublic false, absent or not a boolean is withheld in any state) and tests/Unit/Controller/OriControllerTest.php (testEventsListsPublicMeetingsLeftDraft: the list asks only for isPublic true; testShowEventByTheSameRule: a non-public meeting by id answers 404) (phpunit)
+
 - **WHEN** a meeting has `isPublic: false` (or the field is absent on an existing meeting)
 - **THEN** it does NOT appear in any `/api/citizens/` endpoint
 
 #### Scenario: Existing meetings default to non-public
+
+@e2e exclude a server-side visibility rule; proven by tests/Unit/Service/OriMeetingVisibilityTest.php (testAMeetingNotMarkedPublicIsWithheld: a meeting with no isPublic field is withheld, so an upgraded meeting stays staff-only) (phpunit)
+
 - **WHEN** Decidiq is upgraded and existing Meeting objects have no `isPublic` field
 - **THEN** those meetings behave as `isPublic: false` (staff-only) — no change in behavior
 
