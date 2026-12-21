@@ -253,7 +253,7 @@ class ConfidentialityRatifier {
 
 		$scope = ['body' => $bodyId, 'from' => $this->time->getDateTime()->format('Y-m-d'), 'until' => '9999-12-31'];
 
-		return NextOpenMeeting::pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]), scope: $scope);
+		return (new NextOpenMeeting())->pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]), scope: $scope);
 	}//end nextMeeting()
 
 	/**

@@ -187,18 +187,33 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 				continue;
 			}
 
-			$own    = (is_array($schema['authorization'] ?? null) === true);
 			$rows[] = [
 				'slug'      => (string) ($schema['slug'] ?? $key),
 				'title'     => (string) ($schema['title'] ?? $key),
-				'inherited' => ($own === false),
-				'rules'     => $this->rulesOf(block: ($own === true) ? $schema['authorization'] : $baseline),
+				'inherited' => (is_array($schema['authorization'] ?? null) === false),
+				'rules'     => $this->rulesOf(block: self::blockOf(schema: $schema, baseline: $baseline)),
 			];
 		}
 
 		usort($rows, static fn (array $left, array $right): int => strcmp($left['title'], $right['title']));
 		return $rows;
 	}//end overview()
+
+	/**
+	 * The schema's own authorization block, or the register baseline it inherits.
+	 *
+	 * @param array<string, mixed> $schema   The schema.
+	 * @param array<string, mixed> $baseline The register's baseline block.
+	 *
+	 * @return array<string, mixed> The block in force.
+	 */
+	private static function blockOf(array $schema, array $baseline): array {
+		if (is_array($schema['authorization'] ?? null) === true) {
+			return $schema['authorization'];
+		}
+
+		return $baseline;
+	}//end blockOf()
 
 	/**
 	 * The described rules of one authorization block, per action.
