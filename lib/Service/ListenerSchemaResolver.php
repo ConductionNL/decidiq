@@ -239,7 +239,11 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 			return '';
 		}
 
-		return is_scalar($value) === true ? (string)$value : '';
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return (string)$value;
 	}//end scalarOf()
 
 	/**

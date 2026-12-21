@@ -165,7 +165,11 @@ class VotingReminderAudience {
 	 * @return string|null The ballot owner's participant UUID, or null when not recorded
 	 */
 	private function ballotOwnerId(array $vote): ?string {
-		$wantedType = (($vote['isProxy'] ?? false) === true) ? 'delegator' : null;
+		$wantedType = null;
+		if (($vote['isProxy'] ?? false) === true) {
+			$wantedType = 'delegator';
+		}
+
 		foreach (self::relationsOf(vote: $vote) as $relation) {
 			if (self::isParticipantOfType(relation: $relation, type: $wantedType) === true) {
 				return $this->refId(ref: $relation);
@@ -184,7 +188,11 @@ class VotingReminderAudience {
 	 */
 	private static function relationsOf(array $vote): array {
 		$relations = ($vote['relations'] ?? ($vote['@self']['relations'] ?? []));
-		return is_array($relations) === true ? $relations : [];
+		if (is_array($relations) === false) {
+			return [];
+		}
+
+		return $relations;
 	}//end relationsOf()
 
 	/**

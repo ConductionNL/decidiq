@@ -120,7 +120,11 @@ class VoteContextReader {
 			}
 		}
 
-		return is_string($roundId) === true ? $roundId : '';
+		if (is_string($roundId) === false) {
+			return '';
+		}
+
+		return $roundId;
 	}//end roundIdOf()
 
 	/**

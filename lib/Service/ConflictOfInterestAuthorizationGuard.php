@@ -294,7 +294,7 @@ class ConflictOfInterestAuthorizationGuard {
 	private function meetingIdFromRelations(array $agendaItem): ?string {
 		foreach (self::relationsOf(agendaItem: $agendaItem) as $key => $relation) {
 			if (self::namesMeeting(key: $key, relation: $relation) === true) {
-				return is_array($relation) === true ? ($relation['id'] ?? null) : $relation;
+				return self::idOfRelation(relation: $relation);
 			}
 		}
 
@@ -324,6 +324,25 @@ class ConflictOfInterestAuthorizationGuard {
 	 */
 	private static function relationsOf(array $agendaItem): array {
 		$relations = ($agendaItem['@self']['relations'] ?? ($agendaItem['relations'] ?? []));
-		return is_array($relations) === true ? $relations : [];
+		if (is_array($relations) === false) {
+			return [];
+		}
+
+		return $relations;
 	}//end relationsOf()
+
+	/**
+	 * The meeting id a meeting relation carries: the list entry's `id`, or the flat value itself.
+	 *
+	 * @param array<string, mixed>|string $relation The meeting relation.
+	 *
+	 * @return string|null The meeting UUID, or null.
+	 */
+	private static function idOfRelation(array|string $relation): ?string {
+		if (is_array($relation) === true) {
+			return ($relation['id'] ?? null);
+		}
+
+		return $relation;
+	}//end idOfRelation()
 }//end class

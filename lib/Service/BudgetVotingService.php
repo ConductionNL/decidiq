@@ -556,7 +556,11 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			return self::nonEmpty(id: ($flat['id'] ?? $flat['uuid'] ?? null));
 		}
 
-		return is_string($flat) === true ? self::nonEmpty(id: $flat) : null;
+		if (is_string($flat) === false) {
+			return null;
+		}
+
+		return self::nonEmpty(id: $flat);
 	}//end flatBudgetId()
 
 	/**
@@ -567,6 +571,10 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 * @return string|null The id, or null.
 	 */
 	private static function nonEmpty(mixed $id): ?string {
-		return ($id === null || $id === '') ? null : (string)$id;
+		if ($id === null || $id === '') {
+			return null;
+		}
+
+		return (string)$id;
 	}//end nonEmpty()
 }//end class

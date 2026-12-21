@@ -122,9 +122,13 @@ final class UrgencyPolicyValidator {
 			return [];
 		}
 
-		$bounds = is_array($bounds) === true ? $bounds : [];
-		$min    = ($bounds['min'] ?? null);
-		$max    = ($bounds['max'] ?? null);
+		$min = null;
+		$max = null;
+		if (is_array($bounds) === true) {
+			$min = ($bounds['min'] ?? null);
+			$max = ($bounds['max'] ?? null);
+		}
+
 		if (self::areWholeHours(min: $min, max: $max) === false) {
 			return ['urgencyPolicy.responseDeadlineHours must be {min, max} in whole hours, 0 or more.'];
 		}

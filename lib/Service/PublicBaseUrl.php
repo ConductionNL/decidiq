@@ -126,7 +126,11 @@ final class PublicBaseUrl {
 	 * @return string The suffix.
 	 */
 	private static function portSuffix(string $scheme, ?int $port): string {
-		$default = ($scheme === 'http') ? 80 : 443;
+		$default = 443;
+		if ($scheme === 'http') {
+			$default = 80;
+		}
+
 		if ($port !== null && $port !== $default) {
 			return ':'.$port;
 		}
