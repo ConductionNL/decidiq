@@ -238,7 +238,7 @@ class ExpeditedRoundService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
 	 */
 	private static function deadlineHours(array $policy, mixed $hours): ?int {
-		if (is_int($hours) === false && (is_string($hours) === false || preg_match('/^\d+$/', $hours) !== 1)) {
+		if (self::isWholeNumber(hours: $hours) === false) {
 			return null;
 		}
 
@@ -252,6 +252,17 @@ class ExpeditedRoundService {
 	}//end deadlineHours()
 
 	/**
+	 * Whether a deadline is a whole number of hours: an int or a digits-only string.
+	 *
+	 * @param mixed $hours The posted deadline.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isWholeNumber(mixed $hours): bool {
+		return is_int($hours) === true || (is_string($hours) === true && preg_match('/^\d+$/', $hours) === 1);
+	}//end isWholeNumber()
+
+	/**
 	 * The decisive stage the round belongs to: the first one not yet decided or skipped.
 	 *
 	 * @param object $objectService OpenRegister's object service.
@@ -261,12 +272,9 @@ class ExpeditedRoundService {
 	 */
 	private function decisiveStage(object $objectService, string $decisionId): ?array {
 		$result = $objectService->findAll(['filters' => ['register' => 'decidiq', 'schema' => 'decision-stage', 'decision' => $decisionId]]);
-		if (is_array($result) === true && isset($result['results']) === true) {
-			$result = $result['results'];
-		}
 
 		$found = null;
-		foreach ((array)$result as $item) {
+		foreach (self::resultsOf(result: $result) as $item) {
 			$stage = self::rowOf(item: $item);
 			if (self::isOpenDecisive(stage: $stage) === true && self::precedes(stage: $stage, found: $found) === true) {
 				$found = $stage;
@@ -275,6 +283,21 @@ class ExpeditedRoundService {
 
 		return $found;
 	}//end decisiveStage()
+
+	/**
+	 * The rows of a findAll() answer, paged (`results`) or plain.
+	 *
+	 * @param mixed $result The answer.
+	 *
+	 * @return array<mixed> The rows.
+	 */
+	private static function resultsOf(mixed $result): array {
+		if (is_array($result) === true && isset($result['results']) === true) {
+			return (array)$result['results'];
+		}
+
+		return (array)$result;
+	}//end resultsOf()
 
 	/**
 	 * A findAll() item as an array, whether it came back as an entity or a row.

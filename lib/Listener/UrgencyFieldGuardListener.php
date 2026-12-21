@@ -141,22 +141,45 @@ class UrgencyFieldGuardListener implements IEventListener {
 		$carry = [];
 		foreach (UrgencyDeclarationService::URGENCY_FIELDS as $field) {
 			if (array_key_exists($field, $new) === false) {
-				if (array_key_exists($field, $old) === true) {
-					$carry[$field] = $old[$field];
-				}
-
+				$carry += self::carryOver(field: $field, old: $old);
 				continue;
 			}
 
-			$unchanged = $new[$field] === ($old[$field] ?? null)
-				|| (self::isEmpty(value: $new[$field]) === true && self::isEmpty(value: ($old[$field] ?? null)) === true);
-			if ($unchanged === false) {
+			if (self::isUnchanged(new: $new[$field], old: ($old[$field] ?? null)) === false) {
 				return null;
 			}
 		}
 
 		return $carry;
 	}//end carried()
+
+	/**
+	 * The stored value of a field the write left out, so it is carried over.
+	 *
+	 * @param string               $field The urgency field.
+	 * @param array<string, mixed> $old   The stored object.
+	 *
+	 * @return array<string, mixed> `[field => stored value]`, or [] when nothing is stored.
+	 */
+	private static function carryOver(string $field, array $old): array {
+		if (array_key_exists($field, $old) === true) {
+			return [$field => $old[$field]];
+		}
+
+		return [];
+	}//end carryOver()
+
+	/**
+	 * Whether a written urgency value equals the stored one (two empties count as equal).
+	 *
+	 * @param mixed $new The written value.
+	 * @param mixed $old The stored value.
+	 *
+	 * @return bool True when it is unchanged.
+	 */
+	private static function isUnchanged(mixed $new, mixed $old): bool {
+		return $new === $old || (self::isEmpty(value: $new) === true && self::isEmpty(value: $old) === true);
+	}//end isUnchanged()
 
 	/**
 	 * Whether a field value says nothing: absent, null, false or an empty string.

@@ -146,10 +146,10 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$stored = $this->store->save(
 			schema: self::SCHEMA_ROUTE,
 			object: $payload,
-			uuid: $this->idOf(row: ($existing ?? [])),
+			uuid: (new ObjectRef())->idOrNull(row: ($existing ?? [])),
 		);
 
-		$routeId = $this->idOf(row: $stored);
+		$routeId = (new ObjectRef())->idOrNull(row: $stored);
 		if ($routeId === null) {
 			throw new RuntimeException('OpenRegister returned an approval route with no id');
 		}
@@ -525,22 +525,5 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		return null;
 
 	}//end findRoute()
-
-	/**
-	 * Read an object's id out of either shape OpenRegister returns.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string|null The id, or null when absent.
-	 */
-	private function idOf(array $row): ?string {
-		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
-		if ($id === '') {
-			return null;
-		}
-
-		return $id;
-
-	}//end idOf()
 
 }//end class

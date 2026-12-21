@@ -332,16 +332,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md
 	 */
 	private function refuseUncleanProposal(ObjectCreatingEvent $event, array $row): void {
-		// A missing status is left to the schema, which requires one.
-		$clean = (array_key_exists('status', $row) === false || (string)$row['status'] === 'submitted');
-		foreach (['votesFor', 'votesAgainst'] as $field) {
-			$value = ($row[$field] ?? null);
-			if ($value !== null && $value !== '' && (is_numeric($value) === false || (float)$value !== 0.0)) {
-				$clean = false;
-			}
-		}
-
-		if ($clean === true) {
+		if (self::isClean(row: $row) === true) {
 			return;
 		}
 
@@ -349,6 +340,35 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		$event->stopPropagation();
 
 	}//end refuseUncleanProposal()
+
+	/**
+	 * Whether a new budget proposal is submitted (or leaves the status to the schema) and carries no votes.
+	 *
+	 * @param array<string, mixed> $row The proposal as created.
+	 *
+	 * @return bool True when it is clean.
+	 */
+	private static function isClean(array $row): bool {
+		foreach (['votesFor', 'votesAgainst'] as $field) {
+			if (self::isNonZero(value: ($row[$field] ?? null)) === true) {
+				return false;
+			}
+		}
+
+		// A missing status is left to the schema, which requires one.
+		return array_key_exists('status', $row) === false || (string)$row['status'] === 'submitted';
+	}//end isClean()
+
+	/**
+	 * Whether a vote count is given and is not zero.
+	 *
+	 * @param mixed $value The vote count.
+	 *
+	 * @return bool True when it counts votes.
+	 */
+	private static function isNonZero(mixed $value): bool {
+		return $value !== null && $value !== '' && (is_numeric($value) === false || (float)$value !== 0.0);
+	}//end isNonZero()
 
 	/**
 	 * Reject the create: set a descriptive error and stop propagation so
@@ -413,12 +433,40 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
 	private function resolveParentId(array $row, array $constraint): string {
-		$field = (string)($constraint['field'] ?? '');
-		if ($field !== '' && is_string($row[$field] ?? null) === true && (string)$row[$field] !== '') {
-			return (string)$row[$field];
+		$fromField = self::fieldValue(row: $row, field: (string)($constraint['field'] ?? ''));
+		if ($fromField !== '') {
+			return $fromField;
 		}
 
-		$parentSchema = (string)($constraint['parentSchema'] ?? '');
+		return self::relationParent(row: $row, parentSchema: (string)($constraint['parentSchema'] ?? ''));
+	}//end resolveParentId()
+
+	/**
+	 * The row's string value of the constraint's field, or ''.
+	 *
+	 * @param array<string, mixed> $row   The row.
+	 * @param string               $field The field name, or ''.
+	 *
+	 * @return string The value, or ''.
+	 */
+	private static function fieldValue(array $row, string $field): string {
+		$value = ($row[$field] ?? null);
+		if ($field !== '' && is_string($value) === true) {
+			return $value;
+		}
+
+		return '';
+	}//end fieldValue()
+
+	/**
+	 * The id of the row's first relation to the parent schema, or ''.
+	 *
+	 * @param array<string, mixed> $row          The row.
+	 * @param string               $parentSchema The parent schema slug.
+	 *
+	 * @return string The parent id, or ''.
+	 */
+	private static function relationParent(array $row, string $parentSchema): string {
 		foreach ((array)($row['relations'] ?? []) as $relation) {
 			if (is_array($relation) === true
 				&& ($relation['schema'] ?? '') === $parentSchema
@@ -429,7 +477,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		}
 
 		return '';
-	}//end resolveParentId()
+	}//end relationParent()
 
 	/**
 	 * Fetch the parent object and confirm it satisfies the constraint's

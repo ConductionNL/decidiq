@@ -70,10 +70,36 @@ class ChecklistProgress {
 	public function refusal(array $record, ?array $stored): ?string {
 		$before = (string)($stored['lifecycle'] ?? '');
 		$after  = (string)($record['lifecycle'] ?? '');
+
+		return self::finalStateRefusal(before: $before, after: $after)
+			?? $this->openStepsRefusal(record: $record, after: $after);
+	}//end refusal()
+
+	/**
+	 * Why a record in a final state may not move, or null.
+	 *
+	 * @param string $before The stored lifecycle state.
+	 * @param string $after  The written lifecycle state.
+	 *
+	 * @return string|null The refusal, or null.
+	 */
+	private static function finalStateRefusal(string $before, string $after): ?string {
 		if (in_array($before, self::FINAL_STATES, true) === true && $after !== $before) {
 			return sprintf('This record is %s and its state no longer changes.', $before);
 		}
 
+		return null;
+	}//end finalStateRefusal()
+
+	/**
+	 * Why a record may not be completed while mandatory steps are open, or null.
+	 *
+	 * @param array<string, mixed> $record The record as written.
+	 * @param string               $after  The written lifecycle state.
+	 *
+	 * @return string|null The refusal, or null.
+	 */
+	private function openStepsRefusal(array $record, string $after): ?string {
 		if ($after !== 'completed') {
 			return null;
 		}
@@ -84,7 +110,7 @@ class ChecklistProgress {
 		}
 
 		return 'This record cannot be completed while mandatory steps are open: '.implode(', ', $open).'.';
-	}//end refusal()
+	}//end openStepsRefusal()
 
 	/**
 	 * The titles of the mandatory steps that are not completed.

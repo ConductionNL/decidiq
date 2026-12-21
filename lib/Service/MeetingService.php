@@ -260,25 +260,31 @@ class MeetingService implements MeetingServiceInterface {
 	 *
 	 * @param string $bodyId The body.
 	 *
-	 * @return mixed The body's data; anything but an array means unreadable.
+	 * @return array<string, mixed>|null The body's data, or null when it is unreadable.
 	 */
-	private function bodyData(string $bodyId): mixed {
+	private function bodyData(string $bodyId): ?array {
 		try {
-			return $this->objectService->find(id: $bodyId)?->getObject();
+			$data = $this->objectService->find(id: $bodyId)?->getObject();
 		} catch (Throwable) {
 			return null;
 		}
+
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
 	}//end bodyData()
 
 	/**
 	 * The workflow preset a body's own domain or its body type names, else 'restricted'.
 	 *
-	 * @param mixed $body The body's data.
+	 * @param array<string, mixed>|null $body The body's data, or null when unreadable.
 	 *
 	 * @return string The preset key.
 	 */
-	private static function bodyDomain(mixed $body): string {
-		if (is_array($body) === false) {
+	private static function bodyDomain(?array $body): string {
+		if ($body === null) {
 			return self::RESTRICTED_DOMAIN;
 		}
 

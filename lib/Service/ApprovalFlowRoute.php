@@ -113,11 +113,7 @@ final class ApprovalFlowRoute {
 		}
 
 		foreach ($route['steps'] as $index => $step) {
-			if (is_array($step) === false || (string)($step['actorType'] ?? '') !== 'person') {
-				continue;
-			}
-
-			$delegate = $this->absences->absenceDelegateOf(person: (string)($step['actor'] ?? ''), now: $now);
+			$delegate = $this->substituteOf(step: $step, now: $now);
 			if ($delegate !== null) {
 				$route['steps'][$index][ApprovalRouteFlowCompiler::SUBSTITUTE_KEY] = $delegate;
 			}
@@ -125,6 +121,22 @@ final class ApprovalFlowRoute {
 
 		return $route;
 	}//end withSubstitutes()
+
+	/**
+	 * The absence delegate of a person step's actor, or null (not a person step, or not absent).
+	 *
+	 * @param mixed             $step The route step.
+	 * @param DateTimeImmutable $now  The moment the route starts.
+	 *
+	 * @return string|null The delegate, or null.
+	 */
+	private function substituteOf(mixed $step, DateTimeImmutable $now): ?string {
+		if (is_array($step) === false || (string)($step['actorType'] ?? '') !== 'person') {
+			return null;
+		}
+
+		return $this->absences?->absenceDelegateOf(person: (string)($step['actor'] ?? ''), now: $now);
+	}//end substituteOf()
 
 	/**
 	 * An ad-hoc route as steps: one mandatory endorsement per named person, in the order named, each once.

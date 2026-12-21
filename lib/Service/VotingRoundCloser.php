@@ -148,8 +148,8 @@ class VotingRoundCloser {
 			throw new RuntimeException("Casting vote refused: value must be 'for' or 'against'");
 		}
 
-		$objectService = $this->objectService();
-		$round = $this->findRound(votingRoundId: $votingRoundId);
+		$objectService = $this->objectService;
+		$round = $this->findObject(objectId: $votingRoundId, schema: 'voting-round');
 		if ($round === null) {
 			throw new RuntimeException('Voting round not found.');
 		}
@@ -177,7 +177,7 @@ class VotingRoundCloser {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function markClosed(string $votingRoundId): ?array {
-		$round = $this->findRound(votingRoundId: $votingRoundId);
+		$round = $this->findObject(objectId: $votingRoundId, schema: 'voting-round');
 		if ($round === null) {
 			return null;
 		}
@@ -187,7 +187,7 @@ class VotingRoundCloser {
 		$closedAt = (string)($round['closedAt'] ?? '');
 		if ($closedAt === '' || strtotime($closedAt) > time()) {
 			$round['closedAt'] = date(DATE_ATOM);
-			$this->objectService()->saveObject(
+			$this->objectService->saveObject(
 				object: $round,
 				options: (new RegisterOptions())->save(schema: 'voting-round'),
 				_rbac: false
@@ -335,7 +335,7 @@ class VotingRoundCloser {
 	 */
 	private function resolveDecisionStage(array $round, string $result, string $votingRoundId): void {
 		$outcome = self::stageOutcomeOf(result: $result);
-		$stageId = $this->stageIdOf(round: $round);
+		$stageId = (new ObjectRef())->uuidOrNull(value: ($round['decisionStage'] ?? null));
 		if ($stageId === null || $outcome === null) {
 			return;
 		}
@@ -409,7 +409,7 @@ class VotingRoundCloser {
 		$stage['status']    = 'decided';
 		$stage['outcome']   = $ctx['outcome'];
 		$stage['decidedAt'] = date(DATE_ATOM);
-		$this->objectService()->saveObject(
+		$this->objectService->saveObject(
 			object: $stage,
 			options: (new RegisterOptions())->save(schema: 'decision-stage')
 		);
@@ -419,32 +419,6 @@ class VotingRoundCloser {
 			['votingRoundId' => $ctx['votingRoundId'], 'stageId' => $ctx['stageId'], 'outcome' => $ctx['outcome']]
 		);
 	}//end decideStage()
-
-	/**
-	 * Pick the DecisionStage this round resolves, if it has one.
-	 *
-	 * The link is the `decisionStage` property (a UUID, or the expanded object
-	 * when the round was read with the relation extended). A round that resolves
-	 * no stage returns null.
-	 *
-	 * @param array<string,mixed> $round The voting round
-	 *
-	 * @return string|null The stage UUID, or null when the round resolves none.
-	 *
-	 * @spec openspec/specs/decision-methods/spec.md
-	 */
-	private function stageIdOf(array $round): ?string {
-		$stage = ($round['decisionStage'] ?? null);
-		if (is_array($stage) === true) {
-			$stage = ($stage['id'] ?? ($stage['uuid'] ?? null));
-		}
-
-		if (is_string($stage) === false || $stage === '') {
-			return null;
-		}
-
-		return $stage;
-	}//end stageIdOf()
 
 	/**
 	 * Pick the motion or amendment the round decides on.
@@ -520,7 +494,7 @@ class VotingRoundCloser {
 	 */
 	private function anonymiseVotes(string $votingRoundId): void {
 		try {
-			$objectService = $this->objectService();
+			$objectService = $this->objectService;
 			$objectService->setRegister('decidiq');
 			$objectService->setSchema('vote');
 			$voteEntities = $this->relationFilter->matching(
@@ -621,19 +595,6 @@ class VotingRoundCloser {
 	}//end incorporateAdoptedAmendment()
 
 	/**
-	 * Load a voting round as an array.
-	 *
-	 * @param string $votingRoundId The voting round UUID
-	 *
-	 * @return array<string,mixed>|null The round, or null when absent.
-	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	private function findRound(string $votingRoundId): ?array {
-		return $this->findObject(objectId: $votingRoundId, schema: 'voting-round');
-	}//end findRound()
-
-	/**
 	 * Load any Decidiq object as an array.
 	 *
 	 * @param string $objectId The object UUID
@@ -644,7 +605,7 @@ class VotingRoundCloser {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function findObject(string $objectId, string $schema): ?array {
-		$entity = $this->objectService()->find(id: $objectId, options: (new RegisterOptions())->find(schema: $schema));
+		$entity = $this->objectService->find(id: $objectId, options: (new RegisterOptions())->find(schema: $schema));
 		if ($entity === null) {
 			return null;
 		}
@@ -652,14 +613,4 @@ class VotingRoundCloser {
 		return $entity->jsonSerialize();
 	}//end findObject()
 
-	/**
-	 * Resolve OpenRegister ObjectService.
-	 *
-	 * @return object The OpenRegister ObjectService.
-	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	private function objectService(): object {
-		return $this->objectService;
-	}//end objectService()
 }//end class

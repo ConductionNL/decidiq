@@ -342,21 +342,29 @@ class UrgencyDeclarationService {
 			return 'urgencyDeclaredByBody is required: name the body on whose behalf the decision is declared urgent.';
 		}
 
-		$office = $declarer['office'] ?? null;
-		if (is_string($office) === false || trim($office) === '') {
-			$office = null;
-		}
-
-		if ($office !== null && mb_strlen(trim($office)) > self::MAX_OFFICE_LENGTH) {
+		$office = self::officeOf(declarer: $declarer);
+		if ($office !== null && mb_strlen($office) > self::MAX_OFFICE_LENGTH) {
 			return 'urgencyDeclaredInOffice is longer than ' . self::MAX_OFFICE_LENGTH . ' characters.';
-		}
-
-		if ($office !== null) {
-			$office = trim($office);
 		}
 
 		return ['urgencyDeclaredByBody' => trim($body), 'urgencyDeclaredInOffice' => $office];
 	}//end declaredBy()
+
+	/**
+	 * The declaring office as posted, trimmed, or null when none was named.
+	 *
+	 * @param array<string, mixed> $declarer `body` and `office` as posted.
+	 *
+	 * @return string|null The office, or null.
+	 */
+	private static function officeOf(array $declarer): ?string {
+		$office = $declarer['office'] ?? null;
+		if (is_string($office) === false || trim($office) === '') {
+			return null;
+		}
+
+		return trim($office);
+	}//end officeOf()
 
 	/**
 	 * A refusal with its message.

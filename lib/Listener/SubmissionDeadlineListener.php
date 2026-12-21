@@ -251,6 +251,22 @@ class SubmissionDeadlineListener implements IEventListener {
 	 * @return string Schema slug (lower-cased), or '' when unresolvable
 	 */
 	private function resolveSchemaSlug(object $entity, array $row): string {
+		$slug = self::slugFromRow(row: $row);
+		if ($slug !== '') {
+			return $slug;
+		}
+
+		return self::slugFromEntity(entity: $entity);
+	}//end resolveSchemaSlug()
+
+	/**
+	 * The lower-cased schema slug from the row's keys, or ''.
+	 *
+	 * @param array<string, mixed> $row The serialised row.
+	 *
+	 * @return string The slug, or ''.
+	 */
+	private static function slugFromRow(array $row): string {
 		foreach (['_schemaSlug', '_schema', 'schema'] as $key) {
 			$candidate = ($row[$key] ?? null);
 			if (is_string($candidate) === true && $candidate !== '') {
@@ -258,8 +274,20 @@ class SubmissionDeadlineListener implements IEventListener {
 			}
 		}
 
-		// Same order as the row keys above; each getter is consulted only when
-		// the entity actually exposes it.
+		return '';
+	}//end slugFromRow()
+
+	/**
+	 * The lower-cased schema slug from the entity's getters, or ''.
+	 *
+	 * Same order as the row keys; each getter is consulted only when the
+	 * entity actually exposes it.
+	 *
+	 * @param object $entity The entity.
+	 *
+	 * @return string The slug, or ''.
+	 */
+	private static function slugFromEntity(object $entity): string {
 		foreach (['getSchemaSlug', 'getSchema'] as $getter) {
 			if (method_exists($entity, $getter) === false) {
 				continue;
@@ -272,7 +300,7 @@ class SubmissionDeadlineListener implements IEventListener {
 		}
 
 		return '';
-	}//end resolveSchemaSlug()
+	}//end slugFromEntity()
 
 	/**
 	 * Resolve the meeting UUID governing this submission.

@@ -106,12 +106,24 @@ class OndermandaatGuardListener implements IEventListener {
 			return null;
 		}
 
+		return self::withUuid(row: $row, entity: $entity);
+	}//end rowOf()
+
+	/**
+	 * The row with the entity's uuid as `id` when the row has none.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param object               $entity The entity.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function withUuid(array $row, object $entity): array {
 		if (isset($row['id']) === false && method_exists($entity, 'getUuid') === true && is_string($entity->getUuid()) === true) {
 			$row['id'] = $entity->getUuid();
 		}
 
 		return $row;
-	}//end rowOf()
+	}//end withUuid()
 
 	/**
 	 * Refuse the save when the ondermandaat chain is not allowed or cannot be checked.
