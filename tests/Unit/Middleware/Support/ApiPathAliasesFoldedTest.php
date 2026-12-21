@@ -107,6 +107,28 @@ class ApiPathAliasesFoldedTest extends TestCase {
 	}//end testASegmentSpanningPlaceholderBlocksAnEarlyFold()
 
 	/**
+	 * A versioned route whose literal segment differs from the alias cannot
+	 * answer the alias's requests, so the earlier route still folds early.
+	 *
+	 * @return void
+	 */
+	public function testADifferentLiteralSegmentDoesNotBlockAnEarlyFold(): void {
+		$declaration = [
+			'routes' => [
+				['name' => 'early#update', 'url' => '/api/early/{id}/parts', 'verb' => 'PUT'],
+				['name' => 'rest#other', 'url' => '/api/v1/other/{id}/parts', 'verb' => 'PUT'],
+			],
+		];
+
+		$folded = (new ApiPathAliases())->withVersionedPaths(routes: $declaration);
+
+		$this->assertSame(
+			expected: ['/api{action}/early/{id}/parts', '/api/v1/other/{id}/parts'],
+			actual: array_column($folded['routes'], 'url')
+		);
+	}//end testADifferentLiteralSegmentDoesNotBlockAnEarlyFold()
+
+	/**
 	 * Expanded, the folded declaration is exactly the declaration with aliases.
 	 *
 	 * @return void
