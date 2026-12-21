@@ -83,6 +83,22 @@ export function phaseStageIndex(item) {
 }
 
 /**
+ * The id of the stage the stage line marks as current, for
+ * CnTimelineStages' `currentStage` prop (it matches on the stage id, not on
+ * an index). A completed item has passed every stage: the line then marks
+ * the last one, deciding, so it never reads as not started.
+ *
+ * @param {object|null} item The agenda item.
+ * @return {string} The stage id.
+ *
+ * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-liv-002-bob-phase-is-tracked-per-agenda-item-during-the-meeting
+ */
+export function phaseStageId(item) {
+	const index = Math.min(phaseStageIndex(item), AGENDA_PHASE_STAGES.length - 1)
+	return AGENDA_PHASE_STAGES[index].id
+}
+
+/**
  * Whether the chair can still move the item to its next phase.
  *
  * @param {object|null} item The agenda item.
