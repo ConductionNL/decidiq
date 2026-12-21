@@ -139,6 +139,7 @@ The posture SHALL match the existing cross-app write (`integration#createDecisio
 - AND no object is created
 
 #### Scenario: An update replaces rather than patches
+@e2e exclude an API rule with no screen of its own; proven by tests/Unit/Controller/ApiControllerWriteTest.php (testAPartialUpdateIsRefusedNamingTheMissingPropertiesAndWritesNothing: 400 naming bodyType and domain, one write attempt carrying only the sent fields) (phpunit)
 
 - GIVEN an existing governance body
 - WHEN it is PUT with a body omitting a required property
