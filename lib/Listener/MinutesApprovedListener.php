@@ -120,18 +120,34 @@ class MinutesApprovedListener implements IEventListener {
 
 		$entity  = $event->getNewObject();
 		$minutes = $entity->getObject();
+		$before  = (string)(($event->getOldObject()?->getObject() ?? [])['lifecycle'] ?? '');
 		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_MINUTES, row: $minutes) === false) {
 			return null;
 		}
 
+		return $this->minutesIfJustApproved(minutes: $minutes, before: $before);
+	}//end approvedOrSigned()
+
+	/**
+	 * The minutes when they just moved into approved or signed and name a meeting, else null.
+	 *
+	 * @param array<string,mixed> $minutes The minutes after the update
+	 * @param string              $before  The lifecycle before the update
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function minutesIfJustApproved(array $minutes, string $before): ?array {
 		$lifecycle = (string)($minutes['lifecycle'] ?? '');
-		$before    = (string)(($event->getOldObject()?->getObject() ?? [])['lifecycle'] ?? '');
-		if ($lifecycle === $before || in_array($lifecycle, ['approved', 'signed'], true) === false || (string)($minutes['meeting'] ?? '') === '') {
+		if ($lifecycle === $before || in_array($lifecycle, ['approved', 'signed'], true) === false) {
+			return null;
+		}
+
+		if ((string)($minutes['meeting'] ?? '') === '') {
 			return null;
 		}
 
 		return $minutes;
-	}//end approvedOrSigned()
+	}//end minutesIfJustApproved()
 
 	/**
 	 * Queue the meeting file for the case system, logging a refusal.

@@ -89,17 +89,27 @@ final class PublicBaseUrl {
 			return '';
 		}
 
-		$origin = $scheme.'://'.strtolower($parts['host']);
-		$port   = ($parts['port'] ?? null);
+		return $scheme.'://'.strtolower($parts['host']).$this->portSuffix(scheme: $scheme, port: ($parts['port'] ?? null));
+	}//end originOf()
+
+	/**
+	 * The ":port" part of an origin, empty for the scheme's default port.
+	 *
+	 * @param string   $scheme http or https
+	 * @param int|null $port   The URL's port, or null
+	 *
+	 * @return string
+	 */
+	private function portSuffix(string $scheme, ?int $port): string {
 		$default = 443;
 		if ($scheme === 'http') {
 			$default = 80;
 		}
 
-		if ($port !== null && $port !== $default) {
-			$origin .= ':'.$port;
+		if ($port === null || $port === $default) {
+			return '';
 		}
 
-		return $origin;
-	}//end originOf()
+		return ':'.$port;
+	}//end portSuffix()
 }//end class

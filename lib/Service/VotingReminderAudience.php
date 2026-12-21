@@ -170,22 +170,44 @@ class VotingReminderAudience {
 			return null;
 		}
 
-		$wantedType = null;
-		if (($vote['isProxy'] ?? false) === true) {
-			$wantedType = 'delegator';
-		}
-
+		$wantedType = $this->wantedTypeOf(vote: $vote);
 		foreach ($relations as $relation) {
-			if (is_array($relation) === true
-				&& ($relation['schema'] ?? '') === 'participant'
-				&& ($relation['type'] ?? null) === $wantedType
-			) {
+			if ($this->isOwnerRelation(relation: $relation, wantedType: $wantedType) === true) {
 				return $this->refId(ref: $relation);
 			}
 		}
 
 		return null;
 	}//end ballotOwnerId()
+
+	/**
+	 * The relation type that names the ballot owner: null for the voter, 'delegator' for a proxy vote.
+	 *
+	 * @param array<string, mixed> $vote One vote payload
+	 *
+	 * @return string|null
+	 */
+	private function wantedTypeOf(array $vote): ?string {
+		if (($vote['isProxy'] ?? false) === true) {
+			return 'delegator';
+		}
+
+		return null;
+	}//end wantedTypeOf()
+
+	/**
+	 * Whether a relation is the participant relation of the wanted type.
+	 *
+	 * @param mixed       $relation   One relation
+	 * @param string|null $wantedType null for the voter, 'delegator' for a proxy vote
+	 *
+	 * @return bool
+	 */
+	private function isOwnerRelation(mixed $relation, ?string $wantedType): bool {
+		return is_array($relation) === true
+			&& ($relation['schema'] ?? '') === 'participant'
+			&& ($relation['type'] ?? null) === $wantedType;
+	}//end isOwnerRelation()
 
 	/**
 	 * Nextcloud UIDs of the members of the meeting behind this round.
