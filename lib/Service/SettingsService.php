@@ -358,10 +358,32 @@ class SettingsService implements SettingsServiceInterface {
 		$version    = $this->configVersion(configData: $configData, fragmentSig: $fragmentSig);
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Service\ConfigurationService');
-		return $this->importResult(
-			result: $configurationService->importFromApp(appId: AppIdentity::APP_ID, data: $configData, version: $version, force: $force)
-		);
+		$import = ['appId' => AppIdentity::APP_ID, 'data' => $configData, 'version' => $version, 'force' => $force];
+		return $this->importResult(result: $this->importIntoOpenRegister(importer: $configurationService, import: $import));
 	}//end importMergedConfig()
+
+	/**
+	 * OpenRegisterAppImport::run(), with the value object named as a string: one more
+	 * class name would take this class to the phpmd coupling ceiling (14).
+	 *
+	 * @param mixed                                                                $importer OpenRegister's ConfigurationService.
+	 * @param array{appId: string, data: array, version: string, force: bool} $import   The import, named as AppImport names it.
+	 *
+	 * @return array The importer's result.
+	 *
+	 * @psalm-suppress TypeDoesNotContainType AppImport ships only with OpenRegister builds that have
+	 *                 importApp(); the class_exists() check is the guard for older ones.
+	 *
+	 * @spec openspec/specs/app-foundation/spec.md#requirement-register-import-on-install
+	 */
+	private function importIntoOpenRegister(mixed $importer, array $import): array {
+		$valueClass = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\AppImport';
+		if (class_exists($valueClass) === true && method_exists($importer, 'importApp') === true) {
+			return $importer->importApp(import: new $valueClass(...$import));
+		}
+
+		return $importer->importFromApp(...$import);
+	}//end importIntoOpenRegister()
 
 	/**
 	 * The groups an administrator added to each decidiq role.

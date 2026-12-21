@@ -267,6 +267,7 @@
         <UndefinedDocblockClass>
             <errorLevel type="suppress">
                 <referencedClass name="OCA\OpenRegister\Service\ConfigurationService"/>
+                <referencedClass name="OCA\OpenRegister\Kernel\Contracts\Value\AppImport"/>
             </errorLevel>
         </UndefinedDocblockClass>
 
