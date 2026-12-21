@@ -24,6 +24,7 @@ The system SHALL allow users to create a meeting with a recurrence pattern. When
 ```
 
 #### Scenario: REQ-MSR-001-S1 — Monthly series generation
+@e2e exclude a series-generation contract, not a page; proven by tests/Unit/Service/MeetingSeriesServiceTest.php (testMonthlyExpansionProducesNineInstances: April 23 to December 31 expands to 9 dates; testGenerateSeriesCreatesInstancesWithSharedSlug: every instance is its own Meeting object carrying the same series identifier gemeenteraad-delft-2026) (phpunit)
 - **GIVEN** the user creates a meeting with title "Gemeenteraad Delft", scheduledDate "2026-04-23T19:30:00+02:00", and seriesPattern `{ frequency: "monthly", interval: 1, until: "2026-12-31" }`
 - **WHEN** the meeting is saved
 - **THEN** the system creates 9 individual meeting VEVENTs (April through December)
@@ -31,11 +32,13 @@ The system SHALL allow users to create a meeting with a recurrence pattern. When
 - **AND** each instance has its own unique CalDAV UID and OpenRegister wrapper
 
 #### Scenario: REQ-MSR-001-S2 — Series with exceptions
+@e2e exclude a series-generation contract, not a page; proven by tests/Unit/Service/MeetingSeriesServiceTest.php (testWeeklyExpansionSkipsExceptions: no instance on 2026-07-23) (phpunit)
 - **GIVEN** the user creates a weekly series with exception date "2026-07-23" (summer recess)
 - **WHEN** the series is generated
 - **THEN** no meeting instance is created for 2026-07-23
 
 #### Scenario: REQ-MSR-001-S3 — Instance limit
+@e2e exclude a series-generation contract, not a page; proven by tests/Unit/Service/MeetingSeriesServiceTest.php (testExpansionCapsAtFiftyTwoInstances, testExpansionPastTheCapLogsAWarning: at most 52 instances and a logged warning) (phpunit)
 - **GIVEN** the user creates a series with until date more than 1 year from now
 - **WHEN** the series is generated
 - **THEN** the system generates at most 52 instances and logs a warning

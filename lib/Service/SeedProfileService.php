@@ -281,11 +281,9 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	private function import(string $profileId, array $data): void {
 		$importer = $this->configurationService();
 		$version  = $this->appManager->getAppVersion(AppIdentity::APP_ID);
-		$import   = static fn (): mixed => $importer->importFromApp(
-			appId: AppIdentity::APP_ID . '.profile.' . $profileId,
-			data: $data,
-			version: $version,
-			force: true
+		$import   = static fn (): mixed => (new OpenRegisterAppImport())->run(
+			importer: $importer,
+			import: ['appId' => AppIdentity::APP_ID . '.profile.' . $profileId, 'data' => $data, 'version' => $version, 'force' => true]
 		);
 
 		(new UrgentSeedImport())->run(container: $this->container, descriptor: $data, import: $import);

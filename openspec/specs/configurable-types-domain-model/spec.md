@@ -235,6 +235,7 @@ No object SHALL store a materialised copy of a retirement schedule. Publication
 dates SHALL live on the exported artifact, not on a stored schedule object.
 
 #### Scenario: Renaming a person updates the schedule
+@e2e exclude a property of the schedule's read, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleScenariosTest.php (testRenamingAPersonUpdatesTheSchedule: every line takes its name from the Person on each render, so the next render shows the new name) (phpunit)
 
 - GIVEN a retirement schedule rendered for a body
 - WHEN the person's name is changed on the `Person` object
@@ -243,6 +244,7 @@ dates SHALL live on the exported artifact, not on a stored schedule object.
   name indefinitely, which is the defect this removes
 
 #### Scenario: Both end dates appear as separate rows
+@e2e exclude a property of the schedule's lines, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleScenariosTest.php (testBothEndDatesAppearAsSeparateRows: a membership end and a differing position-hold end give two lines, the hold line naming the position) (phpunit)
 
 - GIVEN a person with a membership end and a differing position-hold end
 - WHEN the schedule is generated
@@ -272,6 +274,8 @@ hierarchy. A body MAY have both.
 - THEN the members of both teams resolve as participants of a Pub quiz meeting
 
 #### Scenario: A representation seat is a position
+
+@e2e exclude a property of the shipped register, not a screen; proven by tests/Unit/Settings/RepresentationSeatRegisterTest.php (testARepresentationSeatIsHeldThroughAPositionHold: a representation composition's seatPosition refers to position-type, a position-hold refers to that position and a membership, and the schema admits seats 2 and hold type interim) (phpunit)
 
 - GIVEN a `representation` composition with `seats: 2`
 - THEN `seatPosition` names a `PositionType` on the composite

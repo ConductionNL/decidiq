@@ -245,6 +245,7 @@ The `decision` schema SHALL carry a required `decisionType` enum discriminator w
 - **THEN** the system MUST reject the create with a validation error naming `decisionType` as required
 
 #### Scenario: A typed nav filter is the same store
+@e2e exclude a reading of src/manifest.json and the register files, not a screen; proven by tests/vitest/motionsNavRetirement.spec.js (links the Decisions filter to the one existing Motions page; keeps Motions a Decision: no Motion schema, and the page filters the stored decisionType motion) (vitest)
 
 - **GIVEN** decisions exist with `decisionType` values `motion` and `resolution`
 - **WHEN** the user opens the "Moties" nav entry
@@ -1013,6 +1014,7 @@ The Motions and Decisions lists SHALL show the implementation status as a column
 The decision schema SHALL declare a scheduled notification that tells the secretariat about each adopted decision whose status is not completed or will not be implemented and whose last update, or decision date when there is none, is more than 90 days old.
 
 #### Scenario: A silent motion is flagged
+@e2e exclude a scheduled notification rule with no screen; proven by tests/Unit/Settings/ImplementationSilentNotificationRegisterTest.php (testASilentMotionIsFlaggedToTheSecretariatDaily: a daily rule over adopted decisions not completed whose update is older than 90 days, on-track included, notifies the secretariat group "No progress reported: <title>") (phpunit)
 - GIVEN an adopted motion whose last update is 100 days old and says on track
 - WHEN the daily notification run fires
 - THEN each member of the secretariat gets "No progress reported: Motie meer groen in de wijk"

@@ -287,6 +287,60 @@ class ApiControllerWriteTest extends TestCase {
 	}
 
 	/**
+	 * A PUT replaces: a partial body goes to OpenRegister as sent, is refused
+	 * naming the missing properties, and nothing else is written.
+	 *
+	 * Scenario "An update replaces rather than patches": the controller never
+	 * reads the stored object to fill the gaps (that would turn PUT into
+	 * PATCH), so OpenRegister's schema validation sees the partial body and
+	 * rejects it, and the stored object keeps every field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objection-advisory-committee/spec.md#requirement-req-oac-005-governance-bodies-are-writable-through-the-cross-app-api
+	 */
+	public function testAPartialUpdateIsRefusedNamingTheMissingPropertiesAndWritesNothing(): void {
+		$this->signIn();
+		$this->request->method('getParams')->willReturn(['name' => 'Bezwaarcommissie', 'active' => false, 'resource' => 'governance-bodies', 'id' => 'gb-1']);
+		$validating = new class {
+			/**
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $attempts = [];
+
+			/**
+			 * OpenRegister's schema validation of a body without its required properties.
+			 *
+			 * @return array<string, mixed> Never.
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				$this->attempts[] = ['object' => $object, 'uuid' => $options->uuid];
+				$missing = array_values(array_diff(['name', 'bodyType', 'domain'], array_keys($object)));
+				throw new \RuntimeException('Required properties missing: ' . implode(', ', $missing));
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($validating);
+		$controller = new ApiController(
+			$this->request,
+			$this->userSession,
+			$this->createMock(IConfig::class),
+			$container,
+			$this->createMock(LoggerInterface::class),
+		);
+
+		$response = $controller->update(resource: 'governance-bodies', id: 'gb-1');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertStringContainsString('bodyType', $response->getData()['message']);
+		$this->assertStringContainsString('domain', $response->getData()['message']);
+		// One write attempt, carrying exactly what the caller sent: no stored
+		// fields were merged in, so a partial body cannot blank or keep fields
+		// behind OpenRegister's back.
+		$this->assertSame([['object' => ['name' => 'Bezwaarcommissie', 'active' => false], 'uuid' => 'gb-1']], $validating->attempts);
+	}
+
+	/**
 	 * An unknown resource is refused rather than guessed at.
 	 *
 	 * @return void

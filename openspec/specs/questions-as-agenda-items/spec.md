@@ -60,6 +60,7 @@ A row with no identifier SHALL be skipped, because without one there is no idemp
 - **THEN** one `AgendaItemType` is created, not a hundred
 
 #### Scenario: The source is untouched
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheSourceRowsAreLeftUnedited: no save on mondelinge-vraag, interpellatieverzoek or vragenuur-configuratie, the source rows read back unchanged) (phpunit)
 
 - **WHEN** the repair step runs
 - **THEN** every source row still exists, unedited

@@ -93,6 +93,8 @@ set: `role` (required enum: chair, vice-chair, secretary, treasurer, member, obs
 - AND `role`, `party`, `votingWeight`, `startDate`, `endDate` are carried on the Membership
 
 #### Scenario: Membership active-window validity
+
+@e2e exclude a date rule with no screen of its own; proven by tests/Unit/Service/WrittenElectorateResolverTest.php (testAMembershipWithoutAnEndDateIsActiveOnTheMeetingDate: endDate null or later than the meeting date is active, an earlier one is not) (phpunit)
 - GIVEN a Membership with `endDate` null
 - WHEN its validity is evaluated for a meeting date
 - THEN the Membership is treated as active (active when `endDate` is null or in the future)

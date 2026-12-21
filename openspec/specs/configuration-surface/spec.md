@@ -46,11 +46,13 @@ These entries SHALL be lifted into the settings section, leaving the primary men
 The nav-ceiling check asks only whether every declared entry is placed, so drift in the other direction is invisible to it.
 
 #### Scenario: A rule for a removed entry is refused
+@e2e exclude a test-suite guard, not a page; proven by tests/vitest/menuLayoutIsCurrent.spec.js (every relocation names an entry that exists, every settings-section entry exists, every removal names an entry that exists: a stale rule fails the suite with its id in the message) (vitest)
 
 - **WHEN** a menu entry is removed and its layout rule is left behind
 - **THEN** the test suite fails, naming the rule
 
 #### Scenario: The guard is not vacuous
+@e2e exclude a test-suite guard, not a page; proven by tests/vitest/menuLayoutIsCurrent.spec.js (is not vacuous: the app declares menu entries to check against) (vitest)
 
 - **WHEN** the guard runs
 - **THEN** it asserts the app declares menu entries at all, so an empty read cannot pass

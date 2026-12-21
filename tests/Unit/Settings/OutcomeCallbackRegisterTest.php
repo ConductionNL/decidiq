@@ -79,4 +79,22 @@ class OutcomeCallbackRegisterTest extends TestCase {
 		self::assertSame(['withdrawn', 'outcomeCallbackUrl'], array_slice(self::firesOn(rule: 'outcomeWithdrawn'), 0, 2));
 	}//end testWithdrawnIsReportedToTheSubscriberToo()
 
+	/**
+	 * Scenario "A decision nobody subscribed to": every outcome rule takes its
+	 * URL from the decision's own outcomeCallbackUrl and names no fixed URL to
+	 * fall back on, so a decision without a callback has nowhere to be posted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 */
+	public function testADecisionNobodySubscribedToIsPostedNowhere(): void {
+		$rules = (MergedRegisterSchema::forSlug(slug: 'decision')['x-openregister-notifications'] ?? []);
+		foreach (['outcomeDecided', 'outcomeEnacted', 'outcomeWithdrawn'] as $rule) {
+			self::assertSame(['urlField' => 'outcomeCallbackUrl'], array_intersect_key($rules[$rule]['webhook'], ['urlField' => true, 'url' => true]), $rule . ' has no fixed url');
+		}
+
+		self::assertNotContains('outcomeCallbackUrl', (MergedRegisterSchema::forSlug(slug: 'decision')['required'] ?? []), 'a decision without a subscriber stays valid');
+	}//end testADecisionNobodySubscribedToIsPostedNowhere()
+
 }//end class

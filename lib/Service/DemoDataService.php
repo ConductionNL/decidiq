@@ -98,12 +98,11 @@ class DemoDataService {
 	 * @spec exclude Demo-data import; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
 	public function install(): array {
-		$data   = $this->readDescriptor();
-		$result = $this->configurationService()->importFromApp(
-			appId: self::CONFIG_APP_ID,
-			data: $data,
-			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
+		$data          = $this->readDescriptor();
+		$importVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
+		$result        = (new OpenRegisterAppImport())->run(
+			importer: $this->configurationService(),
+			import: ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $importVersion, 'force' => true]
 		);
 
 		$imported = [
