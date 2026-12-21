@@ -422,11 +422,12 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 * @return mixed
 	 */
 	private static function rowData(mixed $row): mixed {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array)$row->jsonSerialize();
+		$serialisable = (is_object($row) === true && method_exists($row, 'jsonSerialize') === true);
+		if ($serialisable === false) {
+			return $row;
 		}
 
-		return $row;
+		return (array)$row->jsonSerialize();
 	}//end rowData()
 
 	/**
