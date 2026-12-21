@@ -405,6 +405,7 @@ The governance body page SHALL show the remuneration records of the current year
 The position hold page SHALL list that hold's remuneration records, newest year first.
 
 #### Scenario: Two years of fees
+@e2e exclude a reading of the page's declaration; proven by tests/vitest/holdRemunerationNewestFirst.spec.js (lists the hold's own remuneration records, newest year first: PositionHoldDetail's hold-remuneration list filters on the hold and sorts on year descending) (vitest)
 - GIVEN the chair's hold has records for 2025 and 2026
 - WHEN the company secretary opens the hold
 - THEN 2026 is listed above 2025
