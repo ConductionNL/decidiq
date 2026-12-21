@@ -596,23 +596,45 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 */
 	private function isRegistryConsumer(string $url): bool {
 		// Scheme must be https (no plain-http callbacks for security).
-		$parsed = parse_url($url);
-		if (is_array($parsed) === false || ($parsed['scheme'] ?? '') !== 'https') {
-			return false;
-		}
-
-		$host = ($parsed['host'] ?? '');
-		if ($host === '') {
-			return false;
-		}
+		$host = $this->httpsHostOf(url: $url);
 
 		// Reject RFC-1918 / loopback / link-local targets (SSRF prevention).
-		if ($this->isPrivateHost(host: $host) === true) {
+		if ($host === '' || $this->isPrivateHost(host: $host) === true) {
 			return false;
 		}
 
-		// Try to ask the openconnector/openregister registry whether this URL
-		// is a known consumer. Degrade gracefully if registry is absent.
+		// Fallback: accept any HTTPS URL that isn't a private host (permissive
+		// for local/dev deployments; tighten to an explicit allowlist in prod
+		// by wiring the registry consumer check).
+		return ($this->registryVerdict(url: $url) ?? true);
+	}//end isRegistryConsumer()
+
+	/**
+	 * The host of an https URL, or an empty string for anything else.
+	 *
+	 * @param string $url The callback URL
+	 *
+	 * @return string The host, or '' when the URL is not https or has no host
+	 */
+	private function httpsHostOf(string $url): string {
+		$parsed = parse_url($url);
+		if (is_array($parsed) === false || ($parsed['scheme'] ?? '') !== 'https') {
+			return '';
+		}
+
+		return (string)($parsed['host'] ?? '');
+	}//end httpsHostOf()
+
+	/**
+	 * Ask the registry whether the URL is a known consumer.
+	 *
+	 * Degrades gracefully: null means the registry is absent or unavailable.
+	 *
+	 * @param string $url The callback URL
+	 *
+	 * @return bool|null The registry's verdict, or null when it gave none
+	 */
+	private function registryVerdict(string $url): ?bool {
 		try {
 			$registry = FleetAppId::getService($this->container, 'integriq', 'Service\\IntegrationService');
 			if ($registry !== null && method_exists($registry, 'isRegisteredConsumer') === true) {
@@ -622,14 +644,11 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 				return (bool)$registry->isRegisteredConsumer($url);
 			}
 		} catch (Throwable) {
-			// Registry unavailable — fall through to the domain allowlist.
+			// Registry unavailable: no verdict.
 		}
 
-		// Fallback: accept any HTTPS URL that isn't a private host (permissive
-		// for local/dev deployments; tighten to an explicit allowlist in prod
-		// by wiring the registry consumer check above).
-		return true;
-	}//end isRegistryConsumer()
+		return null;
+	}//end registryVerdict()
 
 	/**
 	 * Check whether a hostname resolves to a private / loopback / link-local
