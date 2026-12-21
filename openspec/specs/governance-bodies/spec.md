@@ -243,6 +243,7 @@ The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en inte
 For a position hold, Herbenoembaar MUST read "nee" when the position type is not reappointable, "laatste termijn" when the term number equals the position type's maximum consecutive terms, and "ja" otherwise.
 
 #### Scenario: a treasurer in the last allowed term
+@e2e exclude a property of the schedule's lines, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleScenariosTest.php (testATreasurerInTheLastAllowedTerm: term 2 of a 2-term Penningmeester is last-term, worded Laatste termijn in Dutch) (phpunit)
 
 - GIVEN position type Penningmeester allows 2 consecutive terms
 - AND Joost Hendriks holds it in term 2
@@ -278,6 +279,7 @@ A membership whose end date has passed MUST be listed under "Oud-leden" on the b
 The griffier SHALL be able to export a body's step-down schedule for the chosen window as a PDF. The export MUST take a publication date and MAY take a depublication date, MUST refuse a depublication date before the publication date, and MUST print both dates in the document header. The exported lines MUST equal the lines the schedule shows for that window. The export MUST NOT store a schedule or an export object; the publication and depublication dates exist only on the exported document.
 
 #### Scenario: an export carries its publication dates
+@e2e exclude a PDF export, not a page; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testExportCarriesDatesAndLinesAndStoresNothing: Commissie Ruimte, header shows 2027-01-15 and 2027-12-31, the rows equal the schedule's lines in order) (phpunit)
 
 - GIVEN the Commissie Ruimte has two terms ending in the next 12 months
 - WHEN the griffier exports the schedule with publication date 15 January 2027 and depublication date 31 December 2027

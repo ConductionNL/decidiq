@@ -93,4 +93,34 @@ class StepDownScheduleScenariosTest extends TestCase {
 		self::assertSame('', $lines[1]['position'], 'the membership row is the seat itself');
 
 	}//end testBothEndDatesAppearAsSeparateRows()
+
+	/**
+	 * Scenario: a treasurer in the last allowed term (governance-bodies). The
+	 * Penningmeester allows 2 consecutive terms and Joost holds term 2, so his
+	 * line is last-term, which the widget words as "Laatste termijn" in Dutch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md
+	 */
+	public function testATreasurerInTheLastAllowedTerm(): void {
+		$penningmeester = ['id' => 'pt-penningmeester', 'name' => 'Penningmeester', 'maxConsecutiveTerms' => 2];
+		$schedule = new StepDownSchedule();
+
+		$lines = $schedule->lines(
+			[['id' => 'ms-joost', 'person' => 'p-joost', 'endDate' => '2028-06-30']],
+			[['id' => 'ph-joost', 'membership' => 'ms-joost', 'position' => 'pt-penningmeester', 'termNumber' => 2, 'endDate' => '2027-06-30']],
+			['p-joost' => ['name' => 'Joost Hendriks']],
+			['pt-penningmeester' => $penningmeester],
+			null,
+			new DateTimeImmutable('2026-12-21T00:00:00Z')
+		);
+
+		self::assertSame('Penningmeester', $lines[0]['position']);
+		self::assertSame('last-term', $lines[0]['reappointable']);
+		self::assertSame('yes', $schedule->holdReappointable(['termNumber' => 1], $penningmeester), 'term 1 of 2 is not the last');
+
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../../l10n/source/nl.json'), true);
+		self::assertSame('Laatste termijn', $nl['translations']['Last term']);
+	}//end testATreasurerInTheLastAllowedTerm()
 }//end class
