@@ -408,14 +408,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 */
 	private function checkAgendaItem(array $policy, string $meetingId, string $itemId): ?string {
 		if (($policy['level'] ?? 'agenda-item') === 'meeting') {
-			if ($itemId !== '') {
-				throw new SpeakingRequestRefusedException(
-					message: 'This body takes requests to speak at the meeting as a whole, not on one agenda item.',
-					status: 400
-				);
-			}
-
-			return null;
+			return $this->meetingLevelItem(itemId: $itemId);
 		}
 
 		if ($itemId === '') {
@@ -435,6 +428,26 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		return $itemId;
 	}//end checkAgendaItem()
+
+	/**
+	 * Refuse an agenda item on a body that takes requests at the meeting level.
+	 *
+	 * @param string $itemId The agenda item id the request names
+	 *
+	 * @return null Always null: the request is for the meeting as a whole
+	 *
+	 * @throws SpeakingRequestRefusedException When the request names an agenda item
+	 */
+	private function meetingLevelItem(string $itemId): ?string {
+		if ($itemId !== '') {
+			throw new SpeakingRequestRefusedException(
+				message: 'This body takes requests to speak at the meeting as a whole, not on one agenda item.',
+				status: 400
+			);
+		}
+
+		return null;
+	}//end meetingLevelItem()
 
 	/**
 	 * A registered request, or a refusal naming why it cannot be moderated.

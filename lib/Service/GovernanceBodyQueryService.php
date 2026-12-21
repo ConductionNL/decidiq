@@ -100,6 +100,30 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 	 */
 	#[Override]
 	public function lookup(string $sourceApp, string $externalReference, string $governanceBodyId): ?array {
+		$row = $this->ownBodyRow(sourceApp: $sourceApp, externalReference: $externalReference, governanceBodyId: $governanceBodyId);
+		if ($row === null) {
+			return null;
+		}
+
+		$bodyId = $this->idOf(row: $row);
+		if ($bodyId === '') {
+			return null;
+		}
+
+		return $this->bodyWithMembers(row: $row, bodyId: $bodyId);
+
+	}//end lookup()
+
+	/**
+	 * The body row the source app itself registered, or null.
+	 *
+	 * @param string $sourceApp         The consumer app id
+	 * @param string $externalReference The consumer's reference
+	 * @param string $governanceBodyId  The body id
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function ownBodyRow(string $sourceApp, string $externalReference, string $governanceBodyId): ?array {
 		if ($sourceApp === '') {
 			return null;
 		}
@@ -109,11 +133,18 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 			return null;
 		}
 
-		$bodyId = $this->idOf(row: $row);
-		if ($bodyId === '') {
-			return null;
-		}
+		return $row;
+	}//end ownBodyRow()
 
+	/**
+	 * The exposed body fields of a row plus its roster.
+	 *
+	 * @param array<string,mixed> $row    The body row
+	 * @param string              $bodyId The body id
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function bodyWithMembers(array $row, string $bodyId): array {
 		$body = ['id' => $bodyId];
 		foreach (self::BODY_FIELDS as $field) {
 			if (array_key_exists($field, $row) === true) {
@@ -124,8 +155,7 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 		$body['members'] = $this->rosterOf(bodyId: $bodyId);
 
 		return $body;
-
-	}//end lookup()
+	}//end bodyWithMembers()
 
 	/**
 	 * Find the body row by id or by the consumer's key.
