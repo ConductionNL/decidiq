@@ -239,22 +239,33 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 			// checked the subject lies in that meeting), but OpenRegister does
 			// not keep its `relations` list, so the subject chain above finds
 			// nothing and the chair fell to the global check (403).
-			$ownMeeting = ($round['meeting'] ?? null);
-			if (is_array($ownMeeting) === true) {
-				$ownMeeting = ($ownMeeting['id'] ?? ($ownMeeting['uuid'] ?? null));
-			}
-
-			if (is_string($ownMeeting) === true && $ownMeeting !== '') {
-				return $ownMeeting;
-			}
-
-			return null;
+			return self::ownMeetingOf(round: $round);
 		} catch (Throwable) {
 			// Silently fall through to global check.
 			return null;
-		}//end try
+		}
 
 	}//end resolveMeetingIdFromVotingRound()
+
+	/**
+	 * The meeting a stored round names itself, as an id or an expanded object.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return string|null The meeting UUID, or null when it names none.
+	 */
+	private static function ownMeetingOf(array $round): ?string {
+		$ownMeeting = ($round['meeting'] ?? null);
+		if (is_array($ownMeeting) === true) {
+			$ownMeeting = ($ownMeeting['id'] ?? ($ownMeeting['uuid'] ?? null));
+		}
+
+		if (is_string($ownMeeting) === true && $ownMeeting !== '') {
+			return $ownMeeting;
+		}
+
+		return null;
+	}//end ownMeetingOf()
 
 	/**
 	 * Refuse opening a round on a subject outside the request's meeting.

@@ -252,12 +252,32 @@ class MeetingService implements MeetingServiceInterface {
 			return 'operations';
 		}
 
-		try {
-			$body = $this->objectService->find(id: $bodyId)?->getObject();
-		} catch (Throwable) {
-			$body = null;
-		}
+		return self::bodyDomain(body: $this->bodyData(bodyId: $bodyId));
+	}//end meetingDomain()
 
+	/**
+	 * The governance body's data, or null when it cannot be read.
+	 *
+	 * @param string $bodyId The body.
+	 *
+	 * @return mixed The body's data; anything but an array means unreadable.
+	 */
+	private function bodyData(string $bodyId): mixed {
+		try {
+			return $this->objectService->find(id: $bodyId)?->getObject();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end bodyData()
+
+	/**
+	 * The workflow preset a body's own domain or its body type names, else 'restricted'.
+	 *
+	 * @param mixed $body The body's data.
+	 *
+	 * @return string The preset key.
+	 */
+	private static function bodyDomain(mixed $body): string {
 		if (is_array($body) === false) {
 			return self::RESTRICTED_DOMAIN;
 		}
@@ -268,7 +288,7 @@ class MeetingService implements MeetingServiceInterface {
 		}
 
 		return (self::BODY_TYPE_DOMAINS[(string)($body['bodyType'] ?? '')] ?? self::RESTRICTED_DOMAIN);
-	}//end meetingDomain()
+	}//end bodyDomain()
 
 	/**
 	 * Apply a lifecycle transition to a meeting object.
