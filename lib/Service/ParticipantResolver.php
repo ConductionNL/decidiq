@@ -322,18 +322,29 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	#[Override]
 	public function hasRole(string $meetingId, string $nextcloudUid, array $roles): bool {
 		foreach ($this->resolveMeetingParticipants(meetingId: $meetingId) as $p) {
-			$uid = $p['nextcloudUserId'] ?? null;
-			$owner = $p['owner'] ?? null;
 			$role = $p['role'] ?? null;
-
-			$isCallerMatch = ($uid !== null && $uid === $nextcloudUid)
-				|| ($uid === null && $owner !== null && $owner === $nextcloudUid);
-
-			if ($isCallerMatch === true && in_array(needle: $role, haystack: $roles, strict: true) === true) {
+			if (self::isCaller(participant: $p, nextcloudUid: $nextcloudUid) === true && in_array(needle: $role, haystack: $roles, strict: true) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end hasRole()
+
+	/**
+	 * Whether a participant row is the caller (by Nextcloud id, or by owner when no id is set).
+	 *
+	 * @param array<string,mixed> $participant  The participant row
+	 * @param string              $nextcloudUid The caller's Nextcloud uid
+	 *
+	 * @return bool
+	 */
+	private static function isCaller(array $participant, string $nextcloudUid): bool {
+		$uid = $participant['nextcloudUserId'] ?? null;
+		if ($uid !== null) {
+			return $uid === $nextcloudUid;
+		}
+
+		return ($participant['owner'] ?? null) === $nextcloudUid;
+	}//end isCaller()
 }//end class
