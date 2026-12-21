@@ -152,6 +152,39 @@ class ProxyDelegationServiceTest extends TestCase {
 	}//end testRevokeProxyRefusedOnOpenedRound()
 
 	/**
+	 * A proxy revoked before the round opens is removed; other proxies stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#requirement-req-prx-003-proxy-delegation-is-revocable-before-the-votinground-opens
+	 */
+	public function testRevokeProxyBeforeOpenRemovesOnlyThatGrantorsNote(): void {
+		$round = [
+			'id'    => 'round-uuid',
+			'notes' => [
+				['title' => 'Proxy', 'body' => json_encode(['fromParticipantId' => 'grantor-a', 'toParticipantId' => 'delegate-uuid'])],
+				['title' => 'Proxy', 'body' => json_encode(['fromParticipantId' => 'grantor-b', 'toParticipantId' => 'delegate-uuid'])],
+				['title' => 'Other', 'body' => 'keep'],
+			],
+		];
+		$this->objectService->method('find')->willReturn($this->entity(data: $round));
+		$saved = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): ObjectEntity {
+				$saved = $object;
+				return new ObjectEntity();
+			}
+		);
+
+		$this->service->revokeProxy('round-uuid', 'grantor-a');
+
+		$this->assertCount(expectedCount: 2, haystack: $saved['notes']);
+		$this->assertSame(expected: 'grantor-b', actual: json_decode($saved['notes'][0]['body'], true)['fromParticipantId']);
+		$this->assertSame(expected: 'Other', actual: $saved['notes'][1]['title']);
+
+	}//end testRevokeProxyBeforeOpenRemovesOnlyThatGrantorsNote()
+
+	/**
 	 * Build a voting-round entity carrying a proxy note per grantor, all held by the holder.
 	 *
 	 * @param string      $holder   Receiving participant UUID.
