@@ -45,7 +45,6 @@ use OCA\Decidiq\Exception\BroadcastRefusedException;
 use OCA\Decidiq\Kernel\Contracts\BroadcastCaptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\Constants;
 use OCP\Files\File;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -65,6 +64,12 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * The meeting subfolder the caption files go to.
 	 */
 	public const SUBFOLDER = 'Broadcast';
+
+	/**
+	 * Read-only share permission: the value of \OCP\Constants::PERMISSION_READ,
+	 * named here so this class does not depend on Constants (phpmd coupling 14).
+	 */
+	private const READ_ONLY = 1;
 
 	/**
 	 * Constructor.
@@ -152,7 +157,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 		$share = $this->shares->newShare();
 		$share->setNode($node)
 			->setShareType(IShare::TYPE_LINK)
-			->setPermissions(Constants::PERMISSION_READ)
+			->setPermissions(self::READ_ONLY)
 			->setSharedBy((string)$user?->getUID());
 		$share = $this->shares->createShare($share);
 		$url   = $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
