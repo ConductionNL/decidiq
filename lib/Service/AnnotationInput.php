@@ -215,24 +215,9 @@ class AnnotationInput {
 	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 	 */
 	public function context(array $data): array {
-		$context = [];
-		foreach (['document', 'agendaItem', 'meeting'] as $field) {
-			$value = trim((string)($data[$field] ?? ''));
-			if ($value !== '') {
-				$context[$field] = $value;
-			}
-		}
-
+		$context = self::givenReferences(data: $data);
 		if (isset($context['agendaItem']) === true) {
-			$item = $this->readable(schema: 'agenda-item', id: $context['agendaItem']);
-			if ($item === null) {
-				throw new AnnotationRefusedException(message: 'The agenda item was not found.');
-			}
-
-			$context['meeting'] = ($context['meeting'] ?? trim((string)($item['meeting'] ?? '')));
-			if ($context['meeting'] === '') {
-				unset($context['meeting']);
-			}
+			$context = $this->withItemMeeting(context: $context);
 		}
 
 		if (isset($context['meeting']) === true && $this->readable(schema: 'meeting', id: $context['meeting']) === null) {
@@ -241,6 +226,48 @@ class AnnotationInput {
 
 		return $context;
 	}//end context()
+
+	/**
+	 * The non-empty document, agenda item and meeting references of the input.
+	 *
+	 * @param array<string, mixed> $data The input.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function givenReferences(array $data): array {
+		$context = [];
+		foreach (['document', 'agendaItem', 'meeting'] as $field) {
+			$value = trim((string)($data[$field] ?? ''));
+			if ($value !== '') {
+				$context[$field] = $value;
+			}
+		}
+
+		return $context;
+	}//end givenReferences()
+
+	/**
+	 * The context with the agenda item checked and, when no meeting was given, the item's meeting.
+	 *
+	 * @param array<string, string> $context The references; agendaItem is set.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @throws AnnotationRefusedException When the agenda item does not resolve.
+	 */
+	private function withItemMeeting(array $context): array {
+		$item = $this->readable(schema: 'agenda-item', id: $context['agendaItem']);
+		if ($item === null) {
+			throw new AnnotationRefusedException(message: 'The agenda item was not found.');
+		}
+
+		$context['meeting'] = ($context['meeting'] ?? trim((string)($item['meeting'] ?? '')));
+		if ($context['meeting'] === '') {
+			unset($context['meeting']);
+		}
+
+		return $context;
+	}//end withItemMeeting()
 
 	/**
 	 * Read an object as the acting user, null when it resolves to nothing.

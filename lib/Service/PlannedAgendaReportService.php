@@ -283,14 +283,7 @@ class PlannedAgendaReportService {
 	 * @return array<string,string>
 	 */
 	private function namesIn(string $schema, array $ids, string $field): array {
-		$ids = array_values(
-			array_unique(
-				array_filter(
-					$ids,
-					static fn (mixed $id): bool => is_string($id) === true && $id !== '' && $id !== PlannedAgendaReportRenderer::EMPTY_FILTER
-				)
-			)
-		);
+		$ids = self::usableIds(ids: $ids);
 		if ($ids === []) {
 			return [];
 		}
@@ -307,6 +300,24 @@ class PlannedAgendaReportService {
 
 		return $names;
 	}//end namesIn()
+
+	/**
+	 * The distinct non-empty string references, without the empty-filter marker.
+	 *
+	 * @param list<mixed> $ids The references, possibly repeated or empty.
+	 *
+	 * @return list<string>
+	 */
+	private static function usableIds(array $ids): array {
+		return array_values(
+			array_unique(
+				array_filter(
+					$ids,
+					static fn (mixed $id): bool => is_string($id) === true && $id !== '' && $id !== PlannedAgendaReportRenderer::EMPTY_FILTER
+				)
+			)
+		);
+	}//end usableIds()
 
 	/**
 	 * One read through OpenRegister, with the caller's own access.

@@ -388,21 +388,47 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			return [];
 		}
 
-		$items = [];
-		foreach (($rows['results'] ?? $rows) as $row) {
-			$item = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$item = (array)$row->jsonSerialize();
-			}
-
-			if (is_array($item) === true && trim((string)($item['title'] ?? '')) !== '' && ($item['parentItem'] ?? null) === null) {
-				$items[] = $item;
-			}
-		}
+		$items = array_values(array_filter(array_map(self::titledTopLevelItem(...), ($rows['results'] ?? $rows))));
 
 		usort($items, fn (array $a, array $b): int => ((int)($a['orderNumber'] ?? 0) <=> (int)($b['orderNumber'] ?? 0)));
 		return array_map(fn (array $item): string => (string)$item['title'], $items);
 	}//end agendaTitles()
+
+	/**
+	 * An agenda item row as an array when it has a title and no parent item, else null.
+	 *
+	 * @param mixed $row An entity or an array.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function titledTopLevelItem(mixed $row): ?array {
+		$item = self::rowData(row: $row);
+		if (is_array($item) === false || trim((string)($item['title'] ?? '')) === '') {
+			return null;
+		}
+
+		if (($item['parentItem'] ?? null) !== null) {
+			return null;
+		}
+
+		return $item;
+	}//end titledTopLevelItem()
+
+	/**
+	 * A row's data: an entity serialised to an array, anything else as given.
+	 *
+	 * @param mixed $row An entity or an array.
+	 *
+	 * @return mixed
+	 */
+	private static function rowData(mixed $row): mixed {
+		$serialisable = (is_object($row) === true && method_exists($row, 'jsonSerialize') === true);
+		if ($serialisable === false) {
+			return $row;
+		}
+
+		return (array)$row->jsonSerialize();
+	}//end rowData()
 
 	/**
 	 * A stored date-time in the reader's words, or '' when absent.
