@@ -258,6 +258,25 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function value(mixed $value): string {
+		if (is_array($value) === true && $this->isScalarList(value: $value) === true) {
+			return implode(', ', array_map('strval', $value));
+		}
+
+		if (is_scalar($value) === true || $value === null) {
+			return self::scalarText(value: $value);
+		}
+
+		return (string)json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+	}//end value()
+
+	/**
+	 * A scalar or null as certificate text; booleans read `true` / `false`.
+	 *
+	 * @param bool|float|int|string|null $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private static function scalarText(bool|float|int|string|null $value): string {
 		if ($value === true) {
 			return 'true';
 		}
@@ -266,16 +285,8 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 			return 'false';
 		}
 
-		if (is_array($value) === true && $this->isScalarList(value: $value) === true) {
-			return implode(', ', array_map('strval', $value));
-		}
-
-		if (is_scalar($value) === true || $value === null) {
-			return (string)$value;
-		}
-
-		return (string)json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-	}//end value()
+		return (string)$value;
+	}//end scalarText()
 
 	/**
 	 * Whether a value is a list holding only scalars.

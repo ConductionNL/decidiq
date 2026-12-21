@@ -267,20 +267,28 @@ class ConflictOfInterestAuthorizationGuard {
 	 * @return string|null The meeting UUID, or null when not linked
 	 */
 	private function readMeetingLink(array $agendaItem): ?string {
-		$meetingRef = ($agendaItem['meeting'] ?? null);
-		if (is_string($meetingRef) === true && $meetingRef !== '') {
-			return $meetingRef;
-		}
-
-		if (is_array($meetingRef) === true) {
-			$id = ($meetingRef['id'] ?? $meetingRef['uuid'] ?? null);
-			if (is_string($id) === true && $id !== '') {
-				return $id;
-			}
-		}
-
-		return $this->meetingIdFromRelations(agendaItem: $agendaItem);
+		return self::directMeetingRef(ref: ($agendaItem['meeting'] ?? null))
+			?? $this->meetingIdFromRelations(agendaItem: $agendaItem);
 	}//end readMeetingLink()
+
+	/**
+	 * The meeting id of the item's `meeting` field: a uuid string or an `{id|uuid}` object.
+	 *
+	 * @param mixed $ref The field's value.
+	 *
+	 * @return string|null The meeting UUID, or null.
+	 */
+	private static function directMeetingRef(mixed $ref): ?string {
+		if (is_array($ref) === true) {
+			$ref = ($ref['id'] ?? $ref['uuid'] ?? null);
+		}
+
+		if (is_string($ref) === true && $ref !== '') {
+			return $ref;
+		}
+
+		return null;
+	}//end directMeetingRef()
 
 	/**
 	 * Read the meeting reference out of a serialised agenda item's
