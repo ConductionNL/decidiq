@@ -27,6 +27,8 @@ use OCA\Decidiq\Service\OriVotePublicationRule;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -601,6 +603,39 @@ class OriControllerTest extends TestCase {
 	}//end testOrganizationsListIsNotLifecycleFiltered()
 
 	/**
+	 * Scenario: ORI organizations endpoint returns JSON-LD. The list answers
+	 * application/ld+json with an @context, and every governance body is an
+	 * ORI Organization with its own @context, @type and fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md
+	 */
+	public function testOriOrganizationsEndpointReturnsJsonLd(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				$this->makeEntity(data: ['uuid' => 'gb-1', 'name' => 'Gemeenteraad']),
+				$this->makeEntity(data: ['uuid' => 'gb-2', 'name' => 'College van B&W']),
+			]
+		);
+
+		$response = $this->controller->index(resource: 'organizations');
+		$data     = $response->getData();
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 'application/ld+json', actual: $this->controllerHeaders($response)['Content-Type']);
+		self::assertArrayHasKey(key: '@context', array: $data);
+		self::assertSame(expected: 2, actual: $data['count']);
+		foreach ($data['items'] as $index => $item) {
+			self::assertArrayHasKey(key: '@context', array: $item);
+			self::assertSame(expected: 'Organization', actual: $item['@type']);
+			self::assertSame(expected: ['gb-1', 'gb-2'][$index], actual: $item['id']);
+			self::assertSame(expected: ['Gemeenteraad', 'College van B&W'][$index], actual: $item['name']);
+		}
+
+	}//end testOriOrganizationsEndpointReturnsJsonLd()
+
+	/**
 	 * A scheduled public meeting is listed and served; a draft one is not (REQ-ORI-008).
 	 *
 	 * @return void
@@ -649,6 +684,30 @@ class OriControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'events', id: 'm-2')->getStatus());
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'events', id: 'm-3')->getStatus());
 	}//end testShowEventByTheSameRule()
+
+	/**
+	 * REQ-ORI-005-S1: the events list needs no session. The list action is a
+	 * public page without a CSRF token, so Nextcloud lets an anonymous GET
+	 * through, and that GET answers 200 with the public meeting in it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-005-ori-endpoint-public-access
+	 */
+	public function testTheEventsListIsPublicAndAnswersAnonymously(): void {
+		$method = new \ReflectionMethod(objectOrMethod: OriController::class, method: 'index');
+		self::assertCount(expectedCount: 1, haystack: $method->getAttributes(PublicPage::class));
+		self::assertCount(expectedCount: 1, haystack: $method->getAttributes(NoCSRFRequired::class));
+
+		$this->objectService->method('findAll')->willReturn(
+			[$this->makeEntity(data: ['uuid' => 'm-1', 'isPublic' => true, 'lifecycle' => 'scheduled', 'title' => 'Raad'])]
+		);
+
+		$response = $this->controller->index(resource: 'events');
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 1, actual: $response->getData()['count']);
+		self::assertSame(expected: 'm-1', actual: $response->getData()['items'][0]['id']);
+	}//end testTheEventsListIsPublicAndAnswersAnonymously()
 
 	/**
 	 * Agenda items of a public meeting are listed unless confidential; items of a

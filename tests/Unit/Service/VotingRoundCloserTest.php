@@ -395,6 +395,31 @@ class VotingRoundCloserTest extends TestCase {
 	}//end testAdoptedAmendmentIsIncorporatedIntoItsParentMotion()
 
 	/**
+	 * Scenario "Failed amendment vote rejects the amendment only": the amendment
+	 * is decided as rejected, its parent motion's text is never touched, and the
+	 * parent's lifecycle is not moved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/amendment-workflow/spec.md
+	 */
+	public function testARejectedAmendmentLeavesItsParentMotionAlone(): void {
+		$closer = $this->closer(
+			[
+				'round-1' => $this->round('amendment', 'am-1'),
+				'am-1' => ['id' => 'am-1', 'decisionType' => 'amendment', 'amends' => 'mot-9'],
+			]
+		);
+
+		$this->motionService->expects(self::once())
+			->method('transitionLifecycle')
+			->with(objectId: 'am-1', objectType: self::anything(), newState: 'decided', actorId: 'system', outcome: 'rejected');
+		$this->motionService->expects(self::never())->method('applyAmendment');
+
+		$closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'rejected']);
+	}//end testARejectedAmendmentLeavesItsParentMotionAlone()
+
+	/**
 	 * An amendment that is not a decision of type amendment, or has no parent, is not applied.
 	 *
 	 * @param array<string, mixed>|null $amendment The stored amendment, or null when missing
@@ -609,4 +634,24 @@ class VotingRoundCloserTest extends TestCase {
 		$round = $closer->close(votingRoundId: 'round-1', anonymise: true, tally: []);
 		self::assertSame('round-1', $round['id']);
 	}//end testAnonymiseFailureIsLogged()
+
+	/**
+	 * Closing without anonymisation publishes the round and leaves every vote
+	 * as cast: no vote is read or written (roll-call-publication, "Anonymisation
+	 * is skipped when checkbox is unchecked").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md
+	 */
+	public function testClosingWithoutAnonymiseLeavesTheVotesAsCast(): void {
+		$closer = $this->closer(objects: ['round-1' => ['id' => 'round-1']]);
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->oriService->expects(self::once())->method('publish');
+
+		$round = $closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'adopted']);
+
+		self::assertNotEmpty($round['closedAt']);
+		self::assertSame([], array_values(array_filter($this->saved, static fn (array $s): bool => $s['schema'] === 'vote')));
+	}//end testClosingWithoutAnonymiseLeavesTheVotesAsCast()
 }//end class

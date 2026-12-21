@@ -15,11 +15,15 @@ The system SHALL provide a `DecisionStage` schema in the decidesk register, stor
 
 #### Scenario: A decision carries an ordered route of stages
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testAStageIsOrderedAndOwnedByOneDecision: each stage has a 1-based sequence, its own type, status and outcome, and its decision) (phpunit)
+
 - **GIVEN** a Decision "Vaststelling Programmabegroting 2027"
 - **WHEN** three DecisionStage objects with `sequence` 1, 2, 3 are related to it
 - **THEN** the decision's `route` resolves to the three stages in `sequence` order, each with its own `stageType`, `status`, and `outcome`
 
 #### Scenario: A decision with no stages remains valid
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testADecisionDoesNotRequireStages: the decision requires no route) (phpunit)
 
 - **GIVEN** a Decision created with no DecisionStage objects
 - **WHEN** the decision is loaded
@@ -31,17 +35,23 @@ Each `DecisionStage` SHALL be assigned to exactly one decision-maker that is eit
 
 #### Scenario: Stage assigned to a governance body (group decision-maker)
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testAStageCanBeAssignedToAGovernanceBody: body discriminator, assignedBody references governance-body, assignedPerson empty) (phpunit)
+
 - **GIVEN** a DecisionStage with `stageType=decisive`
 - **WHEN** it is assigned to the GovernanceBody "Gemeenteraad Amsterdam" with `decisionMakerType=body`
 - **THEN** `assignedBody` resolves to that body, `assignedPerson` is empty, and the stage appears when querying all stages assigned to that body
 
 #### Scenario: Stage assigned to an individual person
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testAStageCanBeAssignedToAPersonByUserId: assignedPerson is a plain user id) (phpunit)
+
 - **GIVEN** a DecisionStage with `stageType=ratifying`
 - **WHEN** it is assigned to a Person (e.g. a chair who registers the outcome) with `decisionMakerType=person`
 - **THEN** `assignedPerson` holds that person's user id, `assignedBody` is empty, and the stage appears when querying all stages assigned to that person
 
 #### Scenario: A route step that names a person by user id instantiates
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testAUserIdIsAcceptedAsAssignedPerson: a user id such as annemiek.vos fits assignedPerson) (phpunit)
 
 - **GIVEN** an ApprovalRoute whose step has `actorType: person` and `actor: annemiek.vos`
 - **WHEN** the route is instantiated for a subject
@@ -61,11 +71,15 @@ A single `Decision`'s route SHALL be able to span both organisational (ambtelijk
 
 #### Scenario: Municipal decision routed across ambtelijk and politiek bodies
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testARouteCanSpanSeveralBodiesWithDifferentStageTypes: preparatory, advisory, decisive and ratifying stages each fit with a different body) (phpunit)
+
 - **GIVEN** a municipal Decision with a route of three stages
 - **WHEN** stage 1 (`preparatory`) is assigned to an organisational body (college/directieteam), stage 2 (`advisory`) to a raadscommissie, and stage 3 (`decisive`) to the gemeenteraad
 - **THEN** the single decision records the full ambtelijk → politiek journey, each stage owned by a different body with its own status and outcome
 
 #### Scenario: Corporate decision routed MT → RvB → RvC
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testARouteCanSpanSeveralBodiesWithDifferentStageTypes: preparatory, advisory, decisive and ratifying stages each fit with a different body) (phpunit)
 
 - **GIVEN** a corporate Decision with `decisionType=management-point` and a route of three stages
 - **WHEN** stage 1 (`preparatory`) is assigned to the MT, stage 2 (`decisive`) to the executive board (RvB), and stage 3 (`ratifying`) to the supervisory board (RvC)
@@ -77,11 +91,15 @@ Each `DecisionStage` SHALL have a declarative lifecycle on its `status` field (`
 
 #### Scenario: Stage progresses pending → active → decided
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testAStageStartsPendingAndCanEndDecidedAdopted: status default and enum, adopted outcome, decidedAt) (phpunit)
+
 - **GIVEN** a DecisionStage in `status=pending`
 - **WHEN** it becomes `active` and is later resolved with `outcome=adopted`
 - **THEN** its `status` is `decided`, `outcome` is `adopted`, and `decidedAt` is set
 
 #### Scenario: Upstream outcome skips a downstream stage
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testASkippedStageHasNoOutcome: skipped is a status and outcome is nullable) (phpunit)
 
 - **GIVEN** a DecisionStage in `status=pending` that is bypassed because an upstream stage's outcome ended the route
 - **WHEN** it is marked `skipped`
@@ -117,11 +135,15 @@ The `DecisionStage.method` placeholder introduced by `decision-route-and-stages`
 
 #### Scenario: A C4 route stage gains a resolution mechanism
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testAVoteStageRelatesToItsVotingRound: votingRound references voting-round, vote is a method) (phpunit)
+
 - **GIVEN** a route whose decisive stage had `method=vote` as a placeholder under C4
 - **WHEN** the `decision-methods` capability is applied
 - **THEN** that stage carries a `votingRound` relation to the round that resolves it, and its `outcome` derives from the round
 
 #### Scenario: The sign method value is renamed to signature
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionRouteStageRegisterTest.php (testTheSignMethodIsRenamedToSignature: signature in the enum, sign gone) (phpunit)
 
 - **GIVEN** a C4 DecisionStage seed that used `method=sign`
 - **WHEN** the `decision-methods` capability is applied

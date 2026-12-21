@@ -93,6 +93,8 @@ When a `VotingRound` resolves a `DecisionStage` of `method=vote`, the `Vote` obj
 
 #### Scenario: Casting votes resolves the linked stage
 
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserStageOutcomeTest.php (testResultMapsToTheStageOutcome: the stage outcome follows the round result, decided and stamped) (phpunit)
+
 - **GIVEN** a `method=vote` DecisionStage linked to an open VotingRound
 - **WHEN** participants cast their votes and the round closes with `result=adopted`
 - **THEN** the stage outcome derives to `adopted` from the round with no separate per-stage tally
@@ -140,12 +142,16 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 
 #### Scenario: A person outside the meeting
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testAWrongEntryRefusesTheWholeList: 400 naming the participant, nothing written) (phpunit)
+
 - GIVEN a list with three members of M and one participant of another meeting
 - WHEN `griffier1` posts it
 - THEN the response is 400 and names the one unknown participant
 - AND no vote was written for any of the four
 
 #### Scenario: A member's own vote is not overwritten
+
+@e2e exclude a server-side refusal (409) that writes nothing; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testAMembersOwnVoteIsNotOverwritten) (phpunit)
 
 - GIVEN Bakker cast a vote `for` from their own account before the round became a paper vote
 - WHEN `griffier1` posts a list that records Bakker as `against`
@@ -154,11 +160,15 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 
 #### Scenario: No names on a secret ballot
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testOnlyAnOpenPublicRollCallTakesNames: a secret round refuses with 'A secret ballot cannot be recorded by name.') (phpunit)
+
 - GIVEN an open round with `isSecret: true`
 - WHEN anyone posts recorded votes to it
 - THEN the response is 400 and says a secret ballot cannot be recorded by name
 
 #### Scenario: Only the round's own chair or secretary
+
+@e2e exclude an API refusal (403) that writes nothing; proven by tests/Unit/Controller/NamedVotesControllerTest.php (testOnlyTheRoundsOwnChairOrSecretary) (phpunit)
 
 - GIVEN `member1` is a member of M without a presiding role
 - WHEN `member1` posts recorded votes to a round in M

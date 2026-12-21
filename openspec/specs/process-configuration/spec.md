@@ -338,11 +338,15 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Administrator configures urgency for a municipal council template
 
+@e2e exclude a server save with the policy echoed back; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testUpdateChecksTheUrgencyPolicy: the Gemeenteraad policy with chair, 24 hours, 12-96 hours saves and is returned unchanged) (phpunit)
+
 - GIVEN an administrator editing a custom "Municipal council" process template
 - WHEN they set `urgencyPolicy` with `allowedTriggerRoles=["chair"]`, `minimumNoticeFloorHours=24`, `responseDeadlineHours={min:12, max:96}`, `ratificationRequired=true`, `ratifyingBody=Gemeenteraad`
 - THEN the template saves and bodies assigned this template can run the urgent procedure within those limits
 
 #### Scenario: Malformed urgency policy is rejected
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testCreateRejectsInvertedUrgencyBounds: refused naming min 96 above max 12, nothing saved) (phpunit)
 
 - GIVEN an administrator editing a template's `urgencyPolicy`
 - WHEN they set `responseDeadlineHours={min: 96, max: 12}`
@@ -350,11 +354,15 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Absent policy means the procedure is unavailable
 
+@e2e exclude a server refusal; proven by tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testWithoutAPolicyTheProcedureIsUnavailable: 422 not configured, for the chair too) (phpunit)
+
 - GIVEN a body whose assigned template has no `urgencyPolicy` (including all unmodified built-in templates)
 - WHEN any actor attempts to declare a decision of that body urgent
 - THEN the trigger is rejected as not configured — the absence of configuration never falls back to permissive defaults
 
 #### Scenario: Ratification requirement needs a ratifying body
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testCreateRejectsRatificationWithoutARatifyingBody: refused naming the missing ratifying body, nothing saved) (phpunit)
 
 - GIVEN an administrator saving an `urgencyPolicy` with `ratificationRequired=true` and no `ratifyingBody`
 - WHEN the template is validated

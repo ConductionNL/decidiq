@@ -504,4 +504,26 @@ final class RoomSystemMessageServiceTest extends TestCase {
 
 		self::assertArrayNotHasKey('msg-1', ($this->store['room-system-message'] ?? []));
 	}//end testTheListenerLogsAMessageItCannotApply()
+
+	/**
+	 * The clerk links seat 27 to P. Jansen and applies the rejected message
+	 * again: the vote is cast for P. Jansen and the message reads applied
+	 * (room-system-link, "The clerk fixes an unlinked seat").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/room-system-link/spec.md
+	 */
+	public function testLinkingTheSeatLetsTheRejectedVoteApplyAgain(): void {
+		$this->votes->expects(self::once())->method('castVote')->willReturn(['id' => '']);
+
+		$first = $this->service()->apply($this->deskVote(id: 'm27', seat: '27'));
+		self::assertSame(['rejected', 'Seat 27 is not linked to a member'], [$first['status'], $first['rejectReason']]);
+
+		$this->store['participant']['p-jansen'] = ['displayName' => 'P. Jansen', 'roomSeat' => '27', 'governanceBody' => 'raad'];
+		$again = $this->service()->applyById('m27');
+
+		self::assertSame(['applied', null, 'p-jansen'], [$again['status'], $again['rejectReason'], $again['participant']]);
+		self::assertSame('applied', $this->store['room-system-message']['m27']['status']);
+	}//end testLinkingTheSeatLetsTheRejectedVoteApplyAgain()
 }//end class

@@ -44,6 +44,8 @@ On the agenda item page, a member of the secretariat SHALL be able to ask for a 
 The app SHALL refuse a request when an active confidentiality restriction targets the agenda item or the paper and the caller is outside the restriction's circle. A summary SHALL never be readable by someone who cannot read its paper.
 
 #### Scenario: A clerk outside the circle is refused
+
+@e2e exclude a server-side access refusal; proven by tests/Unit/Service/PaperSummaryAccessTest.php (testAClerkOutsideTheCircleIsRefused) (phpunit)
 - GIVEN a restriction on the agenda item Grondtransactie Noord limits it to the college
 - WHEN a clerk who is not in that circle asks for a summary
 - THEN the request is refused with a message naming the restriction and no task is scheduled

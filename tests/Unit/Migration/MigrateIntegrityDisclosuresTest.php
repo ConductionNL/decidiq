@@ -192,7 +192,7 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 					],
 				],
 			],
-			existing: ['body-governance-configuration' => [['id' => 'cfg-1', 'governanceBody' => self::BODY]]],
+			existing: ['body-governance-configuration' => [['id' => 'cfg-1', 'governanceBody' => self::BODY, 'constitutiveDocument' => 'statuten-2019']]],
 		);
 		$this->container->method('get')->willReturn($service);
 
@@ -205,6 +205,8 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 		self::assertSame(expected: self::BODY, actual: $written['governanceBody']);
 		self::assertSame(expected: 'public', actual: $written['ancillaryPositionDisclosureDefault']);
 		self::assertArrayNotHasKey(key: 'integrityNotificationGroup', array: $written);
+		// The update is sent against the existing row and never names the constitutive document, so it stays.
+		self::assertArrayNotHasKey(key: 'constitutiveDocument', array: $written);
 		self::assertSame(
 			expected: [],
 			actual: MergedRegisterSchema::violations(slug: 'body-governance-configuration', payload: $written)
@@ -236,6 +238,7 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $saved);
 		self::assertStringStartsWith(prefix: 'new-', string: $saved[0]['id']);
 		self::assertFalse(condition: $saved[0]['giftsPublic']);
+		self::assertSame(expected: self::BODY, actual: $saved[0]['governanceBody']);
 
 	}//end testAPolicyWithoutAConfigurationCreatesOne()
 

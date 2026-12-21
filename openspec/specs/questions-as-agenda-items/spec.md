@@ -39,16 +39,22 @@ It SHALL create one `AgendaItemType` per (owning body, kind), not one per row, a
 A row with no identifier SHALL be skipped, because without one there is no idempotency key.
 
 #### Scenario: Rows survive the collapse
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testAnOralQuestionBecomesATypedAgendaItem: the agenda item carries questionNumber, submitter, politicalGroup and lifecycle) (phpunit)
+
 
 - **WHEN** the repair step runs on an instance holding oral questions
 - **THEN** each is an agenda item carrying its number, submitter, fraction and lifecycle
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testASecondRunCopiesNothing) (phpunit)
+
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional agenda item is created
 
 #### Scenario: One council gets one kind
+
+@e2e exclude a migration step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testOneBodyGetsOneTypePerKind) (phpunit)
 
 - **WHEN** a body holds a hundred oral questions
 - **THEN** one `AgendaItemType` is created, not a hundred
@@ -65,11 +71,15 @@ A row with no identifier SHALL be skipped, because without one there is no idemp
 The submission window SHALL apply to every kind of question. The support threshold SHALL apply only to the kind that needs support before it is admitted.
 
 #### Scenario: The window applies to both kinds
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: both kinds take the 24 hour window) (phpunit)
+
 
 - **WHEN** a body's configuration sets a 24 hour window
 - **THEN** both its question kinds take that window
 
 #### Scenario: The threshold applies to one kind
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateQuestionsToAgendaItemsTest.php (testTheQuestionHourConfigurationMovesOntoTheTypes: only the kind requiring support carries the threshold) (phpunit)
+
 
 - **WHEN** a body's configuration sets a support threshold
 - **THEN** only the kind requiring support carries it
@@ -83,11 +93,15 @@ A fresh install seeding a retired schema demonstrates the superseded model, and 
 Each set's advertised `objectCount` SHALL equal the number of objects it carries, because the setup wizard shows that number to an operator before they choose.
 
 #### Scenario: A retired schema is refused
+@e2e exclude the scenario is a test-suite rule; proven by tests/Unit/RegisterJsonTest.php (testNoExampleSetSeedsARetiredSchema) (phpunit)
+
 
 - **WHEN** a schema is retired and an example set still seeds it
 - **THEN** the test suite fails, naming the schema
 
 #### Scenario: A drifted count is refused
+@e2e exclude the scenario is a test-suite rule; proven by tests/Unit/RegisterJsonTest.php (testExampleSetsCountTheirOwnObjects) (phpunit)
+
 
 - **WHEN** a set's seeds change and its `objectCount` does not
 - **THEN** the test suite fails, naming the set
@@ -97,6 +111,8 @@ Each set's advertised `objectCount` SHALL equal the number of objects it carries
 `MondelingeVraag`, `Interpellatieverzoek` and `VragenuurConfiguratie` SHALL remain declared with `active: false` and `hardDelete: false`, so their rows persist and a rollback finds its data.
 
 #### Scenario: The old schemas still hold their rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set questions-as-agenda-items: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the change is applied to an instance holding questions
 - **THEN** every source row is still readable under its original schema

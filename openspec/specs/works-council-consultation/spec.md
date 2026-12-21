@@ -32,6 +32,7 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 
 #### Scenario: Traject runs the full statutory flow
 
+
 - GIVEN a ConsultationRequest in lifecycle `ontvangen`
 - WHEN the OR takes it in behandeling, treats it in an overlegvergadering, formally adopts the advies, and sends it
 - THEN each transition `ontvangen → in-behandeling → overlegvergadering → vastgesteld → verzonden` is accepted by the declared transition map
@@ -45,6 +46,7 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 - AND a traject that does consult transitions `in-behandeling → achterbanraadpleging → overlegvergadering`
 
 #### Scenario: Invalid transition rejected declaratively
+
 
 - GIVEN a ConsultationRequest in lifecycle `afgerond`
 - WHEN any user attempts to set the lifecycle back to `in-behandeling`
@@ -96,6 +98,7 @@ The system SHALL generate the formal advies/instemming document from the Consult
 - AND the document is linked as `responseDocument` on the traject
 
 #### Scenario: Honest fallback without Docudesk
+
 
 - GIVEN the same traject on an instance without the Docudesk app
 - WHEN the secretaris triggers "Generate response document" with the PDF format

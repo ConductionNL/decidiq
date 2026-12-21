@@ -12,6 +12,8 @@ The system SHALL let a user in the body's `signatory` scope (chair, vice-chair o
 
 #### Scenario: The secretary sends a resolution to the supervisory board
 
+@e2e exclude a service write with no screen of its own; proven by tests/Unit/Service/WrittenRoundOpenerTest.php (testTheSecretaryOpensAWrittenRound: procedure written, the body, the deadline, an electorate of three) (phpunit)
+
 - GIVEN Jan de Vries is secretary of "Raad van Commissarissen Waterschap Amstel, Gooi en Vecht", which has three active members with Nextcloud accounts
 - AND decision "Appoint the external auditor for 2026" is in lifecycle `proposed` and has no meeting
 - WHEN Jan opens the decision page, clicks "Decide in writing", picks the board and a deadline of Friday 17:00, and confirms
@@ -20,11 +22,15 @@ The system SHALL let a user in the body's `signatory` scope (chair, vice-chair o
 
 #### Scenario: Someone outside the body's presiding roles
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/WrittenRoundOpenerTest.php (testAMemberOutsideTheSignatoryScopeIsRefused) (phpunit)
+
 - GIVEN Mark van den Berg is an ordinary member of that board
 - WHEN Mark tries to decide the same decision in writing
 - THEN the server answers 403 and no round is created
 
 #### Scenario: A member who cannot answer
+
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/WrittenRoundOpenerTest.php (testAMemberWhoCannotAnswerBlocksTheOpen: names the member, nothing saved) and tests/Unit/Controller/VotingWrittenRoundTest.php (testWrittenOpenRefusals: 400 with that message) (phpunit)
 
 - GIVEN one of the three members has no Nextcloud account
 - WHEN Jan opens the written round
@@ -44,6 +50,8 @@ An entitled member SHALL be able to answer an open written round with for, again
 
 #### Scenario: Someone outside the electorate
 
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/WrittenVoteCastTest.php (testSomeoneOutsideTheElectorateIsRefused) (phpunit)
+
 - GIVEN a Nextcloud user who is not a member of the board, or who became a member after the round opened
 - WHEN they post an answer to the round
 - THEN the server answers 403 and stores nothing
@@ -54,6 +62,8 @@ A written round SHALL count its result against every entitled member, not agains
 
 #### Scenario: Two of three agree and one abstains
 
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testTwoOfThreeAgreeAndOneAbstains) (phpunit)
+
 - GIVEN a `unanimous` written round with three entitled members
 - WHEN two answer for and one abstains
 - THEN the result is `rejected`
@@ -63,8 +73,11 @@ A written round SHALL count its result against every entitled member, not agains
 - GIVEN a `threshold` written round with `voteThreshold: simple-majority` and five entitled members of weight 1
 - WHEN three answer for and two do not answer before the deadline
 - THEN the result is `adopted`, because three of five is a majority of the whole electorate
+@e2e exclude a result rule with no screen of its own; proven by tests/Unit/Service/WrittenRoundResultTest.php (testAMajorityOfTheWholeElectorateAdopts: threshold simple-majority, five members, three for and two silent is adopted, two for is not) (phpunit)
 
 #### Scenario: One member wants a meeting
+
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testOneMemberWantsAMeeting) (phpunit)
 
 - GIVEN the same `threshold` round
 - WHEN four answer for and one answers "Discuss this in a meeting"
@@ -76,6 +89,8 @@ The system SHALL close a written round when every entitled member has answered, 
 
 #### Scenario: Everyone agrees before the deadline
 
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testEveryoneAgreesBeforeTheDeadline) (phpunit)
+
 - GIVEN a `unanimous` round with three members, two of whom answered for
 - WHEN Mark answers for on Wednesday at 10:12
 - THEN the round closes at once with result `adopted` and close reason `all-answered`
@@ -83,11 +98,15 @@ The system SHALL close a written round when every entitled member has answered, 
 
 #### Scenario: The first refusal settles a unanimous round
 
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testTheFirstRefusalSettlesAUnanimousRound) (phpunit)
+
 - GIVEN a `unanimous` round with three members and no answers yet
 - WHEN Mark answers against
 - THEN the round closes at once with result `rejected` and close reason `outcome-settled`
 
 #### Scenario: Silence at the deadline
+
+@e2e exclude the deadline job, not a page; proven by tests/Unit/Service/WrittenRoundResultTest.php (testSilenceAtTheDeadline) (phpunit)
 
 - GIVEN a `unanimous` round where two members answered for and one did not answer
 - WHEN the deadline passes and the deadline job runs
