@@ -74,6 +74,8 @@ The system MUST make dossiers MDTO-describable by populating OpenRegister's `tml
 
 #### Scenario: Dossier is MDTO-describable through OR fields
 
+@e2e exclude a records rule with no screen of its own; proven by tests/Unit/Service/ArchivalDossierServiceTest.php (testClosingMarksTheDossierSemiStaticWhereTheRegisterKeepsTmlo: the close writes @self.tmlo) and tests/Unit/Service/Records/RecordsLeftToOpenRegisterTest.php (testTheDossierSchemaHandsRetentionToOpenRegister: archive enabled with its Selectielijst category so OpenRegister fills retention; testNoDecidiqCodeWritesOrDerivesMdto: no decidiq MDTO mapper or serializer, OpenRegister's MdtoXmlGenerator serves the record) (phpunit)
+
 - GIVEN an `ArchivalDossier` assembled for a council meeting
 - WHEN the secretary completes the archival panel and the dossier is closed
 - THEN the dossier's OR `tmlo` field MUST carry its MDTO descriptive metadata
@@ -81,6 +83,8 @@ The system MUST make dossiers MDTO-describable by populating OpenRegister's `tml
 - AND a request for the dossier's MDTO record MUST be served by OR's `MdtoXmlGenerator`, not by decidiq code
 
 #### Scenario: Members need no decidiq-side MDTO derivation
+
+@e2e exclude an architecture rule with no screen; proven by tests/Unit/Service/Records/RecordsLeftToOpenRegisterTest.php (testNoDecidiqCodeWritesOrDerivesMdto: no decidiq class derives MDTO for a member; OpenRegister's SIP build emits it from the object's own fields) (phpunit)
 
 - GIVEN a closed dossier whose minutes member has no decidiq-authored MDTO block
 - WHEN OR builds the SIP package for the dossier's transfer list
@@ -92,6 +96,8 @@ The system MUST make dossiers MDTO-describable by populating OpenRegister's `tml
 The system MUST express Selectielijst gemeenten 2020 categories as OpenRegister `SelectionList` objects (fields: category, retentionYears, action, description, schemaOverrides, organisation), shipped as editable seed data. Decidiq MUST NOT define a `RetentionRule` schema and MUST NOT compute disposition dates. Retention MUST be resolved by OR: decidiq sets the archivable schema's `archive` configuration (`enabled`, `classificatie`, and where needed `afleidingswijze` / `bewaartermijnOverride`), and `RetentionService::applyArchivalMetadata()` looks up the matching `SelectionList` entry and writes `archiefnominatie`, `archiefstatus`, `classificatie`, `bewaartermijn`, `selectielijstBron`, and an `archiefactiedatum` computed by `ArchiefactiedatumCalculator` into the object's persisted `retention` field. Decidiq MUST read those values and MUST NOT maintain a parallel disposition field. OR's supported afleidingswijzen are `afgehandeld`, `eigenschap`, and `termijn`; a trigger not expressible by these MUST be recorded as a proposed OpenRegister follow-up rather than implemented in decidiq.
 
 #### Scenario: Destruction-category retention resolved by OpenRegister
+
+@e2e exclude a retention rule with no screen; proven by tests/Unit/Service/Records/RecordsLeftToOpenRegisterTest.php (testTheDossierSchemaHandsRetentionToOpenRegister, testTheDossierStoresNoDispositionDateOfItsOwn: no archiefactiedatum/bewaartermijn/archiefnominatie property, only assembledAt and closedAt as dates; testNoLocalRetentionCalculatorAndTheTriggerIsAnOpenRegisterFollowUp: no decidiq code computes a disposition date) (phpunit)
 
 - GIVEN a `SelectionList` seed for a `B` (vernietigen) category with a 10-year retention and an archivable dossier schema whose `archive.classificatie` names that category
 - WHEN a dossier is created and OR applies archival metadata
@@ -117,6 +123,8 @@ The system MUST express Selectielijst gemeenten 2020 categories as OpenRegister 
 - AND setting the schema's own category MUST clear the dossier's override, and a category the register ships no row for MUST be refused
 
 #### Scenario: An inexpressible trigger becomes an OR follow-up, not decidiq code
+
+@e2e exclude an architecture rule with no screen; proven by tests/Unit/Service/Records/RecordsLeftToOpenRegisterTest.php (testNoLocalRetentionCalculatorAndTheTriggerIsAnOpenRegisterFollowUp: no council-term calculator in lib/, the design records the trigger as an OpenRegister follow-up) (phpunit)
 
 - GIVEN a desired `end-of-council-term` retention trigger
 - WHEN it cannot be expressed through OR's `afgehandeld` / `eigenschap` / `termijn` afleidingswijzen
