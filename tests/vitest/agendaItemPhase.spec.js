@@ -19,6 +19,7 @@ import {
 	canAdvancePhase,
 	hasPhase,
 	phaseOf,
+	phaseStageId,
 	phaseStageIndex,
 } from '../../src/utils/agendaPhase.js'
 
@@ -132,7 +133,35 @@ describe('the wiring', () => {
 
 	it('reads the same phase on the live meeting screen', () => {
 		const live = read('../../src/views/LiveMeeting.vue')
-		expect(live).toContain('phaseOf(item)')
+		expect(live).toContain('phaseStageId(item)')
 		expect(live).not.toContain("item?.status ?? 'beeldvorming'")
+	})
+
+	it('names the current stage by id, the only way CnTimelineStages reads it', () => {
+		// CnTimelineStages matches `currentStage` against the stage ids; it has
+		// no `current` prop, so an index bound there marks no stage at all.
+		for (const file of [
+			'../../src/views/LiveMeeting.vue',
+			'../../src/components/tabs/AgendaItemPhaseTab.vue',
+		]) {
+			const source = read(file)
+			expect(source, file).toMatch(/<CnTimelineStages[^>]*:currentStage="/)
+			expect(source, file).not.toMatch(/<CnTimelineStages[^>]*\s:current="/)
+		}
+	})
+
+	it('gives the stage id of the phase, the last stage once completed', () => {
+		expect(phaseStageId({ itemType: 'decision', phase: 'beeldvorming' })).toBe(
+			'beeldvorming',
+		)
+		expect(
+			phaseStageId({ itemType: 'decision', phase: 'oordeelsvorming' }),
+		).toBe('oordeelsvorming')
+		expect(phaseStageId({ itemType: 'decision', phase: 'besluitvorming' })).toBe(
+			'besluitvorming',
+		)
+		expect(phaseStageId({ phase: 'voorstel' })).toBe('beeldvorming')
+		expect(phaseStageId({ phase: 'completed' })).toBe('besluitvorming')
+		expect(phaseStageId(null)).toBe('beeldvorming')
 	})
 })
