@@ -262,7 +262,7 @@ class ApiController extends CorsJsonController {
 	 * @param string                                                         $schema   The schema it maps to.
 	 * @param array{filters: array<string, mixed>, page: int, limit: int} $paging   Field filters and the page asked for.
 	 *
-	 * @return array{results: mixed, total: int, pages: int} The page of results, the count and the page count.
+	 * @return array{results: array<mixed>, total: int, pages: int} The page of results, the count and the page count.
 	 */
 	private function fetchPage(string $resource, string $schema, array $paging): array {
 		$objectService = (new ApiObjects(container: $this->container))->objectService();
@@ -273,7 +273,7 @@ class ApiController extends CorsJsonController {
 				'offset' => (((int)$paging['page'] - 1) * (int)$paging['limit']),
 			]
 		);
-		$total = $this->countOf(results: $results);
+		$total = count((array)$results);
 		$limit = max(1, (int)$paging['limit']);
 
 		return [
@@ -322,7 +322,7 @@ class ApiController extends CorsJsonController {
 			}
 
 			if (in_array($param, self::RANGE_FILTERS, true) === true) {
-				$range = $this->dateRange(value: $value);
+				$range = (new ApiDateRange())->parse(value: $value);
 				if ($range === null) {
 					return $param;
 				}
@@ -340,67 +340,6 @@ class ApiController extends CorsJsonController {
 
 		return $filters;
 	}//end requestedFilters()
-
-	/**
-	 * A validated `[gte]` / `[lte]` date range, or null when malformed.
-	 *
-	 * @param mixed $value The raw query value (PHP parses `x[gte]=` into an array).
-	 *
-	 * @return array<string, string>|null
-	 *
-	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-api-002
-	 */
-	private function dateRange(mixed $value): ?array {
-		if (is_array($value) === false || $value === []) {
-			return null;
-		}
-
-		$range = [];
-		foreach ($value as $operator => $bound) {
-			if (in_array($operator, ['gte', 'lte'], true) === false || $this->isDateBound(bound: $bound) === false) {
-				return null;
-			}
-
-			$range[$operator] = $this->boundOf(operator: $operator, bound: $bound);
-		}
-
-		return $range;
-	}//end dateRange()
-
-	/**
-	 * A date-only upper bound includes that whole day: a meeting at 19:30 on
-	 * the 30th is "within June" (spec: Date range filter).
-	 *
-	 * @param string $operator The range operator, gte or lte.
-	 * @param string $bound    The validated date bound.
-	 *
-	 * @return string The bound to filter on.
-	 */
-	private function boundOf(string $operator, string $bound): string {
-		if ($operator === 'lte' && strlen($bound) === 10) {
-			return $bound.'T23:59:59';
-		}
-
-		return $bound;
-
-	}//end boundOf()
-
-	/**
-	 * Whether a raw range bound is a well-formed ISO date or date-time on a real calendar day.
-	 *
-	 * @param mixed $bound The raw bound.
-	 *
-	 * @return bool
-	 */
-	private function isDateBound(mixed $bound): bool {
-		if (is_string($bound) === false
-			|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
-		) {
-			return false;
-		}
-
-		return checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4));
-	}//end isDateBound()
 
 	/**
 	 * The list filters for a resource.
@@ -427,23 +366,6 @@ class ApiController extends CorsJsonController {
 
 		return $filters;
 	}//end listFilters()
-
-	/**
-	 * The number of results, 0 when findAll() did not answer a list.
-	 *
-	 * @param mixed $results What findAll() returned.
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
-	 */
-	private function countOf(mixed $results): int {
-		if (is_array($results) === true) {
-			return count($results);
-		}
-
-		return 0;
-	}//end countOf()
 
 	/**
 	 * The object when it has the decision type the resource stands for, otherwise null.
