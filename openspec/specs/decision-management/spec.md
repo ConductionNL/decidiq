@@ -245,6 +245,7 @@ The `decision` schema SHALL carry a required `decisionType` enum discriminator w
 - **THEN** the system MUST reject the create with a validation error naming `decisionType` as required
 
 #### Scenario: A typed nav filter is the same store
+@e2e exclude a reading of src/manifest.json and the register files, not a screen; proven by tests/vitest/motionsNavRetirement.spec.js (links the Decisions filter to the one existing Motions page; keeps Motions a Decision: no Motion schema, and the page filters the stored decisionType motion) (vitest)
 
 - **GIVEN** decisions exist with `decisionType` values `motion` and `resolution`
 - **WHEN** the user opens the "Moties" nav entry
