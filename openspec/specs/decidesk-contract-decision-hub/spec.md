@@ -347,6 +347,7 @@ owner's account, read once per account from Nextcloud's user directory, else by 
 read. The row's initials SHALL follow that name.
 
 #### Scenario: DqCaseDecisions names the drafter
+@e2e exclude the leaf's row text, not a page of this app; proven by tests/vitest/decisionHubLeafScenarios.spec.js (DqCaseDecisions names the drafter: no proposer, owner pieter reads Pieter Jansen, initials PJ, "opgesteld door Pieter Jansen") (vitest)
 
 - **GIVEN** a decision without a proposer, owned by `pieter`, whose display name is Pieter Jansen
 - **WHEN** the card shows it
@@ -366,6 +367,7 @@ When a decision with a stored `outcomeCallbackUrl` reaches `decided`, `enacted` 
 @e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testDecidedAndEnactedEachPostToTheSubscribersCallback: the decided and the enacted rule each post to the decision's outcomeCallbackUrl) (phpunit)
 
 #### Scenario: A decision nobody subscribed to
+@e2e exclude a declarative webhook rule with no screen; proven by tests/Unit/Settings/OutcomeCallbackRegisterTest.php (testADecisionNobodySubscribedToIsPostedNowhere: the outcome rules take their URL only from outcomeCallbackUrl and name no fixed URL, so a decision without one is posted nowhere) (phpunit)
 
 - GIVEN a decision without `outcomeCallbackUrl`
 - WHEN it moves to `decided`
@@ -435,6 +437,7 @@ The system SHALL hold the valid `decisionType` vocabulary as data in the `decisi
 A DecisionTemplate MAY carry a `kind` (proposal, advice or decision); its `context` names the lifecycle domain it is meant for. The decision leaf MUST group a decision by its template's `kind` when the template carries one, and by the shipped grouping of its `decisionType` otherwise. The lifecycle MUST use the governance body's `domain`; only when the body is readable and names no domain MUST it use the template's `context`. A body or template that cannot be read MUST keep the restricted policy.
 
 #### Scenario: an added type is grouped by its template
+@e2e exclude the leaf's grouping, not a page of this app; proven by tests/vitest/decisionHubLeafScenarios.spec.js (an added type is grouped by its template: zienswijze with an advice template lands in the advice bucket, Adviezen) (vitest)
 
 - GIVEN the admin added the decision type "zienswijze" and a template "Zienswijze aan de raad" with kind advice
 - WHEN a decision of that template is shown in the decision leaf

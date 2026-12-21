@@ -128,6 +128,7 @@ Each finding in a scan report SHALL carry remediation guidance describing what i
 The system SHALL provide an aggregate accessibility report per governance body and selectable period, computed declaratively from `AccessibilityScanReport` objects (`x-openregister-aggregations`, ADR-031): counts and percentages of `pass` / `warnings` / `fail` / `not-scanned` documents, and the number of publication overrides in the period. The report SHALL be exportable to CSV so it can support the organisation's toegankelijkheidsverklaring. The report SHALL state that figures derive from a heuristic scan.
 
 #### Scenario: Body report over a quarter
+@e2e exclude the report's figures and export, not a page interaction; proven by tests/vitest/accessibilityReportQuarter.spec.js (40 Q1 documents read as 30/6/3/1 with 75/15/7.5/2.5% and 2 overrides, and the CSV carries the same figures and the disclaimer) (vitest)
 
 - GIVEN a governance body with 40 scanned attachments in Q1 (30 pass, 6 warnings, 3 fail, 1 not-scanned) and 2 recorded overrides
 - WHEN staff open the accessibility report for that body and period

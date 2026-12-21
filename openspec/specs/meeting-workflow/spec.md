@@ -60,6 +60,7 @@ The system SHALL support 5 governance domain workflow presets, each defining whi
 | Citizen participation | `citizen` | No | Yes | No | Public hearings, no formal quorum |
 
 #### Scenario: REQ-MWF-002-S1 — Legislative domain allows pause
+@e2e exclude a domain-preset rule of the transition service, not a page; proven by tests/Unit/Service/MeetingWorkflowPresetScenariosTest.php (testALegislativeMeetingMayPause: an opened legislative meeting pauses under the shipped WorkflowService presets) (phpunit)
 - **GIVEN** a meeting belongs to a GovernanceBody with domain "legislative"
 - **WHEN** the meeting is in "opened" state and the user triggers "pause"
 - **THEN** the transition is allowed and the meeting moves to "paused"
