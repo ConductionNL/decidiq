@@ -250,16 +250,19 @@ class FullExportService implements FullExportServiceInterface {
 	/**
 	 * The rows of one page as arrays, leaving out what is neither an array nor serialisable.
 	 *
-	 * @param iterable<mixed> $rows The page's rows.
+	 * @param array<mixed> $rows The page's rows.
 	 *
 	 * @return list<array<string,mixed>> The data.
 	 */
-	private function pageData(iterable $rows): array {
+	private function pageData(array $rows): array {
 		$data = [];
 		foreach ($rows as $row) {
-			$one = $this->rowData(row: $row);
-			if ($one !== null) {
-				$data[] = $one;
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				$data[] = $row;
 			}
 		}
 
@@ -272,9 +275,9 @@ class FullExportService implements FullExportServiceInterface {
 	 * @param string $slug   The schema slug.
 	 * @param int    $offset The page's first row.
 	 *
-	 * @return iterable<mixed> The rows OpenRegister returned.
+	 * @return array<mixed> The rows OpenRegister returned.
 	 */
-	private function readPage(string $slug, int $offset): iterable {
+	private function readPage(string $slug, int $offset): array {
 		$page = $this->objectService->findAll(
 			config: [
 				'filters' => ['register' => 'decidiq', 'schema' => $slug],
@@ -285,27 +288,8 @@ class FullExportService implements FullExportServiceInterface {
 			_multitenancy: false
 		);
 
-		return ($page['results'] ?? $page);
+		return (array)($page['results'] ?? $page);
 	}//end readPage()
-
-	/**
-	 * One row as an array, or null when it is neither an array nor serialisable.
-	 *
-	 * @param mixed $row The row.
-	 *
-	 * @return array<string,mixed>|null The data.
-	 */
-	private function rowData(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		return $row;
-	}//end rowData()
 
 	/**
 	 * The properties of a schema that point at another object.
