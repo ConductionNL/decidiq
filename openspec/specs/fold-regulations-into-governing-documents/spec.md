@@ -14,11 +14,13 @@ It SHALL carry `officialTitle`, `statutoryBasis`, `currentVersionNumber` and `ex
 The app SHALL NOT declare a second schema for the same concept under another organisation's vocabulary.
 
 #### Scenario: A company records a by-law
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/FoldRegulationsRegisterTest.php (testACompanyRecordsABylawAsAGoverningDocument: a by-law fits governing-document and the regeling schemas are inactive) (phpunit)
 
 - **WHEN** a company adopts a by-law deriving from its articles of association
 - **THEN** it is a governing document, and no council-specific schema is involved
 
 #### Scenario: The external identifier is generic
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/FoldRegulationsRegisterTest.php (testTheExternalIdentifierIsGeneric: externalRegisterIdentifier holds the register's id, no cvdrIdentifier on the schema) (phpunit)
 
 - **WHEN** a document is published to an external register
 - **THEN** the identifier that register assigns is stored in `externalRegisterIdentifier`, named after what it is rather than after one country's register
@@ -30,6 +32,7 @@ The `status` enum SHALL accept both `in-force` and `in-effect`.
 Rows written under each of the two retired schemas already carry one of them, and this change SHALL NOT rewrite stored values.
 
 #### Scenario: An existing row stays valid
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/FoldRegulationsRegisterTest.php (testAnInEffectRowStaysValid: in-effect and in-force both validate) (phpunit)
 
 - **WHEN** a row carrying `in-effect` is read after the fold
 - **THEN** it validates, and its value is unchanged
@@ -75,6 +78,7 @@ A version whose parent could not be copied SHALL be skipped rather than written 
 `RegelingExportPackage.regulation` SHALL reference `governing-document`.
 
 #### Scenario: The export package still resolves
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/FoldRegulationsRegisterTest.php (testTheExportPackageStillResolves: the package's document reference is governing-document, a live schema) (phpunit)
 
 - **WHEN** an export package is read after the fold
 - **THEN** its document reference resolves to a live schema
