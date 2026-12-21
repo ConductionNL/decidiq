@@ -53,6 +53,24 @@ final class ObjectRef {
 	}//end idOf()
 
 	/**
+	 * Read an object's id out of either shape OpenRegister returns (`id` or `@self.id`).
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The id, or null when absent.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	public function idOrNull(array $row): ?string {
+		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+		if ($id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end idOrNull()
+
+	/**
 	 * The id a reference holds, as a uuid string or an expanded object with
 	 * `id` or `uuid`, or null when it holds none. The value is not trimmed.
 	 *
