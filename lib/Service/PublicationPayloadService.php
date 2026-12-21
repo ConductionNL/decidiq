@@ -418,34 +418,13 @@ class PublicationPayloadService {
 	 * @return array<string,mixed>
 	 */
 	private function renderAttendance(array $source, string $policy): array {
-		$attendees = ($source['attendees'] ?? $source['attendance'] ?? []);
-		if (is_array($attendees) === false) {
-			$attendees = [];
-		}
-
+		$attendees = $this->attendeesOf(source: $source);
 		if ($policy === 'role-holders') {
-			$names = [];
-			foreach ($attendees as $attendee) {
-				if (is_array($attendee) === false) {
-					continue;
-				}
-
-				$role = (string)($attendee['role'] ?? '');
-				if (in_array($role, ['chair', 'secretary', 'voorzitter', 'griffier'], true) === false) {
-					continue;
-				}
-
-				$name = (string)($attendee['displayName'] ?? $attendee['name'] ?? '');
-				if ($name !== '') {
-					$names[] = $name;
-				}
-			}
-
 			return [
 				'policy' => 'role-holders',
-				'roleHolders' => $names,
+				'roleHolders' => $this->roleHolderNames(attendees: $attendees),
 			];
-		}//end if
+		}
 
 		return [
 			'policy' => 'counts',
@@ -453,6 +432,46 @@ class PublicationPayloadService {
 		];
 
 	}//end renderAttendance()
+
+	/**
+	 * The attendance rows of a minutes payload, empty when malformed.
+	 *
+	 * @param array<string,mixed> $source Minutes object data.
+	 *
+	 * @return array<int|string,mixed> The rows.
+	 */
+	private function attendeesOf(array $source): array {
+		$attendees = ($source['attendees'] ?? $source['attendance'] ?? []);
+		if (is_array($attendees) === true) {
+			return $attendees;
+		}
+
+		return [];
+	}//end attendeesOf()
+
+	/**
+	 * The names of the chair and secretary among the attendees.
+	 *
+	 * @param array<int|string,mixed> $attendees The attendance rows.
+	 *
+	 * @return array<int,string> The names, never a UID or contact detail.
+	 */
+	private function roleHolderNames(array $attendees): array {
+		$names = [];
+		foreach ($attendees as $attendee) {
+			if (is_array($attendee) === false) {
+				continue;
+			}
+
+			$role = (string)($attendee['role'] ?? '');
+			$name = (string)($attendee['displayName'] ?? $attendee['name'] ?? '');
+			if ($name !== '' && in_array($role, ['chair', 'secretary', 'voorzitter', 'griffier'], true) === true) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end roleHolderNames()
 
 	/**
 	 * Resolve the agenda items linked to a meeting.
