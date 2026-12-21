@@ -11,6 +11,7 @@ GO. and Diligent both sell this, and it is the question members ask first about 
 The app SHALL store every AI summary or comparison as a `PaperSummary` object carrying its agenda item, paper, kind, text, provider and a `status` of `requested`, `draft`, `shown`, `hidden` or `failed`, with transitions declared in `x-openregister-lifecycle`. Members SHALL read only summaries in `shown`; the secretariat and administrators SHALL read all.
 
 #### Scenario: A member does not see an unchecked summary
+@e2e exclude a read rule of the merged register, not a page; proven by tests/Unit/Settings/PaperSummaryRegisterTest.php (testMembersReadShownSummariesOnly: members read a summary only when its status is shown, so a draft stays invisible to them) (phpunit)
 - GIVEN a draft summary of the budget paper on the council's agenda item Begroting 2027
 - WHEN council member Pieter opens that agenda item
 - THEN he sees no summary
@@ -30,6 +31,7 @@ On the agenda item page, a member of the secretariat SHALL be able to ask for a 
 - THEN a summary with status requested appears in the widget
 
 #### Scenario: Two budget years are compared
+@e2e exclude the request the page sends, not the page; proven by tests/Unit/Service/PaperSummaryServiceTest.php (testTwoPapersAreCompared: a comparison naming both papers is saved with status requested and runs one task over both) (phpunit)
 - GIVEN the papers Programmabegroting 2027 and Programmabegroting 2026 are attached
 - WHEN the griffier chooses Compare with and picks the 2026 paper
 - THEN a comparison with status requested appears, naming both papers
@@ -55,6 +57,7 @@ The app SHALL refuse a request when an active confidentiality restriction target
 When the TaskProcessing task succeeds the app SHALL write its output into the summary and move it to `draft`; when it fails, to `failed`. A paper longer than one task's input SHALL be summarised part by part and the parts summarised again, and the summary SHALL record that it was.
 
 #### Scenario: The result arrives
+@e2e exclude a task listener with no screen; proven by tests/Unit/Listener/PaperSummaryTaskListenerTest.php (testTheResultArrivesAsADraft: the finished task moves the summary to draft with its text and the provider) (phpunit)
 - GIVEN a requested summary whose task finishes
 - WHEN the griffier reloads the agenda item
 - THEN the summary shows as draft with its text and the provider that wrote it
