@@ -238,23 +238,10 @@ class FullExportService implements FullExportServiceInterface {
 		$objects = [];
 		$offset  = 0;
 		do {
-			$page = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => 'decidiq', 'schema' => $slug],
-					'limit' => self::PAGE_SIZE,
-					'offset' => $offset,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-			$rows = ($page['results'] ?? $page);
+			$rows = $this->readPage(slug: $slug, offset: $offset);
 			foreach ($rows as $row) {
-				$data = $row;
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$data = $row->jsonSerialize();
-				}
-
-				if (is_array($data) === true) {
+				$data = $this->rowData(row: $row);
+				if ($data !== null) {
 					$objects[] = $data;
 				}
 			}
@@ -265,6 +252,48 @@ class FullExportService implements FullExportServiceInterface {
 
 		return $objects;
 	}//end readAll()
+
+	/**
+	 * One page of a schema's objects, in system context.
+	 *
+	 * @param string $slug   The schema slug.
+	 * @param int    $offset The page's first row.
+	 *
+	 * @return iterable<mixed> The rows OpenRegister returned.
+	 */
+	private function readPage(string $slug, int $offset): iterable {
+		$page = $this->objectService->findAll(
+			config: [
+				'filters' => ['register' => 'decidiq', 'schema' => $slug],
+				'limit' => self::PAGE_SIZE,
+				'offset' => $offset,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return ($page['results'] ?? $page);
+	}//end readPage()
+
+	/**
+	 * One row as an array, or null when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return array<string,mixed>|null The data.
+	 */
+	private function rowData(mixed $row): ?array {
+		$data = $row;
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$data = $row->jsonSerialize();
+		}
+
+		if (is_array($data) === true) {
+			return $data;
+		}
+
+		return null;
+	}//end rowData()
 
 	/**
 	 * The properties of a schema that point at another object.

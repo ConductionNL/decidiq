@@ -188,27 +188,33 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 			}
 
 			$own    = (is_array($schema['authorization'] ?? null) === true);
-			$block  = $baseline;
-			if ($own === true) {
-				$block = $schema['authorization'];
-			}
-
-			$rules = [];
-			foreach (['read', 'create', 'update', 'delete'] as $action) {
-				$rules[$action] = $this->describe(rules: ($block[$action] ?? []));
-			}
-
 			$rows[] = [
 				'slug'      => (string) ($schema['slug'] ?? $key),
 				'title'     => (string) ($schema['title'] ?? $key),
 				'inherited' => ($own === false),
-				'rules'     => $rules,
+				'rules'     => $this->rulesOf(block: ($own === true) ? $schema['authorization'] : $baseline),
 			];
-		}//end foreach
+		}
 
 		usort($rows, static fn (array $left, array $right): int => strcmp($left['title'], $right['title']));
 		return $rows;
 	}//end overview()
+
+	/**
+	 * The described rules of one authorization block, per action.
+	 *
+	 * @param array<string,mixed> $block The authorization block.
+	 *
+	 * @return array<string, list<array{group: string, conditional: bool}>> The rules per action.
+	 */
+	private function rulesOf(array $block): array {
+		$rules = [];
+		foreach (['read', 'create', 'update', 'delete'] as $action) {
+			$rules[$action] = $this->describe(rules: ($block[$action] ?? []));
+		}
+
+		return $rules;
+	}//end rulesOf()
 
 	/**
 	 * The register-level authorization block: the rules of every schema
