@@ -334,15 +334,19 @@ class ConflictOfInterestAuthorizationGuard {
 	/**
 	 * The meeting id a meeting relation carries: the list entry's `id`, or the flat value itself.
 	 *
-	 * @param array<string, mixed>|string $relation The meeting relation.
+	 * @param mixed $relation The meeting relation.
 	 *
 	 * @return string|null The meeting UUID, or null.
 	 */
-	private static function idOfRelation(array|string $relation): ?string {
+	private static function idOfRelation(mixed $relation): ?string {
 		if (is_array($relation) === true) {
 			return ($relation['id'] ?? null);
 		}
 
-		return $relation;
+		if (is_string($relation) === true) {
+			return $relation;
+		}
+
+		return null;
 	}//end idOfRelation()
 }//end class

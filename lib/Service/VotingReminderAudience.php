@@ -202,6 +202,8 @@ class VotingReminderAudience {
 	 * @param string|null $type     The wanted relation type (null: the plain voter link).
 	 *
 	 * @return bool True when it is.
+	 *
+	 * @psalm-assert-if-true array $relation
 	 */
 	private static function isParticipantOfType(mixed $relation, ?string $type): bool {
 		return is_array($relation) === true
