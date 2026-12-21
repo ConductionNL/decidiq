@@ -184,18 +184,7 @@ class TranscriptionSourceResolver {
 
 		$sources = [];
 		foreach ($recordings as $recording) {
-			$path = '';
-			$name = '';
-			if (is_array($recording) === true) {
-				$path = (string)($recording['path'] ?? '');
-				$name = (string)($recording['name'] ?? basename($path));
-			}
-
-			if (is_array($recording) === false) {
-				$path = (string)$recording;
-				$name = basename($path);
-			}
-
+			[$path, $name] = self::pathAndName(recording: $recording);
 			if ($path === '') {
 				continue;
 			}
@@ -209,6 +198,23 @@ class TranscriptionSourceResolver {
 
 		return $sources;
 	}//end listTalkRecordings()
+
+	/**
+	 * The path and display name of one stored Talk recording reference.
+	 *
+	 * @param mixed $recording An array with path and name, or a bare path
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private static function pathAndName(mixed $recording): array {
+		if (is_array($recording) === false) {
+			return [(string)$recording, basename((string)$recording)];
+		}
+
+		$path = (string)($recording['path'] ?? '');
+
+		return [$path, (string)($recording['name'] ?? basename($path))];
+	}//end pathAndName()
 
 	/**
 	 * Whether a file name has an audio/recording extension.

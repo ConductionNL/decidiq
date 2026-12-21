@@ -225,15 +225,45 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 			return new JSONResponse(['message' => self::UNRESOLVED_MESSAGE], Http::STATUS_FORBIDDEN);
 		}
 
-		$admits ??= $this->isStaff(...);
-		foreach ($meetingIds as $meetingId) {
-			if ($admits($meetingId, $userId) === true) {
-				return null;
-			}
+		return $this->roleRefusal(roleMessage: $roleMessage, admits: $admits, meetingIds: $meetingIds, userId: $userId);
+	}//end authorize()
+
+	/**
+	 * Null when a meeting admits the user, otherwise the role-denied response.
+	 *
+	 * @param string        $roleMessage Denial message when no staff role matches
+	 * @param callable|null $admits      Whether a user may act on a meeting; staff when null
+	 * @param iterable      $meetingIds  The meeting ids to test
+	 * @param string        $userId      The caller's uid
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function roleRefusal(string $roleMessage, ?callable $admits, iterable $meetingIds, string $userId): ?JSONResponse {
+		if ($this->anyAdmits(admits: ($admits ?? $this->isStaff(...)), meetingIds: $meetingIds, userId: $userId) === true) {
+			return null;
 		}
 
 		return new JSONResponse(['message' => $roleMessage], Http::STATUS_FORBIDDEN);
-	}//end authorize()
+	}//end roleRefusal()
+
+	/**
+	 * Whether the admit check passes for at least one of the meetings.
+	 *
+	 * @param callable $admits     Receives (meetingId, userId) and returns bool
+	 * @param iterable $meetingIds The meeting ids to test
+	 * @param string   $userId     The caller's uid
+	 *
+	 * @return bool
+	 */
+	private function anyAdmits(callable $admits, iterable $meetingIds, string $userId): bool {
+		foreach ($meetingIds as $meetingId) {
+			if ($admits($meetingId, $userId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyAdmits()
 
 	/**
 	 * Whether a user is chair or secretary of a meeting.
