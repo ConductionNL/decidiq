@@ -165,27 +165,41 @@ class VotingReminderAudience {
 	 * @return string|null The ballot owner's participant UUID, or null when not recorded
 	 */
 	private function ballotOwnerId(array $vote): ?string {
-		$relations = ($vote['relations'] ?? ($vote['@self']['relations'] ?? []));
-		if (is_array($relations) === false) {
-			return null;
-		}
-
-		$wantedType = null;
-		if (($vote['isProxy'] ?? false) === true) {
-			$wantedType = 'delegator';
-		}
-
-		foreach ($relations as $relation) {
-			if (is_array($relation) === true
-				&& ($relation['schema'] ?? '') === 'participant'
-				&& ($relation['type'] ?? null) === $wantedType
-			) {
+		$wantedType = (($vote['isProxy'] ?? false) === true) ? 'delegator' : null;
+		foreach (self::relationsOf(vote: $vote) as $relation) {
+			if (self::isParticipantOfType(relation: $relation, type: $wantedType) === true) {
 				return $this->refId(ref: $relation);
 			}
 		}
 
 		return null;
 	}//end ballotOwnerId()
+
+	/**
+	 * The vote's relations structure, or an empty list when it has none.
+	 *
+	 * @param array<string, mixed> $vote One vote payload
+	 *
+	 * @return array<mixed> The relations.
+	 */
+	private static function relationsOf(array $vote): array {
+		$relations = ($vote['relations'] ?? ($vote['@self']['relations'] ?? []));
+		return is_array($relations) === true ? $relations : [];
+	}//end relationsOf()
+
+	/**
+	 * Whether a relations entry is a participant link of the wanted type.
+	 *
+	 * @param mixed       $relation One relations entry.
+	 * @param string|null $type     The wanted relation type (null: the plain voter link).
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isParticipantOfType(mixed $relation, ?string $type): bool {
+		return is_array($relation) === true
+			&& ($relation['schema'] ?? '') === 'participant'
+			&& ($relation['type'] ?? null) === $type;
+	}//end isParticipantOfType()
 
 	/**
 	 * Nextcloud UIDs of the members of the meeting behind this round.
