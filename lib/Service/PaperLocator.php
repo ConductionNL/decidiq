@@ -168,13 +168,7 @@ class PaperLocator {
 		}
 
 		foreach ($this->mountCache->getMountsForFileId($fileId) as $mount) {
-			try {
-				$file = $this->rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
-			} catch (Throwable $e) {
-				$this->logger->debug('Decidiq: paper not reachable through a mount', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
-				continue;
-			}
-
+			$file = $this->fileInMount(mount: $mount, fileId: $fileId);
 			if ($file instanceof File) {
 				return $file;
 			}
@@ -182,6 +176,23 @@ class PaperLocator {
 
 		return null;
 	}//end fileById()
+
+	/**
+	 * The file as one mount's user sees it, or null when that mount cannot reach it.
+	 *
+	 * @param object $mount  The cached mount.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return mixed The node, or null.
+	 */
+	private function fileInMount(object $mount, int $fileId): mixed {
+		try {
+			return $this->rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
+		} catch (Throwable $e) {
+			$this->logger->debug('Decidiq: paper not reachable through a mount', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end fileInMount()
 
 	/**
 	 * Whether the file sits in the object's own folder: OpenRegister keeps
