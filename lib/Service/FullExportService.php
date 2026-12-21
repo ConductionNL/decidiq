@@ -246,9 +246,8 @@ class FullExportService implements FullExportServiceInterface {
 				}
 			}
 
-			$offset  += self::PAGE_SIZE;
-			$pageFull = (count($rows) === self::PAGE_SIZE);
-		} while ($pageFull === true);
+			$offset += self::PAGE_SIZE;
+		} while (count($rows) === self::PAGE_SIZE);
 
 		return $objects;
 	}//end readAll()
@@ -283,16 +282,11 @@ class FullExportService implements FullExportServiceInterface {
 	 * @return array<string,mixed>|null The data.
 	 */
 	private function rowData(mixed $row): ?array {
-		$data = $row;
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$data = $row->jsonSerialize();
+			$row = $row->jsonSerialize();
 		}
 
-		if (is_array($data) === true) {
-			return $data;
-		}
-
-		return null;
+		return (is_array($row) === true) ? $row : null;
 	}//end rowData()
 
 	/**
