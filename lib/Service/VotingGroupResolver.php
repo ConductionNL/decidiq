@@ -94,11 +94,7 @@ class VotingGroupResolver {
 		$excluded = [];
 		foreach (self::memberIds(group: $group) as $personId) {
 			$person = $this->read(id: $personId, schema: 'person');
-			$matched = null;
-			if ($person !== null) {
-				$matched = self::participantFor(person: $person, candidates: $candidates);
-			}
-
+			$matched = $this->matchedParticipant(person: $person, candidates: $candidates);
 			if ($matched === null) {
 				$excluded[] = ['id' => $personId, 'name' => self::nameOf(person: $person, fallback: $personId)];
 				continue;
@@ -113,6 +109,22 @@ class VotingGroupResolver {
 
 		return ['participantIds' => array_values($participantIds), 'excluded' => $excluded];
 	}//end resolve()
+
+	/**
+	 * The participant a person maps to, or null when the person is unknown or not a participant.
+	 *
+	 * @param array<string, mixed>|null        $person     The person, or null when unreadable.
+	 * @param array<int, array<string, mixed>> $candidates The meeting's participants.
+	 *
+	 * @return string|null The participant id.
+	 */
+	private function matchedParticipant(?array $person, array $candidates): ?string {
+		if ($person === null) {
+			return null;
+		}
+
+		return self::participantFor(person: $person, candidates: $candidates);
+	}//end matchedParticipant()
 
 	/**
 	 * The group, when it exists, is active and belongs to the round's body.
