@@ -141,6 +141,21 @@ class RecordedVoteWriter {
 		}
 
 		$round = $entity->jsonSerialize();
+		self::assertRecordableByName(round: $round);
+
+		return $round;
+	}//end openRollCall()
+
+	/**
+	 * Refuse a round that is secret, no roll call, or not open.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return void
+	 *
+	 * @throws RecordedVotesRefusedException When the round cannot take votes by name.
+	 */
+	private static function assertRecordableByName(array $round): void {
 		if (($round['isSecret'] ?? false) === true) {
 			throw new RecordedVotesRefusedException(message: 'A secret ballot cannot be recorded by name.');
 		}
@@ -153,9 +168,7 @@ class RecordedVoteWriter {
 		if (($round['openedAt'] ?? null) === null || ($closedAt !== null && $closedAt !== '')) {
 			throw new RecordedVotesRefusedException(message: 'Votes can only be recorded while the round is open.');
 		}
-
-		return $round;
-	}//end openRollCall()
+	}//end assertRecordableByName()
 
 	/**
 	 * The choices by participant, when every entry is right.
