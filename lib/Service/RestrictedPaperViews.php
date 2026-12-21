@@ -248,12 +248,7 @@ class RestrictedPaperViews {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	private function activeOn(string $agendaItemId, int $fileId): array {
-		$documents = [];
-		foreach ($this->rows(filters: ['schema' => 'digital-document', 'fileId' => $fileId]) as $document) {
-			if ((int)($document['fileId'] ?? 0) === $fileId && (string)($document['id'] ?? '') !== '') {
-				$documents[] = (string)$document['id'];
-			}
-		}
+		$documents = $this->documentIdsOf(fileId: $fileId);
 
 		$active = [];
 		foreach ($this->rows(filters: ['schema' => 'confidentiality-restriction']) as $restriction) {
@@ -266,6 +261,24 @@ class RestrictedPaperViews {
 
 		return $active;
 	}//end activeOn()
+
+	/**
+	 * The ids of the digital documents that hold a file.
+	 *
+	 * @param int $fileId The paper's file id.
+	 *
+	 * @return list<string> The document ids.
+	 */
+	private function documentIdsOf(int $fileId): array {
+		$documents = [];
+		foreach ($this->rows(filters: ['schema' => 'digital-document', 'fileId' => $fileId]) as $document) {
+			if ((int)($document['fileId'] ?? 0) === $fileId && (string)($document['id'] ?? '') !== '') {
+				$documents[] = (string)$document['id'];
+			}
+		}
+
+		return $documents;
+	}//end documentIdsOf()
 
 	/**
 	 * Whether a restriction targets the agenda item or one of the paper's document records.

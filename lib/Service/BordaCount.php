@@ -103,21 +103,47 @@ class BordaCount {
 			return false;
 		}
 
+		$named = self::rankedKeys(ranking: $ranking);
+		if ($named === null) {
+			return false;
+		}
+
+		return self::namesEveryKeyOnce(named: $named, keys: $keys);
+	}//end isFullRanking()
+
+	/**
+	 * The ranking's entries as option keys, or null when one is not a scalar.
+	 *
+	 * @param array<mixed> $ranking The submitted ranking.
+	 *
+	 * @return array<int, string>|null The keys in ranking order.
+	 */
+	private static function rankedKeys(array $ranking): ?array {
 		$named = [];
 		foreach (array_values($ranking) as $key) {
 			if (is_scalar($key) === false) {
-				return false;
+				return null;
 			}
 
 			$named[] = (string)$key;
 		}
 
-		if (count(array_unique($named)) !== count($named)) {
-			return false;
-		}
+		return $named;
+	}//end rankedKeys()
 
-		return array_diff($named, $keys) === [] && array_diff($keys, $named) === [];
-	}//end isFullRanking()
+	/**
+	 * Whether the named keys are the round's option keys, each exactly once.
+	 *
+	 * @param array<int, string> $named The keys the ranking names.
+	 * @param array<int, string> $keys  The round's option keys.
+	 *
+	 * @return bool True when the two sets match without repeats.
+	 */
+	private static function namesEveryKeyOnce(array $named, array $keys): bool {
+		return count(array_unique($named)) === count($named)
+			&& array_diff($named, $keys) === []
+			&& array_diff($keys, $named) === [];
+	}//end namesEveryKeyOnce()
 
 	/**
 	 * The options in ranking order: most points first, and equal points in the

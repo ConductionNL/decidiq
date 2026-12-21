@@ -126,6 +126,24 @@ class PaperWatermarkPolicy {
 	 * @return bool
 	 */
 	private function isRestricted(string $agendaItemId, array $documentIds): bool {
+		foreach (self::restrictionTargets(agendaItemId: $agendaItemId, documentIds: $documentIds) as $target) {
+			if ($this->targets(target: $target) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isRestricted()
+
+	/**
+	 * The restriction targets to look for: the agenda item, then each document.
+	 *
+	 * @param string       $agendaItemId The agenda item, empty when none
+	 * @param list<string> $documentIds  The document records
+	 *
+	 * @return list<array{scope: string, field: string, id: string}>
+	 */
+	private static function restrictionTargets(string $agendaItemId, array $documentIds): array {
 		$targets = [];
 		if ($agendaItemId !== '') {
 			$targets[] = ['scope' => 'item', 'field' => 'targetAgendaItem', 'id' => $agendaItemId];
@@ -137,14 +155,8 @@ class PaperWatermarkPolicy {
 			}
 		}
 
-		foreach ($targets as $target) {
-			if ($this->targets(target: $target) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isRestricted()
+		return $targets;
+	}//end restrictionTargets()
 
 	/**
 	 * Whether an active restriction of this scope targets this object.

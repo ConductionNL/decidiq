@@ -255,6 +255,43 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 * @return string The raw schema value (a slug or an id), or '' when absent
 	 */
 	private function rawSchema(?object $entity, array $row): string {
+		$fromRow = self::rowSchema(row: $row);
+		if ($fromRow !== '') {
+			return $fromRow;
+		}
+
+		return $this->entitySchema(entity: $entity);
+	}//end rawSchema()
+
+	/**
+	 * The schema value the entity carries: its slug when it has one, else its id.
+	 *
+	 * @param object|null $entity The OpenRegister ObjectEntity from the event
+	 *
+	 * @return string The raw schema value, or '' when absent
+	 */
+	private function entitySchema(?object $entity): string {
+		// No OpenRegister version shipped to date declares getSchemaSlug(), on
+		// the entity or in its docblock, so this resolves nothing today. It is
+		// consulted first so that an OpenRegister which adds it wins over the
+		// id round-trip below without another change here.
+		$slug = $this->readValue(entity: $entity, getter: 'getSchemaSlug');
+		if ($slug !== '') {
+			return $slug;
+		}
+
+		return $this->readValue(entity: $entity, getter: 'getSchema');
+	}//end entitySchema()
+
+	/**
+	 * The schema value the row itself carries, under the first ROW_KEYS key
+	 * that holds a non-empty string or an int.
+	 *
+	 * @param array<string, mixed> $row Serialised payload
+	 *
+	 * @return string The raw schema value, or '' when the row has none
+	 */
+	private static function rowSchema(array $row): string {
 		foreach (self::ROW_KEYS as $key) {
 			$candidate = ($row[$key] ?? null);
 			if (is_string($candidate) === true && $candidate !== '') {
@@ -266,17 +303,8 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 			}
 		}
 
-		// No OpenRegister version shipped to date declares getSchemaSlug(), on
-		// the entity or in its docblock, so this resolves nothing today. It is
-		// consulted first so that an OpenRegister which adds it wins over the
-		// id round-trip below without another change here.
-		$slug = $this->readValue(entity: $entity, getter: 'getSchemaSlug');
-		if ($slug !== '') {
-			return $slug;
-		}
-
-		return $this->readValue(entity: $entity, getter: 'getSchema');
-	}//end rawSchema()
+		return '';
+	}//end rowSchema()
 
 	/**
 	 * Look a schema's slug up by id through OpenRegister's SchemaMapper.
