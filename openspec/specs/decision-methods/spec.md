@@ -38,6 +38,7 @@ A `DecisionStage` SHALL carry the mechanism relation required by its `method`: `
 - **THEN** it is flagged as missing its required mechanism relation
 
 #### Scenario: An advice stage needs no mechanism relation
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionMethodsStageRegisterTest.php (testAnAdviceStageNeedsNoMechanismRelation: a method=advice stage without votingRound, registeredBy or signedDocument fits, none of them is required) (phpunit)
 
 - **GIVEN** a DecisionStage with `method=advice` and no mechanism relations
 - **WHEN** the stage's completeness is evaluated
@@ -79,12 +80,14 @@ This was specified as an `x-openregister-calculations` derivation, and no config
 For `method=chair-register`, `method=advice`, and `method=manual`, the stage `outcome` SHALL be set directly by the actor rather than derived. A `method=chair-register` stage SHALL record who recorded it via `registeredBy` and SHALL set `outcome` + `decidedAt`. A `method=advice` stage SHALL set `outcome` to a non-binding value (`advised` or `deferred`). A `method=manual` stage SHALL set `outcome` directly with no mechanism.
 
 #### Scenario: Chair registers a consensus outcome directly
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionMethodsStageRegisterTest.php (testTheChairRegistersAConsensusOutcomeDirectly: chair-register stage decided adopted with registeredBy a Person and decidedAt, no voting round) (phpunit)
 
 - **GIVEN** a DecisionStage with `method=chair-register`
 - **WHEN** the chair (a Person) records `outcome=adopted` with `registeredBy` set to that chair and `decidedAt` stamped
 - **THEN** the stage is `decided` with that outcome and the chair recorded, with no ballot
 
 #### Scenario: Advisory body produces a non-binding advice
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DecisionMethodsStageRegisterTest.php (testAnAdvisoryBodyRecordsANonBindingAdvice: decided with outcome=advised, no voting round, no derived outcome) (phpunit)
 
 - **GIVEN** a DecisionStage with `method=advice` (a raadscommissie)
 - **WHEN** the body records `outcome=advised`
