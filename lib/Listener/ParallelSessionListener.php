@@ -108,31 +108,42 @@ class ParallelSessionListener implements IEventListener {
 		}
 
 		try {
-			$entity = $this->eventObject(event: $event);
-
-			$meeting = (array)$entity?->getObject();
-			$parentId = $this->eveningOf(meeting: $meeting);
-			if ($parentId === null) {
-				return;
-			}
-
-			$ownId = $this->referenceId(value: ($entity?->getUuid() ?? ($meeting['id'] ?? null)));
-			$parent = $this->load(id: $parentId);
-			$refusal = $this->refusal(meeting: $meeting, link: ['ownId' => $ownId, 'parentId' => $parentId, 'parent' => $parent]);
-			if ($refusal !== null) {
-				$event->setErrors(['message' => $refusal]);
-				$event->stopPropagation();
-				return;
-			}
-
-			if ($event instanceof ObjectCreatingEvent && $parent !== null) {
-				$this->fillDefaults(event: $event, meeting: $meeting, parent: $parent);
-			}
+			$this->checkSession(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: parallel session check skipped', ['exception' => $e->getMessage()]);
-		}//end try
+		}
 
 	}//end handle()
+
+	/**
+	 * Refuse a session that does not fit its evening, else fill a new session's defaults from it.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The meeting being saved.
+	 *
+	 * @return void
+	 */
+	private function checkSession(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$entity = $this->eventObject(event: $event);
+
+		$meeting = (array)$entity?->getObject();
+		$parentId = $this->eveningOf(meeting: $meeting);
+		if ($parentId === null) {
+			return;
+		}
+
+		$ownId = $this->referenceId(value: ($entity?->getUuid() ?? ($meeting['id'] ?? null)));
+		$parent = $this->load(id: $parentId);
+		$refusal = $this->refusal(meeting: $meeting, link: ['ownId' => $ownId, 'parentId' => $parentId, 'parent' => $parent]);
+		if ($refusal !== null) {
+			$event->setErrors(['message' => $refusal]);
+			$event->stopPropagation();
+			return;
+		}
+
+		if ($event instanceof ObjectCreatingEvent && $parent !== null) {
+			$this->fillDefaults(event: $event, meeting: $meeting, parent: $parent);
+		}
+	}//end checkSession()
 
 	/**
 	 * The evening a meeting is a session of, or null for a meeting that is no
