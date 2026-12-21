@@ -88,6 +88,7 @@ AgendaItems with `isRecurring: true` SHALL be offered as template items when a n
 Any Participant SHALL be able to submit an AgendaItem proposal (status `voorstel`) for a scheduled meeting. The chair or secretary SHALL be able to approve or reject the proposal. Approved items enter the agenda with the next available `orderNumber`.
 
 #### Scenario: Participant submits a proposal
+@e2e exclude what the builder writes, not a page state; proven by tests/vitest/agendaBuilderSpokespersonAndProposal.spec.js (participant submits a proposal: an agenda item with status voorstel on the meeting, listed in the chair's proposal inbox and kept off the agenda) (vitest)
 - **GIVEN** a Meeting with lifecycle `scheduled`
 - **WHEN** a Participant clicks "Agendapunt voorstellen" and fills in the form
 - **THEN** an AgendaItem is created with `status: "voorstel"` and is visible in the chair's proposal inbox
@@ -107,12 +108,14 @@ Any Participant SHALL be able to submit an AgendaItem proposal (status `voorstel
 The app SHALL allow the secretary or chair to assign a Participant as spokesperson (presenter) for an AgendaItem via an OpenRegister relation. The spokesperson name SHALL be visible in the agenda list and detail view.
 
 #### Scenario: Assign spokesperson
+@e2e exclude what the builder writes, not a page state; proven by tests/vitest/agendaBuilderSpokespersonAndProposal.spec.js (assign spokesperson saves a spokesperson relation to the participant, which the Spreker column reads back as its owner) (vitest)
 - **GIVEN** an AgendaItem in the agenda builder
 - **WHEN** the user clicks "Spreker toewijzen" and selects a Participant
 - **THEN** an OpenRegister relation `spokesperson` is saved from AgendaItem → Participant
 - **AND** the Participant's display name appears in the "Spreker" column of the agenda list
 
 #### Scenario: Remove spokesperson
+@e2e exclude what the builder writes, not a page state; proven by tests/vitest/agendaBuilderSpokespersonAndProposal.spec.js (remove spokesperson deletes the relation, leaving the item without one) (vitest)
 - **WHEN** the user clicks the remove icon next to the assigned spokesperson
 - **THEN** the relation is deleted and the "Spreker" column shows "—"
 
