@@ -202,6 +202,7 @@ The goal's aggregations SHALL count `governance-commitment` (settled when `lifec
 When a governance commitment, action item, planned agenda item, decision or child goal that points at a goal is created, changed or deleted, or its `goal` (or `parentGoal`) moves to another goal, the system SHALL recompute the calculated progress of every goal it pointed at before and after the change. The recompute SHALL write only calculated fields and SHALL not save the goal when nothing changed.
 
 #### Scenario: Settling a commitment moves the count
+@e2e exclude a listener and a register aggregate, the card only renders the stored count; proven by tests/Unit/Listener/GoalProgressRefreshListenerTest.php (testDisposingACommitmentResavesItsGoalAsStored: the goal is re-saved, nobody edits it) and tests/Unit/Settings/OrganisationGoalRegisterTest.php (testProgressCountsLinkedCommitmentsAndActionItems: settled counts disposed commitments) (phpunit)
 - GIVEN a goal whose card reads "Toezeggingen afgedaan 2 van 4"
 - WHEN a clerk disposes a third linked commitment
 - THEN the goal page reads "3 van 4" without anyone editing the goal

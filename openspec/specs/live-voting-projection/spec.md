@@ -38,6 +38,7 @@ The app SHALL visually preselect the currently leading vote option (Voor/Tegen/O
 - **THEN** all three tiles are rendered in neutral style with no preselection; a subtle "Gelijkstand" label appears below the counts
 
 #### Scenario: Preselection does not reveal individual vote identity
+@e2e exclude a payload contract of the public projection endpoint, not a page; proven by tests/Unit/Service/VotingRoundProjectionTest.php (testThePreselectionRevealsNoVoterIdentity: the state is an allow-list of aggregate fields, a new vote changes only its count, and no participant name, uid or single vote appears) (phpunit)
 - **GIVEN** a projection view with Voor: 18 and preselection active
 - **WHEN** a new vote is added changing the tally
 - **THEN** only aggregate counts and the new preselection state are updated — no Participant name, UID, or individual vote value is transmitted to or rendered on the projection view

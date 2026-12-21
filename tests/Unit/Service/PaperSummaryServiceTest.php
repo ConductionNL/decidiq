@@ -313,6 +313,7 @@ class PaperSummaryServiceTest extends TestCase {
 		$this->assertSame('comparison', $object['kind']);
 		$this->assertSame(self::OTHER_PAPER, $object['comparedFileId']);
 		$this->assertSame('Kadernota 2026.docx', $object['comparedTitle']);
+		$this->assertSame('requested', $object['status'], 'the comparison appears as requested');
 	}//end testTwoPapersAreCompared()
 
 	/**

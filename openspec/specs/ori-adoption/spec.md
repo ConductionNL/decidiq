@@ -40,6 +40,9 @@ ref); `GovernanceBody.bodyType` value `political-group`,
 `coalition` | `opposition`).
 
 #### Scenario: Existing objects remain valid
+
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Settings/OriAdoptionRegisterTest.php (testNoPropertyWasRemoved: every base property of the five schemas is still declared; testNewEnumValuesAreAcceptedBesideTheOldOnes: the old values regular/scheduled/legislative still validate) (phpunit)
+
 - **GIVEN** a decidiq instance with existing Meeting/AgendaItem/VotingRound/GovernanceBody objects
 - **WHEN** the updated register is imported via `ConfigurationService::importFromApp()`
 - **THEN** every pre-existing object still validates against its schema and no property was removed or renamed
@@ -112,6 +115,9 @@ retired `/apps/procest/feed/ori/*.rss` feeds), declared `#[PublicPage]` +
 `#[NoCSRFRequired]`, and SHALL expose only objects whose visibility is public.
 
 #### Scenario: Adapter emits ORI field names from Popolo storage
+
+@e2e exclude a stateless projection with no screen; proven by tests/Unit/Service/Ori/OriExportMapperTest.php (testAMeetingRoundTripsToTheSameWireFields: the imported meeting is stored with lifecycle cancelled and meetingType informational-session, and the adapter renders status afgelast and type informatiebijeenkomst) (phpunit)
+
 - **GIVEN** an imported Meeting with `lifecycle: cancelled`
 - **WHEN** the ORI adapter renders it
 - **THEN** the output uses the ORI wire vocabulary (e.g. status `afgelast`) while the stored object keeps its English identifiers

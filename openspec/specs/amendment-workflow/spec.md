@@ -36,6 +36,7 @@ The app SHALL detect when multiple submitted Amendments against the same Motion 
 - **THEN** `MotionService::detectConflicts()` identifies the overlap and a Nextcloud notification is sent to all users with role `secretary`: "Mogelijke conflicten gedetecteerd tussen amendementen op [Motion title]"
 
 #### Scenario: Non-overlapping amendments do not trigger alert
+@e2e exclude a conflict check with no screen; proven by tests/Unit/Service/MotionAmendmentServiceTest.php (testDetectConflictsSkipsVotedSiblingsAndSmallOverlaps: two live amendments on the same motion sharing too few words get no conflict note and nothing is logged) (phpunit)
 - **GIVEN** two Amendments against the same Motion targeting different clauses
 - **WHEN** `MotionService::detectConflicts()` runs after the second Amendment is saved
 - **THEN** no conflict notification is sent

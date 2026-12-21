@@ -110,12 +110,14 @@ Each `DecisionStage` SHALL have a declarative lifecycle on its `status` field (`
 The system SHALL derive route progress declaratively (ADR-031), with no imperative computation. On `Decision`: `currentStage` (calculation) SHALL be the first stage whose `status` is neither `decided` nor `skipped`, ordered by `sequence`, and SHALL be null when every stage is decided or skipped; `stageCount`, `decidedStageCount`, and `skippedStageCount` (aggregations) SHALL count the related DecisionStage objects scoped to the decision; `routeComplete` (calculation) SHALL be true when `decidedStageCount + skippedStageCount >= stageCount` and `stageCount > 0`. Consumers (the route UI, decision-methods, notifications) SHALL read these materialised values and SHALL NOT recompute them.
 
 #### Scenario: currentStage points at the first unresolved stage
+@e2e exclude a derivation, not a page state; proven by tests/vitest/decisionRouteCurrentStage.spec.js (currentStage points at the first unresolved stage: stages 1 and 2 decided, 3 active, current is stage 3) (vitest)
 
 - **GIVEN** a route where stage 1 is `decided`, stage 2 is `decided`, and stage 3 is `active`
 - **WHEN** the decision's `currentStage` is read
 - **THEN** it resolves to stage 3
 
 #### Scenario: routeComplete when all stages are resolved
+@e2e exclude a property of the merged register and the route read, not of a page; proven by tests/Unit/Service/DecisionRouteScenariosTest.php (testRouteCompleteWhenAllStagesAreResolved: the shipped expression is true for 3 decided or skipped stages, false with one open or no route) (phpunit) and tests/vitest/decisionRouteCurrentStage.spec.js (all stages resolved: current is null) (vitest)
 
 - **GIVEN** a route of three stages all in `status=decided` or `skipped`
 - **WHEN** the decision's `routeComplete` is read
@@ -176,6 +178,7 @@ The decision detail SHALL provide a route tab that renders the Decision's `route
 During a user's absence period (the delegate, Absent from and Absent until of their Decidiq settings), an approval step that becomes live for that user SHALL name their delegate as the step's substitute, who SHALL be able to sign it on their behalf; the absent user SHALL still be able to sign it, and whoever signs first closes the step.
 
 #### Scenario: Pieter approves for Anna
+@e2e exclude a route and notification contract, not a page; proven by tests/Unit/Service/DecisionRouteScenariosTest.php (testPieterApprovesForAnna: on 5 August the step names Pieter as substitute and its task is offered to Anna and Pieter, on 20 August to Anna alone; Anna's notices go to both while she is away) (phpunit)
 - GIVEN Anna set herself away from 1 to 14 August with Pieter as substitute
 - WHEN a proposal reaches Anna's step on 5 August
 - THEN the step names Pieter as substitute, Pieter can sign it on behalf of Anna, and both are notified
@@ -185,6 +188,7 @@ During a user's absence period (the delegate, Absent from and Absent until of th
 The approval stage guard SHALL accept an action from the person named as the stage's substitute, as it accepts one from the assigned person, and SHALL refuse anyone else.
 
 #### Scenario: The substitute signs
+@e2e exclude a task-performer contract, not a page; proven by tests/Unit/Service/DecisionRouteScenariosTest.php (testTheSubstituteSignsAndNobodyElse: the step's task pool is Anna and Pieter, Jan is not in it and no role pool is used) (phpunit)
 - GIVEN a live step assigned to Anna with Pieter as substitute
 - WHEN Pieter approves it
 - THEN the approval is recorded and the step closes, and an approval by Jan, who is neither, is refused
