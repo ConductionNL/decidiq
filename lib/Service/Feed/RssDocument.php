@@ -114,7 +114,7 @@ class RssDocument {
 	 * @return string|null
 	 */
 	private static function rfc822(?string $value): ?string {
-		if ($value === null || $value === '') {
+		if ((string)$value === '') {
 			return null;
 		}
 

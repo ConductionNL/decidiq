@@ -87,13 +87,25 @@ class PaperText {
 		}
 
 		foreach ($nodes as $node) {
-			if (is_object($node) === true && method_exists($node, 'getId') === true && (int)$node->getId() === $fileId) {
+			if ($this->isFile(node: $node, fileId: $fileId) === true) {
 				return (string)$node->getName();
 			}
 		}
 
 		throw new PaperSummaryRefusedException(message: $this->translate(text: 'This paper is not attached to the agenda item.'), status: 422);
 	}//end titleOf()
+
+	/**
+	 * Whether a listed node is the file with the id.
+	 *
+	 * @param mixed $node   One listed node
+	 * @param int   $fileId The file id
+	 *
+	 * @return bool
+	 */
+	private function isFile(mixed $node, int $fileId): bool {
+		return is_object($node) === true && method_exists($node, 'getId') === true && (int)$node->getId() === $fileId;
+	}//end isFile()
 
 	/**
 	 * The paper's text in parts of at most PART_LENGTH characters.

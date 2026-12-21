@@ -278,15 +278,25 @@ final class StepDownSchedule {
 			return null;
 		}
 
-		$text = $value;
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
-			$text = $value . 'T00:00:00Z';
-		}
-
 		try {
-			return (new DateTimeImmutable($text))->getTimestamp();
+			return (new DateTimeImmutable($this->withTime(value: $value)))->getTimestamp();
 		} catch (Throwable) {
 			return null;
 		}
 	}//end timeOf()
+
+	/**
+	 * A bare date as midnight UTC; anything else unchanged.
+	 *
+	 * @param string $value The date or date-time text
+	 *
+	 * @return string
+	 */
+	private function withTime(string $value): string {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+			return $value . 'T00:00:00Z';
+		}
+
+		return $value;
+	}//end withTime()
 }//end class

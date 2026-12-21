@@ -65,16 +65,27 @@ class ThemeTimelineDates {
 			return null;
 		}
 
-		if (preg_match('/^(\d{4})-?Q([1-4])$/i', $value, $quarter) === 1) {
-			return sprintf('%s-%02d-01', $quarter[1], ((((int)$quarter[2]) - 1) * 3) + 1);
-		}
-
 		if (preg_match('/^\d{4}-\d{2}$/', $value) === 1) {
 			return $value . '-01';
 		}
 
-		return $value;
+		return $this->quarterStart(value: $value);
 	}//end sortable()
+
+	/**
+	 * A quarter such as 2026-Q3 as the first day of its first month; anything else unchanged.
+	 *
+	 * @param string $value The text
+	 *
+	 * @return string
+	 */
+	private function quarterStart(string $value): string {
+		if (preg_match('/^(\d{4})-?Q([1-4])$/i', $value, $quarter) === 1) {
+			return sprintf('%s-%02d-01', $quarter[1], ((((int)$quarter[2]) - 1) * 3) + 1);
+		}
+
+		return $value;
+	}//end quarterStart()
 
 	/**
 	 * Order two dates oldest first, with undated last.
