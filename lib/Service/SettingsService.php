@@ -375,7 +375,12 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private function importIntoOpenRegister(mixed $importer, array $import): array {
 		$valueClass = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\AppImport';
-		if (class_exists($valueClass) === true && method_exists($importer, 'importApp') === true) {
+		/**
+		 * @psalm-suppress TypeDoesNotContainType AppImport ships only with OpenRegister builds that have
+		 * importApp(); this is the guard for older ones.
+		 */
+		$hasValueObject = class_exists($valueClass);
+		if ($hasValueObject === true && method_exists($importer, 'importApp') === true) {
 			return $importer->importApp(import: new $valueClass(...$import));
 		}
 
