@@ -122,14 +122,10 @@ final class UrgencyPolicyValidator {
 			return [];
 		}
 
-		$min = null;
-		$max = null;
-		if (is_array($bounds) === true) {
-			$min = ($bounds['min'] ?? null);
-			$max = ($bounds['max'] ?? null);
-		}
-
-		if (is_int($min) === false || is_int($max) === false || $min < 0 || $max < 0) {
+		$bounds = is_array($bounds) === true ? $bounds : [];
+		$min    = ($bounds['min'] ?? null);
+		$max    = ($bounds['max'] ?? null);
+		if (self::areWholeHours(min: $min, max: $max) === false) {
 			return ['urgencyPolicy.responseDeadlineHours must be {min, max} in whole hours, 0 or more.'];
 		}
 
@@ -139,6 +135,21 @@ final class UrgencyPolicyValidator {
 
 		return [];
 	}//end boundErrors()
+
+	/**
+	 * Whether both bounds are whole hours, 0 or more.
+	 *
+	 * @param mixed $min The lower bound.
+	 * @param mixed $max The upper bound.
+	 *
+	 * @return bool True when both are.
+	 *
+	 * @psalm-assert-if-true int $min
+	 * @psalm-assert-if-true int $max
+	 */
+	private static function areWholeHours(mixed $min, mixed $max): bool {
+		return is_int($min) === true && is_int($max) === true && $min >= 0 && $max >= 0;
+	}//end areWholeHours()
 
 	/**
 	 * A ratifying body that resolves whenever ratification is required, which it is by default.

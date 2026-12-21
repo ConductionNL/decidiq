@@ -204,29 +204,43 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 */
 	#[Override]
 	public function readValue(?object $entity, string $getter): string {
-		if ($entity === null || str_starts_with($getter, 'get') === false) {
+		if ($entity === null || self::hasGetter(entity: $entity, getter: $getter) === false) {
 			return '';
 		}
 
-		$property = lcfirst(substr($getter, 3));
-		if (method_exists($entity, $getter) === false
-			&& property_exists($entity, $property) === false
-		) {
-			return '';
-		}
+		return self::scalarOf(entity: $entity, getter: $getter);
+	}//end readValue()
 
+	/**
+	 * Whether `$getter` is a get-prefixed method, or names a property, of the entity.
+	 *
+	 * @param object $entity The entity.
+	 * @param string $getter The getter name.
+	 *
+	 * @return bool True when the getter can be asked.
+	 */
+	private static function hasGetter(object $entity, string $getter): bool {
+		return str_starts_with($getter, 'get') === true
+			&& (method_exists($entity, $getter) === true || property_exists($entity, lcfirst(substr($getter, 3))) === true);
+	}//end hasGetter()
+
+	/**
+	 * The getter's value as a string, or '' when it throws or is not scalar.
+	 *
+	 * @param object $entity The entity.
+	 * @param string $getter The getter name.
+	 *
+	 * @return string The value, or ''.
+	 */
+	private static function scalarOf(object $entity, string $getter): string {
 		try {
 			$value = $entity->{$getter}();
 		} catch (Throwable $e) {
 			return '';
 		}
 
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return (string)$value;
-	}//end readValue()
+		return is_scalar($value) === true ? (string)$value : '';
+	}//end scalarOf()
 
 	/**
 	 * Collect the schema value from the row, then from the entity.
