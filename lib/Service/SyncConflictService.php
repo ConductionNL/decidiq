@@ -371,17 +371,28 @@ class SyncConflictService {
 		);
 		foreach (($found['results'] ?? $found) as $entity) {
 			$row = json_decode((string)json_encode($entity), true);
-			if (is_array($row) === true
-				&& ($row['externalIdentifier'] ?? null) === $bindingId
-				&& ($row['field'] ?? null) === $field
-				&& ($row['status'] ?? null) === 'open'
-			) {
+			if (is_array($row) === true && self::isOpenFor(row: $row, bindingId: $bindingId, field: $field) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end findOpenConflict()
+
+	/**
+	 * Whether a conflict row is the open one for a binding and field.
+	 *
+	 * @param array<string,mixed> $row       The conflict row
+	 * @param string              $bindingId The binding id
+	 * @param string              $field     The field name
+	 *
+	 * @return bool
+	 */
+	private static function isOpenFor(array $row, string $bindingId, string $field): bool {
+		return ($row['externalIdentifier'] ?? null) === $bindingId
+			&& ($row['field'] ?? null) === $field
+			&& ($row['status'] ?? null) === 'open';
+	}//end isOpenFor()
 
 	/**
 	 * The signed-in user, when they are in the secretariat or an admin.
