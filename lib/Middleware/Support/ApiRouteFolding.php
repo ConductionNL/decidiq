@@ -189,21 +189,46 @@ final class ApiRouteFolding {
 			return true;
 		}
 
-		$one = explode('/', ltrim((string) ($left['url'] ?? ''), '/'));
-		$two = explode('/', ltrim((string) ($right['url'] ?? ''), '/'));
+		return self::segmentsMayOverlap(
+			one: explode('/', ltrim((string) ($left['url'] ?? ''), '/')),
+			two: explode('/', ltrim((string) ($right['url'] ?? ''), '/'))
+		);
+	}//end mayOverlap()
+
+	/**
+	 * Whether two split paths could match one request: same segment count, and
+	 * no position where both are different literals.
+	 *
+	 * @param list<string> $one The segments of one path.
+	 * @param list<string> $two The segments of the other path.
+	 *
+	 * @return bool True when they could.
+	 */
+	private static function segmentsMayOverlap(array $one, array $two): bool {
 		if (count($one) !== count($two)) {
 			return false;
 		}
 
 		foreach ($one as $index => $segment) {
-			$other = $two[$index];
-			if ($segment !== $other && str_contains($segment, '{') === false && str_contains($other, '{') === false) {
+			if (self::differentLiterals(segment: $segment, other: $two[$index]) === true) {
 				return false;
 			}
 		}
 
 		return true;
-	}//end mayOverlap()
+	}//end segmentsMayOverlap()
+
+	/**
+	 * Whether two path segments are both literals and not the same one.
+	 *
+	 * @param string $segment One segment.
+	 * @param string $other   The segment at the same position in the other path.
+	 *
+	 * @return bool True when neither is a placeholder and they differ.
+	 */
+	private static function differentLiterals(string $segment, string $other): bool {
+		return $segment !== $other && str_contains($segment, '{') === false && str_contains($other, '{') === false;
+	}//end differentLiterals()
 
 	/**
 	 * Whether a placeholder of a route could match more than one path segment.

@@ -160,20 +160,28 @@ class VotingRoundSubjectResolver {
 			return null;
 		}
 
-		$parentRef = ($amendment['amends'] ?? null);
+		return (self::amendsId(parentRef: ($amendment['amends'] ?? null))
+			?? $this->relationId(relations: ($amendment['relations'] ?? []), schema: 'motion'));
+	}//end motionIdFromAmendment()
+
+	/**
+	 * The motion an `amends` value names, as an id or an expanded object.
+	 *
+	 * @param mixed $parentRef The `amends` value.
+	 *
+	 * @return mixed The motion identifier, or null when it names none.
+	 */
+	private static function amendsId(mixed $parentRef): mixed {
 		if (is_string($parentRef) === true && $parentRef !== '') {
 			return $parentRef;
 		}
 
 		if (is_array($parentRef) === true) {
-			$parentId = ($parentRef['id'] ?? $parentRef['uuid'] ?? null);
-			if ($parentId !== null) {
-				return $parentId;
-			}
+			return ($parentRef['id'] ?? $parentRef['uuid'] ?? null);
 		}
 
-		return $this->relationId(relations: ($amendment['relations'] ?? []), schema: 'motion');
-	}//end motionIdFromAmendment()
+		return null;
+	}//end amendsId()
 
 	/**
 	 * Resolve the meeting a motion belongs to, from the flat `meeting` property

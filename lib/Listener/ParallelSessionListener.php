@@ -60,6 +60,8 @@ use Throwable;
  * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-type SessionLink = array{ownId: string|null, parentId: string, parent: array<string, mixed>|null, meeting: array<string, mixed>}
  */
 class ParallelSessionListener implements IEventListener {
 
@@ -108,31 +110,59 @@ class ParallelSessionListener implements IEventListener {
 		}
 
 		try {
-			$entity = $this->eventObject(event: $event);
-
-			$meeting = (array)$entity?->getObject();
-			$parentId = $this->eveningOf(meeting: $meeting);
-			if ($parentId === null) {
-				return;
-			}
-
-			$ownId = $this->referenceId(value: ($entity?->getUuid() ?? ($meeting['id'] ?? null)));
-			$parent = $this->load(id: $parentId);
-			$refusal = $this->refusal(meeting: $meeting, link: ['ownId' => $ownId, 'parentId' => $parentId, 'parent' => $parent]);
-			if ($refusal !== null) {
-				$event->setErrors(['message' => $refusal]);
-				$event->stopPropagation();
-				return;
-			}
-
-			if ($event instanceof ObjectCreatingEvent && $parent !== null) {
-				$this->fillDefaults(event: $event, meeting: $meeting, parent: $parent);
-			}
+			$this->checkSession(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: parallel session check skipped', ['exception' => $e->getMessage()]);
-		}//end try
+		}
 
 	}//end handle()
+
+	/**
+	 * Refuse a session that does not fit its evening, else fill a new session's defaults from it.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The meeting being saved.
+	 *
+	 * @return void
+	 */
+	private function checkSession(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$entity   = $this->eventObject(event: $event);
+		$meeting  = (array)$entity?->getObject();
+		$parentId = $this->eveningOf(meeting: $meeting);
+		if ($parentId === null) {
+			return;
+		}
+
+		$link = [
+			'ownId' => $this->referenceId(value: ($entity?->getUuid() ?? ($meeting['id'] ?? null))),
+			'parentId' => $parentId,
+			'parent' => $this->load(id: $parentId),
+			'meeting' => $meeting,
+		];
+		$this->applyToSession(event: $event, link: $link);
+	}//end checkSession()
+
+	/**
+	 * Refuse the session when it does not fit its evening, else fill a new session's defaults.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The meeting being saved.
+	 * @param array<string, mixed>                    $link  The session's id, its evening's id, that evening and the meeting.
+	 *
+	 * @psalm-param SessionLink $link
+	 *
+	 * @return void
+	 */
+	private function applyToSession(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $link): void {
+		$refusal = $this->refusal(meeting: $link['meeting'], link: $link);
+		if ($refusal !== null) {
+			$event->setErrors(['message' => $refusal]);
+			$event->stopPropagation();
+			return;
+		}
+
+		if ($event instanceof ObjectCreatingEvent && $link['parent'] !== null) {
+			$this->fillDefaults(event: $event, meeting: $link['meeting'], parent: $link['parent']);
+		}
+	}//end applyToSession()
 
 	/**
 	 * The evening a meeting is a session of, or null for a meeting that is no

@@ -141,6 +141,21 @@ class RecordedVoteWriter {
 		}
 
 		$round = $entity->jsonSerialize();
+		self::assertRecordableByName(round: $round);
+
+		return $round;
+	}//end openRollCall()
+
+	/**
+	 * Refuse a round that is secret, no roll call, or not open.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return void
+	 *
+	 * @throws RecordedVotesRefusedException When the round cannot take votes by name.
+	 */
+	private static function assertRecordableByName(array $round): void {
 		if (($round['isSecret'] ?? false) === true) {
 			throw new RecordedVotesRefusedException(message: 'A secret ballot cannot be recorded by name.');
 		}
@@ -149,13 +164,23 @@ class RecordedVoteWriter {
 			throw new RecordedVotesRefusedException(message: 'Votes are recorded by name only on a roll call round.');
 		}
 
-		$closedAt = ($round['closedAt'] ?? null);
-		if (($round['openedAt'] ?? null) === null || ($closedAt !== null && $closedAt !== '')) {
+		if (self::isOpen(round: $round) === false) {
 			throw new RecordedVotesRefusedException(message: 'Votes can only be recorded while the round is open.');
 		}
+	}//end assertRecordableByName()
 
-		return $round;
-	}//end openRollCall()
+	/**
+	 * Whether the round has opened and not closed.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return bool
+	 */
+	private static function isOpen(array $round): bool {
+		$closedAt = ($round['closedAt'] ?? null);
+
+		return ($round['openedAt'] ?? null) !== null && ($closedAt === null || $closedAt === '');
+	}//end isOpen()
 
 	/**
 	 * The choices by participant, when every entry is right.
