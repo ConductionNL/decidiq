@@ -158,9 +158,26 @@ class ClosedAgendaItemNumbers {
 			return false;
 		}
 
-		$id = $this->idOf(item: $item);
-		return $id !== '' && isset($visible[$id]) === false && $this->onMeeting(item: $item, meetingId: $meetingId) === true;
+		return $this->hiddenFrom(item: $item, meetingId: $meetingId, visible: $visible);
 	}//end isHiddenClosed()
+
+	/**
+	 * Whether a non-public item is on the meeting and outside the caller's visible set.
+	 *
+	 * @param array<string, mixed> $item      The item data.
+	 * @param string               $meetingId The meeting.
+	 * @param array<string, true>  $visible   Ids the caller can read.
+	 *
+	 * @return bool
+	 */
+	private function hiddenFrom(array $item, string $meetingId, array $visible): bool {
+		$id = $this->idOf(item: $item);
+		if ($id === '' || isset($visible[$id]) === true) {
+			return false;
+		}
+
+		return $this->onMeeting(item: $item, meetingId: $meetingId) === true;
+	}//end hiddenFrom()
 
 	/**
 	 * The agenda item rows of the meeting, as the caller or in system context.
