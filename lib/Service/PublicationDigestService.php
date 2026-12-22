@@ -378,14 +378,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 	private static function plain(mixed $row): array {
 		$data = $row;
 		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$data = $row->getObject();
-			if (method_exists($row, 'getUuid') === true) {
-				$data['id'] = ($data['id'] ?? $row->getUuid());
-			}
-
-			if (method_exists($row, 'getOwner') === true) {
-				$data['_owner'] = (string)$row->getOwner();
-			}
+			$data = self::entityData(row: $row);
 		}
 
 		if (is_array($data) === false) {
@@ -396,5 +389,25 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 
 		return $data;
 	}//end plain()
+
+	/**
+	 * The data of an entity, with its uuid as id when it has none and its owner as _owner.
+	 *
+	 * @param object $row An entity with getObject().
+	 *
+	 * @return mixed
+	 */
+	private static function entityData(object $row): mixed {
+		$data = $row->getObject();
+		if (method_exists($row, 'getUuid') === true) {
+			$data['id'] = ($data['id'] ?? $row->getUuid());
+		}
+
+		if (method_exists($row, 'getOwner') === true) {
+			$data['_owner'] = (string)$row->getOwner();
+		}
+
+		return $data;
+	}//end entityData()
 
 }//end class

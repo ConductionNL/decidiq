@@ -239,7 +239,20 @@ class VotingRoundPreflight {
 			throw new RuntimeException($this->translate(text: 'Revote refused: round %s not found', parameters: [$revoteOfRoundId]));
 		}
 
-		$original = $originalEntity->jsonSerialize();
+		$this->assertTiedForRevote(original: $originalEntity->jsonSerialize());
+		$this->assertNotRevotedYet(revoteOfRoundId: $revoteOfRoundId);
+	}//end assertRevoteAllowed()
+
+	/**
+	 * Refuse a revote of a round that is not tied or whose tie-break rule is not 'revote'.
+	 *
+	 * @param array<string, mixed> $original The referenced round.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the round cannot be revoted.
+	 */
+	private function assertTiedForRevote(array $original): void {
 		if (($original['result'] ?? null) !== 'tied') {
 			throw new RuntimeException($this->translate(text: 'Revote refused: the referenced round is not tied'));
 		}
@@ -247,7 +260,18 @@ class VotingRoundPreflight {
 		if (($original['tieBreakRule'] ?? 'rejected') !== 'revote') {
 			throw new RuntimeException($this->translate(text: "Revote refused: the referenced round's tie-break rule is not 'revote'"));
 		}
+	}//end assertTiedForRevote()
 
+	/**
+	 * Refuse a second revote of the same round: no other round may already reference it.
+	 *
+	 * @param string $revoteOfRoundId The tied round.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the round was revoted already.
+	 */
+	private function assertNotRevotedYet(string $revoteOfRoundId): void {
 		// The "once" guarantee: no other round may already reference this round.
 		$this->objectService->setRegister('decidiq');
 		$this->objectService->setSchema('voting-round');
@@ -258,8 +282,7 @@ class VotingRoundPreflight {
 				throw new RuntimeException($this->translate(text: 'Revote refused: this round has already been revoted once'));
 			}
 		}
-
-	}//end assertRevoteAllowed()
+	}//end assertNotRevotedYet()
 
 	/**
 	 * The options a revote of a tied ranked round offers: the tied ones only

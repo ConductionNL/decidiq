@@ -82,15 +82,7 @@ final class MeetingVideoCallLink {
 		}
 
 		try {
-			$links = $this->container->get(self::TALK_LINKS);
-			if ($links->isTalkAvailable() === false) {
-				return '';
-			}
-
-			$token = self::firstRoomToken(rows: $links->getLinkedRooms($meetingId));
-			if ($token !== '') {
-				return $this->urlGenerator->linkToRouteAbsolute('spreed.Page.showCall', ['token' => $token]);
-			}
+			return $this->roomUrl(meetingId: $meetingId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: the meeting video call link could not be read',
@@ -100,6 +92,27 @@ final class MeetingVideoCallLink {
 
 		return '';
 	}//end url()
+
+	/**
+	 * The call URL of the first room linked to the meeting, or '' when Talk or the room is missing.
+	 *
+	 * @param string $meetingId The meeting uuid
+	 *
+	 * @return string
+	 */
+	private function roomUrl(string $meetingId): string {
+		$links = $this->container->get(self::TALK_LINKS);
+		if ($links->isTalkAvailable() === false) {
+			return '';
+		}
+
+		$token = self::firstRoomToken(rows: $links->getLinkedRooms($meetingId));
+		if ($token === '') {
+			return '';
+		}
+
+		return $this->urlGenerator->linkToRouteAbsolute('spreed.Page.showCall', ['token' => $token]);
+	}//end roomUrl()
 
 	/**
 	 * The first non-empty room token of the linked rooms, or ''.

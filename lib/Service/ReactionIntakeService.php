@@ -424,7 +424,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 */
 	private function consultationIdOf(array $reaction): ?string {
 		foreach ((array)($reaction['relations'] ?? []) as $rel) {
-			if (is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true) {
+			if (self::isConsultationRelation(rel: $rel) === true) {
 				return (string)$rel['id'];
 			}
 		}
@@ -432,6 +432,17 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		return null;
 
 	}//end consultationIdOf()
+
+	/**
+	 * Whether a relation entry points at a public consultation.
+	 *
+	 * @param mixed $rel One relation entry.
+	 *
+	 * @return bool
+	 */
+	private static function isConsultationRelation(mixed $rel): bool {
+		return is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true;
+	}//end isConsultationRelation()
 
 	/**
 	 * Add one to a consultation's submissionCount and save it.

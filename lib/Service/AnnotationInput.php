@@ -98,12 +98,8 @@ class AnnotationInput {
 			throw new AnnotationRefusedException(message: 'Choose a highlight, a sticky note or a drawing.');
 		}
 
-		$page = $data['page'] ?? null;
-		if (is_numeric($page) === false || (int)$page < 1 || (float)$page !== (float)(int)$page) {
-			throw new AnnotationRefusedException(message: 'The page number must be 1 or higher.');
-		}
-
-		$anchor = ['annotationType' => $type, 'page' => (int)$page];
+		$page = $this->pageOf(data: $data);
+		$anchor = ['annotationType' => $type, 'page' => $page];
 
 		return match ($type) {
 			'highlight' => $anchor + $this->highlight(data: $data),
@@ -111,6 +107,24 @@ class AnnotationInput {
 			default => $anchor + $this->drawing(data: $data),
 		};
 	}//end anchor()
+
+	/**
+	 * The page number of a new annotation.
+	 *
+	 * @param array<string, mixed> $data The request body
+	 *
+	 * @return int
+	 *
+	 * @throws AnnotationRefusedException When the page is not a whole number of 1 or higher.
+	 */
+	private function pageOf(array $data): int {
+		$page = ($data['page'] ?? null);
+		if (is_numeric($page) === false || (int)$page < 1 || (float)$page !== (float)(int)$page) {
+			throw new AnnotationRefusedException(message: 'The page number must be 1 or higher.');
+		}
+
+		return (int)$page;
+	}//end pageOf()
 
 	/**
 	 * The position of a highlight: its areas, and the quoted text when given.

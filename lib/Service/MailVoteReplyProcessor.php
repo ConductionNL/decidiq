@@ -184,8 +184,8 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
 	private function processEntry(object $objectService, array $entry, array $round, string $roundId): ?array {
-		$participantId = $this->pendingParticipantId(entry: $entry);
-		if ($participantId === '' || $this->isAuthentic(entry: $entry, roundId: $roundId, participantId: $participantId) === false) {
+		$participantId = $this->authenticParticipantId(entry: $entry, roundId: $roundId);
+		if ($participantId === '') {
 			return null;
 		}
 
@@ -203,6 +203,38 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 			return $this->rejectSecretBallot(entry: $entry, participantId: $participantId, roundId: $roundId);
 		}
 
+		return $this->answer(entry: $entry, participant: $participant, participantId: $participantId, roundId: $roundId);
+
+	}//end processEntry()
+
+	/**
+	 * The participant of a pending mail entry whose reply is authentic, or '' otherwise.
+	 *
+	 * @param array<string,mixed> $entry   The _mail entry
+	 * @param string              $roundId The VotingRound UUID
+	 *
+	 * @return string
+	 */
+	private function authenticParticipantId(array $entry, string $roundId): string {
+		$participantId = $this->pendingParticipantId(entry: $entry);
+		if ($participantId === '' || $this->isAuthentic(entry: $entry, roundId: $roundId, participantId: $participantId) === false) {
+			return '';
+		}
+
+		return $participantId;
+	}//end authenticParticipantId()
+
+	/**
+	 * Answer a mail reply of a participant: cast the vote it names, or tell them it was not understood.
+	 *
+	 * @param array<string,mixed> $entry       The _mail entry
+	 * @param array<string,mixed> $participant   The participant object
+	 * @param string              $participantId The participant UUID
+	 * @param string              $roundId       The VotingRound UUID
+	 *
+	 * @return array<string,mixed>|null The mutated entry, or null when it is unchanged
+	 */
+	private function answer(array $entry, array $participant, string $participantId, string $roundId): ?array {
 		$notifyUid = $this->resolveNotifyUid(participant: $participant, participantId: $participantId);
 		$keyword = $this->parseVoteKeyword(body: (string)($entry['replyBody'] ?? ''));
 
@@ -218,7 +250,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 			notifyUid: $notifyUid
 		);
 
-	}//end processEntry()
+	}//end answer()
 
 	/**
 	 * The participant of a mail entry that still awaits processing, or ''
@@ -314,7 +346,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	private function rejectSecretBallot(array $entry, string $participantId, string $roundId): array {
+	private function rejectSecretBallot(array $entry, string $participantId, string $roundId): ?array {
 		$this->logger->warning(
 			'Decidiq: MailReplyHandler — email vote rejected: round is a secret ballot',
 			[

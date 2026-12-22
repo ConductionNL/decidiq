@@ -236,6 +236,22 @@ class ConfidentialityLifter {
 			return;
 		}
 
+		if ($this->groundNeedsRatification(restriction: $restriction) === true) {
+			throw new ConfidentialityImposeRefusedException(
+				message: 'This ground needs ratification by the body before the restriction can be lifted.',
+				status: Http::STATUS_CONFLICT
+			);
+		}
+	}//end requireLiftable()
+
+	/**
+	 * Whether the restriction's ground cannot be lifted without ratification; an unreadable ground counts as yes.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 *
+	 * @return bool
+	 */
+	private function groundNeedsRatification(array $restriction): bool {
 		// Read as the system and fail closed, as LiftAfterRatificationGuard does on the save.
 		try {
 			$ground = $this->load(id: (string)($restriction['ground'] ?? ''), schema: 'confidentiality-ground', asCaller: false);
@@ -243,13 +259,8 @@ class ConfidentialityLifter {
 			$ground = null;
 		}
 
-		if ($ground === null || ($ground['requiresRatification'] ?? true) !== false) {
-			throw new ConfidentialityImposeRefusedException(
-				message: 'This ground needs ratification by the body before the restriction can be lifted.',
-				status: Http::STATUS_CONFLICT
-			);
-		}
-	}//end requireLiftable()
+		return $ground === null || ($ground['requiresRatification'] ?? true) !== false;
+	}//end groundNeedsRatification()
 
 	/**
 	 * Refuse a lifting decision that does not exist.
