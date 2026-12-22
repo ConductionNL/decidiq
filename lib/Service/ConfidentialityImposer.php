@@ -162,19 +162,7 @@ class ConfidentialityImposer {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public static function request(array $params): array {
-		$request = [];
-		foreach (['scope', 'target', 'ground', 'imposedBy', 'imposedByBody'] as $key) {
-			$value = ($params[$key] ?? null);
-			if (is_string($value) === false || trim($value) === '') {
-				throw new ConfidentialityImposeRefusedException(
-					message: 'A restriction needs a scope, a target, a ground, the imposing organ and its body.',
-					status: Http::STATUS_BAD_REQUEST
-				);
-			}
-
-			$request[$key] = trim($value);
-		}
-
+		$request = self::requiredFields(params: $params);
 		if (isset(self::TARGETS[$request['scope']]) === false) {
 			throw new ConfidentialityImposeRefusedException(message: 'The scope must be document, item or decision.', status: Http::STATUS_BAD_REQUEST);
 		}
@@ -188,6 +176,32 @@ class ConfidentialityImposer {
 
 		return $request;
 	}//end request()
+
+	/**
+	 * The five required fields, trimmed.
+	 *
+	 * @param array<string,mixed> $params The request body.
+	 *
+	 * @return array<string,string> The fields by key.
+	 *
+	 * @throws ConfidentialityImposeRefusedException With 400 when one is missing or blank.
+	 */
+	private static function requiredFields(array $params): array {
+		$fields = [];
+		foreach (['scope', 'target', 'ground', 'imposedBy', 'imposedByBody'] as $key) {
+			$value = ($params[$key] ?? null);
+			if (is_string($value) === false || trim($value) === '') {
+				throw new ConfidentialityImposeRefusedException(
+					message: 'A restriction needs a scope, a target, a ground, the imposing organ and its body.',
+					status: Http::STATUS_BAD_REQUEST
+				);
+			}
+
+			$fields[$key] = trim($value);
+		}
+
+		return $fields;
+	}//end requiredFields()
 
 	/**
 	 * Whether the caller may impose for this body.

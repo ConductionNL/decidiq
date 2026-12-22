@@ -200,20 +200,26 @@ class ConfidentialityLifter {
 			);
 		}
 
-		$conditions = ($params['liftingConditions'] ?? null);
-		if (is_string($conditions) === true) {
-			$conditions = trim($conditions);
-		}
-
-		if (is_string($conditions) === false || $conditions === '') {
-			$conditions = null;
-		}
-
 		return [
 			'dissolutionDecision' => trim($decision),
-			'liftingConditions'   => $conditions,
+			'liftingConditions'   => self::trimmedOrNull(value: ($params['liftingConditions'] ?? null)),
 		];
 	}//end request()
+
+	/**
+	 * A string trimmed, or null when it is not a string or nothing is left.
+	 *
+	 * @param mixed $value Any value.
+	 *
+	 * @return string|null The trimmed text, or null.
+	 */
+	private static function trimmedOrNull(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return trim($value);
+	}//end trimmedOrNull()
 
 	/**
 	 * Refuse a restriction that is no longer active, or one whose ground needs ratification first.

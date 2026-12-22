@@ -146,6 +146,24 @@ class VoteContextReaderTest extends TestCase {
 	}//end testTheDecisionOfARound()
 
 	/**
+	 * A round whose stage reference is an empty string is looked up by its id, never by that reference.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyStageReferenceIsNeverLookedUp(): void {
+		$objects = [
+			'decision-stage' => ['' => ['decision' => 'd-wrong']],
+			'decision'       => ['d-wrong' => ['meeting' => 'm-wrong'], 'd-1' => ['meeting' => 'm-1']],
+		];
+
+		self::assertSame(
+			expected: ['d-1', ['meeting' => 'm-1']],
+			actual: $this->reader(objects: $objects, stages: [['decision' => 'd-1']])
+				->decisionOf(roundId: 'r-1', round: ['decisionStage' => ''])
+		);
+	}//end testAnEmptyStageReferenceIsNeverLookedUp()
+
+	/**
 	 * The body comes from the decision's meeting, else from the stage's
 	 * assigned body; without either there is none.
 	 *

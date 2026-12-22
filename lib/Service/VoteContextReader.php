@@ -175,12 +175,9 @@ class VoteContextReader {
 	 * @return array<string, mixed>|null
 	 */
 	private function stageOf(string $roundId, array $round): ?array {
-		$stageId = ($round['decisionStage'] ?? null);
-		if (is_string($stageId) === true && $stageId !== '') {
-			$stage = $this->object(schema: 'decision-stage', id: $stageId);
-			if ($stage !== null) {
-				return $stage;
-			}
+		$declared = $this->declaredStage(round: $round);
+		if ($declared !== null) {
+			return $declared;
 		}
 
 		$stages = $this->objectService->findAll(
@@ -194,6 +191,22 @@ class VoteContextReader {
 
 		return $stages[0]->jsonSerialize();
 	}//end stageOf()
+
+	/**
+	 * The stage a round names itself, when it names one that exists.
+	 *
+	 * @param array<string, mixed> $round The round
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function declaredStage(array $round): ?array {
+		$stageId = ($round['decisionStage'] ?? null);
+		if (is_string($stageId) === true && $stageId !== '') {
+			return $this->object(schema: 'decision-stage', id: $stageId);
+		}
+
+		return null;
+	}//end declaredStage()
 
 	/**
 	 * The body that voted in a round: the body of the decision's meeting, else
