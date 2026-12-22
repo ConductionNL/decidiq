@@ -455,13 +455,12 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 				continue;
 			}
 
-			$freeText = (string)($answer['freeText'] ?? '');
 			$dimension = (string)($answer['dimension'] ?? '');
-			if (trim($freeText) === '' || $dimension === '') {
+			if ($dimension === '') {
 				continue;
 			}
 
-			foreach ($this->significantWords(text: $freeText) as $word) {
+			foreach ($this->significantWords(text: (string)($answer['freeText'] ?? '')) as $word) {
 				$dimensionWords[$dimension][$word] = ($dimensionWords[$dimension][$word] ?? 0) + 1;
 			}
 		}//end foreach

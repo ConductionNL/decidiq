@@ -294,16 +294,6 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	private function sanitiseAnswers(array $answers): array {
 		$sanitised = [];
 		foreach ($answers as $answer) {
-			$likertValue = ($answer['likertValue'] ?? null);
-			if ($likertValue !== null) {
-				$likertValue = (int)$likertValue;
-			}
-
-			$freeText = ($answer['freeText'] ?? null);
-			if ($freeText !== null) {
-				$freeText = (string)$freeText;
-			}
-
 			// OpenRegister declares `answers.items.likertValue` as `integer` and
 			// `answers.items.freeText` as `string`, neither of them nullable, and its
 			// validator rejects an explicit null for a typed property outright — it
@@ -321,19 +311,33 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 				'dimension' => (string)($answer['dimension'] ?? ''),
 			];
 
-			if ($likertValue !== null) {
-				$entry['likertValue'] = $likertValue;
-			}
-
-			if ($freeText !== null) {
-				$entry['freeText'] = $freeText;
-			}
+			$entry += $this->optionalAnswerFields(answer: $answer);
 
 			$sanitised[] = $entry;
 		}//end foreach
 
 		return $sanitised;
 	}//end sanitiseAnswers()
+
+	/**
+	 * The likert value (as integer) and free text (as string) an answer carries; an absent one is left out, never null.
+	 *
+	 * @param array<string,mixed> $answer The raw answer.
+	 *
+	 * @return array<string,int|string>
+	 */
+	private function optionalAnswerFields(array $answer): array {
+		$fields = [];
+		if (($answer['likertValue'] ?? null) !== null) {
+			$fields['likertValue'] = (int)$answer['likertValue'];
+		}
+
+		if (($answer['freeText'] ?? null) !== null) {
+			$fields['freeText'] = (string)$answer['freeText'];
+		}
+
+		return $fields;
+	}//end optionalAnswerFields()
 
 	/**
 	 * Non-responders remaining on the roster (for reminder flows) — computed
