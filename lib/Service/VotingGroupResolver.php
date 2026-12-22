@@ -142,16 +142,49 @@ class VotingGroupResolver {
 			throw new InvalidArgumentException($this->translate(text: 'The voting group does not exist.'));
 		}
 
-		if (($group['active'] ?? true) === false) {
-			throw new InvalidArgumentException($this->translate(text: 'The voting group is not active.'));
-		}
-
-		if ($bodyId === null || self::refOf(value: ($group['governanceBody'] ?? null)) !== $bodyId) {
-			throw new InvalidArgumentException($this->translate(text: 'The voting group belongs to another body.'));
+		$refusal = $this->refusalFor(group: $group, bodyId: $bodyId);
+		if ($refusal !== null) {
+			throw new InvalidArgumentException($refusal);
 		}
 
 		return $group;
 	}//end usableGroup()
+
+	/**
+	 * Why a voting group cannot be used for the body, or null when it can.
+	 *
+	 * @param array<string, mixed> $group  The group.
+	 * @param string|null          $bodyId The body.
+	 *
+	 * @return string|null The translated refusal.
+	 */
+	private function refusalFor(array $group, ?string $bodyId): ?string {
+		if (($group['active'] ?? true) === false) {
+			return $this->translate(text: 'The voting group is not active.');
+		}
+
+		if (self::inBody(group: $group, bodyId: $bodyId) === false) {
+			return $this->translate(text: 'The voting group belongs to another body.');
+		}
+
+		return null;
+	}//end refusalFor()
+
+	/**
+	 * Whether the group belongs to the body.
+	 *
+	 * @param array<string, mixed> $group  The group.
+	 * @param string|null          $bodyId The body.
+	 *
+	 * @return bool
+	 */
+	private static function inBody(array $group, ?string $bodyId): bool {
+		if ($bodyId === null) {
+			return false;
+		}
+
+		return self::refOf(value: ($group['governanceBody'] ?? null)) === $bodyId;
+	}//end inBody()
 
 	/**
 	 * An object of decidiq's register as an array, or null when it cannot be read.
@@ -168,6 +201,17 @@ class VotingGroupResolver {
 			return null;
 		}
 
+		return self::asArray(entity: $entity);
+	}//end read()
+
+	/**
+	 * A found entity as an array, or null when it is none.
+	 *
+	 * @param mixed $entity The entity found.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function asArray(mixed $entity): ?array {
 		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
 			$entity = $entity->jsonSerialize();
 		}
@@ -177,7 +221,7 @@ class VotingGroupResolver {
 		}
 
 		return $entity;
-	}//end read()
+	}//end asArray()
 
 	/**
 	 * The person ids of a group, in order, once each.
@@ -213,20 +257,38 @@ class VotingGroupResolver {
 	 */
 	private static function participantFor(array $person, array $candidates): ?string {
 		foreach (self::MATCH_ORDER as $field) {
-			$value = strtolower(trim((string)($person[$field] ?? '')));
-			if ($value === '') {
-				continue;
-			}
-
-			foreach ($candidates as $participant) {
-				if (strtolower(trim((string)($participant[$field] ?? ''))) === $value) {
-					return self::refOf(value: $participant);
-				}
+			$match = self::matchOn(field: $field, person: $person, candidates: $candidates);
+			if ($match !== null) {
+				return $match;
 			}
 		}
 
 		return null;
 	}//end participantFor()
+
+	/**
+	 * The id of the first participant whose field equals the person's, or null.
+	 *
+	 * @param string                           $field      The field to compare.
+	 * @param array<string, mixed>             $person     The person.
+	 * @param array<int, array<string, mixed>> $candidates The meeting's participants.
+	 *
+	 * @return string|null
+	 */
+	private static function matchOn(string $field, array $person, array $candidates): ?string {
+		$value = strtolower(trim((string)($person[$field] ?? '')));
+		if ($value === '') {
+			return null;
+		}
+
+		foreach ($candidates as $participant) {
+			if (strtolower(trim((string)($participant[$field] ?? ''))) === $value) {
+				return self::refOf(value: $participant);
+			}
+		}
+
+		return null;
+	}//end matchOn()
 
 	/**
 	 * What to call a person in the notice: their name, else the id.
