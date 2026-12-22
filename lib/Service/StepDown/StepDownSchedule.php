@@ -274,13 +274,9 @@ final class StepDownSchedule {
 	 * @return int|null
 	 */
 	private function timeOf(mixed $value): ?int {
-		if (is_string($value) === false || trim($value) === '') {
+		$text = $this->dateText(value: $value);
+		if ($text === null) {
 			return null;
-		}
-
-		$text = $value;
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
-			$text = $value . 'T00:00:00Z';
 		}
 
 		try {
@@ -289,4 +285,23 @@ final class StepDownSchedule {
 			return null;
 		}
 	}//end timeOf()
+
+	/**
+	 * The parseable text of a date value, a date-only value at UTC midnight, or null when empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private function dateText(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+			return $value . 'T00:00:00Z';
+		}
+
+		return $value;
+	}//end dateText()
 }//end class
