@@ -289,27 +289,42 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	public function webVtt(array $segments, array $windows): string {
 		$cues = [];
 		foreach ($segments as $segment) {
-			if (is_array($segment) === false || trim((string)($segment['text'] ?? '')) === '') {
-				continue;
+			$cue = $this->cueOf(segment: $segment, windows: $windows);
+			if ($cue !== '') {
+				$cues[] = $cue;
 			}
-
-			$start  = (float)($segment['startTime'] ?? 0);
-			$window = $this->windowAt(second: $start, windows: $windows);
-			if ($window === null) {
-				continue;
-			}
-
-			$shift = ((float)($window['recordingStart'] ?? 0) - (float)$window['start']);
-			$end   = max($start, (float)($segment['endTime'] ?? $start));
-			if (isset($window['end']) === true) {
-				$end = min($end, (float)$window['end']);
-			}
-
-			$cues[] = $this->clock(seconds: ($start + $shift)) . ' --> ' . $this->clock(seconds: ($end + $shift)) . "\n" . trim((string)$segment['text']);
 		}
 
 		return "WEBVTT\n\n" . implode("\n\n", $cues) . "\n";
 	}//end webVtt()
+
+	/**
+	 * One WebVTT cue for a segment inside a public window, or '' when it has no cue.
+	 *
+	 * @param mixed                      $segment One transcript segment
+	 * @param array<int|string, mixed>   $windows The broadcast's public windows
+	 *
+	 * @return string The cue block, or an empty string
+	 */
+	private function cueOf($segment, array $windows): string {
+		if (is_array($segment) === false || trim((string)($segment['text'] ?? '')) === '') {
+			return '';
+		}
+
+		$start  = (float)($segment['startTime'] ?? 0);
+		$window = $this->windowAt(second: $start, windows: $windows);
+		if ($window === null) {
+			return '';
+		}
+
+		$shift = ((float)($window['recordingStart'] ?? 0) - (float)$window['start']);
+		$end   = max($start, (float)($segment['endTime'] ?? $start));
+		if (isset($window['end']) === true) {
+			$end = min($end, (float)$window['end']);
+		}
+
+		return $this->clock(seconds: ($start + $shift)) . ' --> ' . $this->clock(seconds: ($end + $shift)) . "\n" . trim((string)$segment['text']);
+	}//end cueOf()
 
 	/**
 	 * The public window a second falls in, or null.
