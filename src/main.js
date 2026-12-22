@@ -43,6 +43,7 @@ import {
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
 // Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
@@ -81,8 +82,12 @@ registerDecisionsLeaf()
 
 // Register library-side icon set + lib translations once at bootstrap.
 registerIcons(appIcons)
+// With the app id, a library that reads its strings from decidiq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'decidiq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -355,7 +360,7 @@ setActivePinia(pinia)
 
 	app.use(pinia)
 	app.use(router)
-	app.mount('#content')
+	whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#content'))
 
 	// Honour the user's default-view display preference (user-settings spec).
 	applyDefaultViewPreference()
