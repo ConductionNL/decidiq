@@ -193,4 +193,22 @@ class VotingRoundGuardCoverageTest extends TestCase {
 		self::assertSame(expected: 'meeting-1', actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-c'));
 		self::assertNull(actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-d'));
 	}//end testAStoredRoundWithoutRelationsResolvesToItsOwnMeeting()
+
+	/**
+	 * Only a motion or amendment subject is checked against the meeting, whatever else the request names.
+	 *
+	 * @return void
+	 */
+	public function testASubjectTypeOutsideMotionAndAmendmentIsNotChecked(): void {
+		$this->objects = [
+			'motion-1' => ['decisionType' => 'motion', 'meeting' => 'meeting-other'],
+		];
+		$guard = $this->guard();
+		$params = ['meetingId' => 'meeting-1', 'motionId' => 'motion-1'];
+
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $params + ['subjectType' => 'agenda']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: ['meetingId' => '', 'motionId' => 'motion-1']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: ['meetingId' => 'meeting-1', 'motionId' => '']));
+		self::assertNotNull(actual: $guard->requireSubjectInMeeting(params: $params));
+	}//end testASubjectTypeOutsideMotionAndAmendmentIsNotChecked()
 }//end class
