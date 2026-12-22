@@ -161,14 +161,37 @@ class MeetingDefaultsListener implements IEventListener {
 			return null;
 		}
 
-		$quorum = ($type['defaultQuorum'] ?? ($this->load(id: $bodyId, schema: 'governance-body')['quorum'] ?? null));
-		if (is_int($quorum) === false || $quorum <= 0) {
+		return $this->positiveInt(value: ($type['defaultQuorum'] ?? $this->bodyQuorum(bodyId: $bodyId)));
+
+	}//end quorum()
+
+	/**
+	 * The quorum configured on a governance body.
+	 *
+	 * @param string|null $bodyId Its governance body
+	 *
+	 * @return mixed The stored quorum, or null
+	 */
+	private function bodyQuorum(?string $bodyId): mixed {
+		return ($this->load(id: $bodyId, schema: 'governance-body')['quorum'] ?? null);
+
+	}//end bodyQuorum()
+
+	/**
+	 * The value when it is a positive integer, else null.
+	 *
+	 * @param mixed $value The candidate
+	 *
+	 * @return int|null
+	 */
+	private function positiveInt(mixed $value): ?int {
+		if (is_int($value) === false || $value <= 0) {
 			return null;
 		}
 
-		return $quorum;
+		return $value;
 
-	}//end quorum()
+	}//end positiveInt()
 
 	/**
 	 * The type's initial stage (replacing the schema default `draft`) and its
@@ -182,20 +205,47 @@ class MeetingDefaultsListener implements IEventListener {
 	 * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
 	 */
 	private function stageDefaults(array $meeting, array $type): array {
-		$patch = [];
-
-		$initial = (string)($type['initialLifecycle'] ?? '');
-		if ($initial !== '' && $initial !== 'draft' && in_array(($meeting['lifecycle'] ?? null), [null, '', 'draft'], true) === true) {
-			$patch['lifecycle'] = $initial;
-		}
-
-		if (($meeting['isPublic'] ?? null) === null && is_bool($type['isPublic'] ?? null) === true) {
-			$patch['isPublic'] = $type['isPublic'];
-		}
-
-		return $patch;
+		return array_merge(
+			$this->lifecycleDefault(meeting: $meeting, type: $type),
+			$this->publicDefault(meeting: $meeting, type: $type)
+		);
 
 	}//end stageDefaults()
+
+	/**
+	 * The type's initial lifecycle, when the meeting still has the schema default.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param array<string, mixed> $type    Its meeting type
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function lifecycleDefault(array $meeting, array $type): array {
+		$initial = (string)($type['initialLifecycle'] ?? '');
+		if ($initial !== '' && $initial !== 'draft' && in_array(($meeting['lifecycle'] ?? null), [null, '', 'draft'], true) === true) {
+			return ['lifecycle' => $initial];
+		}
+
+		return [];
+
+	}//end lifecycleDefault()
+
+	/**
+	 * The type's public flag, when the meeting has none.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param array<string, mixed> $type    Its meeting type
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function publicDefault(array $meeting, array $type): array {
+		if (($meeting['isPublic'] ?? null) === null && is_bool($type['isPublic'] ?? null) === true) {
+			return ['isPublic' => $type['isPublic']];
+		}
+
+		return [];
+
+	}//end publicDefault()
 
 	/**
 	 * A meeting entered without a public flag, by a type that set none,
@@ -234,14 +284,26 @@ class MeetingDefaultsListener implements IEventListener {
 	 * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
 	 */
 	private function endDate(array $meeting, mixed $minutes): ?string {
-		$start = (string)($meeting['scheduledDate'] ?? '');
-		if ($this->isEmpty(value: ($meeting['endDate'] ?? null)) === false || $start === '' || is_int($minutes) === false || $minutes <= 0) {
+		$start = $this->startOf(meeting: $meeting);
+		if ($this->isEmpty(value: ($meeting['endDate'] ?? null)) === false || $start === '' || $this->positiveInt(value: $minutes) === null) {
 			return null;
 		}
 
 		return (new DateTimeImmutable($start))->add(new DateInterval('PT' . $minutes . 'M'))->format(DateTimeInterface::ATOM);
 
 	}//end endDate()
+
+	/**
+	 * The scheduled start of the meeting as a string, '' when absent.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 *
+	 * @return string
+	 */
+	private function startOf(array $meeting): string {
+		return (string)($meeting['scheduledDate'] ?? '');
+
+	}//end startOf()
 
 	/**
 	 * Load one object as an array, or null.
@@ -258,6 +320,19 @@ class MeetingDefaultsListener implements IEventListener {
 			return null;
 		}
 
+		return $this->entityObject(id: $id, schema: $schema);
+
+	}//end load()
+
+	/**
+	 * Find one object, or null when it is missing or the lookup fails.
+	 *
+	 * @param string $id     The object id
+	 * @param string $schema The schema slug
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function entityObject(string $id, string $schema): ?array {
 		try {
 			$entity = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
 		} catch (Throwable) {
@@ -270,7 +345,7 @@ class MeetingDefaultsListener implements IEventListener {
 
 		return $entity->getObject();
 
-	}//end load()
+	}//end entityObject()
 
 	/**
 	 * The id a reference holds: a uuid string or an expanded object.

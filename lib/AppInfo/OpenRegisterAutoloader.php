@@ -122,18 +122,7 @@ final class OpenRegisterAutoloader {
 				return false;
 			}
 
-			if (self::$loader !== null) {
-				return true;
-			}
-
-			$path = self::libraryRoot(appManager: $appManager);
-			if ($path === null) {
-				return false;
-			}
-
-			self::install(path: $path);
-
-			return true;
+			return self::wire(appManager: $appManager);
 		} catch (Throwable) {
 			// OpenRegister absent, or the server container is not up (unit
 			// tests). The caller's class_exists() guard then skips the AppHost
@@ -144,6 +133,30 @@ final class OpenRegisterAutoloader {
 		}//end try
 
 	}//end register()
+
+	/**
+	 * Put the OpenRegister loader on the chain unless it is already there.
+	 *
+	 * @param \OCP\App\IAppManager $appManager The app manager
+	 *
+	 * @return bool True when the loader is wired, false when OpenRegister's library cannot be found
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function wire(\OCP\App\IAppManager $appManager): bool {
+		if (self::$loader !== null) {
+			return true;
+		}
+
+		$path = self::libraryRoot(appManager: $appManager);
+		if ($path === null) {
+			return false;
+		}
+
+		self::install(path: $path);
+
+		return true;
+	}//end wire()
 
 	/**
 	 * Take the loader off the chain when OpenRegister is disabled.

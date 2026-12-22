@@ -142,23 +142,10 @@ class ActionItemExtractionService {
 			$savedCount = 0;
 
 			foreach ($confirmed as $candidate) {
-				$actionItem = $this->buildActionItem(minutesId: $minutesId, candidate: $candidate);
-				if ($actionItem === null) {
-					continue;
-				}
-
-				try {
-					$created = $writer->create(item: $actionItem);
-					if ($created === null) {
-						$this->logger->warning('Failed to save ActionItem VTODO for minutes ' . $minutesId);
-						continue;
-					}
-
+				if ($this->saveCandidate(writer: $writer, minutesId: $minutesId, candidate: $candidate) === true) {
 					$savedCount++;
-				} catch (Exception $e) {
-					$this->logger->warning('Failed to save ActionItem: ' . $e->getMessage());
 				}
-			}//end foreach
+			}
 
 			$this->logger->info("Saved $savedCount extracted action items for minutes $minutesId");
 
@@ -168,6 +155,34 @@ class ActionItemExtractionService {
 			return 0;
 		}//end try
 	}//end saveExtracted()
+
+	/**
+	 * Save one confirmed candidate through the writer.
+	 *
+	 * @param object $writer    The ActionItemWriter
+	 * @param string $minutesId The Minutes ID the item links back to
+	 * @param array  $candidate Confirmed candidate: { title, assignee?, dueDate? }
+	 *
+	 * @return bool True when an ActionItem was created
+	 */
+	private function saveCandidate($writer, string $minutesId, array $candidate): bool {
+		$actionItem = $this->buildActionItem(minutesId: $minutesId, candidate: $candidate);
+		if ($actionItem === null) {
+			return false;
+		}
+
+		try {
+			if ($writer->create(item: $actionItem) === null) {
+				$this->logger->warning('Failed to save ActionItem VTODO for minutes ' . $minutesId);
+				return false;
+			}
+
+			return true;
+		} catch (Exception $e) {
+			$this->logger->warning('Failed to save ActionItem: ' . $e->getMessage());
+			return false;
+		}
+	}//end saveCandidate()
 
 	/**
 	 * Build the ActionItem payload for one confirmed candidate.
@@ -201,8 +216,19 @@ class ActionItemExtractionService {
 			$actionItem['assignee'] = $candidate['assignee'];
 		}
 
+		return array_merge($actionItem, $this->dueDateOf(candidate: $candidate));
+	}//end buildActionItem()
+
+	/**
+	 * The dueDate field of a candidate, only when it is an ISO-8601 string.
+	 *
+	 * @param array $candidate Confirmed candidate: { title, assignee?, dueDate? }
+	 *
+	 * @return array ['dueDate' => value], or [] when absent or rejected
+	 */
+	private function dueDateOf(array $candidate): array {
 		if (empty($candidate['dueDate']) === true) {
-			return $actionItem;
+			return [];
 		}
 
 		$isoDatePattern = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?Z?)?$/';
@@ -211,13 +237,11 @@ class ActionItemExtractionService {
 				'ActionItemExtractionService: rejected non-ISO-8601 dueDate',
 				['dueDate' => $candidate['dueDate']]
 			);
-			return $actionItem;
+			return [];
 		}
 
-		$actionItem['dueDate'] = $candidate['dueDate'];
-
-		return $actionItem;
-	}//end buildActionItem()
+		return ['dueDate' => $candidate['dueDate']];
+	}//end dueDateOf()
 
 	/**
 	 * Extract a suggested assignee name from the line text.

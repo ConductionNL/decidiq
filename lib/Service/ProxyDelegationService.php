@@ -449,19 +449,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 */
 	private function notifyDelegate(array $toParticipant, string $votingRoundId, string $fromParticipantId): void {
 		try {
-			$nextcloudUserId = ($toParticipant['nextcloudUserId'] ?? null);
-
-			if ($nextcloudUserId === null) {
-				$email = ($toParticipant['email'] ?? null);
-				if ($email !== null) {
-					$userManager = $this->container->get(IUserManager::class);
-					$users = $userManager->getByEmail($email);
-					if (count($users) === 1) {
-						$nextcloudUserId = $users[0]->getUID();
-					}
-				}
-			}
-
+			$nextcloudUserId = $this->delegateUserId(toParticipant: $toParticipant);
 			if ($nextcloudUserId === null) {
 				return;
 			}
@@ -479,6 +467,28 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}//end try
 
 	}//end notifyDelegate()
+
+	/**
+	 * The Nextcloud user id of the receiving participant, by stored id or by unique e-mail.
+	 *
+	 * @param array<string,mixed> $toParticipant The receiving participant object
+	 *
+	 * @return string|null The user id, or null when none can be found
+	 */
+	private function delegateUserId(array $toParticipant): ?string {
+		$nextcloudUserId = ($toParticipant['nextcloudUserId'] ?? null);
+		$email = ($toParticipant['email'] ?? null);
+		if ($nextcloudUserId !== null || $email === null) {
+			return $nextcloudUserId;
+		}
+
+		$users = $this->container->get(IUserManager::class)->getByEmail($email);
+		if (count($users) === 1) {
+			return $users[0]->getUID();
+		}
+
+		return null;
+	}//end delegateUserId()
 
 	/**
 	 * Resolve OpenRegister ObjectService.

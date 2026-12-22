@@ -175,12 +175,9 @@ class VoteContextReader {
 	 * @return array<string, mixed>|null
 	 */
 	private function stageOf(string $roundId, array $round): ?array {
-		$stageId = ($round['decisionStage'] ?? null);
-		if (is_string($stageId) === true && $stageId !== '') {
-			$stage = $this->object(schema: 'decision-stage', id: $stageId);
-			if ($stage !== null) {
-				return $stage;
-			}
+		$declared = $this->declaredStage(round: $round);
+		if ($declared !== null) {
+			return $declared;
 		}
 
 		$stages = $this->objectService->findAll(
@@ -194,6 +191,22 @@ class VoteContextReader {
 
 		return $stages[0]->jsonSerialize();
 	}//end stageOf()
+
+	/**
+	 * The stage a round names itself, when it names one that exists.
+	 *
+	 * @param array<string, mixed> $round The round
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function declaredStage(array $round): ?array {
+		$stageId = ($round['decisionStage'] ?? null);
+		if (is_string($stageId) === true && $stageId !== '') {
+			return $this->object(schema: 'decision-stage', id: $stageId);
+		}
+
+		return null;
+	}//end declaredStage()
 
 	/**
 	 * The body that voted in a round: the body of the decision's meeting, else
@@ -237,13 +250,23 @@ class VoteContextReader {
 			return null;
 		}
 
-		$body = ($this->object(schema: 'meeting', id: $meetingId)['governanceBody'] ?? null);
-		if (is_string($body) === true && $body !== '') {
-			return $body;
+		return $this->nonEmptyString(value: ($this->object(schema: 'meeting', id: $meetingId)['governanceBody'] ?? null));
+	}//end bodyOf()
+
+	/**
+	 * The value when it is a non-empty string, otherwise null.
+	 *
+	 * @param mixed $value Any value
+	 *
+	 * @return string|null The string, or null
+	 */
+	private function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
 		return null;
-	}//end bodyOf()
+	}//end nonEmptyString()
 
 	/**
 	 * An object by id, read once per request and without the caller's RBAC.

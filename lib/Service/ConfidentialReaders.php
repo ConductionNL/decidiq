@@ -294,18 +294,39 @@ class ConfidentialReaders {
 	 * @throws ConfidentialReaderRefusedException 422.
 	 */
 	private static function assertNumber(string $identityType, string $number): void {
-		if ($identityType === 'bsn' && self::validBsn(bsn: $number) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'This is not a valid BSN.', status: 422);
-		}
-
-		if ($identityType === 'kvk' && self::validKvk(kvk: $number) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'This is not a valid KvK number.', status: 422);
-		}
-
-		if (in_array($identityType, ['bsn', 'kvk'], true) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'Give a BSN or a KvK number.', status: 422);
+		$refusal = self::numberRefusal(identityType: $identityType, number: $number);
+		if ($refusal !== null) {
+			throw new ConfidentialReaderRefusedException(message: $refusal, status: 422);
 		}
 	}//end assertNumber()
+
+	/**
+	 * Why the number is refused for its identity type, or null when it is fine.
+	 *
+	 * @param string $identityType bsn or kvk.
+	 * @param string $number       The number, without spaces.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private static function numberRefusal(string $identityType, string $number): ?string {
+		$messages = [
+			'bsn' => 'This is not a valid BSN.',
+			'kvk' => 'This is not a valid KvK number.',
+		];
+		if (isset($messages[$identityType]) === false) {
+			return 'Give a BSN or a KvK number.';
+		}
+
+		$valid = match ($identityType) {
+			'bsn'   => self::validBsn(bsn: $number),
+			default => self::validKvk(kvk: $number),
+		};
+		if ($valid === false) {
+			return $messages[$identityType];
+		}
+
+		return null;
+	}//end numberRefusal()
 
 	/**
 	 * Ask portaliq for a pending account for the identity; its subject reference.

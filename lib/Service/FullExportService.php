@@ -307,20 +307,35 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			$target = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
-			$format = ($definition['format'] ?? ($definition['items']['format'] ?? null));
-			if (is_string($target) === true && $target !== '') {
-				$relations[(string)$property] = basename($target);
-				continue;
-			}
-
-			if ($format === 'uuid') {
-				$relations[(string)$property] = 'object';
+			$target = $this->relationTarget(definition: $definition);
+			if ($target !== null) {
+				$relations[(string)$property] = $target;
 			}
 		}
 
 		return $relations;
 	}//end relationsOf()
+
+	/**
+	 * The schema a property definition points at: its basename, 'object' for a bare uuid, null for neither.
+	 *
+	 * @param array<string,mixed> $definition The property definition.
+	 *
+	 * @return string|null
+	 */
+	private function relationTarget(array $definition): ?string {
+		$target = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
+		$format = ($definition['format'] ?? ($definition['items']['format'] ?? null));
+		if (is_string($target) === true && $target !== '') {
+			return basename($target);
+		}
+
+		if ($format === 'uuid') {
+			return 'object';
+		}
+
+		return null;
+	}//end relationTarget()
 
 	/**
 	 * Add the files of each object to the archive under files/<schema>/<id>/.
@@ -348,16 +363,31 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			try {
-				foreach ((array)$fileService->getFiles($objectId) as $node) {
-					$entry = 'files/' . $slug . '/' . $objectId . '/' . basename((string)$node->getName());
-					$zip->addFromString($entry, (string)$node->getContent());
-					$manifest['files']++;
-				}
-			} catch (Throwable $e) {
-				$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
-				$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
-			}
+			$this->addObjectFiles(zip: $zip, fileService: $fileService, slug: $slug, objectId: $objectId, manifest: $manifest);
 		}
 	}//end addFiles()
+
+	/**
+	 * Add the files of one object to the archive; a failure is logged and listed as missing.
+	 *
+	 * @param ZipArchive          $zip         The archive.
+	 * @param object              $fileService OpenRegister's FileService.
+	 * @param string              $slug        The schema slug.
+	 * @param string              $objectId    The object id.
+	 * @param array<string,mixed> $manifest    The manifest, counts updated in place.
+	 *
+	 * @return void
+	 */
+	private function addObjectFiles($zip, $fileService, string $slug, string $objectId, array &$manifest): void {
+		try {
+			foreach ((array)$fileService->getFiles($objectId) as $node) {
+				$entry = 'files/' . $slug . '/' . $objectId . '/' . basename((string)$node->getName());
+				$zip->addFromString($entry, (string)$node->getContent());
+				$manifest['files']++;
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
+			$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
+		}
+	}//end addObjectFiles()
 }//end class

@@ -200,17 +200,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 		try {
 			$readable = [];
 			foreach ($events as $event) {
-				try {
-					$found = $this->objectService->find(
-						id: (string)$event['objectId'],
-						options: new ObjectFindOptions(register: 'decidiq', schema: (string)$event['objectType']),
-						_rbac: true
-					);
-				} catch (Throwable) {
-					$found = null;
-				}
-
-				if ($found !== null) {
+				if ($this->isReadable(event: $event) === true) {
 					$readable[] = $event;
 				}
 			}
@@ -220,6 +210,27 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 
 		return $readable;
 	}//end readableBy()
+
+	/**
+	 * Whether the signed-in user can read the object an event is about; an error reads as no.
+	 *
+	 * @param array<string,mixed> $event The event.
+	 *
+	 * @return bool True when the object can be read.
+	 */
+	private function isReadable(array $event): bool {
+		try {
+			$found = $this->objectService->find(
+				id: (string)$event['objectId'],
+				options: new ObjectFindOptions(register: 'decidiq', schema: (string)$event['objectType']),
+				_rbac: true
+			);
+		} catch (Throwable) {
+			return false;
+		}
+
+		return $found !== null;
+	}//end isReadable()
 
 	/**
 	 * One message to a member through his delivery choice.
@@ -378,14 +389,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 	private static function plain(mixed $row): array {
 		$data = $row;
 		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$data = $row->getObject();
-			if (method_exists($row, 'getUuid') === true) {
-				$data['id'] = ($data['id'] ?? $row->getUuid());
-			}
-
-			if (method_exists($row, 'getOwner') === true) {
-				$data['_owner'] = (string)$row->getOwner();
-			}
+			$data = self::entityData(row: $row);
 		}
 
 		if (is_array($data) === false) {
@@ -396,5 +400,25 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 
 		return $data;
 	}//end plain()
+
+	/**
+	 * The data of an entity, with its uuid as id when it has none and its owner as _owner.
+	 *
+	 * @param object $row An entity with getObject().
+	 *
+	 * @return mixed
+	 */
+	private static function entityData(object $row): mixed {
+		$data = $row->getObject();
+		if (method_exists($row, 'getUuid') === true) {
+			$data['id'] = ($data['id'] ?? $row->getUuid());
+		}
+
+		if (method_exists($row, 'getOwner') === true) {
+			$data['_owner'] = (string)$row->getOwner();
+		}
+
+		return $data;
+	}//end entityData()
 
 }//end class

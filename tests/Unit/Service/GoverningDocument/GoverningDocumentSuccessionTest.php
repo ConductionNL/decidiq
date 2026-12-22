@@ -165,4 +165,18 @@ class GoverningDocumentSuccessionTest extends TestCase {
 
 		self::assertSame(expected: ['replaced' => 0, 'failed' => 1], actual: $result);
 	}//end testARefusedPatchIsCountedAndLogged()
-}//end class
+
+	/**
+	 * Versions with no document are not grouped together, so they never supersede each other.
+	 *
+	 * @return void
+	 */
+	public function testVersionsWithoutADocumentSupersedeNothing(): void {
+		$versions = [
+			self::version(id: 'v1', document: '', effective: '2025-01-01'),
+			self::version(id: 'v2', document: '', effective: '2026-01-01'),
+		];
+
+		self::assertSame(expected: [], actual: GoverningDocumentSuccession::superseded(versions: $versions, today: '2027-01-01'));
+	}//end testVersionsWithoutADocumentSupersedeNothing()
+}

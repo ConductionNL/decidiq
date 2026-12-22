@@ -157,15 +157,28 @@ class MotionLinkResolver {
 			return $entity;
 		}
 
-		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
-			$serialized = $entity->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
-			}
+		return $this->serializedForm(entity: $entity);
+	}//end serializeAmendment()
+
+	/**
+	 * What an entity's jsonSerialize returns, when it has one and that is an array.
+	 *
+	 * @param mixed $entity The entity
+	 *
+	 * @return array<string, mixed>|null The serialized form, or null when unusable
+	 */
+	private function serializedForm(mixed $entity): ?array {
+		if (is_object($entity) === false || method_exists($entity, 'jsonSerialize') === false) {
+			return null;
+		}
+
+		$serialized = $entity->jsonSerialize();
+		if (is_array($serialized) === true) {
+			return $serialized;
 		}
 
 		return null;
-	}//end serializeAmendment()
+	}//end serializedForm()
 
 	/**
 	 * Determine whether a serialized amendment references the given motion.

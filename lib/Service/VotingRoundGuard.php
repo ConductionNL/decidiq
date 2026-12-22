@@ -286,10 +286,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 */
 	#[Override]
 	public function requireSubjectInMeeting(array $params): ?JSONResponse {
-		if (($params['meetingId'] ?? '') === ''
-			|| ($params['motionId'] ?? '') === ''
-			|| in_array(($params['subjectType'] ?? 'motion'), ['motion', 'amendment'], true) === false
-		) {
+		if ($this->subjectCheckApplies(params: $params) === false) {
 			return null;
 		}
 
@@ -301,6 +298,22 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 		}
 
 	}//end requireSubjectInMeeting()
+
+	/**
+	 * Whether the open-round request names a meeting and a motion or amendment subject to check.
+	 *
+	 * @param array<string,mixed> $params The open-round request parameters
+	 *
+	 * @return bool True when the subject-in-meeting check applies
+	 */
+	private function subjectCheckApplies(array $params): bool {
+		if (($params['meetingId'] ?? '') === '' || ($params['motionId'] ?? '') === '') {
+			return false;
+		}
+
+		return in_array(($params['subjectType'] ?? 'motion'), ['motion', 'amendment'], true);
+
+	}//end subjectCheckApplies()
 
 	/**
 	 * The 403 for a subject outside the request's meeting, or a revote of a round on another subject.

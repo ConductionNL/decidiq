@@ -134,11 +134,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 		[$bodyId, $holderUser] = $this->seat(held: $held);
 		$this->guard->requireRecorder(userId: $this->uid(), bodyId: $bodyId, holderUser: $holderUser);
 
-		$level = (string)($data['level'] ?? ($held['level'] ?? ''));
-		if (in_array($level, self::LEVELS, true) === false) {
-			throw new CompetenceRefusedException(message: 'The level is basic, experienced or expert.');
-		}
-
+		$level = $this->levelFor(data: $data, held: $held);
 		if (($held['level'] ?? $level) !== $level) {
 			unset($held['confirmedBy'], $held['confirmedAt']);
 		}
@@ -150,6 +146,25 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 
 		return $this->write(schema: 'member-competence', object: $held, id: $id);
 	}//end record()
+
+	/**
+	 * The level to record: the one asked for, else the one already held.
+	 *
+	 * @param array<string, mixed> $data The submitted data.
+	 * @param array<string, mixed> $held The competence as held now.
+	 *
+	 * @return string The level.
+	 *
+	 * @throws CompetenceRefusedException When the level is not one of the known levels.
+	 */
+	private function levelFor(array $data, array $held): string {
+		$level = (string)($data['level'] ?? ($held['level'] ?? ''));
+		if (in_array($level, self::LEVELS, true) === false) {
+			throw new CompetenceRefusedException(message: 'The level is basic, experienced or expert.');
+		}
+
+		return $level;
+	}//end levelFor()
 
 	/**
 	 * Confirm a member competence as the signed-in signatory.

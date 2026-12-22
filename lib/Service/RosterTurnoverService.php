@@ -374,16 +374,8 @@ class RosterTurnoverService {
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 	 */
 	private function personsFor(array $roster): array {
-		$found = [];
-		foreach (['nextcloudUserId', 'email'] as $field) {
-			$values = array_values(array_filter(array_column($roster, $field), static fn (string $value): bool => $value !== ''));
-			if ($values !== []) {
-				$found = array_merge($found, $this->rows(schema: 'person', filters: [$field => $values]));
-			}
-		}
-
 		$byKey = [];
-		foreach ($found as $row) {
+		foreach ($this->personRows(roster: $roster) as $row) {
 			$id = (string) ($row['id'] ?? '');
 			if ($id === '') {
 				continue;
@@ -396,6 +388,25 @@ class RosterTurnoverService {
 
 		return $byKey;
 	}//end personsFor()
+
+	/**
+	 * The person rows the roster's user ids and e-mail addresses match.
+	 *
+	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string}> $roster The roster people.
+	 *
+	 * @return list<array<string, mixed>> The matching person rows.
+	 */
+	private function personRows(array $roster): array {
+		$found = [];
+		foreach (['nextcloudUserId', 'email'] as $field) {
+			$values = array_values(array_filter(array_column($roster, $field), static fn (string $value): bool => $value !== ''));
+			if ($values !== []) {
+				$found = array_merge($found, $this->rows(schema: 'person', filters: [$field => $values]));
+			}
+		}
+
+		return $found;
+	}//end personRows()
 
 	/**
 	 * One bulk read, as plain arrays.

@@ -287,25 +287,36 @@ class PublicationEventRecorder implements PublicationEventRecorderInterface {
 		$beforeIds = array_column(self::inAgendaOrder(items: $before), null, 'id');
 		$afterIds  = array_column(self::inAgendaOrder(items: $after), null, 'id');
 
-		$parts = [];
-		foreach ($afterIds as $id => $item) {
-			if (isset($beforeIds[$id]) === false) {
-				$parts[] = 'item ' . self::itemLabel(item: $item) . ' added';
-			}
-		}
-
-		foreach ($beforeIds as $id => $item) {
-			if (isset($afterIds[$id]) === false) {
-				$parts[] = 'item ' . self::itemLabel(item: $item) . ' withdrawn';
-			}
-		}
-
+		$parts = [
+			...self::labelsOnlyIn(items: $afterIds, others: $beforeIds, verb: 'added'),
+			...self::labelsOnlyIn(items: $beforeIds, others: $afterIds, verb: 'withdrawn'),
+		];
 		if ($parts === []) {
 			$parts[] = 'items edited or moved';
 		}
 
 		return 'Agenda changed: ' . implode(', ', $parts);
 	}//end changeSummary()
+
+	/**
+	 * One phrase per item that is not in the other set.
+	 *
+	 * @param array<int|string,mixed> $items  The items keyed by id.
+	 * @param array<int|string,mixed> $others The items to compare against, keyed by id.
+	 * @param string                  $verb   What happened to the item ("added", "withdrawn").
+	 *
+	 * @return array<int,string> Such as ["item 4 added"].
+	 */
+	private static function labelsOnlyIn(array $items, array $others, string $verb): array {
+		$phrases = [];
+		foreach ($items as $id => $item) {
+			if (isset($others[$id]) === false) {
+				$phrases[] = 'item ' . self::itemLabel(item: $item) . ' ' . $verb;
+			}
+		}
+
+		return $phrases;
+	}//end labelsOnlyIn()
 
 	/**
 	 * The items sorted by their number; items without one keep their place at the end.
