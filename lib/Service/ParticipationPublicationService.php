@@ -730,13 +730,24 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			}
 		}
 
+		return $this->flatBodyId(object: $object);
+	}//end resolveGovernanceBodyId()
+
+	/**
+	 * The governance-body id stored directly on the object, or null.
+	 *
+	 * @param array<array-key,mixed> $object The object.
+	 *
+	 * @return string|null The id, or null when absent or blank.
+	 */
+	private function flatBodyId(array $object): ?string {
 		$flat = ($object['governanceBody'] ?? null);
 		if (is_string($flat) === true && $flat !== '') {
 			return $flat;
 		}
 
 		return null;
-	}//end resolveGovernanceBodyId()
+	}//end flatBodyId()
 
 	/**
 	 * The governance-body id a relation points at, or '' when it points
