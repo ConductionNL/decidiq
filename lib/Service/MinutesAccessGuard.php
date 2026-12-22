@@ -251,14 +251,9 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
 	private function meetingIdFrom(array $minutes): ?string {
-		$meetingRelation = ($minutes['relations']['meeting'] ?? $minutes['meeting'] ?? null);
-		if ($meetingRelation === null) {
-			return null;
-		}
-
-		$meetingId = $meetingRelation;
-		if (is_array($meetingRelation) === true) {
-			$meetingId = ($meetingRelation['id'] ?? null);
+		$meetingId = ($minutes['relations']['meeting'] ?? $minutes['meeting'] ?? null);
+		if (is_array($meetingId) === true) {
+			$meetingId = ($meetingId['id'] ?? null);
 		}
 
 		if (is_string($meetingId) === false || $meetingId === '') {

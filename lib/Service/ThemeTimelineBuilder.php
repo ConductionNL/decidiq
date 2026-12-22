@@ -236,15 +236,32 @@ class ThemeTimelineBuilder {
 		}
 
 		foreach ($records as $record) {
-			$data    = self::dataOf(entity: $record);
-			$payload = (string)($data['payloadObject'] ?? '');
-			if ($payload !== '' && self::isPublishedFor(data: $data, sourceId: $sourceId) === true) {
+			$payload = self::payloadOf(entity: $record, sourceId: $sourceId);
+			if ($payload !== '') {
 				return $payload;
 			}
 		}
 
 		return null;
 	}//end publishedPayload()
+
+	/**
+	 * The payload id of a record that is published for the source, or '' when it is not.
+	 *
+	 * @param mixed  $entity   The published record.
+	 * @param string $sourceId The source object.
+	 *
+	 * @return string The payload id, or an empty string.
+	 */
+	private static function payloadOf(mixed $entity, string $sourceId): string {
+		$data    = self::dataOf(entity: $entity);
+		$payload = (string)($data['payloadObject'] ?? '');
+		if ($payload !== '' && self::isPublishedFor(data: $data, sourceId: $sourceId) === true) {
+			return $payload;
+		}
+
+		return '';
+	}//end payloadOf()
 
 	/**
 	 * Whether the record data is published and names the source.
