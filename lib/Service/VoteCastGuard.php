@@ -233,34 +233,62 @@ class VoteCastGuard {
 	 */
 	public function assertNotAlreadyRegistered(string $votingRoundId, string $delegatorId, bool $isSecret): void {
 		if ($isSecret === true) {
-			$existing = $this->votesInRound(
-				votingRoundId: $votingRoundId,
-				extraFilters: [
-					'delegatorToken' => $this->tokens->delegatorToken(
-						delegatorId: $delegatorId,
-						votingRoundId: $votingRoundId
-					),
-				]
-			);
-
-			if (empty($existing) === false) {
-				throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
-			}
-
-			return;
+			$registered = $this->secretProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId);
+		} else {
+			$registered = $this->openProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId);
 		}
 
+		if ($registered === true) {
+			throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
+		}
+
+	}//end assertNotAlreadyRegistered()
+
+	/**
+	 * Whether a secret-ballot proxy vote for this delegator token exists in the round.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 * @param string $delegatorId The claimed delegator UUID
+	 *
+	 * @return bool True when a vote with the delegator token exists.
+	 */
+	private function secretProxyRegistered(string $votingRoundId, string $delegatorId): bool {
+		$existing = $this->votesInRound(
+			votingRoundId: $votingRoundId,
+			extraFilters: [
+				'delegatorToken' => $this->tokens->delegatorToken(
+					delegatorId: $delegatorId,
+					votingRoundId: $votingRoundId
+				),
+			]
+		);
+
+		return empty($existing) === false;
+
+	}//end secretProxyRegistered()
+
+	/**
+	 * Whether an open-ballot proxy vote naming this delegator exists in the round.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 * @param string $delegatorId The claimed delegator UUID
+	 *
+	 * @return bool True when a proxy vote carries this delegator relation.
+	 */
+	private function openProxyRegistered(string $votingRoundId, string $delegatorId): bool {
 		$existingProxies = $this->votesInRound(votingRoundId: $votingRoundId, extraFilters: ['isProxy' => true]);
 		foreach ($existingProxies as $proxyVoteEntity) {
 			$proxyVote = $proxyVoteEntity->jsonSerialize();
 			foreach (($proxyVote['relations'] ?? []) as $rel) {
 				if ($this->isDelegatorRelation(relation: $rel, delegatorId: $delegatorId) === true) {
-					throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
+					return true;
 				}
 			}
 		}
 
-	}//end assertNotAlreadyRegistered()
+		return false;
+
+	}//end openProxyRegistered()
 
 	/**
 	 * Whether the round carries a Proxy note granting this delegation.
@@ -335,13 +363,11 @@ class VoteCastGuard {
 				return false;
 			}
 
-			if ($prefService->hasActiveDelegationTo(delegatorId: $delegatorId, delegateId: $participantId) === true) {
-				return true;
-			}
-
-			if ($callerUid !== null && $callerUid !== '') {
-				return $prefService->hasActiveDelegationTo(delegatorId: $delegatorId, delegateId: $callerUid);
-			}
+			return $this->delegatedTo(
+				prefService: $prefService,
+				delegatorId: $delegatorId,
+				delegateIds: [$participantId, $callerUid]
+			);
 		} catch (Throwable $e) {
 			// Both outcomes deny the vote; this only selects the error text.
 			$this->logger->debug('Decidiq: delegation consult failed', ['error' => $e->getMessage()]);
@@ -349,6 +375,30 @@ class VoteCastGuard {
 
 		return false;
 	}//end hasAbsenceDelegation()
+
+	/**
+	 * Whether the delegator has an active delegation to any of the given delegate ids.
+	 *
+	 * @param NotificationPreferenceServiceInterface $prefService The preference service
+	 * @param string $delegatorId The claimed delegator
+	 * @param array<int, string|null> $delegateIds Candidate delegate ids (null or empty are skipped)
+	 *
+	 * @return bool True when one candidate holds an active delegation.
+	 */
+	private function delegatedTo(NotificationPreferenceServiceInterface $prefService, string $delegatorId, array $delegateIds): bool {
+		foreach ($delegateIds as $delegateId) {
+			if ($delegateId === null || $delegateId === '') {
+				continue;
+			}
+
+			if ($prefService->hasActiveDelegationTo(delegatorId: $delegatorId, delegateId: $delegateId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end delegatedTo()
 
 	/**
 	 * Fetch the votes of one round, scoped to that round exactly.
