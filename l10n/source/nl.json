@@ -5606,6 +5606,7 @@
         "Item type": "Soort agendapunt",
         "Market scope": "Onderwerp marktconsultatie",
         "Migrated from": "Gemigreerd van",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "De identifier van het uitgefaseerde record waarvan dit record is gekopieerd. Alleen gezet door de hernoemmigratie (MigrateMemberOnboarding), die het terugleest om elk record hooguit één keer te kopiëren; leeg bij seeds en bij alles wat een persoon heeft aangemaakt.",
         "Moderation policy": "Moderatiebeleid",
         "Nextcloud account": "Nextcloud-account",
         "Oath date": "Datum eedaflegging",

@@ -209,7 +209,7 @@
   },
   "src/views/LiveMeeting.vue": {
     "jsdoc/require-param-type": {
-      "count": 5
+      "count": 4
     }
   },
   "src/views/dashboard/widgets/ActiveDecisionsKpiWidget.vue": {
