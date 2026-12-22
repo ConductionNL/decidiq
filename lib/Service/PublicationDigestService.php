@@ -146,20 +146,35 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 			return 0;
 		}
 
-		$uid      = (string)($subscription['subscriberUserId'] ?? '');
-		$resident = (string)($subscription['subscriberRef'] ?? '');
-		$sent     = 0;
-		if ($uid !== '' && $this->ownedBySubscriber(subscription: $subscription, uid: $uid) === true) {
-			$sent = $this->sendToMember(uid: $uid, events: $this->readableBy(uid: $uid, events: $matched));
-		} else if ($uid === '' && $resident !== '') {
-			$published = array_values(array_filter($matched, static fn(array $event): bool => ($event['isPublished'] ?? false) === true));
-			$sent      = $this->sendToResident(subjectRef: $resident, events: $published, now: $now);
-		}
-
+		$sent = $this->deliver(subscription: $subscription, matched: $matched, now: $now);
 		$this->stamp(subscription: $subscription, moment: $until);
 
 		return $sent;
 	}//end sendOne()
+
+	/**
+	 * Send the matched events to the member or resident who owns the subscription.
+	 *
+	 * @param array<string, mixed>             $subscription The subscription row
+	 * @param array<int, array<string, mixed>> $matched      The events due in this digest
+	 * @param int                              $now          Current unix time
+	 *
+	 * @return int Number of mails sent
+	 */
+	private function deliver(array $subscription, array $matched, int $now): int {
+		$uid      = (string)($subscription['subscriberUserId'] ?? '');
+		$resident = (string)($subscription['subscriberRef'] ?? '');
+		if ($uid !== '' && $this->ownedBySubscriber(subscription: $subscription, uid: $uid) === true) {
+			return $this->sendToMember(uid: $uid, events: $this->readableBy(uid: $uid, events: $matched));
+		}
+
+		if ($uid === '' && $resident !== '') {
+			$published = array_values(array_filter($matched, static fn(array $event): bool => ($event['isPublished'] ?? false) === true));
+			return $this->sendToResident(subjectRef: $resident, events: $published, now: $now);
+		}
+
+		return 0;
+	}//end deliver()
 
 	/**
 	 * A member's subscription only sends to the account that made it.
