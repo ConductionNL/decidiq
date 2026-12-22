@@ -64,6 +64,13 @@ class DashboardController extends Controller {
 	 * @var string
 	 */
 	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
+
+	/**
+	 * Initial-state key the nextcloud-vue shell (useSetupStatus) reads before it asks GET /api/setup/status.
+	 *
+	 * @var string
+	 */
+	public const SETUP_STATUS_KEY = 'setup_status';
 	/**
 	 * Constructor.
 	 *
@@ -73,6 +80,7 @@ class DashboardController extends Controller {
 	 * @param IGroupManager $groupManager Group manager, used only for the admin test.
 	 * @param IAppConfig    $appConfig    App config, read for the structure setting.
 	 * @param IConfig|null  $config       User values, read for the walkthrough preferences the page carries.
+	 * @param SetupStatusReport|null $setupStatus The setup status an administrator's page carries.
 	 *
 	 * @return void
 	 */
@@ -83,6 +91,7 @@ class DashboardController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly IAppConfig $appConfig,
 		private readonly ?IConfig $config=null,
+		private readonly ?SetupStatusReport $setupStatus=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -138,12 +147,32 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState('isAdmin', $isAdmin);
 		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
 
+		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+		// Anyone else (also a delegated admin) is left to ask the endpoint, which decides.
+		if ($isAdmin === true && $this->setupStatus !== null) {
+			$this->initialState->provideLazyInitialState(self::SETUP_STATUS_KEY, fn (): ?array => $this->setupStatusPayload());
+		}
+
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
 		// Every stored preference travels too: nextcloud-vue answers the saved-view menu and list columns from it.
 		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
+
+	/**
+	 * The setup status document, or null when it cannot be read, so the shell asks the endpoint.
+	 *
+	 * @return array<string, mixed>|null The status document, or null.
+	 */
+	private function setupStatusPayload(): ?array {
+		try {
+			return $this->setupStatus?->payload();
+		} catch (\Throwable) {
+			return null;
+		}
+
+	}//end setupStatusPayload()
 
 	/**
 	 * Which structure this instance shows: `simple` or `full`.
