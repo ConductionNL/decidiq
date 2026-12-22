@@ -439,15 +439,26 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 */
 	private function namesDelegator(mixed $relations, string $participantId): bool {
 		foreach (($relations ?? []) as $rel) {
-			if (is_array($rel) === true
-				&& ($rel['schema'] ?? '') === 'participant'
-				&& ($rel['id'] ?? '') === $participantId
-				&& ($rel['type'] ?? '') === 'delegator'
-			) {
+			if ($this->isDelegatorRelation(rel: $rel, participantId: $participantId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end namesDelegator()
+
+	/**
+	 * Whether one relations entry marks the participant as the delegator.
+	 *
+	 * @param mixed  $rel           One relations entry
+	 * @param string $participantId The participant UUID
+	 *
+	 * @return bool True when the entry names the participant as delegator.
+	 */
+	private function isDelegatorRelation(mixed $rel, string $participantId): bool {
+		return (is_array($rel) === true
+			&& ($rel['schema'] ?? '') === 'participant'
+			&& ($rel['id'] ?? '') === $participantId
+			&& ($rel['type'] ?? '') === 'delegator');
+	}//end isDelegatorRelation()
 }//end class
