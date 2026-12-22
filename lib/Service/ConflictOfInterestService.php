@@ -350,39 +350,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 		}
 
 		try {
-			$entity = $this->objectService->find(
-				id: $declarationId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'conflict-of-interest')
-			);
-
-			if ($entity === null) {
-				return [
-					'success' => false,
-					'declaration' => null,
-					'message' => $this->translate(text: 'Declaration not found.'),
-				];
-			}
-
-			// `getObject(): array` is on ObjectEntityInterface — the
-			// method_exists() probe could never be false.
-			$current = $entity->getObject();
-
-			if ($this->deniesCaller(declaration: $current, callerUid: $callerUid) === true) {
-				return [
-					'success' => false,
-					'declaration' => null,
-					'message' => 'Forbidden: only a chair or secretary of the relevant governance '
-						. 'body, or an admin, may record the action taken on a conflict-of-interest declaration.',
-				];
-			}
-
-			$payload = $this->saveAction(declarationId: $declarationId, current: $current, actionTaken: $actionTaken);
-
-			return [
-				'success' => true,
-				'declaration' => $payload,
-				'message' => $this->translate(text: 'Action recorded.'),
-			];
+			return $this->applyAction(declarationId: $declarationId, actionTaken: $actionTaken, callerUid: $callerUid);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to update conflict action',
@@ -396,6 +364,60 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 		}//end try
 
 	}//end recordAction()
+
+	/**
+	 * Record the action taken on a declaration once the caller is allowed to.
+	 *
+	 * @param string      $declarationId UUID of the conflict-of-interest record
+	 * @param string      $actionTaken   One of self::ACTIONS
+	 * @param string|null $callerUid     Nextcloud UID of the caller; null bypasses the authorization check
+	 *
+	 * @return array{success: bool, declaration: array|null, message: string}
+	 */
+	private function applyAction(string $declarationId, string $actionTaken, ?string $callerUid): array {
+		$entity = $this->objectService->find(
+			id: $declarationId,
+			options: new ObjectFindOptions(register: 'decidiq', schema: 'conflict-of-interest')
+		);
+
+		if ($entity === null) {
+			return $this->actionFailure(message: $this->translate(text: 'Declaration not found.'));
+		}
+
+		// `getObject(): array` is on ObjectEntityInterface — the
+		// method_exists() probe could never be false.
+		$current = $entity->getObject();
+
+		if ($this->deniesCaller(declaration: $current, callerUid: $callerUid) === true) {
+			return $this->actionFailure(
+				message: 'Forbidden: only a chair or secretary of the relevant governance '
+					. 'body, or an admin, may record the action taken on a conflict-of-interest declaration.'
+			);
+		}
+
+		$payload = $this->saveAction(declarationId: $declarationId, current: $current, actionTaken: $actionTaken);
+
+		return [
+			'success' => true,
+			'declaration' => $payload,
+			'message' => $this->translate(text: 'Action recorded.'),
+		];
+	}//end applyAction()
+
+	/**
+	 * The answer of an action that was not recorded.
+	 *
+	 * @param string $message Why it was not recorded.
+	 *
+	 * @return array{success: bool, declaration: array|null, message: string}
+	 */
+	private function actionFailure(string $message): array {
+		return [
+			'success' => false,
+			'declaration' => null,
+			'message' => $message,
+		];
+	}//end actionFailure()
 
 	/**
 	 * Save the declaration with its action taken and answer the stored data.
