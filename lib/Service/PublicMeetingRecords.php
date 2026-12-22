@@ -292,8 +292,8 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 		$live = [];
 		foreach ($entities as $entity) {
 			$payload = $entity->jsonSerialize();
-			$id = ($payload['id'] ?? ($payload['@self']['id'] ?? null));
-			if (is_string($id) === true && $id !== '' && ($payload['oriType'] ?? null) === $oriType && self::isLive(payload: $payload, now: $now) === true) {
+			$id = self::liveId(payload: $payload, oriType: $oriType, now: $now);
+			if ($id !== null) {
 				$live[$id] = $payload;
 			}
 		}
@@ -302,6 +302,39 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 
 		return $live;
 	}//end published()
+
+	/**
+	 * The id of a payload of this ORI type that is still live, or null when it has none or is not live.
+	 *
+	 * @param array<string, mixed> $payload The publication payload.
+	 * @param string $oriType The ORI type asked for.
+	 * @param int $now The current timestamp.
+	 *
+	 * @return string|null
+	 */
+	private static function liveId(array $payload, string $oriType, int $now): ?string {
+		if (($payload['oriType'] ?? null) !== $oriType || self::isLive(payload: $payload, now: $now) === false) {
+			return null;
+		}
+
+		return self::payloadId(payload: $payload);
+	}//end liveId()
+
+	/**
+	 * The id of a payload, from its own field or its @self block; null when it has none.
+	 *
+	 * @param array<string, mixed> $payload The publication payload.
+	 *
+	 * @return string|null
+	 */
+	private static function payloadId(array $payload): ?string {
+		$id = ($payload['id'] ?? ($payload['@self']['id'] ?? null));
+		if (is_string($id) === false || $id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end payloadId()
 
 	/**
 	 * Whether a payload is published (publicationDate in the past) and not

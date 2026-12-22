@@ -125,12 +125,7 @@ class DocumentVersionReader {
 			throw new MissingObjectException(message: 'Document not found.');
 		}
 
-		try {
-			$object = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (Throwable) {
-			$object = null;
-		}
-
+		$object = $this->findPaperObject(schema: $schema, objectId: $objectId);
 		if ($object === null) {
 			throw new MissingObjectException(message: 'Document not found.');
 		}
@@ -142,6 +137,22 @@ class DocumentVersionReader {
 
 		return [$located['file'], ['schema' => $schema, 'objectId' => $objectId]];
 	}//end paperFile()
+
+	/**
+	 * The object a paper hangs on, or null when it cannot be read.
+	 *
+	 * @param string $schema The schema of the object.
+	 * @param string $objectId The object id.
+	 *
+	 * @return mixed The object, or null.
+	 */
+	private function findPaperObject(string $schema, string $objectId): mixed {
+		try {
+			return $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findPaperObject()
 
 	/**
 	 * The file, when it is in the user's own files and readable, and its
