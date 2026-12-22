@@ -472,8 +472,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 			);
 		}
 
-		$item = $this->read(schema: 'agenda-item', id: $itemId);
-		if ($item === null || (string)($item['meeting'] ?? '') !== $meetingId) {
+		if ($this->itemOnMeeting(itemId: $itemId, meetingId: $meetingId) === false) {
 			throw new SpeakingRequestRefusedException(
 				message: $this->translate(text: 'The agenda item is not on this meeting\'s agenda.'),
 				status: 400
@@ -482,6 +481,23 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		return $itemId;
 	}//end checkAgendaItem()
+
+	/**
+	 * Whether the agenda item exists and is on the meeting.
+	 *
+	 * @param string $itemId    The agenda item id
+	 * @param string $meetingId The meeting id
+	 *
+	 * @return bool
+	 */
+	private function itemOnMeeting(string $itemId, string $meetingId): bool {
+		$item = $this->read(schema: 'agenda-item', id: $itemId);
+		if ($item === null) {
+			return false;
+		}
+
+		return (string)($item['meeting'] ?? '') === $meetingId;
+	}//end itemOnMeeting()
 
 	/**
 	 * Refuse an agenda item on a body that takes requests at the meeting level.
