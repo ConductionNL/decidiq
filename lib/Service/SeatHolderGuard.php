@@ -98,15 +98,28 @@ final class SeatHolderGuard {
 			);
 		}
 
-		$roles = [];
-		foreach ($this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId) as $row) {
-			$roles[$substitutions->idOf(row: $row)] = (string)($row['role'] ?? '');
-		}
-
+		$roles = $this->rolesOf(meetingId: $meetingId, substitutions: $substitutions);
 		if (in_array(($roles[$participantId] ?? ''), self::NON_VOTING_ROLES, true) === true
 			&& in_array($participantId, $substitutions->activeSubstitutes(meetingId: $meetingId), true) === false
 		) {
 			throw new RuntimeException($this->translate(text: 'This participant has no voting right in this meeting.'));
 		}
 	}//end assertHoldsSeat()
+
+	/**
+	 * The role of every participant of the meeting, by participant id.
+	 *
+	 * @param string               $meetingId     The meeting.
+	 * @param SubstitutionResolver $substitutions The resolver that names a participant row's id.
+	 *
+	 * @return array<string, string> The roles.
+	 */
+	private function rolesOf(string $meetingId, SubstitutionResolver $substitutions): array {
+		$roles = [];
+		foreach ($this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId) as $row) {
+			$roles[$substitutions->idOf(row: $row)] = (string)($row['role'] ?? '');
+		}
+
+		return $roles;
+	}//end rolesOf()
 }//end class

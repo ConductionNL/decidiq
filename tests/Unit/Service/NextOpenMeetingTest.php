@@ -62,7 +62,7 @@ class NextOpenMeetingTest extends TestCase {
 			self::meeting('middle', '2027-03-12T19:30:00+01:00'),
 		];
 
-		self::assertSame('early', NextOpenMeeting::pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
+		self::assertSame('early', (new NextOpenMeeting())->pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
 	}//end testTheEarliestOpenMeetingInTheWindowIsPicked()
 
 	/**
@@ -76,10 +76,10 @@ class NextOpenMeetingTest extends TestCase {
 			self::meeting('last-day', '2027-03-31T20:00:00+02:00'),
 			self::meeting('after', '2027-04-01'),
 		];
-		self::assertSame('last-day', NextOpenMeeting::pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
+		self::assertSame('last-day', (new NextOpenMeeting())->pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
 
 		$meetings[] = self::meeting('first-day', '2027-03-01');
-		self::assertSame('first-day', NextOpenMeeting::pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
+		self::assertSame('first-day', (new NextOpenMeeting())->pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
 	}//end testTheWindowEndsAreInclusive()
 
 	/**
@@ -97,7 +97,7 @@ class NextOpenMeetingTest extends TestCase {
 		];
 		unset($meetings[3]['lifecycle']);
 
-		self::assertSame('draft-no-lifecycle', NextOpenMeeting::pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
+		self::assertSame('draft-no-lifecycle', (new NextOpenMeeting())->pick(meetings: $meetings, scope: self::SCOPE)['id'] ?? null);
 	}//end testOtherBodiesClosedAndUndatedMeetingsAreSkipped()
 
 	/**
@@ -106,7 +106,7 @@ class NextOpenMeetingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFittingMeetingAnswersNull(): void {
-		self::assertNull(NextOpenMeeting::pick(meetings: [], scope: self::SCOPE));
-		self::assertNull(NextOpenMeeting::pick(meetings: [self::meeting('closed', '2027-03-03', ['lifecycle' => 'closed'])], scope: self::SCOPE));
+		self::assertNull((new NextOpenMeeting())->pick(meetings: [], scope: self::SCOPE));
+		self::assertNull((new NextOpenMeeting())->pick(meetings: [self::meeting('closed', '2027-03-03', ['lifecycle' => 'closed'])], scope: self::SCOPE));
 	}//end testNoFittingMeetingAnswersNull()
 }//end class

@@ -143,12 +143,12 @@ class WrittenRoundAnswerer {
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
 	 */
 	public static function memberOf(array $round, string $userId): ?array {
-		if (self::isEntitled(round: $round, userId: $userId) === false) {
+		if (self::inElectorate(round: $round, userId: $userId) === false) {
 			return null;
 		}
 
 		foreach ((array)($round['electorate'] ?? []) as $member) {
-			if (self::isMemberRow(member: $member, userId: $userId) === true) {
+			if (self::isMembershipOf(member: $member, userId: $userId) === true) {
 				return $member;
 			}
 		}
@@ -157,30 +157,30 @@ class WrittenRoundAnswerer {
 	}//end memberOf()
 
 	/**
-	 * Whether the user id is on the round's electorate list.
+	 * Whether the user is named in the round's electorate user ids.
 	 *
-	 * @param array<string, mixed> $round  The round
-	 * @param string               $userId The user id
+	 * @param array<string, mixed> $round  The written round.
+	 * @param string               $userId The Nextcloud user id.
 	 *
-	 * @return bool
+	 * @return bool True when the user may answer.
 	 */
-	private static function isEntitled(array $round, string $userId): bool {
+	private static function inElectorate(array $round, string $userId): bool {
 		return $userId !== '' && in_array($userId, (array)($round['electorateUserIds'] ?? []), true) === true;
-	}//end isEntitled()
+	}//end inElectorate()
 
 	/**
-	 * Whether an electorate entry is the user's, with a membership.
+	 * Whether an electorate entry is this user's, with a membership.
 	 *
-	 * @param mixed  $member The electorate entry
-	 * @param string $userId The user id
+	 * @param mixed  $member The electorate entry.
+	 * @param string $userId The Nextcloud user id.
 	 *
-	 * @return bool
+	 * @return bool True when it is.
+	 *
+	 * @psalm-assert-if-true array $member
 	 */
-	private static function isMemberRow(mixed $member, string $userId): bool {
-		return is_array($member) === true
-			&& ($member['userId'] ?? null) === $userId
-			&& (string)($member['membership'] ?? '') !== '';
-	}//end isMemberRow()
+	private static function isMembershipOf(mixed $member, string $userId): bool {
+		return is_array($member) === true && ($member['userId'] ?? null) === $userId && (string)($member['membership'] ?? '') !== '';
+	}//end isMembershipOf()
 
 	/**
 	 * The vote object of an answer, replacing the member's earlier answer.

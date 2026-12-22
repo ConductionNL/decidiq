@@ -125,12 +125,7 @@ class DocumentVersionReader {
 			throw new MissingObjectException(message: 'Document not found.');
 		}
 
-		try {
-			$object = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (Throwable) {
-			$object = null;
-		}
-
+		$object = $this->findPaperObject(schema: $schema, objectId: $objectId);
 		if ($object === null) {
 			throw new MissingObjectException(message: 'Document not found.');
 		}
@@ -144,6 +139,22 @@ class DocumentVersionReader {
 	}//end paperFile()
 
 	/**
+	 * The object a paper hangs on, or null when it cannot be read.
+	 *
+	 * @param string $schema The schema of the object.
+	 * @param string $objectId The object id.
+	 *
+	 * @return mixed The object, or null.
+	 */
+	private function findPaperObject(string $schema, string $objectId): mixed {
+		try {
+			return $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findPaperObject()
+
+	/**
 	 * The file, when it is in the user's own files and readable, and its
 	 * path there; nulls when it is not there.
 	 *
@@ -155,18 +166,7 @@ class DocumentVersionReader {
 	 * @throws MissingObjectException When it is there but a folder or unreadable.
 	 */
 	private function readableFile(string $userId, int $fileId): array {
-		$node = null;
-		$path = null;
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($userId);
-			$node = $userFolder->getFirstNodeById($fileId);
-			if ($node !== null) {
-				$path = $userFolder->getRelativePath($node->getPath());
-			}
-		} catch (NotFoundException) {
-			$node = null;
-		}
-
+		[$node, $path] = $this->ownFileNode(userId: $userId, fileId: $fileId);
 		if ($node === null) {
 			return [null, ''];
 		}
@@ -177,6 +177,28 @@ class DocumentVersionReader {
 
 		return [$node, $path];
 	}//end readableFile()
+
+	/**
+	 * The node with the id in the user's own files and its path there; nulls when it is not there.
+	 *
+	 * @param string $userId The user
+	 * @param int    $fileId The file id
+	 *
+	 * @return array{0: \OCP\Files\Node|null, 1: string|null}
+	 */
+	private function ownFileNode(string $userId, int $fileId): array {
+		try {
+			$userFolder = $this->rootFolder->getUserFolder($userId);
+			$node = $userFolder->getFirstNodeById($fileId);
+			if ($node === null) {
+				return [null, null];
+			}
+
+			return [$node, $userFolder->getRelativePath($node->getPath())];
+		} catch (NotFoundException) {
+			return [null, null];
+		}
+	}//end ownFileNode()
 
 	/**
 	 * How many earlier versions Nextcloud keeps of the file.

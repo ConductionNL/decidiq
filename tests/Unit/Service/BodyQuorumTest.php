@@ -48,4 +48,17 @@ class BodyQuorumTest extends TestCase {
 		self::assertSame(expected: 0, actual: $quorum->threshold(meeting: [], body: [], memberCount: 37));
 		self::assertSame(expected: 0, actual: $quorum->threshold(meeting: [], body: ['quorumRule' => 'majority'], memberCount: 0));
 	}//end testTheThresholdFollowsTheRule()
+
+	/**
+	 * An explicit count of one is a count, and a negative or non-numeric one is not.
+	 *
+	 * @return void
+	 */
+	public function testAnExplicitCountOfOneIsHonoured(): void {
+		$quorum = new BodyQuorum();
+
+		self::assertSame(expected: 1, actual: $quorum->threshold(meeting: ['quorumRequired' => 1], body: ['quorum' => 20], memberCount: 37));
+		self::assertSame(expected: 20, actual: $quorum->threshold(meeting: ['quorumRequired' => 'many'], body: ['quorum' => 20], memberCount: 37));
+		self::assertSame(expected: 20, actual: $quorum->threshold(meeting: ['quorumRequired' => -3], body: ['quorum' => 20], memberCount: 37));
+	}//end testAnExplicitCountOfOneIsHonoured()
 }//end class

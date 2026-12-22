@@ -65,27 +65,38 @@ class ThemeTimelineDates {
 			return null;
 		}
 
-		if (preg_match('/^\d{4}-\d{2}$/', $value) === 1) {
-			return $value . '-01';
-		}
-
-		return $this->quarterStart(value: $value);
+		return $this->quarterStart(value: $value) ?? $this->monthStart(value: $value) ?? $value;
 	}//end sortable()
 
 	/**
-	 * A quarter such as 2026-Q3 as the first day of its first month; anything else unchanged.
+	 * The first day of a `YYYY-Qn` quarter, null for any other value.
 	 *
-	 * @param string $value The text
+	 * @param string $value The value.
 	 *
-	 * @return string
+	 * @return string|null
 	 */
-	private function quarterStart(string $value): string {
-		if (preg_match('/^(\d{4})-?Q([1-4])$/i', $value, $quarter) === 1) {
-			return sprintf('%s-%02d-01', $quarter[1], ((((int)$quarter[2]) - 1) * 3) + 1);
+	private function quarterStart(string $value): ?string {
+		if (preg_match('/^(\d{4})-?Q([1-4])$/i', $value, $quarter) !== 1) {
+			return null;
 		}
 
-		return $value;
+		return sprintf('%s-%02d-01', $quarter[1], ((((int)$quarter[2]) - 1) * 3) + 1);
 	}//end quarterStart()
+
+	/**
+	 * The first day of a `YYYY-MM` month, null for any other value.
+	 *
+	 * @param string $value The value.
+	 *
+	 * @return string|null
+	 */
+	private function monthStart(string $value): ?string {
+		if (preg_match('/^\d{4}-\d{2}$/', $value) !== 1) {
+			return null;
+		}
+
+		return $value . '-01';
+	}//end monthStart()
 
 	/**
 	 * Order two dates oldest first, with undated last.
@@ -98,6 +109,39 @@ class ThemeTimelineDates {
 	 * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-002-a-theme-shows-a-timeline-of-what-belongs-to-it
 	 */
 	public function compare(?string $first, ?string $second): int {
+		if ($first === null || $second === null) {
+			return $this->undatedOrder(first: $first, second: $second);
+		}
+
+		return $this->datedOrder(first: $first, second: $second);
+	}//end compare()
+
+	/**
+	 * Order two dates oldest day first, then by the full value.
+	 *
+	 * @param string $first  The first date.
+	 * @param string $second The second date.
+	 *
+	 * @return int
+	 */
+	private function datedOrder(string $first, string $second): int {
+		$byDay = strcmp(substr($first, 0, 10), substr($second, 0, 10));
+		if ($byDay !== 0) {
+			return $byDay;
+		}
+
+		return strcmp($first, $second);
+	}//end datedOrder()
+
+	/**
+	 * The order of a pair holding an undated side: 0 when both are undated, 1 when only the first is, else -1.
+	 *
+	 * @param string|null $first  The first date.
+	 * @param string|null $second The second date.
+	 *
+	 * @return int
+	 */
+	private function undatedOrder(?string $first, ?string $second): int {
 		if ($first === $second) {
 			return 0;
 		}
@@ -106,15 +150,6 @@ class ThemeTimelineDates {
 			return 1;
 		}
 
-		if ($second === null) {
-			return -1;
-		}
-
-		$byDay = strcmp(substr($first, 0, 10), substr($second, 0, 10));
-		if ($byDay !== 0) {
-			return $byDay;
-		}
-
-		return strcmp($first, $second);
-	}//end compare()
+		return -1;
+	}//end undatedOrder()
 }//end class

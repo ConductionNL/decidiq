@@ -166,7 +166,7 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 	public function record(string $personId): ?array {
 		$person = $this->personRule->person(personId: $personId);
 		$memberships = ($this->offices()[$personId] ?? []);
-		if ($person === null || is_string($person['name'] ?? null) === false || $memberships === []) {
+		if ($this->isListable(person: $person, memberships: $memberships) === false) {
 			return null;
 		}
 
@@ -186,6 +186,22 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 
 		return $record;
 	}//end record()
+
+	/**
+	 * Whether the person is named and holds at least one public office.
+	 *
+	 * @param array<string, mixed>|null $person The person, or null when unknown.
+	 * @param array<int|string, mixed> $memberships The person's public offices.
+	 *
+	 * @return bool
+	 */
+	private function isListable(?array $person, array $memberships): bool {
+		if ($memberships === []) {
+			return false;
+		}
+
+		return is_string($person['name'] ?? null);
+	}//end isListable()
 
 	/**
 	 * A member's open votes on published decisions: the count per choice and

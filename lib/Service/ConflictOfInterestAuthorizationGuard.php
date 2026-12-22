@@ -267,20 +267,28 @@ class ConflictOfInterestAuthorizationGuard {
 	 * @return string|null The meeting UUID, or null when not linked
 	 */
 	private function readMeetingLink(array $agendaItem): ?string {
-		$meetingRef = ($agendaItem['meeting'] ?? null);
-		if (is_string($meetingRef) === true && $meetingRef !== '') {
-			return $meetingRef;
-		}
-
-		if (is_array($meetingRef) === true) {
-			$id = ($meetingRef['id'] ?? $meetingRef['uuid'] ?? null);
-			if (is_string($id) === true && $id !== '') {
-				return $id;
-			}
-		}
-
-		return $this->meetingIdFromRelations(agendaItem: $agendaItem);
+		return self::directMeetingRef(ref: ($agendaItem['meeting'] ?? null))
+			?? $this->meetingIdFromRelations(agendaItem: $agendaItem);
 	}//end readMeetingLink()
+
+	/**
+	 * The meeting id of the item's `meeting` field: a uuid string or an `{id|uuid}` object.
+	 *
+	 * @param mixed $ref The field's value.
+	 *
+	 * @return string|null The meeting UUID, or null.
+	 */
+	private static function directMeetingRef(mixed $ref): ?string {
+		if (is_array($ref) === true) {
+			$ref = ($ref['id'] ?? $ref['uuid'] ?? null);
+		}
+
+		if (is_string($ref) === true && $ref !== '') {
+			return $ref;
+		}
+
+		return null;
+	}//end directMeetingRef()
 
 	/**
 	 * Read the meeting reference out of a serialised agenda item's
@@ -292,14 +300,9 @@ class ConflictOfInterestAuthorizationGuard {
 	 * @return string|null The meeting UUID, or null when not linked
 	 */
 	private function meetingIdFromRelations(array $agendaItem): ?string {
-		$relations = ($agendaItem['@self']['relations'] ?? ($agendaItem['relations'] ?? []));
-		if (is_array($relations) === false) {
-			return null;
-		}
-
-		foreach ($relations as $key => $relation) {
-			if ($this->isMeetingRelation(key: $key, relation: $relation) === true) {
-				return $this->meetingIdOf(relation: $relation);
+		foreach (self::relationsOf(agendaItem: $agendaItem) as $key => $relation) {
+			if (self::namesMeeting(key: $key, relation: $relation) === true) {
+				return self::idOfRelation(relation: $relation);
 			}
 		}
 
@@ -307,33 +310,51 @@ class ConflictOfInterestAuthorizationGuard {
 	}//end meetingIdFromRelations()
 
 	/**
-	 * Whether a relation entry points at the meeting, as a schema-tagged object or under the key 'meeting'.
+	 * Whether one relations entry is the meeting link: a schema-tagged list
+	 * entry for `meeting`, or a flat `meeting` => uuid map entry.
 	 *
-	 * @param int|string $key      The entry's key
-	 * @param mixed      $relation The entry
+	 * @param int|string $key      The entry's key.
+	 * @param mixed      $relation The entry.
 	 *
-	 * @return bool
+	 * @return bool True when the entry points at the meeting.
 	 */
-	private function isMeetingRelation(int|string $key, mixed $relation): bool {
-		if (is_array($relation) === true) {
-			return ($relation['schema'] ?? '') === 'meeting';
-		}
-
-		return is_string($relation) === true && $key === 'meeting';
-	}//end isMeetingRelation()
+	private static function namesMeeting(int|string $key, mixed $relation): bool {
+		return (is_array($relation) === true && ($relation['schema'] ?? '') === 'meeting')
+			|| (is_string($relation) === true && $key === 'meeting');
+	}//end namesMeeting()
 
 	/**
-	 * The meeting id of a meeting relation entry.
+	 * The agenda item's relations structure, or an empty list when it has none.
 	 *
-	 * @param mixed $relation The entry
+	 * @param array<string, mixed> $agendaItem The serialised agenda item
 	 *
-	 * @return string|null
+	 * @return array<mixed> The relations.
 	 */
-	private function meetingIdOf(mixed $relation): ?string {
+	private static function relationsOf(array $agendaItem): array {
+		$relations = ($agendaItem['@self']['relations'] ?? ($agendaItem['relations'] ?? []));
+		if (is_array($relations) === false) {
+			return [];
+		}
+
+		return $relations;
+	}//end relationsOf()
+
+	/**
+	 * The meeting id a meeting relation carries: the list entry's `id`, or the flat value itself.
+	 *
+	 * @param mixed $relation The meeting relation.
+	 *
+	 * @return string|null The meeting UUID, or null.
+	 */
+	private static function idOfRelation(mixed $relation): ?string {
 		if (is_array($relation) === true) {
 			return ($relation['id'] ?? null);
 		}
 
-		return $relation;
-	}//end meetingIdOf()
+		if (is_string($relation) === true) {
+			return $relation;
+		}
+
+		return null;
+	}//end idOfRelation()
 }//end class

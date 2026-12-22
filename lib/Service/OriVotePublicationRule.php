@@ -96,13 +96,27 @@ class OriVotePublicationRule implements OriVotePublicationRuleInterface {
 		$items = [];
 		foreach ($this->ballots(voter: $voter) as $id => $vote) {
 			$fields = $this->publicVote(voteId: (string)$id, vote: $vote);
-			if ($fields !== null && ($voter === null || $fields['voter'] === $voter)) {
+			if (self::isShownFor(fields: $fields, voter: $voter) === true) {
 				$items[] = $fields;
 			}
 		}
 
 		return $items;
 	}//end votes()
+
+	/**
+	 * Whether a public vote is shown: it is public, and it is the asked voter's (or none was asked).
+	 *
+	 * @param array<string, mixed>|null $fields The public vote, or null when it is not public.
+	 * @param string|null               $voter  The voter asked for, or null for all.
+	 *
+	 * @return bool True when it is shown.
+	 *
+	 * @psalm-assert-if-true array $fields
+	 */
+	private static function isShownFor(?array $fields, ?string $voter): bool {
+		return $fields !== null && ($voter === null || $fields['voter'] === $voter);
+	}//end isShownFor()
 
 	/**
 	 * The ballots to judge: every ballot, or the ballots of one person's participants.

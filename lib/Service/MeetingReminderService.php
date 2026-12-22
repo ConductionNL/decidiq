@@ -165,18 +165,7 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 		}
 
 		$members = $this->members(meetingId: $meetingId);
-		$patch = [];
-		$sent = 0;
-
-		if (empty($meeting['scheduledNoticeSentAt']) === true) {
-			$sent += $this->tell(members: $members, meetingId: $meetingId, meeting: $meeting, kind: 'meeting_scheduled');
-			$patch['scheduledNoticeSentAt'] = $this->iso(time: $now);
-		}
-
-		if ($this->deadlineReminderDue(meeting: $meeting, now: $now) === true) {
-			$sent += $this->tell(members: $members, meetingId: $meetingId, meeting: $meeting, kind: 'submission_deadline');
-			$patch['deadlineReminderSentAt'] = $this->iso(time: $now);
-		}
+		[$sent, $patch] = $this->sendNotices(members: $members, meetingId: $meetingId, meeting: $meeting, now: $now);
 
 		[$reminded, $sentTo] = $this->remindBeforeStart(members: $members, meetingId: $meetingId, meeting: $meeting, secondsLeft: ((int)$start - $now));
 		$sent += $reminded;
@@ -191,6 +180,32 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 		return $sent;
 
 	}//end remindMeeting()
+
+	/**
+	 * Send the scheduled and the deadline notices that are due.
+	 *
+	 * @param array<int, string>   $members   Member user ids
+	 * @param string               $meetingId The meeting UUID
+	 * @param array<string, mixed> $meeting   The meeting
+	 * @param int                  $now       Current timestamp
+	 *
+	 * @return array{0: int, 1: array<string, mixed>} Deliveries made and the sent-at stamps to save
+	 */
+	private function sendNotices(array $members, string $meetingId, array $meeting, int $now): array {
+		$patch = [];
+		$sent = 0;
+		if (empty($meeting['scheduledNoticeSentAt']) === true) {
+			$sent += $this->tell(members: $members, meetingId: $meetingId, meeting: $meeting, kind: 'meeting_scheduled');
+			$patch['scheduledNoticeSentAt'] = $this->iso(time: $now);
+		}
+
+		if ($this->deadlineReminderDue(meeting: $meeting, now: $now) === true) {
+			$sent += $this->tell(members: $members, meetingId: $meetingId, meeting: $meeting, kind: 'submission_deadline');
+			$patch['deadlineReminderSentAt'] = $this->iso(time: $now);
+		}
+
+		return [$sent, $patch];
+	}//end sendNotices()
 
 	/**
 	 * Save the meeting with its sent-at stamps.
@@ -268,14 +283,7 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 		$sent = 0;
 		foreach ($members as $uid) {
 			$done = (array)($sentTo[$uid] ?? []);
-			$due = [];
-			foreach ((array)($this->preferences->getPreferenceWithDefaults(personId: $uid)['reminderTimes'] ?? []) as $token) {
-				$offset = (self::REMINDER_OFFSETS[$token] ?? null);
-				if ($offset !== null && $secondsLeft <= $offset && in_array($token, $done, true) === false) {
-					$due[] = $token;
-				}
-			}
-
+			$due = $this->dueTokens(uid: $uid, done: $done, secondsLeft: $secondsLeft);
 			if ($due === []) {
 				continue;
 			}
@@ -287,6 +295,27 @@ class MeetingReminderService implements MeetingReminderServiceInterface {
 		return [$sent, $sentTo];
 
 	}//end remindBeforeStart()
+
+	/**
+	 * The reminder tokens of one member that are due and not yet sent.
+	 *
+	 * @param string            $uid         The member
+	 * @param array<int,string> $done        Tokens already sent to them
+	 * @param int               $secondsLeft Seconds until the meeting starts
+	 *
+	 * @return array<int, string> The due tokens
+	 */
+	private function dueTokens(string $uid, array $done, int $secondsLeft): array {
+		$due = [];
+		foreach ((array)($this->preferences->getPreferenceWithDefaults(personId: $uid)['reminderTimes'] ?? []) as $token) {
+			$offset = (self::REMINDER_OFFSETS[$token] ?? null);
+			if ($offset !== null && $secondsLeft <= $offset && in_array($token, $done, true) === false) {
+				$due[] = $token;
+			}
+		}
+
+		return $due;
+	}//end dueTokens()
 
 	/**
 	 * Send one kind of notice to the members, each by their own switch.

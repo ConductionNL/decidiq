@@ -240,7 +240,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	private static function heldProxies(array $notes, array $delegation): int {
 		$grantors = [];
 		foreach ($notes as $note) {
-			$grantor = self::proxyGrantorTo(note: $note, holder: $delegation['to']);
+			$grantor = self::proxyGrantorTo(note: (array)$note, holder: $delegation['to']);
 			if ($grantor !== false && $grantor !== $delegation['from']) {
 				$grantors[$grantor] = true;
 			}
@@ -253,13 +253,13 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	/**
 	 * The grantor of a proxy note naming this holder, or false for any other note.
 	 *
-	 * @param mixed  $note   A round note
-	 * @param string $holder The receiving participant UUID
+	 * @param array<mixed> $note   A round note (anything that is not an array arrives as one without a title)
+	 * @param string       $holder The receiving participant UUID
 	 *
 	 * @return string|false
 	 */
-	private static function proxyGrantorTo(mixed $note, string $holder): string|false {
-		if (is_array($note) === false || ($note['title'] ?? '') !== 'Proxy') {
+	private static function proxyGrantorTo(array $note, string $holder): string|false {
+		if (($note['title'] ?? '') !== 'Proxy') {
 			return false;
 		}
 
@@ -299,17 +299,29 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			_multitenancy: false
 		);
 		foreach ($rounds as $entity) {
-			$other = $entity->jsonSerialize();
-			if (($other['id'] ?? '') === $votingRoundId || ($other['meeting'] ?? '') !== $meetingId) {
-				continue;
-			}
-
-			$notes = array_merge($notes, ($other['notes'] ?? []));
+			$notes = array_merge($notes, $this->siblingNotes(other: $entity->jsonSerialize(), meetingId: $meetingId, votingRoundId: $votingRoundId));
 		}
 
 		return $notes;
 
 	}//end notesInMeeting()
+
+	/**
+	 * The notes of another voting round of the same meeting; none for the round itself or a round of another meeting.
+	 *
+	 * @param array<string,mixed> $other The other round.
+	 * @param string $meetingId The meeting id.
+	 * @param string $votingRoundId The round being counted for.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function siblingNotes(array $other, string $meetingId, string $votingRoundId): array {
+		if (($other['id'] ?? '') === $votingRoundId || ($other['meeting'] ?? '') !== $meetingId) {
+			return [];
+		}
+
+		return ($other['notes'] ?? []);
+	}//end siblingNotes()
 
 	/**
 	 * Resolve the configured per-holder proxy cap.

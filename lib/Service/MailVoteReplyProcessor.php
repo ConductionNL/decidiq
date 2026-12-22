@@ -445,6 +445,18 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 			return null;
 		}
 
+		return $this->uidByEmail(email: (string)$email, participantId: $participantId);
+	}//end resolveNotifyUid()
+
+	/**
+	 * The Nextcloud UID of the one user with this email address; null when none or several match, or the lookup fails.
+	 *
+	 * @param string $email         The participant's email address.
+	 * @param string $participantId The participant, for the log line.
+	 *
+	 * @return string|null
+	 */
+	private function uidByEmail(string $email, string $participantId): ?string {
 		try {
 			$userManager = $this->container->get(\OCP\IUserManager::class);
 			$users = $userManager->getByEmail($email);
@@ -459,7 +471,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 		}
 
 		return null;
-	}//end resolveNotifyUid()
+	}//end uidByEmail()
 
 	/**
 	 * Send one voting-round notification, swallowing delivery failures.

@@ -116,16 +116,13 @@ class UrgencyDeclarationService {
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	public function declare(string $decisionId, string $userId, string $reason, ?string $bodyOverride=null, array $declarer=[]): array {
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return self::envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: 'OpenRegister is not available.');
+		$opened = $this->openDecision(decisionId: $decisionId);
+		if ($opened['refusal'] !== null) {
+			return $opened['refusal'];
 		}
 
-		$decision = $this->context->loadDecision(objectService: $objectService, decisionId: $decisionId);
-		if ($decision === null) {
-			return self::envelope(status: Http::STATUS_NOT_FOUND, message: sprintf('Decision "%s" not found.', $decisionId));
-		}
-
+		$objectService = $opened['objectService'];
+		$decision      = $opened['decision'];
 		$checked = $this->authorise(objectService: $objectService, ask: ['decision' => $decision, 'userId' => $userId, 'reason' => $reason]);
 		if ($checked['refusal'] !== null) {
 			return self::envelope(status: $checked['refusal']['status'], message: $checked['refusal']['message']);
@@ -137,22 +134,65 @@ class UrgencyDeclarationService {
 			return $refusal;
 		}
 
-		$saved = $this->markUrgent(
+		return $this->saveAndAccept(
 			objectService: $objectService,
-			declaration: ['decision' => $decision, 'id' => $decisionId, 'userId' => $userId, 'reason' => $reason, 'declaredBy' => $declaredBy]
+			declaration: [
+				'decision'     => $decision,
+				'id'           => $decisionId,
+				'userId'       => $userId,
+				'reason'       => $reason,
+				'declaredBy'   => $declaredBy,
+				'policy'       => (array)$checked['policy'],
+				'bodyOverride' => $bodyOverride,
+			]
 		);
+	}//end declare()
+
+	/**
+	 * Open OpenRegister and load the decision; a refusal envelope when either is not there.
+	 *
+	 * @param string $decisionId The decision.
+	 *
+	 * @return array{refusal: array{status: int, data: array<string, mixed>}|null, objectService: object|null, decision: array<string, mixed>|null}
+	 */
+	private function openDecision(string $decisionId): array {
+		$objectService = $this->objectService();
+		if ($objectService === null) {
+			$refusal = self::envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: 'OpenRegister is not available.');
+			return ['refusal' => $refusal, 'objectService' => null, 'decision' => null];
+		}
+
+		$decision = $this->context->loadDecision(objectService: $objectService, decisionId: $decisionId);
+		if ($decision === null) {
+			$refusal = self::envelope(status: Http::STATUS_NOT_FOUND, message: sprintf('Decision "%s" not found.', $decisionId));
+			return ['refusal' => $refusal, 'objectService' => $objectService, 'decision' => null];
+		}
+
+		return ['refusal' => null, 'objectService' => $objectService, 'decision' => $decision];
+	}//end openDecision()
+
+	/**
+	 * Save the urgency marks and build the accepted envelope; a 500 envelope when the save fails.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $declaration   What is declared and by whom, plus the policy and body override.
+	 *
+	 * @return array{status: int, data: array<string, mixed>} The envelope.
+	 */
+	private function saveAndAccept(object $objectService, array $declaration): array {
+		$saved = $this->markUrgent(objectService: $objectService, declaration: $declaration);
 		if ($saved === null) {
 			return self::envelope(status: Http::STATUS_INTERNAL_SERVER_ERROR, message: 'The urgency declaration could not be saved.');
 		}
 
 		$accepted = [
-			'decisionId'   => $decisionId,
+			'decisionId'   => $declaration['id'],
 			'saved'        => (array)$saved->jsonSerialize(),
-			'policy'       => (array)$checked['policy'],
-			'bodyOverride' => $bodyOverride,
+			'policy'       => $declaration['policy'],
+			'bodyOverride' => $declaration['bodyOverride'],
 		];
 		return ['status' => Http::STATUS_OK, 'data' => $this->withRatification(objectService: $objectService, accepted: $accepted)];
-	}//end declare()
+	}//end saveAndAccept()
 
 	/**
 	 * OpenRegister's object service, or null when OpenRegister is not available.
@@ -342,21 +382,29 @@ class UrgencyDeclarationService {
 			return 'urgencyDeclaredByBody is required: name the body on whose behalf the decision is declared urgent.';
 		}
 
-		$office = $declarer['office'] ?? null;
-		if (is_string($office) === false || trim($office) === '') {
-			$office = null;
-		}
-
-		if ($office !== null && mb_strlen(trim($office)) > self::MAX_OFFICE_LENGTH) {
+		$office = self::officeOf(declarer: $declarer);
+		if ($office !== null && mb_strlen($office) > self::MAX_OFFICE_LENGTH) {
 			return 'urgencyDeclaredInOffice is longer than ' . self::MAX_OFFICE_LENGTH . ' characters.';
-		}
-
-		if ($office !== null) {
-			$office = trim($office);
 		}
 
 		return ['urgencyDeclaredByBody' => trim($body), 'urgencyDeclaredInOffice' => $office];
 	}//end declaredBy()
+
+	/**
+	 * The declaring office as posted, trimmed, or null when none was named.
+	 *
+	 * @param array<string, mixed> $declarer `body` and `office` as posted.
+	 *
+	 * @return string|null The office, or null.
+	 */
+	private static function officeOf(array $declarer): ?string {
+		$office = $declarer['office'] ?? null;
+		if (is_string($office) === false || trim($office) === '') {
+			return null;
+		}
+
+		return trim($office);
+	}//end officeOf()
 
 	/**
 	 * A refusal with its message.

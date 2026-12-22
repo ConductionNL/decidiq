@@ -214,15 +214,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantMembershipReso
 		$nextcloudUserId = trim((string)($participant['nextcloudUserId'] ?? ''));
 		$email = trim((string)($participant['email'] ?? ''));
 
-		$person = null;
-		if ($nextcloudUserId !== '') {
-			$person = $this->findOnePersonBy(field: 'nextcloudUserId', value: $nextcloudUserId);
-		}
-
-		if ($person === null && $email !== '') {
-			$person = $this->findOnePersonBy(field: 'email', value: $email);
-		}
-
+		$person = $this->matchPerson(nextcloudUserId: $nextcloudUserId, email: $email);
 		if ($person === null) {
 			return $this->createPerson(participant: $participant, nextcloudUserId: $nextcloudUserId, email: $email);
 		}
@@ -233,6 +225,28 @@ class ParticipantToPersonMembershipResolver implements ParticipantMembershipReso
 
 		return $person;
 	}//end resolvePerson()
+
+	/**
+	 * The existing Person for these keys: by `nextcloudUserId` first, then by
+	 * `email`; null when neither matches.
+	 *
+	 * @param string $nextcloudUserId The trimmed Nextcloud user id, '' when none
+	 * @param string $email           The trimmed e-mail address, '' when none
+	 *
+	 * @return array<string, mixed>|null The matched Person
+	 */
+	private function matchPerson(string $nextcloudUserId, string $email): ?array {
+		$person = null;
+		if ($nextcloudUserId !== '') {
+			$person = $this->findOnePersonBy(field: 'nextcloudUserId', value: $nextcloudUserId);
+		}
+
+		if ($person === null && $email !== '') {
+			$person = $this->findOnePersonBy(field: 'email', value: $email);
+		}
+
+		return $person;
+	}//end matchPerson()
 
 	/**
 	 * Find one Person object matching an equality filter.

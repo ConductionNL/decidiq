@@ -232,15 +232,7 @@ class RegulatorExportRenderer {
 		}
 
 		try {
-			$svc = $this->container->get($candidate);
-			if (is_object($svc) === false || method_exists($svc, 'renderRegulatorExport') === false) {
-				return null;
-			}
-
-			$blob = $svc->renderRegulatorExport(...$args);
-			if (is_string($blob) === true && $blob !== '') {
-				return $blob;
-			}
+			return $this->renderFrom(candidate: $candidate, args: $args);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: docudesk PDF delegation failed; falling back to skeleton',
@@ -250,6 +242,42 @@ class RegulatorExportRenderer {
 
 		return null;
 	}//end askDocudesk()
+
+	/**
+	 * Render through one resolved docudesk candidate service.
+	 *
+	 * @param string $candidate Fully-qualified candidate class name
+	 * @param array<mixed> $args Positional arguments for renderRegulatorExport()
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
+	 *
+	 * @return string|null Rendered blob, or null when the candidate cannot render
+	 */
+	private function renderFrom(string $candidate, array $args): ?string {
+		$svc = $this->container->get($candidate);
+		if (is_object($svc) === false || method_exists($svc, 'renderRegulatorExport') === false) {
+			return null;
+		}
+
+		return $this->nonEmptyString(value: $svc->renderRegulatorExport(...$args));
+	}//end renderFrom()
+
+	/**
+	 * The value when it is a non-empty string, null otherwise.
+	 *
+	 * @param mixed $value Whatever the candidate returned
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
+	 *
+	 * @return string|null
+	 */
+	private function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyString()
 
 	/**
 	 * Render rows as CSV.

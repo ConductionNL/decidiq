@@ -114,40 +114,56 @@ class MinutesApprovedListener implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function approvedOrSigned(object $event): ?array {
-		if (($event instanceof ObjectUpdatedEvent) === false || $event->getNewObject() === null) {
+		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return null;
 		}
 
-		$entity  = $event->getNewObject();
-		$minutes = $entity->getObject();
-		$before  = (string)(($event->getOldObject()?->getObject() ?? [])['lifecycle'] ?? '');
-		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_MINUTES, row: $minutes) === false) {
-			return null;
-		}
-
-		return $this->minutesIfJustApproved(minutes: $minutes, before: $before);
-	}//end approvedOrSigned()
-
-	/**
-	 * The minutes when they just moved into approved or signed and name a meeting, else null.
-	 *
-	 * @param array<string,mixed> $minutes The minutes after the update
-	 * @param string              $before  The lifecycle before the update
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function minutesIfJustApproved(array $minutes, string $before): ?array {
-		$lifecycle = (string)($minutes['lifecycle'] ?? '');
-		if ($lifecycle === $before || in_array($lifecycle, ['approved', 'signed'], true) === false) {
-			return null;
-		}
-
-		if ((string)($minutes['meeting'] ?? '') === '') {
+		$minutes = $this->minutesRow(event: $event);
+		if ($minutes === null || $this->becameFinal(event: $event, minutes: $minutes) === false) {
 			return null;
 		}
 
 		return $minutes;
-	}//end minutesIfJustApproved()
+	}//end approvedOrSigned()
+
+	/**
+	 * The minutes row an update event carries, or null for another schema.
+	 *
+	 * @param ObjectUpdatedEvent $event The update event
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function minutesRow(ObjectUpdatedEvent $event): ?array {
+		$entity = $event->getNewObject();
+		if ($entity === null) {
+			return null;
+		}
+
+		$minutes = $entity->getObject();
+		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_MINUTES, row: $minutes) === false) {
+			return null;
+		}
+
+		return $minutes;
+	}//end minutesRow()
+
+	/**
+	 * Whether the update moved the minutes into approved or signed with a meeting.
+	 *
+	 * @param ObjectUpdatedEvent  $event   The update event
+	 * @param array<string,mixed> $minutes The new minutes row
+	 *
+	 * @return bool
+	 */
+	private function becameFinal(ObjectUpdatedEvent $event, array $minutes): bool {
+		$lifecycle = (string)($minutes['lifecycle'] ?? '');
+		$before    = (string)(($event->getOldObject()?->getObject() ?? [])['lifecycle'] ?? '');
+		if ($lifecycle === $before || in_array($lifecycle, ['approved', 'signed'], true) === false) {
+			return false;
+		}
+
+		return (string)($minutes['meeting'] ?? '') !== '';
+	}//end becameFinal()
 
 	/**
 	 * Queue the meeting file for the case system, logging a refusal.

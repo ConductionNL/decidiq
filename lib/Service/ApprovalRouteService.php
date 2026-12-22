@@ -192,23 +192,29 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 			return $routes;
 		}
 
-		$grouped = [];
-		foreach ($this->stagesFor(subject: $subject) as $stage) {
-			$routeId = (string)($stage['route'] ?? '');
-			if (isset($grouped[$routeId]) === false) {
-				$grouped[$routeId] = [];
-			}
-
-			$grouped[$routeId][] = $stage;
-		}
-
 		$routes = [];
-		foreach ($grouped as $routeId => $stages) {
+		foreach ($this->stagesByRoute(subject: $subject) as $routeId => $stages) {
 			$routes[] = $this->routeWithStages(routeId: (string)$routeId, stages: $stages);
 		}
 
 		return $routes;
 	}//end routesWithStagesFor()
+
+	/**
+	 * A subject's stages grouped by their route id.
+	 *
+	 * @param string $subject The subject uuid
+	 *
+	 * @return array<string, array<int, array<string, mixed>>>
+	 */
+	private function stagesByRoute(string $subject): array {
+		$grouped = [];
+		foreach ($this->stagesFor(subject: $subject) as $stage) {
+			$grouped[(string)($stage['route'] ?? '')][] = $stage;
+		}
+
+		return $grouped;
+	}//end stagesByRoute()
 
 	/**
 	 * A subject's route steps, read from its approval runs' tasks.

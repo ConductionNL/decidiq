@@ -233,17 +233,26 @@ final class MeetingRuleSource {
 			return null;
 		}
 
-		try {
-			$entity = $this->objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
-		} catch (Throwable) {
-			return null;
-		}
-
+		$entity = $this->findBody(bodyId: $bodyId);
 		if ($entity === null) {
 			return null;
 		}
 
 		return (array)$entity->jsonSerialize();
-
 	}//end loadBody()
+
+	/**
+	 * Find the body entity, or null when it cannot be read.
+	 *
+	 * @param string $bodyId The body id
+	 *
+	 * @return object|null
+	 */
+	private function findBody(string $bodyId): ?object {
+		try {
+			return $this->objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findBody()
 }//end class

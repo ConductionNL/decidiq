@@ -296,7 +296,7 @@ class BoardBookRenderer {
 			return 'unreadable';
 		}
 
-		if (str_starts_with(ltrim($content), '%PDF') === false || str_contains($content, '/Encrypt') === true) {
+		if (self::isReadablePdf(content: $content) === false) {
 			return self::UNPARSABLE;
 		}
 
@@ -306,6 +306,17 @@ class BoardBookRenderer {
 
 		return null;
 	}//end contentRefusal()
+
+	/**
+	 * Whether the bytes are a PDF that is not encrypted.
+	 *
+	 * @param string $content The attachment's bytes.
+	 *
+	 * @return bool
+	 */
+	private static function isReadablePdf(string $content): bool {
+		return str_starts_with(ltrim($content), '%PDF') === true && str_contains($content, '/Encrypt') === false;
+	}//end isReadablePdf()
 
 	/**
 	 * An attachment's bytes, or null when they cannot be read.

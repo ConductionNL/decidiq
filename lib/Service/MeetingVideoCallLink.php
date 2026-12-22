@@ -87,11 +87,9 @@ final class MeetingVideoCallLink {
 				return '';
 			}
 
-			foreach ($links->getLinkedRooms($meetingId) as $row) {
-				$token = (string)($row['roomToken'] ?? '');
-				if ($token !== '') {
-					return $this->urlGenerator->linkToRouteAbsolute('spreed.Page.showCall', ['token' => $token]);
-				}
+			$token = self::firstRoomToken(rows: $links->getLinkedRooms($meetingId));
+			if ($token !== '') {
+				return $this->urlGenerator->linkToRouteAbsolute('spreed.Page.showCall', ['token' => $token]);
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -102,4 +100,22 @@ final class MeetingVideoCallLink {
 
 		return '';
 	}//end url()
+
+	/**
+	 * The first non-empty room token of the linked rooms, or ''.
+	 *
+	 * @param iterable<mixed> $rows The linked room rows.
+	 *
+	 * @return string
+	 */
+	private static function firstRoomToken(iterable $rows): string {
+		foreach ($rows as $row) {
+			$token = (string)($row['roomToken'] ?? '');
+			if ($token !== '') {
+				return $token;
+			}
+		}
+
+		return '';
+	}//end firstRoomToken()
 }//end class

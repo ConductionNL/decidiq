@@ -165,14 +165,13 @@ class VotingReminderAudience {
 	 * @return string|null The ballot owner's participant UUID, or null when not recorded
 	 */
 	private function ballotOwnerId(array $vote): ?string {
-		$relations = ($vote['relations'] ?? ($vote['@self']['relations'] ?? []));
-		if (is_array($relations) === false) {
-			return null;
+		$wantedType = null;
+		if (($vote['isProxy'] ?? false) === true) {
+			$wantedType = 'delegator';
 		}
 
-		$wantedType = $this->wantedTypeOf(vote: $vote);
-		foreach ($relations as $relation) {
-			if ($this->isOwnerRelation(relation: $relation, wantedType: $wantedType) === true) {
+		foreach (self::relationsOf(vote: $vote) as $relation) {
+			if (self::isParticipantOfType(relation: $relation, type: $wantedType) === true) {
 				return $this->refId(ref: $relation);
 			}
 		}
@@ -181,33 +180,36 @@ class VotingReminderAudience {
 	}//end ballotOwnerId()
 
 	/**
-	 * The relation type that names the ballot owner: null for the voter, 'delegator' for a proxy vote.
+	 * The vote's relations structure, or an empty list when it has none.
 	 *
 	 * @param array<string, mixed> $vote One vote payload
 	 *
-	 * @return string|null
+	 * @return array<mixed> The relations.
 	 */
-	private function wantedTypeOf(array $vote): ?string {
-		if (($vote['isProxy'] ?? false) === true) {
-			return 'delegator';
+	private static function relationsOf(array $vote): array {
+		$relations = ($vote['relations'] ?? ($vote['@self']['relations'] ?? []));
+		if (is_array($relations) === false) {
+			return [];
 		}
 
-		return null;
-	}//end wantedTypeOf()
+		return $relations;
+	}//end relationsOf()
 
 	/**
-	 * Whether a relation is the participant relation of the wanted type.
+	 * Whether a relations entry is a participant link of the wanted type.
 	 *
-	 * @param mixed       $relation   One relation
-	 * @param string|null $wantedType null for the voter, 'delegator' for a proxy vote
+	 * @param mixed       $relation One relations entry.
+	 * @param string|null $type     The wanted relation type (null: the plain voter link).
 	 *
-	 * @return bool
+	 * @return bool True when it is.
+	 *
+	 * @psalm-assert-if-true array $relation
 	 */
-	private function isOwnerRelation(mixed $relation, ?string $wantedType): bool {
+	private static function isParticipantOfType(mixed $relation, ?string $type): bool {
 		return is_array($relation) === true
 			&& ($relation['schema'] ?? '') === 'participant'
-			&& ($relation['type'] ?? null) === $wantedType;
-	}//end isOwnerRelation()
+			&& ($relation['type'] ?? null) === $type;
+	}//end isParticipantOfType()
 
 	/**
 	 * Nextcloud UIDs of the members of the meeting behind this round.

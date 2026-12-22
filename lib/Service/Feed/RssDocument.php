@@ -119,7 +119,7 @@ class RssDocument {
 		}
 
 		try {
-			return (new DateTimeImmutable($value))->format(DateTimeInterface::RSS);
+			return (new DateTimeImmutable((string)$value))->format(DateTimeInterface::RSS);
 		} catch (Exception $e) {
 			return null;
 		}

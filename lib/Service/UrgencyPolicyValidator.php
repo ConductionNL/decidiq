@@ -122,9 +122,14 @@ final class UrgencyPolicyValidator {
 			return [];
 		}
 
-		$min = $this->boundOf(bounds: $bounds, key: 'min');
-		$max = $this->boundOf(bounds: $bounds, key: 'max');
-		if ($this->wholeHours(min: $min, max: $max) === false) {
+		$min = null;
+		$max = null;
+		if (is_array($bounds) === true) {
+			$min = ($bounds['min'] ?? null);
+			$max = ($bounds['max'] ?? null);
+		}
+
+		if (self::areWholeHours(min: $min, max: $max) === false) {
 			return ['urgencyPolicy.responseDeadlineHours must be {min, max} in whole hours, 0 or more.'];
 		}
 
@@ -136,32 +141,19 @@ final class UrgencyPolicyValidator {
 	}//end boundErrors()
 
 	/**
-	 * One bound of the `responseDeadlineHours` value, null when it is not an array or lacks the key.
+	 * Whether both bounds are whole hours, 0 or more.
 	 *
-	 * @param mixed  $bounds The `responseDeadlineHours` value
-	 * @param string $key    min or max
+	 * @param mixed $min The lower bound.
+	 * @param mixed $max The upper bound.
 	 *
-	 * @return mixed
+	 * @return bool True when both are.
+	 *
+	 * @psalm-assert-if-true int $min
+	 * @psalm-assert-if-true int $max
 	 */
-	private function boundOf(mixed $bounds, string $key): mixed {
-		if (is_array($bounds) === false) {
-			return null;
-		}
-
-		return ($bounds[$key] ?? null);
-	}//end boundOf()
-
-	/**
-	 * Whether both bounds are whole hours of 0 or more.
-	 *
-	 * @param mixed $min The lower bound
-	 * @param mixed $max The upper bound
-	 *
-	 * @return bool
-	 */
-	private function wholeHours(mixed $min, mixed $max): bool {
+	private static function areWholeHours(mixed $min, mixed $max): bool {
 		return is_int($min) === true && is_int($max) === true && $min >= 0 && $max >= 0;
-	}//end wholeHours()
+	}//end areWholeHours()
 
 	/**
 	 * A ratifying body that resolves whenever ratification is required, which it is by default.

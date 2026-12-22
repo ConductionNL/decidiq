@@ -112,6 +112,17 @@ final class PaperWatermarkPolicyTest extends TestCase {
 	}//end testARestrictedDocumentStampsAndADissolvedOrForeignOneDoesNot()
 
 	/**
+	 * A blank document id names no document, so it never matches a restriction.
+	 *
+	 * @return void
+	 */
+	public function testABlankDocumentIdMatchesNoRestriction(): void {
+		$blank = $this->policy(restrictions: [['scope' => 'document', 'targetDocument' => '', 'lifecycle' => 'ratified']]);
+		self::assertFalse($blank->mustStamp(meeting: ['isPublic' => true], documentIds: ['', '  ']));
+		self::assertSame([], $this->queries);
+	}//end testABlankDocumentIdMatchesNoRestriction()
+
+	/**
 	 * A plain-array row is read as it is, and a row that is no record is skipped.
 	 *
 	 * @return void

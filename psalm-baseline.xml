@@ -2541,13 +2541,10 @@
       <code><![CDATA[anonymiseVotes]]></code>
       <code><![CDATA[createFileFolder]]></code>
       <code><![CDATA[findObject]]></code>
-      <code><![CDATA[findRound]]></code>
       <code><![CDATA[incorporateAdoptedAmendment]]></code>
       <code><![CDATA[markClosed]]></code>
-      <code><![CDATA[objectService]]></code>
       <code><![CDATA[publishOri]]></code>
       <code><![CDATA[resolveDecisionStage]]></code>
-      <code><![CDATA[stageIdOf]]></code>
       <code><![CDATA[subjectOf]]></code>
       <code><![CDATA[transitionSubject]]></code>
     </UnusedMethod>

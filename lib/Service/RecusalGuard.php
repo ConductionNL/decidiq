@@ -86,14 +86,28 @@ class RecusalGuard {
 
 		foreach ($this->memberKeys(participantId: $participantId) as $memberKey) {
 			foreach ($subjects as $subjectId) {
-				$conflict = $this->readConflict(memberKey: $memberKey, subjectId: $subjectId);
-				if ($conflict !== null && in_array(($conflict['actionTaken'] ?? ''), self::RECUSALS, true) === true) {
-					throw new RuntimeException($this->refusal(conflict: $conflict));
-				}
+				$this->assertSubjectNotRecused(memberKey: $memberKey, subjectId: $subjectId);
 			}
 		}
 
 	}//end assertNotRecused()
+
+	/**
+	 * Refuse when the member has a recusing declaration on the subject.
+	 *
+	 * @param string $memberKey The Membership or Participant id
+	 * @param string $subjectId The motion, amendment or agenda item id
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the member is recused.
+	 */
+	private function assertSubjectNotRecused(string $memberKey, string $subjectId): void {
+		$conflict = $this->readConflict(memberKey: $memberKey, subjectId: $subjectId);
+		if ($conflict !== null && in_array(($conflict['actionTaken'] ?? ''), self::RECUSALS, true) === true) {
+			throw new RuntimeException($this->refusal(conflict: $conflict));
+		}
+	}//end assertSubjectNotRecused()
 
 	/**
 	 * Read the member's active declaration on one subject. A read that fails

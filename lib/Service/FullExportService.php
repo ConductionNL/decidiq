@@ -238,19 +238,36 @@ class FullExportService implements FullExportServiceInterface {
 		$objects = [];
 		$offset  = 0;
 		do {
-			$rows = $this->readPage(slug: $slug, offset: $offset);
-			foreach ($rows as $row) {
-				$data = $this->rowData(row: $row);
-				if ($data !== null) {
-					$objects[] = $data;
-				}
-			}
-
+			$rows    = $this->readPage(slug: $slug, offset: $offset);
+			$objects = array_merge($objects, $this->pageData(rows: $rows));
 			$offset += self::PAGE_SIZE;
-		} while (count($rows) === self::PAGE_SIZE);
+			$full    = count($rows) === self::PAGE_SIZE;
+		} while ($full === true);
 
 		return $objects;
 	}//end readAll()
+
+	/**
+	 * The rows of one page as arrays, leaving out what is neither an array nor serialisable.
+	 *
+	 * @param array<mixed> $rows The page's rows.
+	 *
+	 * @return list<array<string,mixed>> The data.
+	 */
+	private function pageData(array $rows): array {
+		$data = [];
+		foreach ($rows as $row) {
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				$data[] = $row;
+			}
+		}
+
+		return $data;
+	}//end pageData()
 
 	/**
 	 * One page of a schema's objects, in system context.
@@ -258,9 +275,9 @@ class FullExportService implements FullExportServiceInterface {
 	 * @param string $slug   The schema slug.
 	 * @param int    $offset The page's first row.
 	 *
-	 * @return iterable<mixed> The rows OpenRegister returned.
+	 * @return array<mixed> The rows OpenRegister returned.
 	 */
-	private function readPage(string $slug, int $offset): iterable {
+	private function readPage(string $slug, int $offset): array {
 		$page = $this->objectService->findAll(
 			config: [
 				'filters' => ['register' => 'decidiq', 'schema' => $slug],
@@ -271,23 +288,8 @@ class FullExportService implements FullExportServiceInterface {
 			_multitenancy: false
 		);
 
-		return ($page['results'] ?? $page);
+		return (array)($page['results'] ?? $page);
 	}//end readPage()
-
-	/**
-	 * One row as an array, or null when it is neither an array nor serialisable.
-	 *
-	 * @param mixed $row The row.
-	 *
-	 * @return array<string,mixed>|null The data.
-	 */
-	private function rowData(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		return (is_array($row) === true) ? $row : null;
-	}//end rowData()
 
 	/**
 	 * The properties of a schema that point at another object.

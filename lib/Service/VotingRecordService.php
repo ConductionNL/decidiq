@@ -271,17 +271,9 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 */
 	public function partyAt(string $personId, string $participant, ?string $bodyId, string $date): ?string {
 		if ($bodyId !== null) {
-			$memberships = $this->objectService->findAll(
-				config: ['filters' => ['register' => self::REGISTER, 'schema' => 'membership', 'person' => $personId, 'governanceBody' => $bodyId]],
-				_rbac: false,
-				_multitenancy: false
-			);
-			foreach ($memberships as $entity) {
-				$membership = $entity->jsonSerialize();
-				$party = trim((string)($membership['party'] ?? ''));
-				if ($party !== '' && self::activeOn(membership: $membership, date: $date) === true) {
-					return $party;
-				}
+			$held = $this->partyInBody(personId: $personId, bodyId: $bodyId, date: $date);
+			if ($held !== null) {
+				return $held;
 			}
 		}
 
@@ -292,6 +284,32 @@ class VotingRecordService implements VotingRecordServiceInterface {
 
 		return $party;
 	}//end partyAt()
+
+	/**
+	 * The party a person's membership of a body names on a date, or null.
+	 *
+	 * @param string $personId Person id
+	 * @param string $bodyId   Governance body id
+	 * @param string $date     The date the membership must be active on
+	 *
+	 * @return string|null
+	 */
+	private function partyInBody(string $personId, string $bodyId, string $date): ?string {
+		$memberships = $this->objectService->findAll(
+			config: ['filters' => ['register' => self::REGISTER, 'schema' => 'membership', 'person' => $personId, 'governanceBody' => $bodyId]],
+			_rbac: false,
+			_multitenancy: false
+		);
+		foreach ($memberships as $entity) {
+			$membership = $entity->jsonSerialize();
+			$party = trim((string)($membership['party'] ?? ''));
+			if ($party !== '' && self::activeOn(membership: $membership, date: $date) === true) {
+				return $party;
+			}
+		}
+
+		return null;
+	}//end partyInBody()
 
 	/**
 	 * Whether a membership ran on a date (ISO strings compare by their date part).

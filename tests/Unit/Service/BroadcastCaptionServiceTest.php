@@ -199,6 +199,22 @@ final class BroadcastCaptionServiceTest extends TestCase {
 	}//end testACueStopsAtTheEndOfItsWindow()
 
 	/**
+	 * A segment that starts exactly at a window's end falls outside it.
+	 *
+	 * @return void
+	 */
+	public function testASegmentAtTheWindowEndIsNotCaptioned(): void {
+		$vtt = $this->service()->webVtt(
+			segments: [['startTime' => 99.0, 'endTime' => 99.5, 'text' => 'Binnen.'], ['startTime' => 100.0, 'endTime' => 102.0, 'text' => 'Na afloop.']],
+			windows: [['start' => 0, 'end' => 100, 'recordingStart' => 0]]
+		);
+
+		self::assertStringContainsString('Binnen.', $vtt);
+		self::assertStringNotContainsString('Na afloop.', $vtt);
+
+	}//end testASegmentAtTheWindowEndIsNotCaptioned()
+
+	/**
 	 * Segments without text and windows without a start are passed over.
 	 *
 	 * @return void

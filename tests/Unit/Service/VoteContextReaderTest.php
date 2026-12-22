@@ -94,6 +94,17 @@ class VoteContextReaderTest extends TestCase {
 				]
 			)
 		);
+		self::assertSame(
+			expected: 'p-delegator',
+			actual: $reader->memberOf(
+				vote: [
+					'relations' => [
+						['schema' => 'participant', 'id' => 'p-delegator', 'type' => 'delegator'],
+						['schema' => 'participant', 'id' => 'p-voter'],
+					],
+				]
+			)
+		);
 	}//end testTheMemberOfAVote()
 
 	/**

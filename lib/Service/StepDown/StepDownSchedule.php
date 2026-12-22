@@ -274,29 +274,34 @@ final class StepDownSchedule {
 	 * @return int|null
 	 */
 	private function timeOf(mixed $value): ?int {
-		if (is_string($value) === false || trim($value) === '') {
+		$text = $this->dateText(value: $value);
+		if ($text === null) {
 			return null;
 		}
 
 		try {
-			return (new DateTimeImmutable($this->withTime(value: $value)))->getTimestamp();
+			return (new DateTimeImmutable($text))->getTimestamp();
 		} catch (Throwable) {
 			return null;
 		}
 	}//end timeOf()
 
 	/**
-	 * A bare date as midnight UTC; anything else unchanged.
+	 * The parseable text of a date value, a date-only value at UTC midnight, or null when empty.
 	 *
-	 * @param string $value The date or date-time text
+	 * @param mixed $value The value.
 	 *
-	 * @return string
+	 * @return string|null
 	 */
-	private function withTime(string $value): string {
+	private function dateText(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
 			return $value . 'T00:00:00Z';
 		}
 
 		return $value;
-	}//end withTime()
+	}//end dateText()
 }//end class

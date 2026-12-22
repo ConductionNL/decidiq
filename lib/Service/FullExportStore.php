@@ -58,6 +58,24 @@ class FullExportStore {
 	 * @return array{name:string,size:int,createdAt:string}|null
 	 */
 	public function latest(): ?array {
+		$newest = $this->newestExportFile();
+		if ($newest === null) {
+			return null;
+		}
+
+		return [
+			'name' => $newest->getName(),
+			'size' => (int)$newest->getSize(),
+			'createdAt' => date(DATE_ATOM, $newest->getMTime()),
+		];
+	}//end latest()
+
+	/**
+	 * The export file whose name sorts last, or null when there is none.
+	 *
+	 * @return ISimpleFile|null
+	 */
+	private function newestExportFile(): ?ISimpleFile {
 		$newest = null;
 		foreach ($this->folder()->getDirectoryListing() as $file) {
 			if (preg_match(FullExportService::NAME_PATTERN, $file->getName()) !== 1) {
@@ -69,16 +87,8 @@ class FullExportStore {
 			}
 		}
 
-		if ($newest === null) {
-			return null;
-		}
-
-		return [
-			'name' => $newest->getName(),
-			'size' => (int)$newest->getSize(),
-			'createdAt' => date(DATE_ATOM, $newest->getMTime()),
-		];
-	}//end latest()
+		return $newest;
+	}//end newestExportFile()
 
 	/**
 	 * Open an export by name.
