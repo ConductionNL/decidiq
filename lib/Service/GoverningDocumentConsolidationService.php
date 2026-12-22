@@ -305,7 +305,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	#[Override]
 	public function publicView(string $documentId, DateTimeImmutable $today): ?array {
 		$document = $this->systemRead(id: $documentId, schema: self::DOCUMENT_SCHEMA);
-		if ($document === null || ($document['isPublic'] ?? false) !== true || ($document['status'] ?? null) === 'lapsed') {
+		if ($document === null || $this->isPublished(document: $document) === false) {
 			return null;
 		}
 
@@ -316,6 +316,21 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 
 		return $this->publicPayloadOf(document: $document, version: $version);
 	}//end publicView()
+
+	/**
+	 * Whether a document is public and not lapsed.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return bool
+	 */
+	private function isPublished(array $document): bool {
+		if (($document['isPublic'] ?? false) !== true) {
+			return false;
+		}
+
+		return ($document['status'] ?? null) !== 'lapsed';
+	}//end isPublished()
 
 	/**
 	 * The public payload of a document and its version in force.
