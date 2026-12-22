@@ -387,6 +387,22 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	}//end testASessionsBroadcastNamesItsEvening()
 
 	/**
+	 * An empty evening title or date is left out of the broadcast, not stored as ''.
+	 *
+	 * @return void
+	 */
+	public function testEmptyTextsAreLeftOut(): void {
+		$evening = $this->world->put(schema: 'meeting', data: ['title' => '', 'isPublic' => true]);
+		$session = $this->world->put(schema: 'meeting', data: ['title' => 'Commissie Bestuur', 'parentMeeting' => $evening, 'scheduledDate' => '', 'isPublic' => true]);
+
+		$stored = $this->broadcast(id: $this->service()->startTest(meetingId: $session)['id']);
+
+		$this->assertSame('Commissie Bestuur', $stored['title']);
+		$this->assertArrayNotHasKey('eveningTitle', $stored);
+		$this->assertArrayNotHasKey('scheduledDate', $stored);
+	}//end testEmptyTextsAreLeftOut()
+
+	/**
 	 * The clerk records what the test showed, and the broadcast is back in planned.
 	 *
 	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see

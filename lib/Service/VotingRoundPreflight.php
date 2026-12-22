@@ -175,13 +175,24 @@ class VotingRoundPreflight {
 			throw new RuntimeException($this->translate(text: 'Cannot open voting round: the governance body could not be read'), 0, $e);
 		}
 
+		return self::declaredMethods(body: $body);
+	}//end allowedMethodsOf()
+
+	/**
+	 * The voting methods a body declares, as non-empty strings.
+	 *
+	 * @param object|null $body The governance body, null when not found.
+	 *
+	 * @return list<string> The declared methods.
+	 */
+	private static function declaredMethods(?object $body): array {
 		$declared = [];
 		if ($body !== null) {
 			$declared = (array)($body->jsonSerialize()['allowedVotingMethods'] ?? []);
 		}
 
 		return array_values(array_filter($declared, static fn (mixed $method): bool => is_string($method) === true && $method !== ''));
-	}//end allowedMethodsOf()
+	}//end declaredMethods()
 
 	/**
 	 * Reject a value that is not in its enum (fail closed).

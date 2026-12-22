@@ -147,6 +147,36 @@ final class OpenApprovalGuard {
 	}//end stateForVerb()
 
 	/**
+	 * The step order of an open task named `step-<order>-<slot>`, or null for any other task.
+	 *
+	 * @param mixed $task The open task.
+	 *
+	 * @return int|null The order.
+	 */
+	private static function stepSequence(mixed $task): ?int {
+		if (is_array($task) === false || preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1) {
+			return null;
+		}
+
+		return (int)$match[1];
+	}//end stepSequence()
+
+	/**
+	 * A route with its stages in step order.
+	 *
+	 * @param array<string, mixed> $route The route.
+	 *
+	 * @return array<string, mixed> The route.
+	 */
+	private static function withSortedStages(array $route): array {
+		usort(
+			$route['stages'],
+			static fn (array $first, array $second): int => ($first['sequence'] <=> $second['sequence'])
+		);
+		return $route;
+	}//end withSortedStages()
+
+	/**
 	 * The routes a subject waits on, read from the open tasks of its approval runs.
 	 *
 	 * A route sent as a flow has no stage rows: each step is a task the run
@@ -168,9 +198,8 @@ final class OpenApprovalGuard {
 	public function routesFromOpenTasks(array $tasks): array {
 		$routes = [];
 		foreach ($tasks as $task) {
-			if (is_array($task) === false
-				|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
-			) {
+			$sequence = self::stepSequence(task: $task);
+			if ($sequence === null) {
 				continue;
 			}
 
@@ -180,7 +209,7 @@ final class OpenApprovalGuard {
 			}
 
 			$routes[$run]['stages'][] = [
-				'sequence'       => (int)$match[1],
+				'sequence'       => $sequence,
 				'label'          => (string)($task['title'] ?? ''),
 				'assignedPerson' => (string)($task['assignee'] ?? ''),
 				'dueAt'          => (string)($task['dueAt'] ?? ''),
@@ -188,15 +217,7 @@ final class OpenApprovalGuard {
 			];
 		}//end foreach
 
-		foreach ($routes as $run => $route) {
-			usort(
-				$route['stages'],
-				static fn (array $first, array $second): int => ($first['sequence'] <=> $second['sequence'])
-			);
-			$routes[$run] = $route;
-		}
-
-		return array_values($routes);
+		return array_values(array_map(self::withSortedStages(...), $routes));
 	}//end routesFromOpenTasks()
 
 	/**

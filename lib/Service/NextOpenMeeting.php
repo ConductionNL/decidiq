@@ -51,7 +51,7 @@ final class NextOpenMeeting {
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
 	 */
-	public static function pick(array $meetings, array $scope): ?array {
+	public function pick(array $meetings, array $scope): ?array {
 		$next = null;
 		foreach ($meetings as $meeting) {
 			if (self::takesItems(meeting: $meeting, scope: $scope) === true && self::isEarlier(meeting: $meeting, next: $next) === true) {

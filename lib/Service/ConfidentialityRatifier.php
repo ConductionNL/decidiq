@@ -103,22 +103,10 @@ class ConfidentialityRatifier {
 				return ['status' => 'not-needed', 'restriction' => $restriction];
 			}
 
-			$body    = self::text(value: ($params['ratifyingBody'] ?? null)) ?? (string)($restriction['imposedByBody'] ?? '');
-			$meeting = $this->nextMeeting(bodyId: $body);
-			$changes = [];
-			$status  = 'no-meeting';
-			if ($meeting !== null) {
-				$changes = [
-					'ratificationAgendaItem' => $this->createItem(meeting: $meeting, restriction: $restriction),
-					'ratificationDeadline'   => substr((string)$meeting['scheduledDate'], 0, 10),
-				];
-				$status  = 'placed';
-			}
-
-			$deadline = self::date(value: ($params['ratificationDeadline'] ?? null));
-			if ($deadline !== null) {
-				$changes['ratificationDeadline'] = $deadline;
-			}
+			$body      = self::text(value: ($params['ratifyingBody'] ?? null)) ?? (string)($restriction['imposedByBody'] ?? '');
+			$placement = $this->placement(restriction: $restriction, bodyId: $body);
+			$status    = $placement['status'];
+			$changes   = $this->withDeadline(changes: $placement['changes'], params: $params);
 
 			if ($changes !== []) {
 				$restriction = $this->save(restriction: array_merge($restriction, $changes));
@@ -130,6 +118,46 @@ class ConfidentialityRatifier {
 
 		return ['status' => $status, 'restriction' => $restriction];
 	}//end place()
+
+	/**
+	 * Put the restriction on the body's next meeting, when there is one.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 * @param string               $bodyId      The ratifying body.
+	 *
+	 * @return array{status: string, changes: array<string, mixed>}
+	 */
+	private function placement(array $restriction, string $bodyId): array {
+		$meeting = $this->nextMeeting(bodyId: $bodyId);
+		if ($meeting === null) {
+			return ['status' => 'no-meeting', 'changes' => []];
+		}
+
+		return [
+			'status'  => 'placed',
+			'changes' => [
+				'ratificationAgendaItem' => $this->createItem(meeting: $meeting, restriction: $restriction),
+				'ratificationDeadline'   => substr((string)$meeting['scheduledDate'], 0, 10),
+			],
+		];
+	}//end placement()
+
+	/**
+	 * Let an explicit deadline in the params override the meeting date.
+	 *
+	 * @param array<string, mixed> $changes The changes so far.
+	 * @param array<string, mixed> $params  The request params.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withDeadline(array $changes, array $params): array {
+		$deadline = self::date(value: ($params['ratificationDeadline'] ?? null));
+		if ($deadline !== null) {
+			$changes['ratificationDeadline'] = $deadline;
+		}
+
+		return $changes;
+	}//end withDeadline()
 
 	/**
 	 * Record the ratifying decision: the restriction moves to ratified.
@@ -253,7 +281,7 @@ class ConfidentialityRatifier {
 
 		$scope = ['body' => $bodyId, 'from' => $this->time->getDateTime()->format('Y-m-d'), 'until' => '9999-12-31'];
 
-		return NextOpenMeeting::pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]), scope: $scope);
+		return (new NextOpenMeeting())->pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]), scope: $scope);
 	}//end nextMeeting()
 
 	/**

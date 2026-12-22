@@ -244,6 +244,24 @@ class DecisionContextResolver {
 			return null;
 		}
 
+		$template = self::readTemplate(objectService: $objectService, templateId: $templateId);
+		if ($template === null) {
+			return null;
+		}
+
+		return self::knownDomain(domain: ($template['context'] ?? null));
+	}//end templateDomain()
+
+	/**
+	 * The decision template as the caller may read it, or null when it is
+	 * missing or unreadable.
+	 *
+	 * @param object $objectService OpenRegister ObjectService instance
+	 * @param string $templateId    The template's id
+	 *
+	 * @return array<string, mixed>|null The serialised template.
+	 */
+	private static function readTemplate(object $objectService, string $templateId): ?array {
 		try {
 			$template = $objectService->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision-template'));
 		} catch (Throwable) {
@@ -254,14 +272,23 @@ class DecisionContextResolver {
 			return null;
 		}
 
-		$domain = ((array)$template->jsonSerialize())['context'] ?? null;
+		return (array)$template->jsonSerialize();
+	}//end readTemplate()
+
+	/**
+	 * The template's context when it is a lifecycle domain the guard knows.
+	 *
+	 * @param mixed $domain The template's `context` value
+	 *
+	 * @return string|null The domain, or null for any other value.
+	 */
+	private static function knownDomain(mixed $domain): ?string {
 		if (is_string($domain) === false || in_array($domain, self::TEMPLATE_DOMAINS, true) === false) {
 			return null;
 		}
 
 		return $domain;
-
-	}//end templateDomain()
+	}//end knownDomain()
 
 	/**
 	 * The sentence for a transition the domain policy refuses on this decision.

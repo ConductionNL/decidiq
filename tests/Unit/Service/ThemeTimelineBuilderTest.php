@@ -175,6 +175,19 @@ class ThemeTimelineBuilderTest extends TestCase {
 	}//end testThePublishedTimelineKeepsOnlyPublishedItems()
 
 	/**
+	 * A published record without a payload object does not publish the item.
+	 *
+	 * @return void
+	 */
+	public function testAPublishedRecordWithoutAPayloadDoesNotPublishTheItem(): void {
+		unset($this->records[0]);
+		$this->records[2]['payloadObject'] = '';
+		$this->objects['c-1']['depublicationDate'] = '2026-10-20T00:00:00+00:00';
+
+		$this->assertSame([], $this->builder()->publishedEntries(self::theme()));
+	}//end testAPublishedRecordWithoutAPayloadDoesNotPublishTheItem()
+
+	/**
 	 * Linked objects that are gone or unreadable are left out; undated ones come last.
 	 *
 	 * @return void

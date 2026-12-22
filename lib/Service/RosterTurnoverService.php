@@ -327,21 +327,42 @@ class RosterTurnoverService {
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 	 */
 	private function openPathways(string $bodyId): array {
-		$open = ['onboarding' => [], 'offboarding' => []];
-		foreach ($this->rows(schema: OnboardingProvisioningService::ONBOARDING, filters: ['targetBody' => $bodyId]) as $row) {
-			if ($this->isOpen(row: $row) === true && $this->pathwaySteps->relationId(value: ($row['targetBody'] ?? null)) === $bodyId) {
-				$open['onboarding'][$this->pathwaySteps->relationId(value: ($row['person'] ?? null))] = true;
-			}
-		}
-
-		foreach ($this->rows(schema: OnboardingProvisioningService::OFFBOARDING, filters: ['body' => $bodyId]) as $row) {
-			if ($this->isOpen(row: $row) === true && $this->pathwaySteps->relationId(value: ($row['body'] ?? null)) === $bodyId) {
-				$open['offboarding'][$this->pathwaySteps->relationId(value: ($row['membership'] ?? null))] = true;
-			}
-		}
-
-		return $open;
+		return [
+			'onboarding'  => $this->openPathwayKeys(
+				schema: OnboardingProvisioningService::ONBOARDING,
+				bodyField: 'targetBody',
+				keyField: 'person',
+				bodyId: $bodyId
+			),
+			'offboarding' => $this->openPathwayKeys(
+				schema: OnboardingProvisioningService::OFFBOARDING,
+				bodyField: 'body',
+				keyField: 'membership',
+				bodyId: $bodyId
+			),
+		];
 	}//end openPathways()
+
+	/**
+	 * The keys of the unfinished pathways of one schema that belong to the body.
+	 *
+	 * @param string $schema    The pathway schema.
+	 * @param string $bodyField The field holding the body relation.
+	 * @param string $keyField  The field holding the person or membership relation.
+	 * @param string $bodyId    The governance body uuid.
+	 *
+	 * @return array<string, true>
+	 */
+	private function openPathwayKeys(string $schema, string $bodyField, string $keyField, string $bodyId): array {
+		$keys = [];
+		foreach ($this->rows(schema: $schema, filters: [$bodyField => $bodyId]) as $row) {
+			if ($this->isOpen(row: $row) === true && $this->pathwaySteps->relationId(value: ($row[$bodyField] ?? null)) === $bodyId) {
+				$keys[$this->pathwaySteps->relationId(value: ($row[$keyField] ?? null))] = true;
+			}
+		}
+
+		return $keys;
+	}//end openPathwayKeys()
 
 	/**
 	 * The existing Person records the roster people match, keyed by match key.

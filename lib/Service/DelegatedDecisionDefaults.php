@@ -85,14 +85,9 @@ class DelegatedDecisionDefaults {
 			return $text;
 		}
 
-		$context = ($decisionData['context'] ?? []);
-		if (is_array($context) === true) {
-			foreach (self::CONTEXT_TEXT_FIELDS as $field) {
-				$value = ($context[$field] ?? '');
-				if (is_string($value) === true && trim($value) !== '') {
-					return trim($value);
-				}
-			}
+		$fromContext = $this->contextText(decisionData: $decisionData);
+		if ($fromContext !== '') {
+			return $fromContext;
 		}
 
 		$source = $this->describeSource(provenance: $provenance);
@@ -103,6 +98,29 @@ class DelegatedDecisionDefaults {
 
 		return $this->l10n->t('Decision requested by %1$s.', [$source]);
 	}//end text()
+
+	/**
+	 * The first non-blank context field that can stand as the decision text, or ''.
+	 *
+	 * @param array<string, mixed> $decisionData Request body / event payload
+	 *
+	 * @return string
+	 */
+	private function contextText(array $decisionData): string {
+		$context = ($decisionData['context'] ?? []);
+		if (is_array($context) === false) {
+			return '';
+		}
+
+		foreach (self::CONTEXT_TEXT_FIELDS as $field) {
+			$value = ($context[$field] ?? '');
+			if (is_string($value) === true && trim($value) !== '') {
+				return trim($value);
+			}
+		}
+
+		return '';
+	}//end contextText()
 
 	/**
 	 * Resolve the decision `title`, which the schema requires on every

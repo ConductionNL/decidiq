@@ -30,9 +30,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCA\Decidiq\Support\FleetAppId;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -302,7 +300,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return null;
 		}
 
-		$firstData = $this->toArray(value: reset($existing));
+		$firstData = (new ObjectRef())->arrayOf(value: reset($existing));
 
 		return (string)($firstData['id'] ?? ($firstData['uuid'] ?? ''));
 	}//end findExistingDecisionId()
@@ -323,10 +321,10 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		try {
 			$saved = $objectService->saveObject(
 				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
+				options: (new RegisterOptions())->save(schema: 'decision')
 			);
 
-			$savedArr = $this->toArray(value: $saved);
+			$savedArr = (new ObjectRef())->arrayOf(value: $saved);
 			$decisionId = (string)($savedArr['id'] ?? ($savedArr['uuid'] ?? ''));
 
 			$this->auditLog->append(
@@ -346,23 +344,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		}//end try
 
 	}//end persistDecision()
-
-	/**
-	 * Normalise an OpenRegister result entry to a plain property array.
-	 *
-	 * @param mixed $value An array payload or an entity exposing jsonSerialize()
-	 *
-	 * @return array<string, mixed> The plain property map
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
-	 */
-	private function toArray(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return (array)$value->jsonSerialize();
-	}//end toArray()
 
 	/**
 	 * Assemble and return the outcome envelope for a Decision (REQ-DCDH-003).
@@ -401,7 +382,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		}
 
 		try {
-			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+			$entity = $objectService->find(id: $decisionId, options: (new RegisterOptions())->find(schema: 'decision'));
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -410,7 +391,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return null;
 		}
 
-		$decision = $this->toArray(value: $entity);
+		$decision = (new ObjectRef())->arrayOf(value: $entity);
 
 		// Derive status (ADR-031 — declarative, no new state machine).
 		$status = $this->deriveStatus(
@@ -561,14 +542,14 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	/**
 	 * Load a decision, or null when it is unknown or cannot be read.
 	 *
-	 * @param mixed  $objectService OpenRegister's object service.
+	 * @param object $objectService OpenRegister's object service.
 	 * @param string $decisionId    The decision's id.
 	 *
-	 * @return mixed The decision entity, or null.
+	 * @return object|null The decision entity, or null.
 	 */
-	private function loadDecision(mixed $objectService, string $decisionId): mixed {
+	private function loadDecision(object $objectService, string $decisionId): ?object {
 		try {
-			return $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+			return $objectService->find(id: $decisionId, options: (new RegisterOptions())->find(schema: 'decision'));
 		} catch (Throwable) {
 			return null;
 		}
@@ -580,8 +561,8 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * x-openregister-notifications outcomeDecided, outcomeEnacted and
 	 * outcomeWithdrawn rules.
 	 *
-	 * @param mixed  $objectService OpenRegister's object service.
-	 * @param mixed  $entity        The decision entity.
+	 * @param object $objectService OpenRegister's object service.
+	 * @param object $entity        The decision entity.
 	 * @param string $callbackUrl   The subscriber's callback URL.
 	 * @param string $decisionId    The decision's id.
 	 *
@@ -589,25 +570,13 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 *
 	 * @throws Throwable When the save fails.
 	 */
-	private function storeCallbackUrl(mixed $objectService, mixed $entity, string $callbackUrl, string $decisionId): void {
-		$updated = $this->toArray(value: $entity);
+	private function storeCallbackUrl(object $objectService, object $entity, string $callbackUrl, string $decisionId): void {
+		$updated = (new ObjectRef())->arrayOf(value: $entity);
 		$updated['outcomeCallbackUrl'] = $callbackUrl;
 
-		$objectService->saveObject(object: $updated, options: $this->decisionSaveOptions(uuid: $decisionId));
+		$objectService->saveObject(object: $updated, options: (new RegisterOptions())->save(schema: 'decision', uuid: $decisionId));
 
 	}//end storeCallbackUrl()
-
-	/**
-	 * The save options that update an existing decision.
-	 *
-	 * @param string $uuid The decision's id.
-	 *
-	 * @return ObjectSaveOptions The options.
-	 */
-	private function decisionSaveOptions(string $uuid): ObjectSaveOptions {
-		return new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $uuid);
-
-	}//end decisionSaveOptions()
 
 	/**
 	 * Validate that a callback URL belongs to a known ADR-019 integration
@@ -627,23 +596,45 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 */
 	private function isRegistryConsumer(string $url): bool {
 		// Scheme must be https (no plain-http callbacks for security).
-		$parsed = parse_url($url);
-		if (is_array($parsed) === false || ($parsed['scheme'] ?? '') !== 'https') {
-			return false;
-		}
-
-		$host = ($parsed['host'] ?? '');
-		if ($host === '') {
-			return false;
-		}
+		$host = $this->httpsHostOf(url: $url);
 
 		// Reject RFC-1918 / loopback / link-local targets (SSRF prevention).
-		if ($this->isPrivateHost(host: $host) === true) {
+		if ($host === '' || $this->isPrivateHost(host: $host) === true) {
 			return false;
 		}
 
-		// Try to ask the openconnector/openregister registry whether this URL
-		// is a known consumer. Degrade gracefully if registry is absent.
+		// Fallback: accept any HTTPS URL that isn't a private host (permissive
+		// for local/dev deployments; tighten to an explicit allowlist in prod
+		// by wiring the registry consumer check).
+		return ($this->registryVerdict(url: $url) ?? true);
+	}//end isRegistryConsumer()
+
+	/**
+	 * The host of an https URL, or an empty string for anything else.
+	 *
+	 * @param string $url The callback URL
+	 *
+	 * @return string The host, or '' when the URL is not https or has no host
+	 */
+	private function httpsHostOf(string $url): string {
+		$parsed = parse_url($url);
+		if (is_array($parsed) === false || ($parsed['scheme'] ?? '') !== 'https') {
+			return '';
+		}
+
+		return (string)($parsed['host'] ?? '');
+	}//end httpsHostOf()
+
+	/**
+	 * Ask the registry whether the URL is a known consumer.
+	 *
+	 * Degrades gracefully: null means the registry is absent or unavailable.
+	 *
+	 * @param string $url The callback URL
+	 *
+	 * @return bool|null The registry's verdict, or null when it gave none
+	 */
+	private function registryVerdict(string $url): ?bool {
 		try {
 			$registry = FleetAppId::getService($this->container, 'integriq', 'Service\\IntegrationService');
 			if ($registry !== null && method_exists($registry, 'isRegisteredConsumer') === true) {
@@ -653,14 +644,11 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 				return (bool)$registry->isRegisteredConsumer($url);
 			}
 		} catch (Throwable) {
-			// Registry unavailable — fall through to the domain allowlist.
+			// Registry unavailable: no verdict.
 		}
 
-		// Fallback: accept any HTTPS URL that isn't a private host (permissive
-		// for local/dev deployments; tighten to an explicit allowlist in prod
-		// by wiring the registry consumer check above).
-		return true;
-	}//end isRegistryConsumer()
+		return null;
+	}//end registryVerdict()
 
 	/**
 	 * Check whether a hostname resolves to a private / loopback / link-local
@@ -726,7 +714,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		}
 
 		foreach ($stages as $stage) {
-			$stageData = $this->toArray(value: $stage);
+			$stageData = (new ObjectRef())->arrayOf(value: $stage);
 
 			if (($stageData['outcome'] ?? '') === 'adopted' || ($stageData['status'] ?? '') === 'decided') {
 				// At least one signature stage is resolved.

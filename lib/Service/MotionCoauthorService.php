@@ -180,22 +180,41 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 			return;
 		}
 
-		// Check whether caller is the motion's owner (proposer, stored in @self.owner).
-		$owner = (string)($motion['@self']['owner'] ?? $motion['owner'] ?? '');
-		if ($owner !== '' && $owner === $callerUid) {
-			return;
+		// The access rule: the owner or a listed co-author, nobody else.
+		if (self::isOwner(motion: $motion, callerUid: $callerUid) === false && $this->isCoauthor(motion: $motion, callerUid: $callerUid) === false) {
+			throw new InvalidArgumentException(self::ACCESS_REFUSED);
 		}
-
-		// Check whether caller's participant UUID is listed as a coAuthor.
-		$participantUuid = $this->resolveParticipantUuid(nextcloudUid: $callerUid);
-		$coauthors = ($motion['coAuthors'] ?? []);
-		if ($participantUuid !== null && in_array($participantUuid, $coauthors, true) === true) {
-			return;
-		}
-
-		throw new InvalidArgumentException(self::ACCESS_REFUSED);
 
 	}//end checkMotionAccess()
+
+	/**
+	 * Whether the caller is the motion's owner (proposer, stored in @self.owner).
+	 *
+	 * @param array<string, mixed> $motion    The motion object
+	 * @param string               $callerUid NC UID of the requester
+	 *
+	 * @return bool
+	 */
+	private static function isOwner(array $motion, string $callerUid): bool {
+		$owner = (string)($motion['@self']['owner'] ?? $motion['owner'] ?? '');
+
+		return $owner !== '' && $owner === $callerUid;
+	}//end isOwner()
+
+	/**
+	 * Whether the caller's participant UUID is listed as a coAuthor of the motion.
+	 *
+	 * @param array<string, mixed> $motion    The motion object
+	 * @param string               $callerUid NC UID of the requester
+	 *
+	 * @return bool
+	 */
+	private function isCoauthor(array $motion, string $callerUid): bool {
+		$participantUuid = $this->resolveParticipantUuid(nextcloudUid: $callerUid);
+		$coauthors = ($motion['coAuthors'] ?? []);
+
+		return $participantUuid !== null && in_array($participantUuid, $coauthors, true) === true;
+	}//end isCoauthor()
 
 	/**
 	 * Find a motion and assert the caller may act on it.
@@ -462,23 +481,36 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 		}
 
 		$latest = end($history);
-		if (is_array($latest) === false) {
+		if (is_array($latest) === false || ($latest['author'] ?? '') === $currentAuthor) {
 			return false;
 		}
 
-		$latestTimestamp = ($latest['timestamp'] ?? null);
-		if (($latest['author'] ?? '') === $currentAuthor || $latestTimestamp === null) {
-			return false;
-		}
-
-		try {
-			$latestTime = new DateTimeImmutable((string)$latestTimestamp);
-		} catch (Throwable $e) {
+		$latestTime = $this->timeOf(value: ($latest['timestamp'] ?? null));
+		if ($latestTime === null) {
 			return false;
 		}
 
 		return ((new DateTimeImmutable())->getTimestamp() - $latestTime->getTimestamp()) <= 300;
 	}//end isConcurrentForeignEdit()
+
+	/**
+	 * The moment a history entry was written, or null when it has no readable timestamp.
+	 *
+	 * @param mixed $value The raw timestamp.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function timeOf(mixed $value): ?DateTimeImmutable {
+		if ($value === null) {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable((string)$value);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end timeOf()
 
 	/**
 	 * The index and opening snippet of the first paragraph that differs.

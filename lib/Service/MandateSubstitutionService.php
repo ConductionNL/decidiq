@@ -191,6 +191,23 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 			);
 		}
 
+		$this->requireEligibleSubstitute(byId: $byId, incomingId: $incomingId, active: $resolver->activeSubstitutes(meetingId: $meetingId));
+
+		return $outgoing;
+	}//end checkedSeat()
+
+	/**
+	 * Refuse a substitute who is not a participant, already votes, or already holds a seat.
+	 *
+	 * @param array<string, array<string, mixed>> $byId       The meeting's participants by id.
+	 * @param string                              $incomingId The proposed substitute.
+	 * @param array<int, string>                  $active     The participants already substituting.
+	 *
+	 * @return void
+	 *
+	 * @throws SubstitutionRefusedException When the substitute is not eligible.
+	 */
+	private function requireEligibleSubstitute(array $byId, string $incomingId, array $active): void {
 		if (isset($byId[$incomingId]) === false) {
 			throw new SubstitutionRefusedException(
 				message: $this->translate(text: 'The substitute is not a participant of the meeting\'s body.'),
@@ -202,12 +219,10 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 			throw new SubstitutionRefusedException(message: $this->translate(text: 'The substitute already votes in this body.'), status: 400);
 		}
 
-		if (in_array($incomingId, $resolver->activeSubstitutes(meetingId: $meetingId), true) === true) {
+		if (in_array($incomingId, $active, true) === true) {
 			throw new SubstitutionRefusedException(message: $this->translate(text: 'The substitute already holds another seat.'), status: 409);
 		}
-
-		return $outgoing;
-	}//end checkedSeat()
+	}//end requireEligibleSubstitute()
 
 	/**
 	 * End a substitution: the seat goes back to the member, and the record stays.

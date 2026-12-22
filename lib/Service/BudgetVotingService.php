@@ -506,19 +506,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			return $related;
 		}
 
-		$flat = ($proposal['participatoryBudget'] ?? null);
-		if (is_string($flat) === true && $flat !== '') {
-			return $flat;
-		}
-
-		if (is_array($flat) === true) {
-			$id = ($flat['id'] ?? $flat['uuid'] ?? '');
-			if ($id !== '') {
-				return (string)$id;
-			}
-		}
-
-		return null;
+		return self::flatBudgetId(flat: ($proposal['participatoryBudget'] ?? null));
 	}//end resolveBudgetId()
 
 	/**
@@ -532,16 +520,61 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 */
 	private function budgetIdFromRelations(mixed $relations): ?string {
 		foreach ($relations as $relation) {
-			if (is_array($relation) === false || ($relation['schema'] ?? '') !== 'participatory-budget') {
-				continue;
-			}
-
-			$id = ($relation['id'] ?? null);
-			if ($id !== null && $id !== '') {
-				return (string)$id;
+			$id = self::budgetIdOf(relation: $relation);
+			if ($id !== null) {
+				return $id;
 			}
 		}
 
 		return null;
 	}//end budgetIdFromRelations()
+
+	/**
+	 * The budget UUID of one relations entry, or null when it is not a usable budget link.
+	 *
+	 * @param mixed $relation One relations entry.
+	 *
+	 * @return string|null The budget UUID, or null.
+	 */
+	private static function budgetIdOf(mixed $relation): ?string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== 'participatory-budget') {
+			return null;
+		}
+
+		return self::nonEmpty(id: ($relation['id'] ?? null));
+	}//end budgetIdOf()
+
+	/**
+	 * The budget UUID of a flat `participatoryBudget` field: a uuid string or an `{id|uuid}` object.
+	 *
+	 * @param mixed $flat The field's value.
+	 *
+	 * @return string|null The budget UUID, or null.
+	 */
+	private static function flatBudgetId(mixed $flat): ?string {
+		if (is_array($flat) === true) {
+			return self::nonEmpty(id: ($flat['id'] ?? $flat['uuid'] ?? null));
+		}
+
+		if (is_string($flat) === false) {
+			return null;
+		}
+
+		return self::nonEmpty(id: $flat);
+	}//end flatBudgetId()
+
+	/**
+	 * An id as a string, or null when it is null or empty.
+	 *
+	 * @param mixed $id The id.
+	 *
+	 * @return string|null The id, or null.
+	 */
+	private static function nonEmpty(mixed $id): ?string {
+		if ($id === null || $id === '') {
+			return null;
+		}
+
+		return (string)$id;
+	}//end nonEmpty()
 }//end class

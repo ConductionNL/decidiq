@@ -79,13 +79,13 @@ class UrgencyFieldGuardListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+		if ($this->isSave(event: $event) === false) {
 			return;
 		}
 
 		[$entity, $old] = $this->entityAndOld(event: $event);
 		$new = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->grant->isGranted(decisionId: $this->uuidOf(entity: $entity, row: $new)) === true || $this->userSession->getUser() === null) {
+		if ($this->isExempt(entity: $entity, new: $new) === true) {
 			return;
 		}
 
@@ -100,6 +100,29 @@ class UrgencyFieldGuardListener implements IEventListener {
 			$event->setModifiedData(array_merge($event->getModifiedData(), $carry));
 		}
 	}//end handle()
+
+	/**
+	 * Whether the save is exempt: an urgency grant covers it, or no user is signed in.
+	 *
+	 * @param object               $entity The entity being saved
+	 * @param array<string, mixed> $new    The payload being saved
+	 *
+	 * @return bool
+	 */
+	private function isExempt(object $entity, array $new): bool {
+		return $this->grant->isGranted(decisionId: $this->uuidOf(entity: $entity, row: $new)) === true || $this->userSession->getUser() === null;
+	}//end isExempt()
+
+	/**
+	 * Whether the event is the before-save of a create or an update.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return bool
+	 */
+	private function isSave(Event $event): bool {
+		return $event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent;
+	}//end isSave()
 
 	/**
 	 * The object being saved, and the stored payload it replaces (empty on create).
@@ -141,22 +164,45 @@ class UrgencyFieldGuardListener implements IEventListener {
 		$carry = [];
 		foreach (UrgencyDeclarationService::URGENCY_FIELDS as $field) {
 			if (array_key_exists($field, $new) === false) {
-				if (array_key_exists($field, $old) === true) {
-					$carry[$field] = $old[$field];
-				}
-
+				$carry += self::carryOver(field: $field, old: $old);
 				continue;
 			}
 
-			$unchanged = $new[$field] === ($old[$field] ?? null)
-				|| (self::isEmpty(value: $new[$field]) === true && self::isEmpty(value: ($old[$field] ?? null)) === true);
-			if ($unchanged === false) {
+			if (self::isUnchanged(new: $new[$field], old: ($old[$field] ?? null)) === false) {
 				return null;
 			}
 		}
 
 		return $carry;
 	}//end carried()
+
+	/**
+	 * The stored value of a field the write left out, so it is carried over.
+	 *
+	 * @param string               $field The urgency field.
+	 * @param array<string, mixed> $old   The stored object.
+	 *
+	 * @return array<string, mixed> `[field => stored value]`, or [] when nothing is stored.
+	 */
+	private static function carryOver(string $field, array $old): array {
+		if (array_key_exists($field, $old) === true) {
+			return [$field => $old[$field]];
+		}
+
+		return [];
+	}//end carryOver()
+
+	/**
+	 * Whether a written urgency value equals the stored one (two empties count as equal).
+	 *
+	 * @param mixed $new The written value.
+	 * @param mixed $old The stored value.
+	 *
+	 * @return bool True when it is unchanged.
+	 */
+	private static function isUnchanged(mixed $new, mixed $old): bool {
+		return $new === $old || (self::isEmpty(value: $new) === true && self::isEmpty(value: $old) === true);
+	}//end isUnchanged()
 
 	/**
 	 * Whether a field value says nothing: absent, null, false or an empty string.

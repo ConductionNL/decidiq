@@ -313,37 +313,75 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 * @return JSONResponse|null The 403 response, or null when the subject is in the meeting
 	 */
 	private function subjectRefusal(object $objectService, array $params): ?JSONResponse {
-		$subject = ['schema' => ($params['subjectType'] ?? 'motion'), 'id' => $params['motionId']];
-		if ($this->subjects->meetingIdOfRound(objectService: $objectService, round: ['relations' => [$subject]]) !== $params['meetingId']) {
-			return new JSONResponse(['message' => $this->translate(text: 'The motion does not belong to this meeting')], Http::STATUS_FORBIDDEN);
-		}
-
-		return $this->revoteRefusal(objectService: $objectService, params: $params, subject: $subject);
+		return $this->meetingRefusal(objectService: $objectService, params: $params)
+			?? $this->revoteRefusal(objectService: $objectService, params: $params);
 	}//end subjectRefusal()
 
 	/**
-	 * The 403 for a revote of a round that is on another subject than the request's.
+	 * The round's subject relation: `{schema, id}` from subjectType (default motion) and motionId.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService
-	 * @param array<string,mixed> $params The open-round request parameters
-	 * @param array<string,mixed> $subject The request's subject (schema and id)
+	 * @param array<string, mixed> $params The open-round parameters.
 	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 *
-	 * @return JSONResponse|null The 403 response, or null when this is no revote of a foreign round
+	 * @return array{schema: mixed, id: mixed} The subject.
 	 */
-	private function revoteRefusal(object $objectService, array $params, array $subject): ?JSONResponse {
-		$revoteOf = ($params['revoteOfRound'] ?? null);
-		if (is_string($revoteOf) === false || $revoteOf === '') {
+	private static function subjectFrom(array $params): array {
+		return ['schema' => ($params['subjectType'] ?? 'motion'), 'id' => $params['motionId']];
+	}//end subjectFrom()
+
+	/**
+	 * A 403 when the subject does not belong to the meeting, or null.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $params        The open-round parameters.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function meetingRefusal(object $objectService, array $params): ?JSONResponse {
+		$round = ['relations' => [self::subjectFrom(params: $params)]];
+		if ($this->subjects->meetingIdOfRound(objectService: $objectService, round: $round) !== $params['meetingId']) {
+			return new JSONResponse(['message' => $this->translate(text: 'The motion does not belong to this meeting')], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end meetingRefusal()
+
+	/**
+	 * A 403 when the round to revote is a round on another subject, or null.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $params        The open-round parameters.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function revoteRefusal(object $objectService, array $params): ?JSONResponse {
+		$revoteOf = self::revoteId(params: $params);
+		if ($revoteOf === '') {
 			return null;
 		}
 
-		$tied = $this->subjects->findData(objectService: $objectService, id: $revoteOf, schema: 'voting-round');
+		$subject = self::subjectFrom(params: $params);
+		$tied    = $this->subjects->findData(objectService: $objectService, id: $revoteOf, schema: 'voting-round');
 		if ($tied !== null && $this->subjects->subjectOf(round: $tied) !== $subject['schema'] . ':' . (string)$subject['id']) {
 			return new JSONResponse(['message' => $this->translate(text: 'The revoted round is not a round on this motion')], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
-	}//end subjectRefusal()
+	}//end revoteRefusal()
+
+	/**
+	 * The id of the round this one revotes, or ''.
+	 *
+	 * @param array<string, mixed> $params The open-round parameters.
+	 *
+	 * @return string The round id, or ''.
+	 */
+	private static function revoteId(array $params): string {
+		$revoteOf = ($params['revoteOfRound'] ?? null);
+		if (is_string($revoteOf) === false) {
+			return '';
+		}
+
+		return $revoteOf;
+	}//end revoteId()
 
 }//end class

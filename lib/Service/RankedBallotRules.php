@@ -184,12 +184,26 @@ class RankedBallotRules {
 			return $value;
 		}
 
-		if ($ranking === null || (new BordaCount())->isFullRanking(ranking: $ranking, keys: $this->optionKeys(round: $round)) === false) {
-			throw new InvalidArgumentException(message: 'Every option must be ranked exactly once');
-		}
+		$this->assertFullRanking(round: $round, ranking: $ranking);
 
 		return self::VALUE;
 	}//end ballotValue()
+
+	/**
+	 * Refuse a ranking that does not rank every option of the round exactly once.
+	 *
+	 * @param array<string, mixed>     $round   The voting round.
+	 * @param array<int, string>|null  $ranking The submitted ranking.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the ranking is missing or not a full ranking.
+	 */
+	private function assertFullRanking(array $round, ?array $ranking): void {
+		if ($ranking === null || (new BordaCount())->isFullRanking(ranking: $ranking, keys: $this->optionKeys(round: $round)) === false) {
+			throw new InvalidArgumentException(message: 'Every option must be ranked exactly once');
+		}
+	}//end assertFullRanking()
 
 	/**
 	 * The option keys of a round, in their stored order.

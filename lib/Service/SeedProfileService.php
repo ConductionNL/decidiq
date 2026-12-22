@@ -381,11 +381,34 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		}
 
 		$profile = ($data['x-openregister']['profile'] ?? null);
-		if (is_array($profile) === false || is_string(($profile['id'] ?? null)) === false) {
+		if (self::declaresProfileId(profile: $profile) === false) {
 			$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
 			return null;
 		}
 
+		return self::profileMeta(profile: $profile);
+
+	}//end readProfileMeta()
+
+	/**
+	 * Whether the declared profile block is an array that names its id.
+	 *
+	 * @param mixed $profile The declared profile block.
+	 *
+	 * @return bool
+	 */
+	private static function declaresProfileId(mixed $profile): bool {
+		return is_array($profile) === true && is_string(($profile['id'] ?? null)) === true;
+	}//end declaresProfileId()
+
+	/**
+	 * The typed profile block of an example set that declares an id.
+	 *
+	 * @param array<string,mixed> $profile The declared profile block.
+	 *
+	 * @return array{id: string, label: string, description: string, order: integer, objectCount: integer, icon: string}
+	 */
+	private static function profileMeta(array $profile): array {
 		return [
 			'id'          => (string)$profile['id'],
 			'label'       => (string)($profile['label'] ?? $profile['id']),
@@ -394,8 +417,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			'objectCount' => (int)($profile['objectCount'] ?? 0),
 			'icon'        => (string)($profile['icon'] ?? ''),
 		];
-
-	}//end readProfileMeta()
+	}//end profileMeta()
 
 	/**
 	 * Read and decode one descriptor, or throw.

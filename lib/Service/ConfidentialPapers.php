@@ -288,7 +288,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	private static function entry(array $paper): ?array {
 		$fileId = ($paper['fileId'] ?? null);
 		$id = self::idOf(row: $paper);
-		if ($id === '' || (is_int($fileId) === false && (is_string($fileId) === false || $fileId === ''))) {
+		if ($id === '' || self::isFileId(fileId: $fileId) === false) {
 			return null;
 		}
 
@@ -305,6 +305,17 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 
 		return $entry;
 	}//end entry()
+
+	/**
+	 * Whether a paper's file id names a file: an int or a non-empty string.
+	 *
+	 * @param mixed $fileId The paper's `fileId` value.
+	 *
+	 * @return bool True when it names a file.
+	 */
+	private static function isFileId(mixed $fileId): bool {
+		return is_int($fileId) === true || (is_string($fileId) === true && $fileId !== '');
+	}//end isFileId()
 
 	/**
 	 * Every name a row answers to: id, uuid and slug.

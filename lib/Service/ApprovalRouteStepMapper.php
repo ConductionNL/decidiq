@@ -123,19 +123,7 @@ class ApprovalRouteStepMapper {
 	 * @spec openspec/specs/parafering-route-runtime/spec.md
 	 */
 	public function orderedSteps(array $route): array {
-		$steps = ($route['steps'] ?? []);
-		if (is_string($steps) === true) {
-			$decoded = json_decode($steps, true);
-			if (is_array($decoded) === false) {
-				return [];
-			}
-
-			$steps = $decoded;
-		}
-
-		if (is_array($steps) === false) {
-			return [];
-		}
+		$steps = self::rawSteps(steps: ($route['steps'] ?? []));
 
 		$list = [];
 		foreach ($steps as $step) {
@@ -148,6 +136,25 @@ class ApprovalRouteStepMapper {
 
 		return $list;
 	}//end orderedSteps()
+
+	/**
+	 * A route's steps as a list, decoded when stored as JSON; empty when they are neither.
+	 *
+	 * @param mixed $steps The route's steps as stored.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function rawSteps(mixed $steps): array {
+		if (is_string($steps) === true) {
+			$steps = json_decode($steps, true);
+		}
+
+		if (is_array($steps) === false) {
+			return [];
+		}
+
+		return $steps;
+	}//end rawSteps()
 
 	/**
 	 * The sequence a step's stage carries: the step's own order.

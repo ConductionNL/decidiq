@@ -445,6 +445,23 @@ class ProxyDelegationServiceTest extends TestCase {
 	}//end testGrantProxySkipsTheRoundItselfAndOtherMeetings()
 
 	/**
+	 * A stale copy of the round itself in the meeting listing does not add its proxies to the count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
+	 */
+	public function testGrantProxyDoesNotCountAStaleCopyOfTheRoundItself(): void {
+		$this->stubFind(round: $this->roundWithProxies(holder: 'delegate-uuid', grantors: ['grantor-a'], meeting: 'meeting-1'));
+		$this->objectService->method('findAll')->willReturn(
+			[$this->roundWithProxies(holder: 'delegate-uuid', grantors: ['grantor-b'], id: 'round-uuid', meeting: 'meeting-1')]
+		);
+		$this->objectService->expects($this->once())->method('saveObject');
+
+		$this->service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
+	}//end testGrantProxyDoesNotCountAStaleCopyOfTheRoundItself()
+
+	/**
 	 * A round without a meeting counts its own proxies only and reads no other rounds.
 	 *
 	 * @return void

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Files\File;
@@ -70,23 +71,12 @@ class PaperFolderOwner {
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
 	 */
 	public function ownerOf(File $node): ?array {
-		try {
-			$folderName = $node->getParent()->getName();
-		} catch (Throwable) {
+		$folderName = $this->folderUuid(node: $node);
+		if ($folderName === null) {
 			return null;
 		}
 
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $folderName) !== 1) {
-			return null;
-		}
-
-		try {
-			$found = $this->objectService->find(id: $folderName, options: new ObjectFindOptions(register: 'decidiq'), _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			$this->logger->debug('Decidiq: no decidiq object for a paper folder', ['folder' => $folderName, 'error' => $e->getMessage()]);
-			return null;
-		}
-
+		$found = $this->findFolderObject(folderName: $folderName);
 		if ($found === null) {
 			return null;
 		}
@@ -99,4 +89,41 @@ class PaperFolderOwner {
 
 		return ['objectId' => $folderName, 'schema' => $slug, 'object' => $object];
 	}//end ownerOf()
+
+	/**
+	 * The name of the file's folder when it is a uuid, else null.
+	 *
+	 * @param File $node The file.
+	 *
+	 * @return string|null
+	 */
+	private function folderUuid(File $node): ?string {
+		try {
+			$folderName = $node->getParent()->getName();
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $folderName) !== 1) {
+			return null;
+		}
+
+		return $folderName;
+	}//end folderUuid()
+
+	/**
+	 * The decidiq object the folder is named after, or null when there is none.
+	 *
+	 * @param string $folderName The folder's uuid.
+	 *
+	 * @return ObjectEntityInterface|null
+	 */
+	private function findFolderObject(string $folderName): ?ObjectEntityInterface {
+		try {
+			return $this->objectService->find(id: $folderName, options: new ObjectFindOptions(register: 'decidiq'), _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->debug('Decidiq: no decidiq object for a paper folder', ['folder' => $folderName, 'error' => $e->getMessage()]);
+			return null;
+		}
+	}//end findFolderObject()
 }//end class

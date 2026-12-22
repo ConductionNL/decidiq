@@ -87,13 +87,25 @@ class PaperText {
 		}
 
 		foreach ($nodes as $node) {
-			if (is_object($node) === true && method_exists($node, 'getId') === true && (int)$node->getId() === $fileId) {
+			if (self::isFile(node: $node, fileId: $fileId) === true) {
 				return (string)$node->getName();
 			}
 		}
 
 		throw new PaperSummaryRefusedException(message: $this->translate(text: 'This paper is not attached to the agenda item.'), status: 422);
 	}//end titleOf()
+
+	/**
+	 * Whether a listed node is the file with this id.
+	 *
+	 * @param mixed $node   The listed node.
+	 * @param int   $fileId The file id.
+	 *
+	 * @return bool
+	 */
+	private static function isFile(mixed $node, int $fileId): bool {
+		return is_object($node) === true && method_exists($node, 'getId') === true && (int)$node->getId() === $fileId;
+	}//end isFile()
 
 	/**
 	 * The paper's text in parts of at most PART_LENGTH characters.
@@ -107,9 +119,25 @@ class PaperText {
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-004-the-ai-result-lands-as-a-draft-and-long-papers-are-summarised-in-parts
 	 */
 	public function parts(int $fileId): array {
+		$parts = $this->packParts(texts: $this->chunkTexts(fileId: $fileId));
+		if ($parts === []) {
+			throw new PaperSummaryRefusedException(message: $this->translate(text: 'No text could be read from this paper.'), status: 422);
+		}
+
+		return $parts;
+	}//end parts()
+
+	/**
+	 * Pack the texts into parts of at most one part length, split on piece boundaries.
+	 *
+	 * @param array<int, string> $texts The chunk texts, in order.
+	 *
+	 * @return array<int, string>
+	 */
+	private function packParts(array $texts): array {
 		$parts = [];
-		$part = '';
-		foreach ($this->chunkTexts(fileId: $fileId) as $text) {
+		$part  = '';
+		foreach ($texts as $text) {
 			foreach (mb_str_split($text, self::PART_LENGTH) as $piece) {
 				$joined = $piece;
 				if ($part !== '') {
@@ -122,7 +150,7 @@ class PaperText {
 				}
 
 				$parts[] = $part;
-				$part = $piece;
+				$part    = $piece;
 			}
 		}
 
@@ -130,12 +158,8 @@ class PaperText {
 			$parts[] = $part;
 		}
 
-		if ($parts === []) {
-			throw new PaperSummaryRefusedException(message: $this->translate(text: 'No text could be read from this paper.'), status: 422);
-		}
-
 		return $parts;
-	}//end parts()
+	}//end packParts()
 
 	/**
 	 * The non-empty chunk texts of the paper, after OpenRegister extracted it.

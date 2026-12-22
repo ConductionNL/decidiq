@@ -47,6 +47,18 @@ use RuntimeException;
  */
 class MotionController extends Controller {
 	use HttpStatuses;
+
+	/**
+	 * Who may act per guard: the participant roles, then the 403 messages for
+	 * the per-meeting denial and for the global fallback.
+	 *
+	 * @var array<string, array{0: list<string>, 1: string, 2: string}>
+	 */
+	private const ROLE_GUARDS = [
+		'chairOrSecretary' => [['chair', 'secretary'], 'Chair or secretary role required for this meeting', 'Chair or secretary role required'],
+		'chair'            => [['chair'], 'Chair role required for this meeting', 'Chair role required'],
+	];
+
 	/**
 	 * Constructor for MotionController.
 	 *
@@ -89,61 +101,34 @@ class MotionController extends Controller {
 	}//end translate()
 
 	/**
-	 * Require the current user to hold the chair/secretary role on THIS motion's meeting.
+	 * Require the current user to hold the guard's role on THIS motion's meeting.
 	 *
 	 * When $motionId is provided, resolves the linked meeting and checks via
-	 * ParticipantResolver::hasRole() that the caller holds a 'chair' or 'secretary'
-	 * Participant role in that specific meeting's governance body — preventing
-	 * cross-body privilege escalation in multi-council deployments.
+	 * ParticipantResolver::hasRole() that the caller holds one of the guard's
+	 * Participant roles in that specific meeting's governance body, preventing
+	 * cross-body privilege escalation in multi-council deployments. Setting the
+	 * amendment voting order is the chair's prerogative (motion-amendment spec),
+	 * so for the `chair` guard the secretary does not suffice.
 	 *
-	 * Falls back to the global chair_group / admin check only when $motionId is null
-	 * (backward-compatible for callers that cannot easily resolve a meeting).
+	 * Falls back to the global chair_group / admin check only when the meeting
+	 * cannot be resolved (or no motion id was given). Fail closed: any failure
+	 * yields a 401/403.
 	 *
-	 * Returns a 403 JSONResponse when the check fails, null on success.
-	 *
+	 * @param string      $guard    `chairOrSecretary` or `chair` (a key of ROLE_GUARDS).
 	 * @param string|null $motionId UUID of the motion to scope the role check (optional)
-	 *
-	 * @return JSONResponse|null
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.2
-	 */
-	private function requireChairOrSecretary(?string $motionId = null): ?JSONResponse {
-		return $this->requireMeetingRole(
-			motionId: $motionId,
-			roles: ['chair', 'secretary'],
-			scopedMessage: 'Chair or secretary role required for this meeting',
-			globalMessage: 'Chair or secretary role required'
-		);
-
-	}//end requireChairOrSecretary()
-
-	/**
-	 * Require the current user to hold the CHAIR role (not secretary) on THIS motion's meeting.
-	 *
-	 * Setting the amendment voting order is the chair's prerogative
-	 * (motion-amendment spec), so the secretary does not suffice. Per-meeting
-	 * check via ParticipantResolver::hasRole(); when the meeting cannot be
-	 * resolved, falls back to the global chair_group/admin check. Fail closed:
-	 * any failure yields a 401/403.
-	 *
-	 * @param string|null $motionId UUID of the motion to scope the role check (optional)
-	 *
-	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return JSONResponse|null A 403/401 response on failure, null when authorized
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	private function requireChair(?string $motionId = null): ?JSONResponse {
-		return $this->requireMeetingRole(
-			motionId: $motionId,
-			roles: ['chair'],
-			scopedMessage: 'Chair role required for this meeting',
-			globalMessage: 'Chair role required'
-		);
+	private function requireRole(string $guard, ?string $motionId = null): ?JSONResponse {
+		[$roles, $scopedMessage, $globalMessage] = self::ROLE_GUARDS[$guard];
 
-	}//end requireChair()
+		return $this->requireMeetingRole(motionId: $motionId, roles: $roles, scopedMessage: $scopedMessage, globalMessage: $globalMessage);
+	}//end requireRole()
 
 	/**
-	 * Shared per-meeting role guard behind requireChair() / requireChairOrSecretary().
+	 * Shared per-meeting role guard behind requireRole().
 	 *
 	 * Resolves the meeting linked to the motion and verifies the caller holds
 	 * one of $roles in that meeting's governance body, preventing cross-body
@@ -288,7 +273,7 @@ class MotionController extends Controller {
 	public function transition(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$newState = ($params['newState'] ?? '');
-		$guard = $this->requireChairOrSecretary(motionId: $id);
+		$guard = $this->requireRole(guard: 'chairOrSecretary', motionId: $id);
 		if ($guard !== null && $this->isOwnWithdrawal(motionId: $id, newState: $newState) === false) {
 			return $guard;
 		}
@@ -386,7 +371,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function coSignRequest(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary(motionId: $id);
+		$guard = $this->requireRole(guard: 'chairOrSecretary', motionId: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -466,7 +451,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function budgetImpact(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary(motionId: $id);
+		$guard = $this->requireRole(guard: 'chairOrSecretary', motionId: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -510,7 +495,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function amendmentTransition(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary();
+		$guard = $this->requireRole(guard: 'chairOrSecretary');
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -553,7 +538,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function forward(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary();
+		$guard = $this->requireRole(guard: 'chairOrSecretary');
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -602,7 +587,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function amendmentOrder(string $id): JSONResponse {
-		$guard = $this->requireChair(motionId: $id);
+		$guard = $this->requireRole(guard: 'chair', motionId: $id);
 		if ($guard !== null) {
 			return $guard;
 		}

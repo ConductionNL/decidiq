@@ -185,6 +185,17 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 			return null;
 		}
 
+		return $this->withId(row: $row);
+	}//end arrayOf()
+
+	/**
+	 * The row with a top-level `id`, taken from `@self` when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function withId(array $row): array {
 		if (isset($row['id']) === false) {
 			$id = $this->idOf(value: ($row['@self'] ?? null));
 			if ($id !== null) {
@@ -193,7 +204,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 		}
 
 		return $row;
-	}//end arrayOf()
+	}//end withId()
 
 	/**
 	 * Whether a row carries every filter value (the store does not trust the backend filter alone).

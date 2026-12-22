@@ -340,20 +340,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 * @return string|null
 	 */
 	private function extractRelation(array $record, string $key): ?string {
-		$candidates = [];
-
-		$relations = ($record['relations'] ?? []);
-		if (is_array($relations) === true && isset($relations[$key]) === true) {
-			$candidates[] = $relations[$key];
-		}
-
-		// Also accept a direct lcfirst property (e.g. 'governanceBody').
-		$direct = lcfirst($key);
-		if (isset($record[$direct]) === true) {
-			$candidates[] = $record[$direct];
-		}
-
-		foreach ($candidates as $value) {
+		foreach (self::relationCandidates(record: $record, key: $key) as $value) {
 			$reference = $this->referenceOf(value: $value);
 			if ($reference !== '') {
 				return $reference;
@@ -362,6 +349,31 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 
 		return null;
 	}//end extractRelation()
+
+	/**
+	 * The values that may name a relation: the `relations` map entry first,
+	 * then a direct lcfirst property (e.g. 'governanceBody').
+	 *
+	 * @param array<string, mixed> $record The serialised object
+	 * @param string               $key    Relation key (e.g. 'Meeting')
+	 *
+	 * @return list<mixed> The candidate values, in the order to try them.
+	 */
+	private static function relationCandidates(array $record, string $key): array {
+		$candidates = [];
+
+		$relations = ($record['relations'] ?? []);
+		if (is_array($relations) === true && isset($relations[$key]) === true) {
+			$candidates[] = $relations[$key];
+		}
+
+		$direct = lcfirst($key);
+		if (isset($record[$direct]) === true) {
+			$candidates[] = $record[$direct];
+		}
+
+		return $candidates;
+	}//end relationCandidates()
 
 	/**
 	 * A relation value as a reference: a string as is, a list or object by

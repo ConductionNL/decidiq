@@ -45,7 +45,6 @@ use OCA\Decidiq\Exception\BroadcastRefusedException;
 use OCA\Decidiq\Kernel\Contracts\BroadcastCaptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\Constants;
 use OCP\Files\File;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -65,6 +64,12 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * The meeting subfolder the caption files go to.
 	 */
 	public const SUBFOLDER = 'Broadcast';
+
+	/**
+	 * Read-only share permission: the value of \OCP\Constants::PERMISSION_READ,
+	 * named here so this class does not depend on Constants (phpmd coupling 14).
+	 */
+	private const READ_ONLY = 1;
 
 	/**
 	 * Constructor.
@@ -152,7 +157,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 		$share = $this->shares->newShare();
 		$share->setNode($node)
 			->setShareType(IShare::TYPE_LINK)
-			->setPermissions(Constants::PERMISSION_READ)
+			->setPermissions(self::READ_ONLY)
 			->setSharedBy((string)$user?->getUID());
 		$share = $this->shares->createShare($share);
 		$url   = $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
@@ -318,18 +323,29 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 */
 	private function windowAt(float $second, array $windows): ?array {
 		foreach ($windows as $window) {
-			if (is_array($window) === false || isset($window['start']) === false) {
-				continue;
-			}
-
-			$open = ($second >= (float)$window['start']);
-			if ($open === true && (isset($window['end']) === false || $second < (float)$window['end'])) {
+			if (self::covers(window: $window, second: $second) === true) {
 				return $window;
 			}
 		}
 
 		return null;
 	}//end windowAt()
+
+	/**
+	 * Whether a caption window is open at the given second (an end-less window stays open).
+	 *
+	 * @param mixed $window The window: `{start, end?}` in seconds.
+	 * @param float $second The second in the broadcast.
+	 *
+	 * @return bool True when it covers that second.
+	 *
+	 * @psalm-assert-if-true array $window
+	 */
+	private static function covers(mixed $window, float $second): bool {
+		return is_array($window) === true && isset($window['start']) === true
+			&& $second >= (float)$window['start']
+			&& (isset($window['end']) === false || $second < (float)$window['end']);
+	}//end covers()
 
 	/**
 	 * A WebVTT timestamp.

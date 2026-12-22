@@ -276,24 +276,37 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 	private function relationEntries(array $ballot): array {
 		$entries = [];
 		foreach ([($ballot['relations'] ?? []), ($ballot['@self']['relations'] ?? [])] as $relations) {
-			if (is_array($relations) === false) {
-				continue;
-			}
-
-			foreach ($relations as $key => $value) {
-				if (is_array($value) === true) {
-					$entries[] = $value;
-					continue;
-				}
-
-				if (is_string($key) === true && preg_match('/^relations\.(\d+)\.(\w+)$/', $key, $match) === 1) {
-					$entries['flat' . $match[1]][$match[2]] = $value;
-				}
+			if (is_array($relations) === true) {
+				$entries = self::withRelationEntries(entries: $entries, relations: $relations);
 			}
 		}
 
 		return $entries;
 	}//end relationEntries()
+
+	/**
+	 * The entries with one relations list added: a structured entry as it is,
+	 * a flattened `relations.N.field` key folded into entry `flatN`.
+	 *
+	 * @param array<int|string, array<string, mixed>> $entries   The entries so far
+	 * @param array<int|string, mixed>                $relations One relations list
+	 *
+	 * @return array<int|string, array<string, mixed>>
+	 */
+	private static function withRelationEntries(array $entries, array $relations): array {
+		foreach ($relations as $key => $value) {
+			if (is_array($value) === true) {
+				$entries[] = $value;
+				continue;
+			}
+
+			if (is_string($key) === true && preg_match('/^relations\.(\d+)\.(\w+)$/', $key, $match) === 1) {
+				$entries['flat' . $match[1]][$match[2]] = $value;
+			}
+		}
+
+		return $entries;
+	}//end withRelationEntries()
 
 	/**
 	 * The name and faction of a participant, read once per request.
