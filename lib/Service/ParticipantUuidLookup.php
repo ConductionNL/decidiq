@@ -108,17 +108,27 @@ class ParticipantUuidLookup {
 		$this->objectService->setSchema('participant');
 		$entities = $this->objectService->findAll(['filters' => ['nextcloudUserId' => $nextcloudUid]]);
 
+		return $this->firstUuidInBody(entities: $entities, governanceBodyId: $governanceBodyId);
+	}//end forNextcloudUserInBody()
+
+	/**
+	 * The uuid of the first participant bound to the governance body.
+	 *
+	 * @param iterable<object> $entities         The participant entities.
+	 * @param string           $governanceBodyId The governance body id.
+	 *
+	 * @return string|null The participant uuid, or null when none belongs to the body.
+	 */
+	private function firstUuidInBody(iterable $entities, string $governanceBodyId): ?string {
 		foreach ($entities as $participantEntity) {
 			$participant = $participantEntity->jsonSerialize();
-			if ($this->belongsToBody(participant: $participant, governanceBodyId: $governanceBodyId) === false) {
-				continue;
+			if ($this->belongsToBody(participant: $participant, governanceBodyId: $governanceBodyId) === true) {
+				return ($participant['uuid'] ?? $participant['id'] ?? null);
 			}
-
-			return ($participant['uuid'] ?? $participant['id'] ?? null);
 		}
 
 		return null;
-	}//end forNextcloudUserInBody()
+	}//end firstUuidInBody()
 
 	/**
 	 * Whether a serialised participant is bound to the given governance body.
