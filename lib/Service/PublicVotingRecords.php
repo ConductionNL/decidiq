@@ -196,7 +196,7 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 	 * @return bool
 	 */
 	private function isListable(?array $person, array $memberships): bool {
-		if ($person === null || $memberships === []) {
+		if ($memberships === []) {
 			return false;
 		}
 
