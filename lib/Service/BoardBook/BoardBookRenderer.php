@@ -330,12 +330,23 @@ class BoardBookRenderer {
 			return null;
 		}
 
+		return $this->contentOf(node: $node);
+	}//end pdfContent()
+
+	/**
+	 * The node's content as a string, or null when reading it fails.
+	 *
+	 * @param object $node A file node with getContent()
+	 *
+	 * @return string|null
+	 */
+	private function contentOf(object $node): ?string {
 		try {
 			return (string)$node->getContent();
 		} catch (Throwable) {
 			return null;
 		}
-	}//end pdfContent()
+	}//end contentOf()
 
 	/**
 	 * Render each HTML part and merge every part into one PDF; null when any step fails.

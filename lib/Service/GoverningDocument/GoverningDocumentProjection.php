@@ -62,13 +62,25 @@ class GoverningDocumentProjection {
 
 		$matching = [];
 		foreach ($cited as $citation) {
-			if (is_array($citation) === true && $this->rules->reference(value: ($citation['document'] ?? null)) === $documentId) {
+			if ($this->cites(citation: $citation, documentId: $documentId) === true) {
 				$matching[] = $citation;
 			}
 		}
 
 		return $matching;
 	}//end citationsOf()
+
+	/**
+	 * Whether a citation entry points at the document.
+	 *
+	 * @param mixed  $citation   One citation
+	 * @param string $documentId The document id
+	 *
+	 * @return bool
+	 */
+	private function cites(mixed $citation, string $documentId): bool {
+		return is_array($citation) === true && $this->rules->reference(value: ($citation['document'] ?? null)) === $documentId;
+	}//end cites()
 
 	/**
 	 * The public payload of a document and its version in force, built only
