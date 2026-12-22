@@ -200,17 +200,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 		try {
 			$readable = [];
 			foreach ($events as $event) {
-				try {
-					$found = $this->objectService->find(
-						id: (string)$event['objectId'],
-						options: new ObjectFindOptions(register: 'decidiq', schema: (string)$event['objectType']),
-						_rbac: true
-					);
-				} catch (Throwable) {
-					$found = null;
-				}
-
-				if ($found !== null) {
+				if ($this->isReadable(event: $event) === true) {
 					$readable[] = $event;
 				}
 			}
@@ -220,6 +210,27 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 
 		return $readable;
 	}//end readableBy()
+
+	/**
+	 * Whether the signed-in user can read the object an event is about; an error reads as no.
+	 *
+	 * @param array<string,mixed> $event The event.
+	 *
+	 * @return bool True when the object can be read.
+	 */
+	private function isReadable(array $event): bool {
+		try {
+			$found = $this->objectService->find(
+				id: (string)$event['objectId'],
+				options: new ObjectFindOptions(register: 'decidiq', schema: (string)$event['objectType']),
+				_rbac: true
+			);
+		} catch (Throwable) {
+			return false;
+		}
+
+		return $found !== null;
+	}//end isReadable()
 
 	/**
 	 * One message to a member through his delivery choice.
