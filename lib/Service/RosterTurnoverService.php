@@ -374,16 +374,8 @@ class RosterTurnoverService {
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 	 */
 	private function personsFor(array $roster): array {
-		$found = [];
-		foreach (['nextcloudUserId', 'email'] as $field) {
-			$values = array_values(array_filter(array_column($roster, $field), static fn (string $value): bool => $value !== ''));
-			if ($values !== []) {
-				$found = array_merge($found, $this->rows(schema: 'person', filters: [$field => $values]));
-			}
-		}
-
 		$byKey = [];
-		foreach ($found as $row) {
+		foreach ($this->personRows(roster: $roster) as $row) {
 			$id = (string) ($row['id'] ?? '');
 			if ($id === '') {
 				continue;
@@ -398,41 +390,23 @@ class RosterTurnoverService {
 	}//end personsFor()
 
 	/**
-	 * A findAll row as a plain array, or null when it is neither an array nor serialisable.
+	 * The person rows the roster's user ids and e-mail addresses match.
 	 *
-	 * @param mixed $row The row.
+	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string}> $roster The roster people.
 	 *
-	 * @return array<string,mixed>|null
+	 * @return list<array<string, mixed>> The matching person rows.
 	 */
-	private function asArray(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
+	private function personRows(array $roster): array {
+		$found = [];
+		foreach (['nextcloudUserId', 'email'] as $field) {
+			$values = array_values(array_filter(array_column($roster, $field), static fn (string $value): bool => $value !== ''));
+			if ($values !== []) {
+				$found = array_merge($found, $this->rows(schema: 'person', filters: [$field => $values]));
+			}
 		}
 
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		return null;
-	}//end asArray()
-
-	/**
-	 * The findAll config for one bulk read.
-	 *
-	 * @param string              $schema  The schema slug.
-	 * @param array<string,mixed> $filters The filters.
-	 * @param list<string>|null   $ids     Narrow to these uuids.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function readConfig(string $schema, array $filters, ?array $ids): array {
-		$config = ['filters' => (['register' => self::REGISTER, 'schema' => $schema, '_limit' => self::LIMIT] + $filters)];
-		if ($ids !== null) {
-			$config['ids'] = $ids;
-		}
-
-		return $config;
-	}//end readConfig()
+		return $found;
+	}//end personRows()
 
 	/**
 	 * One bulk read, as plain arrays.
@@ -450,13 +424,19 @@ class RosterTurnoverService {
 			return [];
 		}
 
-		$config = $this->readConfig(schema: $schema, filters: $filters, ids: $ids);
+		$config = ['filters' => (['register' => self::REGISTER, 'schema' => $schema, '_limit' => self::LIMIT] + $filters)];
+		if ($ids !== null) {
+			$config['ids'] = $ids;
+		}
 
 		$rows = [];
 		foreach ($this->objectService->findAll($config) as $row) {
-			$array = $this->asArray(row: $row);
-			if ($array !== null) {
-				$rows[] = $array;
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				$rows[] = $row;
 			}
 		}
 

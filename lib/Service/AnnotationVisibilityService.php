@@ -165,18 +165,64 @@ class AnnotationVisibilityService {
 	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function assertMayShare(string $visibility, string $userId, string $meetingId): void {
+		$refusal = $this->shareRefusal(visibility: $visibility, userId: $userId, meetingId: $meetingId);
+		if ($refusal !== null) {
+			throw new AnnotationRefusedException(message: $refusal);
+		}
+	}//end assertMayShare()
+
+	/**
+	 * Why the visibility cannot be used, or null when it can.
+	 *
+	 * @param string $visibility The requested visibility.
+	 * @param string $userId     The sharing user.
+	 * @param string $meetingId  The meeting of the document, empty when none.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private function shareRefusal(string $visibility, string $userId, string $meetingId): ?string {
 		if (in_array(needle: $visibility, haystack: self::VISIBILITIES, strict: true) === false) {
-			throw new AnnotationRefusedException(message: 'Share it privately, with your faction or with the whole body.');
+			return 'Share it privately, with your faction or with the whole body.';
 		}
 
-		if ($visibility === 'faction' && $this->hasFaction(userId: $userId) === false) {
-			throw new AnnotationRefusedException(message: 'You are not a member of a faction, so you cannot share with one.');
+		return $this->scopeRefusal(visibility: $visibility, userId: $userId, meetingId: $meetingId);
+	}//end shareRefusal()
+
+	/**
+	 * Why a faction or body share is not possible for this user and document, or null when it is.
+	 *
+	 * @param string $visibility A known visibility.
+	 * @param string $userId     The sharing user.
+	 * @param string $meetingId  The meeting of the document, empty when none.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private function scopeRefusal(string $visibility, string $userId, string $meetingId): ?string {
+		if ($visibility === 'faction') {
+			return $this->factionRefusal(userId: $userId);
 		}
 
 		if ($visibility === 'body' && $meetingId === '') {
-			throw new AnnotationRefusedException(message: 'To share with the whole body, the document must belong to a meeting.');
+			return 'To share with the whole body, the document must belong to a meeting.';
 		}
-	}//end assertMayShare()
+
+		return null;
+	}//end scopeRefusal()
+
+	/**
+	 * Why a user cannot share with a faction, or null when they can.
+	 *
+	 * @param string $userId The sharing user.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private function factionRefusal(string $userId): ?string {
+		if ($this->hasFaction(userId: $userId) === false) {
+			return 'You are not a member of a faction, so you cannot share with one.';
+		}
+
+		return null;
+	}//end factionRefusal()
 
 	/**
 	 * Whether a user sits in at least one faction.

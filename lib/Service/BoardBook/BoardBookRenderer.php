@@ -265,11 +265,7 @@ class BoardBookRenderer {
 	 * @return array{0: string|null, 1: string|null}
 	 */
 	private function screen(BoardBookPlan $run, array $file, ?object $node, array $limits): array {
-		$reason = ($limits['notMerged'] ?? null);
-		if ($reason === null) {
-			$reason = $this->composer->unmergeableReason(file: $file, maxBytes: self::MAX_ATTACHMENT_BYTES);
-		}
-
+		$reason = $this->attachmentRefusal(file: $file, limits: $limits);
 		if ($reason !== null) {
 			return [$reason, null];
 		}
@@ -282,6 +278,23 @@ class BoardBookRenderer {
 
 		return [$reason, $content];
 	}//end screen()
+
+	/**
+	 * Why an attachment cannot be merged before its bytes are read, or null when it can.
+	 *
+	 * @param array<string, mixed> $file   The attachment row.
+	 * @param array<string, mixed> $limits Why nothing is merged, and the PDFs the engine cannot import.
+	 *
+	 * @return string|null
+	 */
+	private function attachmentRefusal(array $file, array $limits): ?string {
+		$reason = ($limits['notMerged'] ?? null);
+		if ($reason === null) {
+			$reason = $this->composer->unmergeableReason(file: $file, maxBytes: self::MAX_ATTACHMENT_BYTES);
+		}
+
+		return $reason;
+	}//end attachmentRefusal()
 
 	/**
 	 * Why read content cannot go into the pack, or null when it can.
@@ -300,12 +313,24 @@ class BoardBookRenderer {
 			return self::UNPARSABLE;
 		}
 
-		if ($run->pdfBytes() + strlen($content) > self::MAX_PACK_BYTES) {
+		return $this->sizeRefusal(run: $run, length: strlen($content));
+	}//end contentRefusal()
+
+	/**
+	 * Why a PDF of this length no longer fits in the pack, or null when it does.
+	 *
+	 * @param BoardBookPlan $run    The pack being planned.
+	 * @param int           $length The attachment's size in bytes.
+	 *
+	 * @return string|null
+	 */
+	private function sizeRefusal(BoardBookPlan $run, int $length): ?string {
+		if ($run->pdfBytes() + $length > self::MAX_PACK_BYTES) {
 			return 'the pack size limit is reached';
 		}
 
 		return null;
-	}//end contentRefusal()
+	}//end sizeRefusal()
 
 	/**
 	 * Whether the bytes are a PDF that is not encrypted.
@@ -330,12 +355,23 @@ class BoardBookRenderer {
 			return null;
 		}
 
+		return $this->contentOf(node: $node);
+	}//end pdfContent()
+
+	/**
+	 * The node's content as a string, or null when reading it fails.
+	 *
+	 * @param object $node A file node with getContent()
+	 *
+	 * @return string|null
+	 */
+	private function contentOf(object $node): ?string {
 		try {
 			return (string)$node->getContent();
 		} catch (Throwable) {
 			return null;
 		}
-	}//end pdfContent()
+	}//end contentOf()
 
 	/**
 	 * Render each HTML part and merge every part into one PDF; null when any step fails.
@@ -349,12 +385,7 @@ class BoardBookRenderer {
 		$streams = [];
 		$bookmarks = [];
 		foreach ($parts as $part) {
-			$stream = ($part['pdf'] ?? null);
-			if ($stream === null) {
-				$html = $this->composer->document(title: $title, fragments: [$part['html']]);
-				$stream = $this->pdf->fromHtml(html: $html, title: $title, context: 'a meeting pack section');
-			}
-
+			$stream = $this->partStream(part: $part, title: $title);
 			if ($stream === null) {
 				return null;
 			}
@@ -368,4 +399,22 @@ class BoardBookRenderer {
 
 		return $this->pdf->merge(pdfs: $streams, bookmarks: $bookmarks, context: 'the meeting pack');
 	}//end merged()
+
+	/**
+	 * One part as PDF bytes: its own PDF, or its HTML rendered; null when rendering fails.
+	 *
+	 * @param array<string, string> $part  The part.
+	 * @param string                $title The document title.
+	 *
+	 * @return string|null
+	 */
+	private function partStream(array $part, string $title): ?string {
+		$stream = ($part['pdf'] ?? null);
+		if ($stream !== null) {
+			return $stream;
+		}
+
+		$html = $this->composer->document(title: $title, fragments: [$part['html']]);
+		return $this->pdf->fromHtml(html: $html, title: $title, context: 'a meeting pack section');
+	}//end partStream()
 }//end class

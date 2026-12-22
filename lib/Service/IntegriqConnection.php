@@ -83,12 +83,7 @@ class IntegriqConnection {
 		);
 
 		foreach (($rows['results'] ?? $rows) as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-				$data = $row->getObject();
-			}
-
-			$sourceId = (string)(((array)$data)['source'] ?? '');
+			$sourceId = $this->sourceIdOf(row: $row);
 			if ($sourceId === '') {
 				continue;
 			}
@@ -103,6 +98,22 @@ class IntegriqConnection {
 
 		return null;
 	}//end source()
+
+	/**
+	 * The source id a connection row names, or ''.
+	 *
+	 * @param mixed $row A connection row, as an entity or an array.
+	 *
+	 * @return string
+	 */
+	private function sourceIdOf(mixed $row): string {
+		$data = $row;
+		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
+			$data = $row->getObject();
+		}
+
+		return (string)(((array)$data)['source'] ?? '');
+	}//end sourceIdOf()
 
 	/**
 	 * The HTTP status of an integriq call answer, 200 when it names none.

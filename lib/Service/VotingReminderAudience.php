@@ -243,19 +243,27 @@ class VotingReminderAudience {
 
 		$uids = [];
 		foreach ($participants as $entity) {
-			$row = $this->rowToArray(entity: $entity);
-			$uid = null;
-			if ($row !== null) {
-				$uid = $this->rowUserId(row: $row);
-			}
-
-			if ($uid !== null) {
-				$uids[] = $uid;
-			}
+			$uids[] = $this->entityUserId(entity: $entity);
 		}
 
-		return array_values(array_unique($uids));
+		return array_values(array_unique(array_filter($uids, static fn ($uid) => $uid !== null)));
 	}//end resolveParticipantUserIds()
+
+	/**
+	 * The Nextcloud user id of one participant entity, or null when it has none.
+	 *
+	 * @param mixed $entity The participant entity
+	 *
+	 * @return string|null The user id
+	 */
+	private function entityUserId(mixed $entity): ?string {
+		$row = $this->rowToArray(entity: $entity);
+		if ($row === null) {
+			return null;
+		}
+
+		return $this->rowUserId(row: $row);
+	}//end entityUserId()
 
 	/**
 	 * Resolve a participant UUID to its linked Nextcloud UID.

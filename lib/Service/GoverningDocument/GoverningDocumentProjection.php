@@ -60,20 +60,27 @@ class GoverningDocumentProjection {
 			return [];
 		}
 
-		return array_values(array_filter($cited, fn($citation): bool => $this->citesDocument(citation: $citation, documentId: $documentId)));
+		$matching = [];
+		foreach ($cited as $citation) {
+			if ($this->cites(citation: $citation, documentId: $documentId) === true) {
+				$matching[] = $citation;
+			}
+		}
+
+		return $matching;
 	}//end citationsOf()
 
 	/**
-	 * Whether one citation entry points at the document.
+	 * Whether a citation entry points at the document.
 	 *
-	 * @param mixed  $citation   The citation entry.
-	 * @param string $documentId The document uuid.
+	 * @param mixed  $citation   One citation
+	 * @param string $documentId The document id
 	 *
 	 * @return bool
 	 */
-	private function citesDocument(mixed $citation, string $documentId): bool {
+	private function cites(mixed $citation, string $documentId): bool {
 		return is_array($citation) === true && $this->rules->reference(value: ($citation['document'] ?? null)) === $documentId;
-	}//end citesDocument()
+	}//end cites()
 
 	/**
 	 * The public payload of a document and its version in force, built only

@@ -549,6 +549,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['id' => 'd'], self::DOC));
 		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => 'statuten-vng'], self::DOC));
 		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => [['document' => self::DOC]]], ''));
+		self::assertSame([['document' => self::DOC]], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => ['not a citation', ['document' => self::DOC]]], self::DOC));
 	}//end testADecisionWithoutCitationsCitesNothing()
 
 	public function testAVersionPutInEffectWritesItsDateOntoItsDocument(): void {

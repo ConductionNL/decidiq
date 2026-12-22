@@ -92,6 +92,7 @@ class ConfidentialityLifterTest extends TestCase {
 			'confidentiality-ground' => [
 				'ground-ratify' => ['id' => 'ground-ratify', 'requiresRatification' => true],
 				'ground-woo' => ['id' => 'ground-woo', 'requiresRatification' => false],
+				'ground-silent' => ['id' => 'ground-silent'],
 			],
 			'confidentiality-restriction' => [
 				'r-dec' => [
@@ -272,6 +273,21 @@ class ConfidentialityLifterTest extends TestCase {
 		$this->assertSame(409, self::refusal(fn () => $lifter->lift(userId: 'griffier', restrictionId: 'r-item', params: ['dissolutionDecision' => 'dec-lift'])));
 		$this->assertSame([], $this->saves);
 	}//end testRatificationComesFirst()
+
+	/**
+	 * A ground that does not say it needs no ratification is treated as needing it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-lifecycle-transitions-are-guarded-declaratively
+	 */
+	public function testAGroundThatIsSilentOnRatificationNeedsIt(): void {
+		$this->objects['confidentiality-restriction']['r-item']['ground'] = 'ground-silent';
+		$lifter = $this->lifter();
+
+		$this->assertSame(409, self::refusal(fn () => $lifter->lift(userId: 'griffier', restrictionId: 'r-item', params: ['dissolutionDecision' => 'dec-lift'])));
+		$this->assertSame([], $this->saves);
+	}//end testAGroundThatIsSilentOnRatificationNeedsIt()
 
 	/**
 	 * A restriction no longer in force cannot be lifted again.

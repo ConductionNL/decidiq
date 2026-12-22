@@ -328,21 +328,34 @@ class PdfStructureInspector {
 			}
 
 			foreach ($blocks[1] as $block) {
-				// Literal strings, then hex strings (two hex digits per byte).
-				preg_match_all('/\(((?:\\\\.|[^\\\\)])*)\)/s', $block, $literals);
-				foreach ($literals[1] as $literal) {
-					$characters += strlen(trim($literal));
-				}
-
-				preg_match_all('/<([0-9A-Fa-f\s]+)>/', $block, $hexes);
-				foreach ($hexes[1] as $hex) {
-					$characters += intdiv(strlen((string)preg_replace('/\s+/', '', $hex)), 2);
-				}
+				$characters += $this->blockCharacters(block: $block);
 			}
 		}//end foreach
 
 		return $characters;
 	}//end textCharacters()
+
+	/**
+	 * Count the characters drawn by one text block: literal strings, then hex strings (two hex digits per byte).
+	 *
+	 * @param string $block The text between BT and ET.
+	 *
+	 * @return int
+	 */
+	private function blockCharacters(string $block): int {
+		$characters = 0;
+		preg_match_all('/\(((?:\\\\.|[^\\\\)])*)\)/s', $block, $literals);
+		foreach ($literals[1] as $literal) {
+			$characters += strlen(trim($literal));
+		}
+
+		preg_match_all('/<([0-9A-Fa-f\s]+)>/', $block, $hexes);
+		foreach ($hexes[1] as $hex) {
+			$characters += intdiv(strlen((string)preg_replace('/\s+/', '', $hex)), 2);
+		}
+
+		return $characters;
+	}//end blockCharacters()
 
 	/**
 	 * Count figure structure elements and those that carry alternative text.
