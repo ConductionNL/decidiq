@@ -396,8 +396,8 @@ class OnboardingProvisioningService {
 			return new PathwayResult(outcome: PathwayResult::REFUSED, message: 'Set the end date of the offboarding first.');
 		}
 
-		$membershipId = $this->pathwaySteps->relationId(value: ($record['membership'] ?? null));
-		if ($membershipId === '' || $this->store->find(schema: 'membership', uuid: $membershipId) === null) {
+		$membershipId = $this->endableMembershipId(record: $record);
+		if ($membershipId === '') {
 			return new PathwayResult(outcome: PathwayResult::REFUSED, message: 'This offboarding names no membership to end.');
 		}
 
@@ -418,6 +418,22 @@ class OnboardingProvisioningService {
 			'names'        => $names,
 		]);
 	}//end revokePlan()
+
+	/**
+	 * The id of the membership an offboarding ends, or '' when it names none that exists.
+	 *
+	 * @param array<string, mixed> $record The offboarding record
+	 *
+	 * @return string The membership id
+	 */
+	private function endableMembershipId(array $record): string {
+		$membershipId = $this->pathwaySteps->relationId(value: ($record['membership'] ?? null));
+		if ($membershipId !== '' && $this->store->find(schema: 'membership', uuid: $membershipId) !== null) {
+			return $membershipId;
+		}
+
+		return '';
+	}//end endableMembershipId()
 
 	/**
 	 * End the membership on the given date.

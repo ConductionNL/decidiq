@@ -234,12 +234,29 @@ class ConflictOfInterestAuthorizationGuard {
 			return null;
 		}
 
+		$entity = $this->findAgendaItemOrDecision(agendaItemId: $agendaItemId);
+		if ($entity === null) {
+			return null;
+		}
+
+		return $this->readMeetingLink(agendaItem: (array)$entity->jsonSerialize());
+	}//end resolveMeetingIdFromAgendaItem()
+
+	/**
+	 * Find the agenda item, or the decision a declaration on a motion's page names.
+	 *
+	 * A declaration made on a motion's page names the motion (a Decision) as its
+	 * subject; the motion carries the same `meeting` reference an agenda item
+	 * does (bod-10). Fails closed: a lookup failure returns null.
+	 *
+	 * @param string $agendaItemId UUID of the agenda item or decision
+	 *
+	 * @return object|null The found object
+	 */
+	private function findAgendaItemOrDecision(string $agendaItemId): ?object {
 		try {
 			$entity = $this->objectService->find(id: $agendaItemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 			if ($entity === null) {
-				// A declaration made on a motion's page names the motion (a
-				// Decision) as its subject; the motion carries the same
-				// `meeting` reference an agenda item does (bod-10).
 				$entity = $this->objectService->find(id: $agendaItemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
 			}
 		} catch (Throwable $e) {
@@ -250,12 +267,8 @@ class ConflictOfInterestAuthorizationGuard {
 			return null;
 		}
 
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->readMeetingLink(agendaItem: (array)$entity->jsonSerialize());
-	}//end resolveMeetingIdFromAgendaItem()
+		return $entity;
+	}//end findAgendaItemOrDecision()
 
 	/**
 	 * Read the meeting reference out of a serialised agenda item's flat
