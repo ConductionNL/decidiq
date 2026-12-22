@@ -398,6 +398,43 @@ class RosterTurnoverService {
 	}//end personsFor()
 
 	/**
+	 * A findAll row as a plain array, or null when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function asArray(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end asArray()
+
+	/**
+	 * The findAll config for one bulk read.
+	 *
+	 * @param string              $schema  The schema slug.
+	 * @param array<string,mixed> $filters The filters.
+	 * @param list<string>|null   $ids     Narrow to these uuids.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function readConfig(string $schema, array $filters, ?array $ids): array {
+		$config = ['filters' => (['register' => self::REGISTER, 'schema' => $schema, '_limit' => self::LIMIT] + $filters)];
+		if ($ids !== null) {
+			$config['ids'] = $ids;
+		}
+
+		return $config;
+	}//end readConfig()
+
+	/**
 	 * One bulk read, as plain arrays.
 	 *
 	 * @param string            $schema  The schema slug.
@@ -413,19 +450,13 @@ class RosterTurnoverService {
 			return [];
 		}
 
-		$config = ['filters' => (['register' => self::REGISTER, 'schema' => $schema, '_limit' => self::LIMIT] + $filters)];
-		if ($ids !== null) {
-			$config['ids'] = $ids;
-		}
+		$config = $this->readConfig(schema: $schema, filters: $filters, ids: $ids);
 
 		$rows = [];
 		foreach ($this->objectService->findAll($config) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$rows[] = $row;
+			$array = $this->asArray(row: $row);
+			if ($array !== null) {
+				$rows[] = $array;
 			}
 		}
 
