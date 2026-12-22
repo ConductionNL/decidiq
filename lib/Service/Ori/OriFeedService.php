@@ -119,6 +119,25 @@ class OriFeedService implements OriFeedServiceInterface {
 	 */
 	#[Override]
 	public function documents(): string {
+		$attached = $this->attachedDocumentIds();
+		$withheld = $this->withheldDocuments();
+
+		$items = [];
+		foreach ($this->objects(schema: 'digital-document') as $document) {
+			if (isset($attached[(string)$document['id']]) === true && $this->isWithheld(document: $document, withheld: $withheld) === false) {
+				$items[] = $this->documentItem(document: $document);
+			}
+		}
+
+		return $this->rss->render(title: 'Documents', description: 'Documents of public meetings', items: $items);
+	}//end documents()
+
+	/**
+	 * The ids of the documents attached to a public agenda item, as set keys.
+	 *
+	 * @return array<string, true>
+	 */
+	private function attachedDocumentIds(): array {
 		$attached = [];
 		foreach ($this->publicAgendaItems() as $item) {
 			foreach ((array)($item['documents'] ?? []) as $uuid) {
@@ -126,25 +145,25 @@ class OriFeedService implements OriFeedServiceInterface {
 			}
 		}
 
-		$withheld = $this->withheldDocuments();
+		return $attached;
+	}//end attachedDocumentIds()
 
-		$items = [];
-		foreach ($this->objects(schema: 'digital-document') as $document) {
-			if (isset($attached[(string)$document['id']]) === false || $this->isWithheld(document: $document, withheld: $withheld) === true) {
-				continue;
-			}
-
-			$wire = $this->mapper->document(document: $document);
-			$items[] = [
-				'title' => (string)($document['name'] ?? ''),
-				'guid' => (string)$document['id'],
-				'category' => ($wire['type'] ?? null),
-				'description' => self::json(record: $wire),
-			];
-		}
-
-		return $this->rss->render(title: 'Documents', description: 'Documents of public meetings', items: $items);
-	}//end documents()
+	/**
+	 * One RSS item for a published document.
+	 *
+	 * @param array<string, mixed> $document The document object
+	 *
+	 * @return array<string, mixed> The RSS item
+	 */
+	private function documentItem(array $document): array {
+		$wire = $this->mapper->document(document: $document);
+		return [
+			'title' => (string)($document['name'] ?? ''),
+			'guid' => (string)$document['id'],
+			'category' => ($wire['type'] ?? null),
+			'description' => self::json(record: $wire),
+		];
+	}//end documentItem()
 
 	/**
 	 * The documents an imposed or ratified confidentiality restriction keeps out:
