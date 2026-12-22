@@ -239,6 +239,21 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 		}
 
 		$motionId = trim((string) ($recommendation['motion'] ?? ''));
+		$motion = $this->openMotion(motionId: $motionId);
+
+		return [$recommendation, $motionId, $motion];
+	}//end decidable()
+
+	/**
+	 * The motion a recommendation targets, refusing a missing or closed one.
+	 *
+	 * @param string $motionId The motion uuid, possibly empty
+	 *
+	 * @return array<string, mixed> The motion data
+	 *
+	 * @throws ChangeRecommendationRefusedException When it is missing or past deliberation.
+	 */
+	private function openMotion(string $motionId): array {
 		$motion = null;
 		if ($motionId !== '') {
 			$motion = $this->data(id: $motionId, schema: 'decision');
@@ -252,8 +267,8 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 			throw new ChangeRecommendationRefusedException(message: 'The motion text can no longer be changed');
 		}
 
-		return [$recommendation, $motionId, $motion];
-	}//end decidable()
+		return $motion;
+	}//end openMotion()
 
 	/**
 	 * Write the decision onto the recommendation.
