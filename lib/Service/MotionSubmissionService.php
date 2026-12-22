@@ -205,7 +205,17 @@ class MotionSubmissionService {
 			return (string)$nextcloudUserId;
 		}
 
-		$email = ($participantData['email'] ?? null);
+		return $this->uidByEmail(email: ($participantData['email'] ?? null));
+	}//end coSignerUid()
+
+	/**
+	 * The uid of the one Nextcloud user with the email address.
+	 *
+	 * @param mixed $email The participant's email, when it has one.
+	 *
+	 * @return string|null The uid, or null when there is no email or not exactly one user.
+	 */
+	private function uidByEmail(mixed $email): ?string {
 		if ($email === null) {
 			return null;
 		}
@@ -216,7 +226,7 @@ class MotionSubmissionService {
 		}
 
 		return $users[0]->getUID();
-	}//end coSignerUid()
+	}//end uidByEmail()
 
 	/**
 	 * Append a co-signer display name to a Motion's coSigners array.
