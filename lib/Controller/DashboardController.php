@@ -64,6 +64,13 @@ class DashboardController extends Controller {
 	 * @var string
 	 */
 	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
+
+	/**
+	 * Initial-state key the nextcloud-vue shell (useSetupStatus) reads before it asks GET /api/setup/status.
+	 *
+	 * @var string
+	 */
+	public const SETUP_STATUS_KEY = 'setup_status';
 	/**
 	 * Constructor.
 	 *
@@ -136,6 +143,11 @@ class DashboardController extends Controller {
 		$isAdmin = ($user !== null && $this->groupManager->isAdmin($user->getUID()));
 
 		$this->initialState->provideInitialState('isAdmin', $isAdmin);
+		// Speed: GET /api/setup/status is admin-only, so a non-admin page tells
+		// the nextcloud-vue shell up front instead of letting it ask and get a 403.
+		if ($isAdmin === false) {
+			$this->initialState->provideInitialState(self::SETUP_STATUS_KEY, ['forbidden' => true]);
+		}
 		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
 
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());

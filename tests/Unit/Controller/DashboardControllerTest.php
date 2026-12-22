@@ -220,6 +220,8 @@ class DashboardControllerTest extends TestCase {
 
 		self::assertSame(true, $published['isAdmin']);
 		self::assertSame(MenuStructure::SIMPLE, $published[MenuStructure::KEY]);
+		// An admin may read GET /api/setup/status, so the shell asks it.
+		self::assertArrayNotHasKey(key: DashboardController::SETUP_STATUS_KEY, array: $published->getArrayCopy());
 
 	}//end testAdminIsPublishedAsIsAdminTrue()
 
@@ -245,6 +247,8 @@ class DashboardControllerTest extends TestCase {
 
 		self::assertSame(false, $published['isAdmin']);
 		self::assertSame(MenuStructure::SIMPLE, $published[MenuStructure::KEY]);
+		// The setup status is admin-only: the page says so, and the shell skips the request.
+		self::assertSame(expected: ['forbidden' => true], actual: $published[DashboardController::SETUP_STATUS_KEY]);
 
 	}//end testOrdinaryAccountIsPublishedAsIsAdminFalse()
 
