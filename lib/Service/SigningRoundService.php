@@ -297,35 +297,63 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	public function collectAllSent(): int {
 		$stored = 0;
 		foreach (self::SUBJECTS as $subjectType => $schema) {
-			try {
-				$found = $this->objectService->findAll(
-					config: ['filters' => ['register' => 'decidiq', 'schema' => $schema, 'signingStatus' => 'sent']],
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning('Decidiq: could not list records out for signature', ['schema' => $schema, 'exception' => $e->getMessage()]);
-				continue;
-			}
-
-			foreach (($found['results'] ?? $found) as $item) {
-				$uuid = $this->uuidOf(item: $item);
-				if ($uuid === '') {
-					continue;
-				}
-
-				try {
-					if ($this->collect(subjectType: $subjectType, subjectId: $uuid)['status'] === 'signed') {
-						$stored++;
-					}
-				} catch (Throwable $e) {
-					$this->logger->warning('Decidiq: collecting a signed copy failed', ['uuid' => $uuid, 'exception' => $e->getMessage()]);
-				}
-			}
-		}//end foreach
+			$stored += $this->collectSchema(subjectType: $subjectType, schema: $schema);
+		}
 
 		return $stored;
 	}//end collectAllSent()
+
+	/**
+	 * Collect the signed copies of every record of one schema that is out for signature.
+	 *
+	 * @param string $subjectType The subject type.
+	 * @param string $schema      Its schema slug.
+	 *
+	 * @return integer The number of signed copies stored.
+	 */
+	private function collectSchema(string $subjectType, string $schema): int {
+		try {
+			$found = $this->objectService->findAll(
+				config: ['filters' => ['register' => 'decidiq', 'schema' => $schema, 'signingStatus' => 'sent']],
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq: could not list records out for signature', ['schema' => $schema, 'exception' => $e->getMessage()]);
+			return 0;
+		}
+
+		$stored = 0;
+		foreach (($found['results'] ?? $found) as $item) {
+			$stored += $this->collectOne(subjectType: $subjectType, uuid: $this->uuidOf(item: $item));
+		}
+
+		return $stored;
+	}//end collectSchema()
+
+	/**
+	 * Collect one record's signed copy; a failure is logged and counts as none.
+	 *
+	 * @param string $subjectType The subject type.
+	 * @param string $uuid        The record id, empty when it has none.
+	 *
+	 * @return integer 1 when a signed copy was stored, else 0.
+	 */
+	private function collectOne(string $subjectType, string $uuid): int {
+		if ($uuid === '') {
+			return 0;
+		}
+
+		try {
+			if ($this->collect(subjectType: $subjectType, subjectId: $uuid)['status'] === 'signed') {
+				return 1;
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq: collecting a signed copy failed', ['uuid' => $uuid, 'exception' => $e->getMessage()]);
+		}
+
+		return 0;
+	}//end collectOne()
 
 	/**
 	 * Stamp every signer that has no signing time yet.

@@ -66,12 +66,9 @@ class SigningAnswer {
 			return '';
 		}
 
-		if (method_exists($response, 'getObject') === true) {
-			$data = (array)$response->getObject();
-			$body = ($data['response']['body'] ?? null);
-			if (is_string($body) === true && $body !== '') {
-				return $body;
-			}
+		$body = $this->objectBody(response: $response);
+		if ($body !== '') {
+			return $body;
 		}
 
 		if (method_exists($response, 'getResponse') === true) {
@@ -81,6 +78,27 @@ class SigningAnswer {
 
 		return '';
 	}//end body()
+
+	/**
+	 * The raw body of a call-log object holding `response.body`, or ''.
+	 *
+	 * @param object $response The call log.
+	 *
+	 * @return string
+	 */
+	private function objectBody(object $response): string {
+		if (method_exists($response, 'getObject') === false) {
+			return '';
+		}
+
+		$data = (array)$response->getObject();
+		$body = ($data['response']['body'] ?? null);
+		if (is_string($body) === true && $body !== '') {
+			return $body;
+		}
+
+		return '';
+	}//end objectBody()
 
 	/**
 	 * The result of a status answer. Any status that is not a finished one

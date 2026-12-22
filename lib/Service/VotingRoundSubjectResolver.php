@@ -195,16 +195,48 @@ class VotingRoundSubjectResolver {
 	 */
 	private function meetingIdFromMotion(array $motion): ?string {
 		$meetingRef = ($motion['meeting'] ?? null);
-		if (is_string($meetingRef) === true && $meetingRef !== '') {
-			return $meetingRef;
-		}
-
-		if (is_array($meetingRef) === true && (($meetingRef['id'] ?? $meetingRef['uuid'] ?? '') !== '')) {
-			return ($meetingRef['id'] ?? $meetingRef['uuid']);
+		$direct     = $this->referenceId(reference: $meetingRef);
+		if ($direct !== null) {
+			return $direct;
 		}
 
 		return $this->relationId(relations: ($motion['relations'] ?? []), schema: 'meeting');
 	}//end meetingIdFromMotion()
+
+	/**
+	 * The id a meeting reference carries: the string itself, or an object's id or uuid.
+	 *
+	 * @param mixed $reference The meeting reference of a motion
+	 *
+	 * @return string|null The id, or null when the reference holds none
+	 */
+	private function referenceId(mixed $reference): ?string {
+		if (is_array($reference) === true) {
+			return $this->idOfObject(object: $reference);
+		}
+
+		if (is_string($reference) === true && $reference !== '') {
+			return $reference;
+		}
+
+		return null;
+	}//end referenceId()
+
+	/**
+	 * The id or uuid of an object reference, when it is not empty.
+	 *
+	 * @param array<string,mixed> $object The reference
+	 *
+	 * @return string|null The id, or null
+	 */
+	private function idOfObject(array $object): ?string {
+		$id = ($object['id'] ?? $object['uuid'] ?? '');
+		if ($id !== '') {
+			return $id;
+		}
+
+		return null;
+	}//end idOfObject()
 
 	/**
 	 * First relation entry of the given schema, as its identifier.

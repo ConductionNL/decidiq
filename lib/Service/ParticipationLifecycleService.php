@@ -177,13 +177,7 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 			label: 'consultation'
 		);
 
-		// Opening requires a future submissionDeadline so the window is real.
-		if ($newStatus === 'open') {
-			$deadline = ($consultation['submissionDeadline'] ?? null);
-			if ($deadline !== null && $deadline !== '' && strtotime((string)$deadline) <= time()) {
-				throw new InvalidArgumentException('Cannot open a consultation whose submissionDeadline has already passed');
-			}
-		}
+		$this->assertWindowIsReal(consultation: $consultation, newStatus: $newStatus);
 
 		$consultation['status'] = $newStatus;
 		$saved = $objectService->saveObject(
@@ -195,6 +189,27 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 
 		return $this->normaliseSaved(saved: $saved, fallback: $consultation);
 	}//end transitionConsultation()
+
+	/**
+	 * Opening a consultation requires a future submissionDeadline so the window is real.
+	 *
+	 * @param array<string, mixed> $consultation The consultation payload
+	 * @param string               $newStatus    The target status
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the deadline has already passed.
+	 */
+	private function assertWindowIsReal(array $consultation, string $newStatus): void {
+		$deadline = ($consultation['submissionDeadline'] ?? null);
+		if ($newStatus !== 'open' || $deadline === null || $deadline === '') {
+			return;
+		}
+
+		if (strtotime((string)$deadline) <= time()) {
+			throw new InvalidArgumentException('Cannot open a consultation whose submissionDeadline has already passed');
+		}
+	}//end assertWindowIsReal()
 
 	/**
 	 * Transition a ParticipatoryBudget round to a new lifecycle status.

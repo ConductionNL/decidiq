@@ -211,4 +211,29 @@ class VotingRoundGuardCoverageTest extends TestCase {
 		self::assertNull(actual: $guard->requireSubjectInMeeting(params: ['meetingId' => 'meeting-1', 'motionId' => '']));
 		self::assertNotNull(actual: $guard->requireSubjectInMeeting(params: $params));
 	}//end testASubjectTypeOutsideMotionAndAmendmentIsNotChecked()
+
+	/**
+	 * A revote of a round on another subject is refused; a revote of a round on
+	 * this subject, an unknown round and a plain open pass.
+	 *
+	 * @return void
+	 */
+	public function testARevoteOfARoundOnAnotherSubjectIsRefused(): void {
+		$this->objects = [
+			'motion-1'    => ['decisionType' => 'motion', 'meeting' => 'meeting-1'],
+			'round-same'  => ['relations' => [['schema' => 'motion', 'id' => 'motion-1']]],
+			'round-other' => ['relations' => [['schema' => 'motion', 'id' => 'motion-2']]],
+		];
+		$guard = $this->guard();
+		$open  = ['meetingId' => 'meeting-1', 'motionId' => 'motion-1', 'subjectType' => 'motion'];
+
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => '']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => 'round-same']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => 'round-gone']));
+
+		$refusal = $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => 'round-other']);
+		self::assertSame(expected: 403, actual: $refusal->getStatus());
+		self::assertSame(expected: ['message' => 'The revoted round is not a round on this motion'], actual: $refusal->getData());
+	}//end testARevoteOfARoundOnAnotherSubjectIsRefused()
 }//end class

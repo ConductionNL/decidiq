@@ -221,22 +221,34 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function confidentialItem(string $itemId): ?array {
+		$item = $this->itemById(itemId: $itemId);
+		if ($item === null || ($item['public'] ?? true) !== false) {
+			return null;
+		}
+
+		return $item;
+	}//end confidentialItem()
+
+	/**
+	 * The agenda item with this id, uuid or slug, or null.
+	 *
+	 * @param string $itemId The id, uuid or slug.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function itemById(string $itemId): ?array {
 		if ($itemId === '') {
 			return null;
 		}
 
 		foreach ($this->rows(schema: 'agenda-item', filters: []) as $item) {
 			if (in_array($itemId, self::idsOf(row: $item), true) === true) {
-				if (($item['public'] ?? true) !== false) {
-					return null;
-				}
-
 				return $item;
 			}
 		}
 
 		return null;
-	}//end confidentialItem()
+	}//end itemById()
 
 	/**
 	 * The papers that belong to an item.
@@ -366,6 +378,17 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 			return [];
 		}
 
+		return $this->arrays(found: $found);
+	}//end rows()
+
+	/**
+	 * The rows of a result as arrays; anything that is no row is left out.
+	 *
+	 * @param mixed $found The result of a find.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function arrays(mixed $found): array {
 		$rows = [];
 		foreach (($found['results'] ?? $found) as $row) {
 			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
@@ -378,5 +401,5 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 		}
 
 		return $rows;
-	}//end rows()
+	}//end arrays()
 }//end class

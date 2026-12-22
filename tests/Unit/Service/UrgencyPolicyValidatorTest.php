@@ -113,4 +113,13 @@ class UrgencyPolicyValidatorTest extends TestCase {
 		self::assertSame(['urgencyPolicy must be an object.'], self::faults('chair'));
 		self::assertSame(['urgencyPolicy must be an object.'], self::faults(['chair']));
 	}
+
+	public function testBoundsAreWholeHoursFromZeroUp(): void {
+		$fault = 'urgencyPolicy.responseDeadlineHours must be {min, max} in whole hours, 0 or more.';
+		self::assertSame([], self::faults(self::policy(['responseDeadlineHours' => ['min' => 0, 'max' => 0]])), 'zero is a whole hour count');
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => ['min' => 1, 'max' => '72']])));
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => ['min' => -1, 'max' => 72]])));
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => ['min' => 1, 'max' => -2]])));
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => 'soon'])));
+	}
 }

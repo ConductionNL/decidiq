@@ -188,27 +188,63 @@ class PublicationRepository {
 		}
 
 		try {
-			$source ??= $this->decisionRow(sourceId: $sourceId);
-			if ($source === null) {
-				return;
-			}
-
-			$source['isPublished'] = 'internal';
-			if ($publishedAt !== null) {
-				$source['isPublished'] = 'public';
-			}
-
-			$source['publishedAt'] = $publishedAt;
-
-			$this->objectService()->saveObject(
-				object: $source,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $sourceId)
-			);
+			$this->saveStamped(sourceId: $sourceId, source: $source, publishedAt: $publishedAt);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: failed to stamp source published state', ['exception' => $e->getMessage()]);
 		}//end try
 
 	}//end markSourcePublished()
+
+	/**
+	 * Save the decision with its publication state; nothing happens when it no longer exists.
+	 *
+	 * @param string                   $sourceId    UUID of the decision.
+	 * @param array<string,mixed>|null $source      Resolved source data, re-fetched when null.
+	 * @param string|null              $publishedAt Publication timestamp, or null to unpublish.
+	 *
+	 * @return void
+	 */
+	private function saveStamped(string $sourceId, ?array $source, ?string $publishedAt): void {
+		$source = $this->sourceOrRow(sourceId: $sourceId, source: $source);
+		if ($source === null) {
+			return;
+		}
+
+		$this->objectService()->saveObject(
+			object: $this->withPublication(source: $source, publishedAt: $publishedAt),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $sourceId)
+		);
+	}//end saveStamped()
+
+	/**
+	 * The resolved source, or the decision re-fetched when none was given.
+	 *
+	 * @param string              $sourceId UUID of the decision.
+	 * @param array<string,mixed>|null $source Resolved source data, if any.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function sourceOrRow(string $sourceId, ?array $source): ?array {
+		return ($source ?? $this->decisionRow(sourceId: $sourceId));
+	}//end sourceOrRow()
+
+	/**
+	 * The source stamped public with its timestamp, or internal when there is none.
+	 *
+	 * @param array<string,mixed> $source      The decision data.
+	 * @param string|null         $publishedAt Publication timestamp, or null to unpublish.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function withPublication(array $source, ?string $publishedAt): array {
+		$source['isPublished'] = 'internal';
+		if ($publishedAt !== null) {
+			$source['isPublished'] = 'public';
+		}
+
+		$source['publishedAt'] = $publishedAt;
+		return $source;
+	}//end withPublication()
 
 	/**
 	 * Re-fetch a decision's data, or null when it no longer exists.

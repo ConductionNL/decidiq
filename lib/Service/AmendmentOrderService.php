@@ -451,20 +451,36 @@ class AmendmentOrderService {
 	 */
 	private function relationId(mixed $relations, string $schema): ?string {
 		foreach ($relations as $relation) {
-			if (is_array($relation) === false || ($relation['schema'] ?? '') !== $schema) {
-				continue;
-			}
-
-			// The `??` chain ends in `''`, so `$id` is never null and the
-			// `!== null` this replaces could never be reached as false.
-			$id = ($relation['id'] ?? $relation['uuid'] ?? '');
-			if ($id !== '') {
-				return (string)$id;
+			$id = $this->idOfRelation(relation: $relation, schema: $schema);
+			if ($id !== null) {
+				return $id;
 			}
 		}
 
 		return null;
 	}//end relationId()
+
+	/**
+	 * The id of a relation entry of the given schema, or null when it is another schema or has none.
+	 *
+	 * @param mixed  $relation One relations entry
+	 * @param string $schema   The schema slug to look for
+	 *
+	 * @return string|null The related id, or null
+	 */
+	private function idOfRelation(mixed $relation, string $schema): ?string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== $schema) {
+			return null;
+		}
+
+		// The `??` chain ends in `''`, so `$id` is never null.
+		$id = ($relation['id'] ?? $relation['uuid'] ?? '');
+		if ($id !== '') {
+			return (string)$id;
+		}
+
+		return null;
+	}//end idOfRelation()
 
 	/**
 	 * Cast a relation identifier to a string, or null when it is absent.

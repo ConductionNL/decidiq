@@ -200,20 +200,26 @@ class ConfidentialityLifter {
 			);
 		}
 
-		$conditions = ($params['liftingConditions'] ?? null);
-		if (is_string($conditions) === true) {
-			$conditions = trim($conditions);
-		}
-
-		if (is_string($conditions) === false || $conditions === '') {
-			$conditions = null;
-		}
-
 		return [
 			'dissolutionDecision' => trim($decision),
-			'liftingConditions'   => $conditions,
+			'liftingConditions'   => self::trimmedOrNull(value: ($params['liftingConditions'] ?? null)),
 		];
 	}//end request()
+
+	/**
+	 * A string trimmed, or null when it is not a string or nothing is left.
+	 *
+	 * @param mixed $value Any value.
+	 *
+	 * @return string|null The trimmed text, or null.
+	 */
+	private static function trimmedOrNull(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return trim($value);
+	}//end trimmedOrNull()
 
 	/**
 	 * Refuse a restriction that is no longer active, or one whose ground needs ratification first.
@@ -236,6 +242,22 @@ class ConfidentialityLifter {
 			return;
 		}
 
+		if ($this->groundNeedsRatification(restriction: $restriction) === true) {
+			throw new ConfidentialityImposeRefusedException(
+				message: 'This ground needs ratification by the body before the restriction can be lifted.',
+				status: Http::STATUS_CONFLICT
+			);
+		}
+	}//end requireLiftable()
+
+	/**
+	 * Whether the restriction's ground cannot be lifted without ratification; an unreadable ground counts as yes.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 *
+	 * @return bool
+	 */
+	private function groundNeedsRatification(array $restriction): bool {
 		// Read as the system and fail closed, as LiftAfterRatificationGuard does on the save.
 		try {
 			$ground = $this->load(id: (string)($restriction['ground'] ?? ''), schema: 'confidentiality-ground', asCaller: false);
@@ -243,13 +265,8 @@ class ConfidentialityLifter {
 			$ground = null;
 		}
 
-		if ($ground === null || ($ground['requiresRatification'] ?? true) !== false) {
-			throw new ConfidentialityImposeRefusedException(
-				message: 'This ground needs ratification by the body before the restriction can be lifted.',
-				status: Http::STATUS_CONFLICT
-			);
-		}
-	}//end requireLiftable()
+		return $ground === null || ($ground['requiresRatification'] ?? true) !== false;
+	}//end groundNeedsRatification()
 
 	/**
 	 * Refuse a lifting decision that does not exist.

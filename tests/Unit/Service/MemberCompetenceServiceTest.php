@@ -364,6 +364,23 @@ class MemberCompetenceServiceTest extends TestCase {
 	}//end testTheSameLevelKeepsTheConfirmation()
 
 	/**
+	 * A save that names no level keeps the level held, and with it the confirmation.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutALevelKeepsTheHeldLevel(): void {
+		$this->store['member-competence'][self::MARKS_WATER] += ['confirmedBy' => 'janneke', 'confirmedAt' => '2026-09-01T10:00:00+00:00'];
+		$this->uid = 'mark';
+
+		$this->service()->record(data: ['note' => 'Only the note changes'], id: self::MARKS_WATER);
+
+		[, $object] = $this->lastSave();
+		self::assertSame('expert', $object['level']);
+		self::assertSame('janneke', $object['confirmedBy']);
+		self::assertSame('Only the note changes', $object['note']);
+	}//end testASaveWithoutALevelKeepsTheHeldLevel()
+
+	/**
 	 * A member records their own competence, unconfirmed; another member
 	 * cannot record one for them; a signatory can.
 	 *

@@ -431,24 +431,46 @@ class VotingRoundCloser {
 	 */
 	private function subjectOf(array $round): ?array {
 		foreach (($round['relations'] ?? []) as $rel) {
-			$relSchema = ($rel['schema'] ?? '');
-			if ($relSchema !== 'motion' && $relSchema !== 'amendment') {
+			if (self::isSubjectRelation(rel: $rel) === false) {
 				continue;
 			}
 
-			$subjectId = ($rel['id'] ?? null);
-			if ($subjectId === null) {
-				return null;
-			}
-
-			return [
-				'type' => $relSchema,
-				'id' => (string)$subjectId,
-			];
+			return self::subjectFrom(rel: $rel);
 		}
 
 		return null;
 	}//end subjectOf()
+
+	/**
+	 * Whether a relation entry points at a motion or an amendment.
+	 *
+	 * @param mixed $rel One relation entry.
+	 *
+	 * @return bool
+	 */
+	private static function isSubjectRelation(mixed $rel): bool {
+		$relSchema = ($rel['schema'] ?? '');
+		return $relSchema === 'motion' || $relSchema === 'amendment';
+	}//end isSubjectRelation()
+
+	/**
+	 * The subject a motion or amendment relation names, or null when it names no id.
+	 *
+	 * @param mixed $rel A motion or amendment relation entry.
+	 *
+	 * @return array{type: string, id: string}|null
+	 */
+	private static function subjectFrom(mixed $rel): ?array {
+		$subjectId = ($rel['id'] ?? null);
+		if ($subjectId === null) {
+			return null;
+		}
+
+		return [
+			'type' => $rel['schema'],
+			'id' => (string)$subjectId,
+		];
+	}//end subjectFrom()
 
 	/**
 	 * Trigger ORI publication, attaching any failure to the round data.

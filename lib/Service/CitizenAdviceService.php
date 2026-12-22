@@ -122,6 +122,21 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	public function open(string $motionId): array {
 		$motion = $this->motion(motionId: $motionId);
 
+		$this->assertMayOpen(motion: $motion);
+
+		return $this->patch(motionId: $motionId, data: ['citizenVotingStatus' => self::STATUS_OPEN]);
+	}//end open()
+
+	/**
+	 * Refuse to open an advisory vote on a motion that is not public, not open to residents, or already opened or closed.
+	 *
+	 * @param array<string, mixed> $motion The motion.
+	 *
+	 * @return void
+	 *
+	 * @throws ParticipationValidationException When the advisory vote may not be opened.
+	 */
+	private function assertMayOpen(array $motion): void {
 		if (($motion['isPublished'] ?? null) !== 'public') {
 			throw new ParticipationValidationException(message: $this->translate(text: 'The motion must be published before residents can give their advice'));
 		}
@@ -134,6 +149,19 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 			throw new ParticipationValidationException(message: $this->translate(text: 'An advisory vote by residents supports the simple method only'));
 		}
 
+		$this->assertNotOpenedYet(motion: $motion);
+	}//end assertMayOpen()
+
+	/**
+	 * Refuse to open an advisory vote that is already open or has closed.
+	 *
+	 * @param array<string, mixed> $motion The motion.
+	 *
+	 * @return void
+	 *
+	 * @throws ParticipationValidationException When the advisory vote is open or closed.
+	 */
+	private function assertNotOpenedYet(array $motion): void {
 		$status = $this->status(motion: $motion);
 		if ($status === self::STATUS_OPEN) {
 			throw new ParticipationValidationException(message: $this->translate(text: 'The advisory vote on this motion is already open'));
@@ -142,9 +170,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 		if ($status === self::STATUS_CLOSED) {
 			throw new ParticipationValidationException(message: $this->translate(text: 'The advisory vote on this motion has closed and cannot open again'));
 		}
-
-		return $this->patch(motionId: $motionId, data: ['citizenVotingStatus' => self::STATUS_OPEN]);
-	}//end open()
+	}//end assertNotOpenedYet()
 
 	/**
 	 * Close the advisory vote on a motion and store its counts.

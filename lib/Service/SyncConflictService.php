@@ -250,13 +250,7 @@ class SyncConflictService {
 	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function openConflictToResolve(string $id, string $resolution, mixed $mergedValue): array {
-		if (array_key_exists($resolution, self::RESOLUTIONS) === false) {
-			throw new SyncConflictRefusedException(message: 'Choose local, external or merged.');
-		}
-
-		if ($resolution === 'merged' && in_array($mergedValue, [null, ''], true) === true) {
-			throw new SyncConflictRefusedException(message: 'Enter the merged value.');
-		}
+		$this->assertResolution(resolution: $resolution, mergedValue: $mergedValue);
 
 		$conflict = $this->read(schema: 'sync-conflict', id: $id);
 		if ($conflict === null) {
@@ -269,6 +263,26 @@ class SyncConflictService {
 
 		return $conflict;
 	}//end openConflictToResolve()
+
+	/**
+	 * Refuse a resolution that is unknown, or a merge without a merged value.
+	 *
+	 * @param string $resolution  The chosen resolution.
+	 * @param mixed  $mergedValue The merged value, when the resolution is a merge.
+	 *
+	 * @return void
+	 *
+	 * @throws SyncConflictRefusedException When the resolution cannot be applied.
+	 */
+	private function assertResolution(string $resolution, mixed $mergedValue): void {
+		if (array_key_exists($resolution, self::RESOLUTIONS) === false) {
+			throw new SyncConflictRefusedException(message: 'Choose local, external or merged.');
+		}
+
+		if ($resolution === 'merged' && in_array($mergedValue, [null, ''], true) === true) {
+			throw new SyncConflictRefusedException(message: 'Enter the merged value.');
+		}
+	}//end assertResolution()
 
 	/**
 	 * Whether the user may report and resolve conflicts.

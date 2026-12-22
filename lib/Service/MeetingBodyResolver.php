@@ -42,17 +42,33 @@ class MeetingBodyResolver {
 	 */
 	public function resolveBodyId(array $meetingData): ?string {
 		foreach ($this->collectBodyIdCandidates(meetingData: $meetingData) as $value) {
-			if (is_array($value) === true) {
-				$value = ($value['id'] ?? ($value[0] ?? null));
-			}
-
-			if (is_string($value) === true && $value !== '') {
-				return $value;
+			$id = $this->idOf(value: $value);
+			if ($id !== null) {
+				return $id;
 			}
 		}
 
 		return null;
 	}//end resolveBodyId()
+
+	/**
+	 * The body id a candidate holds: the string itself, or the id of a relation entry; null when empty.
+	 *
+	 * @param mixed $value A raw governance-body reference.
+	 *
+	 * @return string|null
+	 */
+	private function idOf(mixed $value): ?string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? ($value[0] ?? null));
+		}
+
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end idOf()
 
 	/**
 	 * Collect the raw governance-body references a meeting may carry.

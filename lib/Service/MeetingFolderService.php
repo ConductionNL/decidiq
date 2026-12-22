@@ -91,15 +91,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 		}
 
 		try {
-			$segments = $this->folderSegments(meeting: $meeting, ids: ['title' => $title, 'uuid' => $uuid]);
-
-			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
-
-			$path = (new MeetingFileTree())->createPath(fileService: $fileService, segments: $segments);
-
-			foreach (self::SUBFOLDERS as $subfolder) {
-				$fileService->createFolder($path . '/' . $subfolder);
-			}
+			$path = $this->createTree(meeting: $meeting, title: $title, uuid: $uuid);
 
 			$this->logger->info('Decidiq: meeting folder tree ensured', ['path' => $path, 'meetingId' => $uuid]);
 			return $path;
@@ -113,6 +105,27 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 		}//end try
 
 	}//end ensureMeetingFolders()
+
+	/**
+	 * Create the meeting's folder and its subfolders.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param string               $title   The meeting title
+	 * @param string               $uuid    The meeting id
+	 *
+	 * @return string The meeting folder path
+	 */
+	private function createTree(array $meeting, string $title, string $uuid): string {
+		$segments    = $this->folderSegments(meeting: $meeting, ids: ['title' => $title, 'uuid' => $uuid]);
+		$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
+
+		$path = (new MeetingFileTree())->createPath(fileService: $fileService, segments: $segments);
+		foreach (self::SUBFOLDERS as $subfolder) {
+			$fileService->createFolder($path . '/' . $subfolder);
+		}
+
+		return $path;
+	}//end createTree()
 
 	/**
 	 * The path segments of a meeting's folder: Decidesk, the body, then date and title.

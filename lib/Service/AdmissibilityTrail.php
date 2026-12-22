@@ -86,11 +86,23 @@ class AdmissibilityTrail {
 				continue;
 			}
 
-			if ($newest === null || strcmp((string)($action['recordedAt'] ?? ''), (string)($newest['recordedAt'] ?? '')) >= 0) {
+			if (self::isNewest(action: $action, newest: $newest) === true) {
 				$newest = $action;
 			}
 		}
 
 		return $newest;
 	}//end newestVerdictAction()
+
+	/**
+	 * Whether an action was recorded at or after the newest one so far.
+	 *
+	 * @param array<string, mixed>      $action The action.
+	 * @param array<string, mixed>|null $newest The newest action so far, if any.
+	 *
+	 * @return bool
+	 */
+	private static function isNewest(array $action, ?array $newest): bool {
+		return $newest === null || strcmp((string)($action['recordedAt'] ?? ''), (string)($newest['recordedAt'] ?? '')) >= 0;
+	}//end isNewest()
 }//end class
