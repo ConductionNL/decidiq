@@ -168,34 +168,49 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	public function requireParticipant(string $minutesId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {
-			return new JSONResponse(
-				['message' => 'Unauthenticated.'],
-				Http::STATUS_UNAUTHORIZED
-			);
+			return self::refusal(message: 'Unauthenticated.', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return null;
 		}
 
+		return $this->participantRefusal(minutesId: $minutesId, userId: $userId);
+
+	}//end requireParticipant()
+
+	/**
+	 * Refuse a user who is not a participant of the minutes' meeting.
+	 *
+	 * @param string $minutesId UUID of the Minutes object
+	 * @param string $userId    The Nextcloud user
+	 *
+	 * @return JSONResponse|null A 403 response, or null when the user may proceed
+	 */
+	private function participantRefusal(string $minutesId, string $userId): ?JSONResponse {
 		$meetingId = $this->resolveMeetingId(minutesId: $minutesId);
 		if ($meetingId === null) {
-			return new JSONResponse(
-				['message' => 'Forbidden: could not resolve meeting for authorisation.'],
-				Http::STATUS_FORBIDDEN
-			);
+			return self::forbidden(message: 'Forbidden: could not resolve meeting for authorisation.');
 		}
 
 		if ($this->participantResolver->isParticipant(meetingId: $meetingId, nextcloudUid: $userId) === true) {
 			return null;
 		}
 
-		return new JSONResponse(
-			['message' => 'Forbidden: meeting participation required to suggest corrections.'],
-			Http::STATUS_FORBIDDEN
-		);
+		return self::forbidden(message: 'Forbidden: meeting participation required to suggest corrections.');
+	}//end participantRefusal()
 
-	}//end requireParticipant()
+	/**
+	 * A refusal response with the given status.
+	 *
+	 * @param string $message The message
+	 * @param int    $status  The HTTP status
+	 *
+	 * @return JSONResponse
+	 */
+	private static function refusal(string $message, int $status): JSONResponse {
+		return new JSONResponse(['message' => $message], $status);
+	}//end refusal()
 
 	/**
 	 * Resolve the linked meeting UUID from a Minutes record.

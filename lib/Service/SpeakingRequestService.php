@@ -255,15 +255,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		$policy    = $this->policies->policyOf(bodyId: $bodyId);
 		$itemId    = $this->checkAgendaItem(policy: $policy, meetingId: $meetingId, itemId: trim((string)($input['agendaItem'] ?? '')));
 
-		$topic = $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS);
-		if (trim((string)($topic['speakerName'] ?? '')) === '' || trim((string)($topic['topicText'] ?? '')) === '') {
-			throw new SpeakingRequestRefusedException(
-				message: $this->translate(text: 'A speaking request needs the speaker\'s name and the topic.'),
-				status: 400
-			);
-		}
-
-		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->policies->defaultMinutes(policy: $policy));
+		$topic = $this->requireTopic(topic: $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS), policy: $policy);
 
 		$late = $this->policies->deadlinePassed(meeting: $meeting, policy: $policy);
 		if ($late === true && $deadline === RegistrationDeadline::Enforced) {
@@ -280,16 +272,53 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 			'contactDetails' => $this->pick(value: ($input['contactDetails'] ?? []), keys: self::CONTACT_KEYS),
 			'lifecycle'      => 'registered',
 		];
-		if ($itemId !== null) {
-			$request['agendaItem'] = $itemId;
-		}
-
-		if ($late === true) {
-			$request['registeredAfterDeadline'] = true;
-		}
+		$request += $this->optionalFlags(itemId: $itemId, late: $late);
 
 		return $this->write(request: $request);
 	}//end register()
+
+	/**
+	 * The topic with its speaking time filled in; refuses a topic without speaker or text.
+	 *
+	 * @param array<string, mixed> $topic  The picked topic fields.
+	 * @param array<string, mixed> $policy The body's policy.
+	 *
+	 * @return array<string, mixed> The topic.
+	 *
+	 * @throws SpeakingRequestRefusedException When the speaker's name or the topic is missing.
+	 */
+	private function requireTopic(array $topic, array $policy): array {
+		if (trim((string)($topic['speakerName'] ?? '')) === '' || trim((string)($topic['topicText'] ?? '')) === '') {
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'A speaking request needs the speaker\'s name and the topic.'),
+				status: 400
+			);
+		}
+
+		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->policies->defaultMinutes(policy: $policy));
+		return $topic;
+	}//end requireTopic()
+
+	/**
+	 * The request fields that are only set when they apply.
+	 *
+	 * @param string|null $itemId The agenda item, if any.
+	 * @param bool        $late   Whether it registered after the deadline.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function optionalFlags(?string $itemId, bool $late): array {
+		$flags = [];
+		if ($itemId !== null) {
+			$flags['agendaItem'] = $itemId;
+		}
+
+		if ($late === true) {
+			$flags['registeredAfterDeadline'] = true;
+		}
+
+		return $flags;
+	}//end optionalFlags()
 
 	/**
 	 * Approve a registered request with a speaking time and a place in the order.

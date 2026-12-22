@@ -69,44 +69,56 @@ class ActionItemExtractionService {
 	 */
 	public function extractFromContent(string $content, array $knownParticipants = []): array {
 		$candidates = [];
-		$lines = explode("\n", $content);
-
-		foreach ($lines as $line) {
-			$line = trim($line);
-
-			if (empty($line) === true) {
-				continue;
-			}
-
-			// Pattern 1: Marker at start (Actie:, AI:, Taak:, Actiepunt:).
-			if (preg_match('/^(Actie|AI|Taak|Actiepunt|Action|Task):\s*(.+)$/i', $line, $matches) === 1) {
-				$title = trim($matches[2]);
-				$assignee = $this->extractAssigneeFromLine(line: $line, knownParticipants: $knownParticipants);
-
+		foreach (explode("\n", $content) as $line) {
+			$title = $this->actionTitleOf(line: trim($line));
+			if ($title !== null) {
 				$candidates[] = [
-					'title' => $title,
-					'suggestedAssignee' => $assignee,
+					'title'             => $title,
+					'suggestedAssignee' => $this->extractAssigneeFromLine(line: trim($line), knownParticipants: $knownParticipants),
 				];
-				continue;
 			}
-
-			// Pattern 2: Dutch action phrases.
-			if (preg_match('/(wordt verzocht|zal worden|is toegezegd|dient te|moet)/i', $line) === 1) {
-				// Extract a reasonable title from the line.
-				$title = $this->extractTitleFromPhrase(line: $line);
-				if (empty($title) === false) {
-					$assignee = $this->extractAssigneeFromLine(line: $line, knownParticipants: $knownParticipants);
-
-					$candidates[] = [
-						'title' => $title,
-						'suggestedAssignee' => $assignee,
-					];
-				}
-			}
-		}//end foreach
+		}
 
 		return $candidates;
 	}//end extractFromContent()
+
+	/**
+	 * The action title a line carries, or null when the line is no action item.
+	 *
+	 * A line is an action item when it starts with a marker (Actie:, AI:, Taak:, Actiepunt:, Action:,
+	 * Task:) or holds a Dutch action phrase from which a title can be taken.
+	 *
+	 * @param string $line The trimmed line.
+	 *
+	 * @return string|null The title.
+	 */
+	private function actionTitleOf(string $line): ?string {
+		if (preg_match('/^(Actie|AI|Taak|Actiepunt|Action|Task):\s*(.+)$/i', $line, $matches) === 1) {
+			return trim($matches[2]);
+		}
+
+		return $this->phraseTitleOf(line: $line);
+	}//end actionTitleOf()
+
+	/**
+	 * The title taken from a line holding a Dutch action phrase, or null.
+	 *
+	 * @param string $line The trimmed line.
+	 *
+	 * @return string|null The title.
+	 */
+	private function phraseTitleOf(string $line): ?string {
+		if (preg_match('/(wordt verzocht|zal worden|is toegezegd|dient te|moet)/i', $line) !== 1) {
+			return null;
+		}
+
+		$title = $this->extractTitleFromPhrase(line: $line);
+		if (empty($title) === true) {
+			return null;
+		}
+
+		return $title;
+	}//end phraseTitleOf()
 
 	/**
 	 * Save extracted action items after user confirmation.

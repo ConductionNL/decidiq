@@ -207,12 +207,7 @@ class ShortenedNoticeService {
 		}
 
 		foreach ($decisions as $decision) {
-			$row = $decision;
-			if (is_object($decision) === true && method_exists($decision, 'jsonSerialize') === true) {
-				$row = $decision->jsonSerialize();
-			}
-
-			$reason = trim((string)(((array)$row)['urgencyReason'] ?? ''));
+			$reason = self::reasonOf(decision: $decision);
 			if ($reason !== '') {
 				return $reason;
 			}
@@ -220,4 +215,20 @@ class ShortenedNoticeService {
 
 		return '';
 	}//end urgencyReasonOn()
+
+	/**
+	 * The urgency reason of one decision row or entity, trimmed; '' when it has none.
+	 *
+	 * @param mixed $decision The decision row or entity.
+	 *
+	 * @return string The reason.
+	 */
+	private static function reasonOf(mixed $decision): string {
+		$row = $decision;
+		if (is_object($decision) === true && method_exists($decision, 'jsonSerialize') === true) {
+			$row = $decision->jsonSerialize();
+		}
+
+		return trim((string)(((array)$row)['urgencyReason'] ?? ''));
+	}//end reasonOf()
 }//end class
