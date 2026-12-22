@@ -128,19 +128,29 @@ class TranscriptionSourceResolver {
 			return [];
 		}
 
+		return $this->audioIn(folderNode: $folderNode, meetingPath: $meetingPath);
+	}//end listMeetingFolderAudio()
+
+	/**
+	 * The audio files in a meeting folder, as uploaded-file sources; a failed listing yields what was read so far.
+	 *
+	 * @param object $folderNode   The meeting folder.
+	 * @param string $meetingPath  The meeting folder path.
+	 *
+	 * @return array<int, array<string, string>> One source per audio file.
+	 */
+	private function audioIn(object $folderNode, string $meetingPath): array {
 		$sources = [];
 		try {
 			foreach ($folderNode->getDirectoryListing() as $node) {
 				$name = (string)$node->getName();
-				if ($this->isAudioFile(fileName: $name) === false) {
-					continue;
+				if ($this->isAudioFile(fileName: $name) === true) {
+					$sources[] = [
+						'type' => 'uploaded-file',
+						'path' => $meetingPath . '/' . $name,
+						'name' => $name,
+					];
 				}
-
-				$sources[] = [
-					'type' => 'uploaded-file',
-					'path' => $meetingPath . '/' . $name,
-					'name' => $name,
-				];
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -150,7 +160,7 @@ class TranscriptionSourceResolver {
 		}
 
 		return $sources;
-	}//end listMeetingFolderAudio()
+	}//end audioIn()
 
 	/**
 	 * Best-effort discovery of Talk call recordings for the meeting.
