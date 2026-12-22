@@ -139,11 +139,7 @@ class PaperText {
 		$part  = '';
 		foreach ($texts as $text) {
 			foreach (mb_str_split($text, self::PART_LENGTH) as $piece) {
-				$joined = $piece;
-				if ($part !== '') {
-					$joined = $part . "\n\n" . $piece;
-				}
-
+				$joined = self::joinPiece(part: $part, piece: $piece);
 				if (mb_strlen($joined) <= self::PART_LENGTH) {
 					$part = $joined;
 					continue;
@@ -160,6 +156,22 @@ class PaperText {
 
 		return $parts;
 	}//end packParts()
+
+	/**
+	 * The piece appended to the part so far, blank-line separated when the part is not empty.
+	 *
+	 * @param string $part  The part so far.
+	 * @param string $piece The piece to append.
+	 *
+	 * @return string
+	 */
+	private static function joinPiece(string $part, string $piece): string {
+		if ($part === '') {
+			return $piece;
+		}
+
+		return $part . "\n\n" . $piece;
+	}//end joinPiece()
 
 	/**
 	 * The non-empty chunk texts of the paper, after OpenRegister extracted it.

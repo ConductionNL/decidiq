@@ -142,14 +142,31 @@ class GoverningDocumentSuccession {
 			$id        = self::idOf(value: $version);
 			$document  = self::idOf(value: ($version['document'] ?? null));
 			$effective = substr((string)($version['effectiveDate'] ?? ''), 0, 10);
-			$usable    = ($version['status'] ?? null) === self::IN_EFFECT && $id !== '' && $document !== '' && strlen($effective) === 10;
-			if ($usable === true) {
+			if (self::isDated(version: $version, id: $id, document: $document, effective: $effective) === true) {
 				$dated[$document][$id] = $effective;
 			}
 		}
 
 		return $dated;
 	}//end datedByDocument()
+
+	/**
+	 * Whether a version is in effect and carries an id, a document and a full date.
+	 *
+	 * @param array<string, mixed> $version   The version row.
+	 * @param string               $id        The version id.
+	 * @param string               $document  The document id.
+	 * @param string               $effective The effective date, Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private static function isDated(array $version, string $id, string $document, string $effective): bool {
+		if (($version['status'] ?? null) !== self::IN_EFFECT) {
+			return false;
+		}
+
+		return $id !== '' && $document !== '' && strlen($effective) === 10;
+	}//end isDated()
 
 	/**
 	 * An id: a plain string, or the id an object carries.

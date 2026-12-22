@@ -79,7 +79,7 @@ class PaperLocator {
 			return null;
 		}
 
-		if ($this->recordsPaper(data: $data, fileId: $fileId) === false && self::inObjectFolder(file: $file, objectId: $objectId) === false) {
+		if ($this->belongsTo(data: $data, file: $file, objectId: $objectId, fileId: $fileId) === false) {
 			return null;
 		}
 
@@ -89,6 +89,24 @@ class PaperLocator {
 
 		return ['meeting' => $data, 'agendaItemId' => null, 'file' => $file, 'fileId' => $fileId];
 	}//end locate()
+
+	/**
+	 * Whether the object records the paper or the paper sits in the object's folder.
+	 *
+	 * @param array<string, mixed> $data     The object's data
+	 * @param File                 $file     The paper
+	 * @param string               $objectId The object's id
+	 * @param int                  $fileId   The paper's file id
+	 *
+	 * @return bool
+	 */
+	private function belongsTo(array $data, File $file, string $objectId, int $fileId): bool {
+		if ($this->recordsPaper(data: $data, fileId: $fileId) === true) {
+			return true;
+		}
+
+		return self::inObjectFolder(file: $file, objectId: $objectId) === true;
+	}//end belongsTo()
 
 	/**
 	 * The meeting of an agenda item the caller may read, or an empty meeting.

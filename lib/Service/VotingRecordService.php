@@ -277,13 +277,24 @@ class VotingRecordService implements VotingRecordServiceInterface {
 			}
 		}
 
+		return $this->participantParty(participant: $participant);
+	}//end partyAt()
+
+	/**
+	 * The party a participant record names, or null when it names none.
+	 *
+	 * @param string $participant The participant id
+	 *
+	 * @return string|null
+	 */
+	private function participantParty(string $participant): ?string {
 		$party = trim((string)($this->context->object(schema: 'participant', id: $participant)['party'] ?? ''));
 		if ($party === '') {
 			return null;
 		}
 
 		return $party;
-	}//end partyAt()
+	}//end participantParty()
 
 	/**
 	 * The party a person's membership of a body names on a date, or null.
