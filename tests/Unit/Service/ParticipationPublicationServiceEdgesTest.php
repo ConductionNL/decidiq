@@ -505,4 +505,21 @@ class ParticipationPublicationServiceEdgesTest extends TestCase {
 		$this->makeService()->publishEvaluationResults(evaluationId: 'be-1');
 
 	}//end testAnOpenEvaluationIsNotPublished()
-}//end class
+
+	/**
+	 * A governance body stored directly on the object is used; a blank or non-string one is not.
+	 *
+	 * @return void
+	 */
+	public function testFlatGovernanceBodyIsUsedOnlyWhenNonBlank(): void {
+		$method = new \ReflectionMethod(ParticipationPublicationService::class, 'resolveGovernanceBodyId');
+		$service = $this->makeService();
+
+		$this->assertSame(expected: 'gb-flat', actual: $method->invoke($service, ['governanceBody' => 'gb-flat']));
+		$this->assertNull(actual: $method->invoke($service, ['governanceBody' => '']));
+		$this->assertNull(actual: $method->invoke($service, ['governanceBody' => 42]));
+		$this->assertNull(actual: $method->invoke($service, []));
+
+	}//end testFlatGovernanceBodyIsUsedOnlyWhenNonBlank()
+
+}
