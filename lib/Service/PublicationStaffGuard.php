@@ -206,6 +206,18 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 			return $this->incomingDocumentMeetingId(sourceId: $sourceId);
 		}
 
+		return $this->meetingIdOfSource(sourceType: $sourceType, sourceId: $sourceId);
+	}//end resolveMeetingId()
+
+	/**
+	 * The meeting UUID a decision or minutes source points at.
+	 *
+	 * @param string $sourceType The source type (minutes, else decision).
+	 * @param string $sourceId The source object id.
+	 *
+	 * @return string|null
+	 */
+	private function meetingIdOfSource(string $sourceType, string $sourceId): ?string {
 		$schema = 'decision';
 		if ($sourceType === 'minutes') {
 			$schema = 'minutes';
@@ -217,7 +229,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 		}
 
 		return self::meetingIdOf(data: $entity->jsonSerialize());
-	}//end resolveMeetingId()
+	}//end meetingIdOfSource()
 
 	/**
 	 * The meeting UUID a decision or minutes object points at, from its relations map or its own field.

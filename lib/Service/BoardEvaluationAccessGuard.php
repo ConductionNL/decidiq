@@ -114,17 +114,7 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->groupManager->isAdmin($userId) === true) {
-			return null;
-		}
-
-		$evaluation = $this->findEvaluation(evaluationId: $evaluationId);
-		if ($evaluation === null) {
-			// Not this guard's 404 to raise — let the action answer.
-			return null;
-		}
-
-		if ($this->isChairOrSecretary(evaluation: $evaluation, userId: $userId) === true) {
+		if ($this->groupManager->isAdmin($userId) === true || $this->mayAct(evaluationId: $evaluationId, userId: $userId) === true) {
 			return null;
 		}
 
@@ -133,6 +123,23 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 			Http::STATUS_FORBIDDEN
 		);
 	}//end requireChairOrSecretary()
+
+	/**
+	 * Whether the user is chair or secretary of the evaluation's body; an unknown evaluation is the action's 404 to raise, so it passes.
+	 *
+	 * @param string $evaluationId The evaluation id.
+	 * @param string $userId The user id.
+	 *
+	 * @return bool
+	 */
+	private function mayAct(string $evaluationId, string $userId): bool {
+		$evaluation = $this->findEvaluation(evaluationId: $evaluationId);
+		if ($evaluation === null) {
+			return true;
+		}
+
+		return $this->isChairOrSecretary(evaluation: $evaluation, userId: $userId) === true;
+	}//end mayAct()
 
 	/**
 	 * Require membership of the evaluating body (any role), its chair or

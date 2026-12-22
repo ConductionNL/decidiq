@@ -481,23 +481,36 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 		}
 
 		$latest = end($history);
-		if (is_array($latest) === false) {
+		if (is_array($latest) === false || ($latest['author'] ?? '') === $currentAuthor) {
 			return false;
 		}
 
-		$latestTimestamp = ($latest['timestamp'] ?? null);
-		if (($latest['author'] ?? '') === $currentAuthor || $latestTimestamp === null) {
-			return false;
-		}
-
-		try {
-			$latestTime = new DateTimeImmutable((string)$latestTimestamp);
-		} catch (Throwable $e) {
+		$latestTime = $this->timeOf(value: ($latest['timestamp'] ?? null));
+		if ($latestTime === null) {
 			return false;
 		}
 
 		return ((new DateTimeImmutable())->getTimestamp() - $latestTime->getTimestamp()) <= 300;
 	}//end isConcurrentForeignEdit()
+
+	/**
+	 * The moment a history entry was written, or null when it has no readable timestamp.
+	 *
+	 * @param mixed $value The raw timestamp.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function timeOf(mixed $value): ?DateTimeImmutable {
+		if ($value === null) {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable((string)$value);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end timeOf()
 
 	/**
 	 * The index and opening snippet of the first paragraph that differs.

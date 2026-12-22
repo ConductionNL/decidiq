@@ -299,17 +299,29 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			_multitenancy: false
 		);
 		foreach ($rounds as $entity) {
-			$other = $entity->jsonSerialize();
-			if (($other['id'] ?? '') === $votingRoundId || ($other['meeting'] ?? '') !== $meetingId) {
-				continue;
-			}
-
-			$notes = array_merge($notes, ($other['notes'] ?? []));
+			$notes = array_merge($notes, $this->siblingNotes(other: $entity->jsonSerialize(), meetingId: $meetingId, votingRoundId: $votingRoundId));
 		}
 
 		return $notes;
 
 	}//end notesInMeeting()
+
+	/**
+	 * The notes of another voting round of the same meeting; none for the round itself or a round of another meeting.
+	 *
+	 * @param array<string,mixed> $other The other round.
+	 * @param string $meetingId The meeting id.
+	 * @param string $votingRoundId The round being counted for.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function siblingNotes(array $other, string $meetingId, string $votingRoundId): array {
+		if (($other['id'] ?? '') === $votingRoundId || ($other['meeting'] ?? '') !== $meetingId) {
+			return [];
+		}
+
+		return ($other['notes'] ?? []);
+	}//end siblingNotes()
 
 	/**
 	 * Resolve the configured per-holder proxy cap.
