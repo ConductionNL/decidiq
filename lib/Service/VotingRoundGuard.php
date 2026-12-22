@@ -165,28 +165,52 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
+		$denial = $globalDenial;
+		if ($meetingId !== null) {
+			$denial = $meetingDenial;
+		}
 
-		// Per-meeting role check.
+		return $this->denialFor(uid: $user->getUID(), meetingId: $meetingId, roles: $roles, denial: $denial);
+	}//end requireRoles()
+
+	/**
+	 * The 403 for a user who lacks the per-meeting role or, without a meeting, the global authority.
+	 *
+	 * @param string       $uid       The Nextcloud user id
+	 * @param string|null  $meetingId The meeting scope, or null for the global check
+	 * @param array<mixed> $roles     Roles accepted for the per-meeting check
+	 * @param string       $denial    The message for a failed check
+	 *
+	 * @return JSONResponse|null A 403 response on failure, null when authorised
+	 */
+	private function denialFor(string $uid, ?string $meetingId, array $roles, string $denial): ?JSONResponse {
 		if ($meetingId !== null) {
 			$authorized = $this->participantResolver->hasRole(
 				meetingId: $meetingId,
 				nextcloudUid: $uid,
 				roles: $roles
 			);
-			if ($authorized === false) {
-				return new JSONResponse(['message' => $meetingDenial], Http::STATUS_FORBIDDEN);
-			}
-
-			return null;
+			return $this->forbiddenUnless(allowed: $authorized, denial: $denial);
 		}
 
-		if ($this->isGloballyAuthorized(uid: $uid) === false) {
-			return new JSONResponse(['message' => $globalDenial], Http::STATUS_FORBIDDEN);
+		return $this->forbiddenUnless(allowed: $this->isGloballyAuthorized(uid: $uid), denial: $denial);
+	}//end denialFor()
+
+	/**
+	 * A 403 carrying the message unless the check passed.
+	 *
+	 * @param bool   $allowed Whether the check passed
+	 * @param string $denial  The message for a failed check
+	 *
+	 * @return JSONResponse|null A 403 response on failure, null when authorised
+	 */
+	private function forbiddenUnless(bool $allowed, string $denial): ?JSONResponse {
+		if ($allowed === false) {
+			return new JSONResponse(['message' => $denial], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
-	}//end requireRoles()
+	}//end forbiddenUnless()
 
 	/**
 	 * Fallback authority check: the configured chair_group, or system admin.

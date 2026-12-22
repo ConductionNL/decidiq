@@ -253,12 +253,26 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 			return [$fileId];
 		}
 
+		return [$fileId, $this->secondPaper(fileId: $fileId, comparedFileId: $comparedFileId)];
+	}//end papersOf()
+
+	/**
+	 * The paper to compare with, refusing a missing one or the paper itself.
+	 *
+	 * @param int      $fileId         The first paper
+	 * @param int|null $comparedFileId The requested second paper
+	 *
+	 * @return int The second paper's file id
+	 *
+	 * @throws PaperSummaryRefusedException 422 when there is no distinct second paper
+	 */
+	private function secondPaper(int $fileId, ?int $comparedFileId): int {
 		if ($comparedFileId === null || $comparedFileId === $fileId) {
 			throw new PaperSummaryRefusedException(message: 'Pick a second paper to compare with.', status: 422);
 		}
 
-		return [$fileId, $comparedFileId];
-	}//end papersOf()
+		return $comparedFileId;
+	}//end secondPaper()
 
 	/**
 	 * The scheduled task's input: the paper's text for a summary, the

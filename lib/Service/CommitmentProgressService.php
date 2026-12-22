@@ -121,13 +121,7 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 			throw new InvalidArgumentException($this->translate(text: 'The note is too long.'));
 		}
 
-		$progress = [];
-		foreach ((array)($this->load(commitmentId: $commitmentId)['progress'] ?? []) as $entry) {
-			if (is_array($entry) === true && isset($entry['date'], $entry['note']) === true) {
-				$progress[] = ['date' => (string)$entry['date'], 'note' => (string)$entry['note']];
-			}
-		}
-
+		$progress = $this->entriesOf(commitmentId: $commitmentId);
 		$progress[] = ['date' => (new DateTimeImmutable())->format('Y-m-d'), 'note' => $note];
 
 		$this->objectService->patchObject(
@@ -141,6 +135,24 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 
 		return $progress;
 	}//end addEntry()
+
+	/**
+	 * The well-formed progress entries already stored on a commitment.
+	 *
+	 * @param string $commitmentId The commitment UUID
+	 *
+	 * @return list<array{date: string, note: string}>
+	 */
+	private function entriesOf(string $commitmentId): array {
+		$progress = [];
+		foreach ((array)($this->load(commitmentId: $commitmentId)['progress'] ?? []) as $entry) {
+			if (is_array($entry) === true && isset($entry['date'], $entry['note']) === true) {
+				$progress[] = ['date' => (string)$entry['date'], 'note' => (string)$entry['note']];
+			}
+		}
+
+		return $progress;
+	}//end entriesOf()
 
 	/**
 	 * Read a commitment, or an empty array when it does not exist.

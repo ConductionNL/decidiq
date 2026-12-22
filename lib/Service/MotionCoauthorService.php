@@ -180,12 +180,27 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 			return;
 		}
 
-		// The access rule: the owner or a listed co-author, nobody else.
-		if (self::isOwner(motion: $motion, callerUid: $callerUid) === false && $this->isCoauthor(motion: $motion, callerUid: $callerUid) === false) {
+		if ($this->mayAccess(motion: $motion, callerUid: $callerUid) === false) {
 			throw new InvalidArgumentException(self::ACCESS_REFUSED);
 		}
 
 	}//end checkMotionAccess()
+
+	/**
+	 * The access rule: the owner or a listed co-author, nobody else.
+	 *
+	 * @param array<string, mixed> $motion    The motion object
+	 * @param string               $callerUid NC UID of the requester
+	 *
+	 * @return bool Whether the caller may touch the co-author list
+	 */
+	private function mayAccess(array $motion, string $callerUid): bool {
+		if (self::isOwner(motion: $motion, callerUid: $callerUid) === true) {
+			return true;
+		}
+
+		return $this->isCoauthor(motion: $motion, callerUid: $callerUid);
+	}//end mayAccess()
 
 	/**
 	 * Whether the caller is the motion's owner (proposer, stored in @self.owner).
