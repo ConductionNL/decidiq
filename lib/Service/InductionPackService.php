@@ -365,20 +365,31 @@ class InductionPackService {
 		}
 
 		foreach ($nodes as $node) {
-			if ($node instanceof File === false) {
-				continue;
-			}
-
-			try {
-				$this->writeFile(folder: $target['folder'], name: $node->getName(), content: $node->getContent());
-				return null;
-			} catch (Throwable $e) {
-				return $e->getMessage();
+			if ($node instanceof File === true) {
+				return $this->copyNode(target: $target, node: $node);
 			}
 		}
 
 		return 'no longer exists';
 	}//end copyFile()
+
+	/**
+	 * Write one file into the target folder.
+	 *
+	 * @param array{folder: Folder, actor: string} $target The member's induction folder and actor.
+	 * @param File                $node   The file to copy.
+	 *
+	 * @return string|null Null when copied, else why it was not.
+	 */
+	private function copyNode(array $target, File $node): ?string {
+		try {
+			$this->writeFile(folder: $target['folder'], name: $node->getName(), content: $node->getContent());
+		} catch (Throwable $e) {
+			return $e->getMessage();
+		}
+
+		return null;
+	}//end copyNode()
 
 	/**
 	 * Write a file, replacing it when it is already there (a delivery run again).

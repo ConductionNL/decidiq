@@ -310,14 +310,29 @@ class PlannedAgendaReportService {
 		$rows   = self::rowsAsArrays(rows: $this->read(config: $config));
 		$names = [];
 		foreach ($rows as $row) {
-			$id = $this->renderer->idOf(row: $row);
-			if ($id !== '' && in_array($id, $ids, true) === true && is_string($row[$field] ?? null) === true) {
-				$names[$id] = $row[$field];
-			}
+			$names += $this->nameOf(row: $row, ids: $ids, field: $field);
 		}
 
 		return $names;
 	}//end namesIn()
+
+	/**
+	 * The one id => name pair a row gives, or none when it is not one of the ids or has no text name.
+	 *
+	 * @param array<string,mixed> $row   One register row.
+	 * @param array<int,string>   $ids   The ids asked for.
+	 * @param string              $field The field holding the name.
+	 *
+	 * @return array<string,string> The pair, or an empty array.
+	 */
+	private function nameOf(array $row, array $ids, string $field): array {
+		$id = $this->renderer->idOf(row: $row);
+		if ($id !== '' && in_array($id, $ids, true) === true && is_string($row[$field] ?? null) === true) {
+			return [$id => $row[$field]];
+		}
+
+		return [];
+	}//end nameOf()
 
 	/**
 	 * The distinct non-empty string references, without the empty-filter marker.
