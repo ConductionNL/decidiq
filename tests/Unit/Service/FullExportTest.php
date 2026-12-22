@@ -281,6 +281,7 @@ class FullExportTest extends TestCase {
 		self::assertSame(501, $bySlug['meeting']['count']);
 		self::assertSame('meeting.json', $bySlug['meeting']['file']);
 		self::assertSame('governance-body', $bySlug['meeting']['relations']['governanceBody']);
+		self::assertSame('object', $bySlug['accessibility-scan-report']['relations']['sourceObject']);
 		self::assertSame(1, $manifest['files']);
 		self::assertSame([['schema' => 'vote', 'reason' => 'schema vote is not in the register']], $manifest['skipped']);
 	}//end testTheManifestDescribesSchemasRelationsAndGaps()
