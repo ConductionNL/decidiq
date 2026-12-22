@@ -22,6 +22,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Controller\DashboardController;
+use OCA\Decidiq\Controller\SetupStatusReport;
 use OCA\Decidiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -325,4 +326,81 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame([], $lazy['walkthrough_preferences']());
 		$this->assertNull($lazy['user_preferences']());
 	}//end testWithoutTheConfigThePageCarriesNoPreferences()
+
+	/**
+	 * Build a controller whose page carries the setup status for the given kind of account.
+	 *
+	 * @param boolean          $isAdmin Whether the signed-in user is a full administrator.
+	 * @param SetupStatusReport $report The report the page may carry.
+	 * @param array            $lazy    Receives the lazily provided initial state, by reference.
+	 *
+	 * @return DashboardController The controller, with page() ready to call.
+	 */
+	private function controllerWithReport(bool $isAdmin, SetupStatusReport $report, array &$lazy): DashboardController {
+		$this->initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('beheer');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
+
+		return new DashboardController(
+			$this->createMock(IRequest::class),
+			$this->initialState,
+			$this->userSession,
+			$this->groupManager,
+			$this->appConfigThatNeverSetAnything(),
+			null,
+			$report,
+		);
+
+	}//end controllerWithReport()
+
+	/**
+	 * An administrator's page carries the setup status document the endpoint answers.
+	 *
+	 * @return void
+	 */
+	public function testAdminPageCarriesTheSetupStatus(): void {
+		$report = $this->createMock(SetupStatusReport::class);
+		$report->method('payload')->willReturn(['version' => 1, 'completed' => true]);
+		$lazy = [];
+
+		$this->controllerWithReport(isAdmin: true, report: $report, lazy: $lazy)->page();
+
+		$this->assertSame(['version' => 1, 'completed' => true], $lazy[DashboardController::SETUP_STATUS_KEY]());
+	}//end testAdminPageCarriesTheSetupStatus()
+
+	/**
+	 * Anyone else is left to ask the endpoint, which also serves delegated administrators.
+	 *
+	 * @return void
+	 */
+	public function testOrdinaryPageCarriesNoSetupStatus(): void {
+		$report = $this->createMock(SetupStatusReport::class);
+		$report->expects($this->never())->method('payload');
+		$lazy = [];
+
+		$this->controllerWithReport(isAdmin: false, report: $report, lazy: $lazy)->page();
+
+		$this->assertArrayNotHasKey(DashboardController::SETUP_STATUS_KEY, $lazy);
+	}//end testOrdinaryPageCarriesNoSetupStatus()
+
+	/**
+	 * A failing report gives null, so the shell asks the endpoint and the page never fails.
+	 *
+	 * @return void
+	 */
+	public function testFailingReportCarriesNull(): void {
+		$report = $this->createMock(SetupStatusReport::class);
+		$report->method('payload')->willThrowException(new \RuntimeException('register down'));
+		$lazy = [];
+
+		$this->controllerWithReport(isAdmin: true, report: $report, lazy: $lazy)->page();
+
+		$this->assertNull($lazy[DashboardController::SETUP_STATUS_KEY]());
+	}//end testFailingReportCarriesNull()
 }//end class
