@@ -21,6 +21,7 @@ The app SHALL allow the chair to advance an Amendment's lifecycle from `submitte
 - **THEN** the Amendment `lifecycle` is updated to `debating` and the change is logged
 
 #### Scenario: Amendment adoption updates parent motion
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserTest.php (testAnAdoptedAmendmentIsDecidedAdoptedAndAppliedToItsParent: the amendment is decided with outcome adopted and MotionService::applyAmendment() is called once for the parent motion) (phpunit)
 - **GIVEN** an Amendment with `lifecycle: "voting"` against a Motion
 - **WHEN** the VotingRound for the Amendment closes with `result: "adopted"`
 - **THEN** the Amendment `lifecycle` is set to `adopted` AND the parent Motion `text` is updated by `MotionService::applyAmendment()` to incorporate the change

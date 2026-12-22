@@ -395,6 +395,31 @@ class VotingRoundCloserTest extends TestCase {
 	}//end testAdoptedAmendmentIsIncorporatedIntoItsParentMotion()
 
 	/**
+	 * Scenario "Amendment adoption updates parent motion": closing the amendment's
+	 * round as adopted decides the amendment with outcome adopted and has the
+	 * parent motion's text worked through MotionService::applyAmendment().
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/amendment-workflow/spec.md
+	 */
+	public function testAnAdoptedAmendmentIsDecidedAdoptedAndAppliedToItsParent(): void {
+		$closer = $this->closer(
+			[
+				'round-1' => $this->round('amendment', 'am-1'),
+				'am-1' => ['id' => 'am-1', 'decisionType' => 'amendment', 'amends' => 'mot-9'],
+			]
+		);
+
+		$this->motionService->expects(self::once())
+			->method('transitionLifecycle')
+			->with(objectId: 'am-1', objectType: self::anything(), newState: 'decided', actorId: 'system', outcome: 'adopted');
+		$this->motionService->expects(self::once())->method('applyAmendment')->with(motionId: 'mot-9', amendmentId: 'am-1');
+
+		$closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'adopted']);
+	}//end testAnAdoptedAmendmentIsDecidedAdoptedAndAppliedToItsParent()
+
+	/**
 	 * Scenario "Failed amendment vote rejects the amendment only": the amendment
 	 * is decided as rejected, its parent motion's text is never touched, and the
 	 * parent's lifecycle is not moved.
