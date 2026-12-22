@@ -170,15 +170,30 @@ class AuthorityHolders {
 		$moment = ($moment ?? new DateTimeImmutable());
 		$rules  = new AllocationInForce(store: $this->store);
 		foreach ($rows as $row) {
-			if ($act === '' || $this->holds(row: $row, act: $act, amount: $amount, moment: $moment, rules: $rules) === false) {
-				continue;
-			}
-
-			$answer = $this->addHolder(answer: $answer, row: $row, rules: $rules);
+			$answer = $this->withHolder(answer: $answer, row: $row, query: ['act' => $act, 'amount' => $amount, 'moment' => $moment], rules: $rules);
 		}
 
 		return $answer;
 	}//end holdersOf()
+
+	/**
+	 * The answer with the row added when it covers the act.
+	 *
+	 * @param array{readable: bool, users: array<int, string>, groups: array<int, string>, allocations: array<int, string>} $answer The answer so far.
+	 * @param array<string, mixed> $row   The delegation.
+	 * @param array{act: string, amount: float|null, moment: DateTimeImmutable} $query The act, amount and moment.
+	 * @param AllocationInForce $rules The row rules.
+	 *
+	 * @return array{readable: bool, users: array<int, string>, groups: array<int, string>, allocations: array<int, string>}
+	 */
+	private function withHolder(array $answer, array $row, array $query, AllocationInForce $rules): array {
+		$act = $query['act'];
+		if ($act === '' || $this->holds(row: $row, act: $act, amount: $query['amount'], moment: $query['moment'], rules: $rules) === false) {
+			return $answer;
+		}
+
+		return $this->addHolder(answer: $answer, row: $row, rules: $rules);
+	}//end withHolder()
 
 	/**
 	 * Whether a row covers the act within its ceiling and is in force.

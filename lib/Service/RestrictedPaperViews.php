@@ -109,6 +109,18 @@ class RestrictedPaperViews {
 		}
 
 		$opening = ['reader' => $readerUid, 'agendaItem' => (string)$agendaItemId, 'fileId' => $fileId];
+		return $this->recordUnder(opening: $opening, restrictions: $restrictions);
+	}//end record()
+
+	/**
+	 * Append the opening under every restriction; the refusal when one cannot be recorded.
+	 *
+	 * @param array{reader: string, agendaItem: string, fileId: int} $opening      Who opened which paper, on which item.
+	 * @param iterable<array<string, mixed>>                          $restrictions The active restrictions.
+	 *
+	 * @return string|null Null when all were recorded, else the refusal.
+	 */
+	private function recordUnder(array $opening, iterable $restrictions): ?string {
 		foreach ($restrictions as $restriction) {
 			if ($this->appendOpening(opening: $opening, restriction: $restriction) === false) {
 				return 'This paper is not shown: the opening of a confidential paper could not be recorded. Try again in a moment.';
@@ -116,7 +128,7 @@ class RestrictedPaperViews {
 		}
 
 		return null;
-	}//end record()
+	}//end recordUnder()
 
 	/**
 	 * Append one opening of a paper under one restriction to the audit log.
