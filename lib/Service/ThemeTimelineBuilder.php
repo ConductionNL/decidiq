@@ -203,13 +203,23 @@ class ThemeTimelineBuilder {
 			return null;
 		}
 
-		$sourceType = 'decision';
-		if ($kind !== 'decision') {
-			$sourceType = 'agenda';
+		return $this->publishedPayload(sourceType: self::sourceTypeOf(kind: $kind), sourceId: $objectId);
+	}//end publicationOf()
+
+	/**
+	 * The source type a published record of this entry kind hangs on.
+	 *
+	 * @param string $kind The entry kind.
+	 *
+	 * @return string
+	 */
+	private static function sourceTypeOf(string $kind): string {
+		if ($kind === 'decision') {
+			return 'decision';
 		}
 
-		return $this->publishedPayload(sourceType: $sourceType, sourceId: $objectId);
-	}//end publicationOf()
+		return 'agenda';
+	}//end sourceTypeOf()
 
 	/**
 	 * The payload of a published record for a source, or null when it has none.
