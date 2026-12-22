@@ -325,18 +325,12 @@ class QuorumVerificationService {
 			return 0;
 		}
 
-		switch ($rule) {
-			case 'qualified-majority-two-thirds':
-				return (int)ceil(($total * 2) / 3);
-			case 'qualified-majority-three-quarters':
-				return (int)ceil(($total * 3) / 4);
-			case 'unanimous':
-				return $total;
-			case 'simple-majority':
-			default:
-				return (int)ceil(($total + 1) / 2);
-		}
-
+		return match ($rule) {
+			'qualified-majority-two-thirds'     => (int)ceil(($total * 2) / 3),
+			'qualified-majority-three-quarters' => (int)ceil(($total * 3) / 4),
+			'unanimous'                         => $total,
+			default                             => (int)ceil(($total + 1) / 2),
+		};
 	}//end thresholdForRule()
 
 	/**
