@@ -33,9 +33,10 @@ The app SHALL provide a boolean toggle "Doorzending vereist goedkeuring" in admi
 - **THEN** a new Motion is created in "Commissie Wonen" with `lifecycle: "submitted"`, linked to the source Motion via OpenRegister relation; a Nextcloud notification is sent to the chair of "Commissie Wonen"
 
 #### Scenario: Motion forwarded without approval requirement
+@e2e exclude a service write, not a page; proven by tests/Unit/Service/MotionForwardingServiceTest.php (testForwardCreatesCopyAndNotesSource: the copy is created for the target body with lifecycle proposed and no notification is sent; testApprovalFlagOtherValueDoesNotNotify) (phpunit)
 - **GIVEN** `motion_forwarding_requires_approval: false`
 - **WHEN** an authorised user forwards the motion
-- **THEN** the new Motion in the target body is created with `lifecycle: "debating"` and no approval notification is sent
+- **THEN** the new Motion in the target body is created with `lifecycle: "proposed"` (the Decision lifecycle's first state; `debating` is retired vocabulary, ADR-005) and no approval notification is sent
 
 ---
 

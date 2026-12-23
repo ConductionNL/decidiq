@@ -122,6 +122,7 @@ The live meeting page SHALL show a "Seats" panel listing the meeting's seats wit
 - AND the Seats panel shows Mrs De Wit in seat 3, "substitute for Mr Bos"
 
 #### Scenario: A member without a presiding role
+@e2e exclude a server refusal plus a panel condition; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testAMemberWithoutAPresidingRoleIsRefused: a start by a member answers 403) and tests/vitest/meetingSeats.spec.js (the live meeting page: the swap actions sit under v-if canSubstitute, which the server's seats answer sets) (phpunit, vitest)
 
 - GIVEN `member1` is a member in the same meeting
 - WHEN `member1` opens the live meeting page
