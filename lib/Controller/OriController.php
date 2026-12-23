@@ -470,8 +470,7 @@ class OriController extends CorsJsonController {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $resource, string $id): JSONResponse {
-		$schema = self::RESOURCE_MAP[$resource] ?? null;
-		if ($schema === null) {
+		if (isset(self::RESOURCE_MAP[$resource]) === false) {
 			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
@@ -480,9 +479,7 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$object = $this->objects()->find(id: $id, schema: $schema);
-			$object = $this->narrowToDecisionType(resource: $resource, object: $object);
-			$object = $this->narrowToPublicVisibility(resource: $resource, object: $object);
+			$object = $this->visibleObject(resource: $resource, id: $id);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
@@ -494,6 +491,24 @@ class OriController extends CorsJsonController {
 
 		return $this->objectResponse(resource: $resource, object: $object);
 	}//end show()
+
+	/**
+	 * The object of the resource with this id, or null when it is missing, of
+	 * another decision type, or not visible to an anonymous caller.
+	 *
+	 * @param string $resource The ORI resource slug
+	 * @param string $id       The entity UUID
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/public-publication/spec.md
+	 */
+	private function visibleObject(string $resource, string $id): ?array {
+		$object = $this->objects()->find(id: $id, schema: self::RESOURCE_MAP[$resource]);
+		$object = $this->narrowToDecisionType(resource: $resource, object: $object);
+
+		return $this->narrowToPublicVisibility(resource: $resource, object: $object);
+	}//end visibleObject()
 
 	/**
 	 * The JSON-LD answer for one visible object of the resource.
