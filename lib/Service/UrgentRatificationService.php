@@ -102,11 +102,7 @@ class UrgentRatificationService {
 			return null;
 		}
 
-		$decisionId = $this->reader->idOf(row: $decision);
-		$body       = $this->ratifyingBodyOf(policy: $policy, override: $bodyOverride);
-		if ($decisionId === '' || $body === '') {
-			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
-		}
+		['decision' => $decisionId, 'body' => $body] = $this->namedRatification(decision: $decision, policy: $policy, override: $bodyOverride);
 
 		$stages = $this->stagesOf(objectService: $objectService, decisionId: $decisionId);
 		if ($stages['ratifying'] !== null) {
@@ -125,6 +121,27 @@ class UrgentRatificationService {
 
 		return $this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
 	}//end appendRatification()
+
+	/**
+	 * The decision id and ratifying body a ratification is appended for.
+	 *
+	 * @param array<string, mixed> $decision The decision row.
+	 * @param array<string, mixed> $policy   The body's urgency policy.
+	 * @param string|null          $override The body chosen at trigger time, or null.
+	 *
+	 * @return array{decision: string, body: string} The two ids, both non-empty.
+	 *
+	 * @throws RuntimeException When the decision has no id or no ratifying body is known.
+	 */
+	private function namedRatification(array $decision, array $policy, ?string $override): array {
+		$decisionId = $this->reader->idOf(row: $decision);
+		$body       = $this->ratifyingBodyOf(policy: $policy, override: $override);
+		if ($decisionId === '' || $body === '') {
+			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
+		}
+
+		return ['decision' => $decisionId, 'body' => $body];
+	}//end namedRatification()
 
 	/**
 	 * The ratifying body: the one chosen at trigger time, else the policy's.
