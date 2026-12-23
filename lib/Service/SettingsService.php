@@ -96,6 +96,10 @@ class SettingsService implements SettingsServiceInterface {
 		// 'true' makes a motion forwarded to another body wait for that body's
 		// chair (MotionForwardingService).
 		'motion_forwarding_requires_approval',
+		// @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+		// JSON array of the membership roles that may forward a motion
+		// (MotionController::forward(); anything unusable reads as chair and secretary).
+		'motion_forwarding_roles',
 		// @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
 		// off|warn|block: how the document accessibility gate treats a publication.
 		'accessibility_enforcement_mode',
@@ -153,6 +157,7 @@ class SettingsService implements SettingsServiceInterface {
 		'organisatie_modus' => 'gov',
 		'convert_office_papers' => 'true',
 		'motion_forwarding_requires_approval' => 'false',
+		'motion_forwarding_roles' => '["chair","secretary"]',
 		'accessibility_enforcement_mode' => 'warn',
 		'accessibility_scan_on_upload' => 'true',
 		'portal_confidential_min_trust' => 'substantial',

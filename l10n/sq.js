@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Njësia",
         "Public base URL": "URL bazë publike",
         "Leave empty to use the address set in Nextcloud.": "Lëreni bosh për të përdorur adresën e caktuar në Nextcloud.",
-        "Video call: %s": "Thirrje video: %s"
+        "Video call: %s": "Thirrje video: %s",
+        "Who may forward a motion": "Kush mund ta përcjellë një mocion"
     },
     "nplurals=2; plural=(n != 1);"
 )

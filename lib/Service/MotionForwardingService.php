@@ -51,6 +51,22 @@ use RuntimeException;
  */
 class MotionForwardingService {
 	/**
+	 * The roles that may forward when `motion_forwarding_roles` names no known
+	 * role (unset, broken JSON, an empty list): never every member.
+	 *
+	 * @var list<string>
+	 */
+	private const DEFAULT_ROLES = ['chair', 'secretary'];
+
+	/**
+	 * The membership roles the register knows (Membership.role); a stored
+	 * forwarding role outside this list is ignored.
+	 *
+	 * @var list<string>
+	 */
+	private const MEMBERSHIP_ROLES = ['chair', 'vice-chair', 'secretary', 'treasurer', 'member', 'observer', 'guest'];
+
+	/**
 	 * Constructor for the MotionForwardingService.
 	 *
 	 * @param ContainerInterface $container The DI container (for ObjectService / IAppConfig / MotionNotifier)
@@ -83,9 +99,9 @@ class MotionForwardingService {
 	public function forward(string $motionId, string $targetBodyId, string $actorId, string $justification): array {
 		$appConfig = $this->container->get(IAppConfig::class);
 
-		// Simple check: the actor must exist (enforced in the backend only, never
-		// frontend-only). A full implementation would query governance body
-		// membership against motion_forwarding_roles.
+		// The actor must exist. Whether their role may forward
+		// (motion_forwarding_roles, REQ-MFC-003) is checked on the motion's
+		// meeting by MotionController::forward() before this runs.
 		if ($this->userManager->get($actorId) === null) {
 			throw new RuntimeException('The person forwarding the motion was not found.');
 		}
@@ -118,6 +134,30 @@ class MotionForwardingService {
 
 		return $created;
 	}//end forward()
+
+	/**
+	 * The membership roles that may forward a motion, as the admin stored them
+	 * in `motion_forwarding_roles` (a JSON array), in order and without repeats.
+	 * A value that names no known role reads as chair and secretary.
+	 *
+	 * @return list<string> The roles.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+	 */
+	public function allowedRoles(): array {
+		$stored  = $this->container->get(IAppConfig::class)->getValueString(AppIdentity::APP_ID, 'motion_forwarding_roles', '');
+		$decoded = json_decode(json: $stored, associative: true);
+		if (is_array($decoded) === false || array_is_list($decoded) === false) {
+			return self::DEFAULT_ROLES;
+		}
+
+		$roles = array_values(array_unique(array_intersect(array_filter($decoded, 'is_string'), self::MEMBERSHIP_ROLES)));
+		if ($roles === []) {
+			return self::DEFAULT_ROLES;
+		}
+
+		return $roles;
+	}//end allowedRoles()
 
 	/**
 	 * The source motion's data.

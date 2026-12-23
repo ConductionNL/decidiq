@@ -29,3 +29,60 @@ export function forwardingSetting(settings) {
 export function forwardingPayload(on) {
 	return { motion_forwarding_requires_approval: on ? 'true' : 'false' }
 }
+
+/**
+ * The roles the admin page offers for forwarding (motion_forwarding_roles).
+ *
+ * @type {string[]}
+ */
+export const FORWARDING_ROLE_CHOICES = ['chair', 'secretary', 'member']
+
+/**
+ * The membership roles the register knows (Membership.role).
+ *
+ * @type {string[]}
+ */
+const KNOWN_ROLES = [
+	'chair',
+	'vice-chair',
+	'secretary',
+	'treasurer',
+	'member',
+	'observer',
+	'guest',
+]
+
+/**
+ * The roles that may forward, read as MotionController::forwardingRoles()
+ * reads them: anything that names no known role is chair and secretary.
+ *
+ * @param {object} settings The GET /api/settings answer.
+ * @return {string[]} The roles.
+ */
+export function forwardingRoles(settings) {
+	let decoded
+	try {
+		decoded = JSON.parse(String(settings?.motion_forwarding_roles ?? ''))
+	} catch {
+		decoded = null
+	}
+	const roles = Array.isArray(decoded)
+		? decoded.filter(
+				(role, index) =>
+					typeof role === 'string'
+					&& KNOWN_ROLES.includes(role)
+					&& decoded.indexOf(role) === index,
+			)
+		: []
+	return roles.length > 0 ? roles : ['chair', 'secretary']
+}
+
+/**
+ * The PUT /api/settings body for the roles, a JSON array as the server stores it.
+ *
+ * @param {string[]} roles The roles that may forward.
+ * @return {object} The payload.
+ */
+export function forwardingRolesPayload(roles) {
+	return { motion_forwarding_roles: JSON.stringify(roles) }
+}

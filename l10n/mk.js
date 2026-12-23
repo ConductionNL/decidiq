@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Единица",
         "Public base URL": "Јавен основен URL",
         "Leave empty to use the address set in Nextcloud.": "Оставете празно за да се користи адресата поставена во Nextcloud.",
-        "Video call: %s": "Видеоповик: %s"
+        "Video call: %s": "Видеоповик: %s",
+        "Who may forward a motion": "Кој може да препрати предлог"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

@@ -5419,7 +5419,8 @@ OC.L10N.register(
         "Unit": "Unitad",
         "Public base URL": "URL da basa publica",
         "Leave empty to use the address set in Nextcloud.": "Laschar vid per utilisar l’adressa definida en Nextcloud.",
-        "Video call: %s": "Clom video: %s"
+        "Video call: %s": "Clom video: %s",
+        "Who may forward a motion": "Tgi che dastga transmetter ina moziun"
     },
     "nplurals=1; plural=0;"
 )

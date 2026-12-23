@@ -43,6 +43,7 @@ The app SHALL provide a boolean toggle "Doorzending vereist goedkeuring" in admi
 The app SHALL validate the actor's Membership role against `motion_forwarding_roles` in `MotionService::forwardMotion()`. If the role is not in the allowed list, the method SHALL throw a `403 Forbidden` response. The role check MUST NOT be performed frontend-only.
 
 #### Scenario: Member attempts to forward when only chair/secretary allowed
+@e2e exclude covered by MotionControllerBehaviourTest::testForwardRefusesARoleTheAdminDidNotAllow (phpunit): roles chair and secretary, a member on the motion's meeting gets 403 Access denied and forwardMotion is never called; MotionForwardingServiceTest::testAllowedRolesReadTheStoredValueSafely covers how the stored roles are read
 - **GIVEN** `motion_forwarding_roles: ["chair", "secretary"]` and an actor with role `member`
 - **WHEN** a POST is made to `POST /api/motions/{id}/forward`
 - **THEN** `MotionService::forwardMotion()` returns a `403 Forbidden` response with `{ "message": "Access denied" }`; no Motion is created in the target body

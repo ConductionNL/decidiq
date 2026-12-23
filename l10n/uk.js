@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Одиниця",
         "Public base URL": "Публічна базова URL-адреса",
         "Leave empty to use the address set in Nextcloud.": "Залиште порожнім, щоб використовувати адресу, задану в Nextcloud.",
-        "Video call: %s": "Відеодзвінок: %s"
+        "Video call: %s": "Відеодзвінок: %s",
+        "Who may forward a motion": "Хто може пересилати пропозицію"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

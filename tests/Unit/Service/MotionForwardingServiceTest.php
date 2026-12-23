@@ -361,4 +361,42 @@ class MotionForwardingServiceTest extends TestCase {
 		$this->service()->forward('motion-1', 'body-2', 'alice', 'reason');
 
 	}//end testApprovalFlagOtherValueDoesNotNotify()
+
+	/**
+	 * Stored roles values and the roles they allow.
+	 *
+	 * @return array<string, array{0: string, 1: list<string>}>
+	 */
+	public static function storedForwardingRoles(): array {
+		return [
+			'unset'           => ['', ['chair', 'secretary']],
+			'broken json'     => ['["chair"', ['chair', 'secretary']],
+			'a string'        => ['"member"', ['chair', 'secretary']],
+			'an object'       => ['{"role":"member"}', ['chair', 'secretary']],
+			'an empty list'   => ['[]', ['chair', 'secretary']],
+			'unknown roles'   => ['["admin","everyone"]', ['chair', 'secretary']],
+			'not strings'     => ['[1,true,null]', ['chair', 'secretary']],
+			'chair secretary member' => ['["chair","secretary","member"]', ['chair', 'secretary', 'member']],
+			'repeats and junk' => ['["member","everyone","chair","member"]', ['member', 'chair']],
+		];
+	}//end storedForwardingRoles()
+
+	/**
+	 * An unusable roles value never opens forwarding wider than chair and
+	 * secretary; a usable one keeps its order, unknowns and repeats left out.
+	 *
+	 * @param string       $stored The stored motion_forwarding_roles value.
+	 * @param list<string> $roles  The roles it allows.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('storedForwardingRoles')]
+	public function testAllowedRolesReadTheStoredValueSafely(string $stored, array $roles): void {
+		$this->appConfig->method('getValueString')
+			->with('decidiq', 'motion_forwarding_roles', '')
+			->willReturn($stored);
+
+		self::assertSame(expected: $roles, actual: $this->service()->allowedRoles());
+
+	}//end testAllowedRolesReadTheStoredValueSafely()
 }//end class

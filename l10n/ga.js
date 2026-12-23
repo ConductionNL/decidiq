@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Aonad",
         "Public base URL": "Bun-URL poiblí",
         "Leave empty to use the address set in Nextcloud.": "Fág folamh é chun an seoladh atá socraithe in Nextcloud a úsáid.",
-        "Video call: %s": "Glao físe: %s"
+        "Video call: %s": "Glao físe: %s",
+        "Who may forward a motion": "Cé a fhéadfaidh rún a chur ar aghaidh"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

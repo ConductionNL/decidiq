@@ -5552,7 +5552,8 @@
         "Unit": "Единица",
         "Public base URL": "Публичный базовый URL-адрес",
         "Leave empty to use the address set in Nextcloud.": "Оставьте пустым, чтобы использовать адрес, заданный в Nextcloud.",
-        "Video call: %s": "Видеозвонок: %s"
+        "Video call: %s": "Видеозвонок: %s",
+        "Who may forward a motion": "Кто может пересылать предложение"
     },
     "plurals": null
 }
