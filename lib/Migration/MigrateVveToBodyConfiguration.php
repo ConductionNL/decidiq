@@ -219,15 +219,7 @@ class MigrateVveToBodyConfiguration extends SystemRepairStep {
 	private function mapConfiguration(string $body, array $source): array {
 		$payload = ['governanceBody' => $body];
 
-		$deed = trim((string)($source['deedOfDivisionDocument'] ?? ''));
-		if ($deed !== '') {
-			$payload['constitutiveDocument'] = $deed;
-		}
-
-		$version = trim((string)($source['modelReglementVersion'] ?? ''));
-		if ($version !== '') {
-			$payload['regulationVersion'] = $version;
-		}
+		$payload += $this->textFields(source: $source);
 
 		$denominator = ($source['fractionDenominator'] ?? null);
 		if (is_numeric($denominator) === true) {
@@ -236,32 +228,58 @@ class MigrateVveToBodyConfiguration extends SystemRepairStep {
 
 		$overrides = ($source['majorityOverrides'] ?? null);
 		if (is_array($overrides) === true && $overrides !== []) {
-			$payload['majorityOverrides'] = array_map(
-				static function (mixed $entry): mixed {
-					if (is_array($entry) === false) {
-						return $entry;
-					}
-
-					// `decisionCategory` was the VvE enum; `templateCategory` is
-					// the generic key. unified-decision-templates already added
-					// the latter alongside, so a row may carry either.
-					if (isset($entry['templateCategory']) === false && isset($entry['decisionCategory']) === true) {
-						$entry['templateCategory'] = $entry['decisionCategory'];
-					}
-
-					unset($entry['decisionCategory']);
-
-					// A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR. The legacy
-					// rows carry `quorumFraction: null`, and saveObject() rejects
-					// it with "should be type 'string' but is 'null'" rather than
-					// treating it as unset. Measured on a live instance.
-					return array_filter($entry, static fn (mixed $v): bool => $v !== null);
-				},
-				$overrides
-			);
+			$payload['majorityOverrides'] = array_map($this->mapOverride(...), $overrides);
 		}
 
 		return $payload;
 
 	}//end mapConfiguration()
+
+	/**
+	 * Map one majority override onto the generic vocabulary.
+	 *
+	 * `decisionCategory` was the VvE enum; `templateCategory` is the generic key.
+	 * unified-decision-templates already added the latter alongside, so a row may
+	 * carry either.
+	 *
+	 * A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR. The legacy rows carry
+	 * `quorumFraction: null`, and saveObject() rejects it with "should be type
+	 * 'string' but is 'null'" rather than treating it as unset. Measured on a live
+	 * instance.
+	 *
+	 * @param mixed $entry One override as the legacy row holds it.
+	 *
+	 * @return mixed The override, on the generic vocabulary and without nulls.
+	 */
+	private function mapOverride(mixed $entry): mixed {
+		if (is_array($entry) === false) {
+			return $entry;
+		}
+
+		if (isset($entry['templateCategory']) === false && isset($entry['decisionCategory']) === true) {
+			$entry['templateCategory'] = $entry['decisionCategory'];
+		}
+
+		unset($entry['decisionCategory']);
+
+		return array_filter($entry, static fn (mixed $v): bool => $v !== null);
+
+	}//end mapOverride()
+
+	/**
+	 * The two text facts that survive the rename, left out when blank.
+	 *
+	 * @param array<string,mixed> $source The legacy row.
+	 *
+	 * @return array<string,string> The non-blank text properties, on the generic keys.
+	 */
+	private function textFields(array $source): array {
+		$fields = [
+			'constitutiveDocument' => trim((string)($source['deedOfDivisionDocument'] ?? '')),
+			'regulationVersion'    => trim((string)($source['modelReglementVersion'] ?? '')),
+		];
+
+		return array_filter($fields, static fn (string $text): bool => $text !== '');
+
+	}//end textFields()
 }//end class
