@@ -250,9 +250,7 @@ class VotingOpenedNotifier {
 			$this->dispatchAll(
 				prefService: $prefService,
 				meetingId: $meetingId,
-				title: 'Pending vote: ' . $title,
-				message: $message,
-				deepLink: '/motions/' . $motionId
+				notice: ['title' => 'Pending vote: ' . $title, 'message' => $message, 'deepLink' => '/motions/' . $motionId]
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: votingOpened notification dispatch failed', ['error' => $e->getMessage()]);
@@ -265,19 +263,11 @@ class VotingOpenedNotifier {
 	 *
 	 * @param NotificationPreferenceService $prefService The dispatching service
 	 * @param string                        $meetingId   The meeting uuid
-	 * @param string                        $title       Notification title
-	 * @param string                        $message     Notification body
-	 * @param string                        $deepLink    In-app link
+	 * @param array<string, string>         $notice      The notification's `title`, `message` and in-app `deepLink`
 	 *
 	 * @return void
 	 */
-	private function dispatchAll(
-		NotificationPreferenceService $prefService,
-		string $meetingId,
-		string $title,
-		string $message,
-		string $deepLink,
-	): void {
+	private function dispatchAll(NotificationPreferenceService $prefService, string $meetingId, array $notice): void {
 		$participants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
 		foreach ($participants as $participant) {
 			$ncUid = $this->activeUid(participant: $participant);
@@ -288,9 +278,9 @@ class VotingOpenedNotifier {
 			$prefService->dispatch(
 				personId: $ncUid,
 				eventType: 'votingOpened',
-				title: $title,
-				message: $message,
-				deepLink: $deepLink
+				title: $notice['title'],
+				message: $notice['message'],
+				deepLink: $notice['deepLink']
 			);
 		}
 	}//end dispatchAll()
