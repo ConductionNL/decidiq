@@ -279,11 +279,7 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 			$objectService->setSchema(self::TARGET_SCHEMA);
 			$objectService->saveObject(
 				object: $this->mapItem(
-					source: $source,
-					mapping: $mapping,
-					typeId: $row['typeId'],
-					origin: $row['origin'],
-					fallbackOrder: ($row['index'] + 1),
+					row: $row,
 					// Resolved HERE, where the service is in scope: the
 					// target property validates as a uuid and a seeded
 					// row holds a slug.
@@ -367,23 +363,18 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 	 * value: an untitled question keeps its number, and a row with no order takes
 	 * its position in the traversal rather than failing the save.
 	 *
-	 * @param array<string,mixed> $source        The legacy row.
-	 * @param array<string,mixed> $mapping       The source's mapping entry.
-	 * @param string              $typeId        The resolved agenda-item type.
-	 * @param string              $origin        The source object identifier.
-	 * @param int                 $fallbackOrder The order to use when the row names none.
-	 * @param string              $meeting       The already-resolved meeting identifier, or ''.
+	 * @param array<string,mixed> $row     The migration row: `source` (the legacy row), `mapping`, `typeId`, `origin` and `index`.
+	 * @param string              $meeting The already-resolved meeting identifier, or ''.
 	 *
 	 * @return array<string,mixed> The generic payload.
 	 */
-	private function mapItem(
-		array $source,
-		array $mapping,
-		string $typeId,
-		string $origin,
-		int $fallbackOrder,
-		string $meeting,
-	): array {
+	private function mapItem(array $row, string $meeting): array {
+		$source        = $row['source'];
+		$mapping       = $row['mapping'];
+		$typeId        = $row['typeId'];
+		$origin        = $row['origin'];
+		$fallbackOrder = ($row['index'] + 1);
+
 		$subject = trim((string)($source['subject'] ?? ''));
 		if ($subject === '') {
 			$subject = trim((string)($source['questionNumber'] ?? $source['requestNumber'] ?? ''));
