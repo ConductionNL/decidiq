@@ -136,20 +136,32 @@ final class ApiRouteFolding {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	private function foldsEarly(array $alias, array $after, array $aliases): bool {
-		foreach ($after as $route) {
-			if ($this->mayMatchVersioned(route: $route) === true && $this->mayOverlap(left: $alias, right: $route) === true) {
-				return false;
-			}
-		}
+		$versioned = array_filter(
+			$after,
+			fn (array $route): bool => $this->mayMatchVersioned(route: $route) === true
+		);
 
-		foreach ($aliases as $kept) {
-			if ($this->mayOverlap(left: $alias, right: $kept) === true) {
-				return false;
-			}
-		}
-
-		return true;
+		return ($this->overlapsAny(alias: $alias, routes: $versioned) === false
+			&& $this->overlapsAny(alias: $alias, routes: $aliases) === false);
 	}//end foldsEarly()
+
+	/**
+	 * Whether the alias could answer a request any of the routes could.
+	 *
+	 * @param array<array-key,mixed>            $alias  The route's alias.
+	 * @param array<int,array<array-key,mixed>> $routes The routes to compare it with.
+	 *
+	 * @return bool True when one overlaps.
+	 */
+	private function overlapsAny(array $alias, array $routes): bool {
+		foreach ($routes as $route) {
+			if ($this->mayOverlap(left: $alias, right: $route) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end overlapsAny()
 
 	/**
 	 * Whether a route could answer a `/api/v1/` path: one declared under it, or one with a placeholder that could hold `v1`.
@@ -243,18 +255,27 @@ final class ApiRouteFolding {
 	 */
 	private function spansSegments(array $route): bool {
 		foreach (($route['requirements'] ?? []) as $requirement) {
-			$requirement = (string) $requirement;
-			if (str_contains($requirement, '.') === true
-				|| str_contains($requirement, '/') === true
-				|| str_contains($requirement, '[^') === true
-				|| preg_match('#\\\\[A-Z]#', $requirement) === 1
-			) {
+			if ($this->escapesSegment(requirement: (string) $requirement) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end spansSegments()
+
+	/**
+	 * Whether one requirement could match across a `/`.
+	 *
+	 * @param string $requirement The requirement pattern.
+	 *
+	 * @return bool True when it could.
+	 */
+	private function escapesSegment(string $requirement): bool {
+		return (str_contains($requirement, '.') === true
+			|| str_contains($requirement, '/') === true
+			|| str_contains($requirement, '[^') === true
+			|| preg_match('#\\\\[A-Z]#', $requirement) === 1);
+	}//end escapesSegment()
 
 	/**
 	 * The declaration withVersionedPaths() folded, as withVersionedAliases() gives it.

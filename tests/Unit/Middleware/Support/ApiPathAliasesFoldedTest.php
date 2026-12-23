@@ -129,6 +129,36 @@ class ApiPathAliasesFoldedTest extends TestCase {
 	}//end testADifferentLiteralSegmentDoesNotBlockAnEarlyFold()
 
 	/**
+	 * An earlier route that kept its alias blocks a later one from folding when their aliases overlap.
+	 *
+	 * @return void
+	 */
+	public function testAKeptAliasBlocksALaterRouteThatItOverlaps(): void {
+		$declaration = [
+			'routes' => [
+				['name' => 'blocked#show', 'url' => '/api/blocked/{id}/parts', 'verb' => 'GET'],
+				['name' => 'rest#wide', 'url' => '/api/v1/{resource}/{id}/parts', 'verb' => 'GET'],
+				['name' => 'blocked#fixed', 'url' => '/api/blocked/x/parts', 'verb' => 'GET'],
+				['name' => 'rest#other', 'url' => '/api/v1/other/x/y', 'verb' => 'GET'],
+			],
+		];
+
+		$folded = (new ApiPathAliases())->withVersionedPaths(routes: $declaration);
+
+		$this->assertSame(
+			expected: [
+				'/api/blocked/{id}/parts',
+				'/api/v1/{resource}/{id}/parts',
+				'/api/blocked/x/parts',
+				'/api/v1/other/x/y',
+				'/api/v1/blocked/{id}/parts',
+				'/api/v1/blocked/x/parts',
+			],
+			actual: array_column($folded['routes'], 'url')
+		);
+	}//end testAKeptAliasBlocksALaterRouteThatItOverlaps()
+
+	/**
 	 * Expanded, the folded declaration is exactly the declaration with aliases.
 	 *
 	 * @return void

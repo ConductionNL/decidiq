@@ -227,7 +227,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	public function finalOutcomeOf(string $subject): string {
 		$steps = $this->engine->runStepsFor(subject: $subject);
 		if ($steps !== []) {
-			return $this->runOutcomeOf(steps: $steps);
+			return ApprovalRunOutcome::of(steps: $steps);
 		}
 
 		$stages = $this->engine->stagesFor(subject: $subject);
@@ -319,21 +319,11 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$verb = (string)($action['action'] ?? '');
 		$this->rules->assertOutcome(step: $step, action: $action);
 
-		$answers = [];
-		if ((int)($action['returnToStep'] ?? 0) > 0) {
-			$answers['returnToStep'] = (int)$action['returnToStep'];
-		}
-
-		$comment = (string)($action['comment'] ?? '');
-		if ($comment === '') {
-			$comment = (string)($action['advice'] ?? '');
-		}
-
 		$this->gateway?->completeTask(
 			task: (string)$step['task'],
 			outcome: $verb,
-			comment: $comment,
-			answers: $answers,
+			comment: $this->commentOf(action: $action),
+			answers: $this->answersOf(action: $action),
 			actor: $actor
 		);
 
@@ -344,6 +334,37 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 
 		return ['recorded' => true, 'completed' => ($stillOpen === [])];
 	}//end recordOnRun()
+
+	/**
+	 * The comment an action carries; its advice when the comment is empty.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return string The comment.
+	 */
+	private function commentOf(array $action): string {
+		$comment = (string)($action['comment'] ?? '');
+		if ($comment === '') {
+			return (string)($action['advice'] ?? '');
+		}
+
+		return $comment;
+	}//end commentOf()
+
+	/**
+	 * The answers an action hands the completed task: the step it returns to, when it names one.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return array<string, int> The answers.
+	 */
+	private function answersOf(array $action): array {
+		if ((int)($action['returnToStep'] ?? 0) > 0) {
+			return ['returnToStep' => (int)$action['returnToStep']];
+		}
+
+		return [];
+	}//end answersOf()
 
 	/**
 	 * The open step the action is for: the actor's own, or the one waiting on
@@ -419,36 +440,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	}//end openRunStepsOf()
 
 	/**
-	 * The outcome of the subject's newest run: '' while a step is open, else its latest decided step's.
-	 *
-	 * @param list<array<string, mixed>> $steps The subject's run steps, oldest run first.
-	 *
-	 * @return string The outcome.
-	 */
-	private function runOutcomeOf(array $steps): string {
-		$newest  = (string)($steps[(count($steps) - 1)]['run'] ?? '');
-		$outcome = '';
-		$last    = '';
-		foreach ($steps as $step) {
-			if (($step['run'] ?? '') !== $newest) {
-				continue;
-			}
-
-			$status = (string)($step['status'] ?? '');
-			if ($status === 'active') {
-				return '';
-			}
-
-			if ($status !== 'cancelled' && (string)($step['decidedAt'] ?? '') >= $last) {
-				$outcome = $status;
-				$last    = (string)($step['decidedAt'] ?? '');
-			}
-		}
-
-		return $outcome;
-	}//end runOutcomeOf()
-
-	/**
 	 * Build the template object to store.
 	 *
 	 * @param string $sourceApp App id of the producer.
@@ -482,16 +473,27 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			'externalReference' => $externalReference,
 		];
 
+		return ($payload + $this->optionalTextFields(template: $template));
+	}//end buildTemplate()
+
+	/**
+	 * The template's non-empty optional text fields, trimmed.
+	 *
+	 * @param array<string, mixed> $template The commanded template fields.
+	 *
+	 * @return array<string, string> The fields that carry text.
+	 */
+	private function optionalTextFields(array $template): array {
+		$fields = [];
 		foreach (['subjectType', 'description'] as $key) {
 			$value = trim((string)($template[$key] ?? ''));
 			if ($value !== '') {
-				$payload[$key] = $value;
+				$fields[$key] = $value;
 			}
 		}
 
-		return $payload;
-
-	}//end buildTemplate()
+		return $fields;
+	}//end optionalTextFields()
 
 	/**
 	 * Resolve an existing route by its provenance pair.
