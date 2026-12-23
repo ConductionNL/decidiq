@@ -38,6 +38,8 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\DecisionTypeRegistry
  * @uses   \OCA\Decidiq\Service\DelegatedDecisionDefaults
  * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
+ * @uses   \OCA\Decidiq\Service\ObjectRef
+ * @uses   \OCA\Decidiq\Support\RegisterOptions
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
  */

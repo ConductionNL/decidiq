@@ -56,6 +56,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Decidiq\Event\DecisionStateRequestedEvent
  * @uses   \OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard
  * @uses   \OCA\Decidiq\Service\DecisionIntegrationService
+ * @uses   \OCA\Decidiq\Service\ObjectRef
+ * @uses   \OCA\Decidiq\Support\RegisterOptions
  *
  * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
  */

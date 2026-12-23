@@ -16,6 +16,7 @@ namespace OCA\Decidiq\Tests\Unit\Service\Ori;
 use OCA\Decidiq\Service\Ori\OriExportMapper;
 use OCA\Decidiq\Service\Ori\OriImportReport;
 use OCA\Decidiq\Service\Ori\OriImportService;
+use OCA\Decidiq\Service\Ori\OriRecordRefusal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(OriExportMapper::class)]
 #[UsesClass(OriImportService::class)]
 #[UsesClass(OriImportReport::class)]
+#[UsesClass(OriRecordRefusal::class)]
 final class OriExportMapperTest extends TestCase {
 
 	private const MEETING = ['id' => 'v1', 'slug' => 'v1', 'name' => 'Raad', 'type' => 'informatiebijeenkomst', 'status' => 'afgelast', 'startDate' => '2026-03-01T20:00:00+01:00', 'endDate' => '2026-03-01T22:00:00+01:00', 'location' => 'Raadzaal'];
