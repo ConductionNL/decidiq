@@ -30,12 +30,11 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\PaperSummaryAccess
- * @covers \OCA\Decidiq\Exception\PaperSummaryRefusedException
- */
+#[CoversClass(\OCA\Decidiq\Service\PaperSummaryAccess::class)]
+#[CoversClass(\OCA\Decidiq\Exception\PaperSummaryRefusedException::class)]
 class PaperSummaryAccessTest extends TestCase {
 
 	private const ITEM = 'grondtransactie-noord';

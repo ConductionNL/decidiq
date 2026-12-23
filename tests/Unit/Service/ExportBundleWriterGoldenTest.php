@@ -48,6 +48,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -57,12 +59,11 @@ use ZipArchive;
 
 /**
  * Golden test for the export bundle writer.
- *
- * @covers \OCA\Decidiq\Service\ExportBundleWriter
- * @uses   \OCA\Decidiq\Service\ExportPdfRun
- * @uses   \OCA\Decidiq\Support\OpenRegisterFiles
- * @uses   \OCA\Decidiq\Exception\ExportBundleException
  */
+#[CoversClass(\OCA\Decidiq\Service\ExportBundleWriter::class)]
+#[UsesClass(\OCA\Decidiq\Service\ExportPdfRun::class)]
+#[UsesClass(\OCA\Decidiq\Support\OpenRegisterFiles::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ExportBundleException::class)]
 class ExportBundleWriterGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/export-bundle-writer-golden.json';

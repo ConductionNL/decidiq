@@ -25,13 +25,13 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The merged register carries every delta, and existing and new values both validate.
- *
- * @covers \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class OriAdoptionRegisterTest extends TestCase {
 
 	/**

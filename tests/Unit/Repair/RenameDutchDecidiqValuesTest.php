@@ -28,6 +28,7 @@ namespace OCA\Decidiq\Tests\Unit\Repair;
 use OCA\Decidiq\Repair\RenameDutchDecidiqValueDecisions;
 use OCA\Decidiq\Repair\RenameDutchDecidiqValues;
 use OCA\Decidiq\Repair\ValueMigrationGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -38,11 +39,10 @@ use ReflectionClass;
  * not apply to them.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Decidiq\Repair\RenameDutchDecidiqValueDecisions
- * @covers \OCA\Decidiq\Repair\RenameDutchDecidiqValues
- * @covers \OCA\Decidiq\Repair\DbValueMigrationGateway
  */
+#[CoversClass(\OCA\Decidiq\Repair\RenameDutchDecidiqValueDecisions::class)]
+#[CoversClass(\OCA\Decidiq\Repair\RenameDutchDecidiqValues::class)]
+#[CoversClass(\OCA\Decidiq\Repair\DbValueMigrationGateway::class)]
 final class RenameDutchDecidiqValuesTest extends TestCase {
 
 	/**

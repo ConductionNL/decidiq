@@ -54,10 +54,10 @@ class ClosedAgendaItemControllerTest extends TestCase {
 		?\Throwable $failure=null,
 		?LoggerInterface $logger=null
 	): ClosedAgendaItemController {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$found   = null;
 		if ($meeting === true) {
-			$found = $this->createMock(originalClassName: ObjectEntityInterface::class);
+			$found = $this->createMock(type: ObjectEntityInterface::class);
 		}
 
 		$objects->method('find')->willReturn($found);
@@ -77,17 +77,17 @@ class ClosedAgendaItemControllerTest extends TestCase {
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new ClosedAgendaItemController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			closedItems: new ClosedAgendaItemNumbers(objectService: $objects),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end controller()
 
@@ -130,7 +130,7 @@ class ClosedAgendaItemControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadAnswers500AndIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Decidiq: closed agenda items could not be read');
 
 		$response = $this->controller(failure: new RuntimeException(message: 'db down'), logger: $logger)->index(meetingId: 'm-1');
@@ -145,7 +145,7 @@ class ClosedAgendaItemControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownObjectIsLeftToTheMiddleware(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);

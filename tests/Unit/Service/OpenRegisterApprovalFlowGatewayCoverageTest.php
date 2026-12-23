@@ -31,16 +31,16 @@ use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\FlowDoubles;
 
-/**
- * @covers \OCA\Decidiq\Service\OpenRegisterApprovalFlowGateway
- * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
- * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
- */
+#[CoversClass(\OCA\Decidiq\Service\OpenRegisterApprovalFlowGateway::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
 class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 
 	/**

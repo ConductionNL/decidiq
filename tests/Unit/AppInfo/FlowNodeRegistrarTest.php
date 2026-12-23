@@ -32,6 +32,10 @@ use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCA\Decidiq\Flow\DecidiqPrincipalResolverListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,15 +44,15 @@ use PHPUnit\Framework\TestCase;
  * Application.php itself is excluded from unit coverage (it extends the
  * server's App), so a source check pins that it calls that registrar.
  *
- * @covers \OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar
- * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar
- * @uses   \OCA\Decidiq\Support\FleetAppId
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
  */
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FilesEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 class FlowNodeRegistrarTest extends TestCase {
 
 	/**
@@ -118,11 +122,11 @@ class FlowNodeRegistrarTest extends TestCase {
 	 * concluded by ApprovalRunEndedListener. Runs in its own process so the
 	 * stub event it declares cannot reach another test.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithTheRunTerminalEventTheRunEndedListenerIsRegistered(): void {
 		// A full-server run has OpenRegister's own event; declare one only without it.
 		if (class_exists('OCA\\OpenRegister\\Event\\FlowRunTerminalEvent') === false) {

@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\ConnectionReportService;
 use OCA\Decidiq\Service\StreamingClient;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,9 +40,8 @@ use PHPUnit\Framework\TestCase;
  * field, including the hydra#673 amendments (`adapter.jsonPath`,
  * `adapter.simulatedValues`, `reportedOnly`). That schema is not a dependency
  * of this repo, so the rules are restated here.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
@@ -199,7 +199,7 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			$this->assertMatchesRegularExpression(pattern: '/^[a-z0-9]+(-[a-z0-9]+)*$/', string: $key);
 			$this->assertNotSame(expected: '', actual: trim((string)($connection['title'] ?? '')), message: $key . ' has no title');
-			$this->assertGreaterThan(expected: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
+			$this->assertGreaterThan(minimum: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
 			$previousOrder = $connection['order'];
 
 			$adapterFields = array_keys(($connection['adapter'] ?? []));

@@ -50,6 +50,7 @@ use OCA\Decidiq\Service\WorkflowService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -63,9 +64,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for the meeting lifecycle.
- *
- * @covers \OCA\Decidiq\Service\MeetingService
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingService::class)]
 #[UsesClass(MeetingBodyResolver::class)]
 #[UsesClass(MeetingEfficiencyPatch::class)]
 #[UsesClass(MeetingTransitionActivity::class)]

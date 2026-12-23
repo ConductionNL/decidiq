@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Http;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,15 +43,15 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Commitments on the public ORI API: public fields only, and only once the
  * publication date has passed.
  *
- * @covers \OCA\Decidiq\Controller\OriController
- * @uses   \OCA\Decidiq\Controller\CorsJsonController
- * @covers \OCA\Decidiq\Service\OriSerializer
- * @uses \OCA\Decidiq\Service\DateValueParser
- * @uses   \OCA\Decidiq\Service\OriMeetingVisibility
- * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-001-the-public-sees-commitment-and-motion-progress
  */
+#[CoversClass(\OCA\Decidiq\Controller\OriController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[CoversClass(\OCA\Decidiq\Service\OriSerializer::class)]
+#[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
+#[UsesClass(\OCA\Decidiq\Service\OriMeetingVisibility::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
 #[UsesClass(OriObjects::class)]
 class OriCommitmentsTest extends TestCase {
 

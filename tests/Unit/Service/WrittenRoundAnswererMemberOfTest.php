@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\WrittenRoundAnswerer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A member of a written round is on the electorate list and has a membership entry.
- *
- * @covers \OCA\Decidiq\Service\WrittenRoundAnswerer
  */
+#[CoversClass(WrittenRoundAnswerer::class)]
 class WrittenRoundAnswererMemberOfTest extends TestCase {
 
 	/**

@@ -28,14 +28,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who may manage, or suggest corrections to, a minutes record.
- *
- * @covers \OCA\Decidiq\Service\MinutesAccessGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesAccessGuard::class)]
 class MinutesAccessGuardTest extends TestCase {
 
 	/**

@@ -33,6 +33,8 @@ use OCA\Decidiq\Service\VoteCastGuard;
 use OCA\Decidiq\Service\VoterTokenSecret;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,10 +44,9 @@ use RuntimeException;
 /**
  * The pre-cast checks: an open round, meeting membership, a proxy grant, and
  * one proxy per delegator per round.
- *
- * @covers \OCA\Decidiq\Service\VoteCastGuard
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteCastGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
 class VoteCastGuardTest extends TestCase {
 
 	/**

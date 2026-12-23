@@ -36,6 +36,8 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\GovernanceReportingService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -45,11 +47,10 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for the annual governance report.
- *
- * @covers \OCA\Decidiq\Service\GovernanceReportingService
- * @uses   \OCA\Decidiq\Service\CsvCell
- * @uses   \OCA\Decidiq\Service\RowListNormaliser
  */
+#[CoversClass(\OCA\Decidiq\Service\GovernanceReportingService::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
+#[UsesClass(\OCA\Decidiq\Service\RowListNormaliser::class)]
 class GovernanceReportingGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/governance-reporting-golden.json';

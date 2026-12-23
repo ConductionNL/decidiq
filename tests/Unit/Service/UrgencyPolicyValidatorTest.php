@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\UrgencyPolicyValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An urgency policy that cannot be honoured is refused, naming the fault.
- *
- * @covers \OCA\Decidiq\Service\UrgencyPolicyValidator
  */
+#[CoversClass(\OCA\Decidiq\Service\UrgencyPolicyValidator::class)]
 class UrgencyPolicyValidatorTest extends TestCase {
 
 	/**

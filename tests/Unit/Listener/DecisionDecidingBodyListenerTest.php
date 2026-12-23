@@ -29,18 +29,20 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Decidiq\Listener\DecisionDecidingBodyListener
- * @covers \OCA\Decidiq\Repair\FillDecisionDecidingBody
- * @uses \OCA\Decidiq\Service\SettingsService
- * @uses \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Decidiq\Service\ObjectRef
  *
  * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
  */
+#[CoversClass(\OCA\Decidiq\Listener\DecisionDecidingBodyListener::class)]
+#[CoversClass(\OCA\Decidiq\Repair\FillDecisionDecidingBody::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class DecisionDecidingBodyListenerTest extends TestCase {
 
 	/**

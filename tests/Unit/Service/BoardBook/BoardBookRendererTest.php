@@ -201,7 +201,7 @@ class BoardBookRendererTest extends TestCase {
 				'a' => [self::node(name: 'goed.pdf', content: '%PDF-1.7 goed'), self::node(name: 'kapot.pdf', content: '%PDF-1.4 kapot')],
 			],
 		];
-		$pdf = $this->createMock(originalClassName: FilinqPdf::class);
+		$pdf = $this->createMock(type: FilinqPdf::class);
 		$pdf->method('fromHtml')->willReturn('HTML');
 		$merges = [];
 		$pdf->method('merge')->willReturnCallback(
@@ -302,7 +302,7 @@ class BoardBookRendererTest extends TestCase {
 		$attachments = ['rows' => ['a' => $rows], 'nodes' => ['a' => $nodes]];
 
 		$merged = [];
-		$pdf    = $this->createMock(originalClassName: FilinqPdf::class);
+		$pdf    = $this->createMock(type: FilinqPdf::class);
 		$pdf->method('fromHtml')->willReturn('HTML');
 		$pdf->method('merge')->willReturnCallback(
 			static function (array $pdfs) use (&$merged): string {

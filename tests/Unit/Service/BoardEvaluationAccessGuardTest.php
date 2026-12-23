@@ -28,14 +28,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unauthenticated callers, admins and missing evaluations.
- *
- * @covers \OCA\Decidiq\Service\BoardEvaluationAccessGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\BoardEvaluationAccessGuard::class)]
 class BoardEvaluationAccessGuardTest extends TestCase {
 
 	/**

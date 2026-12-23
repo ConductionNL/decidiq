@@ -25,16 +25,17 @@ use OCA\Decidiq\Listener\RoomSystemFeedListener;
 use OCA\Decidiq\Service\RoomSystemFeed;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for RoomSystemFeedListener.
- *
- * @covers \OCA\Decidiq\Listener\RoomSystemFeedListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\RoomSystemFeedListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class RoomSystemFeedListenerTest extends TestCase {
 
 	/**

@@ -30,15 +30,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A guard refusal, a missing session user and an unreadable object.
- *
- * @covers \OCA\Decidiq\Controller\PaperController
  */
+#[CoversClass(\OCA\Decidiq\Controller\PaperController::class)]
 class PaperControllerCoverageTest extends TestCase {
 
 	/**

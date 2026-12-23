@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,9 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Forwarding a motion to another governance body.
- *
- * @covers \OCA\Decidiq\Service\MotionForwardingService
  */
+#[CoversClass(\OCA\Decidiq\Service\MotionForwardingService::class)]
 class MotionForwardingServiceTest extends TestCase {
 
 	/**

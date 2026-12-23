@@ -33,18 +33,18 @@ use OCA\Decidiq\Service\AnnotationVisibilityService;
 use OCA\Decidiq\Service\CsvCell;
 use OCA\Decidiq\Service\DocumentVersionReader;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The service decides who sees and changes what; the store only persists.
- *
- * @covers \OCA\Decidiq\Service\AnnotationService
- *
- * @uses \OCA\Decidiq\Service\CsvCell
- * @uses \OCA\Decidiq\Exception\MissingObjectException
- * @uses \OCA\Decidiq\Exception\AccessDeniedException
  */
+#[CoversClass(\OCA\Decidiq\Service\AnnotationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessDeniedException::class)]
 class AnnotationServiceTest extends TestCase {
 
 	private AnnotationStore&MockObject $store;
@@ -74,12 +74,12 @@ class AnnotationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store      = $this->createMock(originalClassName: AnnotationStore::class);
-		$this->visibility = $this->createMock(originalClassName: AnnotationVisibilityService::class);
-		$this->versions   = $this->createMock(originalClassName: DocumentVersionReader::class);
-		$this->input      = $this->createMock(originalClassName: AnnotationInput::class);
+		$this->store      = $this->createMock(type: AnnotationStore::class);
+		$this->visibility = $this->createMock(type: AnnotationVisibilityService::class);
+		$this->versions   = $this->createMock(type: DocumentVersionReader::class);
+		$this->input      = $this->createMock(type: AnnotationInput::class);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-12-01T10:00:00+00:00'));
 
 		$this->service = new AnnotationService(

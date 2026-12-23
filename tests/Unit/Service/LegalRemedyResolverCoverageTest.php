@@ -16,11 +16,11 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Service\LegalRemedyResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\LegalRemedyResolver
- */
+#[CoversClass(\OCA\Decidiq\Service\LegalRemedyResolver::class)]
 class LegalRemedyResolverCoverageTest extends TestCase {
 
 	/**
@@ -39,11 +39,11 @@ class LegalRemedyResolverCoverageTest extends TestCase {
 	}//end unusable()
 
 	/**
-	 * @dataProvider unusable
 	 *
 	 * @param mixed  $remedy  The declared remedy.
 	 * @param string $message The refusal.
 	 */
+	#[DataProvider('unusable')]
 	public function testAnUnusableRemedyIsRefused(mixed $remedy, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -66,11 +66,11 @@ class LegalRemedyResolverCoverageTest extends TestCase {
 	}//end terms()
 
 	/**
-	 * @dataProvider terms
 	 *
 	 * @param int    $days   The term in days.
 	 * @param string $clause The composed clause.
 	 */
+	#[DataProvider('terms')]
 	public function testTheTermIsWrittenOut(int $days, string $clause): void {
 		$resolved = (new LegalRemedyResolver())->resolve(['legalRemedies' => [['kind' => 'bezwaar', 'termDays' => $days, 'body' => ' het college ']]]);
 

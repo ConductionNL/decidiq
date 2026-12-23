@@ -53,7 +53,7 @@ class MeetingDossierBackfillTest extends TestCase {
 	 * @return MeetingDossierBackfill
 	 */
 	private function backfill(): MeetingDossierBackfill {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				$data = ($this->store[(string)$options?->schema][(string)$id] ?? null);

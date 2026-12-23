@@ -36,6 +36,8 @@ use OCA\Decidiq\Service\VotingRoundCloser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,12 +48,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Behaviour of the close-a-round path.
- *
- * @covers \OCA\Decidiq\Service\VotingRoundCloser
- * @uses   \OCA\Decidiq\Service\AmendmentOrderService
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundCloser::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentOrderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class VotingRoundCloserTest extends TestCase {
 
 	/**
@@ -450,9 +452,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * @param array<string, mixed>|null $amendment The stored amendment, or null when missing
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unapplicableAmendmentProvider
 	 */
+	#[DataProvider('unapplicableAmendmentProvider')]
 	public function testUnapplicableAmendmentIsNotApplied(?array $amendment): void {
 		$objects = ['round-1' => $this->round('amendment', 'am-1')];
 		if ($amendment !== null) {

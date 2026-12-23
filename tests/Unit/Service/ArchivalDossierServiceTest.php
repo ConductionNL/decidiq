@@ -42,6 +42,8 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -52,16 +54,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for the archival dossier of a meeting.
- *
- * @covers \OCA\Decidiq\Service\ArchivalDossierService
- * @covers \OCA\Decidiq\Service\DossierMemberCollector
- * @covers \OCA\Decidiq\Exception\DossierRefusedException
- * @covers \OCA\Decidiq\Service\Records\OpenRegisterArchive
- * @covers \OCA\Decidiq\Service\Records\MeetingDossierLink
- * @uses   \OCA\Decidiq\Service\ParticipantResolver
- * @uses   \OCA\Decidiq\Service\Records\SecurityClassification
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
  */
+#[CoversClass(\OCA\Decidiq\Service\ArchivalDossierService::class)]
+#[CoversClass(\OCA\Decidiq\Service\DossierMemberCollector::class)]
+#[CoversClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\OpenRegisterArchive::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\MeetingDossierLink::class)]
+#[UsesClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 class ArchivalDossierServiceTest extends TestCase {
 
 	private const MEETING = '5d1f0a10-0000-4000-8000-000000000001';
