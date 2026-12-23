@@ -5449,7 +5449,13 @@ OC.L10N.register(
         "Unit": "Unità",
         "Public base URL": "URL bażi pubbliku",
         "Leave empty to use the address set in Nextcloud.": "Ħallih vojt biex tuża l-indirizz issettjat f’Nextcloud.",
-        "Video call: %s": "Sejħa bil-vidjo: %s"
+        "Video call: %s": "Sejħa bil-vidjo: %s",
+        "Schema": "Skema",
+        "Object id": "ID tal-oġġett",
+        "Identifier of the related object.": "Identifikatur tal-oġġett relatat.",
+        "Slug of the register the related object lives in.": "Slug tar-reġistru fejn jinsab l-oġġett relatat.",
+        "Slug of the schema the related object is stored under.": "Slug tal-iskema li taħtha jinħażen l-oġġett relatat.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "L-identifikatur tar-rekord irtirat li minnu ġie kkupjat dan. Jissettjah biss il-migrazzjoni tal-bdil tal-isem (MigrateMemberOnboarding), li terġa' taqrah biex tikkopja kull rekord mhux aktar minn darba; ma jkunx hemm fid-data tal-bidu u f'dak kollu li ħolqot persuna."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

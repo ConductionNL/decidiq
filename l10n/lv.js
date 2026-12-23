@@ -5449,7 +5449,13 @@ OC.L10N.register(
         "Unit": "Mērvienība",
         "Public base URL": "Publiskais bāzes URL",
         "Leave empty to use the address set in Nextcloud.": "Atstājiet tukšu, lai izmantotu Nextcloud iestatīto adresi.",
-        "Video call: %s": "Videozvans: %s"
+        "Video call: %s": "Videozvans: %s",
+        "Schema": "Shēma",
+        "Object id": "Objekta ID",
+        "Identifier of the related object.": "Saistītā objekta identifikators.",
+        "Slug of the register the related object lives in.": "Reģistra slug, kurā atrodas saistītais objekts.",
+        "Slug of the schema the related object is stored under.": "Shēmas slug, ar kuru saistītais objekts ir saglabāts.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Izņemtā ieraksta identifikators, no kura šis nokopēts. To iestata tikai pārdēvēšanas migrācija (MigrateMemberOnboarding), kas to nolasa, lai katru ierakstu kopētu ne vairāk kā vienreiz; tā nav sākuma datos un nekur, ko izveidojis cilvēks."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

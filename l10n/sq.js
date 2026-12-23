@@ -5449,7 +5449,13 @@ OC.L10N.register(
         "Unit": "Njësia",
         "Public base URL": "URL bazë publike",
         "Leave empty to use the address set in Nextcloud.": "Lëreni bosh për të përdorur adresën e caktuar në Nextcloud.",
-        "Video call: %s": "Thirrje video: %s"
+        "Video call: %s": "Thirrje video: %s",
+        "Schema": "Skema",
+        "Object id": "ID e objektit",
+        "Identifier of the related object.": "Identifikuesi i objektit të lidhur.",
+        "Slug of the register the related object lives in.": "Slug i regjistrit ku ndodhet objekti i lidhur.",
+        "Slug of the schema the related object is stored under.": "Slug i skemës nën të cilën ruhet objekti i lidhur.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identifikuesi i regjistrimit të tërhequr nga i cili u kopjua ky. E vendos vetëm migrimi i riemërtimit (MigrateMemberOnboarding), i cili e lexon përsëri për ta kopjuar çdo regjistrim të shumtën një herë; mungon në të dhënat fillestare dhe në çdo gjë që ka krijuar një person."
     },
     "nplurals=2; plural=(n != 1);"
 )

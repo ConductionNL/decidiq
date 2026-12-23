@@ -5449,7 +5449,13 @@ OC.L10N.register(
         "Unit": "Eining",
         "Public base URL": "Opinber grunnslóð",
         "Leave empty to use the address set in Nextcloud.": "Skildu eftir autt til að nota vistfangið sem er stillt í Nextcloud.",
-        "Video call: %s": "Myndsímtal: %s"
+        "Video call: %s": "Myndsímtal: %s",
+        "Schema": "Skema",
+        "Object id": "Auðkenni hlutar",
+        "Identifier of the related object.": "Auðkenni tengda hlutarins.",
+        "Slug of the register the related object lives in.": "Slug skrárinnar sem tengdi hluturinn er í.",
+        "Slug of the schema the related object is stored under.": "Slug skemans sem tengdi hluturinn er vistaður undir.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Auðkenni úrelta færslunnar sem þessi var afrituð úr. Aðeins nafnbreytingarflutningurinn (MigrateMemberOnboarding) setur það og les það aftur til að afrita hverja færslu í mesta lagi einu sinni; það vantar í upphafsgögn og í allt sem manneskja bjó til."
     },
     "nplurals=2; plural=(n != 1);"
 )

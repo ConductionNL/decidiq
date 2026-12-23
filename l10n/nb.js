@@ -5449,7 +5449,13 @@ OC.L10N.register(
         "Unit": "Enhet",
         "Public base URL": "Offentlig basis-URL",
         "Leave empty to use the address set in Nextcloud.": "La feltet stå tomt for å bruke adressen som er angitt i Nextcloud.",
-        "Video call: %s": "Videosamtale: %s"
+        "Video call: %s": "Videosamtale: %s",
+        "Schema": "Skjema",
+        "Object id": "Objekt-ID",
+        "Identifier of the related object.": "ID-en til det relaterte objektet.",
+        "Slug of the register the related object lives in.": "Slug for registeret det relaterte objektet ligger i.",
+        "Slug of the schema the related object is stored under.": "Slug for skjemaet det relaterte objektet er lagret under.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "ID-en til den utfasede posten denne ble kopiert fra. Settes bare av omdøpingsmigreringen (MigrateMemberOnboarding), som leser den igjen for å kopiere hver post høyst én gang; finnes ikke i startdata eller i noe en person har opprettet."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5443,7 +5443,13 @@ OC.L10N.register(
         "Unit": "Jedinica",
         "Public base URL": "Javni osnovni URL",
         "Leave empty to use the address set in Nextcloud.": "Ostavite prazno da biste koristili adresu postavljenu u Nextcloudu.",
-        "Video call: %s": "Video poziv: %s"
+        "Video call: %s": "Video poziv: %s",
+        "Schema": "Shema",
+        "Object id": "ID objekta",
+        "Identifier of the related object.": "Identifikator povezanog objekta.",
+        "Slug of the register the related object lives in.": "Slug registra u kojem se nalazi povezani objekt.",
+        "Slug of the schema the related object is stored under.": "Slug sheme pod kojom je povezani objekt pohranjen.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identifikator povučenog zapisa iz kojeg je ovaj kopiran. Postavlja ga samo migracija preimenovanja (MigrateMemberOnboarding), koja ga čita kako bi svaki zapis kopirala najviše jednom; nema ga u početnim podacima ni u onome što je kreirala osoba."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

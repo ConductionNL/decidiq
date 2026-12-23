@@ -5443,7 +5443,13 @@ OC.L10N.register(
         "Unit": "Enota",
         "Public base URL": "Javni osnovni URL",
         "Leave empty to use the address set in Nextcloud.": "Pustite prazno, da uporabite naslov, nastavljen v Nextcloudu.",
-        "Video call: %s": "Videoklic: %s"
+        "Video call: %s": "Videoklic: %s",
+        "Schema": "Shema",
+        "Object id": "ID predmeta",
+        "Identifier of the related object.": "Identifikator povezanega predmeta.",
+        "Slug of the register the related object lives in.": "Slug registra, v katerem je povezani predmet.",
+        "Slug of the schema the related object is stored under.": "Slug sheme, pod katero je povezani predmet shranjen.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identifikator umaknjenega zapisa, iz katerega je bil ta kopiran. Nastavi ga samo migracija preimenovanja (MigrateMemberOnboarding), ki ga znova prebere, da vsak zapis kopira največ enkrat; ni ga v začetnih podatkih in v ničemer, kar je ustvarila oseba."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

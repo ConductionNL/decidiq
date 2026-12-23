@@ -5449,7 +5449,13 @@ OC.L10N.register(
         "Unit": "Jednostka",
         "Public base URL": "Publiczny bazowy adres URL",
         "Leave empty to use the address set in Nextcloud.": "Pozostaw puste, aby użyć adresu ustawionego w Nextcloud.",
-        "Video call: %s": "Rozmowa wideo: %s"
+        "Video call: %s": "Rozmowa wideo: %s",
+        "Schema": "Schemat",
+        "Object id": "Identyfikator obiektu",
+        "Identifier of the related object.": "Identyfikator powiązanego obiektu.",
+        "Slug of the register the related object lives in.": "Slug rejestru, w którym znajduje się powiązany obiekt.",
+        "Slug of the schema the related object is stored under.": "Slug schematu, w którym zapisany jest powiązany obiekt.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identyfikator wycofanego rekordu, z którego skopiowano ten. Ustawia go wyłącznie migracja zmiany nazwy (MigrateMemberOnboarding), która odczytuje go ponownie, aby każdy rekord skopiować najwyżej raz; brak go w danych początkowych i we wszystkim, co utworzyła osoba."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

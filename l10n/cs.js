@@ -5443,7 +5443,13 @@ OC.L10N.register(
         "Unit": "Jednotka",
         "Public base URL": "Veřejná základní adresa URL",
         "Leave empty to use the address set in Nextcloud.": "Ponechte prázdné, chcete-li použít adresu nastavenou v Nextcloudu.",
-        "Video call: %s": "Videohovor: %s"
+        "Video call: %s": "Videohovor: %s",
+        "Schema": "Schéma",
+        "Object id": "ID objektu",
+        "Identifier of the related object.": "Identifikátor souvisejícího objektu.",
+        "Slug of the register the related object lives in.": "Slug registru, ve kterém je související objekt.",
+        "Slug of the schema the related object is stored under.": "Slug schématu, pod kterým je související objekt uložen.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identifikátor vyřazeného záznamu, ze kterého byl tento zkopírován. Nastavuje ho jen migrace přejmenování (MigrateMemberOnboarding), která ho čte zpět, aby každý záznam zkopírovala nejvýše jednou; chybí u výchozích dat a u všeho, co vytvořil člověk."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
