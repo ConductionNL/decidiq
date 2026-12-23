@@ -169,10 +169,12 @@ class VotingRoundOpener {
 		// fanned out to each participant's active absence delegate.
 		$this->notifier->announce(
 			round: $result,
-			motionId: $request->motionId,
-			meetingId: $request->meetingId,
-			closedAt: $request->closedAt(),
-			subjectType: $request->rules()->subjectType
+			subject: [
+				'motionId'    => $request->motionId,
+				'meetingId'   => $request->meetingId,
+				'closedAt'    => $request->closedAt(),
+				'subjectType' => $request->rules()->subjectType,
+			]
 		);
 
 		return $result;
