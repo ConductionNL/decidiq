@@ -327,9 +327,11 @@ class MotionForwardingServiceTest extends TestCase {
 			->with(
 				'alice',
 				'forwarded-1',
-				'motion_forwarded_approval',
-				['title' => 'Motie groen', 'body' => 'body-2'],
-				'Decidiq: notification send failed: '
+				[
+					'subject'    => 'motion_forwarded_approval',
+					'parameters' => ['title' => 'Motie groen', 'body' => 'body-2'],
+					'failureLog' => 'Decidiq: notification send failed: ',
+				]
 			);
 
 		$this->service()->forward('motion-1', 'body-2', 'alice', 'reason');

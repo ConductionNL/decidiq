@@ -338,10 +338,12 @@ class OnboardingProvisioningService {
 				'steps' => $this->pathwaySteps->complete(
 					steps: $open['steps'],
 					index: $open['index'],
-					completedBy: $done['by'],
-					completedAt: $this->now(),
-					note: $done['note'],
-					reference: ($done['reference'] ?? null)
+					completion: [
+						'by'        => $done['by'],
+						'at'        => $this->now(),
+						'note'      => $done['note'],
+						'reference' => ($done['reference'] ?? null),
+					]
 				),
 			],
 			uuid: $open['uuid']

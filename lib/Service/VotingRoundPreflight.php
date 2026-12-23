@@ -87,9 +87,7 @@ class VotingRoundPreflight {
 	 * Resolve the effective voting rules and validate them (fail closed).
 	 *
 	 * @param string|null $governanceBodyId Body opening the round; its process template supplies defaults
-	 * @param string|null $voteThreshold Caller-supplied majority rule, or null
-	 * @param string|null $abstentionHandling Caller-supplied abstention mode, or null
-	 * @param string|null $tieBreakRule Caller-supplied tie-break rule, or null
+	 * @param array<string,string|null> $given Caller-supplied `voteThreshold`, `abstentionHandling` and `tieBreakRule`, each null when not given
 	 * @param string $subjectType What is being voted: 'motion' or 'amendment'
 	 *
 	 * @return array<string,string> The effective voteThreshold, abstentionHandling and tieBreakRule
@@ -99,13 +97,10 @@ class VotingRoundPreflight {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/process-configuration/spec.md
 	 */
-	public function resolveRules(
-		?string $governanceBodyId,
-		?string $voteThreshold,
-		?string $abstentionHandling,
-		?string $tieBreakRule,
-		string $subjectType,
-	): array {
+	public function resolveRules(?string $governanceBodyId, array $given, string $subjectType): array {
+		$voteThreshold      = ($given['voteThreshold'] ?? null);
+		$abstentionHandling = ($given['abstentionHandling'] ?? null);
+		$tieBreakRule       = ($given['tieBreakRule'] ?? null);
 		$template = $this->templateService->resolveVotingRuleForBody(governanceBodyId: $governanceBodyId);
 
 		$rules = [

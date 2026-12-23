@@ -461,14 +461,7 @@ class MeetingService implements MeetingServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-3.3
 	 */
 	private function chairRefusal(string $toState, array $context): ?string {
-		if ($this->chairGateDenies(
-			domain: $context['domain'],
-			fromState: $context['lifecycle'],
-			toState: $toState,
-			meetingData: $context['meeting'],
-			currentUserId: $context['userId']
-		) === true
-		) {
+		if ($this->chairGateDenies(toState: $toState, context: $context) === true) {
 			return 'Only the meeting chair may perform this transition.';
 		}
 
@@ -508,33 +501,25 @@ class MeetingService implements MeetingServiceInterface {
 	 * former NC-UID-vs-chair comparison. Fail-closed: an unresolved body or an
 	 * empty chair scope denies.
 	 *
-	 * @param string $domain The meeting's domain
-	 * @param string $fromState The current lifecycle state
-	 * @param string $toState The target lifecycle state
-	 * @param array<string,mixed> $meetingData Current meeting object
-	 * @param string|null $currentUserId Nextcloud UID of the requesting user
+	 * @param string              $toState The target lifecycle state
+	 * @param array<string,mixed> $context The meeting's `domain`, `lifecycle` state, `meeting` object and the requesting `userId` (or null)
 	 *
 	 * @return bool True when the transition must be refused.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-3.3
 	 */
-	private function chairGateDenies(
-		string $domain,
-		string $fromState,
-		string $toState,
-		array $meetingData,
-		?string $currentUserId,
-	): bool {
-		$chairOnly = $this->workflowService->requiresChairAuthorization(
-			domain: $domain,
-			from: $fromState,
+	private function chairGateDenies(string $toState, array $context): bool {
+		$currentUserId = $context['userId'];
+		$chairOnly     = $this->workflowService->requiresChairAuthorization(
+			domain: $context['domain'],
+			from: $context['lifecycle'],
 			to: $toState
 		);
 		if ($chairOnly === false) {
 			return false;
 		}
 
-		$bodyId = $this->bodies->resolveBodyId(meetingData: $meetingData);
+		$bodyId = $this->bodies->resolveBodyId(meetingData: $context['meeting']);
 
 		return $currentUserId === null
 			|| $bodyId === null
