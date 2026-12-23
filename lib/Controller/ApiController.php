@@ -321,25 +321,36 @@ class ApiController extends CorsJsonController {
 				continue;
 			}
 
-			if (in_array($param, self::RANGE_FILTERS, true) === true) {
-				$range = (new ApiDateRange())->parse(value: $value);
-				if ($range === null) {
-					return $param;
-				}
-
-				$filters[$property] = $range;
-				continue;
-			}
-
-			if (is_string($value) === false || trim($value) === '') {
+			$filter = $this->filterValue(param: $param, value: $value);
+			if ($filter === null) {
 				return $param;
 			}
 
-			$filters[$property] = $value;
-		}//end foreach
+			$filters[$property] = $filter;
+		}
 
 		return $filters;
 	}//end requestedFilters()
+
+	/**
+	 * One filter's value: a parsed range for a range filter, the string for a plain one, or null when malformed.
+	 *
+	 * @param string $param The request parameter name.
+	 * @param mixed  $value The raw request value.
+	 *
+	 * @return array|string|null
+	 */
+	private function filterValue(string $param, $value): array|string|null {
+		if (in_array($param, self::RANGE_FILTERS, true) === true) {
+			return (new ApiDateRange())->parse(value: $value);
+		}
+
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return $value;
+	}//end filterValue()
 
 	/**
 	 * The list filters for a resource.
