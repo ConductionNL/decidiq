@@ -40,7 +40,7 @@ final class ApprovalRunOutcome {
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	public static function of(array $steps): string {
+	public function outcomeOf(array $steps): string {
 		$newest = (string)($steps[(count($steps) - 1)]['run'] ?? '');
 		$ofRun  = array_values(
 			array_filter(
@@ -52,8 +52,8 @@ final class ApprovalRunOutcome {
 			return '';
 		}
 
-		return self::latestDecided(steps: $ofRun);
-	}//end of()
+		return $this->latestDecided(steps: $ofRun);
+	}//end outcomeOf()
 
 	/**
 	 * The status of the latest decided, not cancelled, step; '' when none was decided.
@@ -62,7 +62,7 @@ final class ApprovalRunOutcome {
 	 *
 	 * @return string The outcome.
 	 */
-	private static function latestDecided(array $steps): string {
+	private function latestDecided(array $steps): string {
 		$outcome = '';
 		$last    = '';
 		foreach ($steps as $step) {

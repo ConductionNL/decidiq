@@ -323,17 +323,28 @@ class OriController extends CorsJsonController {
 	 * @return array<string, mixed>|null The object, or null when it is the wrong type
 	 */
 	private function narrowToDecisionType(string $resource, ?array $object): ?array {
-		$decisionType = (self::DECISION_TYPE_MAP[$resource] ?? null);
-		if ($object === null || $decisionType === null) {
+		if ($object === null || isset(self::DECISION_TYPE_MAP[$resource]) === false) {
 			return $object;
 		}
 
+		return $this->ofDecisionType(object: $object, decisionType: self::DECISION_TYPE_MAP[$resource]);
+	}//end narrowToDecisionType()
+
+	/**
+	 * The object when it carries the decision type, else null.
+	 *
+	 * @param array<string, mixed> $object       The serialized object
+	 * @param string               $decisionType The decision type the resource serves
+	 *
+	 * @return array<string, mixed>|null The object, or null when it is another type
+	 */
+	private function ofDecisionType(array $object, string $decisionType): ?array {
 		if (($object['decisionType'] ?? null) !== $decisionType) {
 			return null;
 		}
 
 		return $object;
-	}//end narrowToDecisionType()
+	}//end ofDecisionType()
 
 	/**
 	 * Drop an object the collection endpoint would never have returned.
@@ -399,7 +410,7 @@ class OriController extends CorsJsonController {
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	private function isPubliclyVisible(string $resource, array $object): bool {
-		if ($resource === self::PUBLICATIONS || in_array(needle: $resource, haystack: self::NO_LIFECYCLE_GATE, strict: true) === true) {
+		if ($this->isUngated(resource: $resource) === true) {
 			return true;
 		}
 
@@ -417,6 +428,17 @@ class OriController extends CorsJsonController {
 
 		return ($object['lifecycle'] ?? null) === 'published';
 	}//end isPubliclyVisible()
+
+	/**
+	 * Whether the resource is served without the lifecycle gate: the publications and the ungated resources.
+	 *
+	 * @param string $resource The ORI resource slug
+	 *
+	 * @return bool True when no lifecycle decides its visibility.
+	 */
+	private function isUngated(string $resource): bool {
+		return ($resource === self::PUBLICATIONS || in_array(needle: $resource, haystack: self::NO_LIFECYCLE_GATE, strict: true) === true);
+	}//end isUngated()
 
 	/**
 	 * The object access of this request, with the meeting and agenda-item rule.
@@ -448,8 +470,7 @@ class OriController extends CorsJsonController {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $resource, string $id): JSONResponse {
-		$schema = self::RESOURCE_MAP[$resource] ?? null;
-		if ($schema === null) {
+		if (isset(self::RESOURCE_MAP[$resource]) === false) {
 			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
@@ -458,7 +479,7 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$object = $this->objects()->find(id: $id, schema: $schema);
+			$object = $this->objects()->find(id: $id, schema: self::RESOURCE_MAP[$resource]);
 			$object = $this->narrowToDecisionType(resource: $resource, object: $object);
 			$object = $this->narrowToPublicVisibility(resource: $resource, object: $object);
 		} catch (Throwable $e) {
@@ -470,28 +491,52 @@ class OriController extends CorsJsonController {
 			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		}
 
+		return $this->objectResponse(resource: $resource, object: $object);
+	}//end show()
+
+	/**
+	 * The JSON-LD answer for one visible object of the resource.
+	 *
+	 * @param string               $resource The ORI resource slug
+	 * @param array<string, mixed> $object   The serialized, visible object
+	 *
+	 * @return JSONResponse
+	 */
+	private function objectResponse(string $resource, array $object): JSONResponse {
 		$type = self::ORI_TYPE_MAP[$resource];
 
 		if ($resource === self::PUBLICATIONS) {
-			// PublicationPayload visibility is the RBAC published-predicate window
-			// (publicationDate <= $now, not depublished). A future-dated or
-			// depublished payload is not-found for anonymous callers — return 404
-			// (not 403) so the endpoint never confirms an unpublished payload exists.
-			if ($this->serializer->isPayloadLive(object: $object) === false) {
-				return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
-			}
-
-			return $this->jsonLdResponse(
-				payload: $this->serializer->serializePayload(object: $object, fallbackType: $type)
-			);
-		}//end if
+			return $this->publicationResponse(object: $object, type: $type);
+		}
 
 		// #316's visibility gate is applied by narrowToPublicVisibility() above,
 		// alongside the decisionType discriminator, so a withheld object and a
 		// wrong-type object leave through the same 404 and the endpoint never
 		// confirms that an unpublished object exists.
 		return $this->jsonLdResponse(payload: $this->serializer->serialize(type: $type, object: $object));
-	}//end show()
+	}//end objectResponse()
+
+	/**
+	 * The JSON-LD answer for one publication payload, 404 while it is not live.
+	 *
+	 * @param array<string, mixed> $object The serialized payload
+	 * @param string               $type   The ORI type to serialize it as
+	 *
+	 * @return JSONResponse
+	 */
+	private function publicationResponse(array $object, string $type): JSONResponse {
+		// PublicationPayload visibility is the RBAC published-predicate window
+		// (publicationDate <= $now, not depublished). A future-dated or
+		// depublished payload is not-found for anonymous callers — return 404
+		// (not 403) so the endpoint never confirms an unpublished payload exists.
+		if ($this->serializer->isPayloadLive(object: $object) === false) {
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
+		}
+
+		return $this->jsonLdResponse(
+			payload: $this->serializer->serializePayload(object: $object, fallbackType: $type)
+		);
+	}//end publicationResponse()
 
 	/**
 	 * List votes or vote events through the publication rule.

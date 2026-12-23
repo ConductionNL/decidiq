@@ -227,7 +227,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	public function finalOutcomeOf(string $subject): string {
 		$steps = $this->engine->runStepsFor(subject: $subject);
 		if ($steps !== []) {
-			return ApprovalRunOutcome::of(steps: $steps);
+			return (new ApprovalRunOutcome())->outcomeOf(steps: $steps);
 		}
 
 		$stages = $this->engine->stagesFor(subject: $subject);
