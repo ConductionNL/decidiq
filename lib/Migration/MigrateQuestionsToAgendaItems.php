@@ -180,37 +180,16 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 		}
 
 		foreach (self::SOURCES as $sourceSchema => $mapping) {
-			foreach ($this->readSources(objectService: $objectService, schema: $sourceSchema) as $index => $source) {
-				$origin = trim((string)($source['id'] ?? $source['uuid'] ?? ''));
-
-				// 🔴 AN UNIDENTIFIABLE SOURCE IS SKIPPED, NOT MIGRATED. Without a
-				// stable origin there is no idempotency key, so a second run would
-				// copy the row again.
-				if ($origin === '' || isset($alreadyMigrated[$origin]) === true) {
-					$skipped++;
-					continue;
-				}
-
-				$typeId = $this->types->resolve(
-					objectService: $objectService,
-					name: $mapping['typeName'],
-					bodyReference: (string)($source['governanceBody'] ?? '')
-				);
-				if ($typeId === '') {
-					$skipped++;
-					continue;
-				}
-
-				$row = ['source' => $source, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'index' => $index, 'schema' => $sourceSchema];
-				if ($this->migrateRow(objectService: $objectService, row: $row, output: $output) === false) {
-					$skipped++;
-					continue;
-				}
-
-				$alreadyMigrated[$origin] = true;
-				$migrated++;
-			}//end foreach
-		}//end foreach
+			$counts    = $this->migrateSchema(
+				objectService: $objectService,
+				schema: $sourceSchema,
+				mapping: $mapping,
+				alreadyMigrated: $alreadyMigrated,
+				output: $output
+			);
+			$migrated += $counts['migrated'];
+			$skipped  += $counts['skipped'];
+		}
 
 		$this->applyConfigurations(objectService: $objectService, output: $output);
 
@@ -219,6 +198,66 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Copy every row of one legacy schema that is not copied yet.
+	 *
+	 * @param object               $objectService   The OR ObjectService.
+	 * @param string               $schema          The legacy source schema slug.
+	 * @param array<string, mixed> $mapping         How the schema maps onto agenda items.
+	 * @param array<string, bool>  $alreadyMigrated Origin identifiers already copied; extended as rows are copied.
+	 * @param IOutput              $output          Progress reporting.
+	 *
+	 * @return array{migrated: int, skipped: int} What was copied and what was left.
+	 *
+	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	private function migrateSchema(object $objectService, string $schema, array $mapping, array &$alreadyMigrated, IOutput $output): array {
+		$counts = ['migrated' => 0, 'skipped' => 0];
+
+		foreach ($this->readSources(objectService: $objectService, schema: $schema) as $index => $source) {
+			$origin = trim((string)($source['id'] ?? $source['uuid'] ?? ''));
+
+			// 🔴 AN UNIDENTIFIABLE SOURCE IS SKIPPED, NOT MIGRATED. Without a
+			// stable origin there is no idempotency key, so a second run would
+			// copy the row again.
+			$skip   = ($origin === '' || isset($alreadyMigrated[$origin]) === true);
+			$typeId = $this->typeIdFor(objectService: $objectService, source: $source, mapping: $mapping, skip: $skip);
+
+			$row = ['source' => $source, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'index' => $index, 'schema' => $schema];
+			if ($typeId === '' || $this->migrateRow(objectService: $objectService, row: $row, output: $output) === false) {
+				$counts['skipped']++;
+				continue;
+			}
+
+			$alreadyMigrated[$origin] = true;
+			$counts['migrated']++;
+		}//end foreach
+
+		return $counts;
+	}//end migrateSchema()
+
+	/**
+	 * The agenda-item kind a source row becomes, or '' when the row is to be skipped.
+	 *
+	 * @param object               $objectService The OR ObjectService.
+	 * @param array<string, mixed> $source        The legacy row.
+	 * @param array<string, mixed> $mapping       How the legacy schema maps onto agenda items.
+	 * @param bool                 $skip          True when the row has no origin or is already copied.
+	 *
+	 * @return string The kind identifier, or '' to skip.
+	 */
+	private function typeIdFor(object $objectService, array $source, array $mapping, bool $skip): string {
+		if ($skip === true) {
+			return '';
+		}
+
+		return $this->types->resolve(
+			objectService: $objectService,
+			name: $mapping['typeName'],
+			bodyReference: (string)($source['governanceBody'] ?? '')
+		);
+	}//end typeIdFor()
 
 	/**
 	 * Save one question as an agenda item; a failure is reported and counted
