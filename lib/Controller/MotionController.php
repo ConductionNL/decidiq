@@ -540,7 +540,12 @@ class MotionController extends Controller {
 	public function forward(string $id): JSONResponse {
 		// The roles the admin allows (REQ-MFC-003), checked on the motion's
 		// own meeting; without a meeting the global chair authority decides.
-		$guard = $this->requireMeetingRole(motionId: $id, roles: $this->motionService->forwardingRoles(), scopedMessage: 'Access denied', globalMessage: 'Access denied');
+		$guard = $this->requireMeetingRole(
+			motionId: $id,
+			roles: $this->motionService->forwardingRoles(),
+			scopedMessage: 'Access denied',
+			globalMessage: 'Access denied'
+		);
 		if ($guard !== null) {
 			return $guard;
 		}
