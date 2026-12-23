@@ -5526,7 +5526,9 @@
         "Object id": "Object id",
         "Schema": "Schema",
         "Slug of the register the related object lives in.": "Slug of the register the related object lives in.",
-        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under."
+        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under.",
+        "Cancel meeting": "Cancel meeting",
+        "The meeting is cancelled.": "The meeting is cancelled."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

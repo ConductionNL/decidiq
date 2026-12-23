@@ -5318,7 +5318,9 @@ OC.L10N.register(
         "Unit": "Unit",
         "Public base URL": "Public base URL",
         "Leave empty to use the address set in Nextcloud.": "Leave empty to use the address set in Nextcloud.",
-        "Video call: %s": "Video call: %s"
+        "Video call: %s": "Video call: %s",
+        "Cancel meeting": "Cancel meeting",
+        "The meeting is cancelled.": "The meeting is canceled."
     },
     "nplurals=2; plural=(n != 1);"
 )
