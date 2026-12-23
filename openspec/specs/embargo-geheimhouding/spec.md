@@ -172,6 +172,8 @@ Notifications MUST be declared exclusively via the canonical `x-openregister-not
 
 #### Scenario: Embargo-released notification follows the actual flip
 
+@e2e exclude a declarative notification rule with no screen; proven by tests/Unit/Settings/EmbargoReleaseNotificationRegisterTest.php (testTheReleaseNoticeFiresOnTheFlipAndOnlyThen: the digital-document schema fires embargoReleased only on an update where embargoActive equals false, to the readers of the paper and the members, with a Dutch and an English subject) (phpunit)
+
 - GIVEN an embargoed document whose `embargoUntil` passed
 - WHEN the release job flips `embargoActive` to false
 - THEN the release notification MUST fire on that change
