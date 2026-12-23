@@ -182,8 +182,7 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 		foreach (self::SOURCES as $sourceSchema => $mapping) {
 			$counts    = $this->migrateSchema(
 				objectService: $objectService,
-				schema: $sourceSchema,
-				mapping: $mapping,
+				legacy: ['schema' => $sourceSchema, 'mapping' => $mapping],
 				alreadyMigrated: $alreadyMigrated,
 				output: $output
 			);
@@ -203,8 +202,7 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 	 * Copy every row of one legacy schema that is not copied yet.
 	 *
 	 * @param object               $objectService   The OR ObjectService.
-	 * @param string               $schema          The legacy source schema slug.
-	 * @param array<string, mixed> $mapping         How the schema maps onto agenda items.
+	 * @param array<string, mixed> $legacy          The legacy source `schema` slug and its `mapping` onto agenda items.
 	 * @param array<string, bool>  $alreadyMigrated Origin identifiers already copied; extended as rows are copied.
 	 * @param IOutput              $output          Progress reporting.
 	 *
@@ -212,7 +210,8 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 	 *
 	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
-	private function migrateSchema(object $objectService, string $schema, array $mapping, array &$alreadyMigrated, IOutput $output): array {
+	private function migrateSchema(object $objectService, array $legacy, array &$alreadyMigrated, IOutput $output): array {
+		['schema' => $schema, 'mapping' => $mapping] = $legacy;
 		$counts = ['migrated' => 0, 'skipped' => 0];
 
 		foreach ($this->readSources(objectService: $objectService, schema: $schema) as $index => $source) {
