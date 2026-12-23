@@ -83,32 +83,48 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+		$saved = $this->savedRow(event: $event);
+		if ($saved === []) {
 			return;
 		}
 
-		// The new object on an update, the object on a create.
-		$entity = (new SaveGuardEvent())->entityOf(event: $event);
-		if (is_object($entity) === false) {
-			return;
-		}
-
-		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->isAnotherSchema(row: $row) === true) {
-			return;
-		}
-
-		$parentId = self::reference(value: ($row['parentItem'] ?? null));
+		$parentId = self::reference(value: ($saved['row']['parentItem'] ?? null));
 		if ($parentId === '') {
 			return;
 		}
 
-		$refusal = $this->refusal(row: $row, ownId: $this->ownId(row: $row, entity: $entity), parentId: $parentId);
+		$refusal = $this->refusal(row: $saved['row'], ids: ['own' => $this->ownId(row: $saved['row'], entity: $saved['entity']), 'parent' => $parentId]);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();
 		}
 	}//end handle()
+
+	/**
+	 * The row and entity being saved, or an empty array when the event is not a save of an item.
+	 *
+	 * @param Event $event The before-save event.
+	 *
+	 * @return array{row: array<string, mixed>, entity: object}|array{} Empty when the event is not a save of an item.
+	 */
+	private function savedRow(Event $event): array {
+		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+			return [];
+		}
+
+		// The new object on an update, the object on a create.
+		$entity = (new SaveGuardEvent())->entityOf(event: $event);
+		if (is_object($entity) === false) {
+			return [];
+		}
+
+		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		if ($this->isAnotherSchema(row: $row) === true) {
+			return [];
+		}
+
+		return ['row' => $row, 'entity' => $entity];
+	}//end savedRow()
 
 	/**
 	 * The item's own id: from the row, else the entity's uuid, else ''.
@@ -132,45 +148,80 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 	/**
 	 * Why the item may not get this parent, or null when it may.
 	 *
-	 * @param array<string, mixed> $row      The item being saved.
-	 * @param string               $ownId    The item's own id, '' on a create without one.
-	 * @param string               $parentId The topic it names.
+	 * @param array<string, mixed>                $row The item being saved.
+	 * @param array{own: string, parent: string} $ids The item's own id ('' on a create without one) and the topic it names.
 	 *
 	 * @return string|null The refusal.
 	 */
-	private function refusal(array $row, string $ownId, string $parentId): ?string {
-		if ($ownId !== '' && $ownId === $parentId) {
+	private function refusal(array $row, array $ids): ?string {
+		if ($ids['own'] !== '' && $ids['own'] === $ids['parent']) {
 			return 'The item was not saved: it cannot be a track of itself.';
 		}
 
 		try {
-			$parent = $this->parent(parentId: $parentId);
-			if ($parent === null) {
-				return null;
-			}
-
-			$grandParentId = self::reference(value: ($parent['parentItem'] ?? null));
-			if ($grandParentId !== '') {
-				return sprintf(
-					'The item was not saved: "%s" is itself a track, so it cannot have tracks. Add this track to its topic instead.',
-					self::subjectOf(item: $parent)
-				);
-			}
-
-			if ($ownId !== '' && $this->hasTracks(itemId: $ownId) === true) {
-				return sprintf(
-					'The item was not saved: "%s" has tracks of its own, so it cannot become a track of "%s".',
-					self::subjectOf(item: $row),
-					self::subjectOf(item: $parent)
-				);
-			}
+			return $this->nestingRefusal(row: $row, ids: $ids);
 		} catch (Throwable $e) {
 			$this->logger->warning(message: 'Decidiq: the tracks of a long-term agenda item could not be checked', context: ['error' => $e->getMessage()]);
 			return 'The item was not saved: its topic could not be checked. Try again in a moment.';
-		}//end try
-
-		return null;
+		}
 	}//end refusal()
+
+	/**
+	 * Why the item may not hang under its topic: the topic is itself a track,
+	 * or the item already has tracks of its own. Null when it may, or when the
+	 * topic is not found.
+	 *
+	 * @param array<string, mixed>                $row The item being saved.
+	 * @param array{own: string, parent: string} $ids The item's own id and the topic it names.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function nestingRefusal(array $row, array $ids): ?string {
+		$parent = $this->parent(parentId: $ids['parent']);
+		if ($parent === null) {
+			return null;
+		}
+
+		return ($this->trackRefusal(parent: $parent) ?? $this->ownTracksRefusal(row: $row, link: ['own' => $ids['own'], 'parent' => $parent]));
+	}//end nestingRefusal()
+
+	/**
+	 * The refusal for a topic that is itself a track, or null.
+	 *
+	 * @param array<string, mixed> $parent The topic the item names.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function trackRefusal(array $parent): ?string {
+		if (self::reference(value: ($parent['parentItem'] ?? null)) === '') {
+			return null;
+		}
+
+		return sprintf(
+			'The item was not saved: "%s" is itself a track, so it cannot have tracks. Add this track to its topic instead.',
+			self::subjectOf(item: $parent)
+		);
+	}//end trackRefusal()
+
+	/**
+	 * The refusal for an item that already has tracks of its own, or null.
+	 *
+	 * @param array<string, mixed>                                $row  The item being saved.
+	 * @param array{own: string, parent: array<string, mixed>} $link The item's own id ('' on a create) and its topic.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function ownTracksRefusal(array $row, array $link): ?string {
+		if ($link['own'] === '' || $this->hasTracks(itemId: $link['own']) === false) {
+			return null;
+		}
+
+		return sprintf(
+			'The item was not saved: "%s" has tracks of its own, so it cannot become a track of "%s".',
+			self::subjectOf(item: $row),
+			self::subjectOf(item: $link['parent'])
+		);
+	}//end ownTracksRefusal()
 
 	/**
 	 * The topic an item names, or null when it does not exist (the reference check answers that).

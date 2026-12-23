@@ -317,6 +317,7 @@ class DestructionCertificateRendererTest extends TestCase {
 		self::assertStringContainsString('2026-10-01T10:00:00+02:00', $content);
 		self::assertStringContainsString('minutes', $content);
 		self::assertMatchesRegularExpression('/skippedHolds\W+1/', $content, 'the record kept back under a legal hold is in view');
+		self::assertStringContainsString("- **immutable**: true\n", $content);
 
 		$kept = $dossier['destructionCertificate'];
 		self::assertSame(self::CERT, $kept['certificate']);

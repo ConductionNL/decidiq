@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -49,6 +50,8 @@ use RuntimeException;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ParticipationLifecycleService implements ParticipationLifecycleServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * Legal consultation status transitions (source => allowed targets).
@@ -90,17 +93,6 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -185,13 +177,7 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 			label: 'consultation'
 		);
 
-		// Opening requires a future submissionDeadline so the window is real.
-		if ($newStatus === 'open') {
-			$deadline = ($consultation['submissionDeadline'] ?? null);
-			if ($deadline !== null && $deadline !== '' && strtotime((string)$deadline) <= time()) {
-				throw new InvalidArgumentException('Cannot open a consultation whose submissionDeadline has already passed');
-			}
-		}
+		$this->assertWindowIsReal(consultation: $consultation, newStatus: $newStatus);
 
 		$consultation['status'] = $newStatus;
 		$saved = $objectService->saveObject(
@@ -203,6 +189,27 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 
 		return $this->normaliseSaved(saved: $saved, fallback: $consultation);
 	}//end transitionConsultation()
+
+	/**
+	 * Opening a consultation requires a future submissionDeadline so the window is real.
+	 *
+	 * @param array<string, mixed> $consultation The consultation payload
+	 * @param string               $newStatus    The target status
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the deadline has already passed.
+	 */
+	private function assertWindowIsReal(array $consultation, string $newStatus): void {
+		$deadline = ($consultation['submissionDeadline'] ?? null);
+		if ($newStatus !== 'open' || $deadline === null || $deadline === '') {
+			return;
+		}
+
+		if (strtotime((string)$deadline) <= time()) {
+			throw new InvalidArgumentException('Cannot open a consultation whose submissionDeadline has already passed');
+		}
+	}//end assertWindowIsReal()
 
 	/**
 	 * Transition a ParticipatoryBudget round to a new lifecycle status.

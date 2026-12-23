@@ -99,6 +99,8 @@ class VotingOpenedNotifier {
 	 * @return int How many members were notified.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-006-entitled-members-are-told-when-a-written-round-opens
+	 *
+	 * @psalm-suppress PossiblyUnusedReturnValue The opener ignores the count; tests read it.
 	 */
 	public function announceWritten(array $round, string $decisionId, string $decisionTitle): int {
 		$this->publishActivity(round: $round);
@@ -245,26 +247,68 @@ class VotingOpenedNotifier {
 				$this->deadlineLabel(closedAt: $closedAt)
 			);
 
-			$participants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
-			foreach ($participants as $participant) {
-				$ncUid = (string)($participant['nextcloudUserId'] ?? '');
-				if (($participant['leftAt'] ?? null) !== null || $ncUid === '') {
-					continue;
-				}
-
-				$prefService->dispatch(
-					personId: $ncUid,
-					eventType: 'votingOpened',
-					title: 'Pending vote: ' . $title,
-					message: $message,
-					deepLink: '/motions/' . $motionId
-				);
-			}
+			$this->dispatchAll(
+				prefService: $prefService,
+				meetingId: $meetingId,
+				title: 'Pending vote: ' . $title,
+				message: $message,
+				deepLink: '/motions/' . $motionId
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: votingOpened notification dispatch failed', ['error' => $e->getMessage()]);
 		}//end try
 
 	}//end notifyParticipants()
+
+	/**
+	 * Dispatch the votingOpened notification to every participant still in the meeting.
+	 *
+	 * @param NotificationPreferenceService $prefService The dispatching service
+	 * @param string                        $meetingId   The meeting uuid
+	 * @param string                        $title       Notification title
+	 * @param string                        $message     Notification body
+	 * @param string                        $deepLink    In-app link
+	 *
+	 * @return void
+	 */
+	private function dispatchAll(
+		NotificationPreferenceService $prefService,
+		string $meetingId,
+		string $title,
+		string $message,
+		string $deepLink,
+	): void {
+		$participants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
+		foreach ($participants as $participant) {
+			$ncUid = $this->activeUid(participant: $participant);
+			if ($ncUid === '') {
+				continue;
+			}
+
+			$prefService->dispatch(
+				personId: $ncUid,
+				eventType: 'votingOpened',
+				title: $title,
+				message: $message,
+				deepLink: $deepLink
+			);
+		}
+	}//end dispatchAll()
+
+	/**
+	 * The Nextcloud uid of a participant still in the meeting, or an empty string.
+	 *
+	 * @param array<string, mixed> $participant A resolved meeting participant
+	 *
+	 * @return string The uid, empty for a participant who left or has no account
+	 */
+	private function activeUid(array $participant): string {
+		if (($participant['leftAt'] ?? null) !== null) {
+			return '';
+		}
+
+		return (string)($participant['nextcloudUserId'] ?? '');
+	}//end activeUid()
 
 	/**
 	 * Title of the motion or amendment being voted on, with a safe fallback.

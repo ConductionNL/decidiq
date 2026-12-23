@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\Contracts\ActionItemWriterInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -39,6 +40,8 @@ use OCP\IUserSession;
  * @spec openspec/specs/action-item-board-via-deck-leaf/spec.md
  */
 class ActionItemController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -59,17 +62,6 @@ class ActionItemController extends Controller {
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Create an action item (as a VTODO).

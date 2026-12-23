@@ -120,19 +120,7 @@ class VoteBallotFactory {
 			$vote['ranking'] = array_values(array_map(static fn (mixed $key): string => (string)$key, $cast->ranking()));
 		}
 
-		// Store opaque dedup token for secret rounds (never contains participant identity).
-		if ($cast->isSecret() === true) {
-			$vote['voterToken'] = $idempotencySlug;
-		}
-
-		// Store delegatorToken on secret proxy votes for one-proxy-per-round enforcement
-		// without storing the delegator's participant ID (anonymity preservation).
-		if ($cast->isSecret() === true && $cast->isDelegated() === true) {
-			$vote['delegatorToken'] = $this->tokens->delegatorToken(
-				delegatorId: (string)$cast->delegatorId(),
-				votingRoundId: $cast->votingRoundId
-			);
-		}
+		$vote += $this->secretFields(cast: $cast, slug: $idempotencySlug);
 
 		if ($existingVote !== null) {
 			$vote['id'] = ($existingVote['id'] ?? null);
@@ -141,6 +129,33 @@ class VoteBallotFactory {
 
 		return $vote;
 	}//end buildVote()
+
+	/**
+	 * The opaque tokens a secret ballot stores instead of the voter's identity.
+	 *
+	 * The voter token is the dedup slug. The delegator token on a secret proxy vote enforces
+	 * one proxy per round without storing the delegator's participant id (anonymity).
+	 *
+	 * @param VoteCast $cast The cast.
+	 * @param string   $slug The idempotency slug of the cast.
+	 *
+	 * @return array<string, string> The token fields, empty for an open ballot.
+	 */
+	private function secretFields(VoteCast $cast, string $slug): array {
+		if ($cast->isSecret() === false) {
+			return [];
+		}
+
+		$fields = ['voterToken' => $slug];
+		if ($cast->isDelegated() === true) {
+			$fields['delegatorToken'] = $this->tokens->delegatorToken(
+				delegatorId: (string)$cast->delegatorId(),
+				votingRoundId: $cast->votingRoundId
+			);
+		}
+
+		return $fields;
+	}//end secretFields()
 
 	/**
 	 * Build the ballot's relations.

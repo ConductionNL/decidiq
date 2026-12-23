@@ -86,6 +86,9 @@ class PublicBaseUrlTest extends TestCase {
 			'host lower-cased'     => ['HTTPS://Raad.Gemeente.NL', 'https://raad.gemeente.nl'],
 			'default port dropped' => ['https://raad.gemeente.nl:443/x', 'https://raad.gemeente.nl'],
 			'other port kept'      => ['http://raad.gemeente.nl:8080/x', 'http://raad.gemeente.nl:8080'],
+			'http default dropped' => ['http://raad.gemeente.nl:80/x', 'http://raad.gemeente.nl'],
+			'https keeps 80'       => ['https://raad.gemeente.nl:80/x', 'https://raad.gemeente.nl:80'],
+			'other scheme refused' => ['ftp://raad.gemeente.nl/x', ''],
 			'empty'                => ['', ''],
 			'relative'             => ['/intranet', ''],
 		];

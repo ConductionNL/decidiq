@@ -276,6 +276,21 @@ class ConflictOfInterestAuthorizationGuardTest extends TestCase {
 	}//end testRecordActionOnMotionUsesDecisionMeeting()
 
 	/**
+	 * An expanded meeting reference may carry only a `uuid`.
+	 *
+	 * @return void
+	 */
+	public function testRecordActionReadsTheMeetingUuid(): void {
+		$this->objects['agenda-item']['ai-9'] = ['id' => 'ai-9', 'meeting' => ['uuid' => 'meeting-9']];
+		$this->participantResolver->expects($this->once())
+			->method('hasRole')
+			->with('meeting-9', 'bob', ['chair', 'secretary'])
+			->willReturn(true);
+
+		$this->assertTrue($this->guard->isAuthorizedToRecordAction(declaration: ['agendaItem' => 'ai-9'], callerUid: 'bob'));
+	}//end testRecordActionReadsTheMeetingUuid()
+
+	/**
 	 * A failing lookup is logged and fails closed.
 	 *
 	 * @return void

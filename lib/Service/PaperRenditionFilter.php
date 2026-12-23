@@ -45,6 +45,25 @@ final class PaperRenditionFilter {
 	 * @return array<int, object>
 	 */
 	public function preferPdf(array $nodes, array $renditions): array {
+		$replaced = self::replacedSources(present: self::presentIds(nodes: $nodes), renditions: $renditions);
+
+		return array_values(
+			array_filter(
+				$nodes,
+				static fn (object $node): bool => method_exists($node, 'getId') === false
+					|| isset($replaced[(int)$node->getId()]) === false
+			)
+		);
+	}//end preferPdf()
+
+	/**
+	 * The file ids among the nodes, as a set.
+	 *
+	 * @param array<int, object> $nodes The item's file nodes.
+	 *
+	 * @return array<int, true>
+	 */
+	private static function presentIds(array $nodes): array {
 		$present = [];
 		foreach ($nodes as $node) {
 			if (method_exists($node, 'getId') === true) {
@@ -52,6 +71,18 @@ final class PaperRenditionFilter {
 			}
 		}
 
+		return $present;
+	}//end presentIds()
+
+	/**
+	 * The source file ids whose PDF rendition is among the present files, as a set.
+	 *
+	 * @param array<int, true>         $present    The present file ids.
+	 * @param array<int|string, mixed> $renditions The item's `paperRenditions`.
+	 *
+	 * @return array<int, true>
+	 */
+	private static function replacedSources(array $present, array $renditions): array {
 		$replaced = [];
 		foreach ($renditions as $entry) {
 			if (is_array($entry) === false) {
@@ -64,12 +95,6 @@ final class PaperRenditionFilter {
 			}
 		}
 
-		return array_values(
-			array_filter(
-				$nodes,
-				static fn (object $node): bool => method_exists($node, 'getId') === false
-					|| isset($replaced[(int)$node->getId()]) === false
-			)
-		);
-	}//end preferPdf()
+		return $replaced;
+	}//end replacedSources()
 }//end class

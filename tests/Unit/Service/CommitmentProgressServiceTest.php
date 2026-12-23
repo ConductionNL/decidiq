@@ -92,4 +92,37 @@ class CommitmentProgressServiceTest extends TestCase {
 		$this->assertSame($note, $progress[0]['note']);
 		$this->assertSame(['progress' => $progress], $patched->data);
 	}//end testAnUnknownCommitmentStartsAFreshList()
+
+	/**
+	 * Stored entries are kept in order, malformed ones are dropped, and the new one is appended.
+	 *
+	 * @return void
+	 */
+	public function testStoredEntriesAreKeptAndMalformedOnesDropped(): void {
+		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$entity->setObject(
+			[
+				'progress' => [
+					['date' => '2026-01-01', 'note' => 'first'],
+					'garbage',
+					['date' => '2026-01-02'],
+					['note' => 'no date'],
+					['date' => '2026-01-03', 'note' => 'third'],
+				],
+			]
+		);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn($entity);
+		$objects->method('patchObject')->willReturn(new \OCA\OpenRegister\Db\ObjectEntity());
+		$service = new CommitmentProgressService($objects, $this->createMock(MeetingRoleGate::class));
+
+		$progress = $service->addEntry('c-1', 'fourth');
+
+		$this->assertCount(3, $progress);
+		$this->assertSame(
+			[['date' => '2026-01-01', 'note' => 'first'], ['date' => '2026-01-03', 'note' => 'third']],
+			array_slice($progress, 0, 2)
+		);
+		$this->assertSame('fourth', $progress[2]['note']);
+	}//end testStoredEntriesAreKeptAndMalformedOnesDropped()
 }//end class
