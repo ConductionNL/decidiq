@@ -31,6 +31,7 @@ use OCA\Decidiq\Kernel\Contracts\MeetingFolderServiceInterface;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -116,6 +117,10 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 	 * @return string The meeting folder path
 	 */
 	private function createTree(array $meeting, string $title, string $uuid): string {
+		if (class_exists('OCA\OpenRegister\Service\FileService') === false) {
+			throw new RuntimeException('OpenRegister is not available to hold the meeting folders.');
+		}
+
 		$segments    = $this->folderSegments(meeting: $meeting, ids: ['title' => $title, 'uuid' => $uuid]);
 		$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
 
