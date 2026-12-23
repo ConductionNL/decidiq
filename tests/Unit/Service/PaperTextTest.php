@@ -184,6 +184,22 @@ class PaperTextTest extends TestCase {
 	}//end testALongPaperIsCutIntoPartsThatFit()
 
 	/**
+	 * Texts that together fill a part exactly stay in one part.
+	 *
+	 * @return void
+	 */
+	public function testTextsThatFillAPartExactlyShareIt(): void {
+		$first  = str_repeat('a', 5000);
+		$second = str_repeat('b', (PaperText::PART_LENGTH - 5000 - 2));
+		$reader = $this->reader([], [$first, $second]);
+
+		$parts = $reader->parts(fileId: 900412);
+
+		$this->assertCount(1, $parts);
+		$this->assertSame(PaperText::PART_LENGTH, mb_strlen($parts[0]));
+	}//end testTextsThatFillAPartExactlyShareIt()
+
+	/**
 	 * A paper without readable text is refused with 422.
 	 *
 	 * @return void
@@ -237,4 +253,15 @@ class PaperTextTest extends TestCase {
 
 		$this->assertSame(["Eerste deel.\n\nTweede deel."], $reader->parts(fileId: 900412));
 	}//end testAChunkThatIsNotAnObjectIsSkipped()
-}//end class
+
+	/**
+	 * Entries of the file listing that are not file nodes are passed over.
+	 *
+	 * @return void
+	 */
+	public function testListedEntriesThatAreNotFilesArePassedOver(): void {
+		$reader = $this->reader(['junk', new \stdClass(), $this->file(900412, 'Raadsvoorstel kadernota 2026.pdf')]);
+
+		$this->assertSame('Raadsvoorstel kadernota 2026.pdf', $reader->titleOf(agendaItemId: self::ITEM, fileId: 900412));
+	}//end testListedEntriesThatAreNotFilesArePassedOver()
+}

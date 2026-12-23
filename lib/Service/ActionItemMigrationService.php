@@ -141,21 +141,13 @@ class ActionItemMigrationService implements ActionItemMigrationServiceInterface 
 	public function migrateUser(string $userId): array {
 		$counts = ['migrated' => 0, 'delegations' => 0, 'skipped' => 0, 'failed' => 0];
 		foreach (self::ITEM_SCHEMAS as $schema) {
-			foreach ($this->pending(schema: $schema) as $object) {
-				if ($object['owner'] !== $userId) {
-					continue;
-				}
-
+			foreach ($this->ownedBy(schema: $schema, userId: $userId) as $object) {
 				$outcome = $this->migrateItem(schema: $schema, object: $object);
 				$counts[$outcome]++;
 			}
 		}
 
-		foreach ($this->pending(schema: self::DELEGATION_SCHEMA) as $object) {
-			if ($object['owner'] !== $userId) {
-				continue;
-			}
-
+		foreach ($this->ownedBy(schema: self::DELEGATION_SCHEMA, userId: $userId) as $object) {
 			$outcome = $this->migrateDelegation(object: $object);
 			if ($outcome === 'migrated') {
 				$outcome = 'delegations';
@@ -167,6 +159,23 @@ class ActionItemMigrationService implements ActionItemMigrationServiceInterface 
 		$this->logger->info('Decidiq: action-item migration for a user finished', ['user' => $userId] + $counts);
 		return $counts;
 	}//end migrateUser()
+
+	/**
+	 * The pending legacy objects of a schema that belong to the user.
+	 *
+	 * @param string $schema The legacy schema slug.
+	 * @param string $userId The owner.
+	 *
+	 * @return array<int, array<string, mixed>> The pending objects.
+	 */
+	private function ownedBy(string $schema, string $userId): array {
+		return array_values(
+			array_filter(
+				$this->pending(schema: $schema),
+				static fn (array $object): bool => $object['owner'] === $userId
+			)
+		);
+	}//end ownedBy()
 
 	/**
 	 * The action item a legacy task or ActionItem becomes.
@@ -281,6 +290,19 @@ class ActionItemMigrationService implements ActionItemMigrationServiceInterface 
 			return 'skipped';
 		}
 
+		return $this->reassign(vtodo: $vtodo, assignee: $assignee, object: $object);
+	}//end migrateDelegation()
+
+	/**
+	 * Hand the projected task to the delegate and archive the legacy delegation.
+	 *
+	 * @param array<string, mixed> $vtodo    The projected task.
+	 * @param string               $assignee The effective assignee.
+	 * @param array<string, mixed> $object   The legacy delegation.
+	 *
+	 * @return string The outcome: migrated or failed.
+	 */
+	private function reassign(array $vtodo, string $assignee, array $object): string {
 		$uid     = (string)($vtodo['uid'] ?? $vtodo['id'] ?? '');
 		$note    = sprintf('Delegated to %s (migrated from legacy delegation %s)', $assignee, $object['uuid']);
 		$updated = $this->writer->update(uid: $uid, changes: ['assignee' => $assignee, 'delegationNote' => $note]);
@@ -289,7 +311,7 @@ class ActionItemMigrationService implements ActionItemMigrationServiceInterface 
 		}
 
 		return $this->archive(schema: self::DELEGATION_SCHEMA, object: $object, vtodoUid: $uid);
-	}//end migrateDelegation()
+	}//end reassign()
 
 	/**
 	 * Stamp the marker on a legacy object, then soft-archive it.

@@ -543,7 +543,7 @@ class OriImportService implements OriImportServiceInterface {
 		$schema = OriExportMapper::SOURCE_SCHEMAS['meetings'];
 		foreach ($records as $record) {
 			$meeting = $this->mapper->readMeeting(record: $record);
-			$refusal = self::meetingRefusal(meeting: $meeting);
+			$refusal = (new OriRecordRefusal())->ofMeeting(meeting: $meeting);
 			if ($refusal !== null) {
 				$this->report->problem(schema: $schema, source: $record['id'], problem: $refusal);
 				continue;
@@ -566,29 +566,6 @@ class OriImportService implements OriImportServiceInterface {
 			$this->meetingDates[$uuid] = $meeting['scheduledDate'];
 		}//end foreach
 	}//end importMeetings()
-
-	/**
-	 * Why a source meeting cannot be imported, or null when it can.
-	 *
-	 * @param array<string, mixed> $meeting The source meeting, read.
-	 *
-	 * @return string|null The problem to report.
-	 */
-	private static function meetingRefusal(array $meeting): ?string {
-		if ($meeting['meetingType'] === null) {
-			return 'unknown type ' . json_encode($meeting['typeSource']);
-		}
-
-		if ($meeting['lifecycle'] === null) {
-			return 'unknown status ' . json_encode($meeting['statusSource']);
-		}
-
-		if ($meeting['scheduledDate'] === null) {
-			return 'has no start date';
-		}
-
-		return null;
-	}//end meetingRefusal()
 
 	/**
 	 * The body holding a meeting: its committee when it names one, else its organisation's council.
@@ -787,7 +764,7 @@ class OriImportService implements OriImportServiceInterface {
 		foreach ($records as $record) {
 			$vote = $this->mapper->readVote(record: $record);
 			$item = $this->resolve(sourceRole: 'agendaItems', slug: $vote['agendaItem']);
-			$refusal = self::voteRefusal(vote: $vote, item: $item);
+			$refusal = (new OriRecordRefusal())->ofVote(vote: $vote, item: $item);
 			if ($item === null || $refusal !== null) {
 				$this->report->problem(schema: $schema, source: $record['id'], problem: $refusal);
 				continue;
@@ -818,30 +795,6 @@ class OriImportService implements OriImportServiceInterface {
 			$this->upsert(schema: 'voting-round', tag: $tag, data: $round, label: $vote['subject']);
 		}//end foreach
 	}//end importVotes()
-
-	/**
-	 * Why a source vote cannot be imported, or null when it can.
-	 *
-	 * @param array<string, mixed> $vote The source vote, read.
-	 * @param string|null          $item The agenda item it was taken on, resolved.
-	 *
-	 * @return string|null The problem to report.
-	 */
-	private static function voteRefusal(array $vote, ?string $item): ?string {
-		if ($item === null) {
-			return 'agenda item ' . json_encode($vote['agendaItem']) . ' does not exist';
-		}
-
-		if ($vote['decisionType'] === null) {
-			return 'unknown type ' . json_encode($vote['typeSource']);
-		}
-
-		if ($vote['outcome'] === null && $vote['resultSource'] !== null) {
-			return 'unknown result ' . json_encode($vote['resultSource']);
-		}
-
-		return null;
-	}//end voteRefusal()
 
 	/**
 	 * Party results as recorded: the party's body when it is known, else its name as given.

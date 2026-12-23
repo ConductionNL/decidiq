@@ -141,6 +141,9 @@ The system SHALL automatically run the `ActionItemExtractor` service when a Minu
 - **THEN** the system SHALL create a CalDAV VTODO with `SUMMARY: "griffier publiceert besluit vóór 22 januari"`, `STATUS: NEEDS-ACTION`, and `X-DECIDESK-MEETING-UID` set to the meeting's CalDAV UID
 
 #### Scenario: Extraction preview before VTODO creation
+
+@e2e exclude a service preview with no screen of its own; proven by tests/Unit/Service/MinutesWorkflowServiceTest.php (testExtractionPreviewOnSubmittedMinutesWritesNothing: the preview of minutes in review returns the candidates and saves nothing; testSaveExtractedActionItemsPersistsOnDraftMinutes: only the confirmed list is written). Action items are OpenRegister objects now, not CalDAV VTODOs (phpunit)
+
 - **GIVEN** a Minutes object with `lifecycle: submitted` containing extractable action items
 - **WHEN** the clerk selects "Actiepunten voorvertonen" before approving
 - **THEN** the system SHALL display the list of to-be-created ActionItems WITHOUT creating any VTODOs, allowing the clerk to edit or remove items before committing
@@ -205,11 +208,13 @@ The system SHALL expose a public, read-only endpoint `GET /api/ori/v1/reports` t
 - **THEN** the ORI Report object SHALL contain `"name": "Notulen raadsvergadering Westerbork 15-01-2026"` and `"date": "2026-01-22"` mapped from `approvedAt`
 
 #### Scenario: Unpublished minutes not exposed
+@e2e exclude a public API answer with no screen; proven by tests/Unit/Controller/OriControllerTest.php (testReportsListIsLifecycleFiltered: the reports list asks only for published minutes; testShowWithholdsDraftMinutes: a draft by id answers 404) (phpunit)
 - **GIVEN** a Minutes object with `lifecycle: draft`
 - **WHEN** a client sends `GET /api/ori/v1/reports`
 - **THEN** the response SHALL NOT include the draft Minutes object
 
 ---
+
 
 ### Requirement: REQ-DPO-002 ORI endpoint for published decisions (adopted motions)
 The system SHALL expose `GET /api/ori/v1/motions?isPublished=true` returning adopted Motions with `isPublished: true` serialized to ORI Motion format with decision outcome fields (`decisionText`, `decisionDate`, `legalBasis`). The `opengov:Motion` type annotation SHALL be used. The endpoint SHALL be public and paginated.

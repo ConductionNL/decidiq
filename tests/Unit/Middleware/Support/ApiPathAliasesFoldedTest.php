@@ -107,6 +107,58 @@ class ApiPathAliasesFoldedTest extends TestCase {
 	}//end testASegmentSpanningPlaceholderBlocksAnEarlyFold()
 
 	/**
+	 * A versioned route whose literal segment differs from the alias cannot
+	 * answer the alias's requests, so the earlier route still folds early.
+	 *
+	 * @return void
+	 */
+	public function testADifferentLiteralSegmentDoesNotBlockAnEarlyFold(): void {
+		$declaration = [
+			'routes' => [
+				['name' => 'early#update', 'url' => '/api/early/{id}/parts', 'verb' => 'PUT'],
+				['name' => 'rest#other', 'url' => '/api/v1/other/{id}/parts', 'verb' => 'PUT'],
+			],
+		];
+
+		$folded = (new ApiPathAliases())->withVersionedPaths(routes: $declaration);
+
+		$this->assertSame(
+			expected: ['/api{action}/early/{id}/parts', '/api/v1/other/{id}/parts'],
+			actual: array_column($folded['routes'], 'url')
+		);
+	}//end testADifferentLiteralSegmentDoesNotBlockAnEarlyFold()
+
+	/**
+	 * An earlier route that kept its alias blocks a later one from folding when their aliases overlap.
+	 *
+	 * @return void
+	 */
+	public function testAKeptAliasBlocksALaterRouteThatItOverlaps(): void {
+		$declaration = [
+			'routes' => [
+				['name' => 'blocked#show', 'url' => '/api/blocked/{id}/parts', 'verb' => 'GET'],
+				['name' => 'rest#wide', 'url' => '/api/v1/{resource}/{id}/parts', 'verb' => 'GET'],
+				['name' => 'blocked#fixed', 'url' => '/api/blocked/x/parts', 'verb' => 'GET'],
+				['name' => 'rest#other', 'url' => '/api/v1/other/x/y', 'verb' => 'GET'],
+			],
+		];
+
+		$folded = (new ApiPathAliases())->withVersionedPaths(routes: $declaration);
+
+		$this->assertSame(
+			expected: [
+				'/api/blocked/{id}/parts',
+				'/api/v1/{resource}/{id}/parts',
+				'/api/blocked/x/parts',
+				'/api/v1/other/x/y',
+				'/api/v1/blocked/{id}/parts',
+				'/api/v1/blocked/x/parts',
+			],
+			actual: array_column($folded['routes'], 'url')
+		);
+	}//end testAKeptAliasBlocksALaterRouteThatItOverlaps()
+
+	/**
 	 * Expanded, the folded declaration is exactly the declaration with aliases.
 	 *
 	 * @return void

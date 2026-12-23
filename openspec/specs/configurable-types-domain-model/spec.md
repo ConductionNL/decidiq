@@ -38,12 +38,16 @@ SHALL be required to add a meeting kind.
 
 #### Scenario: A gremium defines a meeting kind that no enum contains
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAMeetingReferencesAMeetingTypeInsteadOfAnEnumValue: meeting-type is its own schema, meeting.type references it, no enum value added) (phpunit)
+
 - GIVEN a `GovernanceBody` "Pub quiz"
 - WHEN an administrator creates a `MeetingType` "Pub quiz night" on that body
 - THEN a `Meeting` can be created referencing it
 - AND no value was added to any enum, and no schema was added
 
 #### Scenario: A meeting type belongs to exactly one body
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAMeetingTypeBelongsToExactlyOneBody: governanceBody is required and a single reference) (phpunit)
 
 - GIVEN a `MeetingType` whose `governanceBody` is the Management team
 - WHEN the meeting-type picker is opened on a Development team meeting
@@ -123,6 +127,8 @@ competence.
 
 #### Scenario: An incompetent body cannot take the decision
 
+@e2e exclude a save guard that refuses before persistence; proven by tests/Unit/Service/DecisionCompetenceGuardTest.php (testAnotherBodyMayNotTakeIt) (phpunit)
+
 - GIVEN a `DecisionType` whose `competentBody` is the Management team
 - WHEN a user attempts to record a decision of that type on a Development team meeting
 - THEN the write is refused
@@ -137,6 +143,8 @@ competence.
   which is why that suite alone is insufficient (decidesk#60)
 
 #### Scenario: An unavailable authorization service refuses, it does not permit
+
+@e2e exclude a save guard failure path, not drivable from a page; proven by tests/Unit/Service/DecisionCompetenceGuardTest.php (testAnUnreadableTypeRefusesItDoesNotPermit) (phpunit)
 
 - GIVEN the competence guard's dependency throws
 - WHEN a decision write is attempted
@@ -156,6 +164,8 @@ hold types is defined by the position, not globally.
 `maxConsecutivePeriods` are absorbed by `PositionType`.
 
 #### Scenario: A board declares that it has a president
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAPositionExistsOnOneBodyWithOneSeat: a position type is declared on one body, one seat by default) (phpunit)
 
 - GIVEN a `GovernanceBody` of `bodyType: executive-board`
 - WHEN an administrator adds a `PositionType` "President" with `seats: 1`
@@ -205,6 +215,8 @@ be independent.
 
 #### Scenario: Council member until A, faction leader until B
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testMembershipAndPositionHoldHaveSeparateEndDates: membership and hold each carry their own endDate) (phpunit)
+
 - GIVEN a `Membership` on the council with `endDate` 2030-03-01
 - AND a `PositionHold` on the faction-leader position with `endDate` 2027-09-01
 - WHEN the person's terms are read
@@ -223,6 +235,7 @@ No object SHALL store a materialised copy of a retirement schedule. Publication
 dates SHALL live on the exported artifact, not on a stored schedule object.
 
 #### Scenario: Renaming a person updates the schedule
+@e2e exclude a property of the schedule's read, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleScenariosTest.php (testRenamingAPersonUpdatesTheSchedule: every line takes its name from the Person on each render, so the next render shows the new name) (phpunit)
 
 - GIVEN a retirement schedule rendered for a body
 - WHEN the person's name is changed on the `Person` object
@@ -231,6 +244,7 @@ dates SHALL live on the exported artifact, not on a stored schedule object.
   name indefinitely, which is the defect this removes
 
 #### Scenario: Both end dates appear as separate rows
+@e2e exclude a property of the schedule's lines, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleScenariosTest.php (testBothEndDatesAppearAsSeparateRows: a membership end and a differing position-hold end give two lines, the hold line naming the position) (phpunit)
 
 - GIVEN a person with a membership end and a differing position-hold end
 - WHEN the schedule is generated
@@ -261,6 +275,8 @@ hierarchy. A body MAY have both.
 
 #### Scenario: A representation seat is a position
 
+@e2e exclude a property of the shipped register, not a screen; proven by tests/Unit/Settings/RepresentationSeatRegisterTest.php (testARepresentationSeatIsHeldThroughAPositionHold: a representation composition's seatPosition refers to position-type, a position-hold refers to that position and a membership, and the schema admits seats 2 and hold type interim) (phpunit)
+
 - GIVEN a `representation` composition with `seats: 2`
 - THEN `seatPosition` names a `PositionType` on the composite
 - AND the delegate holding it does so through a `PositionHold`
@@ -279,6 +295,8 @@ The navigation label "Factions & bodies" SHALL be replaced by a single label, so
 the UI stops implying two concepts where the data has one.
 
 #### Scenario: A faction leader needs no new schema
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/ConfigurableTypesRegisterTest.php (testAFactionLeaderIsAPositionHoldNotANewSchema: faction is a bodyType, position-hold exists, no fractie schemas) (phpunit)
 
 - GIVEN a `GovernanceBody` with `bodyType: faction`
 - WHEN a faction leader is recorded

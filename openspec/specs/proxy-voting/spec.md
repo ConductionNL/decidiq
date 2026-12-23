@@ -43,6 +43,9 @@ The app SHALL allow the delegating Participant to revoke their proxy delegation 
 - **THEN** the proxy relation is removed, Participant B receives a notification "De volmacht van [A] is ingetrokken", and Participant B's vote count no longer includes A's proxy
 
 #### Scenario: Revocation blocked after round opens
+
+@e2e exclude a service refusal; proven by tests/Unit/Service/ProxyDelegationServiceTest.php (testRevokeProxyRefusedOnOpenedRound: refused, nothing saved; the message is translated per reader) (phpunit)
+
 - **GIVEN** a VotingRound with `openedAt` set (round is open)
 - **WHEN** Participant A tries to revoke the proxy
 - **THEN** the system returns an error "Volmacht kan niet worden ingetrokken na opening van de stemronde"
@@ -68,6 +71,7 @@ The app SHALL clearly identify proxy votes in the audit trail and, for non-secre
 The app SHALL prevent delegation to or from users who are not active Participants in the same GovernanceBody as the meeting. Observer and guest roles may NOT receive proxy delegations.
 
 #### Scenario: Observer cannot receive a proxy
+
 - **GIVEN** a Participant with role `observer` in a GovernanceBody
 - **WHEN** another Participant tries to delegate a proxy to the observer
 - **THEN** the observer does NOT appear in the proxy recipient selector and an error is returned if attempted via the API: "Waarnemers en gasten kunnen geen volmacht ontvangen"

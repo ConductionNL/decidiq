@@ -302,6 +302,7 @@ class StepDownScheduleTest extends TestCase {
 						['id' => 'm-2', 'person' => 'p-anna', 'endDate' => '2027-03-01'],
 						['id' => 'm-3', 'person' => '', 'endDate' => '2030-01-01'],
 						['id' => 'm-4', 'person' => 'p-gone', 'endDate' => '2027-04-01'],
+						['id' => 'm-5', 'person' => ['@self' => ['id' => 'p-anna']], 'endDate' => '2027-05-01'],
 					],
 					default => [],
 				};
@@ -320,7 +321,7 @@ class StepDownScheduleTest extends TestCase {
 		self::assertSame('step-down-schedule-body-2027-01-15.pdf', $result['name']);
 		self::assertStringContainsString('Next 12 months', (string) $html);
 		preg_match_all('#<tr><td>([^<]*)</td>#', (string) $html, $rows);
-		self::assertSame(['Anna Jansen', 'Anna Jansen', 'Unknown person'], $rows[1]);
+		self::assertSame(['Anna Jansen', 'Anna Jansen', 'Unknown person', 'Anna Jansen'], $rows[1]);
 	}//end testExportReadsEachPersonOnceAndFallsBack()
 
 	/**
@@ -348,4 +349,50 @@ class StepDownScheduleTest extends TestCase {
 		);
 		self::assertSame(['membership:m-2'], array_column($lines, 'id'));
 	}//end testNotReappointableAndUnreadableEndDates()
+
+	/**
+	 * A term ending today and one ending on the window's last moment both
+	 * count; one ended yesterday or ending a second later does not.
+	 *
+	 * @return void
+	 */
+	public function testWindowEdgesAreInclusive(): void {
+		$now   = new DateTimeImmutable('2027-01-10T12:00:00Z');
+		$until = (new DateTimeImmutable('2027-03-01T00:00:00Z'))->getTimestamp();
+		$lines = (new StepDownSchedule())->lines(
+			memberships: [
+				['id' => 'yesterday', 'person' => 'p-1', 'endDate' => '2027-01-09'],
+				['id' => 'today', 'person' => 'p-1', 'endDate' => '2027-01-10'],
+				['id' => 'last', 'person' => 'p-1', 'endDate' => '2027-03-01'],
+				['id' => 'after', 'person' => 'p-1', 'endDate' => '2027-03-02'],
+			],
+			holds: [],
+			personsById: ['p-1' => ['name' => 'Piet']],
+			positionTypesById: [],
+			until: $until,
+			now: $now,
+		);
+		self::assertSame(['membership:today', 'membership:last'], array_column($lines, 'id'));
+	}//end testWindowEdgesAreInclusive()
+
+	/**
+	 * A hold takes its person from its membership and its name from its position.
+	 *
+	 * @return void
+	 */
+	public function testHoldLineCarriesPersonAndPosition(): void {
+		$lines = (new StepDownSchedule())->lines(
+			memberships: [['id' => 'm-1', 'person' => 'p-1', 'endDate' => '2030-01-01']],
+			holds: [['id' => 'h-1', 'membership' => 'm-1', 'position' => 't-1', 'termNumber' => 2, 'endDate' => '2027-02-01']],
+			personsById: ['p-1' => ['name' => 'Piet']],
+			positionTypesById: ['t-1' => ['name' => 'Voorzitter', 'maxConsecutiveTerms' => 2]],
+			until: null,
+			now: new DateTimeImmutable('2027-01-10T12:00:00Z'),
+		);
+		self::assertSame('position-hold:h-1', $lines[0]['id']);
+		self::assertSame('p-1', $lines[0]['person']);
+		self::assertSame('Piet', $lines[0]['name']);
+		self::assertSame('Voorzitter', $lines[0]['position']);
+		self::assertSame('last-term', $lines[0]['reappointable']);
+	}//end testHoldLineCarriesPersonAndPosition()
 }//end class

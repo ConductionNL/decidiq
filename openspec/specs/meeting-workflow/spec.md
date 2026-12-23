@@ -60,6 +60,7 @@ The system SHALL support 5 governance domain workflow presets, each defining whi
 | Citizen participation | `citizen` | No | Yes | No | Public hearings, no formal quorum |
 
 #### Scenario: REQ-MWF-002-S1 — Legislative domain allows pause
+@e2e exclude a domain-preset rule of the transition service, not a page; proven by tests/Unit/Service/MeetingWorkflowPresetScenariosTest.php (testALegislativeMeetingMayPause: an opened legislative meeting pauses under the shipped WorkflowService presets) (phpunit)
 - **GIVEN** a meeting belongs to a GovernanceBody with domain "legislative"
 - **WHEN** the meeting is in "opened" state and the user triggers "pause"
 - **THEN** the transition is allowed and the meeting moves to "paused"
@@ -96,6 +97,9 @@ The system SHALL provide a POST `/api/meetings/{id}/actions/{action}` endpoint f
 - **THEN** the system returns HTTP 409 with message "Quorum not met: 15 of 20 required members present"
 
 #### Scenario: REQ-MWF-003-S4 — Resume a paused meeting
+
+@e2e exclude a lifecycle action with no screen of its own; proven by tests/Unit/Service/MeetingPauseResumeAdjournTest.php (testResumeAPausedMeeting: saved and returned as opened) (phpunit)
+
 - **GIVEN** a meeting is in "paused" state
 - **WHEN** POST `/api/meetings/abc-123/actions/resume` is called
 - **THEN** the lifecycle transitions to "opened"

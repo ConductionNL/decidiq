@@ -43,6 +43,8 @@ use Throwable;
  * amendments.
  *
  * @spec openspec/specs/motion-amendment/spec.md
+ *
+ * @psalm-api Built by MotionService and MotionAmendmentService for routes.php controllers, which psalm cannot see.
  */
 class MotionLinkResolver {
 	/**
@@ -96,24 +98,50 @@ class MotionLinkResolver {
 	 * @return string|null The meeting UUID or null if not linked
 	 */
 	private function readMeetingLink(array $motion): ?string {
-		// Flat meeting property (canonical UI shape).
-		$meetingRef = ($motion['meeting'] ?? null);
-		if (is_string($meetingRef) === true && $meetingRef !== '') {
-			return $meetingRef;
+		// Flat meeting property (canonical UI shape), else the relations list.
+		return (self::referenceId(reference: ($motion['meeting'] ?? null))
+			?? self::meetingRelationId(relations: (array)($motion['relations'] ?? [])));
+	}//end readMeetingLink()
+
+	/**
+	 * The id a flat reference holds: the string itself, or an `{id}`/`{uuid}` object's id.
+	 *
+	 * @param mixed $reference The reference as stored.
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 *
+	 * @return string|null The id, or null when the reference names none.
+	 */
+	private static function referenceId(mixed $reference): ?string {
+		if (is_array($reference) === true) {
+			$reference = ($reference['id'] ?? $reference['uuid'] ?? '');
 		}
 
-		if (is_array($meetingRef) === true && (($meetingRef['id'] ?? $meetingRef['uuid'] ?? '') !== '')) {
-			return ($meetingRef['id'] ?? $meetingRef['uuid']);
+		if (is_string($reference) === true && $reference !== '') {
+			return $reference;
 		}
 
-		foreach (($motion['relations'] ?? []) as $relation) {
+		return null;
+	}//end referenceId()
+
+	/**
+	 * The id of the first meeting relation, or null when there is none.
+	 *
+	 * @param array<int, mixed> $relations The motion's relations.
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 *
+	 * @return string|null The meeting id.
+	 */
+	private static function meetingRelationId(array $relations): ?string {
+		foreach ($relations as $relation) {
 			if (($relation['schema'] ?? '') === 'meeting') {
 				return ($relation['id'] ?? null);
 			}
 		}
 
 		return null;
-	}//end readMeetingLink()
+	}//end meetingRelationId()
 
 	/**
 	 * Serialize an ObjectService result item (entity or array) to an array.
@@ -129,15 +157,28 @@ class MotionLinkResolver {
 			return $entity;
 		}
 
-		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
-			$serialized = $entity->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
-			}
+		return $this->serializedForm(entity: $entity);
+	}//end serializeAmendment()
+
+	/**
+	 * What an entity's jsonSerialize returns, when it has one and that is an array.
+	 *
+	 * @param mixed $entity The entity
+	 *
+	 * @return array<string, mixed>|null The serialized form, or null when unusable
+	 */
+	private function serializedForm(mixed $entity): ?array {
+		if (is_object($entity) === false || method_exists($entity, 'jsonSerialize') === false) {
+			return null;
+		}
+
+		$serialized = $entity->jsonSerialize();
+		if (is_array($serialized) === true) {
+			return $serialized;
 		}
 
 		return null;
-	}//end serializeAmendment()
+	}//end serializedForm()
 
 	/**
 	 * Determine whether a serialized amendment references the given motion.
@@ -159,21 +200,30 @@ class MotionLinkResolver {
 		}
 
 		foreach (($amendment['relations'] ?? []) as $relation) {
-			if (is_array($relation) === true) {
-				if ($this->relationEntryMatches(relation: $relation, motionId: $motionId) === true) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if (is_string($relation) === true && $relation === $motionId) {
+			if ($this->relationNamesMotion(relation: $relation, motionId: $motionId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end amendmentReferencesMotion()
+
+	/**
+	 * Whether one relation of an amendment names the motion: a structured
+	 * entry that matches it, or the motion's UUID as a plain string.
+	 *
+	 * @param mixed  $relation One relation of the amendment
+	 * @param string $motionId UUID of the motion
+	 *
+	 * @return bool True when the relation names the motion
+	 */
+	private function relationNamesMotion(mixed $relation, string $motionId): bool {
+		if (is_array($relation) === true) {
+			return $this->relationEntryMatches(relation: $relation, motionId: $motionId);
+		}
+
+		return is_string($relation) === true && $relation === $motionId;
+	}//end relationNamesMotion()
 
 	/**
 	 * Determine whether the flat parent-decision property points at the motion.

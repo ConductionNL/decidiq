@@ -163,14 +163,6 @@ class ApiController extends CorsJsonController {
 	];
 
 	/**
-	 * The OpenRegister objects behind the resources, read and written as the
-	 * acting user so OpenRegister's RBAC decides access.
-	 *
-	 * @var ApiObjects
-	 */
-	private readonly ApiObjects $objects;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object
@@ -186,12 +178,11 @@ class ApiController extends CorsJsonController {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		IConfig $config,
-		ContainerInterface $container,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		?IAppConfig $baseUrlConfig=null,
 	) {
 		parent::__construct(request: $request, config: $config, baseUrlConfig: $baseUrlConfig);
-		$this->objects = new ApiObjects(container: $container);
 
 	}//end __construct()
 
@@ -234,41 +225,64 @@ class ApiController extends CorsJsonController {
 			);
 		}
 
-		// ObjectService::findAll() takes a single $config array. The previous
-		// named-argument form (register:/schema:/params:) threw "Unknown named
-		// parameter" — and `params:` was never a real key at all — so every list
-		// request fell into the catch below and returned a 500. Register/schema
-		// are read from inside `filters`; limit/offset are top-level config keys.
 		try {
-			$objectService = $this->objects->objectService();
-			$offset = (($page - 1) * $limit);
-			$results = $objectService->findAll(
-				[
-					'filters' => array_merge($fieldFilters, $this->listFilters(resource: $resource, schema: $schema)),
-					'limit' => $limit,
-					'offset' => $offset,
-				]
+			$list = $this->fetchPage(
+				resource: $resource,
+				schema: $schema,
+				paging: ['filters' => $fieldFilters, 'page' => $page, 'limit' => $limit]
 			);
-			$total = $this->countOf(results: $results);
-
-			$pages = ((int)ceil((float)$total / max(1, $limit)));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController index failed', context: ['resource' => $resource, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+		}
 
 		$response = new JSONResponse(
 			[
-				'total' => $total,
+				'total' => $list['total'],
 				'page' => $page,
-				'pages' => $pages,
-				'results' => ($results ?? []),
+				'pages' => $list['pages'],
+				'results' => ($list['results'] ?? []),
 			]
 		);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;
 	}//end index()
+
+	/**
+	 * Read one page of a resource's objects and count them.
+	 *
+	 * ObjectService::findAll() takes a single $config array. The previous
+	 * named-argument form (register:/schema:/params:) threw "Unknown named
+	 * parameter", and `params:` was never a real key at all, so every list
+	 * request returned a 500. Register/schema are read from inside `filters`;
+	 * limit/offset are top-level config keys.
+	 *
+	 * @param string                                                         $resource The resource name.
+	 * @param string                                                         $schema   The schema it maps to.
+	 * @param array{filters: array<string, mixed>, page: int, limit: int} $paging   Field filters and the page asked for.
+	 *
+	 * @return array{results: array<mixed>, total: int, pages: int} The page of results, the count and the page count.
+	 */
+	private function fetchPage(string $resource, string $schema, array $paging): array {
+		$objectService = (new ApiObjects(container: $this->container))->objectService();
+		$results       = $objectService->findAll(
+			[
+				'filters' => array_merge($paging['filters'], $this->listFilters(resource: $resource, schema: $schema)),
+				'limit' => $paging['limit'],
+				'offset' => (((int)$paging['page'] - 1) * (int)$paging['limit']),
+			]
+		);
+		$total = count((array)$results);
+		$limit = max(1, (int)$paging['limit']);
+
+		return [
+			'results' => $results,
+			'total' => $total,
+			'pages' => intdiv(($total + $limit - 1), $limit),
+		];
+
+	}//end fetchPage()
 
 	/**
 	 * Whether the page and page size are in range: page from 1, limit 1 to 100.
@@ -307,74 +321,36 @@ class ApiController extends CorsJsonController {
 				continue;
 			}
 
-			if (in_array($param, self::RANGE_FILTERS, true) === true) {
-				$range = $this->dateRange(value: $value);
-				if ($range === null) {
-					return $param;
-				}
-
-				$filters[$property] = $range;
-				continue;
-			}
-
-			if (is_string($value) === false || trim($value) === '') {
+			$filter = $this->filterValue(param: $param, value: $value);
+			if ($filter === null) {
 				return $param;
 			}
 
-			$filters[$property] = $value;
-		}//end foreach
+			$filters[$property] = $filter;
+		}
 
 		return $filters;
 	}//end requestedFilters()
 
 	/**
-	 * A validated `[gte]` / `[lte]` date range, or null when malformed.
+	 * One filter's value: a parsed range for a range filter, the string for a plain one, or null when malformed.
 	 *
-	 * @param mixed $value The raw query value (PHP parses `x[gte]=` into an array).
+	 * @param string $param The request parameter name.
+	 * @param mixed  $value The raw request value.
 	 *
-	 * @return array<string, string>|null
-	 *
-	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-api-002
+	 * @return array|string|null
 	 */
-	private function dateRange(mixed $value): ?array {
-		if (is_array($value) === false || $value === []) {
+	private function filterValue(string $param, $value): array|string|null {
+		if (in_array($param, self::RANGE_FILTERS, true) === true) {
+			return (new ApiDateRange())->parse(value: $value);
+		}
+
+		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
 
-		$range = [];
-		foreach ($value as $operator => $bound) {
-			if (in_array($operator, ['gte', 'lte'], true) === false || $this->isDateBound(bound: $bound) === false) {
-				return null;
-			}
-
-			// A date-only upper bound includes that whole day: a meeting at
-			// 19:30 on the 30th is "within June" (spec: Date range filter).
-			if ($operator === 'lte' && strlen($bound) === 10) {
-				$bound .= 'T23:59:59';
-			}
-
-			$range[$operator] = $bound;
-		}
-
-		return $range;
-	}//end dateRange()
-
-	/**
-	 * Whether a raw range bound is a well-formed ISO date or date-time on a real calendar day.
-	 *
-	 * @param mixed $bound The raw bound.
-	 *
-	 * @return bool
-	 */
-	private function isDateBound(mixed $bound): bool {
-		if (is_string($bound) === false
-			|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
-		) {
-			return false;
-		}
-
-		return checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4));
-	}//end isDateBound()
+		return $value;
+	}//end filterValue()
 
 	/**
 	 * The list filters for a resource.
@@ -401,23 +377,6 @@ class ApiController extends CorsJsonController {
 
 		return $filters;
 	}//end listFilters()
-
-	/**
-	 * The number of results, 0 when findAll() did not answer a list.
-	 *
-	 * @param mixed $results What findAll() returned.
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
-	 */
-	private function countOf(mixed $results): int {
-		if (is_array($results) === true) {
-			return count($results);
-		}
-
-		return 0;
-	}//end countOf()
 
 	/**
 	 * The object when it has the decision type the resource stands for, otherwise null.
@@ -462,7 +421,7 @@ class ApiController extends CorsJsonController {
 		}
 
 		try {
-			$object = $this->objects->find(id: $id, schema: $schema);
+			$object = (new ApiObjects(container: $this->container))->find(id: $id, schema: $schema);
 
 			// ADR-005: /motions/{id} and /amendments/{id} resolve through the
 			// unified decision schema, so the id alone no longer proves the
@@ -561,20 +520,9 @@ class ApiController extends CorsJsonController {
 	 * @return JSONResponse The stored entity, or an error.
 	 */
 	private function write(string $resource, ?string $id): JSONResponse {
-		if (in_array($resource, self::RESOURCE_WRITABLE, true) === false) {
-			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
-		}
-
-		// No `?? null` guard here, deliberately: RESOURCE_WRITABLE is a subset of
-		// RESOURCE_MAP, so the check above has already proved this key exists.
-		// A defensive null branch would be unreachable, and phpstan says so.
-		// The containment is an INVARIANT, not a hope — ApiControllerWriteTest
-		// asserts it, so adding a writable slug without a schema mapping fails a
-		// test rather than 500ing a request.
-		$schema = self::RESOURCE_MAP[$resource];
-
-		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
+		$refusal = $this->writeRefusal(resource: $resource);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$body = $this->request->getParams();
@@ -583,34 +531,85 @@ class ApiController extends CorsJsonController {
 			return $this->errorResponse(message: 'Empty body', status: self::STATUS_BAD_REQUEST);
 		}
 
+		$outcome = $this->saveBody(write: ['resource' => $resource, 'id' => $id, 'body' => $body]);
+		if ($outcome instanceof JSONResponse) {
+			return $outcome;
+		}
+
+		return $this->writeResponse(outcome: $outcome, id: $id);
+	}//end write()
+
+	/**
+	 * Why a write may not go ahead: an unknown resource (404) or no signed-in user (401); null when it may.
+	 *
+	 * @param string $resource The REST resource slug.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function writeRefusal(string $resource): ?JSONResponse {
+		if (in_array($resource, self::RESOURCE_WRITABLE, true) === false) {
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
+		}
+
+		if ($this->userSession->getUser() === null) {
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
+		}
+
+		return null;
+	}//end writeRefusal()
+
+	/**
+	 * Save the body as the resource's schema; a failed save answers 400 (logged).
+	 *
+	 * @param array{resource: string, id: string|null, body: array<string, mixed>} $write The resource, the id when updating, and the body.
+	 *
+	 * @return array<string, mixed>|JSONResponse The save outcome, or the error response.
+	 */
+	private function saveBody(array $write): array|JSONResponse {
+		// No `?? null` guard here, deliberately: RESOURCE_WRITABLE is a subset of
+		// RESOURCE_MAP, so writeRefusal() has already proved this key exists.
+		// A defensive null branch would be unreachable, and phpstan says so.
+		// The containment is an INVARIANT, not a hope — ApiControllerWriteTest
+		// asserts it, so adding a writable slug without a schema mapping fails a
+		// test rather than 500ing a request.
+		$schema = self::RESOURCE_MAP[$write['resource']];
 		try {
-			$outcome = $this->objects->save(body: $body, schema: $schema, id: $id);
+			return (new ApiObjects(container: $this->container))->save(body: $write['body'], schema: $schema, id: $write['id']);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
 			// the same way here, so the message says which fields were rejected
 			// rather than claiming the server broke.
 			$this->logger->error(
 				message: 'ApiController write failed',
-				context: ['resource' => $resource, 'id' => $id, 'exception' => $e]
+				context: ['resource' => $write['resource'], 'id' => $write['id'], 'exception' => $e]
 			);
 			return $this->errorResponse(message: $e->getMessage(), status: self::STATUS_BAD_REQUEST);
 		}//end try
+	}//end saveBody()
 
+	/**
+	 * The answer to a save: 403 when it was refused, else the stored entity (201 created, 200 updated).
+	 *
+	 * @param array<string, mixed> $outcome The save outcome.
+	 * @param string|null          $id      The entity UUID when updating, or null when creating.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function writeResponse(array $outcome, ?string $id): JSONResponse {
 		if (isset($outcome['refused']) === true) {
 			return $this->errorResponse(message: $outcome['refused'], status: self::STATUS_FORBIDDEN);
 		}
 
-		$stored = ($outcome['stored'] ?? null);
 		$status = self::STATUS_CREATED;
 		if ($id !== null) {
 			$status = self::STATUS_OK;
 		}
 
-		$response = new JSONResponse($stored, $status);
+		$response = new JSONResponse(($outcome['stored'] ?? null), $status);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;
-	}//end write()
+	}//end writeResponse()
 
 	/**
 	 * CORS preflight handler for `/api/v1/{resource}`.

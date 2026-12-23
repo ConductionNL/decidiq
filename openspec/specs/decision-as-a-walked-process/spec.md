@@ -55,11 +55,15 @@ engine, which is deleted (Ruben, 7 December 2026).
 
 #### Scenario: All of a parallel order is the join
 
+@e2e exclude the compiled flow, not a page; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAllOfAParallelOrderIsTheJoin) (phpunit)
+
 - **GIVEN** a route whose order 2 has two steps with `thresholdKind = all`
 - **WHEN** the route is compiled
 - **THEN** both steps' approvals lead to one join that waits for both before order 3
 
 #### Scenario: A partial threshold is refused at save
+
+@e2e exclude a save refusal in the flow compiler; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAPartialThresholdIsRefusedAtSave) (phpunit)
 
 - **GIVEN** a step with `thresholdKind = share` and `thresholdValue = 0.6`
 - **WHEN** the secretary saves the route
@@ -77,12 +81,16 @@ Candidate C-decisions-13, `must`, one driven passer (dimpact-zac).
 
 #### Scenario: An inadmissible request ends the route
 
+@e2e exclude server-side route outcome; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAnInadmissibleRequestEndsTheRoute) (phpunit)
+
 - **GIVEN** a route whose first step is an intake step
 - **WHEN** the handler records `niet-ontvankelijk` with a ground
 - **THEN** the route closes with outcome `ended-at-intake`
 - **AND** no later step is instantiated
 
 #### Scenario: A verdict without a ground is refused
+
+@e2e exclude a validation refusal; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAnInadmissibleVerdictWithNoGroundIsRefused) (phpunit)
 
 - **GIVEN** the same intake step
 - **WHEN** `niet-ontvankelijk` is recorded with no ground
@@ -100,11 +108,15 @@ Candidate C-decisions-2, `must`, one driven passer (dimpact-zac).
 
 #### Scenario: The interested party withdraws their own request
 
+@e2e exclude a service rule with no screen of its own; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAWithdrawnDecisionStillShowsItsOriginalOutcome: withdrawn, withdrawnBy belanghebbende, outcome granted kept) (phpunit)
+
 - **GIVEN** a granted decision
 - **WHEN** it is withdrawn with `withdrawnBy = belanghebbende` and a reason
 - **THEN** the decision reads as withdrawn, names the party, and still shows the original outcome
 
 #### Scenario: A withdrawal without an actor kind is refused
+
+@e2e exclude a validation refusal; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAWithdrawalWithNoActorKindIsRefused) (phpunit)
 
 - **GIVEN** a granted decision
 - **WHEN** a withdrawal is saved with no `withdrawnBy`
@@ -122,12 +134,14 @@ in force.
 Candidate C-decisions-3, `must`, one driven passer (huly).
 
 #### Scenario: A verordening takes effect on 1 January
+@e2e exclude a background job with no screen; proven by tests/Unit/Service/GoverningDocument/GoverningDocumentReleaseTest.php (testAnApprovedDocumentTakesEffectOnItsDate: an adopted document planned for 2027-01-01 is patched with effectiveDate 2027-01-01 through OpenRegister, which keeps the audit trail; testAReleaseIsLoggedWithItsDate: the release is logged with its date) (phpunit)
 
 - **GIVEN** an approved document with `plannedEffectiveDate` of 2027-01-01
 - **WHEN** the job runs on 2027-01-01
 - **THEN** `effectiveDate` is set to 2027-01-01 and the release is in the audit trail
 
 #### Scenario: An unapproved document does not take effect
+@e2e exclude a background job with no screen; proven by tests/Unit/Service/GoverningDocument/GoverningDocumentReleaseTest.php (testAnUnapprovedDocumentIsLeftAloneAndOverdue: a document in preparation with yesterday's planned date is not patched and is reported overdue) (phpunit)
 
 - **GIVEN** a document with a planned date of yesterday and no approval
 - **WHEN** the job runs
@@ -147,11 +161,15 @@ Candidate C-decisions-25, `must`, matrix hole, two driven passers
 
 #### Scenario: A decision prints the clause its type declares
 
+@e2e exclude server-side decision text; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testADecisionPrintsTheClauseItsTypeDeclares) (phpunit)
+
 - **GIVEN** a decision type declaring bezwaar, 6 weeks, at the college
 - **WHEN** a decision of that type is taken
 - **THEN** the decision carries the clause naming bezwaar, six weeks and the college
 
 #### Scenario: A type with no remedy declaration cannot be published
+
+@e2e exclude a publication refusal; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testATypeWithNoDeclarationCannotBePublished) (phpunit)
 
 - **GIVEN** a decision type with `legalRemedies` unset
 - **WHEN** an administrator publishes it
@@ -208,11 +226,15 @@ Candidate C-decisions-16, `could`, one documented passer
 
 #### Scenario: A company names its own authorised signatory
 
+@e2e exclude server-side route assignment with no screen of its own; proven by tests/Unit/Service/ApprovalNominationTest.php (testANominatedMemberOfTheGroupIsAssignedTheStep: the step bound to tekenbevoegden is assigned to the nominated member) (phpunit)
+
 - **GIVEN** a step with `nomination` bound to the group `tekenbevoegden`
 - **WHEN** the requester nominates a member of that group
 - **THEN** the open action is assigned to the nominated member
 
 #### Scenario: A nomination outside the bound is refused
+
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ApprovalNominationTest.php (testANomineeOutsideTheGroupIsRefusedNamingTheBound) (phpunit)
 
 - **GIVEN** the same step
 - **WHEN** the requester nominates a user outside `tekenbevoegden`

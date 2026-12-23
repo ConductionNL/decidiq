@@ -80,6 +80,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 					'subject' => 'Opvangcapaciteit',
 					'rationale' => 'Graag inzicht.',
 					'questionNumber' => 'MV-2026-004',
+					'submitter' => 'raadslid-jansen',
 					'politicalGroup' => 'fractie-a',
 					'governanceBody' => 'raad',
 					'targetMeeting' => 'meeting-1',
@@ -110,11 +111,54 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 		// 🔑 THE DISTINCTIVE FIELDS MOVE, THEY ARE NOT DROPPED. Collapsing the
 		// schema is only non-destructive if what made it distinctive survives.
 		self::assertSame(expected: 'MV-2026-004', actual: $item['typeFields']['questionNumber']);
+		self::assertSame(expected: 'raadslid-jansen', actual: $item['typeFields']['submitter']);
 		self::assertSame(expected: 'fractie-a', actual: $item['typeFields']['politicalGroup']);
+		// Scenario "Rows survive the collapse": number, submitter, fraction and lifecycle are carried.
 		self::assertSame(expected: 'answered', actual: $item['typeFields']['lifecycle']);
 		self::assertSame(expected: 'mv-1', actual: $item['typeFields']['migratedFromObject']);
 
 	}//end testAnOralQuestionBecomesATypedAgendaItem()
+
+	/**
+	 * The repair step reads the question schemas and never writes to them.
+	 *
+	 * Scenario "The source is untouched": every source row still exists,
+	 * unedited. The fake has no delete verb, so a delete would error; every
+	 * save is recorded, so an edit of a source row would show up here.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	public function testTheSourceRowsAreLeftUnedited(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+
+		$questions       = [['id' => 'mv-1', 'subject' => 'Opvang', 'governanceBody' => 'raad', 'lifecycle' => 'answered']];
+		$interpellations = [['id' => 'ip-1', 'subject' => 'Begroting', 'governanceBody' => 'raad']];
+		$configurations  = [['id' => 'vc-1', 'governanceBody' => 'raad', 'submissionWindowHours' => 24]];
+
+		$service = $this->makeObjectService(
+			questions: $questions,
+			interpellations: $interpellations,
+			configurations: $configurations,
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->migration->run(output: $this->output);
+
+		self::assertCount(expectedCount: 2, haystack: $service->savedFor('agenda-item'));
+		$sourceWrites = array_filter(
+			$service->saves,
+			static fn (array $save): bool => in_array($save[0], ['mondelinge-vraag', 'interpellatieverzoek', 'vragenuur-configuratie'], true)
+		);
+		self::assertSame(expected: [], actual: $sourceWrites);
+
+		$service->setSchema('mondelinge-vraag');
+		self::assertSame(expected: $questions, actual: $service->findAll());
+		$service->setSchema('interpellatieverzoek');
+		self::assertSame(expected: $interpellations, actual: $service->findAll());
+
+	}//end testTheSourceRowsAreLeftUnedited()
 
 	/**
 	 * A second run copies nothing, because the origin marker is the identity.
@@ -144,6 +188,33 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 		self::assertCount(expectedCount: 0, haystack: $service->savedFor('agenda-item'));
 
 	}//end testASecondRunCopiesNothing()
+
+	/**
+	 * The same source identifier twice in one run is copied once, and the summary counts what was left.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	public function testADuplicateIdentifierInOneRunIsCopiedOnce(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+
+		$service = $this->makeObjectService(
+			questions: [
+				['id' => 'mv-1', 'subject' => 'Eerste', 'governanceBody' => 'raad'],
+				['id' => 'mv-1', 'subject' => 'Dubbel', 'governanceBody' => 'raad'],
+				['subject' => 'Geen id', 'governanceBody' => 'raad'],
+			],
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->output->expects(self::once())->method('info')->with('Decidiq question migration complete: 1 migrated, 2 skipped.');
+
+		$this->migration->run(output: $this->output);
+
+		self::assertCount(expectedCount: 1, haystack: $service->savedFor('agenda-item'));
+
+	}//end testADuplicateIdentifierInOneRunIsCopiedOnce()
 
 	/**
 	 * Many questions from one body create one type, not one type each.

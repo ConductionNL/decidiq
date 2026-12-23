@@ -230,6 +230,23 @@ class ApprovalRouteFlowStarter {
 			return 'a step';
 		}
 
+		$labels = self::labelsAt(route: $route, order: $order);
+		if ($labels === []) {
+			return sprintf('step %d', $order);
+		}
+
+		return sprintf('step %d (%s)', $order, implode(', ', $labels));
+	}//end stepName()
+
+	/**
+	 * The trimmed, non-empty labels of the route's steps at this order.
+	 *
+	 * @param array<string, mixed> $route The approval route.
+	 * @param int                  $order The step order.
+	 *
+	 * @return list<string> The labels.
+	 */
+	private static function labelsAt(array $route, int $order): array {
 		$labels = [];
 		foreach ((array)($route['steps'] ?? []) as $step) {
 			if (is_array($step) === true && (int)($step['order'] ?? 0) === $order && trim((string)($step['label'] ?? '')) !== '') {
@@ -237,12 +254,8 @@ class ApprovalRouteFlowStarter {
 			}
 		}
 
-		if ($labels === []) {
-			return sprintf('step %d', $order);
-		}
-
-		return sprintf('step %d (%s)', $order, implode(', ', $labels));
-	}//end stepName()
+		return $labels;
+	}//end labelsAt()
 
 	/**
 	 * The route's first order.

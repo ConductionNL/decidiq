@@ -66,6 +66,8 @@ A route SHALL be independent of any one subject. It describes a sequence to be t
 
 #### Scenario: A route without steps is rejected
 
+@e2e exclude a schema validation refusal, no screen; proven by tests/Unit/Settings/ApprovalRouteProvenanceRegisterTest.php (testARouteWithoutStepsOrNameIsRefused: the merged approval-route schema refuses the seeded route without steps or without name) (phpunit)
+
 - GIVEN a create omitting `steps` or `name`
 - WHEN it is saved
 - THEN OpenRegister schema validation rejects it
@@ -120,9 +122,12 @@ Instantiating a route twice for the same subject SHALL NOT produce a second set 
 
 #### Scenario: Instantiation is idempotent
 
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: a re-run while the run is open sends nothing and answers the existing stages) (phpunit)
+
 - GIVEN a subject that already has stages from this route
 - WHEN instantiate is called again
 - THEN no additional stages are created
+
 
 ### Requirement: REQ-AR-005 Recording an action advances the route
 
@@ -140,6 +145,8 @@ The system SHALL provide `ApprovalRouteService::record()`, which appends an `App
 - AND stage 2 is `active`
 
 #### Scenario: The last step completes the route
+
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testTheLastStepCompletesTheRouteAndNamesItsOutcome) (phpunit)
 
 - GIVEN a subject on the final step
 - WHEN it is approved
@@ -186,10 +193,13 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 
 #### Scenario: The wrong actor is refused
 
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: refused, no task completed) (phpunit)
+
 - GIVEN an active stage assigned to person A
 - WHEN person B records an approval
 - THEN the request is refused
 - AND no ApprovalAction is created and no stage changes
+
 
 #### Scenario: An unassigned step accepts any actor
 
@@ -197,11 +207,16 @@ A guard that returns a value the caller may ignore is not a guard. This engine's
 - WHEN any authenticated actor approves
 - THEN the action is recorded and the route advances
 
+@e2e exclude a server-side rule with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAStepNamingNobodyAcceptsAnyActor: a step with no person and no candidates completes its task for any actor; mutation of the named check fails it) (phpunit)
+
 #### Scenario: An action with no active stage is refused
+
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testAnActionWithNothingOpenIsRefused: a concluded run has nothing to act on and no task is completed) (phpunit)
 
 - GIVEN a subject whose route is complete
 - WHEN a further action is recorded
 - THEN it is refused
+
 
 ### Requirement: REQ-AR-008 A route can be held from named users
 
@@ -301,6 +316,7 @@ The owner SHALL be able to start an active approval route on a decision from its
 - THEN the page shows the route with Wethouder as the open step
 
 #### Scenario: not on the agenda before approval
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/DecisionAgendaClearanceGuardTest.php (testPlacingAProposalWithAnOpenStepIsRefusedNamingTheStep: placing Parkeerbeleid on an agenda item while its route is open stops the save with a message naming the open step) (phpunit)
 - GIVEN the route of Parkeerbeleid has an open step
 - WHEN the griffier adds it to a meeting agenda
 - THEN it is refused with a message naming the open step
@@ -310,6 +326,7 @@ The owner SHALL be able to start an active approval route on a decision from its
 The system SHALL compile an `ApprovalRoute` into an OpenRegister flow definition with one `openregister.user-task` node per step, a manual trigger, and outcome edges. Steps that share an order MUST become parallel branches that join before the next order. The compiled flow MUST be stored through OpenRegister's flow API, keyed on the route and its version.
 
 #### Scenario: a four-step route compiles
+
 
 - GIVEN route "Raadscyclus Zuiddrecht" with steps Team Mobiliteit (advice), College van B&W (vote), Commissie Ruimte (advice) and Gemeenteraad (vote)
 - WHEN the secretary saves the route
@@ -338,6 +355,7 @@ Pressing Send for approval on a decision MUST start exactly one run of the route
 
 #### Scenario: the same proposal is not sent twice
 
+
 - GIVEN a decision whose route run is still open
 - WHEN someone presses Send for approval again
 - THEN the request is refused with a message that names the open step
@@ -354,6 +372,7 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 - AND step 5, Gemeenteraad, shows "actief"
 
 #### Scenario: rejecting concludes the route
+
 
 - GIVEN step 2 is open for College van B&W
 - WHEN the college completes the task with outcome rejected

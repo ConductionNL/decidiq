@@ -19,6 +19,7 @@ Majority overrides SHALL key on `templateCategory`, a free string matching `Deci
 - **THEN** the configuration is valid without any VvE-specific field
 
 #### Scenario: One configuration per body
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunSkipsABodyThatAlreadyHasAConfiguration: a body with a configuration gets no second one; testRunCreatesOneConfigurationWhenTwoSourcesShareABody: two sources for one body make one) (phpunit)
 
 - **WHEN** a body already has a configuration
 - **THEN** no second configuration is created for it
@@ -33,15 +34,19 @@ It SHALL be idempotent, keyed on the governance body, and SHALL NOT edit or dele
 
 #### Scenario: Rows survive the rename
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunMapsEveryFactOntoItsGenericName, testRunCreatesOneConfigurationWhenTwoSourcesShareABody) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding VvE configurations
 - **THEN** each body has one generic configuration carrying the same facts
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunSkipsABodyThatAlreadyHasAConfiguration and testRunDoesNotDuplicateWhenTheSourceHoldsASlugAndTheTargetAUuid: a rerun over an already migrated body saves nothing) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional configuration is created
 
 #### Scenario: The source is untouched
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateVveToBodyConfigurationTest.php (testRunNeverDeletesASourceRow: the run deletes nothing and saves only to body-governance-configuration, never over a vve-configuration row) (phpunit)
 
 - **WHEN** the repair step runs
 - **THEN** every `vve-configuration` row still exists, unedited
@@ -51,6 +56,8 @@ It SHALL be idempotent, keyed on the governance body, and SHALL NOT edit or dele
 `VveConfiguration` SHALL remain declared with `active: false` and `hardDelete: false`, so its rows persist and a rollback finds its data.
 
 #### Scenario: The old schema still holds its rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set generic-body-configuration: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the generic schema is in use
 - **THEN** the `vve-configuration` rows are still present

@@ -109,64 +109,76 @@ class DecisionOutcomeEffects {
 	 * resolved — no duplication). Fail-soft: any error is logged and the
 	 * already-persisted transition is never rolled back.
 	 *
-	 * @param string               $decisionId The decision
-	 * @param string               $newState   Its lifecycle state after the transition
-	 * @param array<string, mixed> $decision   Decision object array (post-transition)
+	 * @param DecisionTransitionRun $run      The transition (decision id and its new state)
+	 * @param array<string, mixed>  $decision Decision object array (post-transition)
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
-	public function emitConclusionIfDelegated(string $decisionId, string $newState, array $decision): void {
-		if (in_array($newState, self::TERMINAL_OUTCOME_STATES, true) === false) {
-			return;
-		}
-
+	public function emitConclusionIfDelegated(DecisionTransitionRun $run, array $decision): void {
 		$sourceApp = (string)($decision['sourceApp'] ?? '');
-		if ($sourceApp === '') {
-			// Internal decision (no consumer is waiting) — emit nothing.
+		if ($sourceApp === '' || in_array($run->newState(), self::TERMINAL_OUTCOME_STATES, true) === false) {
+			// Not terminal, or an internal decision (no consumer is waiting): emit nothing.
 			return;
 		}
 
 		try {
-			$envelope = $this->integrationService->getOutcomeEnvelope($decisionId);
-			if ($envelope === null) {
-				return;
-			}
-
-			$event = new DecisionConcludedEvent(
-				decisionId: (string)($envelope['decisionId'] ?? ''),
-				decisionType: (string)($envelope['decisionType'] ?? ''),
-				status: (string)($envelope['status'] ?? 'pending'),
-				outcome: (string)($decision['outcome'] ?? ''),
-				signed: (bool)($envelope['signed'] ?? false),
-				signingReference: ($envelope['signingReference'] ?? null),
-				signers: (array)($envelope['signers'] ?? []),
-				decidedAt: ($envelope['decidedAt'] ?? null),
-				sourceApp: $sourceApp,
-				subjectRegister: ($envelope['subjectRegister'] ?? null),
-				subjectSchema: ($envelope['subjectSchema'] ?? null),
-				subjectId: ($envelope['subjectId'] ?? null),
-				externalReference: (string)($envelope['externalReference'] ?? ''),
-				correlationId: (string)($decision['externalReference'] ?? ''),
-			);
-
-			$this->eventDispatcher->dispatchTyped($event);
-
-			$this->logger->info(
-				'Decidiq: dispatched DecisionConcludedEvent',
-				['id' => $decisionId, 'sourceApp' => $sourceApp, 'state' => $newState]
-			);
+			$this->dispatchConclusion(run: $run, decision: $decision);
 		} catch (Throwable $e) {
 			// The transition has already persisted; a dispatch failure must not
 			// roll it back (matches generateResolutionRecord's fail-loud contract).
 			$this->logger->error(
 				'Decidiq: decision concluded but DecisionConcludedEvent dispatch failed',
-				['id' => $decisionId, 'exception' => $e->getMessage()]
+				['id' => $run->decisionId, 'exception' => $e->getMessage()]
 			);
-		}//end try
+		}
 
 	}//end emitConclusionIfDelegated()
+
+	/**
+	 * Build the conclusion event from the outcome envelope and dispatch it.
+	 *
+	 * @param DecisionTransitionRun $run      The transition
+	 * @param array<string, mixed>  $decision Decision object array (post-transition)
+	 *
+	 * @return void
+	 */
+	private function dispatchConclusion(DecisionTransitionRun $run, array $decision): void {
+		$envelope = $this->integrationService->getOutcomeEnvelope($run->decisionId);
+		if ($envelope === null) {
+			return;
+		}
+
+		$sourceApp = (string)$decision['sourceApp'];
+		$this->eventDispatcher->dispatchTyped($this->conclusionEvent(envelope: $envelope, decision: $decision));
+
+		$this->logger->info(
+			'Decidiq: dispatched DecisionConcludedEvent',
+			['id' => $run->decisionId, 'sourceApp' => $sourceApp, 'state' => $run->newState()]
+		);
+
+	}//end dispatchConclusion()
+
+	/**
+	 * The conclusion event for a delegated decision's outcome envelope.
+	 *
+	 * @param array<string, mixed> $envelope Outcome envelope from getOutcomeEnvelope()
+	 * @param array<string, mixed> $decision Decision object array (post-transition)
+	 *
+	 * @return DecisionConcludedEvent
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The event's named constructor is the one place an envelope maps onto it
+	 */
+	private function conclusionEvent(array $envelope, array $decision): DecisionConcludedEvent {
+		return DecisionConcludedEvent::fromEnvelope(
+			envelope: $envelope,
+			outcome: (string)($decision['outcome'] ?? ''),
+			sourceApp: (string)$decision['sourceApp'],
+			correlationId: (string)($decision['externalReference'] ?? ''),
+		);
+
+	}//end conclusionEvent()
 
 	/**
 	 * Generate the formal resolution record for an enacted decision

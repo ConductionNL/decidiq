@@ -86,6 +86,9 @@ class PublicBaseUrlTest extends TestCase {
 			'host lower-cased'     => ['HTTPS://Raad.Gemeente.NL', 'https://raad.gemeente.nl'],
 			'default port dropped' => ['https://raad.gemeente.nl:443/x', 'https://raad.gemeente.nl'],
 			'other port kept'      => ['http://raad.gemeente.nl:8080/x', 'http://raad.gemeente.nl:8080'],
+			'http default dropped' => ['http://raad.gemeente.nl:80/x', 'http://raad.gemeente.nl'],
+			'https keeps 80'       => ['https://raad.gemeente.nl:80/x', 'https://raad.gemeente.nl:80'],
+			'other scheme refused' => ['ftp://raad.gemeente.nl/x', ''],
 			'empty'                => ['', ''],
 			'relative'             => ['/intranet', ''],
 		];
@@ -109,6 +112,8 @@ class PublicBaseUrlTest extends TestCase {
 	 * the admin override replaces overwrite.cli.url in both.
 	 *
 	 * @return void
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-api-urls-use-configured-base-url
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-cors-origin-uses-overridden-domain
 	 */
 	public function testHealthAndCorsFollowTheConfiguredBaseUrl(): void {
 		$request = $this->createMock(IRequest::class);

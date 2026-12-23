@@ -58,6 +58,27 @@ class PdfStructureInspectorCoverageTest extends TestCase {
 	}//end testHexTitleAndTextAreRead()
 
 	/**
+	 * Padding inside a literal text string is not counted as text.
+	 *
+	 * @return void
+	 */
+	public function testPaddingInALiteralStringIsNotCounted(): void {
+		$bytes = PdfStructureInspectorTest::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+				'<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>',
+				PdfStructureInspectorTest::stream(content: 'BT (   Raad   ) Tj ET'),
+			],
+			''
+		);
+
+		$facts = (new PdfStructureInspector())->inspect(bytes: $bytes);
+
+		self::assertSame(expected: 4, actual: $facts['textCharacters']);
+	}//end testPaddingInALiteralStringIsNotCounted()
+
+	/**
 	 * A plain hex title of odd length is padded; an empty literal title falls
 	 * through to it, and an empty language is none.
 	 *

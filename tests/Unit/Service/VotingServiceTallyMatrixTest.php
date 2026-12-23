@@ -160,6 +160,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 			'simple/exclude adopted' => [4, 3, 2, 'simple-majority', 'exclude', 'adopted', 7, '4>3.5 strict majority'],
 			'simple/exclude rejected' => [3, 4, 2, 'simple-majority', 'exclude', 'rejected', 7, 'minority fails'],
 			'simple/exclude abstain-neutral' => [2, 1, 17, 'simple-majority', 'exclude', 'adopted', 3, 'abstentions do not block under exclude'],
+			'simple/exclude motion-status spec example' => [25, 20, 5, 'simple-majority', 'exclude', 'adopted', 45, 'motion-status-management: 25 For, 20 Against, 5 Abstain carries'],
 			// -------- simple-majority × count --------
 			'simple/count adopted' => [6, 3, 2, 'simple-majority', 'count', 'adopted', 11, '12>11'],
 			'simple/count abstentions-harder' => [4, 3, 3, 'simple-majority', 'count', 'rejected', 10, '8>10 false — abstentions make majority harder'],
@@ -167,6 +168,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 			// -------- two-thirds × exclude --------
 			'twothirds/exclude spec example' => [14, 5, 1, 'qualified-majority-two-thirds', 'exclude', 'adopted', 19, 'BW 2:42 worked example 73.7% >= 66.7%'],
 			'twothirds/exclude boundary adopted' => [2, 1, 0, 'qualified-majority-two-thirds', 'exclude', 'adopted', 3, 'exactly 2/3 carries'],
+			'twothirds/exclude motion-status spec example' => [24, 12, 0, 'qualified-majority-two-thirds', 'exclude', 'adopted', 36, 'motion-status-management: 24 of 36 is exactly two thirds and carries'],
 			'twothirds/exclude rejected' => [3, 2, 0, 'qualified-majority-two-thirds', 'exclude', 'rejected', 5, '60% < 66.7%'],
 			'twothirds/exclude no-tie concept' => [5, 5, 0, 'qualified-majority-two-thirds', 'exclude', 'rejected', 10, 'qualified thresholds have no tie: failing = rejected'],
 			// -------- two-thirds × count --------

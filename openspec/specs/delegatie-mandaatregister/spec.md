@@ -18,17 +18,23 @@ The system MUST provide a `Bevoegdheidstoedeling` OpenRegister schema in the dec
 
 #### Scenario: Register a mandaat traced to its mandaatbesluit
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testAMandateTracedToItsGrantingDecisionFits: the mandate payload fits, body and decision are UUID references) (phpunit)
+
 - GIVEN the governance body "College van B&W" and a seed Decision "Algemeen mandaatbesluit 2026"
 - WHEN staff create a Bevoegdheidstoedeling with type `mandaat`, delegans = College van B&W, delegatarisFunctie "gemeentesecretaris", onderwerp "afdoening subsidieaanvragen", financieelPlafond 25000, besluit = that Decision, geldigVanaf 2026-01-01
 - THEN a `bevoegdheidstoedeling` object MUST be created in the decidesk register referencing the GovernanceBody and Decision by UUID
 
 #### Scenario: Missing authorizing decision refused
 
+@e2e exclude schema validation OpenRegister enforces, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testADelegationNeedsItsGrantingDecision: decision is required and a uuid reference) (phpunit)
+
 - GIVEN a staff user creating a Bevoegdheidstoedeling
 - WHEN they submit without a `besluit` reference or without any delegataris field
 - THEN OpenRegister schema validation MUST reject the request and no object is created
 
 #### Scenario: Register fragment is additive
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testTheDelegationSchemaComesOnlyFromFragments: the base register declares no delegation schema; fragment 54 and its rename in 86 carry it) (phpunit)
 
 - GIVEN a decidiq installation upgrading to this change
 - WHEN the register configuration is loaded
@@ -41,12 +47,16 @@ The `Bevoegdheidstoedeling` schema MUST declare its status workflow exclusively 
 
 #### Scenario: Toedeling comes into force and is later revoked
 
+@e2e exclude a declared lifecycle, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testADelegationComesIntoForceAndIsRevokedByADecision) and tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove) (phpunit)
+
 - GIVEN a Bevoegdheidstoedeling in status `concept`
 - WHEN staff set it to `van-kracht`, and later revoke it selecting the Decision "Intrekkingsbesluit mandaat inkoop 2026"
 - THEN the object transitions `concept → van-kracht → ingetrokken`
 - AND `ingetrokkenDoor` references that revoking Decision by UUID
 
 #### Scenario: Undeclared transition rejected declaratively
+
+@e2e exclude the declared lifecycle map OpenRegister enforces, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testTheLifecycleEndsInWithdrawnOrLapsed: withdrawn and lapsed are terminal and no transition leaves them) (phpunit)
 
 - GIVEN a Bevoegdheidstoedeling in status `ingetrokken`
 - WHEN any user attempts to set the status back to `van-kracht`
@@ -64,12 +74,16 @@ A `Bevoegdheidstoedeling` MAY reference its parent toedeling via `parentToedelin
 
 #### Scenario: Parent forbids ondermandaat
 
+@e2e exclude a save guard, not a page; proven by tests/Unit/Service/OndermandaatGuardServiceTest.php (testAParentThatForbidsOndermandaatIsRefusedByName) (phpunit)
+
 - GIVEN a toedeling with `ondermandaatToegestaan: false`
 - WHEN staff attempt to create a toedeling with `parentToedeling` referencing it
 - THEN the save MUST be rejected with an error naming the parent's ondermandaat prohibition
 - AND no object is created
 
 #### Scenario: Cycle refused
+
+@e2e exclude a save guard, not a page; proven by tests/Unit/Service/OndermandaatGuardServiceTest.php (testASelfParentAndALongerCycleAreRefused) (phpunit)
 
 - GIVEN toedeling A with parent B, and B with parent A attempted (or A referencing itself)
 - WHEN the save runs
@@ -99,17 +113,23 @@ The system MUST make the public delegatie- en mandaatregister available through 
 
 #### Scenario: Published toedeling is anonymously readable
 
+@e2e exclude the public read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testThePublicReadsAPublishedToedelingUntilItIsWithdrawn) (phpunit)
+
 - GIVEN a Bevoegdheidstoedeling published by staff (publicatiedatum in the past)
 - WHEN an unauthenticated client reads the OR published-predicate surface
 - THEN the toedeling is returned with type, delegans, delegataris, onderwerp, limits, grondslag, geldigheid, and status
 
 #### Scenario: Intrekking is live on the public register
 
+@e2e exclude the public read rule is register configuration OpenRegister enforces on the live object; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testThePublicReadsAPublishedToedelingUntilItIsWithdrawn: the rule matches on publication dates only, never on status, so a status change shows on the next read) (phpunit)
+
 - GIVEN a published toedeling in status `van-kracht`
 - WHEN staff revoke it (status `ingetrokken`, `ingetrokkenDoor` set)
 - THEN the next anonymous read shows status `ingetrokken` without any republish step
 
 #### Scenario: Unpublished toedeling is not public
+
+@e2e exclude the public read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testThePublicReadsAPublishedToedelingUntilItIsWithdrawn) (phpunit)
 
 - GIVEN a Bevoegdheidstoedeling without `publicatiedatum`
 - WHEN an unauthenticated client queries the published surface
@@ -127,6 +147,8 @@ The existing `Decision` schema MUST gain a nullable `bevoegdheidsgrondslag` prop
 
 #### Scenario: No enforcement without or outside a mandate
 
+@e2e exclude absence of a guard, not a page; proven by tests/Unit/Settings/DelegationScenariosRegisterTest.php (testADecisionIsNeverGatedOnItsAuthorityBasis: optional, no lifecycle guard, no lib reader) (phpunit)
+
 - GIVEN a Decision with no bevoegdheidsgrondslag, and another Decision referencing an `ingetrokken` toedeling
 - WHEN either Decision is created, transitioned, or enacted
 - THEN no block, error, or warning is raised on account of the bevoegdheidsgrondslag
@@ -138,11 +160,15 @@ Expiry reminders MUST be declared exclusively via the canonical `x-openregister-
 
 #### Scenario: Expiry rappel fires
 
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testTheExpiryRemindersWatchTheEndDate) (phpunit)
+
 - GIVEN a `van-kracht` toedeling whose geldigTot is 10 days from now
 - WHEN the scheduled notification trigger evaluates
 - THEN the responsible staff recipients receive a Nextcloud notification naming the toedeling and its expiry date
 
 #### Scenario: Terminal and open-ended toedelingen stay silent
+
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/AuthorityDelegationRegisterTest.php (testTheExpiryRemindersWatchTheEndDate: the trigger needs status effective and a validTo within the window, so a withdrawn or open-ended one never matches) (phpunit)
 
 - GIVEN an `ingetrokken` toedeling with geldigTot 10 days from now and a `van-kracht` toedeling without geldigTot
 - WHEN the scheduled notification trigger evaluates
@@ -182,11 +208,15 @@ The register MUST answer, for an account, an act key, an optional amount in euro
 
 #### Scenario: A named account is authorised
 
+@e2e exclude authority check with no screen of its own; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testANamedAccountIsAuthorised) (phpunit)
+
 - GIVEN an effective toedeling with `delegateUser` alice and `acts` [sign-fixture-letter]
 - WHEN alice is checked for sign-fixture-letter
 - THEN the answer is authorised and names that toedeling
 
 #### Scenario: A group grants its members only
+
+@e2e exclude authority check with no screen of its own; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testAGroupGrantsItsMembersOnly) (phpunit)
 
 - GIVEN an effective toedeling with `delegateGroup` fixture-signers
 - WHEN a member and a non-member are checked
@@ -194,11 +224,15 @@ The register MUST answer, for an account, an act key, an optional amount in euro
 
 #### Scenario: An empty act list covers nothing
 
+@e2e exclude a server-side check with no screen; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testAnUncoveredActIsRefused: beside a row with an empty acts list, an act no row names answers no-allocation) (phpunit)
+
 - GIVEN an effective toedeling naming alice with an empty `acts` list
 - WHEN alice is checked for any act
 - THEN the answer is `no-allocation`
 
 #### Scenario: The ceiling holds
+
+@e2e exclude authority check with no screen of its own; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testTheFinancialCeilingHolds) (phpunit)
 
 - GIVEN a toedeling with `financialCeiling` 25000
 - WHEN the amount is 25000.01
@@ -206,11 +240,15 @@ The register MUST answer, for an account, an act key, an optional amount in euro
 
 #### Scenario: An ondermandaat needs a permitting parent in force
 
+@e2e exclude authority check with no screen of its own; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testAnOndermandaatNeedsAPermittingParentInForce) (phpunit)
+
 - GIVEN a toedeling whose parent does not permit ondermandaat, is withdrawn, has lapsed, cannot be found, or forms a cycle
 - WHEN the account it names is checked
 - THEN it covers nothing
 
 #### Scenario: An unreadable register is not an authorisation
+
+@e2e exclude failure path of the authority check, not drivable from a page; proven by tests/Unit/Service/DelegatedAuthorityCheckTest.php (testAnUnreadableRegisterIsNotAnAuthorisation) (phpunit)
 
 - GIVEN OpenRegister throws on the read
 - WHEN any account is checked
@@ -244,17 +282,23 @@ The register MUST list, for an account and a moment, every in-force delegation t
 
 #### Scenario: The account's in-force delegations are listed
 
+@e2e exclude service answer with no screen of its own; proven by tests/Unit/Service/AuthorityHoldersTest.php (testTheAccountsInForceDelegationsAreListed) (phpunit)
+
 - GIVEN an effective delegation naming alice for [sign-fixture-letter] with ceiling 25000, a withdrawn one naming alice, and an effective one naming bob
 - WHEN the authorities alice holds are listed
 - THEN only the first is listed, with its acts and ceiling
 
 #### Scenario: A group delegation is listed for its members
 
+@e2e exclude service answer with no screen of its own; proven by tests/Unit/Service/AuthorityHoldersTest.php (testAGroupDelegationIsListedForItsMembers) (phpunit)
+
 - GIVEN an effective delegation for the group fixture-signers
 - WHEN the authorities of a member and of a non-member are listed
 - THEN the member's list holds it and the non-member's does not
 
 #### Scenario: An unreadable register is not an empty list
+
+@e2e exclude failure path, not drivable from a page; proven by tests/Unit/Service/AuthorityHoldersTest.php (testAnUnreadableRegisterIsNotAnEmptyList) (phpunit)
 
 - GIVEN OpenRegister throws on the read
 - WHEN the authorities of any account are listed
@@ -266,11 +310,15 @@ The register MUST answer, for an act key, an optional amount in euro and a momen
 
 #### Scenario: The holders of an act are named
 
+@e2e exclude service answer with no screen of its own; proven by tests/Unit/Service/AuthorityHoldersTest.php (testTheHoldersOfAnActAreNamed) (phpunit)
+
 - GIVEN effective delegations for sign-fixture-letter naming alice (ceiling 1000) and the group fixture-signers (no ceiling), and one naming carol for another act
 - WHEN the holders of sign-fixture-letter for 5000 are asked
 - THEN the answer names the group fixture-signers and not alice or carol
 
 #### Scenario: A lapsed ondermandaat holds nothing
+
+@e2e exclude service answer with no screen of its own; proven by tests/Unit/Service/AuthorityHoldersTest.php (testALapsedOndermandaatHoldsNothing) (phpunit)
 
 - GIVEN a delegation for the act whose parent is withdrawn
 - WHEN the holders of the act are asked
@@ -282,17 +330,23 @@ The register MUST record a use of an authority, by an account for an act on a su
 
 #### Scenario: An authorised use is recorded
 
+@e2e exclude server-side log write; proven by tests/Unit/Service/AuthorityUseLogTest.php (testAnAuthorisedUseIsRecorded) (phpunit)
+
 - GIVEN alice holds an effective delegation for sign-fixture-letter
 - WHEN alice's use of sign-fixture-letter on subject S is recorded
 - THEN one `authority-use` row names alice, the act, S and the delegation, and the uses of S list it
 
 #### Scenario: An unauthorised use is not recorded
 
+@e2e exclude server-side log write; proven by tests/Unit/Service/AuthorityUseLogTest.php (testAnUnauthorisedUseIsNotRecorded) (phpunit)
+
 - GIVEN bob holds no delegation for sign-fixture-letter
 - WHEN bob's use is recorded
 - THEN nothing is written and the answer is `no-allocation`
 
 #### Scenario: The log is not writable through the object API
+
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Service/AuthorityUseLogTest.php (testTheLogIsNotWritableThroughTheObjectApi) (phpunit)
 
 - GIVEN the `authority-use` schema
 - WHEN its authorization is read

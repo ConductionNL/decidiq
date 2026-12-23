@@ -5254,6 +5254,7 @@
         "Made by": "Made by",
         "Market scope": "Market scope",
         "Migrated from": "Migrated from",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.",
         "Moderation policy": "Moderation policy",
         "Nextcloud account": "Nextcloud account",
         "Oath date": "Oath date",

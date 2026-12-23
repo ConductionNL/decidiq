@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
+use OCA\Decidiq\Support\PicksFirstSet;
 use Override;
 
 /**
@@ -50,6 +51,8 @@ use Override;
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
  */
 final class SubjectClearanceService implements SubjectClearanceServiceInterface {
+	use PicksFirstSet;
+
 	/**
 	 * The stage statuses that mean a route is still going.
 	 *
@@ -81,41 +84,57 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	#[Override]
 	public function clearanceFor(array $routes): array {
 		$waiting = [];
-
 		foreach ($routes as $route) {
-			if (is_array($route) === false) {
-				continue;
+			$stage = $this->stageHoldingUp(route: $route);
+			if ($stage !== null) {
+				$waiting[] = self::waitingEntry(route: $route, stage: $stage);
 			}
-
-			// Unset reads as required. A route somebody bothered to start is a
-			// route somebody is waiting on, and the safe default for a clearance
-			// question is the one that blocks.
-			if (($route['required'] ?? true) !== true) {
-				continue;
-			}
-
-			$stage = $this->liveStageOf(route: $route);
-			if ($stage === null) {
-				continue;
-			}
-
-			// A stage's own field names, with the step's as a fall-back: the
-			// step number is `sequence`, the person asked is `assignedPerson`
-			// and the name is `label`. Reading `order` and `actor` off a stored
-			// stage answers step zero and nobody, which is an answer that names
-			// nothing and still reads as a complete one.
-			$waiting[] = [
-				'route' => (string)($route['id'] ?? ($route['name'] ?? '')),
-				'routeName' => (string)($route['name'] ?? ''),
-				'stage' => (int)($stage['sequence'] ?? ($stage['order'] ?? 0)),
-				'stageName' => (string)($stage['label'] ?? ($stage['name'] ?? '')),
-				'actor' => (string)($stage['assignedPerson'] ?? ($stage['actor'] ?? '')),
-				'dueAt' => (string)($stage['dueAt'] ?? ''),
-			];
 		}
 
 		return ['cleared' => ($waiting === []), 'waitingOn' => $waiting];
 	}//end clearanceFor()
+
+	/**
+	 * The stage a required route is held up on, or null when it holds nothing up.
+	 *
+	 * @param mixed $route One route on the subject, with its stages.
+	 *
+	 * @return array<string, mixed>|null The live stage.
+	 */
+	private function stageHoldingUp(mixed $route): ?array {
+		// Unset reads as required. A route somebody bothered to start is a
+		// route somebody is waiting on, and the safe default for a clearance
+		// question is the one that blocks.
+		if (is_array($route) === false || ($route['required'] ?? true) !== true) {
+			return null;
+		}
+
+		return $this->liveStageOf(route: $route);
+	}//end stageHoldingUp()
+
+	/**
+	 * What a route is waiting on.
+	 *
+	 * @param array<string, mixed> $route The route.
+	 * @param array<string, mixed> $stage Its live stage.
+	 *
+	 * @return array<string, mixed> The waiting entry.
+	 */
+	private static function waitingEntry(array $route, array $stage): array {
+		// A stage's own field names, with the step's as a fall-back: the
+		// step number is `sequence`, the person asked is `assignedPerson`
+		// and the name is `label`. Reading `order` and `actor` off a stored
+		// stage answers step zero and nobody, which is an answer that names
+		// nothing and still reads as a complete one.
+		return [
+			'route' => (string)self::firstSet(from: $route, keys: ['id', 'name']),
+			'routeName' => (string)self::firstSet(from: $route, keys: ['name']),
+			'stage' => (int)self::firstSet(from: $stage, keys: ['sequence', 'order']),
+			'stageName' => (string)self::firstSet(from: $stage, keys: ['label', 'name']),
+			'actor' => (string)self::firstSet(from: $stage, keys: ['assignedPerson', 'actor']),
+			'dueAt' => (string)self::firstSet(from: $stage, keys: ['dueAt']),
+		];
+	}//end waitingEntry()
 
 	/**
 	 * A one-line answer for a consumer that wants to show why.
@@ -169,30 +188,32 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 			return ['sequence' => 0, 'assignedPerson' => '', 'label' => ''];
 		}
 
-		$active = null;
-		$pending = null;
-		foreach ($stages as $stage) {
-			if (is_array($stage) === false) {
-				continue;
-			}
+		return $this->firstLiveStage(stages: $stages);
+	}//end liveStageOf()
 
-			$status = (string)($stage['status'] ?? '');
-			if (in_array($status, self::UNFINISHED, true) === false) {
-				continue;
-			}
-
-			if ($status === 'active' && $active === null) {
-				$active = $stage;
-				continue;
-			}
-
-			if ($pending === null) {
-				$pending = $stage;
+	/**
+	 * The first active stage, else the first pending one, else null.
+	 *
+	 * @param array<int|string, mixed> $stages The route's stages.
+	 *
+	 * @return array<string, mixed>|null The live stage.
+	 */
+	private function firstLiveStage(array $stages): ?array {
+		$unfinished = array_values(
+			array_filter(
+				$stages,
+				static fn (mixed $stage): bool => is_array($stage) === true
+					&& in_array((string)($stage['status'] ?? ''), self::UNFINISHED, true) === true
+			)
+		);
+		foreach ($unfinished as $stage) {
+			if ($stage['status'] === 'active') {
+				return $stage;
 			}
 		}
 
-		return ($active ?? $pending);
-	}//end liveStageOf()
+		return ($unfinished[0] ?? null);
+	}//end firstLiveStage()
 
 	/**
 	 * The newest admissibility verdict on a subject, or null.

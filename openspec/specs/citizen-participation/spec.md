@@ -274,6 +274,8 @@ All citizen-participation objects SHALL be stored in the decidesk OpenRegister r
 A motion SHALL carry `citizenVotingStatus` (not open, open, closed). The secretariat, or the chair or secretary of the motion's meeting, SHALL be able to open it when the motion is published, allows citizen voting and uses the simple method, and SHALL be able to close it. Any other caller or state SHALL be refused with a reason.
 
 #### Scenario: The griffier opens the advice round
+
+@e2e exclude a state change; proven by tests/Unit/Service/CitizenAdviceServiceTest.php (testOpenSetsTheStatusToOpen: citizenVotingStatus open on the motion) (phpunit)
 - GIVEN the published motion "Motie meer groen in de wijk" allows citizen voting
 - WHEN the griffier chooses Open advisory vote on the motion page
 - THEN the motion's advisory vote is open
@@ -293,11 +295,17 @@ decidiq's portal contribution SHALL offer residents signed in at trust level sub
 - THEN her vote is recorded and the portal lists it under My votes
 
 #### Scenario: Voting twice
+
+@e2e exclude a save guard OpenRegister's create event runs; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testSecondMotionAdviceBySameResidentRejected: refused with the exact message) (phpunit)
+
 - GIVEN the same resident already voted on this motion
 - WHEN she tries to vote again
 - THEN the vote is refused with "You have already given your advice on this motion"
 
 #### Scenario: Too late
+
+@e2e exclude a save guard OpenRegister's create event runs; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testMotionAdviceWhenNotOpenRejected) (phpunit)
+
 - GIVEN the griffier closed the advisory vote
 - WHEN a vote for that motion reaches OpenRegister
 - THEN it is refused
