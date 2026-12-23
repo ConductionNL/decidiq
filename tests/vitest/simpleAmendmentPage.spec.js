@@ -313,7 +313,9 @@ describe('the amendment page in the simple structure', () => {
 			controller.indexOf('public function amendmentTransition('),
 			controller.indexOf('}//end amendmentTransition()'),
 		)
-		expect(method).toContain("$guard = $this->requireRole(guard: 'chairOrSecretary');")
+		expect(method).toContain(
+			"$guard = $this->requireRole(guard: 'chairOrSecretary');",
+		)
 		// The named guard is the chair-or-secretary role check.
 		expect(controller).toContain(
 			"'chairOrSecretary' => [['chair', 'secretary'],",
