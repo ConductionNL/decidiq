@@ -171,10 +171,12 @@ class InductionPackService {
 				'steps' => $this->pathwaySteps->complete(
 					steps: $open['steps'],
 					index: $open['index'],
-					completedBy: $done['by'],
-					completedAt: $this->time->getDateTime()->format(DateTimeInterface::ATOM),
-					note: $done['note'],
-					reference: $done['reference']
+					completion: [
+						'by'        => $done['by'],
+						'at'        => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
+						'note'      => $done['note'],
+						'reference' => $done['reference'],
+					]
 				),
 			],
 			uuid: $open['uuid']
