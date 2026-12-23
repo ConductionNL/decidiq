@@ -208,11 +208,11 @@ trait CopiesRenamedRows {
 		$payload = [];
 
 		foreach ($row as $key => $value) {
-			if (in_array($key, ['id', 'uuid', '@self'], true) === true) {
+			if ($this->isSkipped(key: $key, value: $value) === true) {
 				continue;
 			}
 
-			if (isset(self::REFERENCES[$key]) === true && is_string($value) === true && $value !== '') {
+			if (isset(self::REFERENCES[$key]) === true && is_string($value) === true) {
 				$reference = self::REFERENCES[$key];
 				$payload[$reference['target']] = $this->retarget(
 					objectService: $objectService,
@@ -220,10 +220,6 @@ trait CopiesRenamedRows {
 					value: $value,
 					copiedIds: $copiedIds
 				);
-				continue;
-			}
-
-			if ($value === null || $value === '') {
 				continue;
 			}
 
@@ -235,6 +231,21 @@ trait CopiesRenamedRows {
 		return $payload;
 
 	}//end mapRow()
+
+	/**
+	 * Whether one source property is left out of the copy: system keys and empty values.
+	 *
+	 * @param string $key   The source property name.
+	 * @param mixed  $value The value as the source holds it.
+	 *
+	 * @return bool True when the property is not copied.
+	 */
+	private function isSkipped(string $key, mixed $value): bool {
+		return in_array($key, ['id', 'uuid', '@self'], true) === true
+			|| $value === null
+			|| $value === '';
+
+	}//end isSkipped()
 
 	/**
 	 * The identifier a copied row should point at.

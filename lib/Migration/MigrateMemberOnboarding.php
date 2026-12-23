@@ -225,7 +225,7 @@ class MigrateMemberOnboarding extends SystemRepairStep {
 		$payload = [];
 
 		foreach ($row as $key => $value) {
-			if (in_array($key, ['id', 'uuid', '@self'], true) === true) {
+			if ($this->isSkipped(key: $key, value: $value) === true) {
 				continue;
 			}
 
@@ -239,22 +239,45 @@ class MigrateMemberOnboarding extends SystemRepairStep {
 				continue;
 			}
 
-			if ($value === null || $value === '') {
-				continue;
-			}
-
 			$payload[(self::RENAMED_FIELDS[$key] ?? $key)] = $value;
 		}
 
 		$payload[self::ORIGIN_KEY] = $origin;
 
+		return $this->withRenamedSteps(payload: $payload);
+
+	}//end mapRow()
+
+	/**
+	 * Whether one source property is left out of the copy: system keys and empty values.
+	 *
+	 * @param string $key   The source property name.
+	 * @param mixed  $value The value as the source holds it.
+	 *
+	 * @return bool True when the property is not copied.
+	 */
+	private function isSkipped(string $key, mixed $value): bool {
+		return in_array($key, ['id', 'uuid', '@self'], true) === true
+			|| $value === null
+			|| $value === '';
+
+	}//end isSkipped()
+
+	/**
+	 * Put the payload's steps on the vocabulary the target schema declares.
+	 *
+	 * @param array<string,mixed> $payload The payload as mapped.
+	 *
+	 * @return array<string,mixed> The payload, with renamed step types.
+	 */
+	private function withRenamedSteps(array $payload): array {
 		if (isset($payload['steps']) === true && is_array($payload['steps']) === true) {
 			$payload['steps'] = $this->renameStepTypes(steps: $payload['steps']);
 		}
 
 		return $payload;
 
-	}//end mapRow()
+	}//end withRenamedSteps()
 
 	/**
 	 * Whether one source key holds a reference this migration resolves itself.
