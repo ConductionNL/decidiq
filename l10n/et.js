@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Ühik",
         "Public base URL": "Avalik baas-URL",
         "Leave empty to use the address set in Nextcloud.": "Jäta tühjaks, et kasutada Nextcloudis määratud aadressi.",
-        "Video call: %s": "Videokõne: %s"
+        "Video call: %s": "Videokõne: %s",
+        "There is already an open voting round for this item.": "Selle punkti kohta on juba avatud hääletusvoor."
     },
     "nplurals=2; plural=(n != 1);"
 )

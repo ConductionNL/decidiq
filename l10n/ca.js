@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Unitat",
         "Public base URL": "URL base pública",
         "Leave empty to use the address set in Nextcloud.": "Deixeu-ho buit per utilitzar l’adreça definida al Nextcloud.",
-        "Video call: %s": "Videotrucada: %s"
+        "Video call: %s": "Videotrucada: %s",
+        "There is already an open voting round for this item.": "Ja hi ha una ronda de votació oberta per a aquest punt."
     },
     "nplurals=2; plural=(n != 1);"
 )

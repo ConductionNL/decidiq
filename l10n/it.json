@@ -695,7 +695,8 @@
         "Transcript": "Trascrizione",
         "Oral question": "Interrogazione orale",
         "Technical question": "Domanda tecnica",
-        "Video call: %s": "Videochiamata: %s"
+        "Video call: %s": "Videochiamata: %s",
+        "There is already an open voting round for this item.": "C'è già una votazione aperta per questo punto."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

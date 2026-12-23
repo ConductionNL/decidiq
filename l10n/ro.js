@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Unitate",
         "Public base URL": "URL de bază public",
         "Leave empty to use the address set in Nextcloud.": "Lăsați gol pentru a folosi adresa setată în Nextcloud.",
-        "Video call: %s": "Apel video: %s"
+        "Video call: %s": "Apel video: %s",
+        "There is already an open voting round for this item.": "Există deja o rundă de vot deschisă pentru acest punct."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

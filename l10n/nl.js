@@ -5769,7 +5769,8 @@ OC.L10N.register(
         "Object id": "Object-id",
         "Schema": "Schema",
         "Slug of the register the related object lives in.": "Slug van het register waarin het gerelateerde object staat.",
-        "Slug of the schema the related object is stored under.": "Slug van het schema waaronder het gerelateerde object is opgeslagen."
+        "Slug of the schema the related object is stored under.": "Slug van het schema waaronder het gerelateerde object is opgeslagen.",
+        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
     },
     "nplurals=2; plural=(n != 1);"
 )

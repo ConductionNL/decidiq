@@ -18,9 +18,13 @@ The app SHALL allow users with role `chair` or `secretary` to open a VotingRound
 - **THEN** a VotingRound is created with `openedAt` set to now, linked to the Motion via OpenRegister relation, AND the Motion `lifecycle` transitions to `voting`
 
 #### Scenario: Only one open VotingRound per Motion at a time
+
+@e2e exclude a refusal with no screen of its own; proven by tests/Unit/Service/OpenVotingRoundGuardTest.php (testASecondOpenRoundOnTheSameMotionIsRefused, testARoundClosingLaterStillBlocksANewOne, testOnlyARoundThatStillTakesVotesBlocksANewOne) (phpunit)
+
 - **GIVEN** a Motion with an open VotingRound (no `closedAt`)
 - **WHEN** the chair attempts to open a second VotingRound for the same Motion
-- **THEN** the system returns an error "Er is al een open stemronde voor deze motie" and no second round is created
+- **THEN** the system refuses with "There is already an open voting round for this item." (nl: "Er is al een open stemronde voor dit onderwerp.") and no second round is created
+- **AND** a round counts as open from its `openedAt` until it has a `result` or its `closedAt` has passed
 
 ---
 

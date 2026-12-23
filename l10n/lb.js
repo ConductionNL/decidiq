@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Eenheet",
         "Public base URL": "Ëffentlech Basis-URL",
         "Leave empty to use the address set in Nextcloud.": "Eidel loossen, fir d’Adress ze benotzen, déi am Nextcloud agestallt ass.",
-        "Video call: %s": "Videoappell: %s"
+        "Video call: %s": "Videoappell: %s",
+        "There is already an open voting round for this item.": "Fir dëse Punkt gëtt et schonn eng oppe Ofstëmmungsronn."
     },
     "nplurals=2; plural=(n != 1);"
 )

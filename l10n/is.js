@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Eining",
         "Public base URL": "Opinber grunnslóð",
         "Leave empty to use the address set in Nextcloud.": "Skildu eftir autt til að nota vistfangið sem er stillt í Nextcloud.",
-        "Video call: %s": "Myndsímtal: %s"
+        "Video call: %s": "Myndsímtal: %s",
+        "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál."
     },
     "nplurals=2; plural=(n != 1);"
 )

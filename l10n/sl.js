@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Enota",
         "Public base URL": "Javni osnovni URL",
         "Leave empty to use the address set in Nextcloud.": "Pustite prazno, da uporabite naslov, nastavljen v Nextcloudu.",
-        "Video call: %s": "Videoklic: %s"
+        "Video call: %s": "Videoklic: %s",
+        "There is already an open voting round for this item.": "Za to točko že poteka odprt krog glasovanja."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

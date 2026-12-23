@@ -697,7 +697,8 @@
         "Transcript": "Afrit",
         "Oral question": "Munnleg fyrirspurn",
         "Technical question": "Tæknileg fyrirspurn",
-        "Video call: %s": "Myndsímtal: %s"
+        "Video call: %s": "Myndsímtal: %s",
+        "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

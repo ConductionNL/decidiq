@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Enhet",
         "Public base URL": "Offentlig bas-URL",
         "Leave empty to use the address set in Nextcloud.": "Lämna tomt för att använda adressen som är inställd i Nextcloud.",
-        "Video call: %s": "Videosamtal: %s"
+        "Video call: %s": "Videosamtal: %s",
+        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -695,7 +695,8 @@
         "Transcript": "Transkriptsioon",
         "Oral question": "Suuline küsimus",
         "Technical question": "Tehniline küsimus",
-        "Video call: %s": "Videokõne: %s"
+        "Video call: %s": "Videokõne: %s",
+        "There is already an open voting round for this item.": "Selle punkti kohta on juba avatud hääletusvoor."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

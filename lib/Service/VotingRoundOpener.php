@@ -66,6 +66,13 @@ class VotingRoundOpener {
 	private readonly VotingRoundWriter $writer;
 
 	/**
+	 * Refuses a second open round on the same subject.
+	 *
+	 * @var OpenVotingRoundGuard
+	 */
+	private readonly OpenVotingRoundGuard $openRounds;
+
+	/**
 	 * Constructor for VotingRoundOpener.
 	 *
 	 * @param MotionService $motionService The motion service for lifecycle transitions
@@ -101,6 +108,7 @@ class VotingRoundOpener {
 			objectService: $objectService
 		);
 
+		$this->openRounds = new OpenVotingRoundGuard(objectService: $objectService, l10n: $l10n);
 		$this->ruleSource = new MeetingRuleSource(objectService: $objectService, participantResolver: $participantResolver);
 		$this->writer = new VotingRoundWriter(
 			objectService: $objectService,
@@ -196,6 +204,7 @@ class VotingRoundOpener {
 		// The body may limit the methods its meetings use; checked before anything is written.
 		$this->preflight->assertMethodAllowed(governanceBodyId: $bodyId, votingMethod: $request->votingMethod);
 		$quorumWith = $this->quorumOrRefuse(meetingId: $request->meetingId);
+		$this->openRounds->assertNoOpenRound(subjectId: $request->motionId, subjectType: $request->rules()->subjectType);
 		$this->assertRevoteOnce(request: $request);
 
 		// Checked before anything is written, so a refusal leaves no round.

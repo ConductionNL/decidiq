@@ -109,6 +109,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -350,6 +360,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             },
@@ -600,6 +620,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -846,6 +876,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -1087,6 +1127,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             },
@@ -1359,11 +1409,21 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
                 "findAll": {
-                    "schema": "participant",
+                    "schema": "voting-round",
                     "config": {
                         "filters": {
                             "register": "decidiq",
@@ -1639,6 +1699,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             },
@@ -1980,6 +2050,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -2214,6 +2294,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             },
@@ -2562,6 +2652,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-1"
+                        }
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-1"
             }
         ]
@@ -2672,6 +2772,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "am-1"
+                        }
                     }
                 }
             },
@@ -2907,6 +3017,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "am-2"
+                        }
+                    }
+                }
+            },
+            {
                 "find": {
                     "id": "am-2",
                     "register": "decidiq",
@@ -3025,6 +3145,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-1"
+                        }
                     }
                 }
             },
@@ -3259,6 +3389,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
+            },
+            {
                 "find": {
                     "id": "round-revoted",
                     "register": "decidiq",
@@ -3366,6 +3506,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
+            },
+            {
                 "find": {
                     "id": "round-decided",
                     "register": "decidiq",
@@ -3459,6 +3609,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             },
@@ -3587,6 +3747,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             },
@@ -3823,6 +3993,16 @@
                         "limit": 1000
                     }
                 }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
+                    }
+                }
             }
         ]
     },
@@ -3911,6 +4091,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             }
@@ -4033,6 +4223,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-2"
+                        }
                     }
                 }
             },
@@ -4284,6 +4484,16 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-locked"
+                        }
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-locked"
             },
             {
@@ -4431,6 +4641,16 @@
                             "meeting": "meet-1"
                         },
                         "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "voting-round",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "mot-broken"
+                        }
                     }
                 }
             },
