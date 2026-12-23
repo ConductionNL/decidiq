@@ -698,7 +698,8 @@
         "Transcript": "Транскрипт",
         "Oral question": "Усно прашање",
         "Technical question": "Техничко прашање",
-        "Video call: %s": "Видеоповик: %s"
+        "Video call: %s": "Видеоповик: %s",
+        "A proxy you held to vote for another member was revoked": "Полномошното што го имавте да гласате за друг член е повлечено"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

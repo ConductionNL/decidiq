@@ -691,7 +691,8 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "Voor een PDF-export is de app filinq nodig, die hier niet beschikbaar is.",
         "Report": "Rapport",
         "Technical question": "Technische vraag",
-        "Video call: %s": "Videogesprek: %s"
+        "Video call: %s": "Videogesprek: %s",
+        "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

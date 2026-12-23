@@ -696,7 +696,8 @@
         "Transcript": "Traskrizzjoni",
         "Oral question": "Mistoqsija orali",
         "Technical question": "Mistoqsija teknika",
-        "Video call: %s": "Sejħa bil-vidjo: %s"
+        "Video call: %s": "Sejħa bil-vidjo: %s",
+        "A proxy you held to vote for another member was revoked": "Il-prokura li kellek biex tivvota għal membru ieħor ġiet irtirata"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

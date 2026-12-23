@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Μονάδα",
         "Public base URL": "Δημόσια βασική διεύθυνση URL",
         "Leave empty to use the address set in Nextcloud.": "Αφήστε το κενό για να χρησιμοποιηθεί η διεύθυνση που έχει οριστεί στο Nextcloud.",
-        "Video call: %s": "Βιντεοκλήση: %s"
+        "Video call: %s": "Βιντεοκλήση: %s",
+        "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος"
     },
     "nplurals=2; plural=(n != 1);"
 )

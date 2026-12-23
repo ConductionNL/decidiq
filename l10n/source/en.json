@@ -5526,7 +5526,8 @@
         "Object id": "Object id",
         "Schema": "Schema",
         "Slug of the register the related object lives in.": "Slug of the register the related object lives in.",
-        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under."
+        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under.",
+        "A proxy you held to vote for another member was revoked": "A proxy you held to vote for another member was revoked"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

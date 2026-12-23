@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Eenheet",
         "Public base URL": "Ëffentlech Basis-URL",
         "Leave empty to use the address set in Nextcloud.": "Eidel loossen, fir d’Adress ze benotzen, déi am Nextcloud agestallt ass.",
-        "Video call: %s": "Videoappell: %s"
+        "Video call: %s": "Videoappell: %s",
+        "A proxy you held to vote for another member was revoked": "Eng Vollmuecht, déi Dir hat fir en anere Member ze stëmmen, gouf zréckgezunn"
     },
     "nplurals=2; plural=(n != 1);"
 )

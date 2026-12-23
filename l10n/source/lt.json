@@ -5552,7 +5552,8 @@
         "Unit": "Vienetas",
         "Public base URL": "Viešasis bazinis URL",
         "Leave empty to use the address set in Nextcloud.": "Palikite tuščią, kad būtų naudojamas „Nextcloud“ nustatytas adresas.",
-        "Video call: %s": "Vaizdo skambutis: %s"
+        "Video call: %s": "Vaizdo skambutis: %s",
+        "A proxy you held to vote for another member was revoked": "Jūsų turėtas įgaliojimas balsuoti už kitą narį atšauktas"
     },
     "plurals": null
 }

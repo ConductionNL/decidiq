@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Mértékegység",
         "Public base URL": "Nyilvános alap-URL",
         "Leave empty to use the address set in Nextcloud.": "Hagyja üresen a Nextcloudban beállított cím használatához.",
-        "Video call: %s": "Videohívás: %s"
+        "Video call: %s": "Videohívás: %s",
+        "A proxy you held to vote for another member was revoked": "Visszavonták a meghatalmazást, amellyel egy másik tag nevében szavazhatott"
     },
     "nplurals=2; plural=(n != 1);"
 )

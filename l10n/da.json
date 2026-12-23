@@ -688,7 +688,8 @@
         "Transcript": "Transskription",
         "Oral question": "Mundtligt spørgsmål",
         "Technical question": "Teknisk spørgsmål",
-        "Video call: %s": "Videoopkald: %s"
+        "Video call: %s": "Videoopkald: %s",
+        "A proxy you held to vote for another member was revoked": "En fuldmagt, du havde til at stemme for et andet medlem, er trukket tilbage"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

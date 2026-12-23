@@ -694,7 +694,8 @@
         "Transcript": "Transcrição",
         "Oral question": "Pergunta oral",
         "Technical question": "Pergunta técnica",
-        "Video call: %s": "Videochamada: %s"
+        "Video call: %s": "Videochamada: %s",
+        "A proxy you held to vote for another member was revoked": "A procuração que tinha para votar por outro membro foi revogada"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

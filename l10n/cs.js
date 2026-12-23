@@ -5443,7 +5443,8 @@ OC.L10N.register(
         "Unit": "Jednotka",
         "Public base URL": "Veřejná základní adresa URL",
         "Leave empty to use the address set in Nextcloud.": "Ponechte prázdné, chcete-li použít adresu nastavenou v Nextcloudu.",
-        "Video call: %s": "Videohovor: %s"
+        "Video call: %s": "Videohovor: %s",
+        "A proxy you held to vote for another member was revoked": "Plná moc hlasovat za jiného člena, kterou jste měli, byla odvolána"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

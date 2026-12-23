@@ -366,6 +366,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
 		$round = $this->unopenedRound(objectService: $objectService, votingRoundId: $votingRoundId);
+		$holders = self::holdersOfProxyFrom(notes: ($round['notes'] ?? []), fromParticipantId: $fromParticipantId);
 		$round['notes'] = self::withoutProxyFrom(notes: ($round['notes'] ?? []), fromParticipantId: $fromParticipantId);
 
 		$objectService->saveObject(
@@ -373,7 +374,41 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
+		// REQ-PRX-003: the member who held the proxy is told it was revoked.
+		foreach ($holders as $holderId) {
+			$holder = $objectService->find(id: $holderId, options: (new RegisterOptions())->find(schema: 'participant'));
+			if ($holder !== null) {
+				$this->notifyDelegate(
+					toParticipant: $holder->jsonSerialize(),
+					votingRoundId: $votingRoundId,
+					fromParticipantId: $fromParticipantId,
+					subject: 'proxy_revoked'
+				);
+			}
+		}
+
 	}//end revokeProxy()
+
+	/**
+	 * The participants who hold a proxy the participant gave in these notes.
+	 *
+	 * @param array<int, array<string, mixed>> $notes             The round's notes
+	 * @param string                           $fromParticipantId The participant who gave the proxy
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#requirement-req-prx-003-proxy-delegation-is-revocable-before-the-votinground-opens
+	 */
+	private static function holdersOfProxyFrom(array $notes, string $fromParticipantId): array {
+		$holders = [];
+		foreach ($notes as $note) {
+			if (self::isProxyFrom(note: $note, fromParticipantId: $fromParticipantId) === true) {
+				$holders[] = (string)(json_decode($note['body'] ?? '{}', true)['toParticipantId'] ?? '');
+			}
+		}
+
+		return array_values(array_unique(array_filter($holders, static fn (string $id): bool => $id !== '')));
+	}//end holdersOfProxyFrom()
 
 	/**
 	 * A voting round that has not opened yet.
@@ -442,12 +477,14 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 * @param array<string,mixed> $toParticipant The receiving participant object
 	 * @param string $votingRoundId The voting round UUID
 	 * @param string $fromParticipantId The delegating participant UUID
+	 * @param string $subject The notice: proxy_granted, or proxy_revoked when the proxy was withdrawn
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+	 * @spec openspec/specs/proxy-voting/spec.md#requirement-req-prx-003-proxy-delegation-is-revocable-before-the-votinground-opens
 	 */
-	private function notifyDelegate(array $toParticipant, string $votingRoundId, string $fromParticipantId): void {
+	private function notifyDelegate(array $toParticipant, string $votingRoundId, string $fromParticipantId, string $subject='proxy_granted'): void {
 		try {
 			$nextcloudUserId = $this->delegateUserId(toParticipant: $toParticipant);
 			if ($nextcloudUserId === null) {
@@ -460,10 +497,10 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 				->setUser($nextcloudUserId)
 				->setDateTime(new DateTime())
 				->setObject('voting-round', $votingRoundId)
-				->setSubject('proxy_granted', ['from' => $fromParticipantId, 'votingRoundId' => $votingRoundId]);
+				->setSubject($subject, ['from' => $fromParticipantId, 'votingRoundId' => $votingRoundId]);
 			$notificationManager->notify($notification);
 		} catch (Throwable $e) {
-			$this->logger->warning('Decidiq: proxy grant notification failed', ['error' => $e->getMessage()]);
+			$this->logger->warning('Decidiq: proxy notification failed', ['error' => $e->getMessage()]);
 		}//end try
 
 	}//end notifyDelegate()

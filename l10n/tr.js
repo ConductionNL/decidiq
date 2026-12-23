@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Birim",
         "Public base URL": "Genel temel URL",
         "Leave empty to use the address set in Nextcloud.": "Nextcloud’da ayarlanan adresi kullanmak için boş bırakın.",
-        "Video call: %s": "Görüntülü görüşme: %s"
+        "Video call: %s": "Görüntülü görüşme: %s",
+        "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı"
     },
     "nplurals=1; plural=0;"
 )

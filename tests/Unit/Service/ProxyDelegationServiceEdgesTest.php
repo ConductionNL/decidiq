@@ -193,20 +193,21 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 	}//end proxyNote()
 
 	/**
-	 * Expect exactly one proxy_granted notification for the given user.
+	 * Expect exactly one proxy notification for the given user.
 	 *
-	 * @param string $uid The Nextcloud user id.
+	 * @param string $uid     The Nextcloud user id.
+	 * @param string $subject The notice subject.
 	 *
 	 * @return INotification&MockObject
 	 */
-	private function expectNotificationFor(string $uid): INotification&MockObject {
+	private function expectNotificationFor(string $uid, string $subject='proxy_granted'): INotification&MockObject {
 		$notification = $this->createMock(INotification::class);
 		$notification->expects($this->once())->method('setApp')->with('decidiq')->willReturnSelf();
 		$notification->expects($this->once())->method('setUser')->with($uid)->willReturnSelf();
 		$notification->expects($this->once())->method('setDateTime')->with($this->isInstanceOf(\DateTime::class))->willReturnSelf();
 		$notification->expects($this->once())->method('setObject')->with('voting-round', 'round-uuid')->willReturnSelf();
 		$notification->expects($this->once())->method('setSubject')
-			->with('proxy_granted', ['from' => 'granter-uuid', 'votingRoundId' => 'round-uuid'])
+			->with($subject, ['from' => 'granter-uuid', 'votingRoundId' => 'round-uuid'])
 			->willReturnSelf();
 		$this->notificationManager->expects($this->once())->method('createNotification')->willReturn($notification);
 		$this->notificationManager->expects($this->once())->method('notify')->with($notification);
@@ -278,7 +279,7 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 		$this->objectService->expects($this->once())->method('saveObject');
 		$this->notificationManager->method('createNotification')->willThrowException(new \RuntimeException('notifications app disabled'));
 		$this->logger->expects($this->once())->method('warning')
-			->with('Decidiq: proxy grant notification failed', ['error' => 'notifications app disabled']);
+			->with('Decidiq: proxy notification failed', ['error' => 'notifications app disabled']);
 
 		$this->makeService()->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid', toParticipantId: 'delegate-uuid');
 
@@ -363,29 +364,26 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 		$agenda = ['title' => 'Agenda', 'body' => '{"fromParticipantId":"granter-uuid"}'];
 		$bodyless = ['title' => 'Proxy'];
 		$other = $this->proxyNote('other-uuid', 'delegate-uuid');
-		$this->objectService->expects($this->once())->method('find')
-			->with(...LegacyObjectArgs::with(method: 'find', expected: [
+		$round = $this->entity(
+			[
 				'id' => 'round-uuid',
-				'_extend' => [],
-				'files' => false,
-				'register' => 'decidiq',
-				'schema' => 'voting-round',
-			]))
-			->willReturn(
-				$this->entity(
-					[
-						'id' => 'round-uuid',
-						'openedAt' => null,
-						'notes' => [
-							$agenda,
-							$this->proxyNote('granter-uuid', 'delegate-uuid'),
-							$other,
-							$bodyless,
-							$this->proxyNote('granter-uuid', 'someone-else'),
-						],
-					]
-				)
-			);
+				'openedAt' => null,
+				'notes' => [
+					$agenda,
+					$this->proxyNote('granter-uuid', 'delegate-uuid'),
+					$other,
+					$bodyless,
+					$this->proxyNote('granter-uuid', 'someone-else'),
+				],
+			]
+		);
+		// The round, then the two members who held the revoker's proxies (to tell them).
+		$found = [];
+		$this->objectService->expects($this->exactly(3))->method('find')
+			->willReturnCallback(static function (string $id) use ($round, &$found): ?ObjectEntity {
+				$found[] = $id;
+				return $id === 'round-uuid' ? $round : null;
+			});
 		$this->objectService->expects($this->once())->method('saveObject')
 			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
 				'object' => ['id' => 'round-uuid', 'openedAt' => null, 'notes' => [$agenda, $other, $bodyless]],
@@ -396,7 +394,29 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 
 		$this->makeService()->revokeProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid');
 
+		self::assertSame(['round-uuid', 'delegate-uuid', 'someone-else'], $found);
+
 	}//end testRevokeRemovesOnlyTheRevokersProxies()
+
+	/**
+	 * The member who held the revoked proxy is told it was revoked (REQ-PRX-003).
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#requirement-req-prx-003-proxy-delegation-is-revocable-before-the-votinground-opens
+	 *
+	 * @return void
+	 */
+	public function testRevokeTellsTheHolderTheProxyWasRevoked(): void {
+		$round = $this->entity(['id' => 'round-uuid', 'openedAt' => null, 'notes' => [$this->proxyNote('granter-uuid', 'delegate-uuid')]]);
+		$holder = $this->entity(['id' => 'delegate-uuid', 'nextcloudUserId' => 'delegate-user']);
+		$this->objectService->method('find')->willReturnCallback(
+			static fn (string $id): ?ObjectEntity => ['round-uuid' => $round, 'delegate-uuid' => $holder][$id] ?? null
+		);
+		$this->objectService->expects($this->once())->method('saveObject');
+		$this->expectNotificationFor(uid: 'delegate-user', subject: 'proxy_revoked');
+
+		$this->makeService()->revokeProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid');
+
+	}//end testRevokeTellsTheHolderTheProxyWasRevoked()
 
 	/**
 	 * A round without notes is saved back with an empty list.

@@ -697,7 +697,8 @@
         "Transcript": "Απομαγνητοφώνηση",
         "Oral question": "Προφορική ερώτηση",
         "Technical question": "Τεχνική ερώτηση",
-        "Video call: %s": "Βιντεοκλήση: %s"
+        "Video call: %s": "Βιντεοκλήση: %s",
+        "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Единица",
         "Public base URL": "Публичен базов URL адрес",
         "Leave empty to use the address set in Nextcloud.": "Оставете празно, за да се използва адресът, зададен в Nextcloud.",
-        "Video call: %s": "Видеообаждане: %s"
+        "Video call: %s": "Видеообаждане: %s",
+        "A proxy you held to vote for another member was revoked": "Пълномощното, което имахте да гласувате за друг член, е оттеглено"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -693,7 +693,8 @@
         "Transcript": "Transkriptioun",
         "Oral question": "Mëndlech Fro",
         "Technical question": "Technesch Fro",
-        "Video call: %s": "Videoappell: %s"
+        "Video call: %s": "Videoappell: %s",
+        "A proxy you held to vote for another member was revoked": "Eng Vollmuecht, déi Dir hat fir en anere Member ze stëmmen, gouf zréckgezunn"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

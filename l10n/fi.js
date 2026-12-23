@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Yksikkö",
         "Public base URL": "Julkinen perus-URL",
         "Leave empty to use the address set in Nextcloud.": "Jätä tyhjäksi, niin käytetään Nextcloudissa asetettua osoitetta.",
-        "Video call: %s": "Videopuhelu: %s"
+        "Video call: %s": "Videopuhelu: %s",
+        "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu"
     },
     "nplurals=2; plural=(n != 1);"
 )

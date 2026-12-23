@@ -698,7 +698,8 @@
         "Transcript": "Atšifrējums",
         "Oral question": "Mutisks jautājums",
         "Technical question": "Tehnisks jautājums",
-        "Video call: %s": "Videozvans: %s"
+        "Video call: %s": "Videozvans: %s",
+        "A proxy you held to vote for another member was revoked": "Jums piešķirtā pilnvara balsot cita locekļa vietā ir atsaukta"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

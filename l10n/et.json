@@ -695,7 +695,8 @@
         "Transcript": "Transkriptsioon",
         "Oral question": "Suuline küsimus",
         "Technical question": "Tehniline küsimus",
-        "Video call: %s": "Videokõne: %s"
+        "Video call: %s": "Videokõne: %s",
+        "A proxy you held to vote for another member was revoked": "Teile antud volitus hääletada teise liikme eest on tühistatud"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

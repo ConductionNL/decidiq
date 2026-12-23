@@ -697,7 +697,8 @@
         "Transcript": "Litterointi",
         "Oral question": "Suullinen kysymys",
         "Technical question": "Tekninen kysymys",
-        "Video call: %s": "Videopuhelu: %s"
+        "Video call: %s": "Videopuhelu: %s",
+        "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

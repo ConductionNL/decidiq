@@ -5526,7 +5526,8 @@
         "Unit": "Eining",
         "Public base URL": "Opinber grunnslóð",
         "Leave empty to use the address set in Nextcloud.": "Skildu eftir autt til að nota vistfangið sem er stillt í Nextcloud.",
-        "Video call: %s": "Myndsímtal: %s"
+        "Video call: %s": "Myndsímtal: %s",
+        "A proxy you held to vote for another member was revoked": "Umboð sem þú hafðir til að kjósa fyrir annan meðlim hefur verið afturkallað"
     },
     "plurals": null
 }

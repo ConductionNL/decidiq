@@ -5449,7 +5449,8 @@ OC.L10N.register(
         "Unit": "Enhet",
         "Public base URL": "Offentlig basis-URL",
         "Leave empty to use the address set in Nextcloud.": "La feltet stå tomt for å bruke adressen som er angitt i Nextcloud.",
-        "Video call: %s": "Videosamtale: %s"
+        "Video call: %s": "Videosamtale: %s",
+        "A proxy you held to vote for another member was revoked": "En fullmakt du hadde til å stemme for et annet medlem er trukket tilbake"
     },
     "nplurals=2; plural=(n != 1);"
 )

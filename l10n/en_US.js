@@ -5318,7 +5318,8 @@ OC.L10N.register(
         "Unit": "Unit",
         "Public base URL": "Public base URL",
         "Leave empty to use the address set in Nextcloud.": "Leave empty to use the address set in Nextcloud.",
-        "Video call: %s": "Video call: %s"
+        "Video call: %s": "Video call: %s",
+        "A proxy you held to vote for another member was revoked": "A proxy you held to vote for another member was revoked"
     },
     "nplurals=2; plural=(n != 1);"
 )

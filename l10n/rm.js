@@ -5419,7 +5419,8 @@ OC.L10N.register(
         "Unit": "Unitad",
         "Public base URL": "URL da basa publica",
         "Leave empty to use the address set in Nextcloud.": "Laschar vid per utilisar l’adressa definida en Nextcloud.",
-        "Video call: %s": "Clom video: %s"
+        "Video call: %s": "Clom video: %s",
+        "A proxy you held to vote for another member was revoked": "Ina procura che Vus avevas per votar per in auter commember è vegnida revocada"
     },
     "nplurals=1; plural=0;"
 )

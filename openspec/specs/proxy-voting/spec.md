@@ -38,9 +38,12 @@ The app SHALL enforce that a Participant can hold a maximum of one proxy delegat
 The app SHALL allow the delegating Participant to revoke their proxy delegation before the VotingRound is opened by the chair. After the round opens, revocation is no longer possible.
 
 #### Scenario: Participant revokes proxy before round opens
+
+@e2e exclude a service step with a notice, no screen of its own; proven by tests/Unit/Service/ProxyDelegationServiceEdgesTest.php (testRevokeRemovesOnlyTheRevokersProxies, testRevokeTellsTheHolderTheProxyWasRevoked) (phpunit)
+
 - **GIVEN** Participant A has delegated to Participant B and the VotingRound has not yet opened (`openedAt` is null)
 - **WHEN** Participant A clicks "Volmacht intrekken"
-- **THEN** the proxy relation is removed, Participant B receives a notification "De volmacht van [A] is ingetrokken", and Participant B's vote count no longer includes A's proxy
+- **THEN** the proxy relation is removed, Participant B receives the notification "A proxy you held to vote for another member was revoked" (nl: "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken"), and Participant B's vote count no longer includes A's proxy
 
 #### Scenario: Revocation blocked after round opens
 
