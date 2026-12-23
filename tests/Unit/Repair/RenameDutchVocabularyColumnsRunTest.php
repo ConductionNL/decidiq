@@ -34,13 +34,11 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(\OCA\Decidiq\Repair\RenameDutchVocabularyColumns::class)]
 #[UsesClass(\OCA\Decidiq\Repair\SqlIdentifierQuoter::class)]
 class RenameDutchVocabularyColumnsRunTest extends TestCase {
 	/**

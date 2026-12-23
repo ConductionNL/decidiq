@@ -59,6 +59,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\AlvDraftRun::class)]
 #[UsesClass(\OCA\Decidiq\Service\OpenRegisterNotificationPreferenceSync::class)]
 #[UsesClass(InAppNoticeSender::class)]
+#[UsesClass(\OCA\Decidiq\Service\DelegationWindow::class)]
 class MinutesNoticesReachMembersTest extends TestCase {
 
 	/**

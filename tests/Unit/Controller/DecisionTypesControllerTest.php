@@ -41,7 +41,6 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 #[CoversClass(\OCA\Decidiq\Controller\DecisionTypesController::class)]
-#[UsesClass(\OCA\Decidiq\AppInfo\Application::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class DecisionTypesControllerTest extends TestCase {
 

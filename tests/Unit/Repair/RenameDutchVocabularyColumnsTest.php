@@ -30,12 +30,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Repair;
 
 use OCA\Decidiq\Repair\RenameDutchVocabularyColumns;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-#[CoversClass(\OCA\Decidiq\Repair\RenameDutchVocabularyColumns::class)]
 class RenameDutchVocabularyColumnsTest extends TestCase {
 	/**
 	 * The step under test.
