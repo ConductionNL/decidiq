@@ -35,6 +35,13 @@ final class ApiRouteFolding {
 	private const VERSION_REQUIREMENT = '(?:/v1)?';
 
 	/**
+	 * Overlap analysis between routes.
+	 *
+	 * @var ApiRouteOverlap
+	 */
+	private readonly ApiRouteOverlap $overlap;
+
+	/**
 	 * Construct the folding over an alias policy.
 	 *
 	 * @param ApiPathAliases $aliases Which routes get an alias, and what it is.
@@ -42,6 +49,7 @@ final class ApiRouteFolding {
 	public function __construct(
 		private readonly ApiPathAliases $aliases,
 	) {
+		$this->overlap = new ApiRouteOverlap();
 	}//end __construct()
 
 	/**
@@ -90,22 +98,25 @@ final class ApiRouteFolding {
 				continue;
 			}
 
-			$between = array_slice($original, ($index + 1), ($insertAt - $index - 1));
-			if ($this->aliases->isRenamed(route: $route) === true
-				|| ($index < $insertAt && $this->foldsEarly(alias: $alias, after: $between, aliases: $early) === false)
-			) {
-				$early[] = $alias;
-				$table[] = $route;
-				continue;
-			}
-
-			if ($index < $capturing) {
+			$place = $this->placeOf(
+				route: $route,
+				alias: $alias,
+				position: [$index, $insertAt, $capturing],
+				context: [$original, $early]
+			);
+			if ($place === 'folded') {
 				$table[] = $this->folded(route: $route);
 				continue;
 			}
 
-			$late[]  = $alias;
 			$table[] = $route;
+			if ($place === 'early') {
+				$early[] = $alias;
+			}
+
+			if ($place === 'late') {
+				$late[] = $alias;
+			}
 		}
 
 		$routes['routes'] = array_merge(
@@ -118,6 +129,33 @@ final class ApiRouteFolding {
 
 		return $routes;
 	}//end withVersionedPaths()
+
+	/**
+	 * Where a route's alias goes: early, folded into the route, or late.
+	 *
+	 * @param array<array-key,mixed>      $route    The route.
+	 * @param array<array-key,mixed>      $alias    Its alias.
+	 * @param array{0:int,1:int,2:int}    $position Route index, insertion point, first version-capturing index.
+	 * @param array<int,mixed>            $context  All routes, aliases kept early so far.
+	 *
+	 * @return string One of early, folded, late.
+	 */
+	private function placeOf(array $route, array $alias, array $position, array $context): string {
+		[$index, $insertAt, $capturing] = $position;
+		[$original, $early]             = $context;
+		$between = array_slice($original, ($index + 1), ($insertAt - $index - 1));
+		if ($this->aliases->isRenamed(route: $route) === true
+			|| ($index < $insertAt && $this->foldsEarly(alias: $alias, after: $between, aliases: $early) === false)
+		) {
+			return 'early';
+		}
+
+		if ($index < $capturing) {
+			return 'folded';
+		}
+
+		return 'late';
+	}//end placeOf()
 
 	/**
 	 * Whether a route declared before the insertion point may answer its `/api/v1/` form in place.
@@ -138,144 +176,12 @@ final class ApiRouteFolding {
 	private function foldsEarly(array $alias, array $after, array $aliases): bool {
 		$versioned = array_filter(
 			$after,
-			fn (array $route): bool => $this->mayMatchVersioned(route: $route) === true
+			fn (array $route): bool => $this->overlap->mayMatchVersioned(route: $route) === true
 		);
 
-		return ($this->overlapsAny(alias: $alias, routes: $versioned) === false
-			&& $this->overlapsAny(alias: $alias, routes: $aliases) === false);
+		return ($this->overlap->overlapsAny(alias: $alias, routes: $versioned) === false
+			&& $this->overlap->overlapsAny(alias: $alias, routes: $aliases) === false);
 	}//end foldsEarly()
-
-	/**
-	 * Whether the alias could answer a request any of the routes could.
-	 *
-	 * @param array<array-key,mixed>            $alias  The route's alias.
-	 * @param array<int,array<array-key,mixed>> $routes The routes to compare it with.
-	 *
-	 * @return bool True when one overlaps.
-	 */
-	private function overlapsAny(array $alias, array $routes): bool {
-		foreach ($routes as $route) {
-			if ($this->mayOverlap(left: $alias, right: $route) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end overlapsAny()
-
-	/**
-	 * Whether a route could answer a `/api/v1/` path: one declared under it, or one with a placeholder that could hold `v1`.
-	 *
-	 * @param array<array-key,mixed> $route The route.
-	 *
-	 * @return bool True when it could.
-	 */
-	private function mayMatchVersioned(array $route): bool {
-		$segments = explode('/', ltrim((string) ($route['url'] ?? ''), '/'));
-		$first    = $segments[0];
-		$second   = ($segments[1] ?? '');
-
-		return str_contains($first, '{') === true
-			|| ($first === 'api' && ($second === 'v1' || str_contains($second, '{') === true));
-	}//end mayMatchVersioned()
-
-	/**
-	 * Whether two routes could answer the same request, erring towards yes.
-	 *
-	 * Different verbs never do. A placeholder whose requirement could match a
-	 * `/` counts as overlapping anything; otherwise paths of
-	 * a different segment count never overlap, and equal counts overlap unless
-	 * some segment is a different literal on both sides.
-	 *
-	 * @param array<array-key,mixed> $left  One route.
-	 * @param array<array-key,mixed> $right The other route.
-	 *
-	 * @return bool True when they could.
-	 */
-	private function mayOverlap(array $left, array $right): bool {
-		if (strtoupper((string) ($left['verb'] ?? 'GET')) !== strtoupper((string) ($right['verb'] ?? 'GET'))) {
-			return false;
-		}
-
-		if ($this->spansSegments(route: $left) === true || $this->spansSegments(route: $right) === true) {
-			return true;
-		}
-
-		return self::segmentsMayOverlap(
-			one: explode('/', ltrim((string) ($left['url'] ?? ''), '/')),
-			two: explode('/', ltrim((string) ($right['url'] ?? ''), '/'))
-		);
-	}//end mayOverlap()
-
-	/**
-	 * Whether two split paths could match one request: same segment count, and
-	 * no position where both are different literals.
-	 *
-	 * @param list<string> $one The segments of one path.
-	 * @param list<string> $two The segments of the other path.
-	 *
-	 * @return bool True when they could.
-	 */
-	private static function segmentsMayOverlap(array $one, array $two): bool {
-		if (count($one) !== count($two)) {
-			return false;
-		}
-
-		foreach ($one as $index => $segment) {
-			if (self::differentLiterals(segment: $segment, other: $two[$index]) === true) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end segmentsMayOverlap()
-
-	/**
-	 * Whether two path segments are both literals and not the same one.
-	 *
-	 * @param string $segment One segment.
-	 * @param string $other   The segment at the same position in the other path.
-	 *
-	 * @return bool True when neither is a placeholder and they differ.
-	 */
-	private static function differentLiterals(string $segment, string $other): bool {
-		return $segment !== $other && str_contains($segment, '{') === false && str_contains($other, '{') === false;
-	}//end differentLiterals()
-
-	/**
-	 * Whether a placeholder of a route could match more than one path segment.
-	 *
-	 * Erring towards yes: only a requirement without `.`, `/`, a negated class
-	 * or an upper-case escape (`\S`, `\W`, `\D`, ...) is known to stay
-	 * inside one segment.
-	 *
-	 * @param array<array-key,mixed> $route The route.
-	 *
-	 * @return bool True when one could.
-	 */
-	private function spansSegments(array $route): bool {
-		foreach (($route['requirements'] ?? []) as $requirement) {
-			if ($this->escapesSegment(requirement: (string) $requirement) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end spansSegments()
-
-	/**
-	 * Whether one requirement could match across a `/`.
-	 *
-	 * @param string $requirement The requirement pattern.
-	 *
-	 * @return bool True when it could.
-	 */
-	private function escapesSegment(string $requirement): bool {
-		return (str_contains($requirement, '.') === true
-			|| str_contains($requirement, '/') === true
-			|| str_contains($requirement, '[^') === true
-			|| preg_match('#\\\\[A-Z]#', $requirement) === 1);
-	}//end escapesSegment()
 
 	/**
 	 * The declaration withVersionedPaths() folded, as withVersionedAliases() gives it.
