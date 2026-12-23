@@ -26,9 +26,10 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Decidiq\Controller\RequiresOrAdmin::class)]
+#[CoversTrait(\OCA\Decidiq\Controller\RequiresOrAdmin::class)]
 class RequiresOrAdminTest extends TestCase {
 
 	/**

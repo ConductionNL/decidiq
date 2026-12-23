@@ -26,9 +26,10 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Decidiq\Controller\GovernanceControllerTrait::class)]
+#[CoversTrait(\OCA\Decidiq\Controller\GovernanceControllerTrait::class)]
 class GovernanceControllerTraitTest extends TestCase {
 
 	/**
