@@ -528,11 +528,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		[$catalogiInstalled, $openCatalogiRouted, $warning] = $this->routeToCatalog(summary: $summary, governanceBodyId: $governanceBodyId);
 
-		if ($persistError !== null) {
-			$failure = 'The published predicate could not be persisted, so the object is NOT publicly readable: '
-				. $persistError;
-			$warning = trim($failure . ' ' . ($warning ?? ''));
-		}
+		$warning = $this->withPersistFailure(warning: $warning, persistError: $persistError);
 
 		return [
 			'summary' => $summary,
@@ -547,6 +543,25 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		];
 
 	}//end publishSummary()
+
+	/**
+	 * The catalog warning, led by the reason the published predicate was not persisted.
+	 *
+	 * @param string|null $warning      The catalog-routing warning, if any.
+	 * @param string|null $persistError The persist failure's message, null when it was persisted.
+	 *
+	 * @return string|null The warning to hand the caller.
+	 */
+	private function withPersistFailure(?string $warning, ?string $persistError): ?string {
+		if ($persistError === null) {
+			return $warning;
+		}
+
+		$failure = 'The published predicate could not be persisted, so the object is NOT publicly readable: '
+			. $persistError;
+
+		return trim($failure . ' ' . ($warning ?? ''));
+	}//end withPersistFailure()
 
 	/**
 	 * The source object as stored, or [] when it does not exist.
@@ -673,17 +688,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function routeToOpenCatalogi(array $summary, ?string $governanceBodyId): bool {
-		$configKey = 'participation_catalog';
-		if ($governanceBodyId !== null && $governanceBodyId !== '') {
-			$configKey .= '_' . $governanceBodyId;
-		}
-
-		$catalogId = $this->appConfig->getValueString(self::APP_ID, $configKey, '');
-		if ($catalogId === '') {
-			// Fall back to the instance-wide default target catalog.
-			$catalogId = $this->appConfig->getValueString(self::APP_ID, 'participation_catalog', '');
-		}
-
+		$catalogId = $this->catalogIdFor(governanceBodyId: $governanceBodyId);
 		if ($catalogId === '') {
 			return false;
 		}
@@ -712,6 +717,28 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		}//end try
 
 	}//end routeToOpenCatalogi()
+
+	/**
+	 * The target catalog for a governance body: its own, else the instance-wide default; '' when none.
+	 *
+	 * @param string|null $governanceBodyId The owning governance body UUID.
+	 *
+	 * @return string The catalog id.
+	 */
+	private function catalogIdFor(?string $governanceBodyId): string {
+		$configKey = 'participation_catalog';
+		if ($governanceBodyId !== null && $governanceBodyId !== '') {
+			$configKey .= '_' . $governanceBodyId;
+		}
+
+		$catalogId = $this->appConfig->getValueString(self::APP_ID, $configKey, '');
+		if ($catalogId === '') {
+			// Fall back to the instance-wide default target catalog.
+			$catalogId = $this->appConfig->getValueString(self::APP_ID, 'participation_catalog', '');
+		}
+
+		return $catalogId;
+	}//end catalogIdFor()
 
 	/**
 	 * Resolve the governance-body UUID from an object's relations.
