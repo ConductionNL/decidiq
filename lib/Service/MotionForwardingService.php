@@ -327,12 +327,11 @@ class MotionForwardingService {
 		$this->container->get(MotionNotifier::class)->notify(
 			userId: $actorId,
 			motionId: $forwardedMotionId,
-			subject: 'motion_forwarded_approval',
-			parameters: [
-				'title' => $title,
-				'body' => $targetBodyId,
-			],
-			failureLog: 'Decidiq: notification send failed: '
+			message: [
+				'subject'    => 'motion_forwarded_approval',
+				'parameters' => ['title' => $title, 'body' => $targetBodyId],
+				'failureLog' => 'Decidiq: notification send failed: ',
+			]
 		);
 
 	}//end notifyApprovalRequired()
