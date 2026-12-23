@@ -347,6 +347,20 @@ class OriControllerTest extends TestCase {
 	}//end testShowFutureDatedPayloadIs404()
 
 	/**
+	 * A resource slug the API does not serve is a 404 before any object is read.
+	 *
+	 * @return void
+	 */
+	public function testShowOfAnUnknownResourceIs404WithoutReadingAnObject(): void {
+		$this->objectService->expects($this->never())->method('find');
+
+		$response = $this->controller->show(resource: 'no-such-resource', id: 'x-1');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame('Unknown resource', ($response->getData()['error']['message'] ?? $response->getData()['message'] ?? null));
+	}//end testShowOfAnUnknownResourceIs404WithoutReadingAnObject()
+
+	/**
 	 * show() returns 404 — not 500 — when OpenRegister's published-predicate RBAC
 	 * hides the payload by making find() THROW instead of returning null.
 	 *

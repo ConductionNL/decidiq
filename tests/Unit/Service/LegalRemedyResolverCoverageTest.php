@@ -33,6 +33,7 @@ class LegalRemedyResolverCoverageTest extends TestCase {
 			'not an object' => ['bezwaar', 'Each declared remedy is an object with at least a kind.'],
 			'unknown kind'  => [['kind' => 'klacht'], 'Unknown remedy "klacht"; expected one of bezwaar, beroep, administratief-beroep, geen.'],
 			'no kind'       => [[], 'Unknown remedy ""; expected one of bezwaar, beroep, administratief-beroep, geen.'],
+			'zero term'     => [['kind' => 'beroep', 'termDays' => 0, 'body' => 'het college'], 'The beroep remedy needs the term in days; a remedy with no term cannot be acted on in time.'],
 			'no body'       => [['kind' => 'beroep', 'termDays' => 42, 'body' => '  '], 'The beroep remedy needs the body it is lodged with.'],
 		];
 	}//end unusable()

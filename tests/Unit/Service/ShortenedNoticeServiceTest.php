@@ -210,4 +210,31 @@ class ShortenedNoticeServiceTest extends TestCase {
 		$this->expectExceptionMessage('noticeDeviationReason is required for a shortened notice.');
 		$service->deviationFor(meetingId: 'meet-1', meeting: self::meeting('2026-06-04T10:00:00+00:00'), reason: '');
 	}//end testAFailingDecisionReadLeavesNoReason()
+	/**
+	 * A meeting without a start has no notice to measure, even under a zero floor.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithoutAStartIsRefusedEvenUnderAZeroFloor(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->service(policy: ['minimumNoticeFloorHours' => 0])->deviationFor('m-1', self::meeting(start: ''), 'Storm damage');
+	}//end testAMeetingWithoutAStartIsRefusedEvenUnderAZeroFloor()
+
+	/**
+	 * An empty body reference is not looked up as a body.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyBodyIsNotLookedUp(): void {
+		$templates = $this->createMock(ProcessTemplateServiceInterface::class);
+		$templates->expects(self::never())->method('resolveUrgencyPolicyForBody');
+		$service = new ShortenedNoticeService(
+			objectService: $this->createMock(ObjectServiceInterface::class),
+			templates: $templates,
+			timeFactory: $this->createMock(ITimeFactory::class)
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$service->deviationFor('m-1', ['governanceBody' => ''] + self::meeting(start: '2026-06-04T10:00:00+00:00'), 'Storm damage');
+	}//end testAnEmptyBodyIsNotLookedUp()
 }//end class

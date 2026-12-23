@@ -60,6 +60,8 @@ use RuntimeException;
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 #[CoversClass(\OCA\Decidiq\Flow\DecidiqRequestDecisionNode::class)]
 #[CoversClass(\OCA\Decidiq\Listener\FlowDecisionConcludedListener::class)]
 #[UsesClass(\OCA\Decidiq\Service\FlowDecisionService::class)]

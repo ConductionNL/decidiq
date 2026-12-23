@@ -268,6 +268,39 @@ class FullExportServiceCoverageTest extends TestCase {
 	}//end testLatestCreatesTheFolderAndIgnoresOtherFiles()
 
 	/**
+	 * Of several exports, the one whose name sorts last is the latest, wherever it is listed.
+	 *
+	 * @return void
+	 */
+	public function testLatestIsTheExportWhoseNameSortsLast(): void {
+		$files = [];
+		foreach (['decidiq-export-20261014-201500.zip', 'decidiq-export-20261015-080000.zip', 'decidiq-export-20261013-120000.zip'] as $name) {
+			$file = $this->createMock(ISimpleFile::class);
+			$file->method('getName')->willReturn($name);
+			$file->method('getSize')->willReturn(1234);
+			$file->method('getMTime')->willReturn(1790000000);
+			$files[] = $file;
+		}
+
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->method('getDirectoryListing')->willReturn($files);
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+
+		$service = $this->service(
+			$this->createMock(ObjectServiceInterface::class),
+			$this->createMock(ContainerInterface::class),
+			$appData,
+			$this->createMock(ITempManager::class)
+		);
+
+		$latest = $service->latest();
+
+		self::assertSame('decidiq-export-20261015-080000.zip', $latest['name']);
+		self::assertSame(1234, $latest['size']);
+	}//end testLatestIsTheExportWhoseNameSortsLast()
+
+	/**
 	 * An export name opens the file from the exports folder.
 	 *
 	 * @return void

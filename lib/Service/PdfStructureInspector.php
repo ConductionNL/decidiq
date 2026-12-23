@@ -102,51 +102,105 @@ class PdfStructureInspector {
 	 * @param string $bytes The file's content.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
 	 */
 	private function inflatedStreams(string $bytes): array {
 		$streams = [];
 		$budget  = self::INFLATE_BUDGET;
 		$offset  = 0;
 		$count   = 0;
-		while ($count < self::MAX_STREAMS && preg_match('/(?<!end)stream\r?\n/', $bytes, $match, PREG_OFFSET_CAPTURE, $offset) === 1) {
-			$start = ($match[0][1] + strlen($match[0][0]));
-			$end   = strpos($bytes, 'endstream', $start);
-			if ($end === false) {
-				break;
-			}
-
+		while ($count < self::MAX_STREAMS && ($pos = $this->nextStream(bytes: $bytes, offset: $offset)) !== null) {
 			$count++;
-			$offset = ($end + 9);
-
-			$dictionary = substr($bytes, max(0, ($match[0][1] - 512)), min(512, $match[0][1]));
-			$raw        = rtrim(substr($bytes, $start, ($end - $start)), "\r\n");
-			if (preg_match('/\/FlateDecode/', $dictionary) !== 1) {
-				$streams[] = $raw;
-				continue;
+			$offset  = ($pos['end'] + 9);
+			$content = $this->streamContent(bytes: $bytes, pos: $pos, budget: $budget);
+			if ($content !== null) {
+				$streams[] = $content;
 			}
-
-			if ($budget <= 0) {
-				continue;
-			}
-
-			// A corrupt stream makes gzuncompress() warn and return false; it is skipped.
-			set_error_handler(static fn (): bool => true);
-			try {
-				$decoded = gzuncompress($raw, $budget);
-			} finally {
-				restore_error_handler();
-			}
-
-			if ($decoded === false) {
-				continue;
-			}
-
-			$budget   -= strlen($decoded);
-			$streams[] = $decoded;
-		}//end while
+		}
 
 		return $streams;
 	}//end inflatedStreams()
+
+	/**
+	 * Locate the next stream at or after an offset.
+	 *
+	 * @param string $bytes  The file's content.
+	 * @param int    $offset Where to start looking.
+	 *
+	 * @return array{keyword: int, start: int, end: int}|null Null when no complete stream follows
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
+	 */
+	private function nextStream(string $bytes, int $offset): ?array {
+		if (preg_match('/(?<!end)stream\r?\n/', $bytes, $match, PREG_OFFSET_CAPTURE, $offset) !== 1) {
+			return null;
+		}
+
+		$start = ($match[0][1] + strlen($match[0][0]));
+		$end   = strpos($bytes, 'endstream', $start);
+		if ($end === false) {
+			return null;
+		}
+
+		return ['keyword' => $match[0][1], 'start' => $start, 'end' => $end];
+	}//end nextStream()
+
+	/**
+	 * The decoded content of one stream, or null when it cannot be inflated.
+	 *
+	 * @param string                                         $bytes  The file's content.
+	 * @param array{keyword: int, start: int, end: int}      $pos    Where the stream sits.
+	 * @param int                                            $budget Remaining inflate budget, reduced by what is inflated.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
+	 */
+	private function streamContent(string $bytes, array $pos, int &$budget): ?string {
+		$dictionary = substr($bytes, max(0, ($pos['keyword'] - 512)), min(512, $pos['keyword']));
+		$raw        = rtrim(substr($bytes, $pos['start'], ($pos['end'] - $pos['start'])), "\r\n");
+		if (preg_match('/\/FlateDecode/', $dictionary) !== 1) {
+			return $raw;
+		}
+
+		if ($budget <= 0) {
+			return null;
+		}
+
+		$decoded = self::inflate(raw: $raw, budget: $budget);
+		if ($decoded !== null) {
+			$budget -= strlen($decoded);
+		}
+
+		return $decoded;
+	}//end streamContent()
+
+	/**
+	 * One FlateDecode stream inflated within the budget, or null when it is
+	 * corrupt (gzuncompress() warns and returns false; the stream is skipped).
+	 *
+	 * @param string $raw    The stream's raw bytes.
+	 * @param int    $budget The bytes it may inflate to.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
+	 */
+	private static function inflate(string $raw, int $budget): ?string {
+		set_error_handler(static fn (): bool => true);
+		try {
+			$decoded = gzuncompress($raw, $budget);
+		} finally {
+			restore_error_handler();
+		}
+
+		if ($decoded === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end inflate()
 
 	/**
 	 * The document language from the catalog's /Lang, or null.
@@ -178,30 +232,86 @@ class PdfStructureInspector {
 	 * @return string|null
 	 */
 	private function title(string $body): ?string {
+		return ($this->infoTitle(body: $body) ?? $this->xmpTitle(body: $body));
+	}//end title()
+
+	/**
+	 * The /Title of the Info dictionary, as a literal or a hex string, or null.
+	 *
+	 * @param string $body The file with its inflated streams.
+	 *
+	 * @return string|null
+	 */
+	private function infoTitle(string $body): ?string {
+		$info = self::infoDictionary(body: $body);
+		if ($info === null) {
+			return null;
+		}
+
+		return ($this->literalTitle(info: $info) ?? $this->hexTitle(info: $info));
+	}//end infoTitle()
+
+	/**
+	 * The content of the object the trailer names as /Info, or null.
+	 *
+	 * @param string $body The file with its inflated streams.
+	 *
+	 * @return string|null
+	 */
+	private static function infoDictionary(string $body): ?string {
 		if (preg_match('/\/Info\s+(\d+)\s+(\d+)\s+R/', $body, $ref) === 1
 			&& preg_match('/(?<!\d)' . $ref[1] . '\s+' . $ref[2] . '\s+obj\s*<<(.*?)>>\s*endobj/s', $body, $info) === 1
 		) {
-			if (preg_match('/\/Title\s*\(((?:\\\\.|[^\\\\)])*)\)/s', $info[1], $match) === 1) {
-				$title = $this->nonEmpty(value: $match[1]);
-				if ($title !== null) {
-					return $title;
-				}
-			}
-
-			if (preg_match('/\/Title\s*<([0-9A-Fa-f\s]*)>/', $info[1], $match) === 1) {
-				$title = $this->nonEmpty(value: $this->hexText(hex: $match[1]));
-				if ($title !== null) {
-					return $title;
-				}
-			}
+			return $info[1];
 		}
 
+		return null;
+	}//end infoDictionary()
+
+	/**
+	 * A literal-string /Title in the Info dictionary, or null.
+	 *
+	 * @param string $info The Info dictionary.
+	 *
+	 * @return string|null
+	 */
+	private function literalTitle(string $info): ?string {
+		if (preg_match('/\/Title\s*\(((?:\\\\.|[^\\\\)])*)\)/s', $info, $match) === 1) {
+			return $this->nonEmpty(value: $match[1]);
+		}
+
+		return null;
+	}//end literalTitle()
+
+	/**
+	 * A hex-string /Title in the Info dictionary, or null.
+	 *
+	 * @param string $info The Info dictionary.
+	 *
+	 * @return string|null
+	 */
+	private function hexTitle(string $info): ?string {
+		if (preg_match('/\/Title\s*<([0-9A-Fa-f\s]*)>/', $info, $match) === 1) {
+			return $this->nonEmpty(value: $this->hexText(hex: $match[1]));
+		}
+
+		return null;
+	}//end hexTitle()
+
+	/**
+	 * The XMP dc:title, or null.
+	 *
+	 * @param string $body The file with its inflated streams.
+	 *
+	 * @return string|null
+	 */
+	private function xmpTitle(string $body): ?string {
 		if (preg_match('/<dc:title>(.*?)<\/dc:title>/s', $body, $match) === 1) {
 			return $this->nonEmpty(value: strip_tags($match[1]));
 		}
 
 		return null;
-	}//end title()
+	}//end xmpTitle()
 
 	/**
 	 * How many characters the text-showing operators of the content streams show.
@@ -218,21 +328,34 @@ class PdfStructureInspector {
 			}
 
 			foreach ($blocks[1] as $block) {
-				// Literal strings, then hex strings (two hex digits per byte).
-				preg_match_all('/\(((?:\\\\.|[^\\\\)])*)\)/s', $block, $literals);
-				foreach ($literals[1] as $literal) {
-					$characters += strlen(trim($literal));
-				}
-
-				preg_match_all('/<([0-9A-Fa-f\s]+)>/', $block, $hexes);
-				foreach ($hexes[1] as $hex) {
-					$characters += intdiv(strlen((string)preg_replace('/\s+/', '', $hex)), 2);
-				}
+				$characters += $this->blockCharacters(block: $block);
 			}
 		}//end foreach
 
 		return $characters;
 	}//end textCharacters()
+
+	/**
+	 * Count the characters drawn by one text block: literal strings, then hex strings (two hex digits per byte).
+	 *
+	 * @param string $block The text between BT and ET.
+	 *
+	 * @return int
+	 */
+	private function blockCharacters(string $block): int {
+		$characters = 0;
+		preg_match_all('/\(((?:\\\\.|[^\\\\)])*)\)/s', $block, $literals);
+		foreach ($literals[1] as $literal) {
+			$characters += strlen(trim($literal));
+		}
+
+		preg_match_all('/<([0-9A-Fa-f\s]+)>/', $block, $hexes);
+		foreach ($hexes[1] as $hex) {
+			$characters += intdiv(strlen((string)preg_replace('/\s+/', '', $hex)), 2);
+		}
+
+		return $characters;
+	}//end blockCharacters()
 
 	/**
 	 * Count figure structure elements and those that carry alternative text.

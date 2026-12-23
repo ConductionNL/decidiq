@@ -181,6 +181,7 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 		$oldGriffie->method('getUsers')->willReturn([$bob, $carol]);
 
 		$newSecretariat = $this->createMock(type: IGroup::class);
+		$newSecretariat->method('getGID')->willReturn('decidiq-secretariat');
 		$newSecretariat->method('inGroup')->willReturn(false);
 		$newSecretariat->expects($this->exactly(2))
 			->method('addUser')

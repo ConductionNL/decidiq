@@ -44,6 +44,9 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\CallbackHost::class)]
 #[CoversClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 #[UsesClass(\OCA\Decidiq\Service\DelegatedDecisionDefaults::class)]

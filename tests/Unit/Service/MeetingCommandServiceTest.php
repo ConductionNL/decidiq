@@ -216,6 +216,21 @@ class MeetingCommandServiceTest extends TestCase {
 	}//end testADroppedFilterDoesNotMoveSomebodyElsesMeeting()
 
 	/**
+	 * An attribute commanded as an empty string is not stored.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyAttributeIsNotCarried(): void {
+		$result = $this->service()->upsert(
+			subject: $this->subject(),
+			meeting: ['title' => 'Hoorzitting', 'scheduledDate' => '2026-12-10T10:00:00+01:00', 'location' => ''],
+		);
+
+		$this->assertArrayNotHasKey(key: 'location', array: $this->rows[$result['id']]);
+
+	}//end testAnEmptyAttributeIsNotCarried()
+
+	/**
 	 * Lifecycle and subject fields cannot be commanded.
 	 *
 	 * @return void

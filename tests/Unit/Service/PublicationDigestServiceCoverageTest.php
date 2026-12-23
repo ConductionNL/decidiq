@@ -254,28 +254,8 @@ final class PublicationDigestServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEntityRowsAreReadWithUuidAndOwner(): void {
-		$entity = new class {
-			/**
-			 * @return array<string, mixed>
-			 */
-			public function getObject(): array {
-				return ['subscriberRef' => 'resident-1'];
-			}
-
-			/**
-			 * @return string
-			 */
-			public function getUuid(): string {
-				return 'sub-uuid';
-			}
-
-			/**
-			 * @return string
-			 */
-			public function getOwner(): string {
-				return 'admin';
-			}
-		};
+		$entity = $this->entityRow(data: ['subscriberRef' => 'resident-1'], uuid: 'sub-uuid');
+		$own    = $this->entityRow(data: ['subscriberRef' => 'resident-2', 'id' => 'own-id'], uuid: 'other-uuid');
 
 		$seen = [];
 		$this->schedule->method('coversUntil')->willReturnCallback(
@@ -286,11 +266,55 @@ final class PublicationDigestServiceCoverageTest extends TestCase {
 		);
 		$this->schedule->method('time')->willReturn(null);
 
-		$this->service(subscriptions: [$entity, 'junk'], events: ['junk'])->run(now: 1_700_000_000);
+		$this->service(subscriptions: [$entity, $own, 'junk'], events: ['junk'])->run(now: 1_700_000_000);
 
 		self::assertSame(
-			expected: [['subscriberRef' => 'resident-1', 'id' => 'sub-uuid', '_owner' => 'admin'], []],
+			expected: [
+				['subscriberRef' => 'resident-1', 'id' => 'sub-uuid', '_owner' => 'admin'],
+				['subscriberRef' => 'resident-2', 'id' => 'own-id', '_owner' => 'admin'],
+				[],
+			],
 			actual: $seen
 		);
 	}//end testEntityRowsAreReadWithUuidAndOwner()
+
+	/**
+	 * An entity with a given object, uuid and an admin owner.
+	 *
+	 * @param array<string, mixed> $data The entity's object.
+	 * @param string               $uuid The entity's uuid.
+	 *
+	 * @return object
+	 */
+	private function entityRow(array $data, string $uuid): object {
+		return new class($data, $uuid) {
+			/**
+			 * @param array<string, mixed> $data The object.
+			 * @param string               $uuid The uuid.
+			 */
+			public function __construct(private readonly array $data, private readonly string $uuid) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function getObject(): array {
+				return $this->data;
+			}
+
+			/**
+			 * @return string
+			 */
+			public function getUuid(): string {
+				return $this->uuid;
+			}
+
+			/**
+			 * @return string
+			 */
+			public function getOwner(): string {
+				return 'admin';
+			}
+		};
+	}//end entityRow()
 }//end class

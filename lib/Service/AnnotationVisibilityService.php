@@ -102,6 +102,20 @@ class AnnotationVisibilityService {
 			return true;
 		}
 
+		return $this->isSharedWith(annotation: $annotation, author: $author, userId: $userId);
+	}//end canRead()
+
+	/**
+	 * Whether another member's annotation is shared with the user by its
+	 * visibility: a shared faction, or taking part in the annotated meeting.
+	 *
+	 * @param array<string, mixed> $annotation The annotation row.
+	 * @param string               $author     The annotation's author.
+	 * @param string               $userId     The reading user.
+	 *
+	 * @return bool True when the visibility lets the user read it.
+	 */
+	private function isSharedWith(array $annotation, string $author, string $userId): bool {
 		$visibility = (string)($annotation['visibility'] ?? 'private');
 		if ($visibility === 'faction') {
 			return array_intersect($this->factionsOf(userId: $author), $this->factionsOf(userId: $userId)) !== [];
@@ -113,7 +127,7 @@ class AnnotationVisibilityService {
 		}
 
 		return false;
-	}//end canRead()
+	}//end isSharedWith()
 
 	/**
 	 * Refuse anyone but the author.
@@ -151,18 +165,64 @@ class AnnotationVisibilityService {
 	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function assertMayShare(string $visibility, string $userId, string $meetingId): void {
+		$refusal = $this->shareRefusal(visibility: $visibility, userId: $userId, meetingId: $meetingId);
+		if ($refusal !== null) {
+			throw new AnnotationRefusedException(message: $refusal);
+		}
+	}//end assertMayShare()
+
+	/**
+	 * Why the visibility cannot be used, or null when it can.
+	 *
+	 * @param string $visibility The requested visibility.
+	 * @param string $userId     The sharing user.
+	 * @param string $meetingId  The meeting of the document, empty when none.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private function shareRefusal(string $visibility, string $userId, string $meetingId): ?string {
 		if (in_array(needle: $visibility, haystack: self::VISIBILITIES, strict: true) === false) {
-			throw new AnnotationRefusedException(message: 'Share it privately, with your faction or with the whole body.');
+			return 'Share it privately, with your faction or with the whole body.';
 		}
 
-		if ($visibility === 'faction' && $this->hasFaction(userId: $userId) === false) {
-			throw new AnnotationRefusedException(message: 'You are not a member of a faction, so you cannot share with one.');
+		return $this->scopeRefusal(visibility: $visibility, userId: $userId, meetingId: $meetingId);
+	}//end shareRefusal()
+
+	/**
+	 * Why a faction or body share is not possible for this user and document, or null when it is.
+	 *
+	 * @param string $visibility A known visibility.
+	 * @param string $userId     The sharing user.
+	 * @param string $meetingId  The meeting of the document, empty when none.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private function scopeRefusal(string $visibility, string $userId, string $meetingId): ?string {
+		if ($visibility === 'faction') {
+			return $this->factionRefusal(userId: $userId);
 		}
 
 		if ($visibility === 'body' && $meetingId === '') {
-			throw new AnnotationRefusedException(message: 'To share with the whole body, the document must belong to a meeting.');
+			return 'To share with the whole body, the document must belong to a meeting.';
 		}
-	}//end assertMayShare()
+
+		return null;
+	}//end scopeRefusal()
+
+	/**
+	 * Why a user cannot share with a faction, or null when they can.
+	 *
+	 * @param string $userId The sharing user.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private function factionRefusal(string $userId): ?string {
+		if ($this->hasFaction(userId: $userId) === false) {
+			return 'You are not a member of a faction, so you cannot share with one.';
+		}
+
+		return null;
+	}//end factionRefusal()
 
 	/**
 	 * Whether a user sits in at least one faction.
@@ -198,29 +258,52 @@ class AnnotationVisibilityService {
 			return $this->factions[$userId];
 		}
 
-		$today = $this->timeFactory->getDateTime()->format('Y-m-d');
 		$factions = [];
-		foreach ($this->rows(schema: 'person', filters: ['nextcloudUserId' => $userId]) as $person) {
-			$personId = (string)($person['id'] ?? '');
-			if ($personId === '') {
-				continue;
-			}
-
-			foreach ($this->rows(schema: 'membership', filters: ['person' => $personId]) as $membership) {
-				$faction = (string)($membership['faction'] ?? '');
-				$end = substr((string)($membership['endDate'] ?? ''), 0, 10);
-				if ($faction === '' || ($end !== '' && $end < $today)) {
-					continue;
-				}
-
-				$factions[$faction] = true;
-			}
+		foreach ($this->personIdsOf(userId: $userId) as $personId) {
+			$factions += $this->currentFactionsOf(personId: $personId);
 		}
 
 		$this->factions[$userId] = array_keys($factions);
 
 		return $this->factions[$userId];
 	}//end factionsOf()
+
+	/**
+	 * The ids of the persons a user is.
+	 *
+	 * @param string $userId The user
+	 *
+	 * @return list<string> Person ids
+	 */
+	private function personIdsOf(string $userId): array {
+		$ids = array_map(
+			static fn (array $person): string => (string)($person['id'] ?? ''),
+			$this->rows(schema: 'person', filters: ['nextcloudUserId' => $userId])
+		);
+
+		return array_values(array_filter($ids, static fn (string $id): bool => $id !== ''));
+	}//end personIdsOf()
+
+	/**
+	 * The factions a person's memberships name that have not ended, as keys.
+	 *
+	 * @param string $personId The person
+	 *
+	 * @return array<string, true> Faction ids
+	 */
+	private function currentFactionsOf(string $personId): array {
+		$today    = $this->timeFactory->getDateTime()->format('Y-m-d');
+		$factions = [];
+		foreach ($this->rows(schema: 'membership', filters: ['person' => $personId]) as $membership) {
+			$faction = (string)($membership['faction'] ?? '');
+			$end     = substr((string)($membership['endDate'] ?? ''), 0, 10);
+			if ($faction !== '' && ($end === '' || $end >= $today)) {
+				$factions[$faction] = true;
+			}
+		}
+
+		return $factions;
+	}//end currentFactionsOf()
 
 	/**
 	 * Whether a user is a participant of a meeting's body.

@@ -107,6 +107,51 @@ class PublicVotingRecordsCoverageTest extends TestCase {
 	}//end testAVoteOutsideTheOpenPublicRoundsIsSkipped()
 
 	/**
+	 * A record is listed only for a named person who holds a public office.
+	 *
+	 * @return void
+	 */
+	public function testNoRecordForAnUnknownUnnamedOrOfficelessPerson(): void {
+		$this->assertNull(actual: $this->recordFor(person: null, offices: true));
+		$this->assertNull(actual: $this->recordFor(person: ['id' => 'marie'], offices: true));
+		$this->assertNull(actual: $this->recordFor(person: ['id' => 'marie', 'name' => 'Marie Janssen'], offices: false));
+	}//end testNoRecordForAnUnknownUnnamedOrOfficelessPerson()
+
+	/**
+	 * The record of a person, with or without a public office.
+	 *
+	 * @param array<string, mixed>|null $person The person the rule returns.
+	 * @param bool $offices Whether the person holds a public office.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function recordFor(?array $person, bool $offices): ?array {
+		$personRule = $this->createMock(OriPersonPublicationRule::class);
+		$personRule->method('person')->willReturn($person);
+		$context = $this->createMock(VoteContextReader::class);
+		$context->method('object')->willReturn(['name' => 'Raad', 'publishVotingRecords' => true]);
+		$memberships = [];
+		if ($offices === true) {
+			$membership = new ObjectEntity();
+			$membership->setObject(['person' => 'marie', 'governanceBody' => 'raad', 'role' => 'member', 'startDate' => '2022-03-16']);
+			$memberships = [$membership];
+		}
+
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn($memberships);
+		$records = new PublicVotingRecords(
+			personRule: $personRule,
+			voteRule: $this->createMock(OriVotePublicationRule::class),
+			context: $context,
+			voters: $this->createMock(VoterEligibility::class),
+			objectService: $objectService,
+			l10nFactory: $this->factory(),
+		);
+
+		return $records->record('marie');
+	}//end recordFor()
+
+	/**
 	 * A factory whose catalogue answers the English source.
 	 *
 	 * @return IFactory

@@ -201,20 +201,33 @@ class RegisterObjectStore {
 			return null;
 		}
 
-		$options = new ObjectFindOptions();
-		if (trim($register) !== '' && trim($schema) !== '') {
-			$options = new ObjectFindOptions(register: $register, schema: $schema);
-		} else if (trim($register) !== '') {
-			$options = new ObjectFindOptions(register: $register);
-		}
-
-		$entity = $this->objectService->find(id: $uuid, options: $options);
+		$entity = $this->objectService->find(id: $uuid, options: $this->foreignOptions(register: $register, schema: $schema));
 		if ($entity === null) {
 			return null;
 		}
 
 		return $this->normalise(row: $entity);
 	}//end findForeign()
+
+	/**
+	 * The find options for a foreign read: the register and schema when named, else none.
+	 *
+	 * @param string $register The register, blank when not named.
+	 * @param string $schema   The schema, blank when not named.
+	 *
+	 * @return ObjectFindOptions The options.
+	 */
+	private function foreignOptions(string $register, string $schema): ObjectFindOptions {
+		if (trim($register) === '') {
+			return new ObjectFindOptions();
+		}
+
+		if (trim($schema) === '') {
+			return new ObjectFindOptions(register: $register);
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end foreignOptions()
 
 	/**
 	 * Read a route's subject in the register it lives in, as the acting user.

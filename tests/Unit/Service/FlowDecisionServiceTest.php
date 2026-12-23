@@ -37,6 +37,8 @@ use RuntimeException;
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 #[CoversClass(\OCA\Decidiq\Service\FlowDecisionService::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]

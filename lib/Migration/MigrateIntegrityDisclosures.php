@@ -377,13 +377,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 				continue;
 			}
 
-			if (isset(self::REFERENCES[$key]) === true && is_string($value) === true) {
-				$value = $this->resolveReference(
-					objectService: $objectService,
-					schema: self::REFERENCES[$key],
-					reference: $value
-				);
-			}
+			$value = $this->resolved(objectService: $objectService, key: $key, value: $value);
 
 			if ($value === null || $value === '') {
 				continue;
@@ -397,4 +391,26 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 		return $payload;
 
 	}//end mapRow()
+
+	/**
+	 * The value, with a reference to a retired row resolved onto its replacement.
+	 *
+	 * @param object $objectService The OR ObjectService.
+	 * @param string $key           The source property name.
+	 * @param mixed  $value         The value as the source holds it.
+	 *
+	 * @return mixed The value to copy.
+	 */
+	private function resolved(object $objectService, string $key, mixed $value): mixed {
+		if (isset(self::REFERENCES[$key]) === true && is_string($value) === true) {
+			return $this->resolveReference(
+				objectService: $objectService,
+				schema: self::REFERENCES[$key],
+				reference: $value
+			);
+		}
+
+		return $value;
+
+	}//end resolved()
 }//end class

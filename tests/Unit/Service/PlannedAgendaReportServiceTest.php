@@ -355,7 +355,7 @@ class PlannedAgendaReportServiceTest extends TestCase {
 		self::assertSame(
 			['owner' => 'x', 'lifecycle' => ['planned', 'postponed']],
 			PlannedAgendaReportService::listFilters(
-				filter: ['owner' => 'x', 'register' => 'other', 'schema' => 'other', '_order' => 'a', 'author' => '', 'governanceBody' => null, 'lifecycle' => ['planned', 'postponed'], 'limit' => 20]
+				filter: ['owner' => 'x', 'register' => 'other', 'schema' => 'other', '_order' => 'a', 'author' => '', 'governanceBody' => null, 'lifecycle' => ['planned', 'postponed'], 'limit' => 20, 'tags' => [], 'page' => 2, 'action' => 'x', '' => 'y']
 			)
 		);
 	}//end testListFiltersDropsThePagesOwnKeysAndEmptyValues()

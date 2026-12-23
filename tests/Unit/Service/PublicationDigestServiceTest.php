@@ -450,6 +450,22 @@ final class PublicationDigestServiceTest extends TestCase {
 	}//end testASubscriptionMadeForSomeoneElseSendsNothing()
 
 	/**
+	 * A foreign-owned member subscription never falls through to the resident path.
+	 *
+	 * @return void
+	 */
+	public function testAForeignOwnedMemberSubscriptionWithAResidentRefSendsNothing(): void {
+		$subscription = self::memberSubscription(
+			frequency: 'daily',
+			extra: ['@self' => ['owner' => 'mallory'], 'subscriberRef' => 'example-resident']
+		);
+		$events       = [self::event('agenda', '2026-10-13 09:00', ['isPublished' => true])];
+
+		$this->assertSame(0, $this->service(subscriptions: [$subscription], events: $events)->run(now: self::at('2026-10-14 07:05')));
+		$this->assertSame([], array_filter($this->saved, static fn(array $row): bool => $row[0] === 'notification'));
+	}//end testAForeignOwnedMemberSubscriptionWithAResidentRefSendsNothing()
+
+	/**
 	 * Validate an object against the merged register's schema, as OpenRegister would.
 	 *
 	 * @param string              $slug   The schema slug

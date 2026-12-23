@@ -97,15 +97,10 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 			$policy = $body['policy'];
 		}
 
-		$attendance = ($body['attendance'] ?? 'counts');
-		if (in_array($attendance, self::ATTENDANCE_POLICIES, true) === false) {
-			$attendance = 'counts';
-		}
-
 		return [
 			'catalog' => (string)($body['catalog'] ?? ''),
 			'policy' => $policy,
-			'attendance' => $attendance,
+			'attendance' => $this->attendanceOf(body: $body),
 		];
 
 	}//end getForBody()
@@ -146,32 +141,10 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 	public function save(array $config): array {
 		$clean = [];
 		foreach ($config as $bodyId => $body) {
-			if (is_array($body) === false) {
-				continue;
+			if (is_array($body) === true) {
+				$clean[(string)$bodyId] = $this->cleanBody(body: $body);
 			}
-
-			$policy = [];
-			$rawPolicy = ($body['policy'] ?? []);
-			if (is_array($rawPolicy) === true) {
-				foreach (['decision', 'agenda', 'minutes'] as $type) {
-					$value = ($rawPolicy[$type] ?? null);
-					if (in_array($value, self::POLICIES, true) === true) {
-						$policy[$type] = $value;
-					}
-				}
-			}
-
-			$attendance = ($body['attendance'] ?? 'counts');
-			if (in_array($attendance, self::ATTENDANCE_POLICIES, true) === false) {
-				$attendance = 'counts';
-			}
-
-			$clean[(string)$bodyId] = [
-				'catalog' => (string)($body['catalog'] ?? ''),
-				'policy' => $policy,
-				'attendance' => $attendance,
-			];
-		}//end foreach
+		}
 
 		$encoded = json_encode($clean, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 		if ($encoded === false) {
@@ -182,4 +155,64 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 
 		return $clean;
 	}//end save()
+
+	/**
+	 * One body's configuration with only known policies and attendance kept.
+	 *
+	 * @param array<string,mixed> $body The body's submitted configuration.
+	 *
+	 * @return array{catalog: string, policy: array<string,string>, attendance: string}
+	 *
+	 * @spec openspec/specs/public-publication/spec.md
+	 */
+	private function cleanBody(array $body): array {
+		return [
+			'catalog' => (string)($body['catalog'] ?? ''),
+			'policy' => $this->cleanPolicy(rawPolicy: ($body['policy'] ?? [])),
+			'attendance' => $this->attendanceOf(body: $body),
+		];
+	}//end cleanBody()
+
+	/**
+	 * The known publication policy per document type.
+	 *
+	 * @param mixed $rawPolicy The submitted policy map.
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/public-publication/spec.md
+	 */
+	private function cleanPolicy(mixed $rawPolicy): array {
+		if (is_array($rawPolicy) === false) {
+			return [];
+		}
+
+		$policy = [];
+		foreach (['decision', 'agenda', 'minutes'] as $type) {
+			$value = ($rawPolicy[$type] ?? null);
+			if (in_array($value, self::POLICIES, true) === true) {
+				$policy[$type] = $value;
+			}
+		}
+
+		return $policy;
+	}//end cleanPolicy()
+
+	/**
+	 * The body's attendance policy, 'counts' unless it names a known one.
+	 *
+	 * @param array<string,mixed> $body The body's configuration.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/public-publication/spec.md
+	 */
+	private function attendanceOf(array $body): string {
+		$attendance = ($body['attendance'] ?? 'counts');
+		if (in_array($attendance, self::ATTENDANCE_POLICIES, true) === false) {
+			return 'counts';
+		}
+
+		return $attendance;
+	}//end attendanceOf()
 }//end class

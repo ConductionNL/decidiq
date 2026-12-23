@@ -105,11 +105,12 @@ class PaperVoteRecorderTest extends TestCase {
 			votes: [
 				['participant' => '', 'value' => 'for'],
 				['participant' => 'p-1', 'value' => 'maybe'],
+				'not-a-row',
 			],
 			callerUid: 'griffier'
 		);
 
 		self::assertSame(expected: 0, actual: $result['recorded']);
-		self::assertCount(expectedCount: 2, haystack: $result['refused']);
+		self::assertCount(expectedCount: 3, haystack: $result['refused']);
 	}//end testAMalformedRowIsRefused()
 }//end class

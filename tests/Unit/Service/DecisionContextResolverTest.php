@@ -513,4 +513,21 @@ class DecisionContextResolverTest extends TestCase {
 		self::assertNull($resolver->resolveChairUserId(objectService: $this->objectService, meeting: ['chair' => ['id' => 'p-missing']]));
 		self::assertNull($resolver->resolveChairUserId(objectService: $this->objectService, meeting: null));
 	}//end testChairParticipantLookupFailures()
+
+	/**
+	 * The chair's Nextcloud uid is the participant's nextcloudUserId, and its owner when none is set.
+	 *
+	 * @return void
+	 */
+	public function testChairUserIdPrefersNextcloudUserIdOverOwner(): void {
+		$both  = $this->entity(data: ['nextcloudUserId' => 'chair-uid', 'owner' => 'owner-uid']);
+		$owner = $this->entity(data: ['owner' => 'owner-uid']);
+		$this->objectService->method('find')->willReturnOnConsecutiveCalls($both, $owner);
+
+		$bothUid  = $this->resolver->resolveChairUserId(objectService: $this->objectService, meeting: ['chair' => 'p-both']);
+		$ownerUid = $this->resolver->resolveChairUserId(objectService: $this->objectService, meeting: ['chair' => 'p-owner']);
+
+		self::assertSame(expected: 'chair-uid', actual: $bothUid);
+		self::assertSame(expected: 'owner-uid', actual: $ownerUid);
+	}//end testChairUserIdPrefersNextcloudUserIdOverOwner()
 }//end class

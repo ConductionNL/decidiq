@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use Override;
@@ -49,6 +50,8 @@ use Override;
  * @spec openspec/specs/public-publication/spec.md
  */
 class PublicationService implements PublicationServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Constructor.
@@ -79,18 +82,6 @@ class PublicationService implements PublicationServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Publish an eligible governance object.

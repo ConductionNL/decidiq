@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Controller;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MotionCoauthorServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -44,6 +45,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
  */
 class MotionCoauthorController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -64,17 +67,6 @@ class MotionCoauthorController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A relayed refusal in the reader's language.
-	 *
-	 * @param string $text The English source the service threw.
-	 *
-	 * @return string The translated text; a sentence without a catalogue entry stays as it is.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Add a coauthor to a motion.

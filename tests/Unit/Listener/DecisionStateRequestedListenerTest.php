@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 #[CoversClass(\OCA\Decidiq\Listener\DecisionStateRequestedListener::class)]
 #[UsesClass(\OCA\Decidiq\Event\DecisionStateRequestedEvent::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard::class)]

@@ -111,6 +111,24 @@ class DecisionAuthorityTest extends TestCase {
 	}//end testNoAllocationIsANoWithoutDetails()
 
 	/**
+	 * A refusal that still names an allocation reads nothing about it: the
+	 * scope of an allocation is only shown with a yes.
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamingAnAllocationShowsNoScope(): void {
+		$this->readable(['decisionType' => 'woo-decision', '@self' => ['owner' => 'pieter']]);
+		$this->check->method('check')->willReturn(['authorised' => false, 'reason' => 'restricted', 'allocation' => 'a-1']);
+		$this->store->expects($this->never())->method('find');
+
+		$answer = $this->service()->forDecision(decisionId: 'd-1');
+
+		$this->assertSame(false, $answer['authorised']);
+		$this->assertNull($answer['subject']);
+		$this->assertNull($answer['restrictions']);
+	}//end testARefusalNamingAnAllocationShowsNoScope()
+
+	/**
 	 * A decision the caller may not read answers nothing, so its existence
 	 * does not leak; the register is not asked.
 	 *

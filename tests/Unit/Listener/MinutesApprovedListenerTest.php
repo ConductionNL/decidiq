@@ -176,4 +176,17 @@ class MinutesApprovedListenerTest extends TestCase {
 
 		$this->assertContains(ObjectUpdatedEvent::class . ' ' . MinutesApprovedListener::class, $seen);
 	}//end testTheRegistrarSubscribesTheListener()
-}//end class
+
+	/**
+	 * Only approved and signed count: another state reached from approved renders nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherLifecycleStatesRenderNothing(): void {
+		$listener = $this->listener(switch: 'true');
+		$this->decisionList->expects($this->never())->method('render');
+		$this->exchange->expects($this->never())->method('requestSend');
+
+		$listener->handle(new ObjectUpdatedEvent($this->minutes(lifecycle: 'draft'), $this->minutes(lifecycle: 'approved')));
+	}//end testOtherLifecycleStatesRenderNothing()
+}
