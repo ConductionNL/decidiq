@@ -13,17 +13,18 @@ Lets the secretary or chair publish a complete agenda package for a meeting and 
 The app SHALL allow the secretary or chair to publish the agenda for a Meeting. Publication SHALL validate that all required items are present, send Nextcloud notifications to all Participants of the GovernanceBody, and update the calendar event for the meeting via `CalendarEventService`.
 
 #### Scenario: Secretary publishes agenda
-@e2e exclude the publication write and its notifications, which carry no page of their own; proven by tests/Unit/Service/AgendaServiceTest.php (testPublishAgendaRecordsAVersionAndLeavesTheLifecycleAlone: publishing saves agendaPublishedAt, agendaVersion 1 and a snapshot of the items, leaves the meeting `scheduled`, and notifies the active member with agenda_published; testPublishAgendaNotifiesOnlyActiveParticipants: members who left get nothing) (phpunit)
 - **GIVEN** a Meeting with lifecycle `scheduled` and at least one AgendaItem with `orderNumber ≥ 1`
 - **WHEN** the secretary clicks "Agenda publiceren" and confirms
 - **THEN** `AgendaService::publishAgenda()` is called, all Participants receive a Nextcloud notification, and the Meeting's calendar event is updated with the agenda summary
 - **AND** the Meeting status badge on the detail page shows "Gepubliceerd"
 
 #### Scenario: Publication blocked when agenda is empty
-@e2e exclude a refusal of the publication service; proven by tests/Unit/Service/AgendaServiceTest.php (testPublishAgendaThrowsWhenNoItems: publishing a meeting without agenda items throws an InvalidArgumentException saying no agenda items exist, and nothing is saved or sent) (phpunit)
+
+@e2e exclude a server-side refusal with no screen of its own; proven by tests/Unit/Service/AgendaPublishEmptyAgendaTest.php (testAMeetingWithoutAgendaItemsIsNotPublished: refused with the message below, nothing saved or announced; testOneAgendaItemIsEnoughToPublish) (phpunit)
+
 - **GIVEN** a Meeting with lifecycle `scheduled` and no AgendaItems
 - **WHEN** the secretary clicks "Agenda publiceren"
-- **THEN** the refusal says "Cannot publish agenda: no agenda items exist for this meeting." (translated for the viewer)
+- **THEN** a validation error is shown: "Cannot publish agenda: no agenda items exist for this meeting." (nl: "Agenda publiceren kan niet: deze vergadering heeft geen agendapunten.")
 - **AND** the publication is not executed
 
 #### Scenario: Meeting already published cannot be re-published

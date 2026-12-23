@@ -50,6 +50,8 @@ The system MUST provide a `GeheimhoudingGrond` OpenRegister object (Schema.org `
 
 #### Scenario: Seeded grounds carry both article labelings
 
+@e2e exclude seed data with no screen of its own; proven by tests/Unit/Settings/ConfidentialityRegisterTest.php (testTheExampleSetsSeedEveryState: every Gemeentewet ground carries citation art. 87-89 with its legacy label, Woo art. 5.1 grounds exist in both categories) (phpunit)
+
 - GIVEN a clean install with seeds imported
 - WHEN the ground list is opened in the impose dialog
 - THEN a Gemeentewet ground MUST show citation "Gemeentewet art. 87-89" together with its legacy label "voorheen art. 25/55/86"

@@ -587,6 +587,57 @@ class MeetingServiceTest extends TestCase {
 	}//end testOpenBlockedWhenQuorumNotMet()
 
 	/**
+	 * With quorum required and present, the chair's open moves a scheduled meeting to opened.
+	 *
+	 * @spec openspec/specs/p2-meeting-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOpenWithQuorumPresentOpensTheMeeting(): void {
+		$uuid = 'aaaaaaaa-0000-0000-0000-000000000014';
+		$entity = $this->buildMockEntity(lifecycle: 'scheduled', domain: 'legislative');
+
+		$this->objectService->method('find')
+			->with(...LegacyObjectArgs::with(method: 'find', expected: [
+					'id' => $uuid,
+				]))
+			->willReturn($entity);
+
+		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService->method('isTransitionAllowed')->willReturn(true);
+		$workflowService->method('requiresChairAuthorization')->willReturn(false);
+		$workflowService->method('isQuorumRequired')->willReturn(true);
+
+		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard->expects($this->once())->method('isOpenAllowed')->willReturn(true);
+
+		$captured = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured, $entity) {
+				$captured = $object;
+				return $entity;
+			}
+		);
+
+		$service = new MeetingService(
+			container: $this->container,
+			logger: $this->logger,
+			workflowService: $workflowService,
+			transitionGuard: $transitionGuard,
+			meetingCostService: $this->meetingCostService,
+			scopeGuard: $this->scopeGuard,
+			objectService: $this->objectService,
+		);
+
+		$result = $service->transition(meetingId: $uuid, action: 'open');
+
+		self::assertTrue(condition: $result['success']);
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'opened', actual: $captured['lifecycle']);
+
+	}//end testOpenWithQuorumPresentOpensTheMeeting()
+
+	/**
 	 * Opening a meeting stamps openedAt (first open) into the saved object.
 	 *
 	 * @spec openspec/specs/meeting-efficiency/spec.md

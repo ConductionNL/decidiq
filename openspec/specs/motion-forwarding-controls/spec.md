@@ -28,9 +28,10 @@ The app SHALL provide an admin settings toggle "Doorzending" that controls which
 The app SHALL provide a boolean toggle "Doorzending vereist goedkeuring" in admin settings. When enabled, a forwarded Motion is created with `lifecycle: "submitted"` in the target GovernanceBody and a Nextcloud notification is sent to the target body's chair for approval. When disabled, the forwarded Motion is immediately active.
 
 #### Scenario: Motion forwarded with approval required
+@e2e exclude a service write and a notice, not a page; proven by tests/Unit/Service/MotionForwardingServiceTest.php (testApprovalRequiredNotifiesActor: the stored flag turns the `motion_forwarded_approval` notice on, sent for the forwarded copy; testApprovalFlagOneNotifies; testForwardCreatesCopyAndNotesSource: the copy is created for the target body with lifecycle proposed and both motions get a cross-link note) (phpunit)
 - **GIVEN** `motion_forwarding_requires_approval: true` in app config
 - **WHEN** an authorised user forwards Motion "Motie Woonvisie" to GovernanceBody "Commissie Wonen"
-- **THEN** a new Motion is created in "Commissie Wonen" with `lifecycle: "submitted"`, linked to the source Motion via OpenRegister relation; a Nextcloud notification is sent to the chair of "Commissie Wonen"
+- **THEN** a new Motion is created in "Commissie Wonen" with `lifecycle: "proposed"` (the Decision lifecycle's first state), cross-linked with the source Motion by an audit note on each; the `motion_forwarded_approval` notification is sent to the person who forwarded it, naming the target body
 
 #### Scenario: Motion forwarded without approval requirement
 @e2e exclude a service write, not a page; proven by tests/Unit/Service/MotionForwardingServiceTest.php (testForwardCreatesCopyAndNotesSource: the copy is created for the target body with lifecycle proposed and no notification is sent; testApprovalFlagOtherValueDoesNotNotify) (phpunit)
