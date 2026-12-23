@@ -95,17 +95,17 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 
 		$refusal = $this->refusal(row: $saved['row'], ids: ['own' => $this->ownId(row: $saved['row'], entity: $saved['entity']), 'parent' => $parentId]);
 		if ($refusal !== null) {
-			$event->setErrors(['message' => $refusal]);
-			$event->stopPropagation();
+			$saved['event']->setErrors(['message' => $refusal]);
+			$saved['event']->stopPropagation();
 		}
 	}//end handle()
 
 	/**
-	 * The row and entity being saved, or an empty array when the event is not a save of an item.
+	 * The row, entity and save event, or an empty array when the event is not a save of an item.
 	 *
 	 * @param Event $event The before-save event.
 	 *
-	 * @return array{row: array<string, mixed>, entity: object}|array{} Empty when the event is not a save of an item.
+	 * @return array{row: array<string, mixed>, entity: object, event: ObjectCreatingEvent|ObjectUpdatingEvent}|array{} Empty when the event is not a save of an item.
 	 */
 	private function savedRow(Event $event): array {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
@@ -123,7 +123,7 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 			return [];
 		}
 
-		return ['row' => $row, 'entity' => $entity];
+		return ['row' => $row, 'entity' => $entity, 'event' => $event];
 	}//end savedRow()
 
 	/**
