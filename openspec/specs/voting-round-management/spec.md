@@ -28,14 +28,20 @@ The app SHALL allow users with role `chair` or `secretary` to open a VotingRound
 The app SHALL call `VotingService::checkQuorum()` before opening any VotingRound. If the number of active Participants present is below `Meeting.quorumRequired`, the round SHALL NOT be opened.
 
 #### Scenario: Quorum is met — round opens successfully
+
+@e2e exclude a server-side rule with no screen of its own; proven by tests/Unit/Service/VotingServiceTest.php (testOpenVotingRoundWithQuorumOpensAndRecordsIt: with quorum present exactly one round is written, stamped openedAt now, with quorumWith true; testCheckQuorumMet) (phpunit)
+
 - **GIVEN** a Meeting with `quorumRequired: 19` and 23 active Participants present
 - **WHEN** the chair opens a VotingRound
-- **THEN** `VotingService::checkQuorum()` returns `true`, the round is opened, and `VotingRound.quorumMet` is stored as `true`
+- **THEN** `VotingService::checkQuorum()` returns `true`, the round is opened, and `VotingRound.quorumWith` is stored as `true`
 
 #### Scenario: Quorum is not met — round is blocked
+
+@e2e exclude a server-side refusal with no screen of its own; proven by tests/Unit/Service/VotingServiceTest.php (testOpenVotingRoundBlocksOnQuorumFailure: refused with 'Quorum not reached', no round written and the motion does not move; testCheckQuorumNotMet) (phpunit)
+
 - **GIVEN** a Meeting with `quorumRequired: 19` and only 15 active Participants marked present
 - **WHEN** the chair clicks "Stemronde openen"
-- **THEN** `VotingService::checkQuorum()` returns `false`, the round is NOT created, and a `400 Bad Request` is returned with body `{ "message": "Quorum niet bereikt: 15 van de vereiste 19 leden aanwezig" }`
+- **THEN** `VotingService::checkQuorum()` returns `false`, the round is NOT created, and a `400 Bad Request` is returned with body `{ "message": "Quorum not reached" }` (nl: "Quorum niet bereikt")
 
 ---
 
@@ -80,6 +86,9 @@ The app SHALL allow the chair to set a `closedAt` timestamp when opening a Votin
 - **THEN** `VotingService::openVotingRound()` calls `CalendarEventService.createEvent()` with the deadline timestamp, linked to the Meeting's calendar — AND a reminder is set 48 hours before the deadline
 
 #### Scenario: No calendar event when no deadline is set
+
+@e2e exclude a server-side write with no screen of its own; proven by tests/Unit/Service/VotingServiceTest.php (testOpenVotingRoundWithQuorumOpensAndRecordsIt: opened without closedAt, the round carries no closedAt and the voting round is the only thing written) (phpunit)
+
 - **GIVEN** the chair opens a round WITHOUT setting a `closedAt` value
 - **WHEN** the VotingRound is created
 - **THEN** no calendar event is created and the round remains open until the chair manually closes it
