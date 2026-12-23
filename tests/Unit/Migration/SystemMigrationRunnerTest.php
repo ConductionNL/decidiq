@@ -20,7 +20,6 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 use OCA\Decidiq\Migration\SystemMigrationRunner;
 use OCA\Decidiq\Service\SettingsService;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -28,7 +27,6 @@ use RuntimeException;
 /**
  * Running a migration body inside OpenRegister's system scope.
  */
-#[CoversClass(\OCA\Decidiq\Migration\SystemMigrationRunner::class)]
 final class SystemMigrationRunnerTest extends TestCase {
 
 	/**

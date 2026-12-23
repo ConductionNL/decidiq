@@ -20,7 +20,6 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 use OCA\Decidiq\Migration\RenameStepTypes;
 use OCA\Decidiq\Service\SettingsService;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The rename of legacy onboarding and offboarding step types.
  */
-#[CoversClass(\OCA\Decidiq\Migration\RenameStepTypes::class)]
 final class RenameStepTypesTest extends TestCase {
 
 	/**

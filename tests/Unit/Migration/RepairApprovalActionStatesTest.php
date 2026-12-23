@@ -23,7 +23,6 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 use OCA\Decidiq\Migration\RepairApprovalActionStates;
 use OCA\Decidiq\Service\SettingsService;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,7 +31,6 @@ use RuntimeException;
 /**
  * The repair step that backfills the state of recorded approval actions.
  */
-#[CoversClass(\OCA\Decidiq\Migration\RepairApprovalActionStates::class)]
 final class RepairApprovalActionStatesTest extends TestCase {
 
 	/**

@@ -18,13 +18,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Migration;
 
 use OCA\Decidiq\Migration\MigratedObjectNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Turning whatever OpenRegister hands back into an array, or null.
  */
-#[CoversClass(\OCA\Decidiq\Migration\MigratedObjectNormaliser::class)]
 final class MigratedObjectNormaliserTest extends TestCase {
 
 	/**
