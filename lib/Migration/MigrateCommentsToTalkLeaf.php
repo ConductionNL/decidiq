@@ -290,32 +290,20 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 		mixed $entity,
 		IOutput $output,
 	): bool {
-		$comment = $this->toArray(entity: $entity);
+		$comment = $this->pendingComment(entity: $entity);
 		if ($comment === null) {
-			return false;
-		}
-
-		// Resume-safe: skip anything already migrated (task-2.4).
-		if (($comment[self::MIGRATION_MARKER] ?? false) === true) {
 			return false;
 		}
 
 		$uuid = (string)($comment['id'] ?? $comment['uuid'] ?? '');
 		$target = (string)($comment['target'] ?? '');
 
-		if ($uuid === '') {
-			return false;
-		}
-
 		try {
-			if ($talkManager !== null && $talkChatManager !== null && $target !== '') {
-				$this->replayIntoTalk(
-					talkManager: $talkManager,
-					talkChatManager: $talkChatManager,
-					comment: $comment,
-					target: $target,
-				);
-			}
+			$this->replayWhenTalkPresent(
+				talk: ['manager' => $talkManager, 'chat' => $talkChatManager],
+				comment: $comment,
+				target: $target,
+			);
 
 			$this->archiveLegacy(
 				objectService: $objectService,
@@ -338,6 +326,52 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 		}//end try
 
 	}//end migrateOne()
+
+	/**
+	 * The legacy comment as an array when it still has to be migrated, else null.
+	 *
+	 * Resume-safe: a comment already stamped with the marker, or without an id, is skipped (task-2.4).
+	 *
+	 * @param mixed $entity The legacy Comment entity from findAll().
+	 *
+	 * @return array<string,mixed>|null The comment, or null to skip it.
+	 */
+	private function pendingComment(mixed $entity): ?array {
+		$comment = $this->toArray(entity: $entity);
+		if ($comment === null || ($comment[self::MIGRATION_MARKER] ?? false) === true) {
+			return null;
+		}
+
+		if ((string)($comment['id'] ?? $comment['uuid'] ?? '') === '') {
+			return null;
+		}
+
+		return $comment;
+
+	}//end pendingComment()
+
+	/**
+	 * Replay the comment into Talk, only when both Talk services and a target exist.
+	 *
+	 * @param array{manager: object|null, chat: object|null} $talk    The two Talk services.
+	 * @param array<string,mixed>                            $comment The legacy Comment object.
+	 * @param string                                         $target  Target ref 'register:schema:uuid'.
+	 *
+	 * @return void
+	 */
+	private function replayWhenTalkPresent(array $talk, array $comment, string $target): void {
+		if ($talk['manager'] === null || $talk['chat'] === null || $target === '') {
+			return;
+		}
+
+		$this->replayIntoTalk(
+			talkManager: $talk['manager'],
+			talkChatManager: $talk['chat'],
+			comment: $comment,
+			target: $target,
+		);
+
+	}//end replayWhenTalkPresent()
 
 	/**
 	 * Replay a comment into the Talk conversation bound to the target artifact.
