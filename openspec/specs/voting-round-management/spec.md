@@ -49,11 +49,15 @@ The app SHALL call `VotingService::checkQuorum()` before opening any VotingRound
 The app SHALL allow the chair to select one of the supported voting methods when opening a VotingRound: `for-against-abstain`, `ranked-choice`, `weighted`, or `show-of-hands`.
 
 #### Scenario: Chair selects show-of-hands voting
+
+@e2e exclude the dialog choice is parsed into the round payload; proven by tests/Unit/Service/VotingOpenRequestParserScenariosTest.php (testShowOfHandsIsCarriedIntoThePayload) (phpunit)
 - **GIVEN** the "Stemronde openen" dialog
 - **WHEN** the chair selects `show-of-hands` from the voting method dropdown
 - **THEN** the VotingRound is created with `votingMethod: "show-of-hands"` and the vote casting UI shows a show-of-hands recording interface (for/against/abstain counts entered by the chair)
 
 #### Scenario: Secret ballot is toggled
+
+@e2e exclude the dialog choice is parsed into the round payload; proven by tests/Unit/Service/VotingOpenRequestParserScenariosTest.php (testSecretBallotToggleSetsIsSecret) (phpunit)
 - **GIVEN** the "Stemronde openen" dialog
 - **WHEN** the chair toggles "Geheime stemming" to on
 - **THEN** the VotingRound is created with `isSecret: true` and individual vote values are not revealed in the results UI until the round closes
@@ -64,6 +68,8 @@ The app SHALL allow the chair to select one of the supported voting methods when
 The app SHALL allow the chair to close an open VotingRound. On close, `VotingService::tallyResults()` counts `votesFor`, `votesAgainst`, `votesAbstain`, sets `result` (adopted/rejected/tied/invalid), and records `closedAt`.
 
 #### Scenario: Chair closes a round with clear majority
+
+@e2e exclude a server-side tally and close; proven by tests/Unit/Service/VotingServiceTallyMatrixTest.php (testTallyMatrix: voting-round-management clear majority, 23 for, 8 against, 1 abstain is adopted) and tests/Unit/Service/VotingRoundCloserTest.php (testAdoptedMotionIsDecidedAndGetsADossierFolder: the motion is decided adopted) (phpunit)
 - **GIVEN** a VotingRound with 23 votes for, 8 against, 1 abstain
 - **WHEN** the chair clicks "Stemronde sluiten" and confirms
 - **THEN** `VotingService::tallyResults()` is called, `VotingRound.votesFor = 23`, `votesAgainst = 8`, `votesAbstain = 1`, `result = "adopted"`, `closedAt` = now — and the Motion `lifecycle` transitions to `adopted`
