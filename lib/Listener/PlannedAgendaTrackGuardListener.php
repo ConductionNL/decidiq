@@ -105,7 +105,7 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 	 *
 	 * @param Event $event The before-save event.
 	 *
-	 * @return array{row: array<string, mixed>, entity: object, event: ObjectCreatingEvent|ObjectUpdatingEvent}|array{} Empty when the event is not a save of an item.
+	 * @return array{row: array<string, mixed>, entity: object, event: ObjectCreatingEvent|ObjectUpdatingEvent}|array{} Empty on any other event.
 	 */
 	private function savedRow(Event $event): array {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
