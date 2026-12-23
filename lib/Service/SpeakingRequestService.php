@@ -508,7 +508,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @throws SpeakingRequestRefusedException When the request names an agenda item
 	 */
-	private function meetingLevelItem(string $itemId): ?string {
+	private function meetingLevelItem(string $itemId): null {
 		if ($itemId !== '') {
 			throw new SpeakingRequestRefusedException(
 				message: 'This body takes requests to speak at the meeting as a whole, not on one agenda item.',

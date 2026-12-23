@@ -85,7 +85,7 @@ final class PublicBaseUrl {
 		}
 
 		$scheme = strtolower($parts['scheme']);
-		return $scheme.'://'.strtolower($parts['host']).self::portSuffix(scheme: $scheme, port: ($parts['port'] ?? null));
+		return $scheme.'://'.strtolower($parts['host']).self::portSuffix(scheme: $scheme, port: $parts['port']);
 	}//end originOf()
 
 	/**
@@ -93,15 +93,20 @@ final class PublicBaseUrl {
 	 *
 	 * @param string $url The URL.
 	 *
-	 * @return array{scheme: string, host: string, port?: int}|null The parts, or null.
+	 * @return array{scheme: string, host: string, port: int|null}|null The parts, or null.
 	 */
 	private static function httpParts(string $url): ?array {
 		$parts = parse_url($url);
-		if ($parts === false || self::isHttp(parts: $parts) === false) {
+		if ($parts === false) {
 			return null;
 		}
 
-		return $parts;
+		$http = ['scheme' => ($parts['scheme'] ?? ''), 'host' => ($parts['host'] ?? ''), 'port' => ($parts['port'] ?? null)];
+		if (self::isHttp(parts: $http) === false) {
+			return null;
+		}
+
+		return $http;
 	}//end httpParts()
 
 	/**

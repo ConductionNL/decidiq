@@ -115,11 +115,11 @@ class RatificationPlacedReportListener implements IEventListener {
 	/**
 	 * The agenda item row the event is about, or null when it is another schema.
 	 *
-	 * @param Event $event The created or updated event.
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The created or updated event.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function agendaItemOf(Event $event): ?array {
+	private function agendaItemOf(ObjectCreatedEvent|ObjectUpdatedEvent $event): ?array {
 		$entity = $event->getObject();
 		if ($entity === null) {
 			return null;
