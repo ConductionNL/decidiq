@@ -431,17 +431,33 @@ class RosterTurnoverService {
 
 		$rows = [];
 		foreach ($this->objectService->findAll($config) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$rows[] = $row;
+			$plain = $this->asPlainRow(row: $row);
+			if ($plain !== null) {
+				$rows[] = $plain;
 			}
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * One result row as a plain array, or null when it cannot be read as one.
+	 *
+	 * @param object|array<string,mixed>|scalar|null $row A row as the object service returned it.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function asPlainRow($row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end asPlainRow()
 
 	/**
 	 * Rows keyed by id.
