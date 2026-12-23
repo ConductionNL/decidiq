@@ -128,6 +128,7 @@ the current meeting/decision.
 - AND only action items linked to the current meeting/decision are shown.
 
 #### Scenario: Lanes follow the canonical statuses
+@e2e exclude the board's lane mapping, not a page state; proven by tests/vitest/deckProjection.spec.js (maps canonical statuses, folds unknown/legacy statuses onto open, exposes lanes in display order) (vitest)
 - GIVEN action items with statuses open / in-progress / done (and any legacy value)
 - WHEN the board renders
 - THEN cards are grouped into `open`, `in-progress`, and `done` lanes
@@ -139,12 +140,14 @@ Moving a card between lanes or completing it SHALL update the action item throug
 authoritative. The board SHALL NOT write to a Deck-native or app-local store.
 
 #### Scenario: Drag to a lane updates the VTODO
+@e2e exclude the board's write, not a page state; proven by tests/vitest/deckBoardLaneMove.spec.js (drag to a lane updates the VTODO: updateActionItem with taskStatus in-progress, the card stays; on a failed write it returns to open) (vitest)
 - GIVEN an action item in the `open` lane
 - WHEN a user moves its card to `in-progress`
 - THEN `/api/action-items/{uid}` is called with `taskStatus: in-progress`
 - AND on success the card stays in `in-progress`; on failure it returns to `open` (optimistic rollback).
 
 #### Scenario: No second write store
+@e2e exclude the board's write, not a page state; proven by tests/vitest/deckBoardLaneMove.spec.js (no second write store: a move writes only through the action-item API, never saveObject) (vitest)
 - GIVEN any board mutation (move, complete)
 - WHEN it is applied
 - THEN the only persisted write is the VTODO update; no Deck-native or `saveObject('action-item')` write occurs.

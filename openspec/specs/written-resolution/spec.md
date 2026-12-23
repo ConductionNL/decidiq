@@ -130,6 +130,8 @@ When a written round opens, every entitled member SHALL receive a Nextcloud noti
 
 #### Scenario: The notification reaches the board
 
+@e2e exclude the notification sent when the round is saved, not a page; proven by tests/Unit/Service/WrittenRoundOpenerTest.php (testTheSecretaryOpensAWrittenRound: after the save janneke, jan and mark each get "A decision is waiting for your answer: Appoint the external auditor for 2026" linking /decisions/d-auditor) (phpunit)
+
 - GIVEN Jan opens a written round for the three board members
 - WHEN the round is saved
 - THEN Janneke, Jan and Mark each receive a notification "A decision is waiting for your answer: Appoint the external auditor for 2026" that opens the decision page

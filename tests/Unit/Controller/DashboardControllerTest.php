@@ -324,7 +324,7 @@ class DashboardControllerTest extends TestCase {
 		$this->controller->page();
 
 		$this->assertSame([], $lazy['walkthrough_preferences']());
-		$this->assertNull($lazy['user_preferences']());
+		$this->assertSame([], $lazy['user_preferences']());
 	}//end testWithoutTheConfigThePageCarriesNoPreferences()
 
 	/**

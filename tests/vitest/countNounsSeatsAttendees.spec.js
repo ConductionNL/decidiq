@@ -41,7 +41,16 @@ function code(path) {
 const locales = readdirSync(resolve(root, 'l10n/source'))
 	.filter((f) => f.endsWith('.json') && !f.startsWith('.'))
 	.map((f) => f.slice(0, -5))
-const catalogue = (loc) => JSON.parse(read(`l10n/source/${loc}.json`)).translations
+// Each locale file is read and parsed once: render() asks for it per pair and
+// per count, and re-parsing every catalogue each time ran this spec into the
+// 5 s test timeout on the CI runner.
+const catalogues = new Map()
+function catalogue(loc) {
+	if (!catalogues.has(loc)) {
+		catalogues.set(loc, JSON.parse(read(`l10n/source/${loc}.json`)).translations)
+	}
+	return catalogues.get(loc)
+}
 
 /**
  * What n() renders for a count in a locale, before placeholders are filled.

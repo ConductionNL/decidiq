@@ -139,10 +139,16 @@ Meetings SHALL reach Nextcloud Calendar through OpenRegister's calendar provider
 **OCP interfaces used:** none in decidiq; OpenRegister registers the calendars (`OCP\Calendar\ICalendarProvider`).
 
 #### Scenario: Calendar created on repair
+
+@e2e exclude a property of the register and of lib/, not of a page; proven by tests/Unit/Settings/MeetingCalendarFeedRegisterTest.php (testTheMeetingDeclaresItsDatesForTheFeed: the meeting declares calendarProvider for OpenRegister; testDecidiqWritesNoCalendarOfItsOwn: no decidiq code touches CalDavBackend or creates a calendar) (phpunit)
+
 - **WHEN** decidiq is installed and its register is imported
 - **THEN** every user who may read meetings has a read-only "Meeting" calendar in Nextcloud Calendar, and nothing is written to `CalDavBackend`
 
 #### Scenario: Idempotent calendar creation
+
+@e2e exclude a property of the register and of lib/, not of a page; proven by tests/Unit/Settings/MeetingCalendarFeedRegisterTest.php (testDecidiqWritesNoCalendarOfItsOwn: the calendar is derived from the schema declaration, decidiq stores and creates none, so a second import adds none) (phpunit)
+
 - **WHEN** the register import or repair step runs a second time
 - **THEN** there is still exactly one "Meeting" calendar per user (it is derived from the schema, not stored)
 
@@ -197,6 +203,9 @@ An ActionItem SHALL be a CalDAV VTODO, the authoritative record (action-item-boa
 No backfill job SHALL be needed: the "Meeting" calendar and the feed read the meetings themselves, so meetings that existed before deployment appear like new ones, each once (one `UID` per meeting). Action items have no pre-VTODO store to backfill after the legacy migration (REQ-AI-DECK-003 and -010).
 
 #### Scenario: Backfill creates missing VEVENT entries
+
+@e2e exclude a property of the register and of lib/, not of a page; proven by tests/Unit/Settings/MeetingCalendarFeedRegisterTest.php (testDecidiqWritesNoCalendarOfItsOwn: no backfill job and no stored calendar objects; the feed reads every meeting with a scheduledDate, one UID per meeting) (phpunit)
+
 - **WHEN** decidiq is deployed on an instance with existing Meeting objects
 - **THEN** every existing Meeting with a `scheduledDate` is on the "Meeting" calendar without a job having run
 - **THEN** no Meeting appears twice

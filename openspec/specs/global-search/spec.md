@@ -43,6 +43,7 @@ The system SHALL display up to 10 search results in a floating dropdown below th
 The search capability SHALL support discovery across all governance data — Meetings, Motions, Decisions, AgendaItems, and Participants — in a single query, satisfying the highest-demand feature (demand: 814).
 
 #### Scenario: Cross-entity results returned
+@e2e exclude the search provider's answer, not a page; proven by tests/Unit/Search/DecidiqSearchProviderTest.php (testCrossEntityResultsAreLabelledByType: a query matching a meeting and a decision returns both, each subline starting with its type) (phpunit)
 - **WHEN** a query matches objects from multiple entity types (e.g. both a Meeting and a Motion)
 - **THEN** results from all matching types are shown, grouped or labelled by type
 

@@ -120,6 +120,47 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	}//end testAnOralQuestionBecomesATypedAgendaItem()
 
 	/**
+	 * The repair step reads the question schemas and never writes to them.
+	 *
+	 * Scenario "The source is untouched": every source row still exists,
+	 * unedited. The fake has no delete verb, so a delete would error; every
+	 * save is recorded, so an edit of a source row would show up here.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	public function testTheSourceRowsAreLeftUnedited(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+
+		$questions       = [['id' => 'mv-1', 'subject' => 'Opvang', 'governanceBody' => 'raad', 'lifecycle' => 'answered']];
+		$interpellations = [['id' => 'ip-1', 'subject' => 'Begroting', 'governanceBody' => 'raad']];
+		$configurations  = [['id' => 'vc-1', 'governanceBody' => 'raad', 'submissionWindowHours' => 24]];
+
+		$service = $this->makeObjectService(
+			questions: $questions,
+			interpellations: $interpellations,
+			configurations: $configurations,
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->migration->run(output: $this->output);
+
+		self::assertCount(expectedCount: 2, haystack: $service->savedFor('agenda-item'));
+		$sourceWrites = array_filter(
+			$service->saves,
+			static fn (array $save): bool => in_array($save[0], ['mondelinge-vraag', 'interpellatieverzoek', 'vragenuur-configuratie'], true)
+		);
+		self::assertSame(expected: [], actual: $sourceWrites);
+
+		$service->setSchema('mondelinge-vraag');
+		self::assertSame(expected: $questions, actual: $service->findAll());
+		$service->setSchema('interpellatieverzoek');
+		self::assertSame(expected: $interpellations, actual: $service->findAll());
+
+	}//end testTheSourceRowsAreLeftUnedited()
+
+	/**
 	 * A second run copies nothing, because the origin marker is the identity.
 	 *
 	 * 🔴 IDEMPOTENT BY SOURCE ROW, NOT BY BODY. Unlike a body configuration, a

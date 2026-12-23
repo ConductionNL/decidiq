@@ -21,6 +21,7 @@ The app SHALL allow the chair to advance an Amendment's lifecycle from `submitte
 - **THEN** the Amendment `lifecycle` is updated to `debating` and the change is logged
 
 #### Scenario: Amendment adoption updates parent motion
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserTest.php (testAnAdoptedAmendmentIsDecidedAdoptedAndAppliedToItsParent: the amendment is decided with outcome adopted and MotionService::applyAmendment() is called once for the parent motion) (phpunit)
 - **GIVEN** an Amendment with `lifecycle: "voting"` against a Motion
 - **WHEN** the VotingRound for the Amendment closes with `result: "adopted"`
 - **THEN** the Amendment `lifecycle` is set to `adopted` AND the parent Motion `text` is updated by `MotionService::applyAmendment()` to incorporate the change
@@ -36,6 +37,7 @@ The app SHALL detect when multiple submitted Amendments against the same Motion 
 - **THEN** `MotionService::detectConflicts()` identifies the overlap and a Nextcloud notification is sent to all users with role `secretary`: "Mogelijke conflicten gedetecteerd tussen amendementen op [Motion title]"
 
 #### Scenario: Non-overlapping amendments do not trigger alert
+@e2e exclude a conflict check with no screen; proven by tests/Unit/Service/MotionAmendmentServiceTest.php (testDetectConflictsSkipsVotedSiblingsAndSmallOverlaps: two live amendments on the same motion sharing too few words get no conflict note and nothing is logged) (phpunit)
 - **GIVEN** two Amendments against the same Motion targeting different clauses
 - **WHEN** `MotionService::detectConflicts()` runs after the second Amendment is saved
 - **THEN** no conflict notification is sent
