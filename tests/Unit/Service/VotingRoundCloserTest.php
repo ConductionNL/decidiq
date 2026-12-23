@@ -53,6 +53,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\AmendmentOrderService::class)]
 #[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class VotingRoundCloserTest extends TestCase {
 
 	/**

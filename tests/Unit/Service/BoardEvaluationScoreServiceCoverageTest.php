@@ -40,6 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Decidiq\Service\BoardEvaluationScoreService::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
 class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objects;
