@@ -24,13 +24,13 @@ namespace OCA\Decidiq\Tests\Unit\Lifecycle;
 
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCA\Decidiq\Lifecycle\UrgencyTriggerGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guard matrix: configured or not, chair, allowed role, other, unresolvable.
- *
- * @covers \OCA\Decidiq\Lifecycle\UrgencyTriggerGuard
  */
+#[CoversClass(\OCA\Decidiq\Lifecycle\UrgencyTriggerGuard::class)]
 class UrgencyTriggerGuardTest extends TestCase {
 
 	/**

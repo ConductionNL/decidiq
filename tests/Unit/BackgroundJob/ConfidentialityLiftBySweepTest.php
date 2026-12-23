@@ -29,6 +29,8 @@ use OCA\Decidiq\BackgroundJob\ConfidentialityLiftBySweep;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -38,10 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The lifting sweep over an in-memory register.
- *
- * @covers \OCA\Decidiq\BackgroundJob\ConfidentialityLiftBySweep
- * @uses   \OCA\Decidiq\Service\SystemObjectRows
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\ConfidentialityLiftBySweep::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectRows::class)]
 class ConfidentialityLiftBySweepTest extends TestCase {
 	/**
 	 * The objects per schema.

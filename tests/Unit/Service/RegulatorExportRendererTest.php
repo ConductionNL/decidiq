@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\RegulatorExportRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,10 +34,9 @@ if (class_exists('\\OCA\\Filinq\\Service\\PdfConversionService') === false) {
 
 /**
  * PDF rendering per scope and delegation to the document app.
- *
- * @covers \OCA\Decidiq\Service\RegulatorExportRenderer
- * @uses \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Decidiq\Service\RegulatorExportRenderer::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
 class RegulatorExportRendererTest extends TestCase {
 
 	private const CANDIDATE = '\\OCA\\Filinq\\Service\\PdfConversionService';

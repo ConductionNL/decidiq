@@ -20,6 +20,7 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 use OCA\Decidiq\Migration\RepairDecisionStageLabels;
 use OCA\Decidiq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -27,9 +28,8 @@ use RuntimeException;
 
 /**
  * The repair step that backfills decision-stage labels.
- *
- * @covers \OCA\Decidiq\Migration\RepairDecisionStageLabels
  */
+#[CoversClass(\OCA\Decidiq\Migration\RepairDecisionStageLabels::class)]
 final class RepairDecisionStageLabelsTest extends TestCase {
 
 	/**

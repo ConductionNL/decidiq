@@ -28,15 +28,15 @@ use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
 use OCA\Decidiq\Service\ConfidentialPapers;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for ConfidentialPapers.
- *
- * @covers \OCA\Decidiq\Service\ConfidentialPapers
  */
+#[CoversClass(\OCA\Decidiq\Service\ConfidentialPapers::class)]
 class ConfidentialPapersTest extends TestCase {
 
 	/**

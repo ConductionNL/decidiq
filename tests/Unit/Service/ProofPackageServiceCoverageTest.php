@@ -28,6 +28,7 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\ProofPackageService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of the proof package.
- *
- * @covers \OCA\Decidiq\Service\ProofPackageService
  */
+#[CoversClass(\OCA\Decidiq\Service\ProofPackageService::class)]
 #[UsesClass(ProofPackageMarkdownRenderer::class)]
 class ProofPackageServiceCoverageTest extends TestCase {
 

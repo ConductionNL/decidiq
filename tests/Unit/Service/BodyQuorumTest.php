@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\BodyQuorum;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The quorum a meeting needs.
- *
- * @covers \OCA\Decidiq\Service\BodyQuorum
  */
+#[CoversClass(\OCA\Decidiq\Service\BodyQuorum::class)]
 class BodyQuorumTest extends TestCase {
 
 	/**

@@ -31,8 +31,8 @@ class PlannedAgendaTopicRefreshListenerTest extends TestCase {
 	 */
 	private function listener(): PlannedAgendaTopicRefreshListener {
 		return new PlannedAgendaTopicRefreshListener(
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			schemaResolver: $this->createMock(originalClassName: ListenerSchemaResolverInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
+			schemaResolver: $this->createMock(type: ListenerSchemaResolverInterface::class),
 			logger: new NullLogger()
 		);
 	}//end listener()

@@ -32,13 +32,13 @@ class SyncConflictEscalationJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testItSweepsNowAndLogsTheReminders(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((int)(new DateTimeImmutable('2026-11-29T03:00:00Z'))->format('U'));
-		$sweep = $this->createMock(originalClassName: SyncConflictEscalation::class);
+		$sweep = $this->createMock(type: SyncConflictEscalation::class);
 		$sweep->expects(self::once())->method('sweep')
 			->with(self::callback(callback: static fn (DateTimeImmutable $now): bool => $now->format(DATE_ATOM) === '2026-11-29T03:00:00+00:00'))
 			->willReturn(2);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('info')->with('Decidiq: sync conflict reminders sent', ['conflicts' => 2]);
 
 		$job = new SyncConflictEscalationJob(time: $time, escalation: $sweep, logger: $logger);
@@ -51,10 +51,10 @@ class SyncConflictEscalationJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSweepIsLogged(): void {
-		$time  = $this->createMock(originalClassName: ITimeFactory::class);
-		$sweep = $this->createMock(originalClassName: SyncConflictEscalation::class);
+		$time  = $this->createMock(type: ITimeFactory::class);
+		$sweep = $this->createMock(type: SyncConflictEscalation::class);
 		$sweep->method('sweep')->willThrowException(new \RuntimeException('register down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with('Decidiq: the sync conflict reminder sweep failed', ['reason' => 'register down']);
 		$logger->expects(self::never())->method('info');
 

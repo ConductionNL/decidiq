@@ -26,15 +26,15 @@ use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
 use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Versions without a document, non-numeric numbers, odd files and integer ids.
- *
- * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
- * @uses   \OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException::class)]
 #[UsesClass(GoverningDocumentProjection::class)]
 #[UsesClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {

@@ -20,14 +20,13 @@ use OCA\Decidiq\Service\BroadcastWindows;
 use OCA\Decidiq\Service\RecordingRange;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\Decidiq\Service\ThemeTimelineDates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\ThemeTimelineDates
- * @covers \OCA\Decidiq\Service\RecordingRange
- * @covers \OCA\Decidiq\Service\BroadcastWindows
- * @covers \OCA\Decidiq\Service\AllocationInForce
- */
+#[CoversClass(\OCA\Decidiq\Service\ThemeTimelineDates::class)]
+#[CoversClass(\OCA\Decidiq\Service\RecordingRange::class)]
+#[CoversClass(\OCA\Decidiq\Service\BroadcastWindows::class)]
+#[CoversClass(\OCA\Decidiq\Service\AllocationInForce::class)]
 class SmallReadersCoverageTest extends TestCase {
 
 	public function testTimelineDatesOrderUndatedLastThenByDayThenByMoment(): void {

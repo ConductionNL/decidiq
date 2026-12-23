@@ -49,6 +49,7 @@ use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafRendering;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -149,10 +150,10 @@ class LeafLoadStrategyCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider leafListeners
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
 	 */
+	#[DataProvider('leafListeners')]
 	public function testTheCapabilityCheckIsAProtectedSeamOnTheListenerItself(string $listenerClass, string $leafId): void {
 		$this->assertTrue(
 			(new ReflectionClass($listenerClass))->hasMethod('descriptorSupportsLoadStrategy'),
@@ -214,10 +215,10 @@ class LeafLoadStrategyCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider leafListeners
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
 	 */
+	#[DataProvider('leafListeners')]
 	public function testTheLeafStillDeclaresItsOwnScriptWhereTheDescriptorAcceptsOne(string $listenerClass, string $leafId): void {
 		$event = new RegisterLeafProvidersEvent();
 		(new $listenerClass($this->l10n(), $this->logger()))->handle($event);
@@ -419,10 +420,10 @@ class LeafLoadStrategyCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider descriptorShapes
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
 	 */
+	#[DataProvider('descriptorShapes')]
 	public function testBothLeavesRegisterBesideEveryDescriptorShape(string $mode, ?string $expected): void {
 		$run = $this->runProbe($mode);
 

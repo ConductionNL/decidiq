@@ -37,6 +37,8 @@ use OCA\Decidiq\Service\AuditLogService;
 use OCA\Decidiq\Service\MeetingSeriesService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -47,12 +49,11 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for the series generation of MeetingSeriesService.
- *
- * @covers \OCA\Decidiq\Service\MeetingSeriesService
- * @uses   \OCA\Decidiq\Service\AgendaItemCopier
- * @uses   \OCA\Decidiq\Service\MeetingSeriesWriter
- * @uses   \OCA\Decidiq\Service\ReferenceId
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingSeriesService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaItemCopier::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingSeriesWriter::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
 class MeetingSeriesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/meeting-series-golden.json';

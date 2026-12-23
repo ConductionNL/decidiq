@@ -166,7 +166,7 @@ class LiveDecisionServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordDecisionUnknownMeetingNamesNoId(): void {
-		$mockObjectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mockObjectService = $this->createMock(type: ObjectServiceInterface::class);
 		$mockObjectService->method('find')->willReturn(null);
 
 		$this->expectException(exception: \OCA\Decidiq\Exception\MissingObjectException::class);

@@ -30,6 +30,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
@@ -37,11 +39,10 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 /**
  * Through the listener: both value-dependent rules refuse on create and on
  * update, a valid item passes, and the registrar subscribes the guard.
- *
- * @covers \OCA\Decidiq\Listener\PlannedAgendaItemRulesGuardListener
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\PlannedAgendaItemRulesGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 
 	/**

@@ -24,19 +24,20 @@ use OCA\Decidiq\Service\MeetingRuleSource;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for MeetingRuleSource.
- *
- * @covers \OCA\Decidiq\Service\MeetingRuleSource
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\BodyQuorum
- * @uses   \OCA\Decidiq\Service\SubstitutionResolver
- * @uses   \OCA\Decidiq\Service\MeetingScopedRecords
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingRuleSource::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyQuorum::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubstitutionResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
 class MeetingRuleSourceTest extends TestCase {
 
 	/**

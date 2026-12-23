@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\ConfidentialityRestrictions;
 use OCA\Decidiq\Service\DecisionPublicationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,10 +37,10 @@ use RuntimeException;
 /**
  * Tests for DecisionPublicationService.
  *
- * @covers \OCA\Decidiq\Service\DecisionPublicationService
  *
  * @spec openspec/specs/public-publication/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\DecisionPublicationService::class)]
 class DecisionPublicationServiceCoverageTest extends TestCase {
 
 	/**

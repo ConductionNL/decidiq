@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\TakenDecisionRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\TakenDecisionRecord
- */
+#[CoversClass(\OCA\Decidiq\Service\TakenDecisionRecord::class)]
 class TakenDecisionRecordTest extends TestCase {
 
 	/**

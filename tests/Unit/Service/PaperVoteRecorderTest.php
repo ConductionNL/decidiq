@@ -54,7 +54,7 @@ class PaperVoteRecorderTest extends TestCase {
 	 */
 	public function testEachPaperVoteIsCastForItsMemberAndRefusalsAreReported(): void {
 		$cast = [];
-		$caster = $this->createMock(originalClassName: VoteCastingService::class);
+		$caster = $this->createMock(type: VoteCastingService::class);
 		$caster->method('castVote')->willReturnCallback(
 			function (VoteCast $ballot, ?string $callerUid=null) use (&$cast): array {
 				if ($ballot->participantId === 'p-recused') {
@@ -97,7 +97,7 @@ class PaperVoteRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedRowIsRefused(): void {
-		$caster = $this->createMock(originalClassName: VoteCastingService::class);
+		$caster = $this->createMock(type: VoteCastingService::class);
 		$caster->expects($this->never())->method('castVote');
 
 		$result = $this->service(caster: $caster)->recordVotes(

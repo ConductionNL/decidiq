@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 use OCA\Decidiq\BackgroundJob\TranscriptionJob;
 use OCA\Decidiq\Service\TranscriptionService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * The queued job transcribes the transcript it names, and skips one it does not.
- *
- * @covers \OCA\Decidiq\BackgroundJob\TranscriptionJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\TranscriptionJob::class)]
 class TranscriptionJobTest extends TestCase {
 
 	/**

@@ -31,13 +31,13 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A public vote cast in a round the record does not show.
- *
- * @covers \OCA\Decidiq\Service\PublicVotingRecords
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicVotingRecords::class)]
 class PublicVotingRecordsCoverageTest extends TestCase {
 
 	/**

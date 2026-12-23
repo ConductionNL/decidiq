@@ -22,6 +22,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\OpenCatalogiPublisher;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,9 +30,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Decidiq\Service\OpenCatalogiPublisher
- */
+#[CoversClass(\OCA\Decidiq\Service\OpenCatalogiPublisher::class)]
 class OpenCatalogiPublisherTest extends TestCase {
 
 	/**

@@ -39,21 +39,22 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The audit committee of 4 March: Mr Bos (seat 3) leaves, Mrs De Wit takes his seat.
- *
- * @covers \OCA\Decidiq\Service\MandateSubstitutionService
- * @covers \OCA\Decidiq\Controller\MandateSubstitutionController
- * @covers \OCA\Decidiq\Exception\SubstitutionRefusedException
- * @uses   \OCA\Decidiq\Service\SubstitutionResolver
- * @uses   \OCA\Decidiq\Service\MeetingRoleGate
- * @uses \OCA\Decidiq\Service\MeetingScopedRecords
- * @uses \OCA\Decidiq\Service\ReferenceId
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
  */
+#[CoversClass(\OCA\Decidiq\Service\MandateSubstitutionService::class)]
+#[CoversClass(\OCA\Decidiq\Controller\MandateSubstitutionController::class)]
+#[CoversClass(\OCA\Decidiq\Exception\SubstitutionRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubstitutionResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingRoleGate::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 class MandateSubstitutionServiceTest extends TestCase {
 
 	private const MEETING = 'm-audit';

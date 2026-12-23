@@ -24,13 +24,13 @@ namespace OCA\Decidiq\Tests\Unit\Portal;
 
 use OCA\Decidiq\Portal\PortalLabelTranslator;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Value labels are translated and their stored values kept.
- *
- * @covers \OCA\Decidiq\Portal\PortalLabelTranslator
  */
+#[CoversClass(\OCA\Decidiq\Portal\PortalLabelTranslator::class)]
 class PortalLabelTranslatorTest extends TestCase {
 	/**
 	 * A flat map and a map per field are both translated; keys, empty and
@@ -39,7 +39,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testValueLabelsAreTranslatedAndTheirValuesKept(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
 
 		$translated = (new PortalLabelTranslator(l10n: $l10n))->translate(

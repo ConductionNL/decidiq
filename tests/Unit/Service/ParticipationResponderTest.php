@@ -28,6 +28,7 @@ use OCA\Decidiq\Service\ParticipationResponder;
 use OCA\Decidiq\Service\ParticipationStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,7 +71,6 @@ class ParticipationResponderTest extends TestCase {
 	 * A refusal thrown inside a citizen action becomes the status it names,
 	 * with the service's message as the body.
 	 *
-	 * @dataProvider refusalProvider
 	 *
 	 * @param \Throwable $refusal The exception the service throws.
 	 * @param int $status The status the response must carry.
@@ -79,6 +79,7 @@ class ParticipationResponderTest extends TestCase {
 	 *
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[DataProvider('refusalProvider')]
 	public function testCitizenActionMapsTheRefusal(\Throwable $refusal, int $status): void {
 		$responder = new ParticipationResponder(staffGuard: $this->createMock(ParticipationStaffGuard::class));
 
@@ -102,10 +103,10 @@ class ParticipationResponderTest extends TestCase {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	public function testAStaffActionIsRefusedWithoutStaffAuthority(): void {
-		$guard = $this->createMock(originalClassName: ParticipationStaffGuard::class);
+		$guard = $this->createMock(type: ParticipationStaffGuard::class);
 		$guard->method('currentUid')->willReturnOnConsecutiveCalls(null, 'bob');
 		$guard->method('isStaff')->willReturn(false);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
 		$responder = new ParticipationResponder(staffGuard: $guard, l10n: $l10n);
 		$operation = static function (): array {
@@ -131,10 +132,10 @@ class ParticipationResponderTest extends TestCase {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	public function testAnUnexpectedFailureRelaysNoInternals(): void {
-		$guard = $this->createMock(originalClassName: ParticipationStaffGuard::class);
+		$guard = $this->createMock(type: ParticipationStaffGuard::class);
 		$guard->method('currentUid')->willReturn('alice');
 		$guard->method('isStaff')->willReturn(true);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
 		$responder = new ParticipationResponder(staffGuard: $guard, l10n: $l10n);
 
@@ -158,10 +159,10 @@ class ParticipationResponderTest extends TestCase {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	public function testAnUnknownRecordIsNotFound(): void {
-		$guard = $this->createMock(originalClassName: ParticipationStaffGuard::class);
+		$guard = $this->createMock(type: ParticipationStaffGuard::class);
 		$guard->method('currentUid')->willReturn('alice');
 		$guard->method('isStaff')->willReturn(true);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
 		$responder = new ParticipationResponder(staffGuard: $guard, l10n: $l10n);
 		$operation = static function (): array {

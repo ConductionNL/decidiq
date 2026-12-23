@@ -24,15 +24,15 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Service\RankedBallotRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Decidiq\Service\BordaCount;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for RankedBallotRules.
- *
- * @covers \OCA\Decidiq\Service\RankedBallotRules
  */
+#[CoversClass(\OCA\Decidiq\Service\RankedBallotRules::class)]
 #[UsesClass(BordaCount::class)]
 class RankedBallotRulesTest extends TestCase {
 

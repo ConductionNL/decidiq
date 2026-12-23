@@ -43,19 +43,19 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Read rights first, then the paper must be the page's own, then the stamp;
  * a paper that must be stamped is never sent unstamped.
- *
- * @covers \OCA\Decidiq\Controller\PaperController
- * @covers \OCA\Decidiq\Service\PaperLocator
- * @covers \OCA\Decidiq\Service\PaperDelivery
- *
- * @uses \OCA\Decidiq\Exception\PaperStampRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Controller\PaperController::class)]
+#[CoversClass(\OCA\Decidiq\Service\PaperLocator::class)]
+#[CoversClass(\OCA\Decidiq\Service\PaperDelivery::class)]
+#[UsesClass(\OCA\Decidiq\Exception\PaperStampRefusedException::class)]
 class PaperControllerTest extends TestCase {
 
 	private const ITEM = '11111111-2222-4333-8444-555555555555';
@@ -139,7 +139,7 @@ class PaperControllerTest extends TestCase {
 				new PaperLocator(
 					objectService: $objects,
 					rootFolder: $root,
-					logger: $this->createMock(originalClassName: LoggerInterface::class),
+					logger: $this->createMock(type: LoggerInterface::class),
 					mountCache: $this->noMounts()
 				),
 				$stamper,
@@ -382,7 +382,7 @@ class PaperControllerTest extends TestCase {
 	 * @return IUserMountCache
 	 */
 	private function noMounts(): IUserMountCache {
-		$mounts = $this->createMock(originalClassName: IUserMountCache::class);
+		$mounts = $this->createMock(type: IUserMountCache::class);
 		$mounts->method('getMountsForFileId')->willReturn(value: []);
 		return $mounts;
 	}//end noMounts()

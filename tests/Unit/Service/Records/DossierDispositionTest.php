@@ -51,6 +51,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -61,15 +63,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for routing a closed dossier to OpenRegister.
- *
- * @covers \OCA\Decidiq\Service\Records\DossierDisposition
- * @covers \OCA\Decidiq\Service\Records\OpenRegisterArchive
- * @covers \OCA\Decidiq\Service\Records\SelectionCategoryReader
- * @covers \OCA\Decidiq\Service\Records\DossierCategory
- * @covers \OCA\Decidiq\Service\Records\ArchivistGuard
- * @covers \OCA\Decidiq\Exception\DossierRefusedException
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\DossierDisposition::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\OpenRegisterArchive::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\SelectionCategoryReader::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\DossierCategory::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\ArchivistGuard::class)]
+#[CoversClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 class DossierDispositionTest extends TestCase {
 
 	private const DOSSIER = '7a1f0a10-0000-4000-8000-0000000000d1';

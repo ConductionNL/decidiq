@@ -20,15 +20,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VoteTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the vote tally and its base under each abstention handling.
  *
- * @covers \OCA\Decidiq\Service\VoteTally
  *
  * @spec openspec/specs/voting-system/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteTally::class)]
 class VoteTallyTest extends TestCase {
 	public function testTotalIncludesAbstentions(): void {
 		$tally = new VoteTally(5, 3);

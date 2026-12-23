@@ -20,15 +20,15 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 use OCA\Decidiq\Migration\ProjectGovernanceRoleScopes;
 use OCA\Decidiq\Service\GovernanceRoleScopeProjector;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The repair step that backfills governance RBAC scopes.
- *
- * @covers \OCA\Decidiq\Migration\ProjectGovernanceRoleScopes
  */
+#[CoversClass(\OCA\Decidiq\Migration\ProjectGovernanceRoleScopes::class)]
 final class ProjectGovernanceRoleScopesTest extends TestCase {
 
 	/**

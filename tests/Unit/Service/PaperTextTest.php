@@ -31,14 +31,14 @@ use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Decidiq\Service\PaperText
- * @uses   \OCA\Decidiq\Exception\PaperSummaryRefusedException
- */
+#[CoversClass(\OCA\Decidiq\Service\PaperText::class)]
+#[UsesClass(\OCA\Decidiq\Exception\PaperSummaryRefusedException::class)]
 class PaperTextTest extends TestCase {
 
 	private const ITEM = 'begroting-2026-bespreking';

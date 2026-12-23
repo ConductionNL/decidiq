@@ -27,17 +27,18 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Foreign events, a deleted topic, untitled items and expanded references.
- *
- * @covers \OCA\Decidiq\Listener\PlannedAgendaTrackGuardListener
- * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\PlannedAgendaTrackGuardListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class PlannedAgendaTrackGuardListenerEdgeTest extends TestCase {
 
 	/**

@@ -24,15 +24,15 @@ use OCA\Decidiq\Service\Pathway\MemberGroupChanges;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Group lookups, additions, removals, read-back and undo.
- *
- * @covers \OCA\Decidiq\Service\Pathway\MemberGroupChanges
  */
+#[CoversClass(\OCA\Decidiq\Service\Pathway\MemberGroupChanges::class)]
 class MemberGroupChangesTest extends TestCase {
 
 	/**

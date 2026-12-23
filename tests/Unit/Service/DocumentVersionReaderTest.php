@@ -37,6 +37,9 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -44,13 +47,11 @@ use Psr\Log\NullLogger;
  * Knowing a file id opens nothing: a stored paper needs a readable object
  * that holds it. The paper lives in OpenRegister's own account, found
  * through the mounts Nextcloud knows for its id.
- *
- * @covers \OCA\Decidiq\Service\DocumentVersionReader
- * @covers \OCA\Decidiq\Service\PaperLocator
- * @covers \OCA\Decidiq\Service\AnnotationService::paperOf
- *
- * @uses \OCA\Decidiq\Exception\MissingObjectException
  */
+#[CoversClass(\OCA\Decidiq\Service\DocumentVersionReader::class)]
+#[CoversClass(\OCA\Decidiq\Service\PaperLocator::class)]
+#[CoversMethod(\OCA\Decidiq\Service\AnnotationService::class, 'paperOf')]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
 class DocumentVersionReaderTest extends TestCase {
 
 	private const ITEM = '11111111-2222-4333-8444-555555555555';
@@ -70,10 +71,10 @@ class DocumentVersionReaderTest extends TestCase {
 	 * @return DocumentVersionReader
 	 */
 	private function reader(?array $item, string $folder=self::ITEM, ?array &$reads=null): DocumentVersionReader {
-		$parent = $this->createMock(originalClassName: Folder::class);
+		$parent = $this->createMock(type: Folder::class);
 		$parent->method('getName')->willReturn($folder);
 
-		$paper = $this->createMock(originalClassName: File::class);
+		$paper = $this->createMock(type: File::class);
 		$paper->method('getMTime')->willReturn(1764000000);
 		$paper->method('getName')->willReturn('Raadsvoorstel.pdf');
 		$paper->method('getParent')->willReturn($parent);
@@ -82,24 +83,24 @@ class DocumentVersionReaderTest extends TestCase {
 
 		// The caller's own files do not hold the paper; OpenRegister's account
 		// does, and its storage is not set up until its folder is read.
-		$callerFolder = $this->createMock(originalClassName: Folder::class);
+		$callerFolder = $this->createMock(type: Folder::class);
 		$callerFolder->method('getFirstNodeById')->willReturn(null);
-		$storeFolder = $this->createMock(originalClassName: Folder::class);
+		$storeFolder = $this->createMock(type: Folder::class);
 		$storeFolder->method('getFirstNodeById')->willReturnMap([[self::PAPER, $paper]]);
 
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->willReturnMap([['openregister', $storeFolder], ['carol', $callerFolder], ['dave', $callerFolder]]);
 		$root->method('getFirstNodeById')->willReturn(null);
 		$root->method('get')->willThrowException(new NotFoundException('none'));
 
-		$account = $this->createMock(originalClassName: IUser::class);
+		$account = $this->createMock(type: IUser::class);
 		$account->method('getUID')->willReturn('openregister');
-		$mount = $this->createMock(originalClassName: ICachedMountInfo::class);
+		$mount = $this->createMock(type: ICachedMountInfo::class);
 		$mount->method('getUser')->willReturn($account);
-		$mounts = $this->createMock(originalClassName: IUserMountCache::class);
+		$mounts = $this->createMock(type: IUserMountCache::class);
 		$mounts->method('getMountsForFileId')->willReturnMap([[self::PAPER, null, [$mount]]]);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (...$args) use ($item, &$reads): ?ObjectEntityInterface {
 				$reads[] = ($args[1] ?? null)?->schema;
@@ -109,7 +110,7 @@ class DocumentVersionReaderTest extends TestCase {
 					throw new \RuntimeException('not allowed');
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('getObject')->willReturn($item);
 				return $entity;
 			}

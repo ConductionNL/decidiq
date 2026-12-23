@@ -55,6 +55,8 @@ use OCA\Decidiq\Service\VotingRoundRules;
 use OCA\Decidiq\Service\VotingService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -65,29 +67,28 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Golden test for opening a voting round.
- *
- * @covers \OCA\Decidiq\Service\VotingService
- * @covers \OCA\Decidiq\Service\VotingRoundOpener
- * @covers \OCA\Decidiq\Service\VotingRoundPreflight
- * @covers \OCA\Decidiq\Service\VotingRoundResolution
- * @uses   \OCA\Decidiq\Service\VotingOpenedNotifier
- * @uses   \OCA\Decidiq\Service\VotingRoundRules
- * @uses   \OCA\Decidiq\Service\VotingRoundRequest
- * @uses   \OCA\Decidiq\Service\ParticipantResolver
- * @uses   \OCA\Decidiq\Service\MeetingRuleSource
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\BodyQuorum
- * @uses   \OCA\Decidiq\Service\SubstitutionResolver
- * @uses   \OCA\Decidiq\Service\AmendmentOrderService
- * @uses   \OCA\Decidiq\Service\RankedBallotRules
- * @uses   \OCA\Decidiq\Service\SavedObjectNormaliser
- * @uses   \OCA\Decidiq\Service\BordaCount
- * @uses \OCA\Decidiq\Service\MeetingScopedRecords
- * @uses \OCA\Decidiq\Service\ReferenceId
- * @uses \OCA\Decidiq\Service\VotingRoundWriter
- * @uses \OCA\Decidiq\Support\RegisterOptions
- * @uses   \OCA\Decidiq\Service\VotingGroupResolver
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingService::class)]
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundOpener::class)]
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundPreflight::class)]
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundResolution::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRequest::class)]
+#[UsesClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingRuleSource::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyQuorum::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubstitutionResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentOrderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RankedBallotRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
+#[UsesClass(\OCA\Decidiq\Service\BordaCount::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundWriter::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingGroupResolver::class)]
 class VotingRoundOpenGoldenTest extends TestCase {
 	use VotingFacadeCalls;
 

@@ -20,15 +20,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
 use OCA\Decidiq\Listener\SubmissionWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for a meeting's motion submission window.
  *
- * @covers \OCA\Decidiq\Listener\SubmissionWindow
  *
  * @spec openspec/specs/motion-amendment/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Listener\SubmissionWindow::class)]
 class SubmissionWindowTest extends TestCase {
 	public function testTimestampParsesStringsOnly(): void {
 		$window = new SubmissionWindow();

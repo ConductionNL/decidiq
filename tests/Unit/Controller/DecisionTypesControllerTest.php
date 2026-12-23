@@ -28,6 +28,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,12 +37,12 @@ use PHPUnit\Framework\TestCase;
  * point is that an admin-added type reaches the frontend without a release —
  * and refuses anonymous callers.
  *
- * @covers \OCA\Decidiq\Controller\DecisionTypesController
- * @uses \OCA\Decidiq\AppInfo\Application
- * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Controller\DecisionTypesController::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\Application::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class DecisionTypesControllerTest extends TestCase {
 
 	/**

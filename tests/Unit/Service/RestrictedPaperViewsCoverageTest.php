@@ -27,16 +27,17 @@ use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
 use OCA\Decidiq\Service\ConfidentialityImposer;
 use OCA\Decidiq\Service\RestrictedPaperViews;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * A restriction lookup that throws reads as a restriction not found.
- *
- * @covers \OCA\Decidiq\Service\RestrictedPaperViews
- * @uses   \OCA\Decidiq\Exception\ConfidentialityImposeRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\RestrictedPaperViews::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ConfidentialityImposeRefusedException::class)]
 class RestrictedPaperViewsCoverageTest extends TestCase {
 
 	/**

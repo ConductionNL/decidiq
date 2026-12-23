@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\Decidiq\Service\OpenApprovalGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for OpenApprovalGuard.
- *
- * @covers \OCA\Decidiq\Service\OpenApprovalGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\OpenApprovalGuard::class)]
 class OpenApprovalGuardTest extends TestCase {
 
 	/**

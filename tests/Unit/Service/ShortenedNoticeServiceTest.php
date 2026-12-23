@@ -28,13 +28,13 @@ use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Service\ShortenedNoticeService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Extraordinary only, a configured body, the floor, and the reason.
- *
- * @covers \OCA\Decidiq\Service\ShortenedNoticeService
  */
+#[CoversClass(\OCA\Decidiq\Service\ShortenedNoticeService::class)]
 class ShortenedNoticeServiceTest extends TestCase {
 
 	/**

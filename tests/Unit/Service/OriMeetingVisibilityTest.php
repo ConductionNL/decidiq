@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\OriMeetingVisibility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,9 +56,8 @@ class OriMeetingVisibilityTest extends TestCase {
 	 * @param bool   $expected  Whether it is public
 	 *
 	 * @return void
-	 *
-	 * @dataProvider lifecycleProvider
 	 */
+	#[DataProvider('lifecycleProvider')]
 	public function testAPublicMeetingIsShownByItsLifecycle(string $lifecycle, bool $expected): void {
 		self::assertSame(expected: $expected, actual: OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => true, 'lifecycle' => $lifecycle]));
 	}//end testAPublicMeetingIsShownByItsLifecycle()

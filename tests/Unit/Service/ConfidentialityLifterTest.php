@@ -120,7 +120,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 * @return ConfidentialityLifter
 	 */
 	private function lifter(bool $authorised=true): ConfidentialityLifter {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null, bool $_rbac=true): ?ObjectEntity {
 				$schema        = (string)($options?->schema ?? '');
@@ -165,11 +165,11 @@ class ConfidentialityLifterTest extends TestCase {
 			}
 		);
 
-		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer = $this->createMock(type: ConfidentialityImposer::class);
 		$imposer->method('mayImpose')->willReturnCallback(
 			static fn (string $userId, string $bodyId): bool => $authorised && $bodyId === 'body-raad'
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-21T10:00:00+01:00'));
 
 		return new ConfidentialityLifter(objectService: $objects, imposer: $imposer, time: $time, logger: new NullLogger());

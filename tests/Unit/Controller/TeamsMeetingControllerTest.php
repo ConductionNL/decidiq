@@ -104,7 +104,7 @@ final class TeamsMeetingControllerTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-04-10T10:00:00+02:00'));
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => ($catalogue[$text] ?? $text));
 
 		return new TeamsMeetingController(

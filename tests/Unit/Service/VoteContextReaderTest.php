@@ -25,13 +25,13 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing link answers null, never a guess.
- *
- * @covers \OCA\Decidiq\Service\VoteContextReader
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteContextReader::class)]
 class VoteContextReaderTest extends TestCase {
 
 	/**
@@ -43,7 +43,7 @@ class VoteContextReaderTest extends TestCase {
 	 * @return VoteContextReader
 	 */
 	private function reader(array $objects, array $stages=[]): VoteContextReader {
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('find')->willReturnCallback(
 			function (int|string $id, ObjectFindOptions $options) use ($objects): ?ObjectEntityInterface {
 				if ($id === 'throws') {
@@ -71,7 +71,7 @@ class VoteContextReaderTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(array $data): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()

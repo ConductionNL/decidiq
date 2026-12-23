@@ -47,6 +47,7 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -59,15 +60,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for rendering OpenRegister's verklaring van vernietiging.
- *
- * @covers \OCA\Decidiq\Service\Records\DestructionCertificateRenderer
- * @covers \OCA\Decidiq\Service\Records\OpenRegisterArchive
- * @covers \OCA\Decidiq\Service\Records\ArchivistGuard
- * @uses   \OCA\Decidiq\Support\FilinqPdf
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Exception\DossierRefusedException
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\DestructionCertificateRenderer::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\OpenRegisterArchive::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\ArchivistGuard::class)]
+#[UsesClass(\OCA\Decidiq\Support\FilinqPdf::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 #[UsesClass(RegisterOptions::class)]
 class DestructionCertificateRendererTest extends TestCase {
 

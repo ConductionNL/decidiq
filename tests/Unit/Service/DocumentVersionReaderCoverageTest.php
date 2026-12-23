@@ -34,16 +34,16 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A file in the user's own files is labelled one past the versions
  * Nextcloud keeps of it.
- *
- * @covers \OCA\Decidiq\Service\DocumentVersionReader
- *
- * @uses \OCA\Decidiq\Exception\MissingObjectException
  */
+#[CoversClass(\OCA\Decidiq\Service\DocumentVersionReader::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
 class DocumentVersionReaderCoverageTest extends TestCase {
 
 	/**
@@ -57,11 +57,11 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	 * @return DocumentVersionReader
 	 */
 	private function reader(?Node $node, Node|\Throwable|null $versions=null, ?string &$asked=null, ?string $relative='/Raad/Nota.pdf'): DocumentVersionReader {
-		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder = $this->createMock(type: Folder::class);
 		$userFolder->method('getFirstNodeById')->with(5)->willReturn($node);
 		$userFolder->method('getRelativePath')->willReturn($relative);
 
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->with('carol')->willReturn($userFolder);
 		$root->method('get')->willReturnCallback(
 			static function (string $path) use ($versions, &$asked): Node {
@@ -80,8 +80,8 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 
 		return new DocumentVersionReader(
 			rootFolder: $root,
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			locator: $this->createMock(originalClassName: PaperLocator::class)
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
+			locator: $this->createMock(type: PaperLocator::class)
 		);
 	}//end reader()
 
@@ -94,10 +94,10 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	 * @return File
 	 */
 	private function file(string $internal, bool $owned=true): File {
-		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner = $this->createMock(type: IUser::class);
 		$owner->method('getUID')->willReturn('carol');
 
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getMTime')->willReturn(1765000000);
 		$file->method('getName')->willReturn('Nota.pdf');
 		$file->method('getPath')->willReturn('/carol/files' . substr($internal, 5));
@@ -115,7 +115,7 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	 * @return Node
 	 */
 	private function named(string $name): Node {
-		$node = $this->createMock(originalClassName: Node::class);
+		$node = $this->createMock(type: Node::class);
 		$node->method('getName')->willReturn($name);
 		return $node;
 	}//end named()
@@ -144,7 +144,7 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOwnFileIsLabelledPastItsStoredVersions(): void {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getDirectoryListing')->willReturn(
 			[$this->named(name: 'Nota.pdf.v1700000000'), $this->named(name: 'Nota.pdf.v1710000000'), $this->named(name: 'Andere.pdf.v1700000000'), $this->named(name: 'Nota.pdf.vX')]
 		);
@@ -166,7 +166,7 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARootFileLooksInTheVersionsRoot(): void {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getDirectoryListing')->willReturn([$this->named(name: 'Nota.pdf.v1')]);
 
 		$asked   = null;
@@ -186,7 +186,7 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	public function testWithoutStoredVersionsTheLabelIsV1(): void {
 		$cases = [
 			[$this->file(internal: 'files/Raad/Nota.pdf'), null],
-			[$this->file(internal: 'files/Raad/Nota.pdf'), $this->createMock(originalClassName: File::class)],
+			[$this->file(internal: 'files/Raad/Nota.pdf'), $this->createMock(type: File::class)],
 			[$this->file(internal: 'files/Raad/Nota.pdf', owned: false), null],
 			[$this->file(internal: 'appdata/Nota.pdf'), null],
 		];
@@ -205,11 +205,11 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFolderOrUnreadableFileIsMissing(): void {
-		$unreadable = $this->createMock(originalClassName: File::class);
+		$unreadable = $this->createMock(type: File::class);
 		$unreadable->method('isReadable')->willReturn(false);
 		$unreadable->method('getPath')->willReturn('/carol/files/x');
 
-		foreach ([$this->createMock(originalClassName: Folder::class), $unreadable] as $node) {
+		foreach ([$this->createMock(type: Folder::class), $unreadable] as $node) {
 			try {
 				$this->reader(node: $node)->current(userId: 'carol', fileId: 5);
 				self::fail(message: 'Expected a missing document');
@@ -236,15 +236,15 @@ class DocumentVersionReaderCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserWithoutAFolderFallsThroughToThePaperRoute(): void {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->expects($this->once())->method('getUserFolder')->willThrowException(new NotFoundException('no user'));
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('find');
 
 		$reader = new DocumentVersionReader(
 			rootFolder: $root,
 			objectService: $objects,
-			locator: $this->createMock(originalClassName: PaperLocator::class)
+			locator: $this->createMock(type: PaperLocator::class)
 		);
 
 		$this->expectException(MissingObjectException::class);

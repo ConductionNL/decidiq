@@ -24,6 +24,8 @@ use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
@@ -31,11 +33,10 @@ use RuntimeException;
 /**
  * Pins the `API-Version` header, the deprecation of unversioned paths and the
  * problem details shape of API errors.
- *
- * @covers \OCA\Decidiq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Decidiq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Decidiq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Decidiq\Middleware\ApiContractMiddleware::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**
@@ -48,10 +49,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(string|false $path, Response $response, ?string $requestUri = null): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn($requestUri ?? '/index.php'.(string) $path.'?q=1');
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -336,10 +337,10 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return ApiContractMiddleware The middleware.
 	 */
 	private function middlewareFor(string $path): ApiContractMiddleware {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn('/index.php'.$path);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		return new ApiContractMiddleware(request: $request, appManager: $appManager);

@@ -40,20 +40,22 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for setting one dossier's Selectielijst category.
- *
- * @covers \OCA\Decidiq\Service\Records\DossierCategory
- * @uses   \OCA\Decidiq\Service\Records\SelectionCategoryReader
- * @uses   \OCA\Decidiq\Service\Records\ArchivistGuard
- * @uses   \OCA\Decidiq\Exception\DossierRefusedException
- * @uses   \OCA\Decidiq\Exception\AccessDeniedException
- * @uses   \OCA\Decidiq\Exception\MissingObjectException
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\DossierCategory::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\SelectionCategoryReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\ArchivistGuard::class)]
+#[UsesClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessDeniedException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
 class DossierCategoryTest extends TestCase {
 
 	private const DOSSIER = 'dossier-uuid-1';
@@ -237,9 +239,8 @@ class DossierCategoryTest extends TestCase {
 	 * @param string $list The list property
 	 *
 	 * @return void
-	 *
-	 * @dataProvider lists
 	 */
+	#[DataProvider('lists')]
 	public function testADossierOnAListKeepsItsCategory(string $list): void {
 		$this->stored[$list] = 'list-uuid';
 
