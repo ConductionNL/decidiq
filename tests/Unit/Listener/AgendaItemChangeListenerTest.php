@@ -28,6 +28,7 @@ use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Decidiq\Service\AgendaService;
 use OCA\Decidiq\Service\ListenerSchemaResolver;
 use OCA\Decidiq\Service\SystemWhenNobodySignedIn;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -207,6 +208,7 @@ class AgendaItemChangeListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
 			self::assertContains([$event, AgendaItemChangeListener::class], $subscribed, $event);

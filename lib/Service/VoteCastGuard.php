@@ -232,28 +232,15 @@ class VoteCastGuard {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function assertNotAlreadyRegistered(string $votingRoundId, string $delegatorId, bool $isSecret): void {
-		if ($this->proxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId, isSecret: $isSecret) === true) {
+		$registered = match ($isSecret) {
+			true => $this->secretProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId),
+			false => $this->openProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId),
+		};
+		if ($registered === true) {
 			throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
 		}
 
 	}//end assertNotAlreadyRegistered()
-
-	/**
-	 * Whether a proxy vote for this delegator exists in the round, looked up the way the ballot type requires.
-	 *
-	 * @param string $votingRoundId The voting round UUID
-	 * @param string $delegatorId   The claimed delegator UUID
-	 * @param bool   $isSecret      Whether the round is a secret ballot
-	 *
-	 * @return bool True when a proxy vote is already registered.
-	 */
-	private function proxyRegistered(string $votingRoundId, string $delegatorId, bool $isSecret): bool {
-		if ($isSecret === true) {
-			return $this->secretProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId);
-		}
-
-		return $this->openProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId);
-	}//end proxyRegistered()
 
 	/**
 	 * Whether a secret-ballot proxy vote for this delegator token exists in the round.
