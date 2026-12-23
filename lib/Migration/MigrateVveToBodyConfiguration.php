@@ -25,14 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -40,7 +36,7 @@ use Throwable;
  *
  * @spec openspec/specs/generic-body-configuration/spec.md
  */
-class MigrateVveToBodyConfiguration implements IRepairStep {
+class MigrateVveToBodyConfiguration extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -65,35 +61,6 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 	private const TARGET_SCHEMA = 'body-governance-configuration';
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
@@ -107,27 +74,6 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`, so
-	 * every failure here is logged and reported, never raised. That is also why
-	 * this migration must be verifiable WITHOUT running it — see the
-	 * setSchema-slug guard in RegisterJsonTest, which exists because exactly this
-	 * shape hid a slug typo for the life of another repair step.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/generic-body-configuration/spec.md#requirement-existing-configurations-are-carried-across
-	 */
-	#[Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
-
-	/**
 	 * Copy every legacy configuration, inside the caller's system scope.
 	 *
 	 * @param object  $objectService The OR ObjectService.
@@ -137,7 +83,8 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 	 *
 	 * @spec openspec/specs/generic-body-configuration/spec.md#requirement-existing-configurations-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$migrated = 0;
 		$skipped  = 0;
 
@@ -272,15 +219,7 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 	private function mapConfiguration(string $body, array $source): array {
 		$payload = ['governanceBody' => $body];
 
-		$deed = trim((string)($source['deedOfDivisionDocument'] ?? ''));
-		if ($deed !== '') {
-			$payload['constitutiveDocument'] = $deed;
-		}
-
-		$version = trim((string)($source['modelReglementVersion'] ?? ''));
-		if ($version !== '') {
-			$payload['regulationVersion'] = $version;
-		}
+		$payload += $this->textFields(source: $source);
 
 		$denominator = ($source['fractionDenominator'] ?? null);
 		if (is_numeric($denominator) === true) {
@@ -289,32 +228,58 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 
 		$overrides = ($source['majorityOverrides'] ?? null);
 		if (is_array($overrides) === true && $overrides !== []) {
-			$payload['majorityOverrides'] = array_map(
-				static function (mixed $entry): mixed {
-					if (is_array($entry) === false) {
-						return $entry;
-					}
-
-					// `decisionCategory` was the VvE enum; `templateCategory` is
-					// the generic key. unified-decision-templates already added
-					// the latter alongside, so a row may carry either.
-					if (isset($entry['templateCategory']) === false && isset($entry['decisionCategory']) === true) {
-						$entry['templateCategory'] = $entry['decisionCategory'];
-					}
-
-					unset($entry['decisionCategory']);
-
-					// A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR. The legacy
-					// rows carry `quorumFraction: null`, and saveObject() rejects
-					// it with "should be type 'string' but is 'null'" rather than
-					// treating it as unset. Measured on a live instance.
-					return array_filter($entry, static fn (mixed $v): bool => $v !== null);
-				},
-				$overrides
-			);
+			$payload['majorityOverrides'] = array_map($this->mapOverride(...), $overrides);
 		}
 
 		return $payload;
 
 	}//end mapConfiguration()
+
+	/**
+	 * Map one majority override onto the generic vocabulary.
+	 *
+	 * `decisionCategory` was the VvE enum; `templateCategory` is the generic key.
+	 * unified-decision-templates already added the latter alongside, so a row may
+	 * carry either.
+	 *
+	 * A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR. The legacy rows carry
+	 * `quorumFraction: null`, and saveObject() rejects it with "should be type
+	 * 'string' but is 'null'" rather than treating it as unset. Measured on a live
+	 * instance.
+	 *
+	 * @param mixed $entry One override as the legacy row holds it.
+	 *
+	 * @return mixed The override, on the generic vocabulary and without nulls.
+	 */
+	private function mapOverride(mixed $entry): mixed {
+		if (is_array($entry) === false) {
+			return $entry;
+		}
+
+		if (isset($entry['templateCategory']) === false && isset($entry['decisionCategory']) === true) {
+			$entry['templateCategory'] = $entry['decisionCategory'];
+		}
+
+		unset($entry['decisionCategory']);
+
+		return array_filter($entry, static fn (mixed $v): bool => $v !== null);
+
+	}//end mapOverride()
+
+	/**
+	 * The two text facts that survive the rename, left out when blank.
+	 *
+	 * @param array<string,mixed> $source The legacy row.
+	 *
+	 * @return array<string,string> The non-blank text properties, on the generic keys.
+	 */
+	private function textFields(array $source): array {
+		$fields = [
+			'constitutiveDocument' => trim((string)($source['deedOfDivisionDocument'] ?? '')),
+			'regulationVersion'    => trim((string)($source['modelReglementVersion'] ?? '')),
+		];
+
+		return array_filter($fields, static fn (string $text): bool => $text !== '');
+
+	}//end textFields()
 }//end class

@@ -41,6 +41,22 @@ use RuntimeException;
  */
 class ApprovalRouteStepMapper {
 	/**
+	 * The text fields a step may declare, in the order the stage carries them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TEXT_STEP_FIELDS = [
+		'actorRule',
+		'actorRuleSubject',
+		'onSilence',
+		'thresholdKind',
+		'stepKind',
+		'committeeBody',
+		'nominationGroup',
+		'nominatedBy',
+	];
+
+	/**
 	 * The route key the approvers a requester named travel under, keyed by step order.
 	 *
 	 * @var string
@@ -107,19 +123,7 @@ class ApprovalRouteStepMapper {
 	 * @spec openspec/specs/parafering-route-runtime/spec.md
 	 */
 	public function orderedSteps(array $route): array {
-		$steps = ($route['steps'] ?? []);
-		if (is_string($steps) === true) {
-			$decoded = json_decode($steps, true);
-			if (is_array($decoded) === false) {
-				return [];
-			}
-
-			$steps = $decoded;
-		}
-
-		if (is_array($steps) === false) {
-			return [];
-		}
+		$steps = self::rawSteps(steps: ($route['steps'] ?? []));
 
 		$list = [];
 		foreach ($steps as $step) {
@@ -132,6 +136,25 @@ class ApprovalRouteStepMapper {
 
 		return $list;
 	}//end orderedSteps()
+
+	/**
+	 * A route's steps as a list, decoded when stored as JSON; empty when they are neither.
+	 *
+	 * @param mixed $steps The route's steps as stored.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function rawSteps(mixed $steps): array {
+		if (is_string($steps) === true) {
+			$steps = json_decode($steps, true);
+		}
+
+		if (is_array($steps) === false) {
+			return [];
+		}
+
+		return $steps;
+	}//end rawSteps()
 
 	/**
 	 * The sequence a step's stage carries: the step's own order.
@@ -288,15 +311,41 @@ class ApprovalRouteStepMapper {
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
 	 */
 	public function declaredStepFields(array $step): array {
-		$fields = [];
+		return self::textFields(step: $step, keys: self::TEXT_STEP_FIELDS)
+			+ self::numberFields(step: $step)
+			+ self::basisField(step: $step)
+			+ self::textFields(step: $step, keys: ['dueAt']);
+	}//end declaredStepFields()
 
-		foreach (['actorRule', 'actorRuleSubject', 'onSilence', 'thresholdKind', 'stepKind', 'committeeBody', 'nominationGroup', 'nominatedBy'] as $key) {
+	/**
+	 * The named text fields a step declares, trimmed; blank ones are left out.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 * @param array<int, string>   $keys The fields to read, in order.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function textFields(array $step, array $keys): array {
+		$fields = [];
+		foreach ($keys as $key) {
 			$value = trim((string)($step[$key] ?? ''));
 			if ($value !== '') {
 				$fields[$key] = $value;
 			}
 		}
 
+		return $fields;
+	}//end textFields()
+
+	/**
+	 * The numeric fields a step declares, as numbers; non-numeric ones are left out.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return array<string, float>
+	 */
+	private static function numberFields(array $step): array {
+		$fields = [];
 		foreach (['askSubstituteAfter', 'thresholdValue'] as $key) {
 			$number = ($step[$key] ?? null);
 			if (is_numeric($number) === true) {
@@ -304,27 +353,36 @@ class ApprovalRouteStepMapper {
 			}
 		}
 
-		// An EMPTY basis is not the same as no basis: an empty one never
-		// withdraws anything, which is what keeps staleness opt-in, so an empty
-		// array is dropped here and the stage carries nothing rather than a
-		// basis that reads as declared-and-empty.
+		return $fields;
+	}//end numberFields()
+
+	/**
+	 * The step's approval basis, its blank paths left out.
+	 *
+	 * An EMPTY basis is not the same as no basis: an empty one never
+	 * withdraws anything, which is what keeps staleness opt-in, so an empty
+	 * array is dropped here and the stage carries nothing rather than a
+	 * basis that reads as declared-and-empty.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return array{approvalBasis?: array<int, string>}
+	 */
+	private static function basisField(array $step): array {
 		$basis = ($step['approvalBasis'] ?? null);
-		if (is_array($basis) === true && $basis !== []) {
-			$fields['approvalBasis'] = array_values(
+		if (is_array($basis) === false || $basis === []) {
+			return [];
+		}
+
+		return [
+			'approvalBasis' => array_values(
 				array_filter(
 					array_map(static fn (mixed $path): string => trim((string)$path), $basis),
 					static fn (string $path): bool => ($path !== '')
 				)
-			);
-		}
-
-		$dueAt = trim((string)($step['dueAt'] ?? ''));
-		if ($dueAt !== '') {
-			$fields['dueAt'] = $dueAt;
-		}
-
-		return $fields;
-	}//end declaredStepFields()
+			),
+		];
+	}//end basisField()
 
 	/**
 	 * The people an ad-hoc route's steps name, in step order.
@@ -343,21 +401,20 @@ class ApprovalRouteStepMapper {
 
 		usort(
 			$steps,
-			static function (mixed $first, mixed $second): int {
-				$orderOfFirst = 0;
-				if (is_array($first) === true) {
-					$orderOfFirst = (int)($first['order'] ?? 0);
-				}
-
-				$orderOfSecond = 0;
-				if (is_array($second) === true) {
-					$orderOfSecond = (int)($second['order'] ?? 0);
-				}
-
-				return ($orderOfFirst <=> $orderOfSecond);
-			}
+			static fn(mixed $first, mixed $second): int => (self::orderOf(step: $first) <=> self::orderOf(step: $second))
 		);
 
+		return $this->namedActors(steps: $steps);
+	}//end actorsOf()
+
+	/**
+	 * The non-empty actors the steps name, in the order given.
+	 *
+	 * @param array<int|string, mixed> $steps The steps.
+	 *
+	 * @return array<int, string> The actors.
+	 */
+	private function namedActors(array $steps): array {
 		$actors = [];
 		foreach ($steps as $step) {
 			if (is_array($step) === true && trim((string)($step['actor'] ?? '')) !== '') {
@@ -366,6 +423,21 @@ class ApprovalRouteStepMapper {
 		}
 
 		return $actors;
-	}//end actorsOf()
+	}//end namedActors()
+
+	/**
+	 * The order a step declares, 0 when it declares none.
+	 *
+	 * @param mixed $step One step of an ad-hoc route.
+	 *
+	 * @return int The order.
+	 */
+	private static function orderOf(mixed $step): int {
+		if (is_array($step) === false) {
+			return 0;
+		}
+
+		return (int)($step['order'] ?? 0);
+	}//end orderOf()
 
 }//end class

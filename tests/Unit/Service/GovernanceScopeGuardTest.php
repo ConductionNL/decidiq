@@ -259,6 +259,9 @@ class GovernanceScopeGuardTest extends TestCase {
 			'meet-nobody' => ['id' => 'meet-nobody', 'governanceBody' => ''],
 			'meet-obj' => ['id' => 'meet-obj', 'relations' => ['GovernanceBody' => ['id' => 'body-9']]],
 			'dec-obj' => ['id' => 'dec-obj', 'meeting' => ['id' => 'meet-obj']],
+			// An empty or numeric relation falls through to the direct property.
+			'meet-fallback' => ['id' => 'meet-fallback', 'relations' => ['GovernanceBody' => ''], 'governanceBody' => 'body-9'],
+			'meet-numeric' => ['id' => 'meet-numeric', 'relations' => ['GovernanceBody' => 42], 'governanceBody' => 'body-9'],
 		];
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
@@ -297,7 +300,42 @@ class GovernanceScopeGuardTest extends TestCase {
 		$this->assertTrue($guard->isSignatoryForMinutes('alice', 'min-list'));
 		$this->assertTrue($guard->isSignatoryForSubject('alice', 'decision', 'dec-obj'));
 		$this->assertTrue($guard->isSignatoryForSubject('alice', 'meeting', 'meet-obj'));
+		$this->assertTrue($guard->isSignatoryForSubject('alice', 'meeting', 'meet-fallback'));
+		$this->assertTrue($guard->isSignatoryForSubject('alice', 'meeting', 'meet-numeric'));
 	}//end testUnresolvableLinksDenyAndRelationShapesResolve()
+
+	/**
+	 * A blank actor or subject reads nothing, and a decision without a meeting
+	 * reads only the decision: no lookup by an empty or missing id.
+	 *
+	 * @return void
+	 */
+	public function testBlankArgumentsAndAMissingMeetingReadNothingFurther(): void {
+		$found = [];
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willReturnCallback(
+			function (mixed $id) use (&$found): ?ObjectEntity {
+				$found[] = $id;
+				if ($id !== 'dec-nomeeting') {
+					return null;
+				}
+
+				$entity = $this->createMock(ObjectEntity::class);
+				$entity->method('jsonSerialize')->willReturn(['id' => 'dec-nomeeting']);
+				return $entity;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$guard = new GovernanceScopeGuard($this->createMock(IGroupManager::class), $logger, objectService: $objectService);
+
+		$this->assertFalse($guard->isSignatoryForSubject('', 'meeting', 'meet-1'));
+		$this->assertFalse($guard->isSignatoryForSubject('alice', 'decision', ''));
+		$this->assertSame([], $found);
+
+		$this->assertFalse($guard->isSignatoryForSubject('alice', 'decision', 'dec-nomeeting'));
+		$this->assertSame(['dec-nomeeting'], $found);
+	}//end testBlankArgumentsAndAMissingMeetingReadNothingFurther()
 
 	/**
 	 * An OpenRegister error while resolving a subject denies and is logged.

@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -46,6 +47,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
  */
 class UrgentRatificationService {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The register every object lives in.
@@ -72,18 +75,6 @@ class UrgentRatificationService {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Append the ratifying stage for an urgent decision and place it on the agenda.
@@ -115,29 +106,15 @@ class UrgentRatificationService {
 			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
 		}
 
-		$stages = $this->rows(
-			result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
-		);
-		$last   = 0;
-		foreach ($stages as $stage) {
-			if (($stage['stageType'] ?? '') === 'ratifying') {
-				return ['stage' => $stage, 'agendaItem' => null, 'meeting' => null];
-			}
-
-			$last = max($last, (int)($stage['sequence'] ?? 0));
+		$stages = $this->stagesOf(objectService: $objectService, decisionId: $decisionId);
+		if ($stages['ratifying'] !== null) {
+			return ['stage' => $stages['ratifying'], 'agendaItem' => null, 'meeting' => null];
 		}
 
-		$stage = $this->save(objectService: $objectService, schema: 'decision-stage', object: [
-			'decision'          => $decisionId,
-			'sequence'          => ($last + 1),
-			'stageType'         => 'ratifying',
-			'status'            => 'pending',
-			'mandatory'         => true,
-			'decisionMakerType' => 'body',
-			'assignedBody'      => $body,
-			'label'             => 'Ratification',
-			'placementPending'  => true,
-		]);
+		$stage = $this->saveRatifyingStage(
+			objectService: $objectService,
+			placement: ['decision' => $decisionId, 'body' => $body, 'sequence' => ($stages['last'] + 1)]
+		);
 
 		$meeting = $this->nextRegularMeeting(objectService: $objectService, bodyId: $body);
 		if ($meeting === null) {
@@ -146,6 +123,70 @@ class UrgentRatificationService {
 
 		return $this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
 	}//end appendRatification()
+
+	/**
+	 * Scan the stages a decision already has.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return array{ratifying: array<string, mixed>|null, last: int} The ratifying stage, if any, and the last sequence.
+	 */
+	private function stagesOf(object $objectService, string $decisionId): array {
+		return self::stageScan(
+			stages: $this->rows(
+				result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
+			)
+		);
+
+	}//end stagesOf()
+
+	/**
+	 * Save a pending, mandatory ratifying stage for the body, awaiting placement.
+	 *
+	 * @param object                                                $objectService OpenRegister's object service.
+	 * @param array{decision: string, body: string, sequence: int} $placement     The decision, ratifying body and stage sequence.
+	 *
+	 * @return array<string, mixed> The saved stage.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function saveRatifyingStage(object $objectService, array $placement): array {
+		return $this->save(objectService: $objectService, schema: 'decision-stage', object: [
+			'decision'          => $placement['decision'],
+			'sequence'          => $placement['sequence'],
+			'stageType'         => 'ratifying',
+			'status'            => 'pending',
+			'mandatory'         => true,
+			'decisionMakerType' => 'body',
+			'assignedBody'      => $placement['body'],
+			'label'             => 'Ratification',
+			'placementPending'  => true,
+		]);
+
+	}//end saveRatifyingStage()
+
+	/**
+	 * A decision's ratifying stage if it has one, and the highest sequence among its stages.
+	 *
+	 * @param array<int, array<string, mixed>> $stages The decision's stages.
+	 *
+	 * @return array{ratifying: array<string, mixed>|null, last: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
+	 */
+	private static function stageScan(array $stages): array {
+		$last = 0;
+		foreach ($stages as $stage) {
+			if (($stage['stageType'] ?? '') === 'ratifying') {
+				return ['ratifying' => $stage, 'last' => $last];
+			}
+
+			$last = max($last, (int)($stage['sequence'] ?? 0));
+		}
+
+		return ['ratifying' => null, 'last' => $last];
+	}//end stageScan()
 
 	/**
 	 * Place every pending ratification of a meeting's body on that meeting.
@@ -175,16 +216,11 @@ class UrgentRatificationService {
 
 		$placed = 0;
 		foreach ($pending as $stage) {
-			if (($stage['placementPending'] ?? false) !== true || ($stage['status'] ?? 'pending') !== 'pending') {
+			if ($this->awaitsPlacement(stage: $stage) === false) {
 				continue;
 			}
 
-			$decisionId = self::refOf(value: ($stage['decision'] ?? null));
-			$decision   = null;
-			if ($decisionId !== '') {
-				$decision = $this->find(objectService: $objectService, schema: 'decision', id: $decisionId);
-			}
-
+			$decision = $this->decisionOfStage(objectService: $objectService, stage: $stage);
 			if ($decision === null) {
 				continue;
 			}
@@ -195,6 +231,34 @@ class UrgentRatificationService {
 
 		return $placed;
 	}//end placePending()
+
+	/**
+	 * Whether a ratifying stage still waits to be placed on a meeting.
+	 *
+	 * @param array<string, mixed> $stage The decision stage.
+	 *
+	 * @return bool
+	 */
+	private function awaitsPlacement(array $stage): bool {
+		return ($stage['placementPending'] ?? false) === true && ($stage['status'] ?? 'pending') === 'pending';
+	}//end awaitsPlacement()
+
+	/**
+	 * The decision a stage belongs to, or null when it names none or it is gone.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $stage         The decision stage.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function decisionOfStage(object $objectService, array $stage): ?array {
+		$decisionId = self::refOf(value: ($stage['decision'] ?? null));
+		if ($decisionId === '') {
+			return null;
+		}
+
+		return $this->find(objectService: $objectService, schema: 'decision', id: $decisionId);
+	}//end decisionOfStage()
 
 	/**
 	 * The ratifying body's next regular meeting that is still open, or null.

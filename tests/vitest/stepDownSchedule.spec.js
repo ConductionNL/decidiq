@@ -149,6 +149,12 @@ describe('stepDownLines (REQ-TOS-002)', () => {
 		])
 	})
 
+	it('includes a term ending exactly at the window end', () => {
+		const until = new Date('2027-01-01T00:00:00').getTime()
+
+		expect(schedule(until).map((line) => line.objectId)).toEqual(['h-lars'])
+	})
+
 	it('orders equal end dates by name', () => {
 		const lines = stepDownLines(
 			{

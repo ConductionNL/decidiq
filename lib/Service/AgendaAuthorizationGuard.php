@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
@@ -62,6 +63,8 @@ use Override;
  *   express.
  */
 class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
+	use TranslatesText;
+
 	/**
 	 * Construct the AgendaAuthorizationGuard.
 	 *
@@ -81,17 +84,6 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Verify a user is authenticated.

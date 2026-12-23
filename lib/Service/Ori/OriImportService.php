@@ -832,6 +832,17 @@ class OriImportService implements OriImportServiceInterface {
 			return 'agenda item ' . json_encode($vote['agendaItem']) . ' does not exist';
 		}
 
+		return self::voteContentRefusal(vote: $vote);
+	}//end voteRefusal()
+
+	/**
+	 * Why the type or result of a source vote cannot be imported, or null when they can.
+	 *
+	 * @param array<string, mixed> $vote The source vote, read.
+	 *
+	 * @return string|null The problem to report.
+	 */
+	private static function voteContentRefusal(array $vote): ?string {
 		if ($vote['decisionType'] === null) {
 			return 'unknown type ' . json_encode($vote['typeSource']);
 		}
@@ -841,7 +852,7 @@ class OriImportService implements OriImportServiceInterface {
 		}
 
 		return null;
-	}//end voteRefusal()
+	}//end voteContentRefusal()
 
 	/**
 	 * Party results as recorded: the party's body when it is known, else its name as given.

@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use Exception;
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
 use OCA\Decidiq\Kernel\Contracts\SpeakingRequestServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -45,6 +46,8 @@ use Override;
  * Checks a request against the body's speaking policy and moderates it.
  */
 class SpeakingRequestService implements SpeakingRequestServiceInterface {
+	use TranslatesText;
+
 
 	private const REGISTER = 'decidiq';
 
@@ -77,17 +80,6 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	) {
 		$this->policies = new SpeakingPolicyRules(objectService: $objectService, time: $time, l10n: $l10n);
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * The internal agenda view of a meeting's speaking requests: per agenda
@@ -263,15 +255,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		$policy    = $this->policies->policyOf(bodyId: $bodyId);
 		$itemId    = $this->checkAgendaItem(policy: $policy, meetingId: $meetingId, itemId: trim((string)($input['agendaItem'] ?? '')));
 
-		$topic = $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS);
-		if (trim((string)($topic['speakerName'] ?? '')) === '' || trim((string)($topic['topicText'] ?? '')) === '') {
-			throw new SpeakingRequestRefusedException(
-				message: $this->translate(text: 'A speaking request needs the speaker\'s name and the topic.'),
-				status: 400
-			);
-		}
-
-		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->policies->defaultMinutes(policy: $policy));
+		$topic = $this->requireTopic(topic: $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS), policy: $policy);
 
 		$late = $this->policies->deadlinePassed(meeting: $meeting, policy: $policy);
 		if ($late === true && $deadline === RegistrationDeadline::Enforced) {
@@ -288,16 +272,53 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 			'contactDetails' => $this->pick(value: ($input['contactDetails'] ?? []), keys: self::CONTACT_KEYS),
 			'lifecycle'      => 'registered',
 		];
-		if ($itemId !== null) {
-			$request['agendaItem'] = $itemId;
-		}
-
-		if ($late === true) {
-			$request['registeredAfterDeadline'] = true;
-		}
+		$request += $this->optionalFlags(itemId: $itemId, late: $late);
 
 		return $this->write(request: $request);
 	}//end register()
+
+	/**
+	 * The topic with its speaking time filled in; refuses a topic without speaker or text.
+	 *
+	 * @param array<string, mixed> $topic  The picked topic fields.
+	 * @param array<string, mixed> $policy The body's policy.
+	 *
+	 * @return array<string, mixed> The topic.
+	 *
+	 * @throws SpeakingRequestRefusedException When the speaker's name or the topic is missing.
+	 */
+	private function requireTopic(array $topic, array $policy): array {
+		if (trim((string)($topic['speakerName'] ?? '')) === '' || trim((string)($topic['topicText'] ?? '')) === '') {
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'A speaking request needs the speaker\'s name and the topic.'),
+				status: 400
+			);
+		}
+
+		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->policies->defaultMinutes(policy: $policy));
+		return $topic;
+	}//end requireTopic()
+
+	/**
+	 * The request fields that are only set when they apply.
+	 *
+	 * @param string|null $itemId The agenda item, if any.
+	 * @param bool        $late   Whether it registered after the deadline.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function optionalFlags(?string $itemId, bool $late): array {
+		$flags = [];
+		if ($itemId !== null) {
+			$flags['agendaItem'] = $itemId;
+		}
+
+		if ($late === true) {
+			$flags['registeredAfterDeadline'] = true;
+		}
+
+		return $flags;
+	}//end optionalFlags()
 
 	/**
 	 * Approve a registered request with a speaking time and a place in the order.
@@ -315,9 +336,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	#[Override]
 	public function approve(string $requestId, ?int $minutes=null, ?int $position=null): array {
 		$request = $this->requireRegistered(requestId: $requestId);
-		if (($minutes !== null && $minutes < 1) || ($position !== null && $position < 1)) {
-			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking time and order must be at least 1.'), status: 400);
-		}
+		$this->assertAtLeastOne(minutes: $minutes, position: $position);
 
 		$policy = $this->policies->findPolicy(bodyId: (string)($request['governanceBody'] ?? ''));
 
@@ -327,6 +346,33 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		return $this->write(request: $request);
 	}//end approve()
+
+	/**
+	 * Refuse a speaking time or order below 1, when given.
+	 *
+	 * @param int|null $minutes  The allotted minutes, or null.
+	 * @param int|null $position The place in the order, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws SpeakingRequestRefusedException 400 when either is below 1.
+	 */
+	private function assertAtLeastOne(?int $minutes, ?int $position): void {
+		if (self::isBelowOne(value: $minutes) === true || self::isBelowOne(value: $position) === true) {
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking time and order must be at least 1.'), status: 400);
+		}
+	}//end assertAtLeastOne()
+
+	/**
+	 * Whether a value is given and below 1.
+	 *
+	 * @param int|null $value The value, or null.
+	 *
+	 * @return bool
+	 */
+	private static function isBelowOne(?int $value): bool {
+		return $value !== null && $value < 1;
+	}//end isBelowOne()
 
 	/**
 	 * Reject a registered request with a reason.
@@ -416,14 +462,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 */
 	private function checkAgendaItem(array $policy, string $meetingId, string $itemId): ?string {
 		if (($policy['level'] ?? 'agenda-item') === 'meeting') {
-			if ($itemId !== '') {
-				throw new SpeakingRequestRefusedException(
-					message: 'This body takes requests to speak at the meeting as a whole, not on one agenda item.',
-					status: 400
-				);
-			}
-
-			return null;
+			return $this->meetingLevelItem(itemId: $itemId);
 		}
 
 		if ($itemId === '') {
@@ -433,8 +472,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 			);
 		}
 
-		$item = $this->read(schema: 'agenda-item', id: $itemId);
-		if ($item === null || (string)($item['meeting'] ?? '') !== $meetingId) {
+		if ($this->itemOnMeeting(itemId: $itemId, meetingId: $meetingId) === false) {
 			throw new SpeakingRequestRefusedException(
 				message: $this->translate(text: 'The agenda item is not on this meeting\'s agenda.'),
 				status: 400
@@ -443,6 +481,43 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		return $itemId;
 	}//end checkAgendaItem()
+
+	/**
+	 * Whether the agenda item exists and is on the meeting.
+	 *
+	 * @param string $itemId    The agenda item id
+	 * @param string $meetingId The meeting id
+	 *
+	 * @return bool
+	 */
+	private function itemOnMeeting(string $itemId, string $meetingId): bool {
+		$item = $this->read(schema: 'agenda-item', id: $itemId);
+		if ($item === null) {
+			return false;
+		}
+
+		return (string)($item['meeting'] ?? '') === $meetingId;
+	}//end itemOnMeeting()
+
+	/**
+	 * Refuse an agenda item on a body that takes requests at the meeting level.
+	 *
+	 * @param string $itemId The agenda item id the request names
+	 *
+	 * @return null Always null: the request is for the meeting as a whole
+	 *
+	 * @throws SpeakingRequestRefusedException When the request names an agenda item
+	 */
+	private function meetingLevelItem(string $itemId): ?string {
+		if ($itemId !== '') {
+			throw new SpeakingRequestRefusedException(
+				message: 'This body takes requests to speak at the meeting as a whole, not on one agenda item.',
+				status: 400
+			);
+		}
+
+		return null;
+	}//end meetingLevelItem()
 
 	/**
 	 * A registered request, or a refusal naming why it cannot be moderated.

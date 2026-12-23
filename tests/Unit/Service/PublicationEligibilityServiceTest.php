@@ -194,8 +194,22 @@ class PublicationEligibilityServiceTest extends TestCase {
 	public function testConfidentialResolutionDenied(): void {
 		$service = $this->makeService([]);
 		$this->assertTrue($service->isDeniedType('decision', ['decisionType' => 'resolution', 'confidentiality' => 'confidential']));
+		$this->assertTrue($service->isDeniedType('decision', ['decisionType' => 'resolution', 'classification' => 'Restricted']));
+		$this->assertTrue($service->isDeniedType('decision', ['decisionType' => 'resolution', 'confidentiality' => 'secret']));
+		$this->assertFalse($service->isDeniedType('decision', ['decisionType' => 'resolution', 'confidentiality' => 'public']));
+		$this->assertFalse($service->isDeniedType('decision', ['decisionType' => 'motion', 'confidentiality' => 'confidential']));
 
 	}//end testConfidentialResolutionDenied()
+
+	/**
+	 * The schema slug is compared case-insensitively.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaIsComparedCaseInsensitively(): void {
+		$this->assertTrue($this->makeService([])->isDeniedType('Transcript', []));
+
+	}//end testTheSchemaIsComparedCaseInsensitively()
 
 	/**
 	 * A record labelled above public (records-management-archiving,
