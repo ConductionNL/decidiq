@@ -453,17 +453,10 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 
 		$payload['audienceType'] = $audienceType;
 
-		$audienceBody = ($mapping['audienceBody'] ?? null);
-		if (is_string($audienceBody) === true) {
-			$resolved = $this->resolveReference(
-				objectService: $objectService,
-				schema: 'governance-body',
-				reference: (string)($source[$audienceBody] ?? '')
-			);
-			if ($resolved !== '') {
-				$payload['audienceBody'] = $resolved;
-			}
-		}
+		$payload = array_merge(
+			$payload,
+			$this->audienceBodyPayload(objectService: $objectService, source: $source, mapping: $mapping)
+		);
 
 		$deadline = trim((string)($source[(string)$mapping['deadline']] ?? ''));
 		if ($deadline !== '') {
@@ -471,14 +464,57 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 		}
 
 		$carried = $this->carried(source: $source, keys: (array)$mapping['carry']);
+		$carried = $this->translatedLifecycle(carried: $carried, sourceSlug: $sourceSlug);
+
+		return array_merge($payload, $carried);
+
+	}//end mapAsk()
+
+	/**
+	 * The resolved audience body, as a payload fragment (empty when none resolves).
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $source        The legacy row.
+	 * @param array<string,mixed> $mapping       The source's mapping entry.
+	 *
+	 * @return array<string,string> The audienceBody fragment.
+	 */
+	private function audienceBodyPayload(object $objectService, array $source, array $mapping): array {
+		$audienceBody = ($mapping['audienceBody'] ?? null);
+		if (is_string($audienceBody) === false) {
+			return [];
+		}
+
+		$resolved = $this->resolveReference(
+			objectService: $objectService,
+			schema: 'governance-body',
+			reference: (string)($source[$audienceBody] ?? '')
+		);
+		if ($resolved === '') {
+			return [];
+		}
+
+		return ['audienceBody' => $resolved];
+
+	}//end audienceBodyPayload()
+
+	/**
+	 * The carried values with the source's lifecycle word translated to the generic one.
+	 *
+	 * @param array<string,mixed> $carried    The carried values.
+	 * @param string              $sourceSlug The schema the row came from.
+	 *
+	 * @return array<string,mixed> The carried values.
+	 */
+	private function translatedLifecycle(array $carried, string $sourceSlug): array {
 		$lifecycle = (string)($carried['lifecycle'] ?? '');
 		if ($lifecycle !== '' && isset(self::LIFECYCLE[$sourceSlug][$lifecycle]) === true) {
 			$carried['lifecycle'] = self::LIFECYCLE[$sourceSlug][$lifecycle];
 		}
 
-		return array_merge($payload, $carried);
+		return $carried;
 
-	}//end mapAsk()
+	}//end translatedLifecycle()
 
 	/**
 	 * The generic audience value for a member poll's own spelling.
@@ -515,27 +551,44 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 		];
 
 		foreach (['position', 'text', 'respondentPerson', 'respondentBody', 'document', 'submittedAt'] as $target) {
-			$key = ($mapping[$target] ?? null);
-			if (is_string($key) === false) {
-				continue;
+			$value = $this->answerValue(source: $source, mapping: $mapping, target: $target);
+			if ($value !== null) {
+				$payload[$this->responseKeyFor(target: $target)] = $value;
 			}
-
-			$value = ($source[$key] ?? null);
-			if ($value === null || $value === '' || $value === []) {
-				continue;
-			}
-
-			// `no-advice` and `no-view` said the same thing under two names.
-			if ($target === 'position' && in_array($value, ['no-advice', 'no-view'], true) === true) {
-				$value = 'none';
-			}
-
-			$payload[$this->responseKeyFor(target: $target)] = $value;
 		}
 
 		return array_merge($payload, $this->carried(source: $source, keys: (array)$mapping['carry']));
 
 	}//end mapAnswer()
+
+	/**
+	 * The legacy value for one mapped answer field, or null when it is not mapped or empty.
+	 *
+	 * @param array<string,mixed> $source  The legacy row.
+	 * @param array<string,mixed> $mapping The answer's mapping entry.
+	 * @param string              $target  The mapping key.
+	 *
+	 * @return mixed The value, or null to skip.
+	 */
+	private function answerValue(array $source, array $mapping, string $target): mixed {
+		$key = ($mapping[$target] ?? null);
+		if (is_string($key) === false) {
+			return null;
+		}
+
+		$value = ($source[$key] ?? null);
+		if ($value === null || $value === '' || $value === []) {
+			return null;
+		}
+
+		// `no-advice` and `no-view` said the same thing under two names.
+		if ($target === 'position' && in_array($value, ['no-advice', 'no-view'], true) === true) {
+			return 'none';
+		}
+
+		return $value;
+
+	}//end answerValue()
 
 	/**
 	 * The generic property one mapped answer field is written to.
