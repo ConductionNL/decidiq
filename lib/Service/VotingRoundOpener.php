@@ -218,9 +218,11 @@ class VotingRoundOpener {
 
 		return $this->preflight->resolveRules(
 			governanceBodyId: $bodyId,
-			voteThreshold: ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
-			abstentionHandling: $roundRules->abstentionHandling,
-			tieBreakRule: $roundRules->tieBreakRule,
+			given: [
+				'voteThreshold'      => ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
+				'abstentionHandling' => $roundRules->abstentionHandling,
+				'tieBreakRule'       => $roundRules->tieBreakRule,
+			],
 			subjectType: $roundRules->subjectType
 		);
 	}//end resolveRoundRules()
