@@ -291,8 +291,7 @@ class MigrateTheLastTwoDutchNames extends SystemRepairStep {
 		while ($pending !== []) {
 			$progress = false;
 			foreach ($pending as $id => $row) {
-				$parent = (string)($row['parentAllocation'] ?? '');
-				if ($parent !== '' && isset($pending[$parent]) === true && $parent !== strval($id)) {
+				if ($this->waitsForParent(row: $row, id: $id, pending: $pending) === true) {
 					continue;
 				}
 
@@ -312,6 +311,22 @@ class MigrateTheLastTwoDutchNames extends SystemRepairStep {
 	}//end parentsFirst()
 
 	/**
+	 * Whether a row's parent allocation is still waiting to be copied.
+	 *
+	 * @param array<string,mixed>              $row     The row.
+	 * @param int|string                       $id      The row's identifier.
+	 * @param array<int|string,array<mixed>>   $pending The rows not yet ordered.
+	 *
+	 * @return bool True when the parent is another pending row.
+	 */
+	private function waitsForParent(array $row, int|string $id, array $pending): bool {
+		$parent = (string)($row['parentAllocation'] ?? '');
+
+		return $parent !== '' && isset($pending[$parent]) === true && $parent !== strval($id);
+
+	}//end waitsForParent()
+
+	/**
 	 * Copy one row across, resolving and retargeting its references.
 	 *
 	 * @param object               $objectService The OR ObjectService.
@@ -329,7 +344,7 @@ class MigrateTheLastTwoDutchNames extends SystemRepairStep {
 				continue;
 			}
 
-			if (isset(self::REFERENCES[$key]) === true && is_string($value) === true && $value !== '') {
+			if ($this->isReference(key: $key, value: $value) === true) {
 				$reference = self::REFERENCES[$key];
 				$payload[$reference['target']] = $this->retarget(
 					objectService: $objectService,
@@ -340,11 +355,9 @@ class MigrateTheLastTwoDutchNames extends SystemRepairStep {
 				continue;
 			}
 
-			if ($value === null || $value === '') {
-				continue;
+			if ($value !== null && $value !== '') {
+				$payload[(self::RENAMED_FIELDS[$key] ?? $key)] = $value;
 			}
-
-			$payload[(self::RENAMED_FIELDS[$key] ?? $key)] = $value;
 		}
 
 		$payload[self::ORIGIN_KEY] = $origin;
@@ -352,6 +365,19 @@ class MigrateTheLastTwoDutchNames extends SystemRepairStep {
 		return $payload;
 
 	}//end mapRow()
+
+	/**
+	 * Whether a field holds a reference to another retired row.
+	 *
+	 * @param mixed $key   The field name.
+	 * @param mixed $value The field value.
+	 *
+	 * @return bool True for a non-empty string in a reference field.
+	 */
+	private function isReference(mixed $key, mixed $value): bool {
+		return isset(self::REFERENCES[$key]) === true && is_string($value) === true && $value !== '';
+
+	}//end isReference()
 
 	/**
 	 * The identifier a copied row should point at.
