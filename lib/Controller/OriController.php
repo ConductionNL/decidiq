@@ -470,7 +470,8 @@ class OriController extends CorsJsonController {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $resource, string $id): JSONResponse {
-		if (isset(self::RESOURCE_MAP[$resource]) === false) {
+		$schema = self::RESOURCE_MAP[$resource] ?? null;
+		if ($schema === null) {
 			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
@@ -479,7 +480,7 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$object = $this->objects()->find(id: $id, schema: self::RESOURCE_MAP[$resource]);
+			$object = $this->objects()->find(id: $id, schema: $schema);
 			$object = $this->narrowToDecisionType(resource: $resource, object: $object);
 			$object = $this->narrowToPublicVisibility(resource: $resource, object: $object);
 		} catch (Throwable $e) {
