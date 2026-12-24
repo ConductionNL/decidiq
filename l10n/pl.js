@@ -5450,6 +5450,8 @@ OC.L10N.register(
         "Public base URL": "Publiczny bazowy adres URL",
         "Leave empty to use the address set in Nextcloud.": "Pozostaw puste, aby użyć adresu ustawionego w Nextcloud.",
         "Video call: %s": "Rozmowa wideo: %s",
+        "Cancel meeting": "Odwołaj posiedzenie",
+        "The meeting is cancelled.": "Posiedzenie zostało odwołane.",
         "Who may forward a motion": "Kto może przekazać wniosek"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

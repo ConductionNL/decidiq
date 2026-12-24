@@ -5450,6 +5450,8 @@ OC.L10N.register(
         "Public base URL": "Offentlig basis-URL",
         "Leave empty to use the address set in Nextcloud.": "La feltet stå tomt for å bruke adressen som er angitt i Nextcloud.",
         "Video call: %s": "Videosamtale: %s",
+        "Cancel meeting": "Avlys møtet",
+        "The meeting is cancelled.": "Møtet er avlyst.",
         "Who may forward a motion": "Hvem kan videresende et forslag"
     },
     "nplurals=2; plural=(n != 1);"

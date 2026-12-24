@@ -5450,6 +5450,8 @@ OC.L10N.register(
         "Public base URL": "Opinber grunnslóð",
         "Leave empty to use the address set in Nextcloud.": "Skildu eftir autt til að nota vistfangið sem er stillt í Nextcloud.",
         "Video call: %s": "Myndsímtal: %s",
+        "Cancel meeting": "Aflýsa fundi",
+        "The meeting is cancelled.": "Fundinum hefur verið aflýst.",
         "Who may forward a motion": "Hver má áframsenda tillögu"
     },
     "nplurals=2; plural=(n != 1);"

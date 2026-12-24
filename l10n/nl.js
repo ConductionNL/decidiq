@@ -5770,6 +5770,8 @@ OC.L10N.register(
         "Schema": "Schema",
         "Slug of the register the related object lives in.": "Slug van het register waarin het gerelateerde object staat.",
         "Slug of the schema the related object is stored under.": "Slug van het schema waaronder het gerelateerde object is opgeslagen.",
+        "Cancel meeting": "Vergadering afgelasten",
+        "The meeting is cancelled.": "De vergadering is afgelast.",
         "Who may forward a motion": "Wie een motie mag doorsturen"
     },
     "nplurals=2; plural=(n != 1);"

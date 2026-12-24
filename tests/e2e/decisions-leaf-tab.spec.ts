@@ -28,6 +28,7 @@
  *
  * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md
  * @e2e document-approval-chain-leaf/requirement-req-ar-011-the-decisions-leaf-names-its-tab/the-sidebar-shows-the-decidiq-label
+ * @e2e approval-routes::the-sidebar-shows-the-decidiq-label
  */
 
 import type { Page } from '@playwright/test'

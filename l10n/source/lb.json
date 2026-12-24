@@ -5521,6 +5521,8 @@
         "Public base URL": "Ëffentlech Basis-URL",
         "Leave empty to use the address set in Nextcloud.": "Eidel loossen, fir d’Adress ze benotzen, déi am Nextcloud agestallt ass.",
         "Video call: %s": "Videoappell: %s",
+        "Cancel meeting": "Sëtzung ofsoen",
+        "The meeting is cancelled.": "D'Sëtzung ass ofgesot.",
         "Who may forward a motion": "Wien eng Motioun weiderleeden däerf"
     },
     "plurals": null

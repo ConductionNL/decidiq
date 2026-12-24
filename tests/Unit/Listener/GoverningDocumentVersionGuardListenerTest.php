@@ -47,8 +47,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
 #[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 #[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
-#[UsesClass(GoverningDocumentProjection::class)]
-#[UsesClass(GoverningDocumentRules::class)]
+#[CoversClass(GoverningDocumentProjection::class)]
+#[CoversClass(GoverningDocumentRules::class)]
 class GoverningDocumentVersionGuardListenerTest extends TestCase {
 
 	/**

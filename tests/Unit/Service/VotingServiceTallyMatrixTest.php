@@ -161,6 +161,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 			'simple/exclude adopted' => [4, 3, 2, 'simple-majority', 'exclude', 'adopted', 7, '4>3.5 strict majority'],
 			'simple/exclude rejected' => [3, 4, 2, 'simple-majority', 'exclude', 'rejected', 7, 'minority fails'],
 			'simple/exclude abstain-neutral' => [2, 1, 17, 'simple-majority', 'exclude', 'adopted', 3, 'abstentions do not block under exclude'],
+			'simple/exclude voting-round-management clear majority' => [23, 8, 1, 'simple-majority', 'exclude', 'adopted', 31, 'voting-round-management: 23 for, 8 against, 1 abstain carries'],
 			'simple/exclude motion-status spec example' => [25, 20, 5, 'simple-majority', 'exclude', 'adopted', 45, 'motion-status-management: 25 For, 20 Against, 5 Abstain carries'],
 			// -------- simple-majority × count --------
 			'simple/count adopted' => [6, 3, 2, 'simple-majority', 'count', 'adopted', 11, '12>11'],

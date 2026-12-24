@@ -5450,6 +5450,8 @@ OC.L10N.register(
         "Public base URL": "Genel temel URL",
         "Leave empty to use the address set in Nextcloud.": "Nextcloud’da ayarlanan adresi kullanmak için boş bırakın.",
         "Video call: %s": "Görüntülü görüşme: %s",
+        "Cancel meeting": "Toplantıyı iptal et",
+        "The meeting is cancelled.": "Toplantı iptal edildi.",
         "Who may forward a motion": "Önergeyi kimler iletebilir"
     },
     "nplurals=1; plural=0;"

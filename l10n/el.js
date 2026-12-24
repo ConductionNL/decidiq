@@ -5450,6 +5450,8 @@ OC.L10N.register(
         "Public base URL": "Δημόσια βασική διεύθυνση URL",
         "Leave empty to use the address set in Nextcloud.": "Αφήστε το κενό για να χρησιμοποιηθεί η διεύθυνση που έχει οριστεί στο Nextcloud.",
         "Video call: %s": "Βιντεοκλήση: %s",
+        "Cancel meeting": "Ακύρωση συνεδρίασης",
+        "The meeting is cancelled.": "Η συνεδρίαση ακυρώθηκε.",
         "Who may forward a motion": "Ποιος μπορεί να διαβιβάσει μια πρόταση"
     },
     "nplurals=2; plural=(n != 1);"

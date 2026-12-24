@@ -348,6 +348,55 @@ class MeetingServiceTest extends TestCase {
 	}//end testGetAvailableActionsForScheduled()
 
 	/**
+	 * A meeting that has not finished can be called off: cancel moves it to cancelled.
+	 *
+	 * @spec openspec/specs/meeting-detail-view/spec.md#requirement-req-mdv-003-lifecycle-action-buttons
+	 *
+	 * @return void
+	 */
+	public function testCancelFromScheduledSavesItAsCancelled(): void {
+		$uuid = 'aaaaaaaa-0000-0000-0000-000000000004';
+		$this->objectService->method('find')->willReturn($this->buildMockEntity(lifecycle: 'scheduled'));
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->with(self::callback(callback: static fn ($object): bool => ($object['lifecycle'] ?? null) === 'cancelled'))
+			->willReturn($this->buildMockEntity(lifecycle: 'cancelled'));
+		$this->workflowService->method('isTransitionAllowed')->willReturn(true);
+
+		$result = $this->service->transition(meetingId: $uuid, action: 'cancel');
+
+		self::assertTrue(condition: $result['success']);
+		self::assertSame(expected: 'cancelled', actual: $result['meeting']['lifecycle']);
+
+	}//end testCancelFromScheduledSavesItAsCancelled()
+
+	/**
+	 * A meeting in session cannot be cancelled, and a cancelled one offers no step.
+	 *
+	 * @spec openspec/specs/meeting-detail-view/spec.md#requirement-req-mdv-003-lifecycle-action-buttons
+	 *
+	 * @return void
+	 */
+	public function testCancelIsOfferedOnlyBeforeAndBetweenSessions(): void {
+		foreach (['draft', 'scheduled', 'paused', 'adjourned'] as $lifecycle) {
+			self::assertContains(needle: 'cancel', haystack: $this->service->getAvailableActions($lifecycle), message: $lifecycle);
+		}
+
+		self::assertNotContains(needle: 'cancel', haystack: $this->service->getAvailableActions('opened'));
+		self::assertNotContains(needle: 'cancel', haystack: $this->service->getAvailableActions('closed'));
+		self::assertEmpty(actual: $this->service->getAvailableActions('cancelled'));
+
+		$this->objectService->method('find')->willReturn($this->buildMockEntity(lifecycle: 'opened'));
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$result = $this->service->transition(meetingId: 'aaaaaaaa-0000-0000-0000-000000000005', action: 'cancel');
+
+		self::assertFalse(condition: $result['success']);
+		self::assertStringContainsString(needle: "Cannot 'cancel' a meeting in 'opened' state", haystack: $result['message']);
+
+	}//end testCancelIsOfferedOnlyBeforeAndBetweenSessions()
+
+	/**
 	 * Test getAvailableActions returns empty array for terminal 'closed' state.
 	 *
 	 * @return void
@@ -585,6 +634,57 @@ class MeetingServiceTest extends TestCase {
 		self::assertStringContainsString(needle: 'Quorum', haystack: $result['message']);
 
 	}//end testOpenBlockedWhenQuorumNotMet()
+
+	/**
+	 * With quorum required and present, the chair's open moves a scheduled meeting to opened.
+	 *
+	 * @spec openspec/specs/p2-meeting-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOpenWithQuorumPresentOpensTheMeeting(): void {
+		$uuid = 'aaaaaaaa-0000-0000-0000-000000000014';
+		$entity = $this->buildMockEntity(lifecycle: 'scheduled', domain: 'legislative');
+
+		$this->objectService->method('find')
+			->with(...LegacyObjectArgs::with(method: 'find', expected: [
+					'id' => $uuid,
+				]))
+			->willReturn($entity);
+
+		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService->method('isTransitionAllowed')->willReturn(true);
+		$workflowService->method('requiresChairAuthorization')->willReturn(false);
+		$workflowService->method('isQuorumRequired')->willReturn(true);
+
+		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard->expects($this->once())->method('isOpenAllowed')->willReturn(true);
+
+		$captured = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured, $entity) {
+				$captured = $object;
+				return $entity;
+			}
+		);
+
+		$service = new MeetingService(
+			container: $this->container,
+			logger: $this->logger,
+			workflowService: $workflowService,
+			transitionGuard: $transitionGuard,
+			meetingCostService: $this->meetingCostService,
+			scopeGuard: $this->scopeGuard,
+			objectService: $this->objectService,
+		);
+
+		$result = $service->transition(meetingId: $uuid, action: 'open');
+
+		self::assertTrue(condition: $result['success']);
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'opened', actual: $captured['lifecycle']);
+
+	}//end testOpenWithQuorumPresentOpensTheMeeting()
 
 	/**
 	 * Opening a meeting stamps openedAt (first open) into the saved object.

@@ -33,18 +33,21 @@ The app SHALL allow any active Participant to cast a vote (for, against, or abst
 The app SHALL accept votes cast by replying to the voting notification email with "Voor", "Tegen", or "Onthouding" (case-insensitive, first non-empty line). The `MailReplyHandler` background job processes the reply and calls `VotingService::castVote()`.
 
 #### Scenario: Participant replies "Voor" to the voting notification email
+@e2e exclude a background job over a signed mail reply, not a page; proven by tests/Unit/Service/MailVoteReplyProcessorTest.php (testRecognisedReplyCastsTheVoteAndConfirms: the first line of the reply is read case-insensitively, castVote receives the round, the participant and the value, and the voter gets an email_vote_confirmed notification) (phpunit)
 - **GIVEN** an open VotingRound and a Participant who received the voting notification email
 - **WHEN** the Participant replies with "Voor" as the first line of the reply body
 - **THEN** `MailReplyHandler` recognises the keyword, calls `VotingService::castVote()` with `value: "for"`, and sends a confirmation email: "Uw stem 'Voor' is geregistreerd voor: [Motion title]"
 
 #### Scenario: Unrecognised email reply triggers re-prompt
+@e2e exclude a background job over a signed mail reply, not a page; proven by tests/Unit/Service/MailVoteReplyProcessorTest.php (testUnreadableReplyRepromptsVoterResolvedByEmail: an unreadable body registers no vote, counts the attempt and sends an email_vote_reprompt notification) (phpunit)
 - **GIVEN** a Participant replies with an unrecognised body (e.g., "Ik ben er nog niet uit")
 - **WHEN** `MailReplyHandler` processes the reply
 - **THEN** the vote is NOT registered AND a re-prompt email is sent: "Uw antwoord kon niet worden herkend. Antwoord met 'Voor', 'Tegen', of 'Onthouding'."
 
 #### Scenario: Third unrecognised reply disables email voting for that Participant
-- **GIVEN** a Participant has sent three unrecognised replies for the same VotingRound
-- **WHEN** the fourth reply is received
+@e2e exclude a background job over a signed mail reply, not a page; proven by tests/Unit/Service/MailVoteReplyProcessorTest.php (testThirdUnreadableReplyAbandons: the third unreadable reply marks the entry processed and abandoned and sends email_vote_abandoned, so no further replies from that participant are read) (phpunit)
+- **GIVEN** a Participant has sent two unrecognised replies for the same VotingRound
+- **WHEN** the third unrecognised reply is received
 - **THEN** `MailReplyHandler` sends a final email asking the Participant to vote via the UI and stops processing email replies from that Participant for that round
 
 ---

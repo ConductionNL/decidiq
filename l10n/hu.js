@@ -5450,6 +5450,8 @@ OC.L10N.register(
         "Public base URL": "Nyilvános alap-URL",
         "Leave empty to use the address set in Nextcloud.": "Hagyja üresen a Nextcloudban beállított cím használatához.",
         "Video call: %s": "Videohívás: %s",
+        "Cancel meeting": "Ülés lemondása",
+        "The meeting is cancelled.": "Az ülést lemondták.",
         "Who may forward a motion": "Ki továbbíthat indítványt"
     },
     "nplurals=2; plural=(n != 1);"

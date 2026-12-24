@@ -5444,6 +5444,8 @@ OC.L10N.register(
         "Public base URL": "Ëffentlech Basis-URL",
         "Leave empty to use the address set in Nextcloud.": "Eidel loossen, fir d’Adress ze benotzen, déi am Nextcloud agestallt ass.",
         "Video call: %s": "Videoappell: %s",
+        "Cancel meeting": "Sëtzung ofsoen",
+        "The meeting is cancelled.": "D'Sëtzung ass ofgesot.",
         "Who may forward a motion": "Wien eng Motioun weiderleeden däerf"
     },
     "nplurals=2; plural=(n != 1);"

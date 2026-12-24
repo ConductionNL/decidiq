@@ -5444,6 +5444,8 @@ OC.L10N.register(
         "Public base URL": "Veřejná základní adresa URL",
         "Leave empty to use the address set in Nextcloud.": "Ponechte prázdné, chcete-li použít adresu nastavenou v Nextcloudu.",
         "Video call: %s": "Videohovor: %s",
+        "Cancel meeting": "Zrušit schůzi",
+        "The meeting is cancelled.": "Schůze je zrušena.",
         "Who may forward a motion": "Kdo smí postoupit návrh"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
