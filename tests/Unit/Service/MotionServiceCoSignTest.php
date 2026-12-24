@@ -466,4 +466,17 @@ class MotionServiceCoSignTest extends TestCase {
 		$service->forwardMotion('motion-uuid', 'body-2', 'ghost', 'Ter info');
 
 	}//end testForwardMotionRefusesUnknownActor()
+
+	/**
+	 * The forwarding roles come from the forwarding service: with nothing
+	 * stored, chair and secretary (REQ-MFC-003).
+	 *
+	 * @return void
+	 */
+	public function testForwardingRolesDefaultToChairAndSecretary(): void {
+		$service = $this->buildService([]);
+
+		self::assertSame(expected: ['chair', 'secretary'], actual: $service->forwardingRoles());
+
+	}//end testForwardingRolesDefaultToChairAndSecretary()
 }//end class
