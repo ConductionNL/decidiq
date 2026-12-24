@@ -103,10 +103,7 @@ class VotingRoundOpener {
 		// no longer exists. Constructing VotingRoundOpener therefore raised
 		// "Undefined variable: $container" at REQUEST time, which is why
 		// opening a round answered 500.
-		$this->amendmentOrder = new AmendmentOrderService(
-			motionService: $motionService,
-			objectService: $objectService
-		);
+		$this->amendmentOrder = new AmendmentOrderService(motionService: $motionService, objectService: $objectService);
 
 		$this->openRounds = new OpenVotingRoundGuard(objectService: $objectService, l10n: $l10n);
 		$this->ruleSource = new MeetingRuleSource(objectService: $objectService, participantResolver: $participantResolver);
