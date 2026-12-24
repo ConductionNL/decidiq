@@ -48,7 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 #[UsesClass(\OCA\Decidiq\Listener\ClosedItemAudience::class)]
 #[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
-#[UsesClass(ClosedItemObjects::class)]
+#[CoversClass(ClosedItemObjects::class)]
 #[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 class AgendaItemConfidentialityListenerCoverageTest extends TestCase {
 
