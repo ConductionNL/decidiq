@@ -83,52 +83,126 @@ final class ApiRouteFolding {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function withVersionedPaths(array $routes): array {
-		$declared  = $this->aliases->declaredKeys(routes: $routes);
-		$original  = array_values($routes['routes'] ?? []);
-		$insertAt  = $this->aliases->insertionPoint(routes: $routes);
-		$capturing = $this->firstVersionCapturing(routes: $original, from: $insertAt);
-
-		$early = [];
-		$late  = [];
-		$table = [];
-		foreach ($original as $index => $route) {
-			$alias = $this->aliases->aliasOf(route: $route);
-			if ($alias === null || isset($declared[$this->aliases->key(route: $alias)]) === true) {
-				$table[] = $route;
-				continue;
-			}
-
-			$place = $this->placeOf(
-				route: $route,
-				alias: $alias,
-				position: [$index, $insertAt, $capturing],
-				context: [$original, $early]
-			);
-			if ($place === 'folded') {
-				$table[] = $this->folded(route: $route);
-				continue;
-			}
-
-			$table[] = $route;
-			if ($place === 'early') {
-				$early[] = $alias;
-			}
-
-			if ($place === 'late') {
-				$late[] = $alias;
-			}
+		$fold = $this->initialFold(routes: $routes);
+		foreach (array_keys($fold['original']) as $index) {
+			$this->foldOne(fold: $fold, index: $index);
 		}
 
-		$routes['routes'] = array_merge(
-			array_slice($table, 0, $insertAt),
-			$early,
-			array_slice($table, $insertAt, ($capturing - $insertAt)),
-			$late,
-			array_slice($table, $capturing)
-		);
-
+		$routes['routes'] = self::mergedTable(fold: $fold);
 		return $routes;
 	}//end withVersionedPaths()
+
+	/**
+	 * The folding before any route is placed: the declared keys, the routes in
+	 * order, the insertion point and the first version-capturing route.
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes The declaration.
+	 *
+	 * @return array<string, mixed> The folding.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private function initialFold(array $routes): array {
+		$original = array_values($routes['routes'] ?? []);
+		$insertAt = $this->aliases->insertionPoint(routes: $routes);
+		return [
+			'declared'  => $this->aliases->declaredKeys(routes: $routes),
+			'original'  => $original,
+			'insertAt'  => $insertAt,
+			'capturing' => $this->firstVersionCapturing(routes: $original, from: $insertAt),
+			'early'     => [],
+			'late'      => [],
+			'table'     => [],
+		];
+	}//end initialFold()
+
+	/**
+	 * Place one route of the declaration: kept as is, folded into its alias,
+	 * or kept with its alias queued early or late.
+	 *
+	 * @param array<string, mixed> $fold  The folding so far (see withVersionedPaths()).
+	 * @param int                  $index The route's index in the declaration.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private function foldOne(array &$fold, int $index): void {
+		$route  = $fold['original'][$index];
+		$placed = $this->placeIn(fold: $fold, index: $index);
+		if ($placed['place'] === 'folded') {
+			$fold['table'][] = $this->folded(route: $route);
+			return;
+		}
+
+		$fold['table'][] = $route;
+		if ($placed['place'] === 'early' || $placed['place'] === 'late') {
+			$fold[$placed['place']][] = $placed['alias'];
+		}
+	}//end foldOne()
+
+	/**
+	 * Where one route's alias goes (see placeOf()); `kept` when the route has
+	 * no alias left to place.
+	 *
+	 * @param array<string, mixed> $fold  The folding so far.
+	 * @param int                  $index The route's index in the declaration.
+	 *
+	 * @return array{place: string, alias: array<array-key, mixed>} The place and the alias.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private function placeIn(array $fold, int $index): array {
+		$route = $fold['original'][$index];
+		$alias = $this->foldableAlias(fold: $fold, route: $route);
+		if ($alias === []) {
+			return ['place' => 'kept', 'alias' => []];
+		}
+
+		$position = [$index, $fold['insertAt'], $fold['capturing']];
+		$place    = $this->placeOf(route: $route, alias: $alias, position: $position, context: [$fold['original'], $fold['early']]);
+		return ['place' => $place, 'alias' => $alias];
+	}//end placeIn()
+
+	/**
+	 * The route's versioned alias when it still needs placing; the empty
+	 * array when it has none or the declaration already declares it.
+	 *
+	 * @param array<string, mixed>     $fold  The folding so far.
+	 * @param array<array-key, mixed>  $route The route.
+	 *
+	 * @return array<array-key, mixed> The alias, or the empty array.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private function foldableAlias(array $fold, array $route): array {
+		$alias = $this->aliases->aliasOf(route: $route);
+		if ($alias === null || isset($fold['declared'][$this->aliases->key(route: $alias)]) === true) {
+			return [];
+		}
+
+		return $alias;
+	}//end foldableAlias()
+
+	/**
+	 * The route table: the routes up to the insertion point, the early aliases,
+	 * the routes up to the first version-capturing route, the late aliases, the rest.
+	 *
+	 * @param array<string, mixed> $fold The finished folding.
+	 *
+	 * @return list<array<array-key, mixed>> The routes.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private static function mergedTable(array $fold): array {
+		return array_merge(
+			array_slice($fold['table'], 0, $fold['insertAt']),
+			$fold['early'],
+			array_slice($fold['table'], $fold['insertAt'], ($fold['capturing'] - $fold['insertAt'])),
+			$fold['late'],
+			array_slice($fold['table'], $fold['capturing'])
+		);
+	}//end mergedTable()
 
 	/**
 	 * Where a route's alias goes: early, folded into the route, or late.
