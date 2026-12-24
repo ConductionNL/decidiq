@@ -115,10 +115,9 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider carriedLifecycleProvider
-	 *
 	 * @spec openspec/specs/migrations-that-actually-run/spec.md
 	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('carriedLifecycleProvider')]
 	public function testAnAdviceRequestMidFlightLandsInAStateTheGenericSchemaAccepts(string $legacy, string $expected): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
 
