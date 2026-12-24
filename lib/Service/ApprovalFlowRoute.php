@@ -213,6 +213,18 @@ final class ApprovalFlowRoute {
 			nominations: $nominations,
 			requester: (string)($request['requester'] ?? '')
 		);
+
+		return self::withoutBoundField(route: $route);
+	}//end nominated()
+
+	/**
+	 * The route with the nomination bound-field removed from every step.
+	 *
+	 * @param array<string, mixed> $route The route after nominations were applied.
+	 *
+	 * @return array<string, mixed> The route.
+	 */
+	private static function withoutBoundField(array $route): array {
 		if (is_array($route['steps'] ?? null) === false) {
 			return $route;
 		}
@@ -224,7 +236,7 @@ final class ApprovalFlowRoute {
 		}
 
 		return $route;
-	}//end nominated()
+	}//end withoutBoundField()
 
 	/**
 	 * One mandatory endorsement step by one person.
