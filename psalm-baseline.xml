@@ -1890,6 +1890,7 @@
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[proxyGrantorTo]]></code>
       <code><![CDATA[siblingNotes]]></code>
+      <code><![CDATA[tellHolders]]></code>
       <code><![CDATA[unopenedRound]]></code>
       <code><![CDATA[withoutProxyFrom]]></code>
     </UnusedMethod>
