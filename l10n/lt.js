@@ -5449,7 +5449,9 @@ OC.L10N.register(
         "Unit": "Vienetas",
         "Public base URL": "Viešasis bazinis URL",
         "Leave empty to use the address set in Nextcloud.": "Palikite tuščią, kad būtų naudojamas „Nextcloud“ nustatytas adresas.",
-        "Video call: %s": "Vaizdo skambutis: %s"
+        "Video call: %s": "Vaizdo skambutis: %s",
+        "Cancel meeting": "Atšaukti posėdį",
+        "The meeting is cancelled.": "Posėdis atšauktas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

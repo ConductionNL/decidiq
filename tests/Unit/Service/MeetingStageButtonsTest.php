@@ -130,7 +130,7 @@ class MeetingStageButtonsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/meeting-workflow/spec.md#requirement-req-msb-001-the-chair-moves-a-meeting-through-its-stages
 	 */
-	public function testTheChairOfAScheduledMeetingMayOpenOrCloseIt(): void {
+	public function testTheChairOfAScheduledMeetingMayOpenCloseOrCancelIt(): void {
 		$this->objectService->method('find')->willReturn(
 			$this->entity(['lifecycle' => 'scheduled', 'domain' => 'legislative', 'governanceBody' => 'body-1'])
 		);
@@ -142,9 +142,9 @@ class MeetingStageButtonsTest extends TestCase {
 
 		$answer = $this->service()->availableActionsFor(meetingId: 'm-1', userId: 'chair-uid');
 
-		self::assertSame(['lifecycle' => 'scheduled', 'actions' => ['open', 'close']], $answer);
+		self::assertSame(['lifecycle' => 'scheduled', 'actions' => ['open', 'close', 'cancel']], $answer);
 
-	}//end testTheChairOfAScheduledMeetingMayOpenOrCloseIt()
+	}//end testTheChairOfAScheduledMeetingMayOpenCloseOrCancelIt()
 
 	/**
 	 * A chair-only step is left out for a caller outside the body's chair scope,
