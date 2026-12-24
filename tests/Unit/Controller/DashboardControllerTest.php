@@ -390,17 +390,17 @@ class DashboardControllerTest extends TestCase {
 	}//end testOrdinaryPageCarriesNoSetupStatus()
 
 	/**
-	 * A failing report gives null, so the shell asks the endpoint and the page never fails.
+	 * A failing report gives an empty list, so the shell asks the endpoint and the page never fails.
 	 *
 	 * @return void
 	 */
-	public function testFailingReportCarriesNull(): void {
+	public function testFailingReportCarriesAnEmptyList(): void {
 		$report = $this->createMock(SetupStatusReport::class);
 		$report->method('payload')->willThrowException(new \RuntimeException('register down'));
 		$lazy = [];
 
 		$this->controllerWithReport(isAdmin: true, report: $report, lazy: $lazy)->page();
 
-		$this->assertNull($lazy[DashboardController::SETUP_STATUS_KEY]());
-	}//end testFailingReportCarriesNull()
+		$this->assertSame([], $lazy[DashboardController::SETUP_STATUS_KEY]());
+	}//end testFailingReportCarriesAnEmptyList()
 }//end class

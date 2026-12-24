@@ -150,7 +150,7 @@ class DashboardController extends Controller {
 		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
 		// Anyone else (also a delegated admin) is left to ask the endpoint, which decides.
 		if ($isAdmin === true && $this->setupStatus !== null) {
-			$this->initialState->provideLazyInitialState(self::SETUP_STATUS_KEY, fn (): ?array => $this->setupStatusPayload());
+			$this->initialState->provideLazyInitialState(self::SETUP_STATUS_KEY, fn (): array => $this->setupStatusPayload());
 		}
 
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
@@ -161,15 +161,18 @@ class DashboardController extends Controller {
 	}//end renderIndex()
 
 	/**
-	 * The setup status document, or null when it cannot be read, so the shell asks the endpoint.
+	 * The setup status document, or an empty list when it cannot be read.
 	 *
-	 * @return array<string, mixed>|null The status document, or null.
+	 * The shell treats an empty list like no carried status and asks the endpoint.
+	 * Null is not an option: IInitialState accepts no nullable closure.
+	 *
+	 * @return array<array-key, mixed> The status document, or [].
 	 */
-	private function setupStatusPayload(): ?array {
+	private function setupStatusPayload(): array {
 		try {
-			return $this->setupStatus?->payload();
+			return ($this->setupStatus?->payload() ?? []);
 		} catch (\Throwable) {
-			return null;
+			return [];
 		}
 
 	}//end setupStatusPayload()
