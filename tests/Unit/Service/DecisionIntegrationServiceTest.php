@@ -31,6 +31,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,17 +43,17 @@ use Psr\Log\LoggerInterface;
  * Tests for the contract-decision hub integration service:
  * outcome status derivation, idempotent create-decision, and SSRF guard.
  *
- * @covers \OCA\Decidiq\Service\DecisionIntegrationService
- * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
- * @uses \OCA\Decidiq\Service\DelegatedDecisionDefaults
- * @uses \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
- * @uses   \OCA\Decidiq\Service\CallbackHost
- * @uses   \OCA\Decidiq\Service\ObjectRef
- * @uses   \OCA\Decidiq\Support\RegisterOptions
  *
  * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\CallbackHost::class)]
+#[CoversClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
+#[UsesClass(\OCA\Decidiq\Service\DelegatedDecisionDefaults::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Service\TakenDecisionRecord::class)]
 class DecisionIntegrationServiceTest extends TestCase {
 
 	/**
@@ -977,12 +980,12 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 *
 	 * @param string $decisionType The fleet-raised decision type slug.
 	 *
-	 * @dataProvider provideDelegatedDecisionTypes
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md — REQ-DCDH-002 any fleet app can raise a Decision of any decisionType.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('provideDelegatedDecisionTypes')]
 	public function testCreateDecisionAcceptsDelegatedDecisionType(string $decisionType): void {
 		$this->objectService->method('findAll')->willReturn([]);
 		$savedEntity = $this->entity(['id' => 'dec-'.$decisionType, 'uuid' => 'dec-'.$decisionType]);

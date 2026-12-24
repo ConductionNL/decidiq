@@ -26,14 +26,14 @@ use DateTime;
 use OCA\Decidiq\Service\UrgentRatificationService;
 use OCA\Decidiq\Tests\Unit\Support\UrgentProcedureStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Stage append, agenda placement, the pending fallback and its retry.
- *
- * @covers \OCA\Decidiq\Service\UrgentRatificationService
  */
+#[CoversClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
 class UrgentRatificationServiceTest extends TestCase {
 
 	/**

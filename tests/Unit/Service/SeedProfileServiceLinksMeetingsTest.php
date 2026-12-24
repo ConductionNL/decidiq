@@ -78,7 +78,7 @@ class SeedProfileServiceLinksMeetingsTest extends TestCase {
 	 * @return SeedProfileService
 	 */
 	private function service(MeetingDossierBackfill $backfill, LoggerInterface $logger): SeedProfileService {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getAppPath')->willReturn($this->appRoot);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 		$apps->method('getAppVersion')->willReturn('1.0.0');
@@ -108,14 +108,14 @@ class SeedProfileServiceLinksMeetingsTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap([[self::IMPORTER, $importer], [MeetingDossierBackfill::class, $backfill]]);
 
 		return new SeedProfileService(
 			appManager: $apps,
 			container: $container,
 			logger: $logger,
-			demoData: $this->createMock(originalClassName: DemoDataService::class)
+			demoData: $this->createMock(type: DemoDataService::class)
 		);
 	}//end service()
 
@@ -125,7 +125,7 @@ class SeedProfileServiceLinksMeetingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheImportedMeetingsArePointedAtTheirDossiers(): void {
-		$backfill = $this->createMock(originalClassName: MeetingDossierBackfill::class);
+		$backfill = $this->createMock(type: MeetingDossierBackfill::class);
 		$backfill->expects($this->once())->method('fill')->willReturnCallback(
 			function (): int {
 				$this->assertSame(expected: ['decidiq.profile.tiny'], actual: $this->imports);
@@ -133,7 +133,7 @@ class SeedProfileServiceLinksMeetingsTest extends TestCase {
 			}
 		);
 
-		$result = $this->service(backfill: $backfill, logger: $this->createMock(originalClassName: LoggerInterface::class))->install(profileId: 'tiny');
+		$result = $this->service(backfill: $backfill, logger: $this->createMock(type: LoggerInterface::class))->install(profileId: 'tiny');
 
 		$this->assertSame(expected: ['objects' => 1, 'profile' => 'tiny'], actual: $result);
 	}//end testTheImportedMeetingsArePointedAtTheirDossiers()
@@ -144,9 +144,9 @@ class SeedProfileServiceLinksMeetingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLinkDoesNotFailTheImport(): void {
-		$backfill = $this->createMock(originalClassName: MeetingDossierBackfill::class);
+		$backfill = $this->createMock(type: MeetingDossierBackfill::class);
 		$backfill->method('fill')->willThrowException(new RuntimeException(message: 'locked'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'not pointed at their dossier: locked'));
 
 		$result = $this->service(backfill: $backfill, logger: $logger)->install(profileId: 'tiny');

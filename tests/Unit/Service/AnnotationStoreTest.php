@@ -30,14 +30,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The store answers plain arrays with the object's uuid as id, and never
  * applies RBAC or multitenancy: the service decides who sees what.
- *
- * @covers \OCA\Decidiq\Service\AnnotationStore
  */
+#[CoversClass(\OCA\Decidiq\Service\AnnotationStore::class)]
 class AnnotationStoreTest extends TestCase {
 
 	/**
@@ -49,7 +49,7 @@ class AnnotationStoreTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(string $uuid, array $body): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getUuid')->willReturn($uuid);
 		$entity->method('getObject')->willReturn($body);
 		return $entity;
@@ -61,7 +61,7 @@ class AnnotationStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindOfABlankIdIsNullWithoutALookup(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('find');
 
 		self::assertNull(actual: (new AnnotationStore(objectService: $objects))->find(id: '  '));
@@ -73,7 +73,7 @@ class AnnotationStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindReadsTheAnnotationInSystemContext(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('find')->with(
 			'a-1',
 			$this->callback(static fn (ObjectFindOptions $o): bool => $o->register === 'decidiq' && $o->schema === 'annotation'),
@@ -93,7 +93,7 @@ class AnnotationStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindOfAMissingAnnotationIsNull(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id): ?ObjectEntityInterface {
 				if ($id === 'gone') {
@@ -116,7 +116,7 @@ class AnnotationStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowsReadEveryMatchingObject(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('findAll')->with(
 			['filters' => ['register' => 'decidiq', 'schema' => 'annotation', 'fileId' => 7], 'limit' => 5000],
 			false,
@@ -135,7 +135,7 @@ class AnnotationStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowsAcceptABareList(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn([$this->entity(uuid: 'a-2', body: ['page' => 3])]);
 
 		self::assertSame(
@@ -150,7 +150,7 @@ class AnnotationStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveWritesInSystemContext(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('saveObject')->with(
 			['page' => 4],
 			$this->callback(static fn (ObjectSaveOptions $o): bool => $o->uuid === 'a-3' && $o->target->register === 'decidiq' && $o->target->schema === 'annotation'),
@@ -171,7 +171,7 @@ class AnnotationStoreTest extends TestCase {
 	 */
 	public function testRemoveAllDeletesEveryId(): void {
 		$deleted = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->exactly(2))->method('deleteObject')->willReturnCallback(
 			static function (ObjectDeletion $deletion, bool $rbac, bool $multi) use (&$deleted): bool {
 				self::assertFalse(condition: $rbac);

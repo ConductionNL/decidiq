@@ -25,13 +25,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Decidiq\Service\DraftProvenance;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The provenance stamped on a generated minutes draft.
- *
- * @covers \OCA\Decidiq\Service\DraftProvenance
  */
+#[CoversClass(\OCA\Decidiq\Service\DraftProvenance::class)]
 class DraftProvenanceTest extends TestCase {
 
 	/**

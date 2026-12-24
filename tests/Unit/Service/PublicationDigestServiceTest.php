@@ -38,6 +38,8 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -46,13 +48,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A fixed clock throughout: Wednesday 14 October 2026 in Amsterdam.
- *
- * @covers \OCA\Decidiq\Service\PublicationDigestService
- * @covers \OCA\Decidiq\Service\PublicationDigestComposer
- * @covers \OCA\Decidiq\Service\PublicationDigestSchedule
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestComposer::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestSchedule::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class PublicationDigestServiceTest extends TestCase {
 
 	private const BODY = '00000000-0000-4000-8000-0000000000aa';

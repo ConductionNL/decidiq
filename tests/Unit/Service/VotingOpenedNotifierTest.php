@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VotingOpenedNotifier;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The activity entry and participant notices sent when a vote opens.
- *
- * @covers \OCA\Decidiq\Service\VotingOpenedNotifier
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
 class VotingOpenedNotifierTest extends TestCase {
 
 	/**

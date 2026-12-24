@@ -28,11 +28,10 @@ use OCA\Decidiq\Service\MeetingRoleGate;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\CommitmentProgressService
- */
+#[CoversClass(\OCA\Decidiq\Service\CommitmentProgressService::class)]
 class CommitmentProgressServiceTest extends TestCase {
 
 	/**

@@ -26,6 +26,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,13 +36,13 @@ use RuntimeException;
 /**
  * Tests for the reverse proxy base URL (REQ-PROXY-001) and CORS origin (REQ-PROXY-002).
  *
- * @covers \OCA\Decidiq\Service\PublicBaseUrl
- * @covers \OCA\Decidiq\Controller\CorsJsonController
- * @covers \OCA\Decidiq\Controller\HealthController
  *
  * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
  * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
+#[CoversClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[CoversClass(\OCA\Decidiq\Controller\HealthController::class)]
 class PublicBaseUrlTest extends TestCase {
 
 	/**

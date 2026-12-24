@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use OCA\Decidiq\BackgroundJob\DocumentEmbargoReleaseJob;
 use OCA\Decidiq\BackgroundJob\DocumentEmbargoSweep;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,9 +35,8 @@ use ReflectionProperty;
 
 /**
  * The job around a stand-in sweep.
- *
- * @covers \OCA\Decidiq\BackgroundJob\DocumentEmbargoReleaseJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\DocumentEmbargoReleaseJob::class)]
 class DocumentEmbargoReleaseJobTest extends TestCase {
 
 	/**

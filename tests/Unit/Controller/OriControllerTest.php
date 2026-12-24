@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -536,10 +537,10 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider lifecyclelessResourceProvider
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[DataProvider('lifecyclelessResourceProvider')]
 	public function testShowWithholdsEveryLifecyclelessResource(string $resource): void {
 		self::assertSame(
 			expected: Http::STATUS_NOT_FOUND,
@@ -790,10 +791,10 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider nonPublicDecisionProvider
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[DataProvider('nonPublicDecisionProvider')]
 	public function testShowWithholdsANonPublicDecision(string $isPublished): void {
 		self::assertSame(
 			expected: Http::STATUS_NOT_FOUND,

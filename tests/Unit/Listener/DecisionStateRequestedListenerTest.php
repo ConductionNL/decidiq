@@ -31,6 +31,8 @@ use OCA\Decidiq\Service\DecisionTypeRegistry;
 use OCA\Decidiq\Service\DelegatedDecisionDefaults;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,15 +54,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * names, and returns no rows for a top-level id filter. A fake that accepted
  * more than that would pass whatever the caller happened to write.
  *
- * @covers \OCA\Decidiq\Listener\DecisionStateRequestedListener
- * @uses   \OCA\Decidiq\Event\DecisionStateRequestedEvent
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationService
- * @uses   \OCA\Decidiq\Service\ObjectRef
- * @uses   \OCA\Decidiq\Support\RegisterOptions
  *
  * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[CoversClass(\OCA\Decidiq\Listener\DecisionStateRequestedListener::class)]
+#[UsesClass(\OCA\Decidiq\Event\DecisionStateRequestedEvent::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
 class DecisionStateRequestedListenerTest extends TestCase {
 
 	/**

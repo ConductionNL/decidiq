@@ -30,6 +30,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  *
  * Covers the per-meeting and global-fallback role guards, request validation,
  * and the mapping of service exceptions onto HTTP status codes.
- *
- * @covers \OCA\Decidiq\Controller\MotionController
  */
+#[CoversClass(\OCA\Decidiq\Controller\MotionController::class)]
 class MotionControllerBehaviourTest extends TestCase {
 
 	/**

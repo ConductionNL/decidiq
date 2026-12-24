@@ -26,6 +26,7 @@ use OCA\Decidiq\BackgroundJob\WrittenResolutionDeadlineJob;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundCloserInterface;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +35,10 @@ use ReflectionMethod;
 /**
  * An unreadable store stops the run; one failing round does not stop the others.
  *
- * @covers \OCA\Decidiq\BackgroundJob\WrittenResolutionDeadlineJob
  *
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\WrittenResolutionDeadlineJob::class)]
 class WrittenResolutionDeadlineJobFailureTest extends TestCase {
 
 	/**

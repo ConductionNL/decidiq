@@ -22,11 +22,10 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\DelegatedDecisionDefaults;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\DelegatedDecisionDefaults
- */
+#[CoversClass(\OCA\Decidiq\Service\DelegatedDecisionDefaults::class)]
 class DelegatedDecisionDefaultsTest extends TestCase {
 
 	/**

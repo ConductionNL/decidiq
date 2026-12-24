@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalService;
 use OCA\OpenRegister\Service\Flow\RunSignal;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -42,12 +44,12 @@ use Psr\Log\NullLogger;
  * DecisionLifecycleService builds it; the run is a real FlowRun shape with the
  * resume slots the node writes.
  *
- * @covers \OCA\Decidiq\Listener\FlowDecisionConcludedListener
- * @uses   \OCA\Decidiq\Service\FlowDecisionService
- * @uses   \OCA\Decidiq\Event\DecisionConcludedEvent
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
  */
+#[CoversClass(\OCA\Decidiq\Listener\FlowDecisionConcludedListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\FlowDecisionService::class)]
+#[UsesClass(\OCA\Decidiq\Event\DecisionConcludedEvent::class)]
 class FlowDecisionConcludedListenerTest extends TestCase {
 
 	/**

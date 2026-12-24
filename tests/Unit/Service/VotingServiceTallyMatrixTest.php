@@ -45,6 +45,7 @@ use OCA\Decidiq\Service\VotingRoundResults;
 use OCA\Decidiq\Service\VotingService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -206,7 +207,6 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	/**
 	 * Every threshold × abstention combination produces the documented result.
 	 *
-	 * @dataProvider matrixProvider
 	 *
 	 * @param int $for Weighted for-votes
 	 * @param int $against Weighted against-votes
@@ -221,6 +221,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('matrixProvider')]
 	public function testTallyMatrix(int $for, int $against, int $abstain, string $voteThreshold, string $abstentionHandling, string $expected, int $base, string $label): void {
 		$this->assertCase(
 			for: $for,
@@ -264,7 +265,6 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	/**
 	 * The spec's 10–10 tie resolves per the configured tie-break rule.
 	 *
-	 * @dataProvider tieProvider
 	 *
 	 * @param string $abstentionHandling Abstention mode under test
 	 * @param string $tieBreakRule Tie-break rule under test
@@ -275,6 +275,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tieProvider')]
 	public function testTieScenarios(string $abstentionHandling, string $tieBreakRule, ?string $chairCastingVote, string $expected): void {
 		$round = [
 			'voteThreshold' => 'simple-majority',

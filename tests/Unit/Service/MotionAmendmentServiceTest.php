@@ -30,6 +30,8 @@ use OCA\Decidiq\Service\MotionAmendmentService;
 use OCA\Decidiq\Service\MotionLinkResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,11 +39,11 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Decidiq\Service\MotionAmendmentService
- * @uses   \OCA\Decidiq\Service\MotionLinkResolver
- * @uses   \OCA\Decidiq\Service\AmendmentTextMerger
  * @spec   openspec/specs/motion-amendment/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\MotionAmendmentService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MotionLinkResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentTextMerger::class)]
 class MotionAmendmentServiceTest extends TestCase {
 
 	/**

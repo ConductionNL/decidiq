@@ -25,13 +25,13 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VotingGroupResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for VotingGroupResolver.
- *
- * @covers \OCA\Decidiq\Service\VotingGroupResolver
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingGroupResolver::class)]
 class VotingGroupResolverCoverageTest extends TestCase {
 
 	/**

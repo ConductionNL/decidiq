@@ -29,15 +29,15 @@ use OCA\Decidiq\Exception\MissingRelationException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
 
 /**
  * Which status each kind of failure answers, per kind of minutes operation.
- *
- * @covers \OCA\Decidiq\Controller\MinutesResponder
  */
+#[CoversClass(\OCA\Decidiq\Controller\MinutesResponder::class)]
 class MinutesResponderTest extends TestCase {
 
 	/**
@@ -184,7 +184,7 @@ class MinutesResponderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
 	public function testMissingRecordIsTranslatedForEveryOperation(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['Minutes not found.' => 'Notulen niet gevonden.'][$text] ?? $text);
 		$responder = new MinutesResponder(l10n: $l10n);
 		$missing   = self::throwing(error: new MissingObjectException(message: 'Minutes not found.'));

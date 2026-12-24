@@ -29,15 +29,15 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service\Records;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Decidiq builds no MDTO, retention or trigger code of its own.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RecordsLeftToOpenRegisterTest extends TestCase {
 
 	private const FRAGMENT = __DIR__ . '/../../../../lib/Settings/register.d/115-records-management-archiving.json';

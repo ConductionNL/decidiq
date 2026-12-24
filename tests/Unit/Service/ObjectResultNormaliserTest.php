@@ -21,16 +21,17 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use JsonSerializable;
 use OCA\Decidiq\Service\ObjectResultNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for reducing an object-service result to an array.
  *
- * @covers \OCA\Decidiq\Service\ObjectResultNormaliser
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-backend-service-access
  */
+#[CoversClass(\OCA\Decidiq\Service\ObjectResultNormaliser::class)]
 class ObjectResultNormaliserTest extends TestCase {
 	public function testAnArrayIsReturnedAsIs(): void {
 		$this->assertSame(['id' => 1], (new ObjectResultNormaliser())->toArray(['id' => 1]));

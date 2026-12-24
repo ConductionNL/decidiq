@@ -20,15 +20,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\BodyQuorum;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A body with a fixed quorum of 20 and present and proxy attendees.
  *
- * @covers \OCA\Decidiq\Service\BodyQuorum
  *
  * @spec openspec/specs/meeting-quorum/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\BodyQuorum::class)]
 class MeetingQuorumScenariosTest extends TestCase {
 
 	/**
