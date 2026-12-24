@@ -75,6 +75,16 @@ import {
 	forwardingSetting,
 } from '../../utils/motionForwarding.js'
 
+/**
+ * The app settings endpoint.
+ *
+ * @return {string} The URL.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+ */
+function settingsUrl() {
+	return generateUrl('/apps/decidiq/api/settings')
+}
+
 export default {
 	name: 'MotionForwardingSettings',
 	components: { CnNoteCard, NcCheckboxRadioSwitch },
@@ -89,7 +99,11 @@ export default {
 	},
 
 	computed: {
-		/** The roles the admin can allow, with their labels. */
+		/**
+		 * The roles the admin can allow, with their labels.
+		 *
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+		 */
 		roleChoices() {
 			const labels = {
 				chair: this.t('decidiq', 'Chair'),
@@ -121,9 +135,10 @@ export default {
 		},
 
 		/**
-		 * Show the switch as the settings hold it.
+		 * Show the switch and the roles as the settings hold them.
 		 *
 		 * @param {object} settings The settings.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		apply(settings) {
 			this.requiresApproval = forwardingSetting(settings).requiresApproval
@@ -135,6 +150,7 @@ export default {
 		 * Write the switch.
 		 *
 		 * @param {boolean} on The new state.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		async save(on) {
 			await this.write(forwardingPayload(on))
@@ -145,6 +161,7 @@ export default {
 		 *
 		 * @param {string} role The role.
 		 * @param {boolean} on Whether the role may forward.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		async toggleRole(role, on) {
 			const roles = FORWARDING_ROLE_CHOICES.filter((choice) =>
@@ -160,29 +177,41 @@ export default {
 		 * Write settings and show what the server stored.
 		 *
 		 * @param {object} payload The settings to write.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		async write(payload) {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await axios.put(
-					generateUrl('/apps/decidiq/api/settings'),
-					payload,
-				)
-				this.apply({
-					motion_forwarding_requires_approval: this.requiresApproval
-						? 'true'
-						: 'false',
-					motion_forwarding_roles: JSON.stringify(this.roles),
-					...payload,
-					...(data?.config || {}),
-				})
+				const { data } = await axios.put(settingsUrl(), payload)
+				this.apply(this.afterWrite(payload, data?.config))
 			} catch (e) {
 				this.error =
 					e?.response?.data?.message
 					|| this.t('decidiq', 'Try again in a moment.')
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * Both settings as they stand after a write: what was shown, then what
+		 * was sent, then what the server answered.
+		 *
+		 * @param {object} payload The settings sent.
+		 * @param {object|undefined} config The settings the server answered with.
+		 * @return {object} The settings to show.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+		 */
+		afterWrite(payload, config) {
+			return {
+				motion_forwarding_requires_approval: this.requiresApproval
+					? 'true'
+					: 'false',
+
+				motion_forwarding_roles: JSON.stringify(this.roles),
+				...payload,
+				...(config || {}),
 			}
 		},
 	},

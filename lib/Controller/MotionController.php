@@ -540,12 +540,8 @@ class MotionController extends Controller {
 	public function forward(string $id): JSONResponse {
 		// The roles the admin allows (REQ-MFC-003), checked on the motion's
 		// own meeting; without a meeting the global chair authority decides.
-		$guard = $this->requireMeetingRole(
-			motionId: $id,
-			roles: $this->motionService->forwardingRoles(),
-			scopedMessage: 'Access denied',
-			globalMessage: 'Access denied'
-		);
+		$roles = $this->motionService->forwardingRoles();
+		$guard = $this->requireMeetingRole(motionId: $id, roles: $roles, scopedMessage: 'Access denied', globalMessage: 'Access denied');
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -560,13 +556,8 @@ class MotionController extends Controller {
 		}
 
 		try {
-			$forwardedMotion = $this->motionService->forwardMotion(
-				motionId: $id,
-				targetBodyId: $targetBodyId,
-				actorId: $actorId,
-				justification: $justification,
-			);
-			return new JSONResponse($forwardedMotion);
+			$forwarded = $this->motionService->forwardMotion(motionId: $id, targetBodyId: $targetBodyId, actorId: $actorId, justification: $justification);
+			return new JSONResponse($forwarded);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		}

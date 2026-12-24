@@ -53,27 +53,40 @@ const KNOWN_ROLES = [
 ]
 
 /**
- * The roles that may forward, read as MotionController::forwardingRoles()
+ * The known roles of a decoded value, in order and without repeats.
+ *
+ * @param {unknown} decoded The parsed setting.
+ * @return {string[]} The roles; empty when the value is not a list.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+ */
+function knownRoles(decoded) {
+	if (!Array.isArray(decoded)) {
+		return []
+	}
+	return decoded.filter(
+		(role, index) =>
+			typeof role === 'string'
+			&& KNOWN_ROLES.includes(role)
+			&& decoded.indexOf(role) === index,
+	)
+}
+
+/**
+ * The roles that may forward, read as MotionForwardingService::allowedRoles()
  * reads them: anything that names no known role is chair and secretary.
  *
  * @param {object} settings The GET /api/settings answer.
  * @return {string[]} The roles.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
  */
 export function forwardingRoles(settings) {
-	let decoded
+	let decoded = null
 	try {
 		decoded = JSON.parse(String(settings?.motion_forwarding_roles ?? ''))
 	} catch {
-		decoded = null
+		// An unreadable value reads as the default below.
 	}
-	const roles = Array.isArray(decoded)
-		? decoded.filter(
-				(role, index) =>
-					typeof role === 'string'
-					&& KNOWN_ROLES.includes(role)
-					&& decoded.indexOf(role) === index,
-			)
-		: []
+	const roles = knownRoles(decoded)
 	return roles.length > 0 ? roles : ['chair', 'secretary']
 }
 
@@ -82,6 +95,7 @@ export function forwardingRoles(settings) {
  *
  * @param {string[]} roles The roles that may forward.
  * @return {object} The payload.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
  */
 export function forwardingRolesPayload(roles) {
 	return { motion_forwarding_roles: JSON.stringify(roles) }
