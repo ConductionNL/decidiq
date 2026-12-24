@@ -117,18 +117,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$userId = $user->getUID();
-
-		if ($this->groupManager->isAdmin($userId) === true) {
-			return null;
-		}
-
-		if ($this->participantResolver->hasRole(
-			meetingId: $meetingId,
-			nextcloudUid: $userId,
-			roles: ['chair', 'secretary'],
-		) === true
-		) {
+		if ($this->mayRunMeeting(userId: $user->getUID(), meetingId: $meetingId) === true) {
 			return null;
 		}
 
@@ -138,6 +127,26 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		);
 
 	}//end requireChairOrAdmin()
+
+	/**
+	 * Whether the user is an administrator or holds the chair or secretary role of the meeting.
+	 *
+	 * @param string $userId    The Nextcloud user id.
+	 * @param string $meetingId UUID of the meeting.
+	 *
+	 * @return bool True when the user may run the meeting.
+	 */
+	private function mayRunMeeting(string $userId, string $meetingId): bool {
+		if ($this->groupManager->isAdmin($userId) === true) {
+			return true;
+		}
+
+		return $this->participantResolver->hasRole(
+			meetingId: $meetingId,
+			nextcloudUid: $userId,
+			roles: ['chair', 'secretary'],
+		) === true;
+	}//end mayRunMeeting()
 
 	/**
 	 * Resolve an agenda item's meeting and authorise the caller against it.
