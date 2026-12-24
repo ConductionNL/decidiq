@@ -38,8 +38,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Decidiq\Service\ApprovalRouteCommandService::class)]
 #[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
-#[UsesClass(RouteActionRules::class)]
-#[UsesClass(\OCA\Decidiq\Service\ApprovalRunOutcome::class)]
+#[CoversClass(RouteActionRules::class)]
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRunOutcome::class)]
 #[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class ApprovalRouteCommandServiceCoverageTest extends TestCase {
 	/** @var RegisterObjectStore&MockObject */

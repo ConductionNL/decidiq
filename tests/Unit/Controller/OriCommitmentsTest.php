@@ -52,7 +52,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
 #[UsesClass(\OCA\Decidiq\Service\OriMeetingVisibility::class)]
 #[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
-#[UsesClass(OriObjects::class)]
+#[CoversClass(OriObjects::class)]
 class OriCommitmentsTest extends TestCase {
 
 	/**
