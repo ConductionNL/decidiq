@@ -140,4 +140,27 @@ class PushNotificationRulesRegisterTest extends TestCase {
 			}
 		}
 	}//end testTheEarlierMeetingAndActionItemRulesStay()
+
+	/**
+	 * Scenario: Existing decision rules are preserved. voteRequested sits beside
+	 * the earlier Decision rules, each still on its own trigger. The single
+	 * outcomeEmitted rule has since become three outcome rules.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decidiq-push-notifications/spec.md
+	 */
+	public function testTheEarlierDecisionRulesStayBesideTheVoteRequest(): void {
+		$rules = MergedRegisterSchema::forSlug(slug: 'decision')['x-openregister-notifications'];
+
+		self::assertSame('created', $rules['decisionRecorded']['trigger']['type']);
+		self::assertSame(['field' => 'lifecycle', 'operator' => 'equals', 'value' => 'proposed'], $rules['decisionProposed']['trigger']['condition']);
+		self::assertSame(['field' => 'supersedes', 'operator' => 'changed'], $rules['decisionSuperseded']['trigger']['condition']);
+		self::assertSame(['field' => 'repeals', 'operator' => 'changed'], $rules['decisionRepealed']['trigger']['condition']);
+		foreach (['outcomeDecided' => 'decided', 'outcomeEnacted' => 'enacted', 'outcomeWithdrawn' => 'withdrawn'] as $key => $state) {
+			self::assertSame(['field' => 'lifecycle', 'operator' => 'equals', 'value' => $state], $rules[$key]['trigger']['condition'], $key);
+		}
+
+		self::assertSame(['field' => 'lifecycle', 'operator' => 'equals', 'value' => 'voting'], $rules['voteRequested']['trigger']['condition']);
+	}//end testTheEarlierDecisionRulesStayBesideTheVoteRequest()
 }//end class

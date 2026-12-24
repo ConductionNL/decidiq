@@ -5461,7 +5461,12 @@ OC.L10N.register(
         "Unit": "Mértékegység",
         "Public base URL": "Nyilvános alap-URL",
         "Leave empty to use the address set in Nextcloud.": "Hagyja üresen a Nextcloudban beállított cím használatához.",
-        "Video call: %s": "Videohívás: %s"
+        "Video call: %s": "Videohívás: %s",
+        "Cancel meeting": "Ülés lemondása",
+        "The meeting is cancelled.": "Az ülést lemondták.",
+        "Absolute majority (more than half of all members)": "Abszolút többség (az összes tag több mint fele)",
+        "Eligible voters": "Szavazásra jogosultak",
+        "Members who could vote when the round opened.": "Tagok, akik szavazhattak a forduló megnyitásakor."
     },
     "nplurals=2; plural=(n != 1);"
 )

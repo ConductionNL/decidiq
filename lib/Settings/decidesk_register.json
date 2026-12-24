@@ -1484,6 +1484,12 @@
             "description": "Count of abstentions",
             "example": 2
           },
+          "eligibleVoters": {
+            "title": "Eligible voters",
+            "type": "integer",
+            "description": "Members who could vote when the round opened.",
+            "example": 40
+          },
           "votingDeadline": {
             "title": "Voting deadline",
             "type": "string",
@@ -1502,6 +1508,7 @@
             "description": "Majority rule applied when tallying this round (mirrors Resolution.voteThreshold). Default simple-majority.",
             "enum": [
               "simple-majority",
+              "absolute-majority",
               "qualified-majority-two-thirds",
               "qualified-majority-three-quarters",
               "unanimous"
@@ -2295,6 +2302,7 @@
             "description": "Revealed when decisionType=resolution. Majority rule applied when tallying (folded from the retired Resolution schema). Required for a resolution decision (enforced in the form).",
             "enum": [
               "simple-majority",
+              "absolute-majority",
               "qualified-majority-two-thirds",
               "qualified-majority-three-quarters",
               "unanimous"

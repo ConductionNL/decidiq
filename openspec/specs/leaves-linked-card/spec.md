@@ -11,6 +11,7 @@ Given `onSummary`, the decisions and approval-chain leaves SHALL draw nothing an
 actions }` once read, and nothing while loading or after a failed read.
 
 #### Scenario: a case with two decisions
+@e2e exclude a leaf's reported summary, not a page; proven by tests/vitest/decisionsLeafSummary.spec.js (scenario: a case with two decisions: count 2 and a row per decision linking to its decidiq detail page) (vitest)
 
 - **GIVEN** a case with two linked decisions
 - **THEN** the decisions leaf reports count 2 and a row per decision linking to it in decidiq

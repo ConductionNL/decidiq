@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Unit": "Enota",
         "Public base URL": "Javni osnovni URL",
         "Leave empty to use the address set in Nextcloud.": "Pustite prazno, da uporabite naslov, nastavljen v Nextcloudu.",
-        "Video call: %s": "Videoklic: %s"
+        "Video call: %s": "Videoklic: %s",
+        "Cancel meeting": "Prekliči sejo",
+        "The meeting is cancelled.": "Seja je preklicana.",
+        "Absolute majority (more than half of all members)": "Absolutna večina (več kot polovica vseh članov)",
+        "Eligible voters": "Člani z volilno pravico",
+        "Members who could vote when the round opened.": "Člani, ki so lahko glasovali ob odprtju kroga."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

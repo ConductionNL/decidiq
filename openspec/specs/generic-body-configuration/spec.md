@@ -14,6 +14,7 @@ Only `governanceBody` SHALL be required. A body whose members each hold one equa
 Majority overrides SHALL key on `templateCategory`, a free string matching `DecisionTemplate.templateCategory`, NOT on a fixed VvE category enum.
 
 #### Scenario: A company declares its configuration
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/GenericBodyAndAuditRegisterTest.php (testACompanyDeclaresItsConfigurationWithoutAnyVveField: only governanceBody required, an articles-of-association record with a share count has no violations, no VvE property) (phpunit)
 
 - **WHEN** a supervisory board records its articles of association and share count
 - **THEN** the configuration is valid without any VvE-specific field

@@ -294,6 +294,7 @@ describe('the meeting page in the simple structure', () => {
 			'open',
 			'resume',
 			'close',
+			'cancel',
 		])
 		for (const move of moves) {
 			expect(move.type).toBe('api-call')

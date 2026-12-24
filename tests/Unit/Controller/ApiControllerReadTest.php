@@ -46,7 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Decidiq\Controller\ApiController::class)]
 #[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
 #[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
-#[UsesClass(ApiObjects::class)]
+#[CoversClass(ApiObjects::class)]
 #[UsesClass(RegisterOptions::class)]
 #[UsesClass(\OCA\Decidiq\Controller\ApiDateRange::class)]
 class ApiControllerReadTest extends TestCase {
