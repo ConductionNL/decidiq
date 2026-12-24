@@ -103,7 +103,9 @@ final class PathwaySteps {
 	 *
 	 * @param list<array<string,mixed>>                                                $steps      The steps.
 	 * @param int                                                                      $index      The position of the step to complete.
-	 * @param array{by:string,at:string,note:string,reference?:string|null}            $completion Who completed it, when (ISO-8601), what was done, and what it produced (null or absent keeps the old value).
+	 * @param array{by:string,at:string,note:string,reference?:string|null}            $completion Who completed it, when (ISO-8601),
+	 *                                                                                             what was done, and what it produced
+	 *                                                                                             (null or absent keeps the old value).
 	 *
 	 * @return list<array<string,mixed>>
 	 *
