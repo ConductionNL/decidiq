@@ -39,6 +39,7 @@ use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\HintException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -47,12 +48,12 @@ use RuntimeException;
  * A file in the folder of a sealed governing-document version is not added,
  * replaced, renamed or removed; anything else passes untouched.
  *
- * @covers \OCA\Decidiq\Listener\SealedObjectFileWriteListener
- * @covers \OCA\Decidiq\Listener\FileWriteEvent
- * @covers \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
  */
+#[CoversClass(\OCA\Decidiq\Listener\SealedObjectFileWriteListener::class)]
+#[CoversClass(\OCA\Decidiq\Listener\FileWriteEvent::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\FilesEventRegistrar::class)]
 class SealedObjectFileWriteListenerTest extends TestCase {
 
 	/**
@@ -120,13 +121,13 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 		$entities = [];
 		$slugs    = [];
 		foreach ($records as $uuid => [$slug, $row]) {
-			$entity = $this->createMock(originalClassName: ObjectEntity::class);
+			$entity = $this->createMock(type: ObjectEntity::class);
 			$entity->method('getObject')->willReturn($row);
 			$entities[$uuid]          = $entity;
 			$slugs[spl_object_id($entity)] = $slug;
 		}
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) use ($entities): ObjectEntity {
 				$this->lookups++;
@@ -142,7 +143,7 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->method('schemaSlug')->willReturnCallback(
 			static fn (?object $entity): string => ($slugs[spl_object_id($entity)] ?? '')
 		);
@@ -159,7 +160,7 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 	 * @return Folder
 	 */
 	private function folder(string $name, ?Folder $parent = null): Folder {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getName')->willReturn($name);
 		if ($parent === null) {
 			$folder->method('getParent')->willThrowException(new RuntimeException('top'));
@@ -179,7 +180,7 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 	 * @return File
 	 */
 	private function file(string $name, Folder $parent): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getParent')->willReturn($parent);
 		return $file;
@@ -348,7 +349,7 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 	 */
 	public function testTheRegistrarListensToEveryBeforeWriteEvent(): void {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
@@ -368,9 +369,9 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordThatFindsNothingPasses(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects(self::once())->method('find')->willReturn(null);
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->expects(self::never())->method('schemaSlug');
 		$listener = new SealedObjectFileWriteListener(schemaResolver: $resolver, objectService: $objects, logger: new NullLogger());
 
@@ -384,7 +385,7 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableSelfParentedFolderHasNoOwner(): void {
-		$root = $this->createMock(originalClassName: Folder::class);
+		$root = $this->createMock(type: Folder::class);
 		$root->method('getName')->willThrowException(new RuntimeException('no name'));
 		$root->expects(self::exactly(2))->method('getParent')->willReturn($root);
 		$file = $this->file(name: 'losse-notitie.txt', parent: $root);

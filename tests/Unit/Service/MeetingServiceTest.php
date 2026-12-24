@@ -112,13 +112,13 @@ class MeetingServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->workflowService = $this->createMock(originalClassName: WorkflowService::class);
-		$this->transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
-		$this->meetingCostService = $this->createMock(originalClassName: MeetingCostService::class);
-		$this->scopeGuard = $this->createMock(originalClassName: GovernanceScopeGuard::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->workflowService = $this->createMock(type: WorkflowService::class);
+		$this->transitionGuard = $this->createMock(type: MeetingTransitionGuard::class);
+		$this->meetingCostService = $this->createMock(type: MeetingCostService::class);
+		$this->scopeGuard = $this->createMock(type: GovernanceScopeGuard::class);
 
 		$this->service = new MeetingService(
 			container: $this->container,
@@ -143,7 +143,7 @@ class MeetingServiceTest extends TestCase {
 	 * @return ObjectEntity&MockObject
 	 */
 	private function buildMockEntity(string $lifecycle, string $domain = 'operations', ?string $chair = null, ?string $body = null): ObjectEntity&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$data = ['lifecycle' => $lifecycle, 'domain' => $domain];
 		if ($chair !== null) {
 			$data['chair'] = $chair;
@@ -377,10 +377,10 @@ class MeetingServiceTest extends TestCase {
 				]))
 			->willReturn($entity);
 
-		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService = $this->createMock(type: WorkflowService::class);
 		$workflowService->method('isTransitionAllowed')->willReturn(false);
 
-		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard = $this->createMock(type: MeetingTransitionGuard::class);
 
 		$service = new MeetingService(
 			container: $this->container,
@@ -416,14 +416,14 @@ class MeetingServiceTest extends TestCase {
 				'id' => $uuid,
 			]))->willReturn($entity);
 
-		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService = $this->createMock(type: WorkflowService::class);
 		$workflowService->method('isTransitionAllowed')->willReturn(true);
 		$workflowService->method('requiresChairAuthorization')->willReturn(true);
 
-		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard = $this->createMock(type: MeetingTransitionGuard::class);
 
 		// Caller is NOT in the body's OR-projected chair scope → OR RBAC denies.
-		$scopeGuard = $this->createMock(originalClassName: GovernanceScopeGuard::class);
+		$scopeGuard = $this->createMock(type: GovernanceScopeGuard::class);
 		$scopeGuard->method('isInBodyScope')
 			->with('uid-other-user', $bodyId, GovernanceScopeGuard::SCOPE_CHAIR)
 			->willReturn(false);
@@ -465,15 +465,15 @@ class MeetingServiceTest extends TestCase {
 				'id' => $uuid,
 			]))->willReturn($entity);
 
-		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService = $this->createMock(type: WorkflowService::class);
 		$workflowService->method('isTransitionAllowed')->willReturn(true);
 		$workflowService->method('requiresChairAuthorization')->willReturn(true);
 
-		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard = $this->createMock(type: MeetingTransitionGuard::class);
 
 		// The scope guard must not even be consulted with a null body — but if it
 		// were, it would also deny. Assert the transition is refused.
-		$scopeGuard = $this->createMock(originalClassName: GovernanceScopeGuard::class);
+		$scopeGuard = $this->createMock(type: GovernanceScopeGuard::class);
 		$scopeGuard->method('isInBodyScope')->willReturn(false);
 
 		$service = new MeetingService(
@@ -512,14 +512,14 @@ class MeetingServiceTest extends TestCase {
 			->method('saveObject')
 			->willReturn($updatedEntity);
 
-		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService = $this->createMock(type: WorkflowService::class);
 		$workflowService->method('isTransitionAllowed')->willReturn(true);
 		$workflowService->method('requiresChairAuthorization')->willReturn(true);
 
-		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard = $this->createMock(type: MeetingTransitionGuard::class);
 
 		// Caller IS in the body's OR-projected chair scope → OR RBAC allows.
-		$scopeGuard = $this->createMock(originalClassName: GovernanceScopeGuard::class);
+		$scopeGuard = $this->createMock(type: GovernanceScopeGuard::class);
 		$scopeGuard->method('isInBodyScope')
 			->with('uid-chair', $bodyId, GovernanceScopeGuard::SCOPE_CHAIR)
 			->willReturn(true);
@@ -560,12 +560,12 @@ class MeetingServiceTest extends TestCase {
 				]))
 			->willReturn($entity);
 
-		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService = $this->createMock(type: WorkflowService::class);
 		$workflowService->method('isTransitionAllowed')->willReturn(true);
 		$workflowService->method('requiresChairAuthorization')->willReturn(false);
 		$workflowService->method('isQuorumRequired')->willReturn(true);
 
-		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard = $this->createMock(type: MeetingTransitionGuard::class);
 		$transitionGuard->method('isOpenAllowed')->willReturn(false);
 
 		$service = new MeetingService(

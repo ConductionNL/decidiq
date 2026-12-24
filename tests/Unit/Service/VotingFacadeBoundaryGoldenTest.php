@@ -52,6 +52,8 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -59,19 +61,18 @@ use RuntimeException;
 
 /**
  * Golden test for the VotingService facades, one level above them.
- *
- * @covers \OCA\Decidiq\Service\VotingService
- * @covers \OCA\Decidiq\Service\VotingOpenRequestHandler
- * @covers \OCA\Decidiq\Controller\VotingController
- * @covers \OCA\Decidiq\Service\MailVoteReplyProcessor
- * @uses   \OCA\Decidiq\Service\VotingOpenRequestParser
- * @uses   \OCA\Decidiq\Service\VotingRoundRequest
- * @uses   \OCA\Decidiq\Service\VotingRoundRules
- * @uses   \OCA\Decidiq\Service\VoteCast
- * @uses   \OCA\Decidiq\Service\VotingErrorResponder
- * @uses   \OCA\Decidiq\Service\ProxyDelegationService
- * @uses   \OCA\Decidiq\Service\VotingRoundGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingService::class)]
+#[CoversClass(\OCA\Decidiq\Service\VotingOpenRequestHandler::class)]
+#[CoversClass(\OCA\Decidiq\Controller\VotingController::class)]
+#[CoversClass(\OCA\Decidiq\Service\MailVoteReplyProcessor::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingOpenRequestParser::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRequest::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCast::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
+#[UsesClass(\OCA\Decidiq\Service\ProxyDelegationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundGuard::class)]
 class VotingFacadeBoundaryGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/voting-facade-boundary-golden.json';
@@ -300,8 +301,8 @@ class VotingFacadeBoundaryGoldenTest extends TestCase {
 			proxyService: new ProxyDelegationService(
 				container: $container,
 				logger: $logger,
-				objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				objectService: $this->createMock(type: ObjectServiceInterface::class),
+				appConfig: $this->createMock(type: IAppConfig::class),
 			),
 			errors: new VotingErrorResponder(logger: $logger),
 			written: $this->createMock(\OCA\Decidiq\Kernel\Contracts\WrittenRoundServiceInterface::class),

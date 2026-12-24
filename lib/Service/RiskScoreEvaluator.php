@@ -127,28 +127,72 @@ final class RiskScoreEvaluator {
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
 	 */
 	public function bandFor(array $bands, float|int $score): ?string {
-		$band = null;
-		$best = null;
+		$reached = array_filter(self::validBands(bands: $bands), static fn (array $band): bool => $score >= $band['min']);
+
+		return self::highestBand(bands: $reached);
+	}//end bandFor()
+
+	/**
+	 * The declared bands, each with its name and numeric minimum checked.
+	 *
+	 * @param array<int|string, mixed> $bands The declared bands.
+	 *
+	 * @return list<array{band: string, min: float|int}>
+	 *
+	 * @throws InvalidArgumentException When a band has no name or no numeric minimum.
+	 */
+	private static function validBands(array $bands): array {
+		$valid = [];
 		foreach ($bands as $index => $declared) {
 			if (is_array($declared) === false) {
 				$declared = [];
 			}
 
-			$name = trim((string)($declared['band'] ?? ''));
-			$min  = ($declared['min'] ?? null);
-			if ($name === '' || is_numeric($min) === false) {
-				throw new InvalidArgumentException('Risk band ' . ((int)$index + 1) . ' needs a name and a numeric minimum.');
-			}
+			$valid[] = self::validBand(declared: $declared, index: $index);
+		}
 
-			$min = $min + 0;
-			if ($score >= $min && ($best === null || $min > $best)) {
-				$band = $name;
-				$best = $min;
+		return $valid;
+	}//end validBands()
+
+	/**
+	 * One declared band, checked.
+	 *
+	 * @param array<string, mixed> $declared The declared band.
+	 * @param int|string           $index    Its place in the list, for the message.
+	 *
+	 * @return array{band: string, min: float|int}
+	 *
+	 * @throws InvalidArgumentException When the band has no name or no numeric minimum.
+	 */
+	private static function validBand(array $declared, int|string $index): array {
+		$name = trim((string)($declared['band'] ?? ''));
+		$min  = ($declared['min'] ?? null);
+		if ($name === '' || is_numeric($min) === false) {
+			throw new InvalidArgumentException('Risk band ' . ((int)$index + 1) . ' needs a name and a numeric minimum.');
+		}
+
+		return ['band' => $name, 'min' => ($min + 0)];
+	}//end validBand()
+
+	/**
+	 * The name of the band with the highest minimum; the first such band on a tie.
+	 *
+	 * @param array<int, array{band: string, min: float|int}> $bands The bands the score reaches.
+	 *
+	 * @return string|null Null when there is none.
+	 */
+	private static function highestBand(array $bands): ?string {
+		$name = null;
+		$best = null;
+		foreach ($bands as $band) {
+			if ($best === null || $band['min'] > $best) {
+				$name = $band['band'];
+				$best = $band['min'];
 			}
 		}
 
-		return $band;
-	}//end bandFor()
+		return $name;
+	}//end highestBand()
 
 	/**
 	 * A rule with its property, operator and points checked.
@@ -166,6 +210,23 @@ final class RiskScoreEvaluator {
 			throw new InvalidArgumentException($label . ' is not an object.');
 		}
 
+		return self::checkedHead(rule: $rule, label: $label) + [
+			'value'  => self::checkedValue(rule: $rule, label: $label),
+			'values' => self::listedValues(rule: $rule),
+		];
+	}//end checkedRule()
+
+	/**
+	 * A rule's property, operator and points, checked.
+	 *
+	 * @param array<array-key, mixed> $rule  The declared rule.
+	 * @param string                  $label The rule's name, for the message.
+	 *
+	 * @return array{property: string, operator: string, points: float|int}
+	 *
+	 * @throws InvalidArgumentException When one is missing, unknown or not numeric.
+	 */
+	private static function checkedHead(array $rule, string $label): array {
 		$property = trim((string)($rule['property'] ?? ''));
 		$operator = (string)($rule['operator'] ?? '');
 		$points   = ($rule['points'] ?? null);
@@ -173,24 +234,42 @@ final class RiskScoreEvaluator {
 			throw new InvalidArgumentException($label . ' needs a property, a known operator and numeric points.');
 		}
 
+		return ['property' => $property, 'operator' => $operator, 'points' => $points + 0];
+	}//end checkedHead()
+
+	/**
+	 * A rule's comparison value as text; a numeric operator needs a number.
+	 *
+	 * @param array<array-key, mixed> $rule  The declared rule.
+	 * @param string                  $label The rule's name, for the message.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When a numeric operator has a non-numeric value.
+	 */
+	private static function checkedValue(array $rule, string $label): string {
 		$value = ($rule['value'] ?? '');
-		if (in_array($operator, self::NUMERIC_OPERATORS, true) === true && is_numeric($value) === false) {
+		if (in_array(($rule['operator'] ?? ''), self::NUMERIC_OPERATORS, true) === true && is_numeric($value) === false) {
 			throw new InvalidArgumentException($label . ' compares as a number, so its value must be a number.');
 		}
 
-		$values = [];
-		if (is_array($rule['values'] ?? null) === true) {
-			$values = array_map(self::asText(...), array_values($rule['values']));
+		return self::asText(value: $value);
+	}//end checkedValue()
+
+	/**
+	 * A rule's list of values as text, or an empty list when it has none.
+	 *
+	 * @param array<array-key, mixed> $rule The declared rule.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function listedValues(array $rule): array {
+		if (is_array($rule['values'] ?? null) === false) {
+			return [];
 		}
 
-		return [
-			'property' => $property,
-			'operator' => $operator,
-			'points'   => $points + 0,
-			'value'    => self::asText(value: $value),
-			'values'   => $values,
-		];
-	}//end checkedRule()
+		return array_map(self::asText(...), array_values($rule['values']));
+	}//end listedValues()
 
 	/**
 	 * Whether a property's value matches a checked rule.

@@ -27,6 +27,7 @@ use DateTimeInterface;
 use Exception;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 
@@ -38,8 +39,12 @@ use OCP\IL10N;
  * the electorate rule replaces it.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
+ *
+ * @psalm-api Reached from WrittenRoundService, whose entry is a routes.php controller psalm cannot see.
  */
 class WrittenRoundOpener {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The lifecycle states a decision can be put in writing from.
@@ -76,18 +81,6 @@ class WrittenRoundOpener {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
 	 * Open a written round.
 	 *
 	 * @param array<string, mixed> $params The request: decisionId, governanceBodyId, votingDeadline, writtenRule, voteThreshold.
@@ -104,26 +97,10 @@ class WrittenRoundOpener {
 		$now     = $this->now();
 		$request = $this->request(params: $params, now: $now);
 
-		if ($this->scopes->isInBodyScope(userId: $userId, bodyId: $request['body'], scope: 'signatory') === false) {
-			throw new AccessDeniedException(
-				message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
-			);
-		}
+		$this->assertSignatory(userId: $userId, bodyId: $request['body']);
 
 		$decision = $this->decision(decisionId: $request['decision']);
-		$snapshot = $this->electorate->resolve(bodyId: $request['body'], day: $now);
-		if ($snapshot['unreachable'] !== []) {
-			throw new InvalidArgumentException(
-				$this->translate(
-					text: 'These members have no Nextcloud account and cannot answer: %s',
-					parameters: [implode(', ', $snapshot['unreachable'])]
-				)
-			);
-		}
-
-		if ($snapshot['electorate'] === []) {
-			throw new InvalidArgumentException($this->translate(text: 'The body has no active members who can answer in writing.'));
-		}
+		$snapshot = $this->reachableElectorate(bodyId: $request['body'], day: $now);
 
 		$round = [
 			'procedure' => 'written',
@@ -150,6 +127,52 @@ class WrittenRoundOpener {
 
 		return $saved;
 	}//end open()
+
+	/**
+	 * Refuse a user who is not the chair, vice-chair or secretary of the body.
+	 *
+	 * @param string $userId The acting user.
+	 * @param string $bodyId The governance body.
+	 *
+	 * @return void
+	 *
+	 * @throws AccessDeniedException When the user is not a signatory of the body.
+	 */
+	private function assertSignatory(string $userId, string $bodyId): void {
+		if ($this->scopes->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: 'signatory') === false) {
+			throw new AccessDeniedException(
+				message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
+			);
+		}
+	}//end assertSignatory()
+
+	/**
+	 * The body's electorate on a day, refusing one with unreachable members or none at all.
+	 *
+	 * @param string            $bodyId The governance body.
+	 * @param DateTimeImmutable $day    The day the electorate is taken.
+	 *
+	 * @return array<string, mixed> The electorate snapshot.
+	 *
+	 * @throws InvalidArgumentException When a member cannot answer or nobody can.
+	 */
+	private function reachableElectorate(string $bodyId, DateTimeImmutable $day): array {
+		$snapshot = $this->electorate->resolve(bodyId: $bodyId, day: $day);
+		if ($snapshot['unreachable'] !== []) {
+			throw new InvalidArgumentException(
+				$this->translate(
+					text: 'These members have no Nextcloud account and cannot answer: %s',
+					parameters: [implode(', ', $snapshot['unreachable'])]
+				)
+			);
+		}
+
+		if ($snapshot['electorate'] === []) {
+			throw new InvalidArgumentException($this->translate(text: 'The body has no active members who can answer in writing.'));
+		}
+
+		return $snapshot;
+	}//end reachableElectorate()
 
 	/**
 	 * The validated request, or the 400 that says what is wrong with it.

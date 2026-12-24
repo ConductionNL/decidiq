@@ -247,20 +247,9 @@ class OnboardingProvisioningService {
 			return $plan;
 		}
 
-		$removed   = $this->groupChanges->removeFromGroups(user: $plan['user'], names: $plan['names']);
-		$remaining = $this->groupChanges->stillIn(uid: $plan['user']->getUID(), names: $plan['names']);
-		if ($remaining !== []) {
-			return new PathwayResult(
-				outcome: PathwayResult::FAILED,
-				message: sprintf('The member is still in: %s. The step stays open.', implode(', ', $remaining))
-			);
-		}
-
-		if ($this->endMembership(membershipId: $plan['membershipId'], endDate: $plan['endDate']) === false) {
-			return new PathwayResult(
-				outcome: PathwayResult::FAILED,
-				message: 'The groups were revoked, but the membership could not be ended. The step stays open.'
-			);
+		$removed = $this->applyRevokePlan(plan: $plan);
+		if ($removed instanceof PathwayResult) {
+			return $removed;
 		}
 
 		$note = 'Not in any group of this body any more.';
@@ -276,6 +265,31 @@ class OnboardingProvisioningService {
 			details: ['removed' => $removed, 'endDate' => $plan['endDate']]
 		);
 	}//end revoke()
+
+	/**
+	 * Remove the member from the body's groups, check it held, then end the membership.
+	 *
+	 * @param array{endDate: string, membershipId: string, user: IUser, names: array<int, string>} $plan The revoke plan.
+	 *
+	 * @return array<int, string>|PathwayResult The groups removed from, or why the step stays open.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-008-fail-closed-de-provisioning-on-offboarding
+	 */
+	private function applyRevokePlan(array $plan): array|PathwayResult {
+		$removed = $this->groupChanges->removeFromGroups(user: $plan['user'], names: $plan['names']);
+		$remaining = $this->groupChanges->stillIn(uid: $plan['user']->getUID(), names: $plan['names']);
+		if ($remaining !== []) {
+			$message = sprintf('The member is still in: %s. The step stays open.', implode(', ', $remaining));
+			return new PathwayResult(outcome: PathwayResult::FAILED, message: $message);
+		}
+
+		if ($this->endMembership(membershipId: $plan['membershipId'], endDate: $plan['endDate']) === false) {
+			$message = 'The groups were revoked, but the membership could not be ended. The step stays open.';
+			return new PathwayResult(outcome: PathwayResult::FAILED, message: $message);
+		}
+
+		return $removed;
+	}//end applyRevokePlan()
 
 	/**
 	 * The pathway record and its open groups step, or why there is none.
@@ -382,8 +396,8 @@ class OnboardingProvisioningService {
 			return new PathwayResult(outcome: PathwayResult::REFUSED, message: 'Set the end date of the offboarding first.');
 		}
 
-		$membershipId = $this->pathwaySteps->relationId(value: ($record['membership'] ?? null));
-		if ($membershipId === '' || $this->store->find(schema: 'membership', uuid: $membershipId) === null) {
+		$membershipId = $this->endableMembershipId(record: $record);
+		if ($membershipId === '') {
 			return new PathwayResult(outcome: PathwayResult::REFUSED, message: 'This offboarding names no membership to end.');
 		}
 
@@ -404,6 +418,22 @@ class OnboardingProvisioningService {
 			'names'        => $names,
 		]);
 	}//end revokePlan()
+
+	/**
+	 * The id of the membership an offboarding ends, or '' when it names none that exists.
+	 *
+	 * @param array<string, mixed> $record The offboarding record
+	 *
+	 * @return string The membership id
+	 */
+	private function endableMembershipId(array $record): string {
+		$membershipId = $this->pathwaySteps->relationId(value: ($record['membership'] ?? null));
+		if ($membershipId !== '' && $this->store->find(schema: 'membership', uuid: $membershipId) !== null) {
+			return $membershipId;
+		}
+
+		return '';
+	}//end endableMembershipId()
 
 	/**
 	 * End the membership on the given date.

@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationResponseServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -46,6 +47,8 @@ use Throwable;
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
  */
 class BoardEvaluationResponseService implements BoardEvaluationResponseServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * App-config key holding the HMAC secret. Deliberately the SAME key
@@ -72,17 +75,6 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve which Participant the logged-in user is FOR THIS EVALUATION.
@@ -114,24 +106,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 			return null;
 		}
 
-		$governanceBodyId = '';
-		try {
-			$entity = $this->objectService()->find(
-				id: $evaluationId,
-				options: (new RegisterOptions())->find(schema: 'board-evaluation')
-			);
-			if ($entity !== null) {
-				$evaluation = $entity->jsonSerialize();
-				$relations = (array)($evaluation['@self']['relations'] ?? []);
-				$governanceBodyId = (string)($evaluation['governanceBody'] ?? ($relations['governanceBody'] ?? ''));
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Decidiq: resolving the evaluation governance body failed',
-				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
-			);
-		}
-
+		$governanceBodyId = $this->governanceBodyOf(evaluationId: $evaluationId);
 		if ($governanceBodyId === '') {
 			return $this->participants->forNextcloudUser(nextcloudUid: $nextcloudUid);
 		}
@@ -142,6 +117,43 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		);
 
 	}//end resolveResponder()
+
+	/**
+	 * The governance body an evaluation belongs to, or '' when it has none or
+	 * cannot be read (logged).
+	 *
+	 * @param string $evaluationId UUID of the BoardEvaluation
+	 *
+	 * @return string
+	 */
+	private function governanceBodyOf(string $evaluationId): string {
+		try {
+			$entity = $this->objectService()->find(
+				id: $evaluationId,
+				options: (new RegisterOptions())->find(schema: 'board-evaluation')
+			);
+			return self::bodyIdIn(evaluation: ($entity?->jsonSerialize() ?? []));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: resolving the evaluation governance body failed',
+				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end governanceBodyOf()
+
+	/**
+	 * The governance body an evaluation row names, directly or as a relation.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation row
+	 *
+	 * @return string
+	 */
+	private static function bodyIdIn(array $evaluation): string {
+		$relations = (array)($evaluation['@self']['relations'] ?? []);
+
+		return (string)($evaluation['governanceBody'] ?? ($relations['governanceBody'] ?? ''));
+	}//end bodyIdIn()
 
 	/**
 	 * Submit (or idempotently re-submit) one member's anonymous response.
@@ -282,16 +294,6 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	private function sanitiseAnswers(array $answers): array {
 		$sanitised = [];
 		foreach ($answers as $answer) {
-			$likertValue = ($answer['likertValue'] ?? null);
-			if ($likertValue !== null) {
-				$likertValue = (int)$likertValue;
-			}
-
-			$freeText = ($answer['freeText'] ?? null);
-			if ($freeText !== null) {
-				$freeText = (string)$freeText;
-			}
-
 			// OpenRegister declares `answers.items.likertValue` as `integer` and
 			// `answers.items.freeText` as `string`, neither of them nullable, and its
 			// validator rejects an explicit null for a typed property outright — it
@@ -309,19 +311,33 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 				'dimension' => (string)($answer['dimension'] ?? ''),
 			];
 
-			if ($likertValue !== null) {
-				$entry['likertValue'] = $likertValue;
-			}
-
-			if ($freeText !== null) {
-				$entry['freeText'] = $freeText;
-			}
+			$entry += $this->optionalAnswerFields(answer: $answer);
 
 			$sanitised[] = $entry;
 		}//end foreach
 
 		return $sanitised;
 	}//end sanitiseAnswers()
+
+	/**
+	 * The likert value (as integer) and free text (as string) an answer carries; an absent one is left out, never null.
+	 *
+	 * @param array<string,mixed> $answer The raw answer.
+	 *
+	 * @return array<string,int|string>
+	 */
+	private function optionalAnswerFields(array $answer): array {
+		$fields = [];
+		if (($answer['likertValue'] ?? null) !== null) {
+			$fields['likertValue'] = (int)$answer['likertValue'];
+		}
+
+		if (($answer['freeText'] ?? null) !== null) {
+			$fields['freeText'] = (string)$answer['freeText'];
+		}
+
+		return $fields;
+	}//end optionalAnswerFields()
 
 	/**
 	 * Non-responders remaining on the roster (for reminder flows) — computed

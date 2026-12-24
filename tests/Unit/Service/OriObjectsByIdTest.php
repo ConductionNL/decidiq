@@ -75,12 +75,12 @@ class OriObjectsByIdTest extends TestCase {
 		];
 		$entities = [];
 		foreach ($rows as $row) {
-			$entity = $this->createMock(originalClassName: ObjectEntity::class);
+			$entity = $this->createMock(type: ObjectEntity::class);
 			$entity->method('jsonSerialize')->willReturn($row);
 			$entities[] = $entity;
 		}
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects($this->once())->method('findAll')
 			->with(['filters' => ['register' => 'decidiq', 'schema' => 'person'], 'limit' => $limit], false, false)
 			->willReturn($entities);
@@ -114,7 +114,7 @@ class OriObjectsByIdTest extends TestCase {
 			assert($type instanceof ReflectionNamedType);
 			$arguments[$parameter->getName()] = $objectService;
 			if ($type->getName() !== ObjectServiceInterface::class) {
-				$arguments[$parameter->getName()] = $this->createMock(originalClassName: $type->getName());
+				$arguments[$parameter->getName()] = $this->createMock(type: $type->getName());
 			}
 		}
 

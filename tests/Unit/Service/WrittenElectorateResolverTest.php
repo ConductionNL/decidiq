@@ -24,14 +24,15 @@ use DateTimeImmutable;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The snapshot of who must answer a written round.
- *
- * @covers \OCA\Decidiq\Service\WrittenElectorateResolver
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
  */
+#[CoversClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
 class WrittenElectorateResolverTest extends TestCase {
 
 	/**

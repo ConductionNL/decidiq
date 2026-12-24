@@ -28,6 +28,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,9 +38,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * Global chair authority follows the configured group; an amendment round
  * belongs to the meeting of the motion it amends.
- *
- * @covers \OCA\Decidiq\Service\VotingRoundGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundGuard::class)]
 #[UsesClass(VotingRoundSubjectResolver::class)]
 class VotingRoundGuardCoverageTest extends TestCase {
 
@@ -60,13 +60,13 @@ class VotingRoundGuardCoverageTest extends TestCase {
 	 * @return VotingRoundGuard
 	 */
 	private function guard(): VotingRoundGuard {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('jan');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->groups    ??= $this->createMock(originalClassName: IGroupManager::class);
-		$this->appConfig ??= $this->createMock(originalClassName: IAppConfig::class);
+		$this->groups    ??= $this->createMock(type: IGroupManager::class);
+		$this->appConfig ??= $this->createMock(type: IAppConfig::class);
 
 		$objects       = &$this->objects;
 		$objectService = new class ($objects) {
@@ -105,14 +105,14 @@ class VotingRoundGuardCoverageTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new VotingRoundGuard(
 			userSession: $session,
 			groupManager: $this->groups,
 			appConfig: $this->appConfig,
-			participantResolver: $this->createMock(originalClassName: ParticipantResolver::class),
+			participantResolver: $this->createMock(type: ParticipantResolver::class),
 			container: $container,
 		);
 	}//end guard()
@@ -123,8 +123,8 @@ class VotingRoundGuardCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConfiguredChairGroupDecides(): void {
-		$this->groups    = $this->createMock(originalClassName: IGroupManager::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->groups    = $this->createMock(type: IGroupManager::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->with('decidiq', 'chair_group', '')->willReturn('voorzitters');
 		$this->groups->method('isInGroup')->with('jan', 'voorzitters')->willReturnOnConsecutiveCalls(true, false);
 		$this->groups->expects($this->never())->method('isAdmin');
@@ -193,4 +193,47 @@ class VotingRoundGuardCoverageTest extends TestCase {
 		self::assertSame(expected: 'meeting-1', actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-c'));
 		self::assertNull(actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-d'));
 	}//end testAStoredRoundWithoutRelationsResolvesToItsOwnMeeting()
+
+	/**
+	 * Only a motion or amendment subject is checked against the meeting, whatever else the request names.
+	 *
+	 * @return void
+	 */
+	public function testASubjectTypeOutsideMotionAndAmendmentIsNotChecked(): void {
+		$this->objects = [
+			'motion-1' => ['decisionType' => 'motion', 'meeting' => 'meeting-other'],
+		];
+		$guard = $this->guard();
+		$params = ['meetingId' => 'meeting-1', 'motionId' => 'motion-1'];
+
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $params + ['subjectType' => 'agenda']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: ['meetingId' => '', 'motionId' => 'motion-1']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: ['meetingId' => 'meeting-1', 'motionId' => '']));
+		self::assertNotNull(actual: $guard->requireSubjectInMeeting(params: $params));
+	}//end testASubjectTypeOutsideMotionAndAmendmentIsNotChecked()
+
+	/**
+	 * A revote of a round on another subject is refused; a revote of a round on
+	 * this subject, an unknown round and a plain open pass.
+	 *
+	 * @return void
+	 */
+	public function testARevoteOfARoundOnAnotherSubjectIsRefused(): void {
+		$this->objects = [
+			'motion-1'    => ['decisionType' => 'motion', 'meeting' => 'meeting-1'],
+			'round-same'  => ['relations' => [['schema' => 'motion', 'id' => 'motion-1']]],
+			'round-other' => ['relations' => [['schema' => 'motion', 'id' => 'motion-2']]],
+		];
+		$guard = $this->guard();
+		$open  = ['meetingId' => 'meeting-1', 'motionId' => 'motion-1', 'subjectType' => 'motion'];
+
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => '']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => 'round-same']));
+		self::assertNull(actual: $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => 'round-gone']));
+
+		$refusal = $guard->requireSubjectInMeeting(params: $open + ['revoteOfRound' => 'round-other']);
+		self::assertSame(expected: 403, actual: $refusal->getStatus());
+		self::assertSame(expected: ['message' => 'The revoted round is not a round on this motion'], actual: $refusal->getData());
+	}//end testARevoteOfARoundOnAnotherSubjectIsRefused()
 }//end class

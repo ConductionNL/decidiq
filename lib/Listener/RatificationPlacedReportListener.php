@@ -102,27 +102,54 @@ class RatificationPlacedReportListener implements IEventListener {
 			return;
 		}
 
-		$entity = $event->getObject();
-		if ($entity === null) {
-			return;
-		}
-
-		$item = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_AGENDA_ITEM, row: $item) === false) {
+		$item = $this->agendaItemOf(event: $event);
+		if ($item === null) {
 			return;
 		}
 
 		foreach ($this->reportedDecisions(item: $item) as $decisionId) {
-			try {
-				$this->stamp(decisionId: $decisionId);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Decidiq: the report date of an urgent decision was not set when an agenda item reported it',
-					['decision' => $decisionId, 'exception' => $e->getMessage()]
-				);
-			}
+			$this->stampLogged(decisionId: $decisionId);
 		}
 	}//end handle()
+
+	/**
+	 * The agenda item row the event is about, or null when it is another schema.
+	 *
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The created or updated event.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function agendaItemOf(ObjectCreatedEvent|ObjectUpdatedEvent $event): ?array {
+		$entity = $event->getObject();
+		if ($entity === null) {
+			return null;
+		}
+
+		$item = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_AGENDA_ITEM, row: $item) === false) {
+			return null;
+		}
+
+		return $item;
+	}//end agendaItemOf()
+
+	/**
+	 * Stamp one decision's report date; a failure is logged, never thrown.
+	 *
+	 * @param string $decisionId The decision id.
+	 *
+	 * @return void
+	 */
+	private function stampLogged(string $decisionId): void {
+		try {
+			$this->stamp(decisionId: $decisionId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: the report date of an urgent decision was not set when an agenda item reported it',
+				['decision' => $decisionId, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end stampLogged()
 
 	/**
 	 * The decisions an agenda item reports to the ratifying body.

@@ -27,6 +27,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,11 @@ use OCA\Decidiq\Support\RegisterOptions;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Decidiq\BackgroundJob\ConvertPaperToPdfJob
- * @uses   \OCA\Decidiq\Support\FleetAppId
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\ConvertPaperToPdfJob::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 #[UsesClass(RegisterOptions::class)]
 class ConvertPaperToPdfJobGuardsTest extends TestCase {
 

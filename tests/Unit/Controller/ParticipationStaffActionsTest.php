@@ -30,15 +30,16 @@ use OCA\Decidiq\Service\ParticipationStaffGuard;
 use OCA\Decidiq\Service\ReactionIntakeService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Staff-guarded consultation / reaction endpoints over the REAL responder.
- *
- * @covers \OCA\Decidiq\Controller\ParticipationController
- * @uses   \OCA\Decidiq\Service\ParticipationResponder
  */
+#[CoversClass(\OCA\Decidiq\Controller\ParticipationController::class)]
+#[UsesClass(\OCA\Decidiq\Service\ParticipationResponder::class)]
 class ParticipationStaffActionsTest extends TestCase {
 
 	/**

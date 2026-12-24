@@ -128,19 +128,29 @@ class TranscriptionSourceResolver {
 			return [];
 		}
 
+		return $this->audioIn(folderNode: $folderNode, meetingPath: $meetingPath);
+	}//end listMeetingFolderAudio()
+
+	/**
+	 * The audio files in a meeting folder, as uploaded-file sources; a failed listing yields what was read so far.
+	 *
+	 * @param object $folderNode   The meeting folder.
+	 * @param string $meetingPath  The meeting folder path.
+	 *
+	 * @return array<int, array<string, string>> One source per audio file.
+	 */
+	private function audioIn(object $folderNode, string $meetingPath): array {
 		$sources = [];
 		try {
 			foreach ($folderNode->getDirectoryListing() as $node) {
 				$name = (string)$node->getName();
-				if ($this->isAudioFile(fileName: $name) === false) {
-					continue;
+				if ($this->isAudioFile(fileName: $name) === true) {
+					$sources[] = [
+						'type' => 'uploaded-file',
+						'path' => $meetingPath . '/' . $name,
+						'name' => $name,
+					];
 				}
-
-				$sources[] = [
-					'type' => 'uploaded-file',
-					'path' => $meetingPath . '/' . $name,
-					'name' => $name,
-				];
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -150,7 +160,7 @@ class TranscriptionSourceResolver {
 		}
 
 		return $sources;
-	}//end listMeetingFolderAudio()
+	}//end audioIn()
 
 	/**
 	 * Best-effort discovery of Talk call recordings for the meeting.
@@ -184,18 +194,7 @@ class TranscriptionSourceResolver {
 
 		$sources = [];
 		foreach ($recordings as $recording) {
-			$path = '';
-			$name = '';
-			if (is_array($recording) === true) {
-				$path = (string)($recording['path'] ?? '');
-				$name = (string)($recording['name'] ?? basename($path));
-			}
-
-			if (is_array($recording) === false) {
-				$path = (string)$recording;
-				$name = basename($path);
-			}
-
+			[$path, $name] = self::pathAndName(recording: $recording);
 			if ($path === '') {
 				continue;
 			}
@@ -209,6 +208,23 @@ class TranscriptionSourceResolver {
 
 		return $sources;
 	}//end listTalkRecordings()
+
+	/**
+	 * The path and display name of one stored Talk recording reference.
+	 *
+	 * @param mixed $recording An array with path and name, or a bare path
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private static function pathAndName(mixed $recording): array {
+		if (is_array($recording) === false) {
+			return [(string)$recording, basename((string)$recording)];
+		}
+
+		$path = (string)($recording['path'] ?? '');
+
+		return [$path, (string)($recording['name'] ?? basename($path))];
+	}//end pathAndName()
 
 	/**
 	 * Whether a file name has an audio/recording extension.

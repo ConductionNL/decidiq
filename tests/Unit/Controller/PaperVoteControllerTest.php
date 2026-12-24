@@ -53,17 +53,17 @@ class PaperVoteControllerTest extends TestCase {
 	 * @return PaperVoteController
 	 */
 	private function controller(?string $uid, array $params, PaperVoteRecorder $recorder): PaperVoteController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return new PaperVoteController(
@@ -73,9 +73,9 @@ class PaperVoteControllerTest extends TestCase {
 			guard: new VotingRoundGuard(
 				userSession: $session,
 				groupManager: $groupManager,
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
-				participantResolver: $this->createMock(originalClassName: ParticipantResolver::class),
-				container: $this->createMock(originalClassName: ContainerInterface::class),
+				appConfig: $this->createMock(type: IAppConfig::class),
+				participantResolver: $this->createMock(type: ParticipantResolver::class),
+				container: $this->createMock(type: ContainerInterface::class),
 			),
 		);
 	}//end controller()
@@ -86,7 +86,7 @@ class PaperVoteControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnauthenticatedCallerIsRefused(): void {
-		$recorder = $this->createMock(originalClassName: PaperVoteRecorder::class);
+		$recorder = $this->createMock(type: PaperVoteRecorder::class);
 		$recorder->expects($this->never())->method('recordVotes');
 
 		$result = $this->controller(uid: null, params: [], recorder: $recorder)->record(id: 'round-1');
@@ -102,7 +102,7 @@ class PaperVoteControllerTest extends TestCase {
 	 */
 	public function testTheBallotsReachTheRecorder(): void {
 		$votes = [['participant' => 'p-1', 'value' => 'for']];
-		$recorder = $this->createMock(originalClassName: PaperVoteRecorder::class);
+		$recorder = $this->createMock(type: PaperVoteRecorder::class);
 		$recorder->expects($this->once())
 			->method('recordVotes')
 			->with('round-1', $votes, 'griffier')
@@ -120,7 +120,7 @@ class PaperVoteControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyListIsRefused(): void {
-		$recorder = $this->createMock(originalClassName: PaperVoteRecorder::class);
+		$recorder = $this->createMock(type: PaperVoteRecorder::class);
 		$recorder->expects($this->never())->method('recordVotes');
 
 		$result = $this->controller(uid: 'griffier', params: ['votes' => []], recorder: $recorder)->record(id: 'round-1');

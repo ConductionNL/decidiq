@@ -24,6 +24,8 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\FlowDecisionService;
 use OCA\Decidiq\Tests\Unit\Flow\FlowDecisionStoreFixture;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,15 +34,17 @@ use RuntimeException;
  * and the read rule are decidiq's real ones, so a state this service reports
  * is the state the HTTP outcome endpoint would report.
  *
- * @covers \OCA\Decidiq\Service\FlowDecisionService
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationService
- * @uses   \OCA\Decidiq\Service\DecisionTypeRegistry
- * @uses   \OCA\Decidiq\Service\DelegatedDecisionDefaults
- * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[CoversClass(\OCA\Decidiq\Service\FlowDecisionService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
+#[UsesClass(\OCA\Decidiq\Service\DelegatedDecisionDefaults::class)]
+#[UsesClass(\OCA\Decidiq\Service\TakenDecisionRecord::class)]
 class FlowDecisionServiceTest extends TestCase {
 	use FlowDecisionStoreFixture;
 

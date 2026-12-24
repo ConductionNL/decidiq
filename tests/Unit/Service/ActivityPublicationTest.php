@@ -33,6 +33,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Opis\JsonSchema\Validator;
@@ -40,19 +42,19 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Decidiq\Service\PublicationEligibilityService
- * @covers \OCA\Decidiq\Service\PublicationPayloadService
- * @covers \OCA\Decidiq\Service\PublicationService
- * @uses   \OCA\Decidiq\Service\AgendaPapers
- * @uses   \OCA\Decidiq\Service\ConfidentialityRestrictions
- * @uses   \OCA\Decidiq\Service\PublicationConfigService
- * @uses   \OCA\Decidiq\Service\PublicationRepository
- * @uses   \OCA\Decidiq\Service\Records\SecurityClassification
- * @uses \OCA\Decidiq\Service\PublicationRun
- * @uses   \OCA\Decidiq\Service\ThemeTimelineBuilder
  *
  * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-004-staff-publish-a-public-meeting-to-the-residents-calendar
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationEligibilityService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationPayloadService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaPapers::class)]
+#[UsesClass(\OCA\Decidiq\Service\ConfidentialityRestrictions::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationConfigService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRepository::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\ThemeTimelineBuilder::class)]
 class ActivityPublicationTest extends TestCase {
 
 	/**

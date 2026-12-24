@@ -86,9 +86,9 @@ class ParticipantUuidResolutionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectService       = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->participantResolver = $this->createMock(originalClassName: ParticipantResolver::class);
-		$this->crosswalk           = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$this->objectService       = $this->createMock(type: ObjectServiceInterface::class);
+		$this->participantResolver = $this->createMock(type: ParticipantResolver::class);
+		$this->crosswalk           = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$this->objectService->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$this->queries[] = $config;
@@ -224,7 +224,7 @@ class ParticipantUuidResolutionTest extends TestCase {
 	private function participants(array $rows): void {
 		$this->entities = [];
 		foreach ($rows as $row) {
-			$entity = $this->createMock(originalClassName: ObjectEntity::class);
+			$entity = $this->createMock(type: ObjectEntity::class);
 			$entity->method('jsonSerialize')->willReturn($row);
 			$this->entities[] = $entity;
 		}
@@ -273,7 +273,7 @@ class ParticipantUuidResolutionTest extends TestCase {
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
 			$type = $parameter->getType();
 			assert($type instanceof ReflectionNamedType);
-			$arguments[$parameter->getName()] = ($shared[$type->getName()] ?? $this->createMock(originalClassName: $type->getName()));
+			$arguments[$parameter->getName()] = ($shared[$type->getName()] ?? $this->createMock(type: $type->getName()));
 		}
 
 		return new $class(...$arguments);

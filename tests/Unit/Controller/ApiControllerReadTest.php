@@ -26,6 +26,8 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,13 +42,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * `GET /api/v1/{resource}` and `GET /api/v1/{resource}/{id}`: unknown
  * resources, unauthenticated callers, pagination validation, the ADR-005
  * decisionType narrowing, and the 500 envelope on a failing ObjectService.
- *
- * @covers \OCA\Decidiq\Controller\ApiController
- * @uses   \OCA\Decidiq\Controller\CorsJsonController
- * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  */
+#[CoversClass(\OCA\Decidiq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
 #[UsesClass(ApiObjects::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Controller\ApiDateRange::class)]
 class ApiControllerReadTest extends TestCase {
 
 	/**
@@ -264,9 +266,8 @@ class ApiControllerReadTest extends TestCase {
 	 * @param mixed $limit The _limit param.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidPagination
 	 */
+	#[DataProvider('invalidPagination')]
 	public function testIndexInvalidPaginationIs400(mixed $page, mixed $limit): void {
 		$this->signIn();
 		$this->paginate(page: $page, limit: $limit);
@@ -290,6 +291,23 @@ class ApiControllerReadTest extends TestCase {
 			'page zero'      => [0, 25],
 		];
 	}
+
+	/**
+	 * A last, partly filled page still counts as a page.
+	 *
+	 * @return void
+	 */
+	public function testIndexRoundsThePageCountUp(): void {
+		$this->signIn();
+		$this->paginate(page: '1', limit: '2');
+		$this->wireObjectService();
+		$this->objectService->listResult = [['id' => 'm-1'], ['id' => 'm-2'], ['id' => 'm-3']];
+
+		$response = $this->controller()->index(resource: 'meetings');
+
+		$this->assertSame(2, $response->getData()['pages']);
+
+	}//end testIndexRoundsThePageCountUp()
 
 	/**
 	 * A list returns the envelope and passes register, schema, limit and offset in one config.
@@ -414,9 +432,8 @@ class ApiControllerReadTest extends TestCase {
 	 * @param string               $param    The parameter named in the error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedFilters
 	 */
+	#[DataProvider('malformedFilters')]
 	public function testIndexMalformedFilterIs400(string $resource, array $query, string $param): void {
 		$this->signIn();
 		$this->query($query);

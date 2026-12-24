@@ -47,7 +47,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $data): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		$entity->method('getObject')->willReturn($data);
 		return $entity;
@@ -83,7 +83,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 		array $rawTargetEntities = [],
 		array $saveObjectThrowsForGrantor = [],
 	): MigrateBoardProxyToProxyAuthorization {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use (
 				$sourceRows,
@@ -144,7 +144,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->method('resolve')->willReturnCallback(
 			static function (string $participantId) use ($crosswalk): ?array {
 				if (array_key_exists($participantId, $crosswalk) === true) {
@@ -158,7 +158,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 		return new MigrateBoardProxyToProxyAuthorization(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end makeStep()
 
@@ -189,7 +189,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			saved: $saved,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 1, haystack: $saved);
 		$this->assertSame(expected: 'person-grantor', actual: $saved[0]['grantor']);
@@ -228,7 +228,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			saved: $saved,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved);
 
@@ -260,7 +260,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			saved: $saved,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved);
 
@@ -303,7 +303,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			saved: $saved,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved, message: 'A matching proxy-authorization already exists — no duplicate is created');
 
@@ -335,7 +335,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			saved: $saved,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved);
 
@@ -370,7 +370,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			saved: $saved,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved);
 
@@ -397,7 +397,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			rawSourceEntities: [new \stdClass()],
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved);
 
@@ -421,7 +421,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			sourceFindAllThrows: true,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved);
 
@@ -465,7 +465,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			saveObjectThrowsForGrantor: ['person-fail'],
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning');
 
 		$step->run(output: $output);
@@ -505,7 +505,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			targetFindAllThrows: true,
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 1, haystack: $saved);
 		$this->assertSame(expected: 'person-grantor', actual: $saved[0]['grantor']);
@@ -544,7 +544,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 			rawTargetEntities: [new \stdClass()],
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with('MigrateBoardProxyToProxyAuthorization: 1 migrated, 0 already migrated, 0 skipped.');
@@ -563,7 +563,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunSkipsRowWhenTheMeetingLookupThrows(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config): array => (($config['filters']['schema'] ?? '') === 'board-proxy')
 				? [
@@ -581,12 +581,12 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 		$objectService->method('find')->willThrowException(new \RuntimeException('meeting lookup failed'));
 		$objectService->expects($this->never())->method('saveObject');
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->method('resolve')->willReturnCallback(
 			static fn (string $participantId): array => ['person' => 'person-' . $participantId, 'membership' => 'm']
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -599,7 +599,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 				]
 			);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with('MigrateBoardProxyToProxyAuthorization: 0 migrated, 0 already migrated, 1 skipped.');
@@ -620,7 +620,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunSkipsRowWithEmptyGrantorWithoutResolvingIt(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				if (($config['filters']['schema'] ?? '') !== 'board-proxy') {
@@ -642,13 +642,13 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 		$objectService->method('find')->willReturn($this->entity(data: ['id' => 'meeting-1']));
 		$objectService->expects($this->never())->method('saveObject');
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->once())
 			->method('resolve')
 			->with('participant-holder')
 			->willReturn(['person' => 'person-holder', 'membership' => 'm']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -661,7 +661,7 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 				]
 			);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with('MigrateBoardProxyToProxyAuthorization: 0 migrated, 0 already migrated, 1 skipped.');
@@ -682,9 +682,9 @@ class MigrateBoardProxyToProxyAuthorizationTest extends TestCase {
 	 */
 	public function testGetNameIsDescriptive(): void {
 		$step = new MigrateBoardProxyToProxyAuthorization(
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			resolver: $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
+			resolver: $this->createMock(type: ParticipantToPersonMembershipResolver::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$this->assertStringContainsString(needle: 'board-proxy', haystack: $step->getName());

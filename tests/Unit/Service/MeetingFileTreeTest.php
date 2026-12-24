@@ -29,12 +29,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\MeetingFileTree
- */
+#[CoversClass(\OCA\Decidiq\Service\MeetingFileTree::class)]
 class MeetingFileTreeTest extends TestCase {
 
 	/**

@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VoteCastGuard;
 use OCA\Decidiq\Service\VoterTokenSecret;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -34,9 +35,8 @@ use RuntimeException;
 /**
  * A written round never reaches the meeting-participant path, whose meeting
  * check is skipped for a round without a meeting.
- *
- * @covers \OCA\Decidiq\Service\VoteCastGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteCastGuard::class)]
 class VoteCastGuardWrittenRoundTest extends TestCase {
 
 	/**

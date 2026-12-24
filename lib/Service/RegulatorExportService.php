@@ -41,6 +41,7 @@ use OCP\IL10N;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -147,13 +148,8 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			return $this->failure(message: $rejection);
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService unable to resolve ObjectService',
-				['exception' => $e->getMessage()]
-			);
+		$objectService = $this->resolveObjectService();
+		if ($objectService === null) {
 			return $this->failure(message: $this->translate(text: 'The data is not available right now.'));
 		}
 
@@ -198,6 +194,24 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		];
 
 	}//end generate()
+
+	/**
+	 * Resolve OpenRegister's ObjectService, logging and returning null when it is unavailable.
+	 *
+	 * @return object|null The object service, or null.
+	 */
+	private function resolveObjectService(): ?object {
+		try {
+			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: RegulatorExportService unable to resolve ObjectService',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+	}//end resolveObjectService()
 
 	/**
 	 * Collect the rows for a scope, logging and returning null on failure.
@@ -320,34 +334,54 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$entity = $objectService->find(
-				id: $exportId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
-			);
-			if ($entity === null) {
-				return $this->failureDownload(message: $this->translate(text: 'Export not found.'));
-			}
-
-			$record = (array)$entity->jsonSerialize();
-			if (method_exists($entity, 'getObject') === true) {
-				$record = (array)$entity->getObject();
-			}
+			$record = $this->loadExport(exportId: $exportId);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService::download failed',
-				['exception' => $e->getMessage()]
-			);
+			$this->logger->error('Decidiq: RegulatorExportService::download failed', ['exception' => $e->getMessage()]);
 			return $this->failureDownload(message: $this->translate(text: 'The export could not be loaded.'));
-		}//end try
+		}
 
-		$boardId = (string)($record['boardIntegration'] ?? '');
-		$scope = (string)($record['scope'] ?? '');
-		$format = (string)($record['format'] ?? 'pdf');
+		if ($record === null) {
+			return $this->failureDownload(message: $this->translate(text: 'Export not found.'));
+		}
 
-		// Re-generate the body deterministically from current data — the persisted
-		// record stores metadata + sha for traceability, not the binary blob.
-		$result = $this->generate(boardId: $boardId, scope: $scope, format: $format, actor: $actor);
+		return $this->regenerate(record: $record, actor: $actor);
+	}//end download()
+
+	/**
+	 * A stored export record, or null when it does not exist.
+	 *
+	 * @param string $exportId UUID of the export
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function loadExport(string $exportId): ?array {
+		$objectService = $this->resolveObjectService() ?? throw new RuntimeException('OpenRegister ObjectService is unavailable.');
+		$entity = $objectService->find(
+			id: $exportId,
+			options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
+		);
+		if ($entity === null) {
+			return null;
+		}
+
+		if (method_exists($entity, 'getObject') === true) {
+			return (array)$entity->getObject();
+		}
+
+		return (array)$entity->jsonSerialize();
+	}//end loadExport()
+
+	/**
+	 * Re-generate an export's body deterministically from current data: the
+	 * persisted record stores metadata + sha for traceability, not the blob.
+	 *
+	 * @param array<string, mixed> $record The stored export record
+	 * @param string               $actor  Nextcloud UID of the downloader
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function regenerate(array $record, string $actor): array {
+		$result = $this->generateFor(record: $record, actor: $actor);
 		if ($result['success'] === false) {
 			return $this->failureDownload(message: $result['message']);
 		}
@@ -360,8 +394,24 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			'export' => $record,
 			'message' => $this->translate(text: 'Export ready.'),
 		];
+	}//end regenerate()
 
-	}//end download()
+	/**
+	 * Generate the export a stored record describes.
+	 *
+	 * @param array<string, mixed> $record The stored export record
+	 * @param string               $actor  Nextcloud UID of the downloader
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function generateFor(array $record, string $actor): array {
+		return $this->generate(
+			boardId: (string)($record['boardIntegration'] ?? ''),
+			scope: (string)($record['scope'] ?? ''),
+			format: (string)($record['format'] ?? 'pdf'),
+			actor: $actor
+		);
+	}//end generateFor()
 
 	/**
 	 * List previously generated regulator exports for a board.

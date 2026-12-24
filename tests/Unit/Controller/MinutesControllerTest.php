@@ -144,16 +144,16 @@ class MinutesControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->minutesGenerationService = $this->createMock(originalClassName: MinutesGenerationService::class);
-		$this->alvMinutesService = $this->createMock(originalClassName: ALVMinutesService::class);
-		$this->workflowService = $this->createMock(originalClassName: MinutesWorkflowService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->user = $this->createMock(originalClassName: IUser::class);
-		$this->participantResolver = $this->createMock(originalClassName: ParticipantResolver::class);
-		$this->minutesDocumentService = $this->createMock(originalClassName: MinutesDocumentService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->minutesGenerationService = $this->createMock(type: MinutesGenerationService::class);
+		$this->alvMinutesService = $this->createMock(type: ALVMinutesService::class);
+		$this->workflowService = $this->createMock(type: MinutesWorkflowService::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->user = $this->createMock(type: IUser::class);
+		$this->participantResolver = $this->createMock(type: ParticipantResolver::class);
+		$this->minutesDocumentService = $this->createMock(type: MinutesDocumentService::class);
 
 		$this->user->method('getUID')->willReturn('testuser');
 		$this->user->method('getDisplayName')->willReturn('Test User');
@@ -507,7 +507,7 @@ class MinutesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGenerateALVDraftUnauthenticatedReturns401(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$unauthController = new MinutesController(
@@ -589,7 +589,7 @@ class MinutesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDistributeALVMinutesUnauthenticatedReturns401(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$unauthController = new MinutesController(

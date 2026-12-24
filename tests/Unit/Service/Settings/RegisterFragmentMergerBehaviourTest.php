@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Settings;
 
 use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Merge semantics of register fragments: lists append, maps merge
  * recursively, scalars and shape changes take the overlay, files apply in
  * name order, and a malformed fragment is reported and skipped.
- *
- * @covers \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 class RegisterFragmentMergerBehaviourTest extends TestCase {
 	/**
 	 * Temporary fragment directory for the current test.

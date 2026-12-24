@@ -25,14 +25,14 @@ namespace OCA\Decidiq\Tests\Unit\Repair;
 
 use OCA\Decidiq\Repair\SqlIdentifierQuoter;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Identifier quoting per database provider.
- *
- * @covers \OCA\Decidiq\Repair\SqlIdentifierQuoter
  */
+#[CoversClass(\OCA\Decidiq\Repair\SqlIdentifierQuoter::class)]
 class SqlIdentifierQuoterTest extends TestCase {
 
 	/**

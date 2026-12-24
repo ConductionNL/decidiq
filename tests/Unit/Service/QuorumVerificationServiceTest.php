@@ -275,6 +275,19 @@ class QuorumVerificationServiceTest extends TestCase {
 	}//end testMemberRowsAreFilteredAndNormalised()
 
 	/**
+	 * A meeting that names no board keeps every member row it is given.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithoutABoardKeepsEveryRow(): void {
+		$members = [['id' => 'p1', 'boardIntegration' => 'b1'], ['id' => 'p2', 'boardIntegration' => 'b2']];
+
+		$report = $this->makeService(['id' => 'mn'], $members)->getAttendanceReport('mn');
+
+		$this->assertSame(2, $report['total']);
+	}//end testAMeetingWithoutABoardKeepsEveryRow()
+
+	/**
 	 * A board without members has a zero threshold and never meets quorum.
 	 *
 	 * @return void
