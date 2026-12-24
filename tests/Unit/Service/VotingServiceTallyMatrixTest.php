@@ -395,4 +395,38 @@ class VotingServiceTallyMatrixTest extends TestCase {
 		);
 
 	}//end testWeightedCountsHonoured()
+
+	/**
+	 * An absolute majority counts For against half of the round's eligible
+	 * voters, not against the votes cast (REQ-MSM-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function testAbsoluteMajorityCountsAgainstTheEligibleVoters(): void {
+		$round = ['voteThreshold' => 'absolute-majority', 'abstentionHandling' => 'exclude', 'eligibleVoters' => 40];
+
+		// The spec example: 18 < 20 (half of 40), although 18 For beat 15 Against.
+		$this->assertCase(for: 18, against: 15, abstain: 7, round: $round, expected: 'rejected', base: 40, message: 'motion-status-management: 18 of 40 eligible is no absolute majority');
+		// Exactly half is not more than half.
+		$this->assertCase(for: 20, against: 0, abstain: 0, round: $round, expected: 'rejected', base: 40, message: '40>40 false');
+		$this->assertCase(for: 21, against: 0, abstain: 0, round: $round, expected: 'adopted', base: 40, message: '42>40');
+		// Abstention handling does not move the base.
+		$this->assertCase(for: 21, against: 10, abstain: 9, round: (['abstentionHandling' => 'count'] + $round), expected: 'adopted', base: 40, message: 'base stays the electorate');
+		// A tie is no tie-break case under an absolute majority.
+		$this->assertCase(for: 10, against: 10, abstain: 0, round: (['tieBreakRule' => 'chair-decides', 'chairCastingVote' => 'for'] + $round), expected: 'rejected', base: 40, message: 'no casting vote');
+	}//end testAbsoluteMajorityCountsAgainstTheEligibleVoters()
+
+	/**
+	 * An absolute majority without a recorded electorate fails closed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function testAbsoluteMajorityWithoutElectorateIsRejected(): void {
+		$this->assertCase(for: 9, against: 0, abstain: 0, round: ['voteThreshold' => 'absolute-majority'], expected: 'rejected', base: 0, message: 'no eligibleVoters');
+		$this->assertCase(for: 9, against: 0, abstain: 0, round: ['voteThreshold' => 'absolute-majority', 'eligibleVoters' => -3], expected: 'rejected', base: 0, message: 'negative eligibleVoters');
+	}//end testAbsoluteMajorityWithoutElectorateIsRejected()
 }//end class

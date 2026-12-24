@@ -5451,7 +5451,10 @@ OC.L10N.register(
         "Leave empty to use the address set in Nextcloud.": "Nextcloud’da ayarlanan adresi kullanmak için boş bırakın.",
         "Video call: %s": "Görüntülü görüşme: %s",
         "Cancel meeting": "Toplantıyı iptal et",
-        "The meeting is cancelled.": "Toplantı iptal edildi."
+        "The meeting is cancelled.": "Toplantı iptal edildi.",
+        "Absolute majority (more than half of all members)": "Salt çoğunluk (tüm üyelerin yarısından fazlası)",
+        "Eligible voters": "Oy kullanma hakkı olan üyeler",
+        "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler."
     },
     "nplurals=1; plural=0;"
 )

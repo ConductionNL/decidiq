@@ -5445,7 +5445,10 @@ OC.L10N.register(
         "Leave empty to use the address set in Nextcloud.": "Пакіньце пустым, каб выкарыстоўваць адрас, зададзены ў Nextcloud.",
         "Video call: %s": "Відэазванок: %s",
         "Cancel meeting": "Адмяніць пасяджэнне",
-        "The meeting is cancelled.": "Пасяджэнне адменена."
+        "The meeting is cancelled.": "Пасяджэнне адменена.",
+        "Absolute majority (more than half of all members)": "Абсалютная большасць (больш за палову ўсіх членаў)",
+        "Eligible voters": "Членаў з правам голасу",
+        "Members who could vote when the round opened.": "Члены, якія маглі галасаваць, калі раўнд адкрыўся."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

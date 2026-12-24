@@ -5771,7 +5771,10 @@ OC.L10N.register(
         "Slug of the register the related object lives in.": "Slug van het register waarin het gerelateerde object staat.",
         "Slug of the schema the related object is stored under.": "Slug van het schema waaronder het gerelateerde object is opgeslagen.",
         "Cancel meeting": "Vergadering afgelasten",
-        "The meeting is cancelled.": "De vergadering is afgelast."
+        "The meeting is cancelled.": "De vergadering is afgelast.",
+        "Absolute majority (more than half of all members)": "Volstrekte meerderheid (meer dan de helft van alle leden)",
+        "Eligible voters": "Stemgerechtigden",
+        "Members who could vote when the round opened.": "Leden die konden stemmen toen de stemronde openging."
     },
     "nplurals=2; plural=(n != 1);"
 )

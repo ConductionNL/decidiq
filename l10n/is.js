@@ -5451,7 +5451,10 @@ OC.L10N.register(
         "Leave empty to use the address set in Nextcloud.": "Skildu eftir autt til að nota vistfangið sem er stillt í Nextcloud.",
         "Video call: %s": "Myndsímtal: %s",
         "Cancel meeting": "Aflýsa fundi",
-        "The meeting is cancelled.": "Fundinum hefur verið aflýst."
+        "The meeting is cancelled.": "Fundinum hefur verið aflýst.",
+        "Absolute majority (more than half of all members)": "Hreinn meirihluti (meira en helmingur allra félaga)",
+        "Eligible voters": "Atkvæðisbærir félagar",
+        "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst."
     },
     "nplurals=2; plural=(n != 1);"
 )
