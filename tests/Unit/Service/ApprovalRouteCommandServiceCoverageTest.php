@@ -29,17 +29,18 @@ use OCA\Decidiq\Service\ApprovalRouteCommandService;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\RegisterObjectStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Decidiq\Service\RouteActionRules;
 use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Decidiq\Service\ApprovalRouteCommandService
- * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
- */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteCommandService::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
 #[UsesClass(RouteActionRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRunOutcome::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class ApprovalRouteCommandServiceCoverageTest extends TestCase {
 	/** @var RegisterObjectStore&MockObject */
 	private RegisterObjectStore&MockObject $store;

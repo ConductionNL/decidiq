@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +37,10 @@ use RuntimeException;
  * meeting leaves it open; an unusable quorum is not copied; and a lookup
  * that fails or an event without an object is skipped, logged where it threw.
  *
- * @covers \OCA\Decidiq\Listener\MeetingDefaultsListener
  *
  * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
  */
+#[CoversClass(\OCA\Decidiq\Listener\MeetingDefaultsListener::class)]
 class MeetingDefaultsListenerEdgeTest extends TestCase {
 
 	/**

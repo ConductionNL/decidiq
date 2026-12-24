@@ -343,7 +343,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	private function rejectSecretBallot(array $entry, string $participantId, string $roundId): ?array {
+	private function rejectSecretBallot(array $entry, string $participantId, string $roundId): array {
 		$this->logger->warning(
 			'Decidiq: MailReplyHandler — email vote rejected: round is a secret ballot',
 			[

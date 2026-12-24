@@ -119,6 +119,8 @@ class UrgencyFieldGuardListener implements IEventListener {
 	 * @param Event $event The event
 	 *
 	 * @return bool
+	 *
+	 * @psalm-assert-if-true ObjectCreatingEvent|ObjectUpdatingEvent $event
 	 */
 	private function isSave(Event $event): bool {
 		return $event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent;

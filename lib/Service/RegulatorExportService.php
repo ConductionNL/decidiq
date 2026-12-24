@@ -41,6 +41,7 @@ use OCP\IL10N;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -354,7 +355,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function loadExport(string $exportId): ?array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->resolveObjectService() ?? throw new RuntimeException('OpenRegister ObjectService is unavailable.');
 		$entity = $objectService->find(
 			id: $exportId,
 			options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)

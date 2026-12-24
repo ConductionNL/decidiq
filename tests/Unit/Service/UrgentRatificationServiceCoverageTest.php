@@ -25,14 +25,14 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTime;
 use OCA\Decidiq\Service\UrgentRatificationService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A pending stage is placed only when its decision can be read.
- *
- * @covers \OCA\Decidiq\Service\UrgentRatificationService
  */
+#[CoversClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
 class UrgentRatificationServiceCoverageTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ class UrgentRatificationServiceCoverageTest extends TestCase {
 	 * @return UrgentRatificationService
 	 */
 	private function service(): UrgentRatificationService {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-06-02T10:00:00+00:00'));
 		return new UrgentRatificationService(timeFactory: $time);
 	}//end service()

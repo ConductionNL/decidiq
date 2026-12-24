@@ -31,6 +31,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,11 +46,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * or whose folder names no decidiq object the register can find, is neither
  * converted nor reported, and the failed lookup is logged at debug level.
  *
- * @covers \OCA\Decidiq\Listener\OfficePaperAddedListener
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
  */
+#[CoversClass(\OCA\Decidiq\Listener\OfficePaperAddedListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 #[UsesClass(PaperFolderOwner::class)]
 class OfficePaperAddedListenerEdgeTest extends TestCase {
 

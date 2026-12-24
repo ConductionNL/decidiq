@@ -89,18 +89,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	];
 
 	/**
-	 * Hostnames that always identify the local machine (SSRF mitigation).
-	 *
-	 * @var list<string>
-	 */
-	private const LOOPBACK_HOSTS = [
-		'localhost',
-		'127.0.0.1',
-		'::1',
-		'0.0.0.0',
-	];
-
-	/**
 	 * Construct the service.
 	 *
 	 * @param ContainerInterface $container DI container (lazy ObjectService lookup)
@@ -596,10 +584,10 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 */
 	private function isRegistryConsumer(string $url): bool {
 		// Scheme must be https (no plain-http callbacks for security).
-		$host = $this->httpsHostOf(url: $url);
+		$host = (new CallbackHost())->httpsHostOf(url: $url);
 
 		// Reject RFC-1918 / loopback / link-local targets (SSRF prevention).
-		if ($host === '' || $this->isPrivateHost(host: $host) === true) {
+		if ($host === '' || (new CallbackHost())->isPrivate(host: $host) === true) {
 			return false;
 		}
 
@@ -608,22 +596,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		// by wiring the registry consumer check).
 		return ($this->registryVerdict(url: $url) ?? true);
 	}//end isRegistryConsumer()
-
-	/**
-	 * The host of an https URL, or an empty string for anything else.
-	 *
-	 * @param string $url The callback URL
-	 *
-	 * @return string The host, or '' when the URL is not https or has no host
-	 */
-	private function httpsHostOf(string $url): string {
-		$parsed = parse_url($url);
-		if (is_array($parsed) === false || ($parsed['scheme'] ?? '') !== 'https') {
-			return '';
-		}
-
-		return (string)($parsed['host'] ?? '');
-	}//end httpsHostOf()
 
 	/**
 	 * Ask the registry whether the URL is a known consumer.
@@ -649,33 +621,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 
 		return null;
 	}//end registryVerdict()
-
-	/**
-	 * Check whether a hostname resolves to a private / loopback / link-local
-	 * address range (SSRF mitigation).
-	 *
-	 * @param string $host Hostname or IP literal from the callback URL
-	 *
-	 * @return bool True when the host is private and should be blocked
-	 */
-	private function isPrivateHost(string $host): bool {
-		// IP literal check.
-		$ipAddress = filter_var($host, FILTER_VALIDATE_IP);
-		if ($ipAddress !== false) {
-			return filter_var(
-				$ipAddress,
-				FILTER_VALIDATE_IP,
-				FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
-			) === false;
-		}
-
-		// Hostname — block explicit localhost/loopback variants, including the
-		// `.local` (mDNS) and `.localhost` reserved suffixes.
-		$lower = strtolower($host);
-		return in_array($lower, self::LOOPBACK_HOSTS, true) === true
-			|| preg_match('/\.local(host)?$/', $lower) === 1;
-
-	}//end isPrivateHost()
 
 	/**
 	 * Resolve signing information from DecisionStage objects with method=signature.

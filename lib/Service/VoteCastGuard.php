@@ -232,12 +232,10 @@ class VoteCastGuard {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function assertNotAlreadyRegistered(string $votingRoundId, string $delegatorId, bool $isSecret): void {
-		if ($isSecret === true) {
-			$registered = $this->secretProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId);
-		} else {
-			$registered = $this->openProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId);
-		}
-
+		$registered = match ($isSecret) {
+			true => $this->secretProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId),
+			false => $this->openProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId),
+		};
 		if ($registered === true) {
 			throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
 		}

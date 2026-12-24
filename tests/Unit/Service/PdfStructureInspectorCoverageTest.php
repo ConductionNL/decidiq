@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\PdfStructureInspector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Builds PDFs with the PdfStructureInspectorTest helpers.
- *
- * @covers \OCA\Decidiq\Service\PdfStructureInspector
  */
+#[CoversClass(\OCA\Decidiq\Service\PdfStructureInspector::class)]
 class PdfStructureInspectorCoverageTest extends TestCase {
 
 	/**

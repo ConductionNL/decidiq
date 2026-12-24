@@ -31,6 +31,7 @@ use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\IProvider;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToTextTranslate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,10 +41,10 @@ use RuntimeException;
 /**
  * Tests for NextcloudTranslationAdapter.
  *
- * @covers \OCA\Decidiq\Service\NextcloudTranslationAdapter
  *
  * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
  */
+#[CoversClass(\OCA\Decidiq\Service\NextcloudTranslationAdapter::class)]
 class NextcloudTranslationAdapterTest extends TestCase {
 
 	/**
@@ -54,7 +55,7 @@ class NextcloudTranslationAdapterTest extends TestCase {
 	 * @return NextcloudTranslationAdapter
 	 */
 	private function adapter(?IManager $manager): NextcloudTranslationAdapter {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		if ($manager === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no TaskProcessing'));
 		} else {
@@ -63,7 +64,7 @@ class NextcloudTranslationAdapterTest extends TestCase {
 
 		return new NextcloudTranslationAdapter(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end adapter()
 
@@ -73,10 +74,10 @@ class NextcloudTranslationAdapterTest extends TestCase {
 	 * @return IManager&MockObject
 	 */
 	private function managerWithTranslate(): IManager&MockObject {
-		$provider = $this->createMock(originalClassName: IProvider::class);
+		$provider = $this->createMock(type: IProvider::class);
 		$provider->method('getId')->willReturn('translate2');
 
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('getAvailableTaskTypeIds')->willReturn([TextToTextTranslate::ID]);
 		$manager->method('getPreferredProvider')->willReturn($provider);
 
@@ -118,7 +119,7 @@ class NextcloudTranslationAdapterTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutATranslateProviderTheTranslationFails(): void {
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('getAvailableTaskTypeIds')->willReturn(['core:text2text']);
 		$manager->expects($this->never())->method('runTask');
 

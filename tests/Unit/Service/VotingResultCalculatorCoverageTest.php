@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VotingResultCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Three-quarters, unanimous and weightless written rounds under the threshold rule.
- *
- * @covers \OCA\Decidiq\Service\VotingResultCalculator
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingResultCalculator::class)]
 class VotingResultCalculatorCoverageTest extends TestCase {
 
 	/**

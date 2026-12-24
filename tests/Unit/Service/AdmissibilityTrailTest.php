@@ -43,7 +43,7 @@ class AdmissibilityTrailTest extends TestCase {
 	 */
 	private function trail(array $actions): AdmissibilityTrail {
 		/** @var RegisterObjectStore&MockObject $store */
-		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
+		$store = $this->createMock(type: RegisterObjectStore::class);
 		$store->method('findAll')->willReturn($actions);
 
 		return new AdmissibilityTrail(store: $store);

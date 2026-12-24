@@ -24,14 +24,15 @@ use OCA\Decidiq\Exception\CaseSystemException;
 use OCA\Decidiq\Service\CaseExchangeRecords;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CaseExchangeRecords.
- *
- * @covers \OCA\Decidiq\Service\CaseExchangeRecords
- * @uses   \OCA\Decidiq\Exception\CaseSystemException
  */
+#[CoversClass(\OCA\Decidiq\Service\CaseExchangeRecords::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class CaseExchangeRecordsTest extends TestCase {
 
 	/**

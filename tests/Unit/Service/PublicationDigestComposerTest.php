@@ -27,13 +27,13 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The digest mail's title and body.
- *
- * @covers \OCA\Decidiq\Service\PublicationDigestComposer
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestComposer::class)]
 class PublicationDigestComposerTest extends TestCase {
 
 	/**

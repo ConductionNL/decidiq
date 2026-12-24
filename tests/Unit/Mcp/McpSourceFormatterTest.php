@@ -27,14 +27,14 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use JsonSerializable;
 use OCA\Decidiq\Mcp\McpSourceFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for McpSourceFormatter.
- *
- * @covers \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class McpSourceFormatterTest extends TestCase {
 
 	/**

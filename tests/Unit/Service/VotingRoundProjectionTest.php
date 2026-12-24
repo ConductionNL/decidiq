@@ -24,11 +24,10 @@ use OCA\Decidiq\Service\VotingRoundProjection;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\VotingRoundProjection
- */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundProjection::class)]
 class VotingRoundProjectionTest extends TestCase {
 
 	/**

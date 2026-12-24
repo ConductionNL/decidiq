@@ -34,15 +34,15 @@ use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The schedule and composer are stubbed so each edge is reached directly.
- *
- * @covers \OCA\Decidiq\Service\PublicationDigestService
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestService::class)]
 final class PublicationDigestServiceCoverageTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objects;
@@ -74,21 +74,21 @@ final class PublicationDigestServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->preferences = $this->createMock(originalClassName: NotificationPreferenceService::class);
-		$this->users       = $this->createMock(originalClassName: IUserManager::class);
-		$this->session     = $this->createMock(originalClassName: IUserSession::class);
-		$this->config      = $this->createMock(originalClassName: IConfig::class);
-		$this->composer    = $this->createMock(originalClassName: PublicationDigestComposer::class);
-		$this->schedule    = $this->createMock(originalClassName: PublicationDigestSchedule::class);
-		$this->logger      = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects     = $this->createMock(type: ObjectServiceInterface::class);
+		$this->preferences = $this->createMock(type: NotificationPreferenceService::class);
+		$this->users       = $this->createMock(type: IUserManager::class);
+		$this->session     = $this->createMock(type: IUserSession::class);
+		$this->config      = $this->createMock(type: IConfig::class);
+		$this->composer    = $this->createMock(type: PublicationDigestComposer::class);
+		$this->schedule    = $this->createMock(type: PublicationDigestSchedule::class);
+		$this->logger      = $this->createMock(type: LoggerInterface::class);
 
 		$this->config->method('getSystemValueString')->willReturn('Europe/Amsterdam');
 		$this->composer->method('compose')->willReturn(['Title', 'Message']);
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array $object, $options): ObjectEntityInterface {
 				$this->saved[] = [(string)$options->target->schema, $object];
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 	}//end setUp()
@@ -185,7 +185,7 @@ final class PublicationDigestServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventWhoseReadFailsIsLeftOut(): void {
-		$jan = $this->createMock(originalClassName: IUser::class);
+		$jan = $this->createMock(type: IUser::class);
 		$this->users->method('get')->willReturn($jan);
 		$this->schedule->method('coversUntil')->willReturn(100);
 		$this->schedule->method('matching')->willReturn([['objectId' => 'x', 'objectType' => 'meeting']]);
@@ -228,7 +228,7 @@ final class PublicationDigestServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownTimeZoneFallsBackToUtc(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturn('Nowhere/Atlantis');
 		$this->config = $config;
 

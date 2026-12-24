@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
@@ -40,13 +41,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * Through the listener and the real rules; deleting the call site or the
  * subscription turns a test red, not only deleting the rule.
- *
- * @covers \OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener
- * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses \OCA\Decidiq\Listener\SaveGuardEvent
  */
+#[CoversClass(\OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
 #[UsesClass(GoverningDocumentProjection::class)]
 #[UsesClass(GoverningDocumentRules::class)]
 class GoverningDocumentVersionGuardListenerTest extends TestCase {

@@ -28,14 +28,14 @@ use OCA\Decidiq\Service\ExportBundleService;
 use OCA\Decidiq\Service\ExportPdfRun;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The inputs, pages, options and ready notice of one merged-PDF export.
- *
- * @covers \OCA\Decidiq\Service\ExportPdfRun
  */
+#[CoversClass(\OCA\Decidiq\Service\ExportPdfRun::class)]
 class ExportPdfRunTest extends TestCase {
 
 	/**
