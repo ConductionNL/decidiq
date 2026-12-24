@@ -65,6 +65,7 @@
                   "description": "The required majority for this category per the splitsingsakte (mirrors the VotingRound voteThreshold enum). Resolves into the existing round-open defaults; never a second threshold enum.",
                   "enum": [
                     "simple-majority",
+                    "absolute-majority",
                     "qualified-majority-two-thirds",
                     "qualified-majority-three-quarters",
                     "unanimous"

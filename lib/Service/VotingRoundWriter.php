@@ -58,7 +58,7 @@ class VotingRoundWriter {
 	/**
 	 * Save the round and answer it as an array, with the presets and group members it left out.
 	 *
-	 * @param array<string, mixed>             $resolution           rules, quorumWith, presets (eligible, excluded) and options.
+	 * @param array<string, mixed>             $resolution           rules, quorumWith, presets (eligible, excluded), eligibleVoters and options.
 	 * @param VotingRoundRequest               $request              The request.
 	 * @param array<int, array<string, mixed>> $excludedGroupMembers The group members left out (REQ-VGP-005).
 	 *
@@ -71,7 +71,8 @@ class VotingRoundWriter {
 		$payload = (new VotingRoundResolution(
 			rules: $resolution['rules'],
 			quorumWith: $resolution['quorumWith'],
-			participantIds: $presets['eligible']
+			participantIds: $presets['eligible'],
+			eligibleVoters: (int)($resolution['eligibleVoters'] ?? 0)
 		))->roundPayload(request: $request);
 		$votingRound = $this->withOptions(votingRound: $payload, options: $resolution['options']);
 

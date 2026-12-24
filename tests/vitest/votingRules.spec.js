@@ -23,6 +23,7 @@ describe('votingRules enums', () => {
 	it('mirror the backend enums exactly', () => {
 		expect(VOTE_THRESHOLDS).toEqual([
 			'simple-majority',
+			'absolute-majority',
 			'qualified-majority-two-thirds',
 			'qualified-majority-three-quarters',
 			'unanimous',
@@ -33,6 +34,21 @@ describe('votingRules enums', () => {
 })
 
 describe('computeBase', () => {
+	it('is the eligible voters under an absolute majority (REQ-MSM-003)', () => {
+		expect(
+			computeBase({
+				voteThreshold: 'absolute-majority',
+				eligibleVoters: 40,
+				votesFor: 18,
+				votesAgainst: 15,
+				votesAbstain: 7,
+			}),
+		).toBe(40)
+		expect(
+			computeBase({ voteThreshold: 'absolute-majority', votesFor: 3 }),
+		).toBe(0)
+	})
+
 	it('excludes abstentions by default (spec worked example: 14/5/1 -> 19)', () => {
 		expect(computeBase({ votesFor: 14, votesAgainst: 5, votesAbstain: 1 })).toBe(
 			19,

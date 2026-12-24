@@ -5445,7 +5445,10 @@ OC.L10N.register(
         "Leave empty to use the address set in Nextcloud.": "Lämna tomt för att använda adressen som är inställd i Nextcloud.",
         "Video call: %s": "Videosamtal: %s",
         "Cancel meeting": "Ställ in mötet",
-        "The meeting is cancelled.": "Mötet är inställt."
+        "The meeting is cancelled.": "Mötet är inställt.",
+        "Absolute majority (more than half of all members)": "Absolut majoritet (mer än hälften av alla medlemmar)",
+        "Eligible voters": "Röstberättigade",
+        "Members who could vote when the round opened.": "Medlemmar som kunde rösta när omgången öppnades."
     },
     "nplurals=2; plural=(n != 1);"
 )

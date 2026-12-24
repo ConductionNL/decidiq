@@ -139,6 +139,41 @@ final class MeetingRuleSource {
 	}//end bodyIdOf()
 
 	/**
+	 * How many members could vote when an absolute-majority round opens: its
+	 * eligible preset participants, else the body's current members (no
+	 * leftAt), counted the way the quorum counts them. 0 under any other
+	 * threshold (nothing is read), and 0 when they cannot be read, so an
+	 * absolute majority fails closed (REQ-MSM-003).
+	 *
+	 * @param string            $meetingId     The meeting
+	 * @param array<int, mixed> $presetIds     The round's eligible preset participants
+	 * @param string            $voteThreshold The round's effective vote threshold
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function eligibleVoters(string $meetingId, array $presetIds, string $voteThreshold): int {
+		if ($voteThreshold !== 'absolute-majority') {
+			return 0;
+		}
+
+		if ($presetIds !== []) {
+			return count($presetIds);
+		}
+
+		try {
+			$participants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
+		} catch (Throwable) {
+			return 0;
+		}
+
+		return count(
+			array_filter($participants, static fn (mixed $row): bool => is_array($row) === true && ($row['leftAt'] ?? null) === null)
+		);
+	}//end eligibleVoters()
+
+	/**
 	 * The vote threshold the meeting's type sets, or null (fails soft). It
 	 * comes after the chair's own pick and before the body's template.
 	 *
