@@ -34,6 +34,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
 use OCP\Notification\IManager;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -200,15 +201,8 @@ class SyncConflictEscalation {
 	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function notify(string $uid, array $conflict, DateTimeImmutable $now): void {
-		$title = sprintf('%s (%s)', (string)($conflict['field'] ?? ''), (string)($conflict['localObjectType'] ?? ''));
 		try {
-			$notification = $this->notifications->createNotification();
-			$notification->setApp(AppIdentity::APP_ID)
-				->setUser($uid)
-				->setDateTime(DateTime::createFromImmutable($now))
-				->setObject('sync-conflict', (string)$conflict['id'])
-				->setSubject('sync_conflict_open', ['title' => $title]);
-			$this->notifications->notify($notification);
+			$this->notifications->notify($this->reminder(uid: $uid, conflict: $conflict, now: $now));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: 'Decidiq: a sync conflict reminder could not be sent: ' . $e->getMessage(),
@@ -216,4 +210,27 @@ class SyncConflictEscalation {
 			);
 		}
 	}//end notify()
+
+	/**
+	 * The open-conflict reminder for one recipient.
+	 *
+	 * @param string               $uid      The recipient
+	 * @param array<string, mixed> $conflict The conflict
+	 * @param DateTimeImmutable    $now      The time of the sweep
+	 *
+	 * @return INotification
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromImmutable converts the sweep time for INotification
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 */
+	private function reminder(string $uid, array $conflict, DateTimeImmutable $now): INotification {
+		$title = sprintf('%s (%s)', (string)($conflict['field'] ?? ''), (string)($conflict['localObjectType'] ?? ''));
+		return $this->notifications->createNotification()
+			->setApp(AppIdentity::APP_ID)
+			->setUser($uid)
+			->setDateTime(DateTime::createFromImmutable($now))
+			->setObject('sync-conflict', (string)$conflict['id'])
+			->setSubject('sync_conflict_open', ['title' => $title]);
+	}//end reminder()
 }//end class
