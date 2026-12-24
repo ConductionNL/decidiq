@@ -174,10 +174,12 @@ class MeetingRuleSourceTest extends TestCase {
 				$this->throwException(new RuntimeException('x'))
 			);
 
-		$this->assertSame(0, $this->source()->eligibleVoters('m1', ['a'], 'simple-majority'));
-		$this->assertSame(3, $this->source()->eligibleVoters('m1', ['a', 'b', 'c'], 'absolute-majority'));
-		$this->assertSame(2, $this->source()->eligibleVoters('m1', [], 'absolute-majority'));
-		$this->assertSame(0, $this->source()->eligibleVoters('m1', [], 'absolute-majority'));
+		$absolute = ['rules' => ['voteThreshold' => 'absolute-majority'], 'presets' => ['eligible' => [], 'excluded' => []]];
+
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', ['rules' => ['voteThreshold' => 'simple-majority'], 'presets' => ['eligible' => ['a']]]));
+		$this->assertSame(3, $this->source()->eligibleVoters('m1', ['presets' => ['eligible' => ['a', 'b', 'c']]] + $absolute));
+		$this->assertSame(2, $this->source()->eligibleVoters('m1', $absolute));
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', $absolute));
 	}//end testEligibleVoters()
 
 	/**

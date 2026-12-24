@@ -28,24 +28,17 @@ export const TIE_BREAK_RULES = ['rejected', 'chair-decides', 'revote']
  * Compute the calculation base a threshold is evaluated against.
  *
  * base = for + against, plus abstentions when abstentionHandling === 'count'
- * (counting abstentions makes every threshold harder). Under an absolute
- * majority the base is the round's eligible voters (REQ-MSM-003).
+ * (counting abstentions makes every threshold harder).
  *
  * @spec openspec/specs/voting-system/spec.md
- * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
  * @param {object} round Round-like object with vote counts + abstentionHandling
  * @param {number} [round.votesFor] Weighted for-votes
  * @param {number} [round.votesAgainst] Weighted against-votes
  * @param {number} [round.votesAbstain] Weighted abstentions
  * @param {string} [round.abstentionHandling] 'exclude' (default) or 'count'
- * @param {string} [round.voteThreshold] The round's majority threshold
- * @param {number} [round.eligibleVoters] Members who could vote when the round opened
  * @return {number} The computed base
  */
 export function computeBase(round) {
-	if (round?.voteThreshold === 'absolute-majority') {
-		return round?.eligibleVoters || 0
-	}
 	const votesFor = round?.votesFor || 0
 	const votesAgainst = round?.votesAgainst || 0
 	const votesAbstain = round?.votesAbstain || 0
@@ -54,6 +47,21 @@ export function computeBase(round) {
 		return base + votesAbstain
 	}
 	return base
+}
+
+/**
+ * The base the round's threshold counts against: its eligible voters under
+ * an absolute majority (REQ-MSM-003), else computeBase().
+ *
+ * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+ * @param {object} round Round-like object with vote counts, voteThreshold and eligibleVoters
+ * @return {number} The base
+ */
+export function thresholdBase(round) {
+	if (round?.voteThreshold === 'absolute-majority') {
+		return round.eligibleVoters || 0
+	}
+	return computeBase(round)
 }
 
 /**
@@ -79,6 +87,23 @@ export function effectiveRules(round) {
 }
 
 /**
+ * Human-readable labels of the majority thresholds, keyed by enum value.
+ *
+ * @spec openspec/specs/voting-system/spec.md
+ * @param {Function} t Translate function (text) => translated text (app domain pre-bound)
+ * @return {object} Label map keyed by voteThreshold value
+ */
+export function voteThresholdLabels(t) {
+	return {
+		'simple-majority': t('Simple majority (50%+1)'),
+		'absolute-majority': t('Absolute majority (more than half of all members)'),
+		'qualified-majority-two-thirds': t('Qualified majority (2/3)'),
+		'qualified-majority-three-quarters': t('Qualified majority (3/4)'),
+		unanimous: t('Unanimous'),
+	}
+}
+
+/**
  * Human-readable label maps for the rule enums. Keys are passed through the
  * caller-supplied translate function so the component owns the i18n domain.
  *
@@ -88,15 +113,7 @@ export function effectiveRules(round) {
  */
 export function ruleLabels(t) {
 	return {
-		voteThreshold: {
-			'simple-majority': t('Simple majority (50%+1)'),
-			'absolute-majority': t(
-				'Absolute majority (more than half of all members)',
-			),
-			'qualified-majority-two-thirds': t('Qualified majority (2/3)'),
-			'qualified-majority-three-quarters': t('Qualified majority (3/4)'),
-			unanimous: t('Unanimous'),
-		},
+		voteThreshold: voteThresholdLabels(t),
 		abstentionHandling: {
 			exclude: t('Abstentions excluded from base'),
 			count: t('Abstentions count toward base'),

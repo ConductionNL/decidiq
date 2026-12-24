@@ -93,8 +93,7 @@ final class VotingRoundResolution {
 			'relations' => $relations,
 		];
 
-		$round += self::deadlineOf(closedAt: $request->closedAt());
-		$round += self::electorateOf(eligibleVoters: $this->eligibleVoters);
+		$round += (self::deadlineOf(closedAt: $request->closedAt()) + self::electorateOf(eligibleVoters: $this->eligibleVoters));
 
 		if ($request->meetingId !== '') {
 			$round['meeting'] = $request->meetingId;

@@ -67,11 +67,10 @@ class VotingRoundWriter {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function save(array $resolution, VotingRoundRequest $request, array $excludedGroupMembers): array {
-		$presets = $resolution['presets'];
 		$payload = (new VotingRoundResolution(
 			rules: $resolution['rules'],
 			quorumWith: $resolution['quorumWith'],
-			participantIds: $presets['eligible'],
+			participantIds: $resolution['presets']['eligible'],
 			eligibleVoters: (int)($resolution['eligibleVoters'] ?? 0)
 		))->roundPayload(request: $request);
 		$votingRound = $this->withOptions(votingRound: $payload, options: $resolution['options']);
@@ -85,7 +84,7 @@ class VotingRoundWriter {
 		// declared `: array` return type holds and callers can subscript the result.
 		$result = $this->withExcludedPresets(
 			result: (new SavedObjectNormaliser())->toArray(saved: $created, fallback: $votingRound),
-			excluded: $presets['excluded']
+			excluded: $resolution['presets']['excluded']
 		);
 
 		return $this->withExcludedGroupMembers(result: $result, excluded: $excludedGroupMembers);
