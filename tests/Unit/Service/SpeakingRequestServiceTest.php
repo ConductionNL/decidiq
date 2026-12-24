@@ -39,7 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Decidiq\Service\SpeakingRequestService::class)]
 #[UsesClass(\OCA\Decidiq\Exception\SpeakingRequestRefusedException::class)]
 #[UsesClass(\OCA\Decidiq\Service\SpeakingSlots::class)]
-#[UsesClass(SpeakingPolicyRules::class)]
+#[CoversClass(SpeakingPolicyRules::class)]
 final class SpeakingRequestServiceTest extends TestCase {
 
 	/**

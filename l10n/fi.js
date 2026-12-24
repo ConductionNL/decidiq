@@ -5449,7 +5449,9 @@ OC.L10N.register(
         "Unit": "Yksikkö",
         "Public base URL": "Julkinen perus-URL",
         "Leave empty to use the address set in Nextcloud.": "Jätä tyhjäksi, niin käytetään Nextcloudissa asetettua osoitetta.",
-        "Video call: %s": "Videopuhelu: %s"
+        "Video call: %s": "Videopuhelu: %s",
+        "Cancel meeting": "Peru kokous",
+        "The meeting is cancelled.": "Kokous on peruttu."
     },
     "nplurals=2; plural=(n != 1);"
 )

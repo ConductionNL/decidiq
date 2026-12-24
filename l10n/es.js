@@ -5449,7 +5449,9 @@ OC.L10N.register(
         "Unit": "Unidad",
         "Public base URL": "URL base pública",
         "Leave empty to use the address set in Nextcloud.": "Déjalo vacío para usar la dirección configurada en Nextcloud.",
-        "Video call: %s": "Videollamada: %s"
+        "Video call: %s": "Videollamada: %s",
+        "Cancel meeting": "Cancelar la reunión",
+        "The meeting is cancelled.": "La reunión está cancelada."
     },
     "nplurals=2; plural=(n != 1);"
 )

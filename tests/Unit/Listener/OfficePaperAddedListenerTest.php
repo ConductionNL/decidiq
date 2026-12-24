@@ -53,7 +53,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar::class)]
 #[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
-#[UsesClass(PaperFolderOwner::class)]
+#[CoversClass(PaperFolderOwner::class)]
 class OfficePaperAddedListenerTest extends TestCase {
 
 	/**

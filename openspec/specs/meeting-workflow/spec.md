@@ -81,7 +81,7 @@ The system SHALL support 5 governance domain workflow presets, each defining whi
 
 ### Requirement: REQ-MWF-003 — Lifecycle transition API endpoint
 
-The system SHALL provide a POST `/api/meetings/{id}/actions/{action}` endpoint for triggering lifecycle transitions. Valid actions: `schedule`, `open`, `pause`, `resume`, `adjourn`, `reconvene`, `close`, `cancel`.
+The system SHALL provide a POST `/api/meetings/{id}/actions/{action}` endpoint for triggering lifecycle transitions. Valid actions: `schedule`, `open`, `pause`, `resume`, `adjourn`, `close`, `cancel`. Reconvening an adjourned meeting is `open` from `adjourned`; `cancel` moves a draft, scheduled, paused or adjourned meeting to `cancelled`, which offers no further step.
 
 **Nextcloud OCP interface:** `\OCP\IGroupManager` (authorization check)
 

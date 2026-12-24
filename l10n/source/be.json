@@ -5546,7 +5546,9 @@
         "Unit": "Адзінка",
         "Public base URL": "Публічны базавы URL-адрас",
         "Leave empty to use the address set in Nextcloud.": "Пакіньце пустым, каб выкарыстоўваць адрас, зададзены ў Nextcloud.",
-        "Video call: %s": "Відэазванок: %s"
+        "Video call: %s": "Відэазванок: %s",
+        "Cancel meeting": "Адмяніць пасяджэнне",
+        "The meeting is cancelled.": "Пасяджэнне адменена."
     },
     "plurals": null
 }

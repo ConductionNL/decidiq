@@ -72,7 +72,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\AppointmentMemberships::class)]
 #[UsesClass(\OCA\Decidiq\Service\AppointmentPositionHolds::class)]
 #[UsesClass(\OCA\Decidiq\Service\DomainRefusalSentence::class)]
-#[UsesClass(DecisionOutcomeEffects::class)]
+#[CoversClass(DecisionOutcomeEffects::class)]
 #[UsesClass(RegisterOptions::class)]
 class DecisionTransitionGoldenTest extends TestCase {
 
