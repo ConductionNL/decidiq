@@ -158,8 +158,24 @@ final class ApprovalFlowRoute {
 			throw new RuntimeException('A route held from named people needs at least one person.');
 		}
 
-		$dueDates = $this->dueDates(request: $request, steps: count($named));
-		$steps    = [];
+		return [
+			'id'     => '',
+			'name'   => (string)($route['name'] ?? 'Review'),
+			'origin' => self::ORIGIN_ADHOC,
+			'steps'  => $this->endorsementSteps(named: $named, dueDates: $this->dueDates(request: $request, steps: count($named))),
+		];
+	}//end adhoc()
+
+	/**
+	 * One endorsement step per named person, in order, each with its due date when one is set.
+	 *
+	 * @param array<int, string> $named    The people in step order.
+	 * @param array<int, string> $dueDates The due date per step index, where declared.
+	 *
+	 * @return array<int, array<string, mixed>> The steps.
+	 */
+	private function endorsementSteps(array $named, array $dueDates): array {
+		$steps = [];
 		foreach ($named as $index => $actor) {
 			$step = self::endorsementBy(actor: $actor, order: ($index + 1));
 			if (isset($dueDates[$index]) === true) {
@@ -169,13 +185,8 @@ final class ApprovalFlowRoute {
 			$steps[] = $step;
 		}
 
-		return [
-			'id'     => '',
-			'name'   => (string)($route['name'] ?? 'Review'),
-			'origin' => self::ORIGIN_ADHOC,
-			'steps'  => $steps,
-		];
-	}//end adhoc()
+		return $steps;
+	}//end endorsementSteps()
 
 	/**
 	 * The route with each nominated approver on their step.

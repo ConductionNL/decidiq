@@ -85,13 +85,7 @@ class ClosedPaperReads {
 			actor: $readerUid,
 			action: self::ACTION,
 			objectUids: [$itemId],
-			payload: [
-				'kind'       => self::KIND,
-				'channel'    => 'app',
-				'agendaItem' => $itemId,
-				'fileId'     => (int)($paper['fileId'] ?? 0),
-				'paper'      => (string)($paper['name'] ?? ''),
-			]
+			payload: self::readPayload(itemId: $itemId, paper: $paper)
 		);
 		if (($result['success'] ?? false) !== true) {
 			return 'This paper is not shown: the read of a closed paper could not be recorded. Try again in a moment.';
@@ -99,6 +93,24 @@ class ClosedPaperReads {
 
 		return null;
 	}//end record()
+
+	/**
+	 * The audit payload that records which paper of which agenda item was read.
+	 *
+	 * @param string               $itemId The agenda item id.
+	 * @param array<string, mixed> $paper  The paper being read.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private static function readPayload(string $itemId, array $paper): array {
+		return [
+			'kind'       => self::KIND,
+			'channel'    => 'app',
+			'agendaItem' => $itemId,
+			'fileId'     => (int)($paper['fileId'] ?? 0),
+			'paper'      => (string)($paper['name'] ?? ''),
+		];
+	}//end readPayload()
 
 	/**
 	 * Whether an item is not public: its `public` is false.

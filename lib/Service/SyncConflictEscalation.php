@@ -93,20 +93,32 @@ class SyncConflictEscalation {
 		}
 
 		$recipients = $this->recipients();
-		$reminded = [];
 		foreach ($due as $conflict) {
-			foreach ($recipients as $uid) {
-				$this->notify(uid: $uid, conflict: $conflict, now: $now);
-			}
-
-			$uuid = (string)$conflict['id'];
-			unset($conflict['id'], $conflict['@self']);
-			$conflict['escalatedAt'] = $now->format(DATE_ATOM);
-			$reminded[] = (new SystemObjectStore())->write(objectService: $this->objectService, schema: 'sync-conflict', object: $conflict, uuid: $uuid)['id'];
+			$this->escalate(conflict: $conflict, recipients: $recipients, now: $now);
 		}
 
-		return count($reminded);
+		return count($due);
 	}//end sweep()
+
+	/**
+	 * Notify every recipient of one overdue conflict and stamp it as escalated.
+	 *
+	 * @param array<string, mixed> $conflict   The open conflict.
+	 * @param array<int, string>   $recipients The users to notify.
+	 * @param DateTimeImmutable    $now        The sweep time.
+	 *
+	 * @return void
+	 */
+	private function escalate(array $conflict, array $recipients, DateTimeImmutable $now): void {
+		foreach ($recipients as $uid) {
+			$this->notify(uid: $uid, conflict: $conflict, now: $now);
+		}
+
+		$uuid = (string)$conflict['id'];
+		unset($conflict['id'], $conflict['@self']);
+		$conflict['escalatedAt'] = $now->format(DATE_ATOM);
+		(new SystemObjectStore())->write(objectService: $this->objectService, schema: 'sync-conflict', object: $conflict, uuid: $uuid);
+	}//end escalate()
 
 	/**
 	 * Whether a conflict is open, older than the cutoff and not reminded of.
