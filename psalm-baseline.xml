@@ -1882,6 +1882,7 @@
       <code><![CDATA[delegateUserId]]></code>
       <code><![CDATA[eligibleDelegate]]></code>
       <code><![CDATA[heldProxies]]></code>
+      <code><![CDATA[holdersOfProxyFrom]]></code>
       <code><![CDATA[isProxyFrom]]></code>
       <code><![CDATA[maxProxiesPerHolder]]></code>
       <code><![CDATA[notesInMeeting]]></code>
