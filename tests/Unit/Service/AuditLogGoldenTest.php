@@ -49,6 +49,8 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\AuditHashService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -57,11 +59,10 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for the audit log.
- *
- * @covers \OCA\Decidiq\Service\AuditLogService
- * @uses   \OCA\Decidiq\Service\AuditRowFormat
- * @uses   \OCA\Decidiq\Service\CsvCell
  */
+#[CoversClass(\OCA\Decidiq\Service\AuditLogService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AuditRowFormat::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
 class AuditLogGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/audit-log-golden.json';

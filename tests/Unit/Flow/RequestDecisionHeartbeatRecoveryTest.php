@@ -50,23 +50,27 @@ use OCA\OpenRegister\Service\Flow\FlowRunSignalService;
 use OCA\OpenRegister\Service\Flow\RunSignal;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\Flow\DecidiqRequestDecisionNode
- * @covers \OCA\Decidiq\Listener\FlowDecisionConcludedListener
- * @uses   \OCA\Decidiq\Service\FlowDecisionService
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationService
- * @uses   \OCA\Decidiq\Service\DecisionTypeRegistry
- * @uses   \OCA\Decidiq\Service\DelegatedDecisionDefaults
- * @uses   \OCA\Decidiq\Event\DecisionConcludedEvent
- * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[CoversClass(\OCA\Decidiq\Flow\DecidiqRequestDecisionNode::class)]
+#[CoversClass(\OCA\Decidiq\Listener\FlowDecisionConcludedListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\FlowDecisionService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
+#[UsesClass(\OCA\Decidiq\Service\DelegatedDecisionDefaults::class)]
+#[UsesClass(\OCA\Decidiq\Event\DecisionConcludedEvent::class)]
+#[UsesClass(\OCA\Decidiq\Service\TakenDecisionRecord::class)]
 class RequestDecisionHeartbeatRecoveryTest extends TestCase {
 	use FlowDecisionStoreFixture;
 

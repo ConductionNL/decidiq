@@ -28,6 +28,7 @@ use OCA\Decidiq\Service\DecisionContextResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -62,8 +63,8 @@ class DecisionContextResolverTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->resolver = new DecisionContextResolver(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->resolver = new DecisionContextResolver(logger: $this->createMock(type: LoggerInterface::class));
 
 	}//end setUp()
 
@@ -75,7 +76,7 @@ class DecisionContextResolverTest extends TestCase {
 	 * @return ObjectEntity&MockObject
 	 */
 	private function entity(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 
@@ -125,10 +126,10 @@ class DecisionContextResolverTest extends TestCase {
 	 *
 	 * @param string $domain The body's declared domain
 	 *
-	 * @dataProvider bodyDomainProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodyDomainProvider')]
 	public function testDomainIsReadFromTheMeetingsGovernanceBody(string $domain): void {
 		$this->wireBodies(bodies: ['body-1' => ['id' => 'body-1', 'domain' => $domain]]);
 
@@ -498,7 +499,7 @@ class DecisionContextResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testChairParticipantLookupFailures(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Decidiq DecisionLifecycleService: chair participant not found',
 			['chairParticipantId' => 'p-missing']

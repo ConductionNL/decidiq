@@ -28,6 +28,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,9 +38,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * Global chair authority follows the configured group; an amendment round
  * belongs to the meeting of the motion it amends.
- *
- * @covers \OCA\Decidiq\Service\VotingRoundGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundGuard::class)]
 #[UsesClass(VotingRoundSubjectResolver::class)]
 class VotingRoundGuardCoverageTest extends TestCase {
 
@@ -60,13 +60,13 @@ class VotingRoundGuardCoverageTest extends TestCase {
 	 * @return VotingRoundGuard
 	 */
 	private function guard(): VotingRoundGuard {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('jan');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->groups    ??= $this->createMock(originalClassName: IGroupManager::class);
-		$this->appConfig ??= $this->createMock(originalClassName: IAppConfig::class);
+		$this->groups    ??= $this->createMock(type: IGroupManager::class);
+		$this->appConfig ??= $this->createMock(type: IAppConfig::class);
 
 		$objects       = &$this->objects;
 		$objectService = new class ($objects) {
@@ -105,14 +105,14 @@ class VotingRoundGuardCoverageTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new VotingRoundGuard(
 			userSession: $session,
 			groupManager: $this->groups,
 			appConfig: $this->appConfig,
-			participantResolver: $this->createMock(originalClassName: ParticipantResolver::class),
+			participantResolver: $this->createMock(type: ParticipantResolver::class),
 			container: $container,
 		);
 	}//end guard()
@@ -123,8 +123,8 @@ class VotingRoundGuardCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConfiguredChairGroupDecides(): void {
-		$this->groups    = $this->createMock(originalClassName: IGroupManager::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->groups    = $this->createMock(type: IGroupManager::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->with('decidiq', 'chair_group', '')->willReturn('voorzitters');
 		$this->groups->method('isInGroup')->with('jan', 'voorzitters')->willReturnOnConsecutiveCalls(true, false);
 		$this->groups->expects($this->never())->method('isAdmin');

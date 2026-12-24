@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the MERGED register, so a fragment that stops reaching the schema fails here.
- *
- * @covers \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class WorksCouncilConsultationRegisterTest extends TestCase {
 
 	/**

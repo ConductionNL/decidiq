@@ -27,13 +27,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\MandateDirectory;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\MandateDirectory
- * @uses   \OCA\Decidiq\Service\AuthorityDelegationRows
- */
+#[CoversClass(\OCA\Decidiq\Service\MandateDirectory::class)]
+#[UsesClass(\OCA\Decidiq\Service\AuthorityDelegationRows::class)]
 class MandateDirectoryCoverageTest extends TestCase {
 
 	/**

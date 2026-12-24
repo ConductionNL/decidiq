@@ -46,6 +46,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -55,15 +56,14 @@ use Throwable;
 
 /**
  * Golden test for the MCP tools.
- *
- * @covers \OCA\Decidiq\Mcp\DecidiqToolProvider
- * @covers \OCA\Decidiq\Mcp\McpActionItemTools
- * @covers \OCA\Decidiq\Mcp\McpMeetingTools
- * @covers \OCA\Decidiq\Mcp\McpMeetingGate
- * @covers \OCA\Decidiq\Mcp\McpMeetingScopeResolver
- * @covers \OCA\Decidiq\Mcp\McpArgumentValidator
- * @covers \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\DecidiqToolProvider::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpActionItemTools::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingTools::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingGate::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingScopeResolver::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpArgumentValidator::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class McpToolsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/mcp-tools-golden.json';

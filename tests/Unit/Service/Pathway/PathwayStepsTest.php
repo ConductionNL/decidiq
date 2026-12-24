@@ -15,11 +15,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Pathway;
 
 use OCA\Decidiq\Service\Pathway\PathwaySteps;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\Pathway\PathwaySteps
- */
+#[CoversClass(\OCA\Decidiq\Service\Pathway\PathwaySteps::class)]
 class PathwayStepsTest extends TestCase {
 
 	/**

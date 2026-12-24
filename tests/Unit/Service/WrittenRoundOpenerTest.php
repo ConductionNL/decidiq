@@ -33,19 +33,21 @@ use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Who may put a decision in writing, on which decision, and what the round stores.
- *
- * @covers \OCA\Decidiq\Service\WrittenRoundOpener
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
- * @uses   \OCA\Decidiq\Service\WrittenElectorateResolver
- * @uses   \OCA\Decidiq\Service\GovernanceScopeGuard
- * @uses   \OCA\Decidiq\Service\VotingOpenedNotifier
  */
+#[CoversClass(\OCA\Decidiq\Service\WrittenRoundOpener::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\GovernanceScopeGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
 class WrittenRoundOpenerTest extends TestCase {
 
 	/**
@@ -228,10 +230,10 @@ class WrittenRoundOpenerTest extends TestCase {
 	 * @param array<string, mixed> $extra   The bad part.
 	 * @param string               $message The reason.
 	 *
-	 * @dataProvider badRequests
 	 *
 	 * @return void
 	 */
+	#[DataProvider('badRequests')]
 	public function testABadRequestIsRefused(array $extra, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

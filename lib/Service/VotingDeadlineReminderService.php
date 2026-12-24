@@ -228,7 +228,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	 */
 	public function remindRound(array $round, int $now): int {
 		$roundId = self::roundIdOf(round: $round);
-		if ($roundId === '') {
+		if ($roundId === '' || class_exists('OCA\OpenRegister\Service\ObjectService') === false) {
 			return 0;
 		}
 

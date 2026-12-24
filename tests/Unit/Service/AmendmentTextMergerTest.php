@@ -20,16 +20,17 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\AmendmentTextMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for merging an adopted amendment into its motion's text.
  *
- * @covers \OCA\Decidiq\Service\AmendmentTextMerger
  *
  * @spec openspec/specs/motion-amendment/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\AmendmentTextMerger::class)]
 class AmendmentTextMergerTest extends TestCase {
 	public function testReplacesTheTargetPassage(): void {
 		$result = (new AmendmentTextMerger())->merge(

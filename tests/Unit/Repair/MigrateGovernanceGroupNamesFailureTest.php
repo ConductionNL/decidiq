@@ -33,13 +33,12 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Repair\MigrateGovernanceGroupNames
- */
+#[CoversClass(\OCA\Decidiq\Repair\MigrateGovernanceGroupNames::class)]
 class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 
 	/**
@@ -50,7 +49,7 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 	 * @return IUser The mock.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		return $user;
 	}//end user()
@@ -63,13 +62,13 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 	 */
 	public function testAThrowingGroupIsReportedAndTheNextStillRuns(): void {
 		$member = $this->user('alice');
-		$oldIntegrity = $this->createMock(originalClassName: IGroup::class);
+		$oldIntegrity = $this->createMock(type: IGroup::class);
 		$oldIntegrity->method('getUsers')->willReturn([$member]);
-		$newIntegrity = $this->createMock(originalClassName: IGroup::class);
+		$newIntegrity = $this->createMock(type: IGroup::class);
 		$newIntegrity->method('inGroup')->willReturn(false);
 		$newIntegrity->expects($this->once())->method('addUser')->with($member);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(
 			static function (string $gid): bool {
 				if ($gid === 'griffie') {
@@ -85,7 +84,7 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 		]);
 		$groupManager->expects($this->never())->method('createGroup');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with('Could not migrate the group griffie: backend down');
@@ -93,7 +92,7 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 			->method('info')
 			->with('Decidiq governance group rename complete: 1 membership(s) copied.');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -112,20 +111,20 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnresolvableOldGroupIsSkipped(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(
 			static fn (string $gid): bool => $gid === 'griffie' || $gid === 'decidesk-integriteit'
 		);
 		$groupManager->method('get')->willReturn(null);
 		$groupManager->expects($this->never())->method('createGroup');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('warning');
 		$output->expects($this->once())
 			->method('info')
 			->with('Decidiq governance group rename complete: 0 membership(s) copied.');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		(new MigrateGovernanceGroupNames(groupManager: $groupManager, logger: $logger))->run(output: $output);
@@ -139,10 +138,10 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testNewGroupThatCannotBeResolvedLeavesMembersInPlace(): void {
-		$oldGriffie = $this->createMock(originalClassName: IGroup::class);
+		$oldGriffie = $this->createMock(type: IGroup::class);
 		$oldGriffie->expects($this->never())->method('getUsers');
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(
 			static fn (string $gid): bool => $gid === 'griffie'
 		);
@@ -152,12 +151,12 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 		]);
 		$groupManager->expects($this->once())->method('createGroup')->with('decidiq-secretariat');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with('Decidiq governance group rename complete: 0 membership(s) copied.');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -178,10 +177,10 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 	public function testAFailingMemberIsLoggedAndTheRestAreCopied(): void {
 		$bob = $this->user('bob');
 		$carol = $this->user('carol');
-		$oldGriffie = $this->createMock(originalClassName: IGroup::class);
+		$oldGriffie = $this->createMock(type: IGroup::class);
 		$oldGriffie->method('getUsers')->willReturn([$bob, $carol]);
 
-		$newSecretariat = $this->createMock(originalClassName: IGroup::class);
+		$newSecretariat = $this->createMock(type: IGroup::class);
 		$newSecretariat->method('getGID')->willReturn('decidiq-secretariat');
 		$newSecretariat->method('inGroup')->willReturn(false);
 		$newSecretariat->expects($this->exactly(2))
@@ -192,7 +191,7 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 				}
 			});
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(
 			static fn (string $gid): bool => $gid === 'griffie' || $gid === 'decidiq-secretariat'
 		);
@@ -201,13 +200,13 @@ class MigrateGovernanceGroupNamesFailureTest extends TestCase {
 			['decidiq-secretariat', $newSecretariat],
 		]);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('warning');
 		$output->expects($this->once())
 			->method('info')
 			->with('Decidiq governance group rename complete: 1 membership(s) copied.');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(

@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\RoleGroupMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Malformed input to RoleGroupMapping is skipped, never fatal.
  *
- * @covers \OCA\Decidiq\Service\RoleGroupMapping
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
  */
+#[CoversClass(\OCA\Decidiq\Service\RoleGroupMapping::class)]
 class RoleGroupMappingCoverageTest extends TestCase {
 
 	/**

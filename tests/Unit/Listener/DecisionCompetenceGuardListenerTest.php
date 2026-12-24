@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
@@ -39,12 +41,11 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
  * Through the listener and the real guard: an incompetent body's decision is
  * stopped before it is saved, and the registrar subscribes the listener, so
  * deleting the call site turns a test red, not only deleting the guard.
- *
- * @covers \OCA\Decidiq\Listener\DecisionCompetenceGuardListener
- * @covers \OCA\Decidiq\Service\DecisionCompetenceGuard
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\DecisionCompetenceGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Service\DecisionCompetenceGuard::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class DecisionCompetenceGuardListenerTest extends TestCase {
 
 	/**

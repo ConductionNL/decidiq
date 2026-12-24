@@ -27,14 +27,14 @@ use OCA\Decidiq\Service\VotingRoundOpener;
 use OCA\Decidiq\Service\VotingRoundProjection;
 use OCA\Decidiq\Service\VotingRoundResults;
 use OCA\Decidiq\Service\VotingService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The anonymised close and the public projection state of the voting facade.
- *
- * @covers \OCA\Decidiq\Service\VotingService
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingService::class)]
 class VotingServiceCoverageTest extends TestCase {
 
 	private VotingRoundCloser&MockObject $closer;

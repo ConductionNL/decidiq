@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,16 +54,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * schema sit in the filters or beside them, so these tests prove the
  * confidentiality refusal on its own, apart from the query placement.
  *
- * @covers \OCA\Decidiq\Service\PublicationService
- * @covers \OCA\Decidiq\Service\PublicationPayloadService
- * @covers \OCA\Decidiq\Service\AgendaPapers
- * @covers \OCA\Decidiq\Service\PublicationRepository
- * @covers \OCA\Decidiq\Service\PublicationConfigService
- * @uses \OCA\Decidiq\Service\PublicationRun
- * @uses \OCA\Decidiq\Service\ItemPaperPublisher
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-002-a-confidential-item-never-reaches-the-public
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationPayloadService::class)]
+#[CoversClass(\OCA\Decidiq\Service\AgendaPapers::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationRepository::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationConfigService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\ItemPaperPublisher::class)]
 class PublicationConfidentialityTest extends TestCase {
 
 	/**

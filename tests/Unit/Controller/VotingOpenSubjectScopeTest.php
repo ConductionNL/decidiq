@@ -35,6 +35,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -46,16 +48,15 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * POST /api/voting-rounds with forged bodies: a chair of meeting A must not
  * open a round on, or revote a round of, a subject outside meeting A.
- *
- * @covers \OCA\Decidiq\Controller\VotingController
- * @covers \OCA\Decidiq\Service\VotingRoundGuard
- * @uses   \OCA\Decidiq\Service\VotingOpenRequestHandler
- * @uses   \OCA\Decidiq\Service\VotingOpenRequestParser
- * @uses   \OCA\Decidiq\Service\VotingRoundRules
- * @uses   \OCA\Decidiq\Service\VotingRoundRequest
- * @uses   \OCA\Decidiq\Service\VotingErrorResponder
- * @uses   \OCA\Decidiq\Service\ProxyDelegationService
  */
+#[CoversClass(\OCA\Decidiq\Controller\VotingController::class)]
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingOpenRequestHandler::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingOpenRequestParser::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRequest::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
+#[UsesClass(\OCA\Decidiq\Service\ProxyDelegationService::class)]
 #[UsesClass(VotingRoundSubjectResolver::class)]
 class VotingOpenSubjectScopeTest extends TestCase {
 
@@ -229,10 +230,10 @@ class VotingOpenSubjectScopeTest extends TestCase {
 	 * @param int $status The expected HTTP status
 	 * @param string|null $subject The motionId the service receives, or null when it is not called
 	 *
-	 * @dataProvider bodies
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodies')]
 	public function testOpenIsBoundToTheCheckedMeeting(string $actingUid, array $body, int $status, ?string $subject): void {
 		$votingService = $this->createMock(VotingService::class);
 		$opened = [];
@@ -313,7 +314,7 @@ class VotingOpenSubjectScopeTest extends TestCase {
 				container: $container,
 				logger: $logger,
 				objectService: $this->createMock(ObjectServiceInterface::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				appConfig: $this->createMock(type: IAppConfig::class),
 			),
 			errors: new VotingErrorResponder(logger: $logger),
 			written: $this->createMock(\OCA\Decidiq\Kernel\Contracts\WrittenRoundServiceInterface::class),

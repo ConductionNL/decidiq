@@ -43,6 +43,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,18 +54,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * refused caller sends nothing to the streaming service.
  *
  * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
- *
- * @uses \OCA\Decidiq\Service\MeetingBroadcastService
- * @uses \OCA\Decidiq\Service\BroadcastWindows
- * @uses \OCA\Decidiq\Service\StreamingClient
- * @uses \OCA\Decidiq\Service\SigningAnswer
- * @uses \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Service\TranscriptionStaffGuard
- * @uses \OCA\Decidiq\Exception\BroadcastRefusedException
- * @uses \OCA\Decidiq\Support\FleetAppId
- * @uses \OCA\Decidiq\Service\BroadcastCaptionService
- * @uses \OCA\Decidiq\Service\MeetingFolderService
  */
+#[UsesClass(\OCA\Decidiq\Service\MeetingBroadcastService::class)]
+#[UsesClass(\OCA\Decidiq\Service\BroadcastWindows::class)]
+#[UsesClass(\OCA\Decidiq\Service\StreamingClient::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Service\TranscriptionStaffGuard::class)]
+#[UsesClass(\OCA\Decidiq\Exception\BroadcastRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Service\BroadcastCaptionService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingFolderService::class)]
 final class BroadcastControllerTest extends TestCase {
 	/**
 	 * The in-memory register.

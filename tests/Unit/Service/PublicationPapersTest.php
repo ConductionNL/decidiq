@@ -36,6 +36,7 @@ use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,18 +50,18 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Publishing an agenda publishes the papers of its public items and leaves
  * out every item under an active confidentiality restriction.
  *
- * @covers \OCA\Decidiq\Service\PublicationPayloadService
- * @covers \OCA\Decidiq\Service\PublicationConfigService
- * @covers \OCA\Decidiq\Service\AgendaPapers
- * @covers \OCA\Decidiq\Service\PublicationService
- * @covers \OCA\Decidiq\Service\PublicationRepository
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Decidiq\Service\PublicationRun
- * @uses \OCA\Decidiq\Service\ItemPaperPublisher
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-001-public-papers-are-published-with-the-agenda
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationPayloadService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationConfigService::class)]
+#[CoversClass(\OCA\Decidiq\Service\AgendaPapers::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationRepository::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\ItemPaperPublisher::class)]
 #[UsesClass(DecisionPublicationFacts::class)]
 class PublicationPapersTest extends TestCase {
 

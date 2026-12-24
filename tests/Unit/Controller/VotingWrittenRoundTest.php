@@ -35,6 +35,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -42,10 +44,9 @@ use Psr\Log\NullLogger;
 /**
  * A written round opens and is answered past the meeting guard and the
  * participant lookup, with its own refusals mapped to 403, 404 and 400.
- *
- * @covers \OCA\Decidiq\Controller\VotingController
- * @uses   \OCA\Decidiq\Service\VotingErrorResponder
  */
+#[CoversClass(\OCA\Decidiq\Controller\VotingController::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
 class VotingWrittenRoundTest extends TestCase {
 
 	/**

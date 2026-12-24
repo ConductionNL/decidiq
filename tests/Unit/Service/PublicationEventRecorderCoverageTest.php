@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\PublicationEventRecorder;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +33,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Agenda publication, unknown sources, relation shapes and failing reads and writes.
  *
- * @covers \OCA\Decidiq\Service\PublicationEventRecorder
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-002-agendas-papers-decisions-and-minutes-are-recorded-as-events
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationEventRecorder::class)]
 final class PublicationEventRecorderCoverageTest extends TestCase {
 
 	/**

@@ -32,14 +32,14 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FullExportController.
- *
- * @covers \OCA\Decidiq\Controller\FullExportController
  */
+#[CoversClass(\OCA\Decidiq\Controller\FullExportController::class)]
 class FullExportControllerTest extends TestCase {
 
 	/**

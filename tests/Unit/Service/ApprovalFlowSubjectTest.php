@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalFlowSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which route fields a run's subject declares.
  *
- * @covers \OCA\Decidiq\Service\ApprovalFlowSubject
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
 class ApprovalFlowSubjectTest extends TestCase {
 
 	/**

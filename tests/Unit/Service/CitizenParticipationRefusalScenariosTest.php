@@ -29,6 +29,7 @@ use OCA\Decidiq\Service\ReactionIntakeService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -167,12 +168,12 @@ class CitizenParticipationRefusalScenariosTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $round The round's status and deadline offset.
 	 *
-	 * @dataProvider closedSubmissionRounds
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/p3-citizen-participation/spec.md#requirement-budget-proposal-submission
 	 */
+	#[DataProvider('closedSubmissionRounds')]
 	public function testALateProposalIsRefusedAndNothingIsCreated(array $round): void {
 		$this->objectService->method('find')->willReturn(
 			$this->entity(
@@ -255,12 +256,12 @@ class CitizenParticipationRefusalScenariosTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $round The round's status and deadline offset.
 	 *
-	 * @dataProvider closedVotingRounds
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/p3-citizen-participation/spec.md#requirement-budget-proposal-voting
 	 */
+	#[DataProvider('closedVotingRounds')]
 	public function testAVoteOutsideTheVotingPhaseLeavesTheTallyUnchanged(array $round): void {
 		$proposal = ['id' => 'p1', 'status' => 'validated', 'participatoryBudget' => 'b1', 'votesFor' => 4];
 		$budget = ['id' => 'b1', 'status' => $round['status'], 'votingDeadline' => $this->at($round['votingDeadline'])];

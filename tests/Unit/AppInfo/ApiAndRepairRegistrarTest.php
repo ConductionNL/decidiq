@@ -28,6 +28,7 @@ use OCA\Decidiq\Middleware\ApiContractMiddleware;
 use OCA\Decidiq\Repair\DbValueMigrationGateway;
 use OCA\Decidiq\Repair\ValueMigrationGateway;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -36,10 +37,10 @@ use Psr\Container\ContainerInterface;
  * App), so the registrar it calls first is asserted here, plus a source check
  * that Application still calls it before any other registrar.
  *
- * @covers \OCA\Decidiq\AppInfo\Registrar\ApiAndRepairRegistrar
  *
  * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-1
  */
+#[CoversClass(\OCA\Decidiq\AppInfo\Registrar\ApiAndRepairRegistrar::class)]
 class ApiAndRepairRegistrarTest extends TestCase {
 
 	/**

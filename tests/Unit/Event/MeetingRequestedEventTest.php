@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\MeetingRequestedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request carries its producer's data and the answer.
- *
- * @covers \OCA\Decidiq\Event\MeetingRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\MeetingRequestedEvent::class)]
 class MeetingRequestedEventTest extends TestCase {
 
 	/**

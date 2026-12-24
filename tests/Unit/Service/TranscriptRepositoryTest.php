@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,9 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * OpenRegister and Files access for transcripts.
- *
- * @covers \OCA\Decidiq\Service\TranscriptRepository
  */
+#[CoversClass(\OCA\Decidiq\Service\TranscriptRepository::class)]
 class TranscriptRepositoryTest extends TestCase {
 
 	/**

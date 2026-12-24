@@ -50,6 +50,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -57,15 +58,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @uses \OCA\Decidiq\Exception\BroadcastRefusedException
- * @uses \OCA\Decidiq\Service\MeetingFolderService
- * @uses \OCA\Decidiq\Service\PublicationEligibilityService
- * @uses \OCA\Decidiq\Service\SigningAnswer
- * @uses \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Service\StreamingClient
- * @uses \OCA\Decidiq\Support\FleetAppId
- */
+#[UsesClass(\OCA\Decidiq\Exception\BroadcastRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingFolderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationEligibilityService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Service\StreamingClient::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 final class BroadcastCaptionServiceTest extends TestCase {
 
 	/**

@@ -31,6 +31,8 @@ use OCA\Decidiq\Service\ExpeditedRoundService;
 use OCA\Decidiq\Service\ExpeditedRoundWriter;
 use OCA\Decidiq\Tests\Unit\Support\UrgentProcedureStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -38,13 +40,12 @@ use RuntimeException;
 
 /**
  * OpenRegister missing, and stages answered in a results envelope.
- *
- * @covers \OCA\Decidiq\Service\ExpeditedRoundService
- * @uses   \OCA\Decidiq\Service\ExpeditedRoundWriter
- * @uses   \OCA\Decidiq\Lifecycle\UrgencyTriggerGuard
- * @uses   \OCA\Decidiq\Service\DecisionContextResolver
- * @uses   \OCA\Decidiq\Service\UrgentRatificationService
  */
+#[CoversClass(\OCA\Decidiq\Service\ExpeditedRoundService::class)]
+#[UsesClass(\OCA\Decidiq\Service\ExpeditedRoundWriter::class)]
+#[UsesClass(\OCA\Decidiq\Lifecycle\UrgencyTriggerGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
 class ExpeditedRoundServiceCoverageTest extends TestCase {
 
 	/**

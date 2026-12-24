@@ -89,11 +89,11 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateCommentsToTalkLeaf(
 			settingsService: $this->settingsService,

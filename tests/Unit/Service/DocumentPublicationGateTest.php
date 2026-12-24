@@ -28,17 +28,19 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The gate matrix: three modes against failing, warning and unscanned documents.
  *
- * @covers \OCA\Decidiq\Service\DocumentPublicationGate
- * @uses   \OCA\Decidiq\Exception\AccessibilityGateException
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
  */
+#[CoversClass(\OCA\Decidiq\Service\DocumentPublicationGate::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessibilityGateException::class)]
 class DocumentPublicationGateTest extends TestCase {
 
 	private DocumentAccessibilityScanService&MockObject $scanner;

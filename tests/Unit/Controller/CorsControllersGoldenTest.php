@@ -44,6 +44,7 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -58,16 +59,15 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for ApiController, OriController and HealthController.
- *
- * @covers \OCA\Decidiq\Controller\ApiController
- * @covers \OCA\Decidiq\Controller\OriController
- * @uses   \OCA\Decidiq\Controller\CorsJsonController
- * @covers \OCA\Decidiq\Controller\HealthController
- * @uses   \OCA\Decidiq\Service\OriSerializer
- * @uses   \OCA\Decidiq\Service\DateValueParser
- * @uses   \OCA\Decidiq\Service\OriMeetingVisibility
- * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  */
+#[CoversClass(\OCA\Decidiq\Controller\ApiController::class)]
+#[CoversClass(\OCA\Decidiq\Controller\OriController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[CoversClass(\OCA\Decidiq\Controller\HealthController::class)]
+#[UsesClass(\OCA\Decidiq\Service\OriSerializer::class)]
+#[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
+#[UsesClass(\OCA\Decidiq\Service\OriMeetingVisibility::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
 #[UsesClass(ApiObjects::class)]
 #[UsesClass(OriObjects::class)]
 #[UsesClass(RegisterOptions::class)]
