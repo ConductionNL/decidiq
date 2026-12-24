@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Datumsfeld fir d'Period",
+        "None: the widget does not follow the period": "Keent: de Widget follegt der Period net",
+        "Report a bug": "E Feeler mellen",
+        "Copy": "Kopéieren",
+        "The administrator has not set a start date field.": "D'Administratioun huet kee Feld fir den Ufanksdatum festgeluecht.",
+        "Starts {weekday}": "Fänkt {weekday} un",
+        "People by filter": "Leit no Filter",
+        "New colleagues": "Nei Kolleegen",
+        "Started in the last (days, 1–90)": "Ugefaang an de leschten (Deeg, 1–90)",
+        "Starts within (days, 0–30)": "Fänken an den nächsten (Deeg, 0–30) un",
+        "Must be between {min} and {max}": "Muss tëscht {min} an {max} leien",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Standardwäert vum Ëffentlech-Fändel vun NEIE Sëtzunge vun dësem Organ (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' mécht eng Sëtzung, déi ouni isPublic-Wäert ugeluecht gouf, ëffentlech, 'staff' oder kee Wäert léisst si nëmme fir Mataarbechter siichtbar. E Wäert, deen d'Mataarbechter op der Sëtzung aginn, geet ëmmer vir; bestoend Sëtzunge ginn net geännert.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Wéi vill vun de Verfahre vun dësem Punkt nach geplangt oder verschéckt sinn. Gëtt vun OpenRegister aus x-openregister-aggregate-refs an x-openregister-calculations beim Späichere vum Thema berechent; PlannedAgendaTopicRefreshListener späichert d'Thema nei, wann ee vu senge Verfahre sech ännert.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Wéi vill Verfahre mat dësem Punkt als hirt Thema uginn. Gëtt vun OpenRegister aus x-openregister-aggregate-refs an x-openregister-calculations beim Späichere vum Thema berechent; PlannedAgendaTopicRefreshListener späichert d'Thema nei, wann ee vu senge Verfahre sech ännert.",

@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Поле дати для періоду",
+        "None: the widget does not follow the period": "Немає: віджет не стежить за періодом",
+        "Report a bug": "Повідомити про помилку",
+        "Copy": "Копіювати",
+        "The administrator has not set a start date field.": "Адміністратор не задав поле дати початку роботи.",
+        "Starts {weekday}": "Починає: {weekday}",
+        "People by filter": "Люди за фільтром",
+        "New colleagues": "Нові колеги",
+        "Started in the last (days, 1–90)": "Почали за останні (днів, 1–90)",
+        "Starts within (days, 0–30)": "Почнуть у найближчі (днів, 0–30)",
+        "Must be between {min} and {max}": "Має бути від {min} до {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Типове значення прапорця публічності для НОВИХ засідань цього органу (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' робить публічним засідання, створене без значення isPublic, а 'staff' або відсутність значення залишає його видимим лише для працівників. Значення, яке працівники вводять на засіданні, завжди має пріоритет; наявні засідання не змінюються.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Скільки процедур цього пункту ще заплановано або відкладено. Обчислюється OpenRegister із x-openregister-aggregate-refs і x-openregister-calculations під час збереження теми; PlannedAgendaTopicRefreshListener повторно зберігає тему, коли змінюється одна з її процедур.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Скільки процедур називають цей пункт своєю темою. Обчислюється OpenRegister із x-openregister-aggregate-refs і x-openregister-calculations під час збереження теми; PlannedAgendaTopicRefreshListener повторно зберігає тему, коли змінюється одна з її процедур.",
