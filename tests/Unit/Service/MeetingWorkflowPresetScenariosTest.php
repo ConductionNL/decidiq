@@ -115,4 +115,60 @@ class MeetingWorkflowPresetScenariosTest extends TestCase {
 		self::assertStringContainsString("not permitted in 'corporate' domain", $adjourn['message']);
 		self::assertSame([], $this->saved);
 	}//end testOperationsMayNotPauseAndCorporateMayNotAdjourn()
+
+	/**
+	 * Scenario REQ-MWF-001-S2: Invalid transition rejected. A draft meeting
+	 * cannot be closed, and nothing is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-workflow/spec.md
+	 */
+	public function testADraftMeetingCannotBeClosed(): void {
+		$result = $this->service(['lifecycle' => 'draft', 'domain' => 'legislative'])
+			->transition(meetingId: 'meeting-raad', action: 'close', currentUserId: 'griffier');
+
+		self::assertFalse($result['success']);
+		self::assertNull($result['meeting']);
+		self::assertStringContainsString('draft', $result['message']);
+		self::assertSame([], $this->saved);
+	}//end testADraftMeetingCannotBeClosed()
+
+	/**
+	 * Scenario REQ-MWF-001-S4: Closed meetings are immutable. No action moves a
+	 * closed meeting, and nothing is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-workflow/spec.md
+	 */
+	public function testAClosedMeetingAcceptsNoAction(): void {
+		foreach (['schedule', 'open', 'pause', 'resume', 'adjourn', 'close'] as $action) {
+			$result = $this->service(['lifecycle' => 'closed', 'domain' => 'legislative'])
+				->transition(meetingId: 'meeting-raad', action: $action, currentUserId: 'griffier');
+
+			self::assertFalse($result['success'], $action);
+			self::assertStringContainsString('closed', $result['message'], $action);
+		}
+
+		self::assertSame([], $this->saved);
+	}//end testAClosedMeetingAcceptsNoAction()
+
+	/**
+	 * Scenario REQ-MWF-003-S5: Invalid action name. An action the service does
+	 * not know is refused, naming the valid ones, before the meeting is read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-workflow/spec.md
+	 */
+	public function testAnUnknownActionIsRefusedWithTheValidOnes(): void {
+		$result = $this->service(['lifecycle' => 'opened', 'domain' => 'legislative'])
+			->transition(meetingId: 'abc-123', action: 'invalid', currentUserId: 'griffier');
+
+		self::assertFalse($result['success']);
+		self::assertStringContainsString('Unknown action', $result['message']);
+		self::assertStringContainsString('schedule, open, pause, resume, adjourn, close', $result['message']);
+		self::assertSame([], $this->saved);
+	}//end testAnUnknownActionIsRefusedWithTheValidOnes()
 }//end class

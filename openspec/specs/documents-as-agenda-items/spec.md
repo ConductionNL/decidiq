@@ -14,6 +14,7 @@ Fields distinctive to a kind SHALL live in `AgendaItem.typeFields`.
 The app SHALL NOT ship a schema, page or menu entry named after one organisation's word for its post.
 
 #### Scenario: A works council records a letter from the board
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/DocumentsAsAgendaItemsRegisterTest.php (testAWorksCouncilRecordsALetterFromTheBoardAsAnAgendaItem: a configured kind and a letter of that kind fit agenda-item-type and agenda-item, and the letter schemas are inactive) (phpunit)
 
 - **WHEN** a works council configures a kind called "Brief van de bestuurder" and files one
 - **THEN** it is an agenda item, and no council-specific schema is involved

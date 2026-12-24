@@ -185,6 +185,7 @@ collection over `meeting-broadcast` whose field whitelist holds only `title`,
 never be whitelisted. Without portaliq installed the provider SHALL stay inert.
 
 #### Scenario: A resident opens the portal during a meeting
+@e2e exclude the portal page is portaliq's; decidiq's side is the contribution, proven by tests/Unit/Portal/PortalContributionProviderTest.php (testPublicBroadcastsAreAnonymousWithoutStaffFields: publicBroadcasts is anonymous and listable, whitelists title, lifecycle, playerUrl and recordingUrl, and never previewUrl or other staff fields) (phpunit)
 
 - GIVEN portaliq is installed and the council meeting of 12 March is live
 - WHEN a resident without an account opens the portal's "Live and recent meetings" page
