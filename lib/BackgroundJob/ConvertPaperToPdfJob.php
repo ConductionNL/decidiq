@@ -224,16 +224,8 @@ class ConvertPaperToPdfJob extends QueuedJob {
 				return;
 			}
 
-			$data       = $object->getObject();
-			$renditions = [];
-			foreach ((array)($data['paperRenditions'] ?? []) as $existing) {
-				if (is_array($existing) === true && (int)($existing['sourceFileId'] ?? 0) !== $entry['sourceFileId']) {
-					$renditions[] = $existing;
-				}
-			}
-
-			$renditions[]            = $entry;
-			$data['paperRenditions'] = $renditions;
+			$data                    = $object->getObject();
+			$data['paperRenditions'] = $this->renditionsWith(existing: (array)($data['paperRenditions'] ?? []), entry: $entry);
 			$this->objectService->saveObject(
 				object: $data,
 				options: (new RegisterOptions())->save(schema: $schema, uuid: $objectId),
@@ -244,4 +236,24 @@ class ConvertPaperToPdfJob extends QueuedJob {
 			$this->logger->warning('Decidiq: the PDF of an Office paper could not be recorded', ['objectId' => $objectId, 'error' => $e->getMessage()]);
 		}//end try
 	}//end record()
+
+	/**
+	 * The renditions list with the entry added, replacing an earlier entry for the same source file.
+	 *
+	 * @param array<int, mixed>    $existing The renditions already on the object.
+	 * @param array<string, mixed> $entry    The rendition entry.
+	 *
+	 * @return array<int, mixed> The new renditions list.
+	 */
+	private function renditionsWith(array $existing, array $entry): array {
+		$renditions = [];
+		foreach ($existing as $rendition) {
+			if (is_array($rendition) === true && (int)($rendition['sourceFileId'] ?? 0) !== $entry['sourceFileId']) {
+				$renditions[] = $rendition;
+			}
+		}
+
+		$renditions[] = $entry;
+		return $renditions;
+	}//end renditionsWith()
 }//end class
