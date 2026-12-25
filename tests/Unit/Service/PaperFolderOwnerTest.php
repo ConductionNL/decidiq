@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A paper belongs to a decidiq meeting or agenda item only when its folder
  * is named by one; anything else has no owner.
- *
- * @covers \OCA\Decidiq\Service\PaperFolderOwner
  */
+#[CoversClass(\OCA\Decidiq\Service\PaperFolderOwner::class)]
 class PaperFolderOwnerTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';
@@ -55,9 +55,9 @@ class PaperFolderOwnerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->schemas = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->schemas = $this->createMock(type: ListenerSchemaResolverInterface::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
 		$this->owner   = new PaperFolderOwner(objectService: $this->objects, schemaResolver: $this->schemas, logger: $this->logger);
 	}//end setUp()
 
@@ -69,9 +69,9 @@ class PaperFolderOwnerTest extends TestCase {
 	 * @return File
 	 */
 	private function fileIn(string $folder): File {
-		$parent = $this->createMock(originalClassName: Folder::class);
+		$parent = $this->createMock(type: Folder::class);
 		$parent->method('getName')->willReturn($folder);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getParent')->willReturn($parent);
 		return $file;
 	}//end fileIn()
@@ -82,7 +82,7 @@ class PaperFolderOwnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileWithoutAReadableFolderHasNoOwner(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getParent')->willThrowException(new NotFoundException('root'));
 		$this->objects->expects($this->never())->method('find');
 
@@ -121,7 +121,7 @@ class PaperFolderOwnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAMeetingOrAgendaItemOwnsThePaper(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getObject')->willReturn(['title' => 'Raad']);
 		$this->objects->method('find')->willReturnOnConsecutiveCalls($entity, $entity, null);
 		$this->schemas->method('schemaSlug')->willReturnOnConsecutiveCalls('meeting', 'decision');

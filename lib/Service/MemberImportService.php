@@ -145,25 +145,30 @@ class MemberImportService implements MemberImportServiceInterface {
 				continue;
 			}
 
-			$normalised = strtolower(trim($email));
-			if ($normalised === '' || filter_var($normalised, FILTER_VALIDATE_EMAIL) === false) {
-				$matches[$email] = null;
-				continue;
-			}
-
-			$users = $this->userManager->getByEmail($normalised);
-			if ($users === []) {
-				$matches[$email] = null;
-				continue;
-			}
-
-			$user = $users[0];
-			$matches[$email] = [
-				'uid' => $user->getUID(),
-				'displayName' => $user->getDisplayName(),
-			];
-		}//end foreach
+			$matches[$email] = $this->accountForEmail(email: $email);
+		}
 
 		return $matches;
 	}//end matchEmails()
+
+	/**
+	 * The account behind one email, or null when it is malformed or unknown.
+	 *
+	 * @param string $email The email as the caller sent it.
+	 *
+	 * @return array{uid:string,displayName:string}|null The account.
+	 */
+	private function accountForEmail(string $email): ?array {
+		$normalised = strtolower(trim($email));
+		if ($normalised === '' || filter_var($normalised, FILTER_VALIDATE_EMAIL) === false) {
+			return null;
+		}
+
+		$users = $this->userManager->getByEmail($normalised);
+		if ($users === []) {
+			return null;
+		}
+
+		return ['uid' => $users[0]->getUID(), 'displayName' => $users[0]->getDisplayName()];
+	}//end accountForEmail()
 }//end class

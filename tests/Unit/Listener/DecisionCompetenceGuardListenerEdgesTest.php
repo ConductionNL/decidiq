@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,10 +38,9 @@ use RuntimeException;
  * The decision competence guard on OpenRegister's pre-save events: a decision
  * the guard refuses, or whose competence cannot be checked, is not saved;
  * anything else passes untouched.
- *
- * @covers \OCA\Decidiq\Listener\DecisionCompetenceGuardListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\DecisionCompetenceGuardListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class DecisionCompetenceGuardListenerEdgesTest extends TestCase {
 
 	/**
@@ -57,7 +58,7 @@ class DecisionCompetenceGuardListenerEdgesTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $row): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('getObject')->willReturn($row);
 		$entity->method('jsonSerialize')->willReturn($row);
 		return $entity;
@@ -72,7 +73,7 @@ class DecisionCompetenceGuardListenerEdgesTest extends TestCase {
 	 * @return DecisionCompetenceGuardListener
 	 */
 	private function listener(?\Throwable $failure=null, ?LoggerInterface $logger=null): DecisionCompetenceGuardListener {
-		$guard = $this->createMock(originalClassName: DecisionCompetenceGuard::class);
+		$guard = $this->createMock(type: DecisionCompetenceGuard::class);
 		$guard->method('assertCompetent')->willReturnCallback(
 			function (array $decision) use ($failure): void {
 				$this->checked[] = $decision;
@@ -82,7 +83,7 @@ class DecisionCompetenceGuardListenerEdgesTest extends TestCase {
 			}
 		);
 
-		return new DecisionCompetenceGuardListener(guard: $guard, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new DecisionCompetenceGuardListener(guard: $guard, logger: ($logger ?? $this->createMock(type: LoggerInterface::class)));
 	}//end listener()
 
 	/**
@@ -104,7 +105,7 @@ class DecisionCompetenceGuardListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompetenceThatCannotBeCheckedIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Decidiq: decision competence could not be checked',
 			['error' => 'mandate register offline'],

@@ -35,6 +35,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\MinutesWorkflowServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -49,6 +50,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
  */
 class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Constructor.
 	 *
@@ -66,18 +69,6 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Extract action item candidates from the minutes content.

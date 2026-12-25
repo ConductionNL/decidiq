@@ -32,6 +32,8 @@ use OCA\Decidiq\Support\FilinqStamp;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDateTimeZone;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,12 +41,10 @@ use Psr\Log\LoggerInterface;
  * The reader's name, the local moment and the meeting's text, once a day.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Decidiq\Service\PaperStamper
- *
- * @uses \OCA\Decidiq\Service\PaperWatermarkPolicy
- * @uses \OCA\Decidiq\Exception\PaperStampRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\PaperStamper::class)]
+#[UsesClass(\OCA\Decidiq\Service\PaperWatermarkPolicy::class)]
+#[UsesClass(\OCA\Decidiq\Exception\PaperStampRefusedException::class)]
 class PaperStamperTest extends TestCase {
 
 	private const MEETING = ['watermarkPapers' => 'on', 'watermarkText' => 'Vertrouwelijk'];

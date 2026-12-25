@@ -114,14 +114,27 @@ class ProcessTemplatePolicyResolver implements ProcessTemplatePolicyResolverInte
 			return null;
 		}
 
-		$from = ($transition['from'] ?? null);
-		$to = ($transition['to'] ?? null);
-		if (is_string($from) === false || is_string($to) === false || $from === '' || $to === '') {
+		return $this->edgeKey(from: ($transition['from'] ?? null), to: ($transition['to'] ?? null));
+	}//end transitionEdge()
+
+	/**
+	 * Join two transition ends into a `from:to` key, or null when either is not a non-empty string.
+	 *
+	 * @param mixed $from The transition's from state
+	 * @param mixed $to   The transition's to state
+	 *
+	 * @spec openspec/specs/process-configuration/spec.md
+	 *
+	 * @return string|null The edge key, or null when an end is unusable
+	 */
+	private function edgeKey(mixed $from, mixed $to): ?string {
+		$ends = array_filter([$from, $to], 'is_string');
+		if (count($ends) !== 2 || in_array('', $ends, true) === true) {
 			return null;
 		}
 
 		return "$from:$to";
-	}//end transitionEdge()
+	}//end edgeKey()
 
 	/**
 	 * Decide whether a transition is chair-only, via the flag or the guard token.

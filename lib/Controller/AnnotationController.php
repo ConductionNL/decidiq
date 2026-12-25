@@ -228,21 +228,35 @@ class AnnotationController extends Controller {
 		}
 
 		try {
-			if ($format === 'csv') {
-				return $this->download(body: $this->annotations->exportCsv(userId: $userId), filename: 'annotations.csv', contentType: 'text/csv; charset=utf-8');
-			}
-
-			$json = json_encode(
-				['annotations' => $this->annotations->exportRows(userId: $userId)],
-				(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
-			);
-
-			return $this->download(body: $json, filename: 'annotations.json', contentType: 'application/json; charset=utf-8');
+			return $this->exportResponse(userId: $userId, format: $format);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation export failed', ['exception' => $e]);
 			return new JSONResponse(['message' => $this->translate(text: 'The annotations could not be exported.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end export()
+
+	/**
+	 * The caller's annotations as a download in the chosen format.
+	 *
+	 * @param string $userId The caller's user id
+	 * @param string $format json or csv
+	 *
+	 * @return Response
+	 *
+	 * @throws Throwable When the rows cannot be read or encoded.
+	 */
+	private function exportResponse(string $userId, string $format): Response {
+		if ($format === 'csv') {
+			return $this->download(body: $this->annotations->exportCsv(userId: $userId), filename: 'annotations.csv', contentType: 'text/csv; charset=utf-8');
+		}
+
+		$json = json_encode(
+			['annotations' => $this->annotations->exportRows(userId: $userId)],
+			(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+		);
+
+		return $this->download(body: $json, filename: 'annotations.json', contentType: 'application/json; charset=utf-8');
+	}//end exportResponse()
 
 	/**
 	 * Delete every annotation the caller wrote, shared ones included.
@@ -298,15 +312,33 @@ class AnnotationController extends Controller {
 
 		try {
 			return new JSONResponse($action($userId), $status);
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_FORBIDDEN);
-		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
-		} catch (AnnotationRefusedException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getSource(), params: $e->getParams())], self::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: annotation request failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], self::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failure(error: $e);
 		}
 	}//end respond()
+
+	/**
+	 * The response for an annotation action that threw.
+	 *
+	 * @param Throwable $error What the action threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function failure(Throwable $error): JSONResponse {
+		if ($error instanceof AccessDeniedException) {
+			return new JSONResponse(['message' => $this->translate(text: $error->getMessage())], self::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof MissingObjectException) {
+			return new JSONResponse(['message' => $this->translate(text: $error->getMessage())], self::STATUS_NOT_FOUND);
+		}
+
+		if ($error instanceof AnnotationRefusedException) {
+			$message = $this->translate(text: $error->getSource(), params: $error->getParams());
+			return new JSONResponse(['message' => $message], self::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		$this->logger->error('Decidiq: annotation request failed', ['exception' => $error]);
+		return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], self::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failure()
 }//end class

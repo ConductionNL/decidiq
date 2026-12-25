@@ -495,24 +495,44 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 			return 0;
 		}
 
+		$notice = [
+			'title' => $title,
+			'message' => $message,
+			'deepLink' => $deepLink,
+			'inApp' => ($inApp ?? $this->genericInApp(title: $title, message: $message, deepLink: $deepLink)),
+			'attachments' => $attachments,
+		];
+
 		$sent = 0;
 		foreach ($this->getNotificationRecipients(personId: $personId) as $recipientId) {
-			$method = (string)($this->getPreferenceWithDefaults(personId: $recipientId)['deliveryMethod'] ?? 'in-app');
-
-			if ($method === 'in-app' || $method === 'both') {
-				$sent += $this->sendInApp(
-					recipientId: $recipientId,
-					inApp: ($inApp ?? $this->genericInApp(title: $title, message: $message, deepLink: $deepLink))
-				);
-			}
-
-			if ($method === 'email' || $method === 'both') {
-				$sent += $this->sendEmail(recipientId: $recipientId, title: $title, message: $message, deepLink: $deepLink, attachments: $attachments);
-			}
+			$sent += $this->deliver(recipientId: $recipientId, notice: $notice);
 		}
 
 		return $sent;
 	}//end dispatch()
+
+	/**
+	 * Deliver one notice to one recipient over the channels they chose.
+	 *
+	 * @param string               $recipientId The recipient's person id
+	 * @param array<string, mixed> $notice      title, message, deepLink, inApp and attachments
+	 *
+	 * @return int Number of channel deliveries performed
+	 */
+	private function deliver(string $recipientId, array $notice): int {
+		$method = (string)($this->getPreferenceWithDefaults(personId: $recipientId)['deliveryMethod'] ?? 'in-app');
+
+		$sent = 0;
+		if ($method === 'in-app' || $method === 'both') {
+			$sent += $this->sendInApp(recipientId: $recipientId, inApp: $notice['inApp']);
+		}
+
+		if ($method === 'email' || $method === 'both') {
+			$sent += $this->sendEmail(recipientId: $recipientId, notice: $notice);
+		}
+
+		return $sent;
+	}//end deliver()
 
 	/**
 	 * The generic bell notice: the notifier shows its title, message and link.
@@ -551,17 +571,16 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	/**
 	 * Send one e-mail to the recipient's governance address (fail-soft).
 	 *
-	 * @param string $recipientId Recipient NC UID
-	 * @param string $title E-mail subject
-	 * @param string $message E-mail plain-text body
-	 * @param string $deepLink App-relative link, appended as an absolute URL when set
-	 * @param array<int, array<string, string>> $attachments Files to attach, each { data, filename, contentType }
+	 * @param string               $recipientId Recipient NC UID
+	 * @param array<string, mixed> $notice      title (subject), message (plain-text body), deepLink (appended as an absolute URL when set) and
+	 *                                          attachments (each { data, filename, contentType })
 	 *
 	 * @return int 1 on success, 0 on failure (or no address available)
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
-	private function sendEmail(string $recipientId, string $title, string $message, string $deepLink = '', array $attachments = []): int {
+	private function sendEmail(string $recipientId, array $notice): int {
+		['title' => $title, 'message' => $message, 'deepLink' => $deepLink, 'attachments' => $attachments] = $notice;
 		try {
 			$address = $this->getGovernanceEmail(personId: $recipientId);
 			if ($address === null) {

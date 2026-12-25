@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,12 +44,12 @@ use stdClass;
  * REAL registration event carries a registry, and the test reads the node back
  * out of it by the id a flow document names.
  *
- * @covers \OCA\Decidiq\Flow\DecidiqFlowNodeListener
- * @uses   \OCA\Decidiq\Flow\DecidiqRequestDecisionNode
- * @uses   \OCA\Decidiq\Flow\DecidiqCommitteeStepNode
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
  */
+#[CoversClass(\OCA\Decidiq\Flow\DecidiqFlowNodeListener::class)]
+#[UsesClass(\OCA\Decidiq\Flow\DecidiqRequestDecisionNode::class)]
+#[UsesClass(\OCA\Decidiq\Flow\DecidiqCommitteeStepNode::class)]
 class DecidiqFlowNodeListenerTest extends TestCase {
 
 	public function testTheEngineCatalogueHoldsTheNode(): void {

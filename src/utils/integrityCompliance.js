@@ -141,15 +141,7 @@ export function isActiveMembership(membership, now) {
  * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-010-self-service-register-pages-compliance-view-and-dashboard-kpi
  */
 export function complianceRows(memberships, positions, now, names = {}) {
-	const byPerson = new Map()
-	for (const position of Array.isArray(positions) ? positions : []) {
-		if (!position || position.lifecycle === ENDED) continue
-		const person = refId(position.person)
-		if (!person) continue
-		if (!byPerson.has(person)) byPerson.set(person, [])
-		byPerson.get(person).push(position)
-	}
-
+	const byPerson = positionsByPerson(positions)
 	const seen = new Set()
 	const rows = []
 	for (const membership of Array.isArray(memberships) ? memberships : []) {
@@ -158,16 +150,10 @@ export function complianceRows(memberships, positions, now, names = {}) {
 		if (!person || seen.has(person)) continue
 		seen.add(person)
 		const own = byPerson.get(person) || []
-		let status = STATUS_NONE
-		if (own.length > 0) {
-			status = own.some((position) => !isReviewOverdue(position, now))
-				? STATUS_CURRENT
-				: STATUS_STALE
-		}
 		rows.push({
 			person,
 			name: names[person] || person,
-			status,
+			status: reviewStatus(own, now),
 			positions: own.length,
 		})
 	}
@@ -176,6 +162,38 @@ export function complianceRows(memberships, positions, now, names = {}) {
 	return rows.sort(
 		(a, b) => rank[a.status] - rank[b.status] || a.name.localeCompare(b.name),
 	)
+}
+
+/**
+ * Group the positions that have not ended by the person who holds them.
+ *
+ * @param {Array<object>} positions The body's ancillary positions.
+ * @return {Map<string, Array<object>>} Person id → that person's open positions.
+ */
+function positionsByPerson(positions) {
+	const byPerson = new Map()
+	for (const position of Array.isArray(positions) ? positions : []) {
+		if (!position || position.lifecycle === ENDED) continue
+		const person = refId(position.person)
+		if (!person) continue
+		if (!byPerson.has(person)) byPerson.set(person, [])
+		byPerson.get(person).push(position)
+	}
+	return byPerson
+}
+
+/**
+ * The review status of one person's open positions.
+ *
+ * @param {Array<object>} own The person's open positions.
+ * @param {number} now The current time in milliseconds.
+ * @return {string} none without a position, current when any is up to date, else stale.
+ */
+function reviewStatus(own, now) {
+	if (own.length === 0) return STATUS_NONE
+	return own.some((position) => !isReviewOverdue(position, now))
+		? STATUS_CURRENT
+		: STATUS_STALE
 }
 
 /**

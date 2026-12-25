@@ -324,7 +324,7 @@ class SyncConflictServiceTest extends TestCase {
 	 * @return SyncConflictService
 	 */
 	private function service(?string $uid='clerk', bool $failObjectWrites=false): SyncConflictService {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null): ?ObjectEntity {
 				if ((string)$id === 'b-broken') {
@@ -364,20 +364,20 @@ class SyncConflictServiceTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $u): bool => $u === 'admin');
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $u, string $g): bool => $u === 'clerk' && $g === 'decidiq-secretariat'
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn () => new DateTime(self::NOW));
 
 		return new SyncConflictService(objectService: $objects, userSession: $session, groupManager: $groups, timeFactory: $time);
@@ -392,7 +392,7 @@ class SyncConflictServiceTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $data, string $uuid): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		$entity->method('getUuid')->willReturn($uuid);
 		return $entity;

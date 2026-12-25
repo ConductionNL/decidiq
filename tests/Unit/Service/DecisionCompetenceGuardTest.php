@@ -28,13 +28,12 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Decidiq\Service\DecisionCompetenceGuard
- */
+#[CoversClass(\OCA\Decidiq\Service\DecisionCompetenceGuard::class)]
 class DecisionCompetenceGuardTest extends TestCase {
 
 	private const MANAGEMENT = 'body-management';

@@ -49,6 +49,7 @@ The system SHALL return all agenda items for a given meeting, sorted by orderNum
 The system SHALL allow authorized users to reorder agenda items by updating their orderNumber values. When an item is moved, all affected items SHALL have their orderNumber updated to maintain a contiguous sequence.
 
 #### Scenario: REQ-MTA-003-S1 — Move item from position 3 to position 1
+@e2e exclude a service write, not a page; proven by tests/Unit/Service/AgendaServiceTest.php (testMovingTheThirdItemToTheFrontRenumbersTheOthers: C moves to the front of A, B, C, D and all four get orderNumber 1..4) (phpunit)
 - **GIVEN** a meeting has items A(1), B(2), C(3), D(4)
 - **WHEN** the user moves item C to position 1
 - **THEN** the items are reordered to C(1), A(2), B(3), D(4)

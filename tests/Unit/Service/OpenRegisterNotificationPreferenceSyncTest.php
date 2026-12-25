@@ -58,7 +58,7 @@ class OpenRegisterNotificationPreferenceSyncTest extends TestCase {
 		?NotificationPreferencesInterface $openRegisterPreferences,
 		?\Psr\Log\LoggerInterface $logger = null
 	): OpenRegisterNotificationPreferenceSync {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($openRegisterPreferences) {
 				if ($id === NotificationPreferencesInterface::class && $openRegisterPreferences !== null) {

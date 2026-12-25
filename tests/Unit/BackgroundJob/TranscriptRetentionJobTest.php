@@ -155,13 +155,13 @@ class TranscriptRetentionJobTest extends TestCase {
 	 * @return object The FileService mock.
 	 */
 	private function buildFileService(): object {
-		$fileService = $this->getMockBuilder(\stdClass::class)->addMethods(['createFolder'])->getMock();
+		$fileService = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 		$fileService->method('createFolder')->willReturnCallback(
 			function () {
-				$folder = $this->getMockBuilder(\stdClass::class)->addMethods(['get'])->getMock();
+				$folder = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 				$folder->method('get')->willReturnCallback(
 					function (string $name) {
-						$node = $this->getMockBuilder(\stdClass::class)->addMethods(['delete'])->getMock();
+						$node = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 						$node->method('delete')->willReturnCallback(
 							function () use ($name): void {
 								$this->deleted[] = $name;
@@ -183,7 +183,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	 * @return object The AuditLogService mock.
 	 */
 	private function buildAuditLog(): object {
-		$audit = $this->getMockBuilder(\stdClass::class)->addMethods(['append'])->getMock();
+		$audit = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 		$audit->method('append')->willReturnCallback(
 			function (string $actor, string $action, array $uids, array $payload = []): array {
 				$this->audits[] = ['action' => $action, 'payload' => $payload];

@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Portal;
 
 use OCA\Decidiq\Portal\PortalLabelTranslator;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Visible strings are translated wherever they sit; everything portaliq matches on stays.
- *
- * @covers \OCA\Decidiq\Portal\PortalLabelTranslator
  */
+#[CoversClass(\OCA\Decidiq\Portal\PortalLabelTranslator::class)]
 class PortalLabelTranslatorWalkTest extends TestCase {
 
 	/**

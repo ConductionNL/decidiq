@@ -24,16 +24,16 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Exception\OnboardingStepRefusedException;
 use OCA\Decidiq\Service\OnboardingStepRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An open step on a running record is handed back; a finished record, a
  * missing step and a step that already has an outcome are refused, with
  * 404 for the missing step and 409 otherwise.
- *
- * @covers \OCA\Decidiq\Service\OnboardingStepRules
- * @covers \OCA\Decidiq\Exception\OnboardingStepRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\OnboardingStepRules::class)]
+#[CoversClass(\OCA\Decidiq\Exception\OnboardingStepRefusedException::class)]
 final class OnboardingStepRulesTest extends TestCase {
 
 	/**

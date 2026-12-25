@@ -45,6 +45,8 @@ use Throwable;
  * caller, so that object's own update rules still apply.
  *
  * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ *
+ * @psalm-api Built by Nextcloud's container for SyncConflictController, a routes.php controller psalm cannot see.
  */
 class SyncConflictService {
 
@@ -112,15 +114,10 @@ class SyncConflictService {
 			throw new SyncConflictRefusedException(message: 'Name the external identifier the conflict is about.');
 		}
 
-		$field = $this->field(value: ($report['field'] ?? null));
-		$binding = $this->read(schema: 'external-identifier', id: $bindingId);
-		if ($binding === null) {
-			throw new SyncConflictRefusedException(message: 'This external identifier does not exist.', status: 404);
-		}
-
-		$object = $this->boundObject(binding: $binding);
-		$now = $this->now();
-		$side = [
+		$field   = $this->field(value: ($report['field'] ?? null));
+		$binding = $this->existingBinding(bindingId: $bindingId);
+		$object  = $this->boundObject(binding: $binding);
+		$side    = [
 			'localValue'        => ($object[$field] ?? null),
 			'externalValue'     => ($report['externalValue'] ?? null),
 			'externalChangedBy' => $this->nullableText(value: ($report['externalChangedBy'] ?? null)),
@@ -136,22 +133,59 @@ class SyncConflictService {
 		}
 
 		$conflict = array_merge(
-			[
-				'externalIdentifier' => (string)($binding['id'] ?? $bindingId),
-				'localObjectType'    => (string)$binding['localObjectType'],
-				'localObjectId'      => (string)$binding['localObjectId'],
-				'provider'           => ($binding['provider'] ?? null),
-				'field'              => $field,
-				'localChangedBy'     => $this->nullableText(value: ($report['localChangedBy'] ?? null)),
-				'localChangedAt'     => $this->nullableText(value: ($report['localChangedAt'] ?? null)),
-				'detectedAt'         => $now,
-				'status'             => 'open',
-			],
+			$this->openConflict(
+				binding: ['id' => (string)($binding['id'] ?? $bindingId)] + $binding,
+				report: ['field' => $field] + $report
+			),
 			$side
 		);
 
 		return ['conflict' => $this->write(schema: 'sync-conflict', object: $conflict, uuid: null), 'created' => true];
 	}//end record()
+
+	/**
+	 * The binding an external identifier names.
+	 *
+	 * @param string $bindingId The external identifier's id.
+	 *
+	 * @return array<string, mixed> The binding.
+	 *
+	 * @throws SyncConflictRefusedException 404 when it does not exist
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 */
+	private function existingBinding(string $bindingId): array {
+		$binding = $this->read(schema: 'external-identifier', id: $bindingId);
+		if ($binding === null) {
+			throw new SyncConflictRefusedException(message: 'This external identifier does not exist.', status: 404);
+		}
+
+		return $binding;
+	}//end existingBinding()
+
+	/**
+	 * A new open conflict on one field of a bound object, without the values of either side.
+	 *
+	 * @param array<string, mixed> $binding The binding, its `id` resolved.
+	 * @param array<string, mixed> $report  The report, its `field` validated.
+	 *
+	 * @return array<string, mixed> The conflict.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 */
+	private function openConflict(array $binding, array $report): array {
+		return [
+			'externalIdentifier' => $binding['id'],
+			'localObjectType'    => (string)$binding['localObjectType'],
+			'localObjectId'      => (string)$binding['localObjectId'],
+			'provider'           => ($binding['provider'] ?? null),
+			'field'              => $report['field'],
+			'localChangedBy'     => $this->nullableText(value: ($report['localChangedBy'] ?? null)),
+			'localChangedAt'     => $this->nullableText(value: ($report['localChangedAt'] ?? null)),
+			'detectedAt'         => $this->now(),
+			'status'             => 'open',
+		];
+	}//end openConflict()
 
 	/**
 	 * Resolve an open conflict. `external` and `merged` write the chosen value
@@ -216,13 +250,7 @@ class SyncConflictService {
 	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function openConflictToResolve(string $id, string $resolution, mixed $mergedValue): array {
-		if (array_key_exists($resolution, self::RESOLUTIONS) === false) {
-			throw new SyncConflictRefusedException(message: 'Choose local, external or merged.');
-		}
-
-		if ($resolution === 'merged' && in_array($mergedValue, [null, ''], true) === true) {
-			throw new SyncConflictRefusedException(message: 'Enter the merged value.');
-		}
+		$this->assertResolution(resolution: $resolution, mergedValue: $mergedValue);
 
 		$conflict = $this->read(schema: 'sync-conflict', id: $id);
 		if ($conflict === null) {
@@ -235,6 +263,26 @@ class SyncConflictService {
 
 		return $conflict;
 	}//end openConflictToResolve()
+
+	/**
+	 * Refuse a resolution that is unknown, or a merge without a merged value.
+	 *
+	 * @param string $resolution  The chosen resolution.
+	 * @param mixed  $mergedValue The merged value, when the resolution is a merge.
+	 *
+	 * @return void
+	 *
+	 * @throws SyncConflictRefusedException When the resolution cannot be applied.
+	 */
+	private function assertResolution(string $resolution, mixed $mergedValue): void {
+		if (array_key_exists($resolution, self::RESOLUTIONS) === false) {
+			throw new SyncConflictRefusedException(message: 'Choose local, external or merged.');
+		}
+
+		if ($resolution === 'merged' && in_array($mergedValue, [null, ''], true) === true) {
+			throw new SyncConflictRefusedException(message: 'Enter the merged value.');
+		}
+	}//end assertResolution()
 
 	/**
 	 * Whether the user may report and resolve conflicts.
@@ -337,17 +385,28 @@ class SyncConflictService {
 		);
 		foreach (($found['results'] ?? $found) as $entity) {
 			$row = json_decode((string)json_encode($entity), true);
-			if (is_array($row) === true
-				&& ($row['externalIdentifier'] ?? null) === $bindingId
-				&& ($row['field'] ?? null) === $field
-				&& ($row['status'] ?? null) === 'open'
-			) {
+			if (is_array($row) === true && self::isOpenFor(row: $row, bindingId: $bindingId, field: $field) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end findOpenConflict()
+
+	/**
+	 * Whether a conflict row is the open one for a binding and field.
+	 *
+	 * @param array<string,mixed> $row       The conflict row
+	 * @param string              $bindingId The binding id
+	 * @param string              $field     The field name
+	 *
+	 * @return bool
+	 */
+	private static function isOpenFor(array $row, string $bindingId, string $field): bool {
+		return ($row['externalIdentifier'] ?? null) === $bindingId
+			&& ($row['field'] ?? null) === $field
+			&& ($row['status'] ?? null) === 'open';
+	}//end isOpenFor()
 
 	/**
 	 * The signed-in user, when they are in the secretariat or an admin.

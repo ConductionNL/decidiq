@@ -30,19 +30,20 @@ use OCA\Decidiq\Service\WrittenRoundCloser;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Who may answer, what is stored, and when an answer closes the round.
- *
- * @covers \OCA\Decidiq\Service\WrittenRoundAnswerer
- * @uses   \OCA\Decidiq\Service\WrittenRoundCloser
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
- * @uses   \OCA\Decidiq\Service\VotingResultCalculator
- * @uses   \OCA\Decidiq\Service\EffectiveVoteRules
- * @uses   \OCA\Decidiq\Service\VoteTally
  */
+#[CoversClass(\OCA\Decidiq\Service\WrittenRoundAnswerer::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundCloser::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingResultCalculator::class)]
+#[UsesClass(\OCA\Decidiq\Service\EffectiveVoteRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteTally::class)]
 class WrittenVoteCastTest extends TestCase {
 
 	/**

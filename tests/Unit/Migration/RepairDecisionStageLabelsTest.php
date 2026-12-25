@@ -27,8 +27,6 @@ use RuntimeException;
 
 /**
  * The repair step that backfills decision-stage labels.
- *
- * @covers \OCA\Decidiq\Migration\RepairDecisionStageLabels
  */
 final class RepairDecisionStageLabelsTest extends TestCase {
 

@@ -83,12 +83,7 @@ class IntegriqConnection {
 		);
 
 		foreach (($rows['results'] ?? $rows) as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-				$data = $row->getObject();
-			}
-
-			$sourceId = (string)(((array)$data)['source'] ?? '');
+			$sourceId = $this->sourceIdOf(row: $row);
 			if ($sourceId === '') {
 				continue;
 			}
@@ -105,6 +100,22 @@ class IntegriqConnection {
 	}//end source()
 
 	/**
+	 * The source id a connection row names, or ''.
+	 *
+	 * @param mixed $row A connection row, as an entity or an array.
+	 *
+	 * @return string
+	 */
+	private function sourceIdOf(mixed $row): string {
+		$data = $row;
+		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
+			$data = $row->getObject();
+		}
+
+		return (string)(((array)$data)['source'] ?? '');
+	}//end sourceIdOf()
+
+	/**
 	 * The HTTP status of an integriq call answer, 200 when it names none.
 	 *
 	 * @param mixed $response The call answer.
@@ -114,15 +125,31 @@ class IntegriqConnection {
 	 * @return int
 	 */
 	public function statusOf(mixed $response): int {
+		$raw = $this->rawResponse(response: $response);
+		return (int)($raw['statusCode'] ?? 200);
+	}//end statusOf()
+
+	/**
+	 * The raw response array of a call answer, from getResponse() or getObject().
+	 *
+	 * @param mixed $response The call answer
+	 *
+	 * @return array<mixed> The raw response, empty when it names none
+	 */
+	private function rawResponse(mixed $response): array {
+		if (is_object($response) === false) {
+			return [];
+		}
+
 		$raw = [];
-		if (is_object($response) === true && method_exists($response, 'getResponse') === true) {
+		if (method_exists($response, 'getResponse') === true) {
 			$raw = (array)$response->getResponse();
 		}
 
-		if ($raw === [] && is_object($response) === true && method_exists($response, 'getObject') === true) {
+		if ($raw === [] && method_exists($response, 'getObject') === true) {
 			$raw = (array)(((array)$response->getObject())['response'] ?? []);
 		}
 
-		return (int)($raw['statusCode'] ?? 200);
-	}//end statusOf()
+		return $raw;
+	}//end rawResponse()
 }//end class

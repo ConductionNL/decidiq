@@ -144,14 +144,7 @@ class MotionStages implements MotionStagesInterface {
 	public static function actionsFor(string $lifecycle, bool $canManage, bool $isSubmitter): array {
 		$next = (MotionLifecycleTransitioner::MOTION_TRANSITIONS[$lifecycle] ?? []);
 		if ($canManage === false) {
-			if ($isSubmitter === true
-				&& in_array($lifecycle, self::SUBMITTER_MAY_WITHDRAW_FROM, true) === true
-				&& in_array('withdrawn', $next, true) === true
-			) {
-				return [['to' => 'withdrawn']];
-			}
-
-			return [];
+			return self::submitterActions(lifecycle: $lifecycle, isSubmitter: $isSubmitter, next: $next);
 		}
 
 		$actions = [];
@@ -167,6 +160,28 @@ class MotionStages implements MotionStagesInterface {
 
 		return $actions;
 	}//end actionsFor()
+
+	/**
+	 * What a caller who does not manage the motion may do: withdraw their own, where that is allowed.
+	 *
+	 * @param string             $lifecycle   The motion's lifecycle state
+	 * @param bool               $isSubmitter Whether the caller submitted the motion
+	 * @param array<int, string> $next        The states the lifecycle may move to
+	 *
+	 * @return array<int, array{to: string}>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A fact about the caller, not a mode switch.
+	 */
+	private static function submitterActions(string $lifecycle, bool $isSubmitter, array $next): array {
+		if ($isSubmitter === true
+			&& in_array($lifecycle, self::SUBMITTER_MAY_WITHDRAW_FROM, true) === true
+			&& in_array('withdrawn', $next, true) === true
+		) {
+			return [['to' => 'withdrawn']];
+		}
+
+		return [];
+	}//end submitterActions()
 
 	/**
 	 * Load the motion and its owner (the user who submitted it).

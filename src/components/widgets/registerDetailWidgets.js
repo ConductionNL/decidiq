@@ -452,26 +452,14 @@ export function detailObjectId(objectId, objectData) {
  * @return {Promise<void>}
  */
 export async function registerDetailWidgets() {
-	const [
-		{ registerDashboardWidget },
-		{ default: ConfidentialityStatusTimelineWidget },
-		{ default: DelegationChainWidget },
-		{ default: RegisterVersionTimelineWidget },
-		{ default: DetailSectionsWidget },
-		{ default: ConfidentialityHeaderWidget },
-	] = await Promise.all([
-		// Only the one export: a bare import() of the index keeps every library
-		// export in the first bundle, because webpack cannot see which names the
-		// Promise.all destructuring reads.
-		import(
-			/* webpackExports: ["registerDashboardWidget"] */ '@conduction/nextcloud-vue'
-		),
-		import('./ConfidentialityStatusTimelineWidget.vue'),
-		import('./DelegationChainWidget.vue'),
-		import('./RegisterVersionTimelineWidget.vue'),
-		import('./DetailSectionsWidget.vue'),
-		import('./ConfidentialityHeaderWidget.vue'),
-	])
+	const {
+		registerDashboardWidget,
+		ConfidentialityStatusTimelineWidget,
+		DelegationChainWidget,
+		RegisterVersionTimelineWidget,
+		DetailSectionsWidget,
+		ConfidentialityHeaderWidget,
+	} = await loadWidgetModules()
 
 	// `detail-sections` lets ONE tab hold more than one panel
 	// (simple-decision-page). It has to be in the shared catalog and not in
@@ -529,4 +517,41 @@ export async function registerDetailWidgets() {
 		surfaces: ['detail-page'],
 		ownsTitle: true,
 	})
+}
+
+/**
+ * Load the library's registration function and the five widget components
+ * on demand, so a spec that imports only the pure exports never loads them.
+ *
+ * @return {Promise<object>} registerDashboardWidget and the five components, by name.
+ */
+async function loadWidgetModules() {
+	const [
+		{ registerDashboardWidget },
+		{ default: ConfidentialityStatusTimelineWidget },
+		{ default: DelegationChainWidget },
+		{ default: RegisterVersionTimelineWidget },
+		{ default: DetailSectionsWidget },
+		{ default: ConfidentialityHeaderWidget },
+	] = await Promise.all([
+		// Only the one export: a bare import() of the index keeps every library
+		// export in the first bundle, because webpack cannot see which names the
+		// Promise.all destructuring reads.
+		import(
+			/* webpackExports: ["registerDashboardWidget"] */ '@conduction/nextcloud-vue'
+		),
+		import('./ConfidentialityStatusTimelineWidget.vue'),
+		import('./DelegationChainWidget.vue'),
+		import('./RegisterVersionTimelineWidget.vue'),
+		import('./DetailSectionsWidget.vue'),
+		import('./ConfidentialityHeaderWidget.vue'),
+	])
+	return {
+		registerDashboardWidget,
+		ConfidentialityStatusTimelineWidget,
+		DelegationChainWidget,
+		RegisterVersionTimelineWidget,
+		DetailSectionsWidget,
+		ConfidentialityHeaderWidget,
+	}
 }

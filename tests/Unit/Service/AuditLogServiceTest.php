@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\AuditHashService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,12 +46,12 @@ use Psr\Log\LoggerInterface;
  * OR audit entry that can be read back (verifiable), and a broken audit
  * surface fails LOUDLY (error log + success=false), never silently.
  *
- * @covers \OCA\Decidiq\Service\AuditLogService
- * @uses   \OCA\Decidiq\Service\AuditRowFormat
- * @uses   \OCA\Decidiq\Service\CsvCell
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Decidiq\Service\AuditLogService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AuditRowFormat::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
 class AuditLogServiceTest extends TestCase {
 
 	/**

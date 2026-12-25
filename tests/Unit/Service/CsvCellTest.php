@@ -25,14 +25,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\CsvCell;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The CSV cell rule: inert for spreadsheets, also where a semicolon-separated
  * reader starts a cell, and quoted when a reader would split it.
- *
- * @covers \OCA\Decidiq\Service\CsvCell
  */
+#[CoversClass(\OCA\Decidiq\Service\CsvCell::class)]
 class CsvCellTest extends TestCase {
 
 	/**
@@ -41,10 +42,10 @@ class CsvCellTest extends TestCase {
 	 * @param string $cell     The cell text
 	 * @param string $expected The escaped cell
 	 *
-	 * @dataProvider cells
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cells')]
 	public function testEscape(string $cell, string $expected): void {
 		self::assertSame($expected, (new CsvCell())->escape(cell: $cell));
 	}//end testEscape()

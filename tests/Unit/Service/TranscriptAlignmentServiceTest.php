@@ -21,16 +21,17 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\TranscriptAlignmentService;
 use OCA\Decidiq\Service\TranscriptRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for parsing transcript segments and aligning them to agenda items.
  *
- * @covers \OCA\Decidiq\Service\TranscriptAlignmentService
  *
  * @spec openspec/specs/meeting-transcription/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\TranscriptAlignmentService::class)]
 class TranscriptAlignmentServiceTest extends TestCase {
 	private TranscriptRepository&MockObject $repository;
 

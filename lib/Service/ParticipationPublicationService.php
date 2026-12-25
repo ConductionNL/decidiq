@@ -22,13 +22,14 @@
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
-// SPDX-License-Identifier: EUPL-1.2.
+// SPDX-License-Identifier: EUPL-1.2
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -56,6 +57,8 @@ use Throwable;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ParticipationPublicationService implements ParticipationPublicationServiceInterface {
+	use TranslatesParameterisedText;
+
 	/**
 	 * This app's id, used below as the `oc_appconfig` namespace.
 	 *
@@ -95,18 +98,6 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -174,9 +165,11 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		return $this->publishSummary(
 			summary: $summary,
-			sourceSchema: 'public-consultation',
-			sourceId: $consultationId,
-			governanceBodyId: $this->resolveGovernanceBodyId(object: $consultation)
+			source: [
+				'schema'           => 'public-consultation',
+				'id'               => $consultationId,
+				'governanceBodyId' => $this->resolveGovernanceBodyId(object: $consultation),
+			]
 		);
 
 	}//end publishConsultationResults()
@@ -228,10 +221,12 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		return $this->publishSummary(
 			summary: $summary,
-			sourceSchema: 'participatory-budget',
-			sourceId: $budgetId,
-			governanceBodyId: $this->resolveGovernanceBodyId(object: $round),
-			sourceObject: $round
+			source: [
+				'schema'           => 'participatory-budget',
+				'id'               => $budgetId,
+				'governanceBodyId' => $this->resolveGovernanceBodyId(object: $round),
+				'object'           => $round,
+			]
 		);
 
 	}//end publishBudgetResults()
@@ -255,52 +250,8 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 */
 	#[Override]
 	public function publishEvaluationResults(string $evaluationId): array {
-		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
-		if ($entity === null) {
-			throw new RuntimeException('The board evaluation was not found.');
-		}
-
-		$evaluation = $entity->jsonSerialize();
-		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
-			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
-		}
-
-		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
-		// schema declares it as a `string` holding JSON and BoardEvaluationScoreService
-		// writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
-		// measured on a live instance and documented on the Vue side, which had the
-		// identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
-		// `JSON.parse()` on the object turned every real summary into null).
-		// Here `(string)` on an array yields the literal "Array", `json_decode`
-		// returns null, and EVERY aggregate below silently fell back to null — so a
-		// published board evaluation carried `overallScore: null` while the stored
-		// object held a perfectly good score. Same defect class, other language.
-		$rawSummary = ($evaluation['scoreSummary'] ?? null);
-		$scoreSummary = [];
-		if (is_array($rawSummary) === true) {
-			$scoreSummary = $rawSummary;
-		} elseif (is_string($rawSummary) === true && $rawSummary !== '') {
-			$decoded = json_decode($rawSummary, true);
-			if (is_array($decoded) === true) {
-				$scoreSummary = $decoded;
-			}
-		}
-
-		$summary = [
-			'summaryType' => 'board-evaluation-results',
-			'title' => sprintf('Board evaluation %s', (string)($evaluation['cycleLabel'] ?? '')),
-			'cycleLabel' => (string)($evaluation['cycleLabel'] ?? ''),
-			// Aggregate-only: overallScore + (already-suppressed) breakdowns.
-			// No participant identity, no raw EvaluationResponse, ever.
-			'overallScore' => $scoreSummary['overallScore'] ?? null,
-			'respondentCount' => $scoreSummary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0),
-			'dimensionScores' => $scoreSummary['dimensionScores'] ?? null,
-			'themes' => $scoreSummary['themes'] ?? null,
-			'suppressed' => $scoreSummary['suppressed'] ?? true,
-			'sourceId' => $evaluationId,
-			'generatedAt' => date(DATE_ATOM),
-		];
+		$evaluation = $this->loadPublishableEvaluation(evaluationId: $evaluationId);
+		$summary    = $this->evaluationSummary(evaluationId: $evaluationId, evaluation: $evaluation);
 
 		// Mark the evaluation as published.
 		$evaluation['lifecycle'] = 'published';
@@ -319,13 +270,128 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		return $this->publishSummary(
 			summary: $summary,
-			sourceSchema: 'board-evaluation',
-			sourceId: $evaluationId,
-			governanceBodyId: $this->resolveGovernanceBodyId(object: $evaluation),
-			sourceObject: $evaluation
+			source: [
+				'schema'           => 'board-evaluation',
+				'id'               => $evaluationId,
+				'governanceBodyId' => $this->resolveGovernanceBodyId(object: $evaluation),
+				'object'           => $evaluation,
+			]
 		);
 
 	}//end publishEvaluationResults()
+
+	/**
+	 * Load a board evaluation that may be published: it exists and is closed (or already published).
+	 *
+	 * @param string $evaluationId The BoardEvaluation UUID.
+	 *
+	 * @return array<string, mixed> The evaluation object.
+	 *
+	 * @throws RuntimeException When the evaluation is not found or not closed.
+	 */
+	private function loadPublishableEvaluation(string $evaluationId): array {
+		$entity = $this->objectService()->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
+		if ($entity === null) {
+			throw new RuntimeException('The board evaluation was not found.');
+		}
+
+		$evaluation = $entity->jsonSerialize();
+		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
+			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
+		}
+
+		return $evaluation;
+
+	}//end loadPublishableEvaluation()
+
+	/**
+	 * The aggregate-only publication summary of a board evaluation.
+	 *
+	 * No participant identity, no raw EvaluationResponse, ever: only the
+	 * overall score and the (already suppressed) breakdowns.
+	 *
+	 * @param string               $evaluationId The BoardEvaluation UUID.
+	 * @param array<string, mixed> $evaluation   The evaluation object.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private function evaluationSummary(string $evaluationId, array $evaluation): array {
+		$cycleLabel = (string)($evaluation['cycleLabel'] ?? '');
+
+		return array_merge(
+			[
+				'summaryType' => 'board-evaluation-results',
+				'title' => sprintf('Board evaluation %s', $cycleLabel),
+				'cycleLabel' => $cycleLabel,
+			],
+			$this->evaluationAggregates(evaluation: $evaluation),
+			[
+				'sourceId' => $evaluationId,
+				'generatedAt' => date(DATE_ATOM),
+			]
+		);
+
+	}//end evaluationSummary()
+
+	/**
+	 * The aggregate figures of a board evaluation's score summary.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation object.
+	 *
+	 * @return array<string, mixed> overallScore, respondentCount, dimensionScores, themes, suppressed.
+	 */
+	private function evaluationAggregates(array $evaluation): array {
+		$defaults = [
+			'overallScore' => null,
+			'respondentCount' => ($evaluation['respondedCount'] ?? 0),
+			'dimensionScores' => null,
+			'themes' => null,
+			'suppressed' => true,
+		];
+		$present  = array_filter(
+			array_intersect_key($this->scoreSummaryOf(evaluation: $evaluation), $defaults),
+			static fn (mixed $value): bool => $value !== null
+		);
+
+		return array_merge($defaults, $present);
+
+	}//end evaluationAggregates()
+
+	/**
+	 * Read the materialised scoreSummary, whichever shape it arrives in.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation object.
+	 *
+	 * @return array<string, mixed> The decoded summary, or an empty array.
+	 */
+	private function scoreSummaryOf(array $evaluation): array {
+		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
+		// schema declares it as a `string` holding JSON and BoardEvaluationScoreService
+		// writes one, but OpenRegister hands it back ALREADY PARSED, as an array —
+		// measured on a live instance and documented on the Vue side, which had the
+		// identical bug (`GovernanceBodyEvaluationsTab::scoreSummaryFor()`, where
+		// `JSON.parse()` on the object turned every real summary into null).
+		// Here `(string)` on an array yields the literal "Array", `json_decode`
+		// returns null, and EVERY aggregate below silently fell back to null — so a
+		// published board evaluation carried `overallScore: null` while the stored
+		// object held a perfectly good score. Same defect class, other language.
+		$rawSummary = ($evaluation['scoreSummary'] ?? null);
+		if (is_array($rawSummary) === true) {
+			return $rawSummary;
+		}
+
+		$decoded = null;
+		if (is_string($rawSummary) === true && $rawSummary !== '') {
+			$decoded = json_decode($rawSummary, true);
+		}
+
+		if (is_array($decoded) === true) {
+			return $decoded;
+		}
+
+		return [];
+
+	}//end scoreSummaryOf()
 
 	/**
 	 * Build a PII-free digest of approved reactions for a consultation.
@@ -399,10 +465,8 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * producing one anonymously-publishable result object.
 	 *
 	 * @param array<string, mixed> $summary The PII-free summary payload.
-	 * @param string $sourceSchema The source schema slug.
-	 * @param string $sourceId The source object UUID.
-	 * @param string|null $governanceBodyId The owning governance body, for catalog targeting.
-	 * @param array<string, mixed>|null $sourceObject The already-loaded source object (optional; loaded if null).
+	 * @param array<string, mixed> $source The source `schema` slug, `id` (UUID), owning `governanceBodyId` (for catalog targeting) and
+	 *                                     the already-loaded `object` (optional; loaded when absent).
 	 *
 	 * @return array<string, mixed> Keys: summary (array), publishedPredicateSet,
 	 *                              anonVisibilityVerified, openCatalogiInstalled,
@@ -410,15 +474,11 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	private function publishSummary(
-		array $summary,
-		string $sourceSchema,
-		string $sourceId,
-		?string $governanceBodyId,
-		?array $sourceObject = null,
-	): array {
-		$objectService = $this->objectService();
-
+	private function publishSummary(array $summary, array $source): array {
+		$sourceSchema     = $source['schema'];
+		$sourceId         = $source['id'];
+		$governanceBodyId = $source['governanceBodyId'];
+		$sourceObject     = ($source['object'] ?? null);
 		if ($sourceObject === null) {
 			$sourceObject = $this->loadSource(sourceSchema: $sourceSchema, sourceId: $sourceId);
 		}
@@ -440,6 +500,46 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		// would have reverted the fix and restored the silent-no-op publish.
 		unset($sourceObject['depublicationDate']);
 
+		[$summary, $predicateSet, $persistError] = $this->persistPublishedSummary(
+			summary: $summary,
+			sourceObject: $sourceObject,
+			sourceSchema: $sourceSchema,
+			sourceId: $sourceId
+		);
+
+		[$catalogiInstalled, $openCatalogiRouted, $warning] = $this->routeToCatalog(summary: $summary, governanceBodyId: $governanceBodyId);
+
+		$warning = $this->withPersistFailure(warning: $warning, persistError: $persistError);
+
+		return [
+			'summary' => $summary,
+			'publishedPredicateSet' => $predicateSet,
+			// Anonymous visibility is governed by the public-group RBAC rule on
+			// the published schema (publicationDate <= $now); when the predicate
+			// write succeeded the object is publicly readable.
+			'anonVisibilityVerified' => $predicateSet,
+			'openCatalogiInstalled' => $catalogiInstalled,
+			'openCatalogiRouted' => $openCatalogiRouted,
+			'warning' => $warning,
+		];
+
+	}//end publishSummary()
+
+	/**
+	 * Save the source object carrying the summary; a failed save is logged and reported, not thrown.
+	 *
+	 * @param array<string, mixed> $summary      The PII-free summary payload.
+	 * @param array<string, mixed> $sourceObject The source object with summary and publicationDate applied.
+	 * @param string               $sourceSchema The source schema slug.
+	 * @param string               $sourceId     The source object UUID.
+	 *
+	 * @return array{0: array<string, mixed>, 1: bool, 2: string|null} The summary (with sourceObject when saved),
+	 *                                                                   whether the predicate was persisted, and the failure reason.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function persistPublishedSummary(array $summary, array $sourceObject, string $sourceSchema, string $sourceId): array {
+		$objectService = $this->objectService();
 		$predicateSet = false;
 		$persistError = null;
 		try {
@@ -466,27 +566,27 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			);
 		}
 
-		[$catalogiInstalled, $openCatalogiRouted, $warning] = $this->routeToCatalog(summary: $summary, governanceBodyId: $governanceBodyId);
+		return [$summary, $predicateSet, $persistError];
+	}//end persistPublishedSummary()
 
-		if ($persistError !== null) {
-			$failure = 'The published predicate could not be persisted, so the object is NOT publicly readable: '
-				. $persistError;
-			$warning = trim($failure . ' ' . ($warning ?? ''));
+	/**
+	 * The catalog warning, led by the reason the published predicate was not persisted.
+	 *
+	 * @param string|null $warning      The catalog-routing warning, if any.
+	 * @param string|null $persistError The persist failure's message, null when it was persisted.
+	 *
+	 * @return string|null The warning to hand the caller.
+	 */
+	private function withPersistFailure(?string $warning, ?string $persistError): ?string {
+		if ($persistError === null) {
+			return $warning;
 		}
 
-		return [
-			'summary' => $summary,
-			'publishedPredicateSet' => $predicateSet,
-			// Anonymous visibility is governed by the public-group RBAC rule on
-			// the published schema (publicationDate <= $now); when the predicate
-			// write succeeded the object is publicly readable.
-			'anonVisibilityVerified' => $predicateSet,
-			'openCatalogiInstalled' => $catalogiInstalled,
-			'openCatalogiRouted' => $openCatalogiRouted,
-			'warning' => $warning,
-		];
+		$failure = 'The published predicate could not be persisted, so the object is NOT publicly readable: '
+			. $persistError;
 
-	}//end publishSummary()
+		return trim($failure . ' ' . ($warning ?? ''));
+	}//end withPersistFailure()
 
 	/**
 	 * The source object as stored, or [] when it does not exist.
@@ -613,17 +713,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function routeToOpenCatalogi(array $summary, ?string $governanceBodyId): bool {
-		$configKey = 'participation_catalog';
-		if ($governanceBodyId !== null && $governanceBodyId !== '') {
-			$configKey .= '_' . $governanceBodyId;
-		}
-
-		$catalogId = $this->appConfig->getValueString(self::APP_ID, $configKey, '');
-		if ($catalogId === '') {
-			// Fall back to the instance-wide default target catalog.
-			$catalogId = $this->appConfig->getValueString(self::APP_ID, 'participation_catalog', '');
-		}
-
+		$catalogId = $this->catalogIdFor(governanceBodyId: $governanceBodyId);
 		if ($catalogId === '') {
 			return false;
 		}
@@ -654,6 +744,28 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	}//end routeToOpenCatalogi()
 
 	/**
+	 * The target catalog for a governance body: its own, else the instance-wide default; '' when none.
+	 *
+	 * @param string|null $governanceBodyId The owning governance body UUID.
+	 *
+	 * @return string The catalog id.
+	 */
+	private function catalogIdFor(?string $governanceBodyId): string {
+		$configKey = 'participation_catalog';
+		if ($governanceBodyId !== null && $governanceBodyId !== '') {
+			$configKey .= '_' . $governanceBodyId;
+		}
+
+		$catalogId = $this->appConfig->getValueString(self::APP_ID, $configKey, '');
+		if ($catalogId === '') {
+			// Fall back to the instance-wide default target catalog.
+			$catalogId = $this->appConfig->getValueString(self::APP_ID, 'participation_catalog', '');
+		}
+
+		return $catalogId;
+	}//end catalogIdFor()
+
+	/**
 	 * Resolve the governance-body UUID from an object's relations.
 	 *
 	 * @param array<string, mixed> $object The consultation/budget object.
@@ -664,19 +776,44 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 */
 	private function resolveGovernanceBodyId(array $object): ?string {
 		foreach (($object['relations'] ?? []) as $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === 'governance-body') {
-				$id = ($relation['id'] ?? null);
-				if ($id !== null && $id !== '') {
-					return (string)$id;
-				}
+			$id = $this->bodyIdOfRelation(relation: $relation);
+			if ($id !== '') {
+				return $id;
 			}
 		}
 
+		return $this->flatBodyId(object: $object);
+	}//end resolveGovernanceBodyId()
+
+	/**
+	 * The governance-body id stored directly on the object, or null.
+	 *
+	 * @param array<array-key,mixed> $object The object.
+	 *
+	 * @return string|null The id, or null when absent or blank.
+	 */
+	private function flatBodyId(array $object): ?string {
 		$flat = ($object['governanceBody'] ?? null);
 		if (is_string($flat) === true && $flat !== '') {
 			return $flat;
 		}
 
 		return null;
-	}//end resolveGovernanceBodyId()
+	}//end flatBodyId()
+
+	/**
+	 * The governance-body id a relation points at, or '' when it points
+	 * elsewhere or carries no id.
+	 *
+	 * @param mixed $relation One relation entry
+	 *
+	 * @return string
+	 */
+	private function bodyIdOfRelation(mixed $relation): string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== 'governance-body') {
+			return '';
+		}
+
+		return (string)($relation['id'] ?? '');
+	}//end bodyIdOfRelation()
 }//end class

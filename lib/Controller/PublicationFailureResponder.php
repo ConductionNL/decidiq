@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\ConfidentialityUnreadableException;
 use OCA\Decidiq\Exception\MissingObjectException;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -40,6 +41,8 @@ use Throwable;
  * @spec openspec/specs/public-publication/spec.md
  */
 final class PublicationFailureResponder {
+	use TranslatesText;
+
 
 	/**
 	 * Publish and rectify failures with a status of their own, checked in order.
@@ -104,17 +107,4 @@ final class PublicationFailureResponder {
 
 		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end respond()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 *
-	 * @spec openspec/specs/public-publication/spec.md
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 }//end class

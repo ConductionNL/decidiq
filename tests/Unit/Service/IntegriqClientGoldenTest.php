@@ -34,6 +34,8 @@ use OCA\Decidiq\Service\SigningAnswer;
 use OCA\Decidiq\Service\StreamingClient;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -42,15 +44,14 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for StreamingClient and CaseSystemClient.
- *
- * @covers \OCA\Decidiq\Service\StreamingClient
- * @covers \OCA\Decidiq\Service\CaseSystemClient
- * @uses   \OCA\Decidiq\Service\SigningAnswer
- * @uses   \OCA\Decidiq\Service\IntegriqConnection
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Exception\BroadcastRefusedException
- * @uses   \OCA\Decidiq\Exception\CaseSystemException
  */
+#[CoversClass(\OCA\Decidiq\Service\StreamingClient::class)]
+#[CoversClass(\OCA\Decidiq\Service\CaseSystemClient::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Exception\BroadcastRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class IntegriqClientGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/integriq-client-golden.json';

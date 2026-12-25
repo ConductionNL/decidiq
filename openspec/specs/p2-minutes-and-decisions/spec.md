@@ -188,9 +188,12 @@ The system SHALL allow creating and viewing ActionItems linked to a Decision. Th
 The system SHALL display a "Publiceren" button on Decision detail pages where `outcome: adopted` and `isPublished: false`. Clicking SHALL set `isPublished: true` and `publishedAt` to the current date-time via `ObjectService::saveObject()`. The change SHALL be recorded in the audit trail.
 
 #### Scenario: Publish adopted decision
-- **GIVEN** a Decision with `outcome: adopted` and `isPublished: false` is open
+
+@e2e exclude a service write with no screen of its own; proven by tests/Unit/Service/DecisionPublicationServiceCoverageTest.php (testAnAdoptedDecisionIsStampedPublicWithItsTime: one save with isPublished public and publishedAt now, answered 200 with what was stored, logged with who published) (phpunit); the audit trail entry is OpenRegister's own on that save
+
+- **GIVEN** a Decision with `outcome: adopted` and `isPublished: internal` is open
 - **WHEN** the user clicks "Publiceren"
-- **THEN** `isPublished` is set to `true`
+- **THEN** `isPublished` is set to `public`
 - **AND** `publishedAt` is set to the current ISO 8601 date-time
 - **AND** an audit trail entry is created recording the publication action
 - **AND** the "Publiceren" button is replaced with the formatted publication timestamp

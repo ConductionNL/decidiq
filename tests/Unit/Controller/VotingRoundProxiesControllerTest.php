@@ -30,16 +30,19 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Decidiq\Controller\VotingRoundProxiesController
- * @covers \OCA\Decidiq\Service\ProxyHoldings::forUser
- * @uses   \OCA\Decidiq\Service\ProxyHoldings
  *
  * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
  */
+#[CoversClass(\OCA\Decidiq\Controller\VotingRoundProxiesController::class)]
+#[CoversMethod(\OCA\Decidiq\Service\ProxyHoldings::class, 'forUser')]
+#[UsesClass(\OCA\Decidiq\Service\ProxyHoldings::class)]
 class VotingRoundProxiesControllerTest extends TestCase {
 
 	/**
@@ -52,29 +55,29 @@ class VotingRoundProxiesControllerTest extends TestCase {
 	 * @return VotingRoundProxiesController
 	 */
 	private function controller(?string $uid, ?string $participant, ?array $round): VotingRoundProxiesController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$lookup = $this->createMock(originalClassName: ParticipantUuidLookup::class);
+		$lookup = $this->createMock(type: ParticipantUuidLookup::class);
 		$lookup->method('forNextcloudUser')->willReturn($participant);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$entity  = null;
 		if ($round !== null) {
-			$entity = $this->createMock(originalClassName: ObjectEntity::class);
+			$entity = $this->createMock(type: ObjectEntity::class);
 			$entity->method('jsonSerialize')->willReturn($round);
 		}
 
 		$objects->method('find')->willReturn($entity);
 
 		return new VotingRoundProxiesController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			holdings: new ProxyHoldings(objectService: $objects, participants: $lookup, logger: new NullLogger())
 		);

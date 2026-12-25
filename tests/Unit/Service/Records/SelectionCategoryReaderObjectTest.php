@@ -26,13 +26,13 @@ namespace OCA\Decidiq\Tests\Unit\Service\Records;
 
 use OCA\Decidiq\Service\Records\SelectionCategoryReader;
 use OCA\Decidiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for reading one object's Selectielijst category.
- *
- * @covers \OCA\Decidiq\Service\Records\SelectionCategoryReader
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\SelectionCategoryReader::class)]
 class SelectionCategoryReaderObjectTest extends TestCase {
 
 	/**

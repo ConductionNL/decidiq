@@ -33,6 +33,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -50,6 +51,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
  */
 class ProxyDelegationService implements ProxyDelegationServiceInterface {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Participant roles that may never receive a proxy.
 	 *
@@ -93,18 +96,6 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	) {
 
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Grant proxy: delegate voting right from one participant to another for a VotingRound.
@@ -155,8 +146,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 
 		$this->assertBelowProxyCap(
 			notes: $this->notesInMeeting(round: $round, votingRoundId: $votingRoundId),
-			fromParticipantId: $fromParticipantId,
-			toParticipantId: $toParticipantId
+			delegation: ['from' => $fromParticipantId, 'to' => $toParticipantId]
 		);
 
 		$notes[] = [
@@ -216,9 +206,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 * grantor of this request is left out, so a repeated grant does not count
 	 * twice.
 	 *
-	 * @param array<int,mixed> $notes The notes of every round the cap spans
-	 * @param string $fromParticipantId The delegating participant UUID
-	 * @param string $toParticipantId The receiving participant UUID
+	 * @param array<int,mixed>                  $notes      The notes of every round the cap spans
+	 * @param array{from: string, to: string} $delegation The delegating and the receiving participant UUID
 	 *
 	 * @return void
 	 *
@@ -226,25 +215,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
-	private function assertBelowProxyCap(array $notes, string $fromParticipantId, string $toParticipantId): void {
-		$grantors = [];
-		foreach ($notes as $note) {
-			if (is_array($note) === false || ($note['title'] ?? '') !== 'Proxy') {
-				continue;
-			}
-
-			$body = json_decode((string)($note['body'] ?? '{}'), true);
-			if (is_array($body) === false || ($body['toParticipantId'] ?? '') !== $toParticipantId) {
-				continue;
-			}
-
-			$grantor = (string)($body['fromParticipantId'] ?? '');
-			if ($grantor !== $fromParticipantId) {
-				$grantors[$grantor] = true;
-			}
-		}
-
-		$held = count($grantors);
+	private function assertBelowProxyCap(array $notes, array $delegation): void {
+		$held       = self::heldProxies(notes: $notes, delegation: $delegation);
 		$maxProxies = $this->maxProxiesPerHolder();
 		if ($held >= $maxProxies) {
 			throw new InvalidArgumentException(
@@ -256,6 +228,49 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}
 
 	}//end assertBelowProxyCap()
+
+	/**
+	 * How many distinct grantors other than this request's hold a proxy note naming the holder.
+	 *
+	 * @param array<int,mixed>                  $notes      The notes of every round the cap spans
+	 * @param array{from: string, to: string} $delegation The delegating and the receiving participant UUID
+	 *
+	 * @return int
+	 */
+	private static function heldProxies(array $notes, array $delegation): int {
+		$grantors = [];
+		foreach ($notes as $note) {
+			$grantor = self::proxyGrantorTo(note: (array)$note, holder: $delegation['to']);
+			if ($grantor !== false && $grantor !== $delegation['from']) {
+				$grantors[$grantor] = true;
+			}
+		}
+
+		return count($grantors);
+
+	}//end heldProxies()
+
+	/**
+	 * The grantor of a proxy note naming this holder, or false for any other note.
+	 *
+	 * @param array<mixed> $note   A round note (anything that is not an array arrives as one without a title)
+	 * @param string       $holder The receiving participant UUID
+	 *
+	 * @return string|false
+	 */
+	private static function proxyGrantorTo(array $note, string $holder): string|false {
+		if (($note['title'] ?? '') !== 'Proxy') {
+			return false;
+		}
+
+		$body = json_decode((string)($note['body'] ?? '{}'), true);
+		if (is_array($body) === false || ($body['toParticipantId'] ?? '') !== $holder) {
+			return false;
+		}
+
+		return (string)($body['fromParticipantId'] ?? '');
+
+	}//end proxyGrantorTo()
 
 	/**
 	 * The notes of the round and of every other round of its meeting.
@@ -284,17 +299,29 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			_multitenancy: false
 		);
 		foreach ($rounds as $entity) {
-			$other = $entity->jsonSerialize();
-			if (($other['id'] ?? '') === $votingRoundId || ($other['meeting'] ?? '') !== $meetingId) {
-				continue;
-			}
-
-			$notes = array_merge($notes, ($other['notes'] ?? []));
+			$notes = array_merge($notes, $this->siblingNotes(other: $entity->jsonSerialize(), meetingId: $meetingId, votingRoundId: $votingRoundId));
 		}
 
 		return $notes;
 
 	}//end notesInMeeting()
+
+	/**
+	 * The notes of another voting round of the same meeting; none for the round itself or a round of another meeting.
+	 *
+	 * @param array<string,mixed> $other The other round.
+	 * @param string $meetingId The meeting id.
+	 * @param string $votingRoundId The round being counted for.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function siblingNotes(array $other, string $meetingId, string $votingRoundId): array {
+		if (($other['id'] ?? '') === $votingRoundId || ($other['meeting'] ?? '') !== $meetingId) {
+			return [];
+		}
+
+		return ($other['notes'] ?? []);
+	}//end siblingNotes()
 
 	/**
 	 * Resolve the configured per-holder proxy cap.
@@ -338,42 +365,73 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	#[Override]
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
-		$round = null;
-		if ($roundEntity !== null) {
-			$round = $roundEntity->jsonSerialize();
-		}
+		$round = $this->unopenedRound(objectService: $objectService, votingRoundId: $votingRoundId);
+		$round['notes'] = self::withoutProxyFrom(notes: ($round['notes'] ?? []), fromParticipantId: $fromParticipantId);
 
-		if ($round === null) {
-			throw new RuntimeException('Voting round not found.');
-		}
-
-		if (($round['openedAt'] ?? null) !== null) {
-			throw new RuntimeException($this->translate(text: 'The voting round is already open, so the proxy can no longer be revoked.'));
-		}
-
-		$notes = ($round['notes'] ?? []);
-		$filtered = array_values(
-			array_filter(
-				$notes,
-				static function (array $note) use ($fromParticipantId): bool {
-					if (($note['title'] ?? '') !== 'Proxy') {
-						return true;
-					}
-
-					$body = json_decode($note['body'] ?? '{}', true);
-					return ($body['fromParticipantId'] ?? '') !== $fromParticipantId;
-				}
-			)
-		);
-
-		$round['notes'] = $filtered;
 		$objectService->saveObject(
 			object: $round,
 			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
 	}//end revokeProxy()
+
+	/**
+	 * A voting round that has not opened yet.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService
+	 * @param string $votingRoundId UUID of the voting round
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the round does not exist or is already open
+	 */
+	private function unopenedRound(object $objectService, string $votingRoundId): array {
+		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
+		if ($roundEntity === null) {
+			throw new RuntimeException('Voting round not found.');
+		}
+
+		$round = $roundEntity->jsonSerialize();
+		if (($round['openedAt'] ?? null) !== null) {
+			throw new RuntimeException($this->translate(text: 'The voting round is already open, so the proxy can no longer be revoked.'));
+		}
+
+		return $round;
+	}//end unopenedRound()
+
+	/**
+	 * The round's notes without the proxy the participant gave.
+	 *
+	 * @param array<int, array<string, mixed>> $notes             The round's notes
+	 * @param string                           $fromParticipantId The participant who gave the proxy
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function withoutProxyFrom(array $notes, string $fromParticipantId): array {
+		return array_values(
+			array_filter(
+				$notes,
+				static fn (array $note): bool => self::isProxyFrom(note: $note, fromParticipantId: $fromParticipantId) === false
+			)
+		);
+	}//end withoutProxyFrom()
+
+	/**
+	 * Whether a note is the proxy the participant gave.
+	 *
+	 * @param array<string, mixed> $note              A round note
+	 * @param string               $fromParticipantId The participant
+	 *
+	 * @return bool
+	 */
+	private static function isProxyFrom(array $note, string $fromParticipantId): bool {
+		if (($note['title'] ?? '') !== 'Proxy') {
+			return false;
+		}
+
+		$body = json_decode($note['body'] ?? '{}', true);
+		return ($body['fromParticipantId'] ?? '') === $fromParticipantId;
+	}//end isProxyFrom()
 
 	/**
 	 * Notify the delegate that a proxy was granted to them (fail-soft).
@@ -391,19 +449,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 */
 	private function notifyDelegate(array $toParticipant, string $votingRoundId, string $fromParticipantId): void {
 		try {
-			$nextcloudUserId = ($toParticipant['nextcloudUserId'] ?? null);
-
-			if ($nextcloudUserId === null) {
-				$email = ($toParticipant['email'] ?? null);
-				if ($email !== null) {
-					$userManager = $this->container->get(IUserManager::class);
-					$users = $userManager->getByEmail($email);
-					if (count($users) === 1) {
-						$nextcloudUserId = $users[0]->getUID();
-					}
-				}
-			}
-
+			$nextcloudUserId = $this->delegateUserId(toParticipant: $toParticipant);
 			if ($nextcloudUserId === null) {
 				return;
 			}
@@ -421,6 +467,28 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}//end try
 
 	}//end notifyDelegate()
+
+	/**
+	 * The Nextcloud user id of the receiving participant, by stored id or by unique e-mail.
+	 *
+	 * @param array<string,mixed> $toParticipant The receiving participant object
+	 *
+	 * @return string|null The user id, or null when none can be found
+	 */
+	private function delegateUserId(array $toParticipant): ?string {
+		$nextcloudUserId = ($toParticipant['nextcloudUserId'] ?? null);
+		$email = ($toParticipant['email'] ?? null);
+		if ($nextcloudUserId !== null || $email === null) {
+			return $nextcloudUserId;
+		}
+
+		$users = $this->container->get(IUserManager::class)->getByEmail($email);
+		if (count($users) === 1) {
+			return $users[0]->getUID();
+		}
+
+		return null;
+	}//end delegateUserId()
 
 	/**
 	 * Resolve OpenRegister ObjectService.
