@@ -699,7 +699,8 @@
         "Transcript": "Tras-scríbhinn",
         "Oral question": "Ceist ó bhéal",
         "Technical question": "Ceist theicniúil",
-        "Video call: %s": "Glao físe: %s"
+        "Video call: %s": "Glao físe: %s",
+        "There is already an open voting round for this item.": "Tá babhta vótála oscailte don mhír seo cheana féin."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

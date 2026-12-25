@@ -26,6 +26,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -34,11 +36,11 @@ use ReflectionMethod;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\BackgroundJob\ExportBundleNoticeJob
- * @uses   \OCA\Decidiq\Support\FleetAppId
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-003-a-large-export-runs-in-the-background-and-says-when-it-is-ready
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\ExportBundleNoticeJob::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 class ExportBundleNoticeJobTest extends TestCase {
 
 	/**

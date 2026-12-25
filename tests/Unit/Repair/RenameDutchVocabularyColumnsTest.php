@@ -34,9 +34,6 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Decidiq\Repair\RenameDutchVocabularyColumns
- */
 class RenameDutchVocabularyColumnsTest extends TestCase {
 	/**
 	 * The step under test.

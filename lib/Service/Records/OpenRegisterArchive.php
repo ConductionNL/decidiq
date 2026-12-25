@@ -165,17 +165,30 @@ class OpenRegisterArchive {
 		}
 
 		$list = ($created['list'] ?? null);
-		$refused = [];
-		foreach ((array)($created['refused'] ?? []) as $row) {
-			$refused[] = ['uuid' => (string)($row['uuid'] ?? ''), 'reason' => (string)($row['reason'] ?? '')];
-		}
-
 		if (is_array($list) === false) {
 			$list = null;
 		}
 
-		return ['list' => $list, 'refused' => $refused];
+		return ['list' => $list, 'refused' => $this->refusedRows(rows: (array)($created['refused'] ?? []))];
 	}//end createDestructionList()
+
+	/**
+	 * The refused records as uuid and reason pairs.
+	 *
+	 * @param array<int, mixed> $rows What OpenRegister refused
+	 *
+	 * @return list<array{uuid: string, reason: string}>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 */
+	private function refusedRows(array $rows): array {
+		$refused = [];
+		foreach ($rows as $row) {
+			$refused[] = ['uuid' => (string)($row['uuid'] ?? ''), 'reason' => (string)($row['reason'] ?? '')];
+		}
+
+		return $refused;
+	}//end refusedRows()
 
 	/**
 	 * A destruction list as OpenRegister keeps it (status, and after execution

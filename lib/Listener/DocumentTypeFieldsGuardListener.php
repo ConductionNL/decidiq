@@ -171,18 +171,46 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 	private function missingRequired(array $fields, array $values): array {
 		$missing = [];
 		foreach ($fields as $field) {
-			if (is_array($field) === false || ($field['required'] ?? false) !== true) {
-				continue;
-			}
-
-			$key = (string)($field['key'] ?? '');
-			if ($key !== '' && $this->isEmpty(value: ($values[$key] ?? null)) === true) {
-				$missing[] = (string)($field['label'] ?? $key);
+			$label = $this->missingLabel(field: $field, values: $values);
+			if ($label !== null) {
+				$missing[] = $label;
 			}
 		}
 
 		return $missing;
 	}//end missingRequired()
+
+	/**
+	 * The label of one field when it is required and left empty, else null.
+	 *
+	 * @param mixed                    $field  One field definition.
+	 * @param array<int|string, mixed> $values The record's values.
+	 *
+	 * @return string|null
+	 */
+	private function missingLabel(mixed $field, array $values): ?string {
+		if ($this->isRequired(field: $field) === false) {
+			return null;
+		}
+
+		$key = (string)($field['key'] ?? '');
+		if ($key !== '' && $this->isEmpty(value: ($values[$key] ?? null)) === true) {
+			return (string)($field['label'] ?? $key);
+		}
+
+		return null;
+	}//end missingLabel()
+
+	/**
+	 * Whether a field definition is an array flagged required.
+	 *
+	 * @param mixed $field One field definition.
+	 *
+	 * @return bool
+	 */
+	private function isRequired(mixed $field): bool {
+		return is_array($field) === true && ($field['required'] ?? false) === true;
+	}//end isRequired()
 
 	/**
 	 * A refusal when another record already describes this file.
@@ -195,11 +223,11 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 	 */
 	private function duplicateOf(array $row): ?string {
 		$fileId = ($row['fileId'] ?? null);
-		if (is_int($fileId) === false && (is_string($fileId) === false || ctype_digit($fileId) === false)) {
+		if ($this->isFileId(value: $fileId) === false) {
 			return null;
 		}
 
-		$own = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+		$own = $this->idOf(data: $row);
 		try {
 			$found = $this->objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'fileId' => (int)$fileId]]);
 		} catch (Throwable $e) {
@@ -208,15 +236,37 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 		}
 
 		foreach ($found as $other) {
-			$data = (array)$other->jsonSerialize();
-			$id   = (string)($data['id'] ?? ($data['@self']['id'] ?? ''));
-			if ($id !== $own) {
+			if ($this->idOf(data: (array)$other->jsonSerialize()) !== $own) {
 				return 'This file already has details. Open them to change them.';
 			}
 		}
 
 		return null;
 	}//end duplicateOf()
+
+	/**
+	 * Whether a value is a file id: an integer or a string of digits.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isFileId(mixed $value): bool {
+		return is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true);
+
+	}//end isFileId()
+
+	/**
+	 * The id of a record, from its own data or its @self block, '' when it has none.
+	 *
+	 * @param array<string, mixed> $data The record's data.
+	 *
+	 * @return string The id.
+	 */
+	private function idOf(array $data): string {
+		return (string)($data['id'] ?? ($data['@self']['id'] ?? ''));
+
+	}//end idOf()
 
 	/**
 	 * Whether a value counts as empty for a required field.

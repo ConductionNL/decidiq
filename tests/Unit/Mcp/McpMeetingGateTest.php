@@ -33,6 +33,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,12 +43,11 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for McpMeetingGate.
- *
- * @covers \OCA\Decidiq\Mcp\McpMeetingGate
- * @uses \OCA\Decidiq\Mcp\McpArgumentValidator
- * @uses \OCA\Decidiq\Mcp\McpMeetingScopeResolver
- * @uses \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingGate::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpMeetingScopeResolver::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class McpMeetingGateTest extends TestCase {
 
 	/**

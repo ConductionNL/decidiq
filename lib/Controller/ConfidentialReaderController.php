@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\Exception\ConfidentialReaderRefusedException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\ConfidentialReaders;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -49,6 +50,8 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 class ConfidentialReaderController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -64,17 +67,6 @@ class ConfidentialReaderController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Add a reader: body `{person, identityType: bsn|kvk, number, organisation?}`.

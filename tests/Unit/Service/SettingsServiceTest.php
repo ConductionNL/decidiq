@@ -96,12 +96,12 @@ class SettingsServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,
@@ -150,7 +150,7 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSettingsReturnsAdminTrue(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 
 		$this->userSession->method('getUser')->willReturn($user);
@@ -178,7 +178,7 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSettingsReturnsAdminFalseForNonAdmin(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('regularuser');
 
 		$this->userSession->method('getUser')->willReturn($user);
@@ -209,7 +209,7 @@ class SettingsServiceTest extends TestCase {
 			->method('setValueString')
 			->with('decidiq', 'register', 'new-register-id');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn(true);

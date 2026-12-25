@@ -712,9 +712,9 @@ import {
 } from '../utils/votingPermissions.js'
 import {
 	ABSTENTION_MODES,
-	computeBase,
 	effectiveRules,
 	ruleLabels,
+	thresholdBase,
 	TIE_BREAK_RULES,
 	VOTE_THRESHOLDS,
 } from '../utils/votingRules.js'
@@ -1123,7 +1123,7 @@ export default {
 
 		/** Computed calculation base of the displayed round. @spec openspec/specs/voting-system/spec.md */
 		computedBase() {
-			return computeBase(this.currentRound || {})
+			return thresholdBase(this.currentRound || {})
 		},
 
 		/** One-line summary of active rules + computed base. @spec openspec/specs/voting-system/spec.md */

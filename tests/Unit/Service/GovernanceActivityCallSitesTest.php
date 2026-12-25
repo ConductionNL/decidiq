@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\DecisionPublicationService;
 use OCA\Decidiq\Service\LiveDecisionService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,10 +36,9 @@ use Psr\Log\LoggerInterface;
  * Recording a decision live and publishing a decision each publish one
  * activity entry: subject, title, status, object type, object uuid and route
  * segment, in that order, with no extra audience.
- *
- * @covers \OCA\Decidiq\Service\LiveDecisionService
- * @covers \OCA\Decidiq\Service\DecisionPublicationService
  */
+#[CoversClass(\OCA\Decidiq\Service\LiveDecisionService::class)]
+#[CoversClass(\OCA\Decidiq\Service\DecisionPublicationService::class)]
 class GovernanceActivityCallSitesTest extends TestCase {
 
 	/**

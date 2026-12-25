@@ -24,15 +24,16 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\MissingObjectPassThrough;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
 
 /**
  * The catch-all helper of the controllers.
- *
- * @covers \OCA\Decidiq\Controller\MissingObjectPassThrough
  */
+#[CoversTrait(\OCA\Decidiq\Controller\MissingObjectPassThrough::class)]
 class MissingObjectPassThroughTest extends TestCase {
 
 	/**

@@ -68,6 +68,9 @@ The system SHALL validate quorum when a meeting transitions from "scheduled" to 
 - **THEN** the meeting transitions to "opened"
 
 #### Scenario: REQ-MQR-002-S3 — Quorum not enforced for operations domain
+
+@e2e exclude a transition guard with no screen of its own; proven by tests/Unit/Lifecycle/MeetingTransitionGuardTest.php (testOpenAllowedWhenNoQuorumRequired: a meeting with no quorum rule is allowed to open whatever the attendance) (phpunit)
+
 - **GIVEN** an operations meeting is in "scheduled" state with 2 of 5 members present
 - **WHEN** the user triggers action "open"
 - **THEN** the meeting transitions to "opened" regardless of attendance

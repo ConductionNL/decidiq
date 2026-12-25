@@ -119,6 +119,25 @@ class OriFeedService implements OriFeedServiceInterface {
 	 */
 	#[Override]
 	public function documents(): string {
+		$attached = $this->attachedDocumentIds();
+		$withheld = $this->withheldDocuments();
+
+		$items = [];
+		foreach ($this->objects(schema: 'digital-document') as $document) {
+			if (isset($attached[(string)$document['id']]) === true && $this->isWithheld(document: $document, withheld: $withheld) === false) {
+				$items[] = $this->documentItem(document: $document);
+			}
+		}
+
+		return $this->rss->render(title: 'Documents', description: 'Documents of public meetings', items: $items);
+	}//end documents()
+
+	/**
+	 * The ids of the documents attached to a public agenda item, as set keys.
+	 *
+	 * @return array<string, true>
+	 */
+	private function attachedDocumentIds(): array {
 		$attached = [];
 		foreach ($this->publicAgendaItems() as $item) {
 			foreach ((array)($item['documents'] ?? []) as $uuid) {
@@ -126,25 +145,25 @@ class OriFeedService implements OriFeedServiceInterface {
 			}
 		}
 
-		$withheld = $this->withheldDocuments();
+		return $attached;
+	}//end attachedDocumentIds()
 
-		$items = [];
-		foreach ($this->objects(schema: 'digital-document') as $document) {
-			if (isset($attached[(string)$document['id']]) === false || $this->isWithheld(document: $document, withheld: $withheld) === true) {
-				continue;
-			}
-
-			$wire = $this->mapper->document(document: $document);
-			$items[] = [
-				'title' => (string)($document['name'] ?? ''),
-				'guid' => (string)$document['id'],
-				'category' => ($wire['type'] ?? null),
-				'description' => self::json(record: $wire),
-			];
-		}
-
-		return $this->rss->render(title: 'Documents', description: 'Documents of public meetings', items: $items);
-	}//end documents()
+	/**
+	 * One RSS item for a published document.
+	 *
+	 * @param array<string, mixed> $document The document object
+	 *
+	 * @return array<string, mixed> The RSS item
+	 */
+	private function documentItem(array $document): array {
+		$wire = $this->mapper->document(document: $document);
+		return [
+			'title' => (string)($document['name'] ?? ''),
+			'guid' => (string)$document['id'],
+			'category' => ($wire['type'] ?? null),
+			'description' => self::json(record: $wire),
+		];
+	}//end documentItem()
 
 	/**
 	 * The documents an imposed or ratified confidentiality restriction keeps out:
@@ -159,40 +178,61 @@ class OriFeedService implements OriFeedServiceInterface {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
 	 */
 	private function withheldDocuments(): array {
-		$documents = [];
-		$items     = [];
-		foreach ($this->objects(schema: 'confidentiality-restriction') as $restriction) {
-			if (in_array((string)($restriction['lifecycle'] ?? ''), self::RESTRICTION_ACTIVE, true) === false) {
-				continue;
-			}
+		$active = array_filter(
+			$this->objects(schema: 'confidentiality-restriction'),
+			static fn (array $restriction): bool => in_array((string)($restriction['lifecycle'] ?? ''), self::RESTRICTION_ACTIVE, true)
+		);
 
-			$document = (string)($restriction['targetDocument'] ?? '');
-			if ($document !== '') {
-				$documents[$document] = true;
-			}
-
-			$item = (string)($restriction['targetAgendaItem'] ?? '');
-			if ($item !== '') {
-				$items[$item] = true;
-			}
-		}
-
+		$documents = self::targetsOf(restrictions: $active, field: 'targetDocument');
+		$items     = self::targetsOf(restrictions: $active, field: 'targetAgendaItem');
 		if ($items === []) {
 			return $documents;
 		}
 
+		return $documents + $this->papersOf(items: $items);
+	}//end withheldDocuments()
+
+	/**
+	 * The ids the restrictions name in one target field.
+	 *
+	 * @param array<array-key, array<string, mixed>> $restrictions The active restrictions.
+	 * @param string                                 $field        The target field.
+	 *
+	 * @return array<string, true> The ids.
+	 */
+	private static function targetsOf(array $restrictions, string $field): array {
+		$targets = [];
+		foreach ($restrictions as $restriction) {
+			$target = (string)($restriction[$field] ?? '');
+			if ($target !== '') {
+				$targets[$target] = true;
+			}
+		}
+
+		return $targets;
+	}//end targetsOf()
+
+	/**
+	 * The papers of the given agenda items.
+	 *
+	 * @param array<string, true> $items The restricted agenda item ids.
+	 *
+	 * @return array<string, true> The paper ids.
+	 */
+	private function papersOf(array $items): array {
+		$papers = [];
 		foreach ($this->objects(schema: 'agenda-item') as $item) {
 			if (isset($items[(string)$item['id']]) === false) {
 				continue;
 			}
 
 			foreach ((array)($item['documents'] ?? []) as $uuid) {
-				$documents[(string)$uuid] = true;
+				$papers[(string)$uuid] = true;
 			}
 		}
 
-		return $documents;
-	}//end withheldDocuments()
+		return $papers;
+	}//end papersOf()
 
 	/**
 	 * Whether a document stays out of the public feed: under a restriction, or under an embargo not yet released.

@@ -688,7 +688,8 @@
         "Transcript": "Transcripció",
         "Oral question": "Pregunta oral",
         "Technical question": "Pregunta tècnica",
-        "Video call: %s": "Videotrucada: %s"
+        "Video call: %s": "Videotrucada: %s",
+        "There is already an open voting round for this item.": "Ja hi ha una ronda de votació oberta per a aquest punt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

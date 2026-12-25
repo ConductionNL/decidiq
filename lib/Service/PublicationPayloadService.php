@@ -87,28 +87,15 @@ class PublicationPayloadService {
 	 * @return array<string,mixed> The allow-list payload, ready to persist.
 	 */
 	public function build(string $sourceType, array $source, ?string $bodyId, int $version = 1): array {
-		switch ($sourceType) {
-			case 'decision':
-				$payload = $this->buildDecisionPayload(source: $source, version: $version);
-				break;
-			case 'agenda':
-				$payload = $this->buildAgendaPayload(source: $source, version: $version);
-				break;
-			case 'minutes':
-				$payload = $this->buildMinutesPayload(source: $source, bodyId: $bodyId, version: $version);
-				break;
-			case 'activity':
-				$payload = $this->buildActivityPayload(source: $source, version: $version);
-				break;
-			case 'theme':
-				$payload = $this->buildThemePayload(source: $source, version: $version);
-				break;
-			case 'incoming-document':
-				$payload = self::buildIncomingDocumentPayload(source: $source, version: $version);
-				break;
-			default:
-				throw new InvalidArgumentException('Unknown publication source type: ' . $sourceType);
-		}
+		$payload = match ($sourceType) {
+			'decision' => $this->buildDecisionPayload(source: $source, version: $version),
+			'agenda' => $this->buildAgendaPayload(source: $source, version: $version),
+			'minutes' => $this->buildMinutesPayload(source: $source, bodyId: $bodyId, version: $version),
+			'activity' => $this->buildActivityPayload(source: $source, version: $version),
+			'theme' => $this->buildThemePayload(source: $source, version: $version),
+			'incoming-document' => self::buildIncomingDocumentPayload(source: $source, version: $version),
+			default => throw new InvalidArgumentException('Unknown publication source type: ' . $sourceType),
+		};
 
 		$payload['documentType'] = $sourceType;
 		return $payload;
@@ -201,25 +188,9 @@ class PublicationPayloadService {
 				continue;
 			}
 
-			if (($item['public'] ?? true) === false) {
-				// A closed item is listed by its place only: no title, no papers.
-				$published[] = [
-					'oriType' => 'AgendaPunt',
-					'order' => (int)($item['orderNumber'] ?? 0),
-					'title' => 'Besloten punt',
-					'papers' => [],
-				];
-				continue;
-			}
-
-			$papers      = $this->agendaPapers->publish(itemId: $itemId);
-			$paperRefs   = array_merge($paperRefs, $papers['refs']);
-			$published[] = [
-				'oriType' => 'AgendaPunt',
-				'order' => (int)($item['orderNumber'] ?? 0),
-				'title' => (string)($item['title'] ?? ''),
-				'papers' => $papers['papers'],
-			];
+			$entry       = $this->publishedItem(item: $item, itemId: $itemId);
+			$paperRefs   = array_merge($paperRefs, $entry['refs']);
+			$published[] = $entry['item'];
 		}
 
 		// Preserve agenda order.
@@ -243,6 +214,29 @@ class PublicationPayloadService {
 		];
 
 	}//end buildAgendaPayload()
+
+	/**
+	 * One agenda item as the payload lists it, with the references of the papers it publishes.
+	 *
+	 * A closed item is listed by its place only: no title, no papers.
+	 *
+	 * @param array<string,mixed> $item   The agenda item.
+	 * @param string              $itemId Its id.
+	 *
+	 * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-001-public-papers-are-published-with-the-agenda
+	 *
+	 * @return array{item: array<string,mixed>, refs: array<int,mixed>}
+	 */
+	private function publishedItem(array $item, string $itemId): array {
+		$entry = ['oriType' => 'AgendaPunt', 'order' => (int)($item['orderNumber'] ?? 0)];
+		if (($item['public'] ?? true) === false) {
+			return ['item' => $entry + ['title' => 'Besloten punt', 'papers' => []], 'refs' => []];
+		}
+
+		$papers = $this->agendaPapers->publish(itemId: $itemId);
+
+		return ['item' => $entry + ['title' => (string)($item['title'] ?? ''), 'papers' => $papers['papers']], 'refs' => $papers['refs']];
+	}//end publishedItem()
 
 	/**
 	 * The public payload of a theme: its text and a timeline of only the linked
@@ -424,34 +418,13 @@ class PublicationPayloadService {
 	 * @return array<string,mixed>
 	 */
 	private function renderAttendance(array $source, string $policy): array {
-		$attendees = ($source['attendees'] ?? $source['attendance'] ?? []);
-		if (is_array($attendees) === false) {
-			$attendees = [];
-		}
-
+		$attendees = $this->attendeesOf(source: $source);
 		if ($policy === 'role-holders') {
-			$names = [];
-			foreach ($attendees as $attendee) {
-				if (is_array($attendee) === false) {
-					continue;
-				}
-
-				$role = (string)($attendee['role'] ?? '');
-				if (in_array($role, ['chair', 'secretary', 'voorzitter', 'griffier'], true) === false) {
-					continue;
-				}
-
-				$name = (string)($attendee['displayName'] ?? $attendee['name'] ?? '');
-				if ($name !== '') {
-					$names[] = $name;
-				}
-			}
-
 			return [
 				'policy' => 'role-holders',
-				'roleHolders' => $names,
+				'roleHolders' => $this->roleHolderNames(attendees: $attendees),
 			];
-		}//end if
+		}
 
 		return [
 			'policy' => 'counts',
@@ -459,6 +432,46 @@ class PublicationPayloadService {
 		];
 
 	}//end renderAttendance()
+
+	/**
+	 * The attendance rows of a minutes payload, empty when malformed.
+	 *
+	 * @param array<string,mixed> $source Minutes object data.
+	 *
+	 * @return array<int|string,mixed> The rows.
+	 */
+	private function attendeesOf(array $source): array {
+		$attendees = ($source['attendees'] ?? $source['attendance'] ?? []);
+		if (is_array($attendees) === true) {
+			return $attendees;
+		}
+
+		return [];
+	}//end attendeesOf()
+
+	/**
+	 * The names of the chair and secretary among the attendees.
+	 *
+	 * @param array<int|string,mixed> $attendees The attendance rows.
+	 *
+	 * @return array<int,string> The names, never a UID or contact detail.
+	 */
+	private function roleHolderNames(array $attendees): array {
+		$names = [];
+		foreach ($attendees as $attendee) {
+			if (is_array($attendee) === false) {
+				continue;
+			}
+
+			$role = (string)($attendee['role'] ?? '');
+			$name = (string)($attendee['displayName'] ?? $attendee['name'] ?? '');
+			if ($name !== '' && in_array($role, ['chair', 'secretary', 'voorzitter', 'griffier'], true) === true) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end roleHolderNames()
 
 	/**
 	 * Resolve the agenda items linked to a meeting.

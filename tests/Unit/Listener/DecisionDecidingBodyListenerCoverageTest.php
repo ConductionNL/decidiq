@@ -25,14 +25,14 @@ namespace OCA\Decidiq\Tests\Unit\Listener;
 use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\DecisionDecidingBodyListener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A creating event that carries no object.
- *
- * @covers \OCA\Decidiq\Listener\DecisionDecidingBodyListener
  */
+#[CoversClass(\OCA\Decidiq\Listener\DecisionDecidingBodyListener::class)]
 class DecisionDecidingBodyListenerCoverageTest extends TestCase {
 
 	/**

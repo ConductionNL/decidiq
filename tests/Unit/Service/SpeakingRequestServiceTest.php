@@ -31,16 +31,15 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Decidiq\Service\SpeakingPolicyRules;
 use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Decidiq\Service\SpeakingRequestService
- * @uses   \OCA\Decidiq\Exception\SpeakingRequestRefusedException
- * @uses   \OCA\Decidiq\Service\SpeakingSlots
- */
-#[UsesClass(SpeakingPolicyRules::class)]
+#[CoversClass(\OCA\Decidiq\Service\SpeakingRequestService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\SpeakingRequestRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SpeakingSlots::class)]
+#[CoversClass(SpeakingPolicyRules::class)]
 final class SpeakingRequestServiceTest extends TestCase {
 
 	/**

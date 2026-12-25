@@ -296,6 +296,7 @@ class ParticipantToPersonMembershipResolverTest extends TestCase {
 
 		$this->assertCount(1, $savedMemberships);
 		$this->assertSame('chair', $savedMemberships[0]['role']);
+		$this->assertSame(2, $savedMemberships[0]['votingWeight']);
 		$this->assertSame('GroenLinks', $savedMemberships[0]['party']);
 		$this->assertSame('gb-1', $savedMemberships[0]['governanceBody']);
 		$this->assertSame($savedPersons[0]['id'], $result['person']);

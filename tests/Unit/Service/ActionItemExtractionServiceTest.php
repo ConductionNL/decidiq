@@ -103,6 +103,24 @@ CONTENT;
 	}
 
 	/**
+	 * Test that every Dutch action phrase marks a line as an action item.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+	 */
+	public function testExtractFromContentDetectsEveryActionPhrase(): void {
+		$content = "Jan is toegezegd de notulen te sturen.\nPiet dient te bellen met de gemeente.\nDe voorzitter moet het verslag tekenen.";
+
+		$candidates = $this->service->extractFromContent($content);
+
+		$this->assertCount(3, $candidates);
+		$this->assertStringContainsString('toegezegd', $candidates[0]['title']);
+		$this->assertStringContainsString('dient te', $candidates[1]['title']);
+		$this->assertStringContainsString('moet', $candidates[2]['title']);
+	}
+
+	/**
 	 * Test that extractFromContent returns empty for content with no markers.
 	 *
 	 * @return void

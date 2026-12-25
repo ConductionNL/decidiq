@@ -85,23 +85,68 @@ class AuthorityHolders {
 			return ['readable' => true, 'authorities' => []];
 		}
 
-		$moment = ($moment ?? new DateTimeImmutable());
-		$rules  = new AllocationInForce(store: $this->store);
-		$naming = new DelegatedAuthorityCheck(store: $this->store, groups: $this->groups);
-		$held   = [];
-		foreach ($rows as $row) {
-			$acts = $rules->acts(row: $row);
-			if ($acts === [] || $naming->namesActor(row: $row, actor: $actor) === false) {
-				continue;
-			}
+		$context = $this->contextFor(actor: $actor, moment: ($moment ?? new DateTimeImmutable()));
 
-			if ($rules->inForce(row: $row, moment: $moment) === true) {
-				$held[] = $this->describe(row: $row, acts: $acts, rules: $rules);
+		return ['readable' => true, 'authorities' => $this->authoritiesIn(rows: $rows, context: $context)];
+	}//end heldBy()
+
+	/**
+	 * The actor, the moment and the two rule objects one lookup shares.
+	 *
+	 * @param string            $actor  The Nextcloud account.
+	 * @param DateTimeImmutable $moment The moment.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function contextFor(string $actor, DateTimeImmutable $moment): array {
+		return [
+			'actor'  => $actor,
+			'moment' => $moment,
+			'rules'  => new AllocationInForce(store: $this->store),
+			'naming' => new DelegatedAuthorityCheck(store: $this->store, groups: $this->groups),
+		];
+	}//end contextFor()
+
+	/**
+	 * The authorities the rows give the context's actor now.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    The allocation rows.
+	 * @param array<string, mixed>             $context The lookup context.
+	 *
+	 * @return array<int, array<string, mixed>> The described authorities.
+	 */
+	private function authoritiesIn(array $rows, array $context): array {
+		$held = [];
+		foreach ($rows as $row) {
+			$authority = $this->authorityHeld(row: $row, context: $context);
+			if ($authority !== null) {
+				$held[] = $authority;
 			}
 		}
 
-		return ['readable' => true, 'authorities' => $held];
-	}//end heldBy()
+		return $held;
+	}//end authoritiesIn()
+
+	/**
+	 * The authority one row gives the actor, or null when it gives none now.
+	 *
+	 * @param array<string, mixed> $row     The allocation row.
+	 * @param array<string, mixed> $context The actor, the moment and the two rule objects.
+	 *
+	 * @return array<string, mixed>|null The described authority.
+	 */
+	private function authorityHeld(array $row, array $context): ?array {
+		$acts = $context['rules']->acts(row: $row);
+		if ($acts === [] || $context['naming']->namesActor(row: $row, actor: $context['actor']) === false) {
+			return null;
+		}
+
+		if ($context['rules']->inForce(row: $row, moment: $context['moment']) === false) {
+			return null;
+		}
+
+		return $this->describe(row: $row, acts: $acts, rules: $context['rules']);
+	}//end authorityHeld()
 
 	/**
 	 * The accounts, groups and delegations that cover the act (REQ-DMR-012).
@@ -125,31 +170,44 @@ class AuthorityHolders {
 		$moment = ($moment ?? new DateTimeImmutable());
 		$rules  = new AllocationInForce(store: $this->store);
 		foreach ($rows as $row) {
-			if ($act === '' || $this->holds(row: $row, act: $act, amount: $amount, moment: $moment, rules: $rules) === false) {
-				continue;
-			}
-
-			$answer = $this->addHolder(answer: $answer, row: $row, rules: $rules);
+			$answer = $this->withHolder(answer: $answer, row: $row, query: ['act' => $act, 'amount' => $amount, 'moment' => $moment], rules: $rules);
 		}
 
 		return $answer;
 	}//end holdersOf()
 
 	/**
+	 * The answer with the row added when it covers the act.
+	 *
+	 * @param array{readable: bool, users: array<int, string>, groups: array<int, string>, allocations: array<int, string>} $answer The answer so far.
+	 * @param array<string, mixed> $row   The delegation.
+	 * @param array{act: string, amount: float|null, moment: DateTimeImmutable} $query The act, amount and moment.
+	 * @param AllocationInForce $rules The row rules.
+	 *
+	 * @return array{readable: bool, users: array<int, string>, groups: array<int, string>, allocations: array<int, string>}
+	 */
+	private function withHolder(array $answer, array $row, array $query, AllocationInForce $rules): array {
+		$act = $query['act'];
+		if ($act === '' || $this->holds(row: $row, query: $query, rules: $rules) === false) {
+			return $answer;
+		}
+
+		return $this->addHolder(answer: $answer, row: $row, rules: $rules);
+	}//end withHolder()
+
+	/**
 	 * Whether a row covers the act within its ceiling and is in force.
 	 *
-	 * @param array<string, mixed> $row    The delegation.
-	 * @param string               $act    The act key.
-	 * @param float|null           $amount The amount in euro.
-	 * @param DateTimeImmutable    $moment The moment.
-	 * @param AllocationInForce    $rules  The row rules.
+	 * @param array<string, mixed>                                              $row   The delegation.
+	 * @param array{act: string, amount: float|null, moment: DateTimeImmutable} $query The act key, the amount in euro and the moment.
+	 * @param AllocationInForce                                                 $rules The row rules.
 	 *
 	 * @return bool
 	 */
-	private function holds(array $row, string $act, ?float $amount, DateTimeImmutable $moment, AllocationInForce $rules): bool {
-		return $rules->coversAct(row: $row, act: $act) === true
-			&& $rules->withinCeiling(row: $row, amount: $amount) === true
-			&& $rules->inForce(row: $row, moment: $moment) === true;
+	private function holds(array $row, array $query, AllocationInForce $rules): bool {
+		return $rules->coversAct(row: $row, act: $query['act']) === true
+			&& $rules->withinCeiling(row: $row, amount: $query['amount']) === true
+			&& $rules->inForce(row: $row, moment: $query['moment']) === true;
 	}//end holds()
 
 	/**

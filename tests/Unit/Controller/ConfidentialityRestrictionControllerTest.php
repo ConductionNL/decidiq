@@ -72,12 +72,12 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 		?RestrictedPaperViews $views=null,
 		?IL10N $l10n=null
 	): ConfidentialityRestrictionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => (self::BODY[$key] ?? $default));
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -86,10 +86,10 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 		return new ConfidentialityRestrictionController(
 			request: $request,
 			userSession: $session,
-			imposer: ($imposer ?? $this->createMock(originalClassName: ConfidentialityImposer::class)),
-			lifter: ($lifter ?? $this->createMock(originalClassName: ConfidentialityLifter::class)),
-			ratifier: ($ratifier ?? $this->createMock(originalClassName: ConfidentialityRatifier::class)),
-			views: ($views ?? $this->createMock(originalClassName: RestrictedPaperViews::class)),
+			imposer: ($imposer ?? $this->createMock(type: ConfidentialityImposer::class)),
+			lifter: ($lifter ?? $this->createMock(type: ConfidentialityLifter::class)),
+			ratifier: ($ratifier ?? $this->createMock(type: ConfidentialityRatifier::class)),
+			views: ($views ?? $this->createMock(type: RestrictedPaperViews::class)),
 			l10n: $l10n
 		);
 	}//end controller()
@@ -102,7 +102,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testSignedOutIsUnauthorised(): void {
-		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer = $this->createMock(type: ConfidentialityImposer::class);
 		$imposer->expects($this->never())->method('impose');
 
 		$this->assertSame(401, $this->controller(uid: null, imposer: $imposer)->impose()->getStatus());
@@ -116,13 +116,13 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testImposedIsCreated(): void {
-		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer = $this->createMock(type: ConfidentialityImposer::class);
 		$imposer->expects($this->once())->method('impose')->with(
 			'griffier',
 			['scope' => 'item', 'target' => 'item-1', 'ground' => 'ground-gw', 'imposedBy' => 'body', 'imposedByBody' => 'body-raad']
 		)->willReturn(['restriction' => ['id' => 'r-1', 'lifecycle' => 'imposed'], 'classifier' => 'closed']);
 
-		$ratifier = $this->createMock(originalClassName: ConfidentialityRatifier::class);
+		$ratifier = $this->createMock(type: ConfidentialityRatifier::class);
 		$ratifier->expects($this->once())->method('place')->with(
 			['id' => 'r-1', 'lifecycle' => 'imposed'],
 			['ratifyingBody' => 'body-ab', 'ratificationDeadline' => '2027-01-31']
@@ -144,7 +144,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testARefusalKeepsItsStatus(): void {
-		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer = $this->createMock(type: ConfidentialityImposer::class);
 		$imposer->method('impose')->willThrowException(new ConfidentialityImposeRefusedException(message: 'Only the chair...', status: 403));
 
 		$response = $this->controller(uid: 'member', imposer: $imposer)->impose();
@@ -159,9 +159,9 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalIsTranslated(): void {
-		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer = $this->createMock(type: ConfidentialityImposer::class);
 		$imposer->method('impose')->willThrowException(new ConfidentialityImposeRefusedException(message: 'This restriction is no longer in force.', status: 409));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->expects($this->once())->method('t')->with('This restriction is no longer in force.')->willReturn('Deze geheimhouding is niet meer van kracht.');
 
 		$response = $this->controller(uid: 'member', imposer: $imposer, l10n: $l10n)->impose();
@@ -192,11 +192,11 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public function testLift(): void {
-		$never = $this->createMock(originalClassName: ConfidentialityLifter::class);
+		$never = $this->createMock(type: ConfidentialityLifter::class);
 		$never->expects($this->never())->method('lift');
 		$this->assertSame(401, $this->controller(uid: null, lifter: $never)->lift(id: 'r-1')->getStatus());
 
-		$lifter = $this->createMock(originalClassName: ConfidentialityLifter::class);
+		$lifter = $this->createMock(type: ConfidentialityLifter::class);
 		$lifter->expects($this->once())->method('lift')->with(
 			'griffier',
 			'r-1',
@@ -206,7 +206,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame('reopened', $response->getData()['classifier']);
 
-		$refusing = $this->createMock(originalClassName: ConfidentialityLifter::class);
+		$refusing = $this->createMock(type: ConfidentialityLifter::class);
 		$refusing->method('lift')->willThrowException(new ConfidentialityImposeRefusedException(message: 'Needs ratification', status: 409));
 		$this->assertSame(409, $this->controller(uid: 'griffier', lifter: $refusing)->lift(id: 'r-1')->getStatus());
 	}//end testLift()
@@ -219,18 +219,18 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	public function testRatify(): void {
-		$never = $this->createMock(originalClassName: ConfidentialityRatifier::class);
+		$never = $this->createMock(type: ConfidentialityRatifier::class);
 		$never->expects($this->never())->method('ratify');
 		$this->assertSame(401, $this->controller(uid: null, ratifier: $never)->ratify(id: 'r-1')->getStatus());
 
-		$ratifier = $this->createMock(originalClassName: ConfidentialityRatifier::class);
+		$ratifier = $this->createMock(type: ConfidentialityRatifier::class);
 		$ratifier->expects($this->once())->method('ratify')->with('griffier', 'r-1', ['ratificationDecision' => 'dec-ratify'])
 			->willReturn(['id' => 'r-1', 'lifecycle' => 'ratified']);
 		$response = $this->controller(uid: 'griffier', ratifier: $ratifier)->ratify(id: 'r-1');
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame('ratified', $response->getData()['restriction']['lifecycle']);
 
-		$refusing = $this->createMock(originalClassName: ConfidentialityRatifier::class);
+		$refusing = $this->createMock(type: ConfidentialityRatifier::class);
 		$refusing->method('ratify')->willThrowException(new ConfidentialityImposeRefusedException(message: 'No ratification needed', status: 409));
 		$this->assertSame(409, $this->controller(uid: 'griffier', ratifier: $refusing)->ratify(id: 'r-1')->getStatus());
 	}//end testRatify()
@@ -243,18 +243,18 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	public function testViews(): void {
-		$never = $this->createMock(originalClassName: RestrictedPaperViews::class);
+		$never = $this->createMock(type: RestrictedPaperViews::class);
 		$never->expects($this->never())->method('viewsOf');
 		$this->assertSame(401, $this->controller(uid: null, views: $never)->views(id: 'r-1')->getStatus());
 
-		$views = $this->createMock(originalClassName: RestrictedPaperViews::class);
+		$views = $this->createMock(type: RestrictedPaperViews::class);
 		$views->expects($this->once())->method('viewsOf')->with('griffier', 'r-1')
 			->willReturn([['actor' => 'j.jansen', 'at' => '2026-11-21T10:00:00+01:00', 'document' => 'doc-1', 'agendaItem' => '', 'fileId' => 42]]);
 		$response = $this->controller(uid: 'griffier', views: $views)->views(id: 'r-1');
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame('j.jansen', $response->getData()['views'][0]['actor']);
 
-		$refusing = $this->createMock(originalClassName: RestrictedPaperViews::class);
+		$refusing = $this->createMock(type: RestrictedPaperViews::class);
 		$refusing->method('viewsOf')->willThrowException(new ConfidentialityImposeRefusedException(message: 'Only staff', status: 403));
 		$this->assertSame(403, $this->controller(uid: 'member', views: $refusing)->views(id: 'r-1')->getStatus());
 	}//end testViews()

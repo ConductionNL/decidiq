@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\AccessibilityOverrideLog;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,10 +34,10 @@ use RuntimeException;
 /**
  * One countable record per override, carrying the body the aggregate report splits by.
  *
- * @covers \OCA\Decidiq\Service\AccessibilityOverrideLog
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-005-aggregate-accessibility-report-per-body-and-period
  */
+#[CoversClass(\OCA\Decidiq\Service\AccessibilityOverrideLog::class)]
 class AccessibilityOverrideLogTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objectService;

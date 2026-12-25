@@ -30,14 +30,16 @@ use OCA\Decidiq\Service\PublicationService;
 use OCA\Decidiq\Service\PublicationStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Decidiq\Controller\PublicationController
- * @uses   \OCA\Decidiq\Controller\PublicationSource
  *
  * @spec openspec/specs/public-publication/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Controller\PublicationController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\PublicationSource::class)]
 class PublicationPublishForbiddenTest extends TestCase {
 
 	/**
@@ -50,11 +52,11 @@ class PublicationPublishForbiddenTest extends TestCase {
 	 * @return PublicationController
 	 */
 	private function controller(string $outcome, PublicationService $service, ?string $uid='member'): PublicationController {
-		$guard = $this->createMock(originalClassName: PublicationStaffGuard::class);
+		$guard = $this->createMock(type: PublicationStaffGuard::class);
 		$guard->method('currentUid')->willReturn($uid);
 		$guard->method('checkSource')->willReturn($outcome);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(
 			[
 				['sourceType', '', 'decision'],
@@ -71,7 +73,7 @@ class PublicationPublishForbiddenTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStaffCallerIsRefusedAndNothingIsPublished(): void {
-		$service = $this->createMock(originalClassName: PublicationService::class);
+		$service = $this->createMock(type: PublicationService::class);
 		$service->expects(self::never())->method('publish');
 
 		$response = $this->controller(outcome: PublicationStaffGuard::FORBIDDEN, service: $service)->publish();
@@ -85,7 +87,7 @@ class PublicationPublishForbiddenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnauthenticatedCallerIsRefusedAndNothingIsPublished(): void {
-		$service = $this->createMock(originalClassName: PublicationService::class);
+		$service = $this->createMock(type: PublicationService::class);
 		$service->expects(self::never())->method('publish');
 
 		$response = $this->controller(outcome: PublicationStaffGuard::ALLOWED, service: $service, uid: null)->publish();

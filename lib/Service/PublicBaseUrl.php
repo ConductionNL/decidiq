@@ -79,27 +79,67 @@ final class PublicBaseUrl {
 	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
 	 */
 	public function originOf(string $url): string {
-		$parts = parse_url($url);
-		if ($parts === false || isset($parts['scheme'], $parts['host']) === false) {
+		$parts = self::httpParts(url: $url);
+		if ($parts === null) {
 			return '';
 		}
 
 		$scheme = strtolower($parts['scheme']);
-		if (in_array($scheme, ['http', 'https'], true) === false || $parts['host'] === '') {
-			return '';
+		return $scheme.'://'.strtolower($parts['host']).self::portSuffix(scheme: $scheme, port: $parts['port']);
+	}//end originOf()
+
+	/**
+	 * The parse_url() parts of an absolute http(s) URL, or null for anything else.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return array{scheme: string, host: string, port: int|null}|null The parts, or null.
+	 */
+	private static function httpParts(string $url): ?array {
+		$parts = parse_url($url);
+		if ($parts === false) {
+			return null;
 		}
 
-		$origin = $scheme.'://'.strtolower($parts['host']);
-		$port   = ($parts['port'] ?? null);
+		$http = ['scheme' => ($parts['scheme'] ?? ''), 'host' => ($parts['host'] ?? ''), 'port' => ($parts['port'] ?? null)];
+		if (self::isHttp(parts: $http) === false) {
+			return null;
+		}
+
+		return $http;
+	}//end httpParts()
+
+	/**
+	 * Whether parse_url() parts name an http(s) scheme and a non-empty host.
+	 *
+	 * @param array<string, mixed> $parts The parse_url() parts.
+	 *
+	 * @return bool True when they do.
+	 */
+	private static function isHttp(array $parts): bool {
+		return isset($parts['scheme'], $parts['host']) === true
+			&& in_array(strtolower($parts['scheme']), ['http', 'https'], true) === true
+			&& $parts['host'] !== '';
+	}//end isHttp()
+
+	/**
+	 * The `:port` suffix of an origin, empty for the scheme's default port.
+	 *
+	 * @param string   $scheme The lower-case scheme.
+	 * @param int|null $port   The URL's explicit port, if any.
+	 *
+	 * @return string The suffix.
+	 */
+	private static function portSuffix(string $scheme, ?int $port): string {
 		$default = 443;
 		if ($scheme === 'http') {
 			$default = 80;
 		}
 
 		if ($port !== null && $port !== $default) {
-			$origin .= ':'.$port;
+			return ':'.$port;
 		}
 
-		return $origin;
-	}//end originOf()
+		return '';
+	}//end portSuffix()
 }//end class

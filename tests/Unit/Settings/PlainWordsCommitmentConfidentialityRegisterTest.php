@@ -53,6 +53,30 @@ class PlainWordsCommitmentConfidentialityRegisterTest extends TestCase {
 	}//end testAWorksCouncilRecordsAPromiseFromTheBoard()
 
 	/**
+	 * Scenario: A letter still resolves the commitment it settles. The merged
+	 * letter and term-agenda references point at the renamed schema, which is
+	 * live, and not at the retired toezegging.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/commitment-in-plain-words/spec.md
+	 */
+	public function testALetterStillResolvesTheCommitmentItSettles(): void {
+		$references = [
+			'raadsinformatiebrief' => 'settledCommitment',
+			'termijnagenda-item'   => 'originCommitment',
+		];
+		foreach ($references as $slug => $property) {
+			$ref = MergedRegisterSchema::forSlug(slug: $slug)['properties'][$property]['$ref'];
+			self::assertSame('governance-commitment', $ref, $slug);
+
+			$target = MergedRegisterSchema::forSlug(slug: $ref);
+			self::assertNotSame([], $target, $slug);
+			self::assertNotFalse($target['x-openregister']['active'] ?? true, $slug);
+		}
+	}//end testALetterStillResolvesTheCommitmentItSettles()
+
+	/**
 	 * Scenario: A company restricts a board paper. It fits
 	 * confidentiality-restriction; the geheimhouding schemas are retired.
 	 *

@@ -48,6 +48,8 @@ use Override;
  * Render and file OpenRegister's destruction certificate for a dossier.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+ *
+ * @psalm-api Reached through DestructionCertificateRendererInterface from DossierDispositionController, a routes.php entry point psalm cannot see.
  */
 class DestructionCertificateRenderer implements DestructionCertificateRendererInterface {
 	/**
@@ -99,17 +101,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 		}
 
 		$listUuid = $dossier['destructionList'] ?? null;
-		$certificate = null;
-		if (is_string($listUuid) === true && $listUuid !== '') {
-			$certificate = $this->certificate(listUuid: $listUuid);
-		}
-
-		if ($certificate === null) {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('OpenRegister has no destruction certificate for this dossier yet.'),
-				reason: DossierRefusedException::CERTIFICATE_MISSING
-			);
-		}
+		$certificate = $this->requireCertificate(listUuid: $listUuid);
 
 		$skipped = $this->skipped(list: (array)$this->archive->destructionList(uuid: (string)$listUuid));
 		$markdown = $this->markdown(certificate: $certificate, skipped: $skipped);
@@ -124,6 +116,47 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 			'skipped' => $skipped,
 		];
 
+		return $this->saveDossier(dossier: $dossier, dossierId: $dossierId);
+	}//end render()
+
+	/**
+	 * OpenRegister's certificate for the dossier's destruction list, required.
+	 *
+	 * @param mixed $listUuid The dossier's destructionList value
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws DossierRefusedException When there is no certificate yet
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 */
+	private function requireCertificate(mixed $listUuid): array {
+		$certificate = null;
+		if (is_string($listUuid) === true && $listUuid !== '') {
+			$certificate = $this->certificate(listUuid: $listUuid);
+		}
+
+		if ($certificate === null) {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('OpenRegister has no destruction certificate for this dossier yet.'),
+				reason: DossierRefusedException::CERTIFICATE_MISSING
+			);
+		}
+
+		return $certificate;
+	}//end requireCertificate()
+
+	/**
+	 * Save the dossier (system write) and answer it as stored.
+	 *
+	 * @param array<string, mixed> $dossier   The dossier with its certificate record
+	 * @param string               $dossierId The dossier UUID
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 */
+	private function saveDossier(array $dossier, string $dossierId): array {
 		$saved = $this->objectService->saveObject(
 			object: $dossier,
 			options: (new RegisterOptions())->save(schema: 'archival-dossier', uuid: $dossierId),
@@ -133,7 +166,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 		$stored = $saved->jsonSerialize();
 		unset($stored['@self']);
 		return ['id' => $dossierId] + $stored;
-	}//end render()
+	}//end saveDossier()
 
 	/**
 	 * OpenRegister's certificate for the list.
@@ -225,6 +258,25 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function value(mixed $value): string {
+		if (is_array($value) === true && $this->isScalarList(value: $value) === true) {
+			return implode(', ', array_map('strval', $value));
+		}
+
+		if (is_scalar($value) === true || $value === null) {
+			return self::scalarText(value: $value);
+		}
+
+		return (string)json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+	}//end value()
+
+	/**
+	 * A scalar or null as certificate text; booleans read `true` / `false`.
+	 *
+	 * @param bool|float|int|string|null $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private static function scalarText(bool|float|int|string|null $value): string {
 		if ($value === true) {
 			return 'true';
 		}
@@ -233,16 +285,19 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 			return 'false';
 		}
 
-		if (is_array($value) === true && array_is_list($value) === true && array_filter($value, 'is_scalar') === $value) {
-			return implode(', ', array_map('strval', $value));
-		}
+		return (string)$value;
+	}//end scalarText()
 
-		if (is_scalar($value) === true || $value === null) {
-			return (string)$value;
-		}
-
-		return (string)json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-	}//end value()
+	/**
+	 * Whether a value is a list holding only scalars.
+	 *
+	 * @param array<mixed> $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isScalarList(array $value): bool {
+		return array_is_list($value) === true && array_filter($value, 'is_scalar') === $value;
+	}//end isScalarList()
 
 	/**
 	 * File the rendering with the meeting: a PDF when filinq makes one,

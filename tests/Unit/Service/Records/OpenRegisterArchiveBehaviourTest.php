@@ -27,6 +27,8 @@ namespace OCA\Decidiq\Tests\Unit\Service\Records;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Service\Records\OpenRegisterArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -36,9 +38,8 @@ use RuntimeException;
 
 /**
  * Tests for the OpenRegister archival facade with OpenRegister present.
- *
- * @covers \OCA\Decidiq\Service\Records\OpenRegisterArchive
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\OpenRegisterArchive::class)]
 class OpenRegisterArchiveBehaviourTest extends TestCase {
 
 	private const EDEPOT = 'OCA\OpenRegister\Service\Edepot\EdepotTransferService';
@@ -139,9 +140,8 @@ class OpenRegisterArchiveBehaviourTest extends TestCase {
 	 * @param bool  $expected Whether a transfer is available
 	 *
 	 * @return void
-	 *
-	 * @dataProvider transports
 	 */
+	#[DataProvider('transports')]
 	public function testEachTransportIsJudgedByItsOwnSetting(mixed $config, bool $expected): void {
 		$archive = self::archive(services: [self::EDEPOT => self::edepot(config: $config), self::TRANSFER_LISTS => self::transferLists()]);
 
@@ -423,9 +423,8 @@ class OpenRegisterArchiveBehaviourTest extends TestCase {
 	 * @param bool  $expected      Whether TMLO counts as enabled
 	 *
 	 * @return void
-	 *
-	 * @dataProvider tmloConfigurations
 	 */
+	#[DataProvider('tmloConfigurations')]
 	public function testTmloNeedsALiteralTrue(mixed $configuration, bool $expected): void {
 		$registers = new class($configuration) {
 			/**

@@ -20,15 +20,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ReferenceId;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for reading the id out of a reference.
  *
- * @covers \OCA\Decidiq\Service\ReferenceId
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-backend-service-access
  */
+#[CoversClass(\OCA\Decidiq\Service\ReferenceId::class)]
 class ReferenceIdReferencedIdTest extends TestCase {
 	public function testAStringIsTheId(): void {
 		$this->assertSame('abc', (new ReferenceId())->referencedId('abc'));

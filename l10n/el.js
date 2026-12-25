@@ -5449,7 +5449,13 @@ OC.L10N.register(
         "Unit": "Μονάδα",
         "Public base URL": "Δημόσια βασική διεύθυνση URL",
         "Leave empty to use the address set in Nextcloud.": "Αφήστε το κενό για να χρησιμοποιηθεί η διεύθυνση που έχει οριστεί στο Nextcloud.",
-        "Video call: %s": "Βιντεοκλήση: %s"
+        "Video call: %s": "Βιντεοκλήση: %s",
+        "Cancel meeting": "Ακύρωση συνεδρίασης",
+        "The meeting is cancelled.": "Η συνεδρίαση ακυρώθηκε.",
+        "Absolute majority (more than half of all members)": "Απόλυτη πλειοψηφία (περισσότερα από τα μισά από όλα τα μέλη)",
+        "Eligible voters": "Μέλη με δικαίωμα ψήφου",
+        "Members who could vote when the round opened.": "Μέλη που μπορούσαν να ψηφίσουν όταν άνοιξε ο γύρος.",
+        "There is already an open voting round for this item.": "Υπάρχει ήδη ανοιχτός γύρος ψηφοφορίας για αυτό το θέμα."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -34,19 +34,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Decidiq\Controller\MemberCompetenceController
- * @uses   \OCA\Decidiq\Service\CompetenceConfirmationGuard
- * @uses   \OCA\Decidiq\Service\GovernanceScopeGuard
- * @uses   \OCA\Decidiq\Service\MemberCompetenceService
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
- */
+#[CoversClass(\OCA\Decidiq\Controller\MemberCompetenceController::class)]
+#[UsesClass(\OCA\Decidiq\Service\CompetenceConfirmationGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\GovernanceScopeGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\MemberCompetenceService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 class MemberCompetenceControllerTest extends TestCase {
 
 	private const BOARD = '6a1c0000-0000-4000-8000-000000000001';

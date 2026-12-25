@@ -65,7 +65,17 @@ export function statusBadge(status) {
  * @return {string} The guidance, or '' for an unknown code.
  */
 export function guidanceFor(code) {
-	const guidance = {
+	const guidance = { ...structureGuidance(), ...contentGuidance() }
+	return Object.hasOwn(guidance, code) ? guidance[code] : ''
+}
+
+/**
+ * The guidance for findings about the PDF's structure and metadata.
+ *
+ * @return {Object<string, string>} Finding code → guidance.
+ */
+function structureGuidance() {
+	return {
 		'not-tagged': t(
 			'decidiq',
 			'The PDF has no structure tags, so screen readers cannot follow headings, lists and tables. Export it again from the source document with "tagged PDF" or "accessibility" switched on.',
@@ -82,6 +92,16 @@ export function guidanceFor(code) {
 			'decidiq',
 			'This long document has no bookmarks. Use headings in the source document and export with bookmarks switched on.',
 		),
+	}
+}
+
+/**
+ * The guidance for findings about the PDF's content and whether it can be read.
+ *
+ * @return {Object<string, string>} Finding code → guidance.
+ */
+function contentGuidance() {
+	return {
 		'no-text-layer': t(
 			'decidiq',
 			'This looks like a scanned document without a text layer. Export it again from the source document, or run text recognition (OCR) before uploading.',
@@ -103,7 +123,6 @@ export function guidanceFor(code) {
 			'Only PDF documents are checked. Publish a tagged PDF version of this document where possible.',
 		),
 	}
-	return Object.hasOwn(guidance, code) ? guidance[code] : ''
 }
 
 /**
