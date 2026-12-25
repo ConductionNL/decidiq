@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ConflictDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ConflictDeclaration.
- *
- * @covers \OCA\Decidiq\Service\ConflictDeclaration
  */
+#[CoversClass(\OCA\Decidiq\Service\ConflictDeclaration::class)]
 class ConflictDeclarationTest extends TestCase {
 
 	/**

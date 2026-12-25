@@ -21,16 +21,17 @@ namespace OCA\Decidiq\Tests\Unit\Listener;
 
 use JsonSerializable;
 use OCA\Decidiq\Listener\EntityPayloadReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for reading an event entity's payload.
  *
- * @covers \OCA\Decidiq\Listener\EntityPayloadReader
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class EntityPayloadReaderTest extends TestCase {
 	public function testPrefersTheObjectPayload(): void {
 		$entity = new class implements JsonSerializable {

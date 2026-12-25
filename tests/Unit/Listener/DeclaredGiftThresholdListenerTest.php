@@ -57,7 +57,7 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * @return DeclaredGiftThresholdListener
 	 */
 	private function listener(array $thresholds = [], bool $broken = false): DeclaredGiftThresholdListener {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true) use ($thresholds, $broken): array {
 				self::assertFalse(condition: $_rbac, message: 'the threshold is policy, read whoever saves the gift');
@@ -250,7 +250,7 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConfigurationAnsweredAsARowIsRead(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn([['governanceBody' => 'rvc', 'giftThresholdAmount' => '12.5']]);
 		$listener = new DeclaredGiftThresholdListener(configurations: $objects, logger: new NullLogger());
 

@@ -40,6 +40,8 @@ use Override;
  * Lists the published meetings and decisions, and builds one of each as a record.
  *
  * @spec openspec/specs/portal-contribution/spec.md
+ *
+ * @psalm-api Reached through PublicMeetingRecordsInterface from the portal contribution provider, which psalm cannot see.
  */
 class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 
@@ -120,29 +122,11 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 			return null;
 		}
 
-		$items = array_values(
-			array_filter(
-				(array)($meeting['agendaItems'] ?? []),
-				static fn ($item): bool => is_array($item) === true && trim((string)($item['title'] ?? '')) !== ''
-			)
-		);
-		usort($items, static fn (array $a, array $b): int => ((int)($a['order'] ?? 0) <=> (int)($b['order'] ?? 0)));
-		$rows = array_map(static fn (array $item): array => ['order' => (string)($item['order'] ?? ''), 'item' => (string)$item['title']], $items);
-
-		$time = strtotime((string)($meeting['meetingDate'] ?? ''));
-		$summary = [['label' => $this->l10n->t('Date'), 'value' => $this->date(value: (string)($meeting['meetingDate'] ?? ''))]];
-		if ($time !== false) {
-			$summary[] = ['label' => $this->l10n->t('Time'), 'value' => (string)$this->l10n->l('time', $time, ['width' => 'short'])];
-		}
-
-		if (trim((string)($meeting['location'] ?? '')) !== '') {
-			$summary[] = ['label' => $this->l10n->t('Location'), 'value' => (string)$meeting['location']];
-		}
-
+		$rows   = $this->agendaRows(meeting: $meeting);
 		$record = [
 			'title' => (string)($meeting['title'] ?? ''),
 			'subtitle' => (string)($meeting['bodyName'] ?? ''),
-			'summary' => $summary,
+			'summary' => $this->meetingSummary(meeting: $meeting),
 			'columns' => [
 				['key' => 'order', 'label' => $this->l10n->t('No.')],
 				['key' => 'item', 'label' => $this->l10n->t('Agenda item')],
@@ -155,6 +139,50 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 
 		return $record;
 	}//end meeting()
+
+	/**
+	 * A meeting's titled agenda items as table rows, in agenda order.
+	 *
+	 * @param array<string, mixed> $meeting The meeting payload
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
+	 */
+	private function agendaRows(array $meeting): array {
+		$items = array_values(
+			array_filter(
+				(array)($meeting['agendaItems'] ?? []),
+				static fn ($item): bool => is_array($item) === true && trim((string)($item['title'] ?? '')) !== ''
+			)
+		);
+		usort($items, static fn (array $a, array $b): int => ((int)($a['order'] ?? 0) <=> (int)($b['order'] ?? 0)));
+
+		return array_map(static fn (array $item): array => ['order' => (string)($item['order'] ?? ''), 'item' => (string)$item['title']], $items);
+	}//end agendaRows()
+
+	/**
+	 * A meeting's date, time and location as summary lines.
+	 *
+	 * @param array<string, mixed> $meeting The meeting payload
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
+	 */
+	private function meetingSummary(array $meeting): array {
+		$time    = strtotime((string)($meeting['meetingDate'] ?? ''));
+		$summary = [['label' => $this->l10n->t('Date'), 'value' => $this->date(value: (string)($meeting['meetingDate'] ?? ''))]];
+		if ($time !== false) {
+			$summary[] = ['label' => $this->l10n->t('Time'), 'value' => (string)$this->l10n->l('time', $time, ['width' => 'short'])];
+		}
+
+		if (trim((string)($meeting['location'] ?? '')) !== '') {
+			$summary[] = ['label' => $this->l10n->t('Location'), 'value' => (string)$meeting['location']];
+		}
+
+		return $summary;
+	}//end meetingSummary()
 
 	/**
 	 * The published decisions as `{id, title, subtitle}`, the latest first.
@@ -205,23 +233,43 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 			$summary[] = ['label' => $this->l10n->t('Outcome'), 'value' => $this->l10n->t($outcome)];
 		}
 
-		// The flow always writes totals; all zero means the decision had no vote.
-		$totals = $decision['voteTotals'] ?? null;
-		if (is_array($totals) === true && ((int)($totals['for'] ?? 0) + (int)($totals['against'] ?? 0) + (int)($totals['abstain'] ?? 0)) > 0) {
-			$summary[] = ['label' => $this->l10n->t('For'), 'value' => (string)(int)($totals['for'] ?? 0)];
-			$summary[] = ['label' => $this->l10n->t('Against'), 'value' => (string)(int)($totals['against'] ?? 0)];
-			$summary[] = ['label' => $this->l10n->t('Abstained'), 'value' => (string)(int)($totals['abstain'] ?? 0)];
-		}
-
 		return [
 			'title' => (string)($decision['title'] ?? ''),
 			'subtitle' => (string)($decision['bodyName'] ?? ''),
-			'summary' => $summary,
+			'summary' => array_merge($summary, $this->voteLines(totals: ($decision['voteTotals'] ?? null))),
 			'columns' => [],
 			'rows' => [],
 			'note' => (string)($decision['text'] ?? ''),
 		];
 	}//end decision()
+
+	/**
+	 * The vote totals as summary lines; none when the decision had no vote.
+	 *
+	 * The flow always writes totals, so all zero means there was no vote.
+	 *
+	 * @param mixed $totals The payload's voteTotals
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-002-a-visitor-reads-the-published-decisions-with-their-outcome
+	 */
+	private function voteLines(mixed $totals): array {
+		if (is_array($totals) === false) {
+			return [];
+		}
+
+		$counts = [
+			[$this->l10n->t('For'), (int)($totals['for'] ?? 0)],
+			[$this->l10n->t('Against'), (int)($totals['against'] ?? 0)],
+			[$this->l10n->t('Abstained'), (int)($totals['abstain'] ?? 0)],
+		];
+		if (array_sum(array_column($counts, 1)) <= 0) {
+			return [];
+		}
+
+		return array_map(static fn (array $count): array => ['label' => (string)$count[0], 'value' => (string)$count[1]], $counts);
+	}//end voteLines()
 
 	/**
 	 * The live payloads of one ORI type by id, the latest first: published
@@ -244,24 +292,67 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 		$live = [];
 		foreach ($entities as $entity) {
 			$payload = $entity->jsonSerialize();
-			$id = ($payload['id'] ?? ($payload['@self']['id'] ?? null));
-			if (is_string($id) === false || $id === '' || ($payload['oriType'] ?? null) !== $oriType) {
-				continue;
+			$id = self::liveId(payload: $payload, oriType: $oriType, now: $now);
+			if ($id !== null) {
+				$live[$id] = $payload;
 			}
-
-			$published = strtotime((string)($payload['publicationDate'] ?? ''));
-			$withdrawn = strtotime((string)($payload['depublicationDate'] ?? ''));
-			if ($published === false || $published > $now || ($withdrawn !== false && $withdrawn <= $now)) {
-				continue;
-			}
-
-			$live[$id] = $payload;
 		}
 
 		uasort($live, static fn (array $a, array $b): int => strcmp((string)($b[$dateField] ?? ''), (string)($a[$dateField] ?? '')));
 
 		return $live;
 	}//end published()
+
+	/**
+	 * The id of a payload of this ORI type that is still live, or null when it has none or is not live.
+	 *
+	 * @param array<string, mixed> $payload The publication payload.
+	 * @param string $oriType The ORI type asked for.
+	 * @param int $now The current timestamp.
+	 *
+	 * @return string|null
+	 */
+	private static function liveId(array $payload, string $oriType, int $now): ?string {
+		if (($payload['oriType'] ?? null) !== $oriType || self::isLive(payload: $payload, now: $now) === false) {
+			return null;
+		}
+
+		return self::payloadId(payload: $payload);
+	}//end liveId()
+
+	/**
+	 * The id of a payload, from its own field or its @self block; null when it has none.
+	 *
+	 * @param array<string, mixed> $payload The publication payload.
+	 *
+	 * @return string|null
+	 */
+	private static function payloadId(array $payload): ?string {
+		$id = ($payload['id'] ?? ($payload['@self']['id'] ?? null));
+		if (is_string($id) === false || $id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end payloadId()
+
+	/**
+	 * Whether a payload is published (publicationDate in the past) and not
+	 * withdrawn (no depublicationDate, or one still ahead).
+	 *
+	 * @param array<string, mixed> $payload The payload
+	 * @param int                  $now     The moment to test against
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-pcr-001-a-visitor-finds-the-published-meetings-with-their-agenda
+	 */
+	private static function isLive(array $payload, int $now): bool {
+		$published = strtotime((string)($payload['publicationDate'] ?? ''));
+		$withdrawn = strtotime((string)($payload['depublicationDate'] ?? ''));
+
+		return $published !== false && $published <= $now && ($withdrawn === false || $withdrawn > $now);
+	}//end isLive()
 
 	/**
 	 * A date as the reader reads it ("9 oktober 2026" in Dutch), '' when empty.

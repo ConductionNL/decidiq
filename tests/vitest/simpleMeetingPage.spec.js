@@ -294,6 +294,7 @@ describe('the meeting page in the simple structure', () => {
 			'open',
 			'resume',
 			'close',
+			'cancel',
 		])
 		for (const move of moves) {
 			expect(move.type).toBe('api-call')
@@ -341,10 +342,10 @@ describe('the meeting page in the simple structure', () => {
 		// one would be a step this page offers and a domain can refuse.
 		const workflow = read('lib', 'Service', 'WorkflowService.php')
 		const allowed = workflow.slice(
-			workflow.indexOf('public function isTransitionAllowed('),
-			workflow.indexOf('}//end isTransitionAllowed()'),
+			workflow.indexOf('private static function allowFlagFor('),
+			workflow.indexOf('}//end allowFlagFor()'),
 		)
-		const targets = [...allowed.matchAll(/\$toState === '(\w+)'/g)].map(
+		const targets = [...allowed.matchAll(/'(\w+)' => 'allow\w+'/g)].map(
 			(match) => match[1],
 		)
 		expect(targets).toEqual(['paused', 'adjourned'])

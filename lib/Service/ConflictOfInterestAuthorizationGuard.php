@@ -234,12 +234,29 @@ class ConflictOfInterestAuthorizationGuard {
 			return null;
 		}
 
+		$entity = $this->findAgendaItemOrDecision(agendaItemId: $agendaItemId);
+		if ($entity === null) {
+			return null;
+		}
+
+		return $this->readMeetingLink(agendaItem: (array)$entity->jsonSerialize());
+	}//end resolveMeetingIdFromAgendaItem()
+
+	/**
+	 * Find the agenda item, or the decision a declaration on a motion's page names.
+	 *
+	 * A declaration made on a motion's page names the motion (a Decision) as its
+	 * subject; the motion carries the same `meeting` reference an agenda item
+	 * does (bod-10). Fails closed: a lookup failure returns null.
+	 *
+	 * @param string $agendaItemId UUID of the agenda item or decision
+	 *
+	 * @return object|null The found object
+	 */
+	private function findAgendaItemOrDecision(string $agendaItemId): ?object {
 		try {
 			$entity = $this->objectService->find(id: $agendaItemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 			if ($entity === null) {
-				// A declaration made on a motion's page names the motion (a
-				// Decision) as its subject; the motion carries the same
-				// `meeting` reference an agenda item does (bod-10).
 				$entity = $this->objectService->find(id: $agendaItemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
 			}
 		} catch (Throwable $e) {
@@ -250,12 +267,8 @@ class ConflictOfInterestAuthorizationGuard {
 			return null;
 		}
 
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->readMeetingLink(agendaItem: (array)$entity->jsonSerialize());
-	}//end resolveMeetingIdFromAgendaItem()
+		return $entity;
+	}//end findAgendaItemOrDecision()
 
 	/**
 	 * Read the meeting reference out of a serialised agenda item's flat
@@ -267,20 +280,28 @@ class ConflictOfInterestAuthorizationGuard {
 	 * @return string|null The meeting UUID, or null when not linked
 	 */
 	private function readMeetingLink(array $agendaItem): ?string {
-		$meetingRef = ($agendaItem['meeting'] ?? null);
-		if (is_string($meetingRef) === true && $meetingRef !== '') {
-			return $meetingRef;
-		}
-
-		if (is_array($meetingRef) === true) {
-			$id = ($meetingRef['id'] ?? $meetingRef['uuid'] ?? null);
-			if (is_string($id) === true && $id !== '') {
-				return $id;
-			}
-		}
-
-		return $this->meetingIdFromRelations(agendaItem: $agendaItem);
+		return self::directMeetingRef(ref: ($agendaItem['meeting'] ?? null))
+			?? $this->meetingIdFromRelations(agendaItem: $agendaItem);
 	}//end readMeetingLink()
+
+	/**
+	 * The meeting id of the item's `meeting` field: a uuid string or an `{id|uuid}` object.
+	 *
+	 * @param mixed $ref The field's value.
+	 *
+	 * @return string|null The meeting UUID, or null.
+	 */
+	private static function directMeetingRef(mixed $ref): ?string {
+		if (is_array($ref) === true) {
+			$ref = ($ref['id'] ?? $ref['uuid'] ?? null);
+		}
+
+		if (is_string($ref) === true && $ref !== '') {
+			return $ref;
+		}
+
+		return null;
+	}//end directMeetingRef()
 
 	/**
 	 * Read the meeting reference out of a serialised agenda item's
@@ -292,21 +313,61 @@ class ConflictOfInterestAuthorizationGuard {
 	 * @return string|null The meeting UUID, or null when not linked
 	 */
 	private function meetingIdFromRelations(array $agendaItem): ?string {
-		$relations = ($agendaItem['@self']['relations'] ?? ($agendaItem['relations'] ?? []));
-		if (is_array($relations) === false) {
-			return null;
-		}
-
-		foreach ($relations as $key => $relation) {
-			if (is_array($relation) === true && ($relation['schema'] ?? '') === 'meeting') {
-				return ($relation['id'] ?? null);
-			}
-
-			if (is_string($relation) === true && $key === 'meeting') {
-				return $relation;
+		foreach (self::relationsOf(agendaItem: $agendaItem) as $key => $relation) {
+			if (self::namesMeeting(key: $key, relation: $relation) === true) {
+				return self::idOfRelation(relation: $relation);
 			}
 		}
 
 		return null;
 	}//end meetingIdFromRelations()
+
+	/**
+	 * Whether one relations entry is the meeting link: a schema-tagged list
+	 * entry for `meeting`, or a flat `meeting` => uuid map entry.
+	 *
+	 * @param int|string $key      The entry's key.
+	 * @param mixed      $relation The entry.
+	 *
+	 * @return bool True when the entry points at the meeting.
+	 */
+	private static function namesMeeting(int|string $key, mixed $relation): bool {
+		return (is_array($relation) === true && ($relation['schema'] ?? '') === 'meeting')
+			|| (is_string($relation) === true && $key === 'meeting');
+	}//end namesMeeting()
+
+	/**
+	 * The agenda item's relations structure, or an empty list when it has none.
+	 *
+	 * @param array<string, mixed> $agendaItem The serialised agenda item
+	 *
+	 * @return array<mixed> The relations.
+	 */
+	private static function relationsOf(array $agendaItem): array {
+		$relations = ($agendaItem['@self']['relations'] ?? ($agendaItem['relations'] ?? []));
+		if (is_array($relations) === false) {
+			return [];
+		}
+
+		return $relations;
+	}//end relationsOf()
+
+	/**
+	 * The meeting id a meeting relation carries: the list entry's `id`, or the flat value itself.
+	 *
+	 * @param mixed $relation The meeting relation.
+	 *
+	 * @return string|null The meeting UUID, or null.
+	 */
+	private static function idOfRelation(mixed $relation): ?string {
+		if (is_array($relation) === true) {
+			return ($relation['id'] ?? null);
+		}
+
+		if (is_string($relation) === true) {
+			return $relation;
+		}
+
+		return null;
+	}//end idOfRelation()
 }//end class

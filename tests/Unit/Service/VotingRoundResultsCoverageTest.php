@@ -29,6 +29,7 @@ use OCA\Decidiq\Service\VotingRoundResults;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -37,15 +38,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Show-of-hands attendance checks and missing rounds.
- *
- * @covers \OCA\Decidiq\Service\VotingRoundResults
- * @uses   \OCA\Decidiq\Service\AmendmentOrderService
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
- * @uses   \OCA\Decidiq\Service\SavedObjectNormaliser
- * @uses   \OCA\Decidiq\Service\VotingResultCalculator
- * @uses   \OCA\Decidiq\Service\EffectiveVoteRules
- * @uses   \OCA\Decidiq\Service\VoteTally
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundResults::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentOrderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingResultCalculator::class)]
+#[UsesClass(\OCA\Decidiq\Service\EffectiveVoteRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteTally::class)]
 #[UsesClass(RegisterOptions::class)]
 class VotingRoundResultsCoverageTest extends TestCase {
 

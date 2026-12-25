@@ -689,7 +689,8 @@
         "Transcript": "Transcripziun",
         "Oral question": "Dumonda a bucca",
         "Technical question": "Dumonda tecnica",
-        "Video call: %s": "Clom video: %s"
+        "Video call: %s": "Clom video: %s",
+        "There is already an open voting round for this item.": "Per quest punct datti gia ina runda da votaziun averta."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

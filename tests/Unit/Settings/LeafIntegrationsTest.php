@@ -28,12 +28,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\Decidiq\Service\SettingsService
- * @uses \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- */
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class LeafIntegrationsTest extends TestCase {
 
 	/**

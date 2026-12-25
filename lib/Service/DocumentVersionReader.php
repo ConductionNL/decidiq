@@ -125,12 +125,7 @@ class DocumentVersionReader {
 			throw new MissingObjectException(message: 'Document not found.');
 		}
 
-		try {
-			$object = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (Throwable) {
-			$object = null;
-		}
-
+		$object = $this->findPaperObject(schema: $schema, objectId: $objectId);
 		if ($object === null) {
 			throw new MissingObjectException(message: 'Document not found.');
 		}
@@ -144,6 +139,22 @@ class DocumentVersionReader {
 	}//end paperFile()
 
 	/**
+	 * The object a paper hangs on, or null when it cannot be read.
+	 *
+	 * @param string $schema The schema of the object.
+	 * @param string $objectId The object id.
+	 *
+	 * @return mixed The object, or null.
+	 */
+	private function findPaperObject(string $schema, string $objectId): mixed {
+		try {
+			return $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findPaperObject()
+
+	/**
 	 * The file, when it is in the user's own files and readable, and its
 	 * path there; nulls when it is not there.
 	 *
@@ -155,18 +166,7 @@ class DocumentVersionReader {
 	 * @throws MissingObjectException When it is there but a folder or unreadable.
 	 */
 	private function readableFile(string $userId, int $fileId): array {
-		$node = null;
-		$path = null;
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($userId);
-			$node = $userFolder->getFirstNodeById($fileId);
-			if ($node !== null) {
-				$path = $userFolder->getRelativePath($node->getPath());
-			}
-		} catch (NotFoundException) {
-			$node = null;
-		}
-
+		[$node, $path] = $this->ownFileNode(userId: $userId, fileId: $fileId);
 		if ($node === null) {
 			return [null, ''];
 		}
@@ -179,6 +179,28 @@ class DocumentVersionReader {
 	}//end readableFile()
 
 	/**
+	 * The node with the id in the user's own files and its path there; nulls when it is not there.
+	 *
+	 * @param string $userId The user
+	 * @param int    $fileId The file id
+	 *
+	 * @return array{0: \OCP\Files\Node|null, 1: string|null}
+	 */
+	private function ownFileNode(string $userId, int $fileId): array {
+		try {
+			$userFolder = $this->rootFolder->getUserFolder($userId);
+			$node = $userFolder->getFirstNodeById($fileId);
+			if ($node === null) {
+				return [null, null];
+			}
+
+			return [$node, $userFolder->getRelativePath($node->getPath())];
+		} catch (NotFoundException) {
+			return [null, null];
+		}
+	}//end ownFileNode()
+
+	/**
 	 * How many earlier versions Nextcloud keeps of the file.
 	 *
 	 * Nextcloud stores them beside the owner's files as `<name>.v<mtime>`
@@ -189,30 +211,73 @@ class DocumentVersionReader {
 	 * @return int
 	 */
 	private function storedVersions(File $file): int {
-		$owner = $file->getOwner();
-		$internal = $file->getInternalPath();
-		if ($owner === null || str_starts_with($internal, 'files/') === false) {
+		$path = $this->versionsFolderPath(file: $file);
+		if ($path === '') {
 			return 0;
 		}
 
-		$relative = substr($internal, strlen('files/'));
-		$directory = dirname($relative);
+		$folder = $this->folderAt(path: $path);
+		if ($folder === null) {
+			return 0;
+		}
+
+		return self::countVersions(folder: $folder, name: basename($file->getInternalPath()));
+	}//end storedVersions()
+
+	/**
+	 * Where Nextcloud keeps the earlier versions of a file, or '' when it keeps none.
+	 *
+	 * @param File $file The file
+	 *
+	 * @return string The versions folder path.
+	 */
+	private function versionsFolderPath(File $file): string {
+		$owner = $file->getOwner();
+		$internal = $file->getInternalPath();
+		if ($owner === null || str_starts_with($internal, 'files/') === false) {
+			return '';
+		}
+
+		$directory = dirname(substr($internal, strlen('files/')));
 		$path = '/' . $owner->getUID() . '/files_versions';
 		if ($directory !== '.' && $directory !== '') {
 			$path .= '/' . $directory;
 		}
 
+		return $path;
+	}//end versionsFolderPath()
+
+	/**
+	 * The folder at a path, or null when there is none.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return Folder|null
+	 */
+	private function folderAt(string $path): ?Folder {
 		try {
 			$folder = $this->rootFolder->get($path);
 		} catch (NotFoundException) {
-			return 0;
+			return null;
 		}
 
 		if (($folder instanceof Folder) === false) {
-			return 0;
+			return null;
 		}
 
-		$pattern = '/^' . preg_quote(basename($relative), '/') . '\.v\d+$/';
+		return $folder;
+	}//end folderAt()
+
+	/**
+	 * How many `<name>.v<mtime>` versions a versions folder holds.
+	 *
+	 * @param Folder $folder The versions folder.
+	 * @param string $name   The file's name.
+	 *
+	 * @return int
+	 */
+	private static function countVersions(Folder $folder, string $name): int {
+		$pattern = '/^' . preg_quote($name, '/') . '\.v\d+$/';
 		$count = 0;
 		foreach ($folder->getDirectoryListing() as $node) {
 			if (preg_match($pattern, $node->getName()) === 1) {
@@ -221,5 +286,5 @@ class DocumentVersionReader {
 		}
 
 		return $count;
-	}//end storedVersions()
+	}//end countVersions()
 }//end class

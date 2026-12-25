@@ -28,6 +28,8 @@ use OCA\Decidiq\Service\MeetingFolderService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,10 +39,9 @@ use RuntimeException;
 /**
  * Files being unavailable never fails a meeting: every path answers null and
  * logs, and the read helpers hand back only real files.
- *
- * @covers \OCA\Decidiq\Service\MeetingFolderService
- * @uses   \OCA\Decidiq\Service\MeetingFileTree
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingFolderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingFileTree::class)]
 class MeetingFolderServiceFailureTest extends TestCase {
 
 	/**

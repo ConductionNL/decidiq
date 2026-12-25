@@ -34,6 +34,8 @@ use OCA\Decidiq\Lifecycle\DecisionTransitionGuard;
 use OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,10 +45,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for MotionLifecycleTransitioner.
- *
- * @covers \OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner
- * @uses \OCA\Decidiq\Lifecycle\DecisionTransitionGuard
  */
+#[CoversClass(\OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner::class)]
+#[UsesClass(\OCA\Decidiq\Lifecycle\DecisionTransitionGuard::class)]
 class MotionLifecycleTransitionerTest extends TestCase {
 
 	/**

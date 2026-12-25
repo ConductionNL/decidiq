@@ -24,13 +24,13 @@ namespace OCA\Decidiq\Tests\Unit\Lifecycle;
 
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCA\Decidiq\Lifecycle\UrgencyTriggerGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guard matrix: configured or not, chair, allowed role, other, unresolvable.
- *
- * @covers \OCA\Decidiq\Lifecycle\UrgencyTriggerGuard
  */
+#[CoversClass(\OCA\Decidiq\Lifecycle\UrgencyTriggerGuard::class)]
 class UrgencyTriggerGuardTest extends TestCase {
 
 	/**
@@ -172,4 +172,25 @@ class UrgencyTriggerGuardTest extends TestCase {
 		$this->assertSame(422, $tooLong['status']);
 		$this->assertStringContainsString('urgencyReason', $tooLong['message']);
 	}//end testTheReasonIsRequiredAndBounded()
+
+	/**
+	 * A reason of exactly the maximum length is still accepted.
+	 *
+	 * @return void
+	 */
+	public function testAReasonOfTheMaximumLengthIsAccepted(): void {
+		$guard = $this->guard(hasRole: false);
+
+		$reason = str_repeat('a', UrgencyTriggerGuard::MAX_REASON_LENGTH);
+
+		$refusal = $guard->refusal(
+			policy: self::policy(['chair']),
+			meetingId: 'meet-1',
+			chairUserId: 'burgemeester',
+			userId: 'burgemeester',
+			reason: $reason
+		);
+
+		$this->assertNull($refusal);
+	}//end testAReasonOfTheMaximumLengthIsAccepted()
 }//end class

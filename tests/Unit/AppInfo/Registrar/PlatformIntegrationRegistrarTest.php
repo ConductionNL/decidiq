@@ -35,6 +35,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,12 +44,12 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for PlatformIntegrationRegistrar.
  *
- * @covers \OCA\Decidiq\AppInfo\Registrar\PlatformIntegrationRegistrar
- * @uses   \OCA\Decidiq\Search\DecidiqSearchProvider
- * @uses   \OCA\Decidiq\Dashboard\DecidiqDashboardWidget
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
  */
+#[CoversClass(\OCA\Decidiq\AppInfo\Registrar\PlatformIntegrationRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Search\DecidiqSearchProvider::class)]
+#[UsesClass(\OCA\Decidiq\Dashboard\DecidiqDashboardWidget::class)]
 class PlatformIntegrationRegistrarTest extends TestCase {
 
 	/**

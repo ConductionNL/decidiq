@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Lifecycle;
 
 use OCA\Decidiq\Service\ParticipationLifecycleService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
 
@@ -85,7 +86,6 @@ class LifecycleTransitionShapeTest extends TestCase {
 	/**
 	 * Every declared transition is a `{ from, to }` entry.
 	 *
-	 * @dataProvider registerFileProvider
 	 *
 	 * @param string $file Absolute path of the register file.
 	 *
@@ -93,6 +93,7 @@ class LifecycleTransitionShapeTest extends TestCase {
 	 *
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[DataProvider('registerFileProvider')]
 	public function testEveryDeclaredTransitionHasFromAndTo(string $file): void {
 		$schemas = ($this->load(file: $file)['components']['schemas'] ?? []);
 		self::assertIsArray($schemas, basename($file) . ': components.schemas must be an object');
@@ -140,7 +141,6 @@ class LifecycleTransitionShapeTest extends TestCase {
 	 * edge the PublicConsultation schema declares, or OpenRegister refuses the
 	 * save the service makes after its own check passed.
 	 *
-	 * @dataProvider consultationRegisterProvider
 	 *
 	 * @param string $file Register JSON basename under lib/Settings/.
 	 *
@@ -148,6 +148,7 @@ class LifecycleTransitionShapeTest extends TestCase {
 	 *
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[DataProvider('consultationRegisterProvider')]
 	public function testEveryServiceConsultationEdgeIsDeclared(string $file): void {
 		$register = $this->load(file: (__DIR__ . '/../../../lib/Settings/' . $file));
 		$transitions = ($register['components']['schemas']['PublicConsultation']['x-openregister-lifecycle']['transitions'] ?? []);

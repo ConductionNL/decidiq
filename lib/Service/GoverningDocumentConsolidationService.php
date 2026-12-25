@@ -305,7 +305,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	#[Override]
 	public function publicView(string $documentId, DateTimeImmutable $today): ?array {
 		$document = $this->systemRead(id: $documentId, schema: self::DOCUMENT_SCHEMA);
-		if ($document === null || ($document['isPublic'] ?? false) !== true || ($document['status'] ?? null) === 'lapsed') {
+		if ($document === null || $this->isPublished(document: $document) === false) {
 			return null;
 		}
 
@@ -314,15 +314,55 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 			return null;
 		}
 
+		return $this->publicPayloadOf(document: $document, version: $version);
+	}//end publicView()
+
+	/**
+	 * Whether a document is public and not lapsed.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return bool
+	 */
+	private function isPublished(array $document): bool {
+		if (($document['isPublic'] ?? false) !== true) {
+			return false;
+		}
+
+		return ($document['status'] ?? null) !== 'lapsed';
+	}//end isPublished()
+
+	/**
+	 * The public payload of a document and its version in force.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 * @param array<string, mixed> $version  The version in force.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function publicPayloadOf(array $document, array $version): array {
+		return $this->projection->publicPayload(
+			source: [
+				'document' => $document,
+				'version' => $version,
+				'bodyName' => $this->bodyNameOf(document: $document),
+				'files' => $this->versionFiles(version: $version),
+			]
+		);
+	}//end publicPayloadOf()
+
+	/**
+	 * The name of the body a document belongs to, read without the reader's RBAC.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return string The body's name or title, or ''.
+	 */
+	private function bodyNameOf(array $document): string {
 		$body = $this->systemRead(id: $this->rules->reference(value: ($document['governingBody'] ?? null)), schema: 'governance-body');
 
-		return $this->projection->publicPayload(
-			document: $document,
-			version: $version,
-			bodyName: (string)($body['name'] ?? ($body['title'] ?? '')),
-			files: $this->versionFiles(version: $version)
-		);
-	}//end publicView()
+		return (string)($body['name'] ?? ($body['title'] ?? ''));
+	}//end bodyNameOf()
 
 	/**
 	 * The files attached to a version, read without the reader's RBAC.

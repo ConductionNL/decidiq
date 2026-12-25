@@ -31,13 +31,13 @@ use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCA\Decidiq\Service\RegistrationDeadline;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Controller\SpeakingRequestController
- * @uses   \OCA\Decidiq\Exception\SpeakingRequestRefusedException
- */
+#[CoversClass(\OCA\Decidiq\Controller\SpeakingRequestController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\SpeakingRequestRefusedException::class)]
 final class SpeakingRequestControllerTest extends TestCase {
 
 	private SpeakingRequestServiceInterface&MockObject $service;

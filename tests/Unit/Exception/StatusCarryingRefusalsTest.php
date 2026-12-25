@@ -37,29 +37,29 @@ use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Exception\PlannedAgendaReportException;
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
 use OCA\Decidiq\Exception\TeamsMeetingRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each status-carrying refusal answers with its default status unless told otherwise.
- *
- * @covers \OCA\Decidiq\Exception\ChangeRecommendationRefusedException
- * @covers \OCA\Decidiq\Exception\ConsultationResponseRefusedException
- * @covers \OCA\Decidiq\Exception\PlannedAgendaReportException
- * @covers \OCA\Decidiq\Exception\SpeakingRequestRefusedException
- * @covers \OCA\Decidiq\Exception\TeamsMeetingRefusedException
- * @covers \OCA\Decidiq\Exception\AccessDeniedException
- * @covers \OCA\Decidiq\Exception\CompetenceRefusedException
- * @covers \OCA\Decidiq\Exception\ConfidentialityUnreadableException
- * @covers \OCA\Decidiq\Exception\DecisionCompetenceRefusedException
- * @covers \OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException
- * @covers \OCA\Decidiq\Exception\MissingObjectException
- * @covers \OCA\Decidiq\Exception\MissingRelationException
- * @covers \OCA\Decidiq\Exception\NotFoundException
- * @covers \OCA\Decidiq\Exception\OndermandaatRefusedException
- * @covers \OCA\Decidiq\Exception\ParticipationValidationException
- * @covers \OCA\Decidiq\Exception\ParticipationWindowClosedException
  */
+#[CoversClass(\OCA\Decidiq\Exception\ChangeRecommendationRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ConsultationResponseRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\PlannedAgendaReportException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\SpeakingRequestRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\TeamsMeetingRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\AccessDeniedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\CompetenceRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ConfidentialityUnreadableException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\DecisionCompetenceRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\MissingRelationException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\NotFoundException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\OndermandaatRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ParticipationValidationException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ParticipationWindowClosedException::class)]
 class StatusCarryingRefusalsTest extends TestCase {
 
 	/**

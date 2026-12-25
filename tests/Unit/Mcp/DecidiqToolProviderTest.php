@@ -42,6 +42,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -1203,10 +1204,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider actionItemScopes
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-004
 	 */
+	#[DataProvider('actionItemScopes')]
 	public function testSignedOut_listOpenActionItems_refusesWithoutQuery(string $scope): void {
 		$this->setCurrentUser('');
 		$this->objectService->expects(self::never())->method('findAll');
@@ -1260,10 +1261,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider meetingTools
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-003
 	 */
+	#[DataProvider('meetingTools')]
 	public function testMeetingLookupThrows_returnsInternalError(string $tool, array $args): void {
 		$this->setCurrentUser('alice');
 		$this->objectService->method('find')->willThrowException(new \RuntimeException('register down at db-7'));
@@ -1295,10 +1296,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider meetingTools
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
+	#[DataProvider('meetingTools')]
 	public function testUnknownMeeting_nonAdmin_answersLikeHiddenMeeting(string $tool, array $args): void {
 		$this->setCurrentUser('carol');
 		$hidden = $this->makeObjectEntityMock($this->makeMeeting($this->meetingUuid, 'scheduled', 'alice', ['bob']));
@@ -1325,10 +1326,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider meetingTools
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
+	#[DataProvider('meetingTools')]
 	public function testUnknownMeeting_signedOut_isForbidden(string $tool, array $args): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->groupManager->expects(self::never())->method('isAdmin');

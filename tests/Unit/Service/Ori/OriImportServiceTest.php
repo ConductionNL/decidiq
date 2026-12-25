@@ -16,6 +16,7 @@ namespace OCA\Decidiq\Tests\Unit\Service\Ori;
 use OCA\Decidiq\Service\Ori\OriExportMapper;
 use OCA\Decidiq\Service\Ori\OriImportReport;
 use OCA\Decidiq\Service\Ori\OriImportService;
+use OCA\Decidiq\Service\Ori\OriRecordRefusal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(OriImportService::class)]
 #[UsesClass(OriExportMapper::class)]
 #[UsesClass(OriImportReport::class)]
+#[UsesClass(OriRecordRefusal::class)]
 final class OriImportServiceTest extends TestCase {
 
 	private InMemoryObjects $store;

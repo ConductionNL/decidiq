@@ -28,6 +28,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,10 +75,10 @@ class LiveDecisionGoldenTest extends TestCase {
 	 * @param array|null           $data    The expected body (null: not pinned).
 	 * @param array<int,string>    $reads   The expected parameter read order.
 	 *
-	 * @dataProvider outcomes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('outcomes')]
 	public function testOutcome(array $params, bool $allowed, ?\Exception $failure, int $status, ?array $data, array $reads): void {
 		$seen = [];
 		$request = $this->createMock(IRequest::class);

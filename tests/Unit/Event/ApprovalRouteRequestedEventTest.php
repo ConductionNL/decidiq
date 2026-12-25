@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\ApprovalRouteRequestedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the route request: optional fields default empty and not-default, and the result slots start unanswered (route id reads as empty string, never null).
- *
- * @covers \OCA\Decidiq\Event\ApprovalRouteRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\ApprovalRouteRequestedEvent::class)]
 class ApprovalRouteRequestedEventTest extends TestCase {
 	/**
 	 * Optional request fields default to empty values and a non-default route.

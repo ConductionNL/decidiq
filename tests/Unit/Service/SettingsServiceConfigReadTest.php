@@ -29,16 +29,16 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Decidiq\Service\SettingsService
- * @covers \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Service\RoleGroupMapping
- */
+#[CoversClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[CoversClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\RoleGroupMapping::class)]
 class SettingsServiceConfigReadTest extends TestCase {
 
 	/**
@@ -64,18 +64,18 @@ class SettingsServiceConfigReadTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function service(): SettingsService {
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturn(true);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		return new SettingsService(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			appManager: $appManager,
 			container: $container,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			logger: $this->logger,
 		);
 	}//end service()

@@ -108,16 +108,8 @@ class SelectionCategoryReader {
 	public function forObject(string $schemaKey, array $object): ?array {
 		$schemaRow = $this->forSchema(schemaKey: $schemaKey);
 		$property = $this->overrideProperty(schemaKey: $schemaKey);
-		$own = '';
-		if ($property !== null && is_string($object[$property] ?? null) === true) {
-			$own = $object[$property];
-		}
-
-		$ownRow = null;
-		if ($own !== '' && $own !== ($schemaRow['category'] ?? null)) {
-			$ownRow = $this->row(rows: ($this->settings->mergedRegisterConfig()['components']['selectionLists'] ?? []), category: $own);
-		}
-
+		$own = $this->ownCategory(object: $object, property: $property);
+		$ownRow = $this->overrideRow(own: $own, schemaRow: $schemaRow);
 		if ($ownRow !== null) {
 			return $ownRow + ['overridden' => true];
 		}
@@ -128,6 +120,38 @@ class SelectionCategoryReader {
 
 		return $schemaRow + ['overridden' => false];
 	}//end forObject()
+
+	/**
+	 * The row of an object's own category when it differs from the schema's.
+	 *
+	 * @param string                    $own       The object's own category, '' when none
+	 * @param array<string, mixed>|null $schemaRow The schema's row
+	 *
+	 * @return array{category: string, action: string, retentionYears: int|null, description: string}|null
+	 */
+	private function overrideRow(string $own, ?array $schemaRow): ?array {
+		if ($own === '' || $own === ($schemaRow['category'] ?? null)) {
+			return null;
+		}
+
+		return $this->row(rows: ($this->settings->mergedRegisterConfig()['components']['selectionLists'] ?? []), category: $own);
+	}//end overrideRow()
+
+	/**
+	 * The category an object names itself under the given property, '' when it names none.
+	 *
+	 * @param array<string, mixed> $object   The object
+	 * @param string|null          $property The property that holds the category, if any
+	 *
+	 * @return string
+	 */
+	private function ownCategory(array $object, ?string $property): string {
+		if ($property === null || is_string($object[$property] ?? null) === false) {
+			return '';
+		}
+
+		return $object[$property];
+	}//end ownCategory()
 
 	/**
 	 * The property a schema names for an object's own category, or null when it names none.
@@ -181,28 +205,60 @@ class SelectionCategoryReader {
 		}
 
 		foreach ($rows as $row) {
-			if (is_array($row) === false || (string)($row['category'] ?? '') !== $category) {
-				continue;
+			if ($this->isCategory(row: $row, category: $category) === true) {
+				return $this->shaped(row: $row, category: $category);
 			}
-
-			$action = (string)($row['action'] ?? '');
-			if (in_array($action, [self::KEEP, self::DESTROY], true) === false) {
-				return null;
-			}
-
-			$years = null;
-			if (is_int($row['retentionYears'] ?? null) === true) {
-				$years = $row['retentionYears'];
-			}
-
-			return [
-				'category' => $category,
-				'action' => $action,
-				'retentionYears' => $years,
-				'description' => (string)($row['description'] ?? ''),
-			];
 		}
 
 		return null;
 	}//end row()
+
+	/**
+	 * A matching selection row as the reader's shape, or null for an unknown action.
+	 *
+	 * @param array<mixed> $row      The stored row
+	 * @param string       $category The category it matched
+	 *
+	 * @return array{category: string, action: string, retentionYears: int|null, description: string}|null
+	 */
+	private function shaped(array $row, string $category): ?array {
+		$action = (string)($row['action'] ?? '');
+		if (in_array($action, [self::KEEP, self::DESTROY], true) === false) {
+			return null;
+		}
+
+		return [
+			'category' => $category,
+			'action' => $action,
+			'retentionYears' => $this->yearsOf(row: $row),
+			'description' => (string)($row['description'] ?? ''),
+		];
+	}//end shaped()
+
+	/**
+	 * Whether a stored row is an array for the given category.
+	 *
+	 * @param mixed  $row      The stored row
+	 * @param string $category The category looked for
+	 *
+	 * @return bool True when it matches
+	 */
+	private function isCategory(mixed $row, string $category): bool {
+		return is_array($row) === true && (string)($row['category'] ?? '') === $category;
+	}//end isCategory()
+
+	/**
+	 * The retention in whole years, or null when none is stored.
+	 *
+	 * @param array<mixed> $row The stored row
+	 *
+	 * @return int|null The years
+	 */
+	private function yearsOf(array $row): ?int {
+		if (is_int($row['retentionYears'] ?? null) === true) {
+			return $row['retentionYears'];
+		}
+
+		return null;
+	}//end yearsOf()
 }//end class

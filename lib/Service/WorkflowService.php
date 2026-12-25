@@ -145,11 +145,8 @@ class WorkflowService {
 		$workflow = $this->getDomainWorkflow(domain: $domain, policyOverride: $policyOverride);
 
 		// #313: Evaluate domain-level allow-flags FIRST — these override everything.
-		if ($fromState === 'opened' && $toState === 'paused' && ($workflow['allowPause'] ?? true) === false) {
-			return false;
-		}
-
-		if ($fromState === 'opened' && $toState === 'adjourned' && ($workflow['allowAdjourn'] ?? true) === false) {
+		$flag = self::allowFlagFor(fromState: $fromState, toState: $toState);
+		if ($flag !== null && ($workflow[$flag] ?? true) === false) {
 			return false;
 		}
 
@@ -157,6 +154,22 @@ class WorkflowService {
 		// enforce that the actor holds the chair role via requiresChairAuthorization().
 		return true;
 	}//end isTransitionAllowed()
+
+	/**
+	 * The domain allow-flag that governs a transition out of 'opened', or null when none does.
+	 *
+	 * @param string $fromState The current lifecycle state
+	 * @param string $toState   The target lifecycle state
+	 *
+	 * @return string|null
+	 */
+	private static function allowFlagFor(string $fromState, string $toState): ?string {
+		if ($fromState !== 'opened') {
+			return null;
+		}
+
+		return ['paused' => 'allowPause', 'adjourned' => 'allowAdjourn'][$toState] ?? null;
+	}//end allowFlagFor()
 
 	/**
 	 * Check if quorum is required before transitioning to opened state.

@@ -122,11 +122,7 @@ class MeetingDossierBackfill {
 	 * @return array{id: string, meeting: string}
 	 */
 	private static function pair(mixed $row): array {
-		$uuid = '';
-		if (is_object($row) === true && method_exists($row, 'getUuid') === true) {
-			$uuid = (string)$row->getUuid();
-		}
-
+		$uuid = self::uuidOf(row: $row);
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
 		}
@@ -135,15 +131,56 @@ class MeetingDossierBackfill {
 			return ['id' => '', 'meeting' => ''];
 		}
 
-		if ($uuid === '') {
-			$uuid = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+		return [
+			'id'      => self::idFrom(row: $row, uuid: $uuid),
+			'meeting' => self::meetingFrom(row: $row),
+		];
+	}//end pair()
+
+	/**
+	 * The uuid an entity row carries itself, or an empty string.
+	 *
+	 * @param mixed $row The row
+	 *
+	 * @return string The uuid
+	 */
+	private static function uuidOf(mixed $row): string {
+		if (is_object($row) === true && method_exists($row, 'getUuid') === true) {
+			return (string)$row->getUuid();
 		}
 
+		return '';
+	}//end uuidOf()
+
+	/**
+	 * The row id: the entity uuid, else the array id, else the @self id.
+	 *
+	 * @param array<mixed> $row  The serialised row
+	 * @param string       $uuid The entity uuid, may be empty
+	 *
+	 * @return string The id
+	 */
+	private static function idFrom(array $row, string $uuid): string {
+		if ($uuid !== '') {
+			return $uuid;
+		}
+
+		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+	}//end idFrom()
+
+	/**
+	 * The meeting reference when it is a string, else an empty string.
+	 *
+	 * @param array<mixed> $row The serialised row
+	 *
+	 * @return string The meeting reference
+	 */
+	private static function meetingFrom(array $row): string {
 		$meeting = ($row['meeting'] ?? '');
 		if (is_string($meeting) === false) {
-			$meeting = '';
+			return '';
 		}
 
-		return ['id' => $uuid, 'meeting' => $meeting];
-	}//end pair()
+		return $meeting;
+	}//end meetingFrom()
 }//end class

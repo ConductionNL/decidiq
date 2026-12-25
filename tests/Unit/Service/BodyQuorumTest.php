@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\BodyQuorum;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The quorum a meeting needs.
- *
- * @covers \OCA\Decidiq\Service\BodyQuorum
  */
+#[CoversClass(\OCA\Decidiq\Service\BodyQuorum::class)]
 class BodyQuorumTest extends TestCase {
 
 	/**
@@ -48,4 +48,17 @@ class BodyQuorumTest extends TestCase {
 		self::assertSame(expected: 0, actual: $quorum->threshold(meeting: [], body: [], memberCount: 37));
 		self::assertSame(expected: 0, actual: $quorum->threshold(meeting: [], body: ['quorumRule' => 'majority'], memberCount: 0));
 	}//end testTheThresholdFollowsTheRule()
+
+	/**
+	 * An explicit count of one is a count, and a negative or non-numeric one is not.
+	 *
+	 * @return void
+	 */
+	public function testAnExplicitCountOfOneIsHonoured(): void {
+		$quorum = new BodyQuorum();
+
+		self::assertSame(expected: 1, actual: $quorum->threshold(meeting: ['quorumRequired' => 1], body: ['quorum' => 20], memberCount: 37));
+		self::assertSame(expected: 20, actual: $quorum->threshold(meeting: ['quorumRequired' => 'many'], body: ['quorum' => 20], memberCount: 37));
+		self::assertSame(expected: 20, actual: $quorum->threshold(meeting: ['quorumRequired' => -3], body: ['quorum' => 20], memberCount: 37));
+	}//end testAnExplicitCountOfOneIsHonoured()
 }//end class

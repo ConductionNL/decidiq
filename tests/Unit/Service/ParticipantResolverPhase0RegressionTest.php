@@ -140,13 +140,19 @@ class ParticipantResolverPhase0RegressionTest extends TestCase {
 					$this->entity(['id' => 'p1', 'relations' => [['schema' => 'governance-body', 'id' => $bodyId]]]),
 					// Presence-only match leak: relates to a DIFFERENT body — must be dropped.
 					$this->entity(['id' => 'p2', 'relations' => [['schema' => 'governance-body', 'id' => 'gb-other']]]),
+					// A flat id, and a relation object without a schema, both count.
+					$this->entity(['id' => 'p3', 'relations' => ['governanceBody' => $bodyId]]),
+					$this->entity(['id' => 'p4', 'relations' => [['id' => $bodyId]]]),
+					// Another body's flat id, a relation of another schema, and a number do not.
+					$this->entity(['id' => 'p5', 'relations' => ['governanceBody' => 'gb-other', 'x' => 7]]),
+					$this->entity(['id' => 'p6', 'relations' => [['schema' => 'meeting', 'id' => $bodyId]]]),
 				]
 			);
 
 		$participants = $this->resolver->resolveMeetingParticipants(meetingId: $meetingId);
 
 		$ids = array_column($participants, 'id');
-		$this->assertSame(['p1'], $ids);
+		$this->assertSame(['p1', 'p3', 'p4'], $ids);
 
 	}//end testResolveMeetingParticipantsIdScopesByGovernanceBody()
 

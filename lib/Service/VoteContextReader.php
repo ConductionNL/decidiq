@@ -67,13 +67,7 @@ class VoteContextReader {
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
 	public function memberOf(array $vote): ?string {
-		$found = [];
-		foreach ($this->relationsOf(object: $vote) as $relation) {
-			if (($relation['schema'] ?? '') === 'participant' && is_string($relation['id'] ?? null) === true) {
-				$found[(string)($relation['type'] ?? 'participant')] = $relation['id'];
-			}
-		}
-
+		$found  = $this->participantLinks(vote: $vote);
 		$member = ($found['delegator'] ?? ($found['participant'] ?? ($vote['participant'] ?? null)));
 		if (is_string($member) === true && $member !== '') {
 			return $member;
@@ -81,6 +75,24 @@ class VoteContextReader {
 
 		return null;
 	}//end memberOf()
+
+	/**
+	 * The vote's participant relation ids keyed by relation type (`participant`, `delegator`).
+	 *
+	 * @param array<string, mixed> $vote The vote.
+	 *
+	 * @return array<string, string> The ids by type.
+	 */
+	private function participantLinks(array $vote): array {
+		$found = [];
+		foreach ($this->relationsOf(object: $vote) as $relation) {
+			if (($relation['schema'] ?? '') === 'participant' && is_string($relation['id'] ?? null) === true) {
+				$found[(string)($relation['type'] ?? 'participant')] = $relation['id'];
+			}
+		}
+
+		return $found;
+	}//end participantLinks()
 
 	/**
 	 * The round a ballot was cast in.
@@ -92,14 +104,8 @@ class VoteContextReader {
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
 	public function roundOf(array $vote): ?array {
-		$roundId = ($vote['votingRound'] ?? null);
-		foreach ($this->relationsOf(object: $vote) as $relation) {
-			if (($relation['schema'] ?? '') === 'voting-round' && is_string($relation['id'] ?? null) === true) {
-				$roundId = $relation['id'];
-			}
-		}
-
-		if (is_string($roundId) === false || $roundId === '') {
+		$roundId = $this->roundIdOf(vote: $vote);
+		if ($roundId === '') {
 			return null;
 		}
 
@@ -110,6 +116,28 @@ class VoteContextReader {
 
 		return [$roundId, $round];
 	}//end roundOf()
+
+	/**
+	 * The vote's voting-round id: the last voting-round relation, else the flat field; '' when none.
+	 *
+	 * @param array<string, mixed> $vote The vote.
+	 *
+	 * @return string The round id, or ''.
+	 */
+	private function roundIdOf(array $vote): string {
+		$roundId = ($vote['votingRound'] ?? null);
+		foreach ($this->relationsOf(object: $vote) as $relation) {
+			if (($relation['schema'] ?? '') === 'voting-round' && is_string($relation['id'] ?? null) === true) {
+				$roundId = $relation['id'];
+			}
+		}
+
+		if (is_string($roundId) === false) {
+			return '';
+		}
+
+		return $roundId;
+	}//end roundIdOf()
 
 	/**
 	 * The decision a round resolves, through its decision stage.
@@ -147,12 +175,9 @@ class VoteContextReader {
 	 * @return array<string, mixed>|null
 	 */
 	private function stageOf(string $roundId, array $round): ?array {
-		$stageId = ($round['decisionStage'] ?? null);
-		if (is_string($stageId) === true && $stageId !== '') {
-			$stage = $this->object(schema: 'decision-stage', id: $stageId);
-			if ($stage !== null) {
-				return $stage;
-			}
+		$declared = $this->declaredStage(round: $round);
+		if ($declared !== null) {
+			return $declared;
 		}
 
 		$stages = $this->objectService->findAll(
@@ -166,6 +191,22 @@ class VoteContextReader {
 
 		return $stages[0]->jsonSerialize();
 	}//end stageOf()
+
+	/**
+	 * The stage a round names itself, when it names one that exists.
+	 *
+	 * @param array<string, mixed> $round The round
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function declaredStage(array $round): ?array {
+		$stageId = ($round['decisionStage'] ?? null);
+		if (is_string($stageId) === true && $stageId !== '') {
+			return $this->object(schema: 'decision-stage', id: $stageId);
+		}
+
+		return null;
+	}//end declaredStage()
 
 	/**
 	 * The body that voted in a round: the body of the decision's meeting, else
@@ -209,13 +250,23 @@ class VoteContextReader {
 			return null;
 		}
 
-		$body = ($this->object(schema: 'meeting', id: $meetingId)['governanceBody'] ?? null);
-		if (is_string($body) === true && $body !== '') {
-			return $body;
+		return $this->nonEmptyString(value: ($this->object(schema: 'meeting', id: $meetingId)['governanceBody'] ?? null));
+	}//end bodyOf()
+
+	/**
+	 * The value when it is a non-empty string, otherwise null.
+	 *
+	 * @param mixed $value Any value
+	 *
+	 * @return string|null The string, or null
+	 */
+	private function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
 		return null;
-	}//end bodyOf()
+	}//end nonEmptyString()
 
 	/**
 	 * An object by id, read once per request and without the caller's RBAC.

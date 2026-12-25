@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -49,10 +50,9 @@ use Throwable;
 
 /**
  * Golden test for MotionCoauthorController and MotionCoauthorService.
- *
- * @covers \OCA\Decidiq\Controller\MotionCoauthorController
- * @covers \OCA\Decidiq\Service\MotionCoauthorService
  */
+#[CoversClass(\OCA\Decidiq\Controller\MotionCoauthorController::class)]
+#[CoversClass(\OCA\Decidiq\Service\MotionCoauthorService::class)]
 class MotionCoauthorGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/motion-coauthor-golden.json';
