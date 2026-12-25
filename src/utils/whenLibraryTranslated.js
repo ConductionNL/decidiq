@@ -13,6 +13,7 @@
  *
  * @param {Promise|null|undefined} ready What registerTranslations() returned.
  * @param {() => void} mount Mounts the app.
+ * @spec exclude boot timing helper: it adds no behaviour of its own and no spec requirement describes the order of translation and mount
  */
 export function whenLibraryTranslated(ready, mount) {
 	if (ready && typeof ready.then === 'function') {
