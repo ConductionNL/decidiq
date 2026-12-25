@@ -155,8 +155,8 @@ final class StepDownSchedule {
 	/**
 	 * The line of a position hold.
 	 *
-	 * @param array<string, mixed>                               $hold    The position hold.
-	 * @param array<string, array<string, array<string, mixed>>> $lookups Memberships, persons and position types by id.
+	 * @param array<string, mixed>                                   $hold    The position hold.
+	 * @param array<string, array<int|string, array<string, mixed>>> $lookups Memberships, persons and position types by id.
 	 *
 	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
@@ -235,8 +235,8 @@ final class StepDownSchedule {
 	/**
 	 * The line of a membership.
 	 *
-	 * @param array<string, mixed>                $membership  The membership.
-	 * @param array<string, array<string, mixed>> $personsById People by id.
+	 * @param array<string, mixed>                    $membership  The membership.
+	 * @param array<int|string, array<string, mixed>> $personsById People by id.
 	 *
 	 * @return array<string, mixed>
 	 */
