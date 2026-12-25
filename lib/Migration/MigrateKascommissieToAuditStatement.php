@@ -97,35 +97,12 @@ class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 		}
 
 		foreach ($sources as $source) {
-			$identity = $this->identityOf(objectService: $objectService, source: $source);
-			if ($identity === null) {
-				$skipped++;
-				continue;
-			}
-
-			[$bodyRef, $year] = $identity;
-			if (($existingBodies[$bodyRef . '|' . $year] ?? false) === true) {
-				$skipped++;
-				continue;
-			}
-
-			try {
-				$objectService->setRegister(self::REGISTER);
-				$objectService->setSchema(self::TARGET_SCHEMA);
-				$objectService->saveObject(
-					object: $this->mapStatement(body: $bodyRef, source: $source),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
-				);
-				$existingBodies[$bodyRef . '|' . $year] = true;
+			if ($this->migrateOne(objectService: $objectService, output: $output, existingBodies: $existingBodies, source: $source) === true) {
 				$migrated++;
-			} catch (Throwable $e) {
-				$skipped++;
-				$output->warning('Failed to migrate a kascommissie verklaring: ' . $e->getMessage());
-				$this->logger->warning(
-					'Decidiq: AuditStatement migration failed for one row',
-					['error' => $e->getMessage(), 'governanceBody' => $bodyRef]
-				);
-			}//end try
+				continue;
+			}
+
+			$skipped++;
 		}//end foreach
 
 		$output->info(
@@ -133,6 +110,49 @@ class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Copy one source row unless it has no identity or was already carried across.
+	 *
+	 * @param object              $objectService  The OR ObjectService.
+	 * @param IOutput             $output         Progress reporting.
+	 * @param array<string, bool> $existingBodies Index of migrated body and year pairs, updated on success.
+	 * @param array<string, mixed> $source        The legacy row.
+	 *
+	 * @return bool True when the row was migrated, false when it was skipped.
+	 *
+	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 */
+	private function migrateOne(object $objectService, IOutput $output, array &$existingBodies, array $source): bool {
+		$identity = $this->identityOf(objectService: $objectService, source: $source);
+		if ($identity === null) {
+			return false;
+		}
+
+		[$bodyRef, $year] = $identity;
+		if (($existingBodies[$bodyRef . '|' . $year] ?? false) === true) {
+			return false;
+		}
+
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TARGET_SCHEMA);
+			$objectService->saveObject(
+				object: $this->mapStatement(body: $bodyRef, source: $source),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+			);
+			$existingBodies[$bodyRef . '|' . $year] = true;
+			return true;
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a kascommissie verklaring: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: AuditStatement migration failed for one row',
+				['error' => $e->getMessage(), 'governanceBody' => $bodyRef]
+			);
+			return false;
+		}//end try
+
+	}//end migrateOne()
 
 	/**
 	 * A source row's identity: its resolved body and financial year, or null
