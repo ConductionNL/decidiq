@@ -37,14 +37,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Over the statuten chain of the design: v1 sealed 1990-05-01 and replaced, v2 in effect from 2022-01-01.
  */
 #[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
-#[UsesClass(GoverningDocumentProjection::class)]
-#[UsesClass(GoverningDocumentRules::class)]
+#[CoversClass(GoverningDocumentProjection::class)]
+#[CoversClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceTest extends TestCase {
 
 	private const DOC = 'statuten-vng';

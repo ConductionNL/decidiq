@@ -443,6 +443,37 @@ class VotingServiceTest extends TestCase {
 	}//end testOpenVotingRoundBlocksOnQuorumFailure()
 
 	/**
+	 * With quorum present the round opens, is stamped open now and records that quorum was there;
+	 * opened without a deadline it stays open and nothing else, no calendar event, is written.
+	 *
+	 * @spec openspec/specs/voting-round-management/spec.md#requirement-req-vrm-002-quorum-is-verified-before-a-votinground-can-be-opened
+	 *
+	 * @return void
+	 */
+	public function testOpenVotingRoundWithQuorumOpensAndRecordsIt(): void {
+		$service = $this->buildService(
+			self::meeting(2),
+			[
+				['id' => 'p-a', 'displayName' => 'A', 'leftAt' => null],
+				['id' => 'p-b', 'displayName' => 'B', 'leftAt' => null],
+				['id' => 'p-c', 'displayName' => 'C', 'leftAt' => null],
+			]
+		);
+		$this->motionService->expects($this->once())->method('transitionLifecycle');
+
+		$before = new \DateTimeImmutable('-1 minute');
+		$this->openRoundOn($service, 'motion-uuid', 'meeting-uuid', 'for-against-abstain', false, null);
+
+		$rounds = array_values(array_filter((array)$this->saves, static fn (array $save): bool => $save['schema'] === 'voting-round'));
+		self::assertCount(1, $rounds, 'Exactly one voting round is written');
+		self::assertTrue($rounds[0]['object']['quorumWith'], 'The round records that quorum was present');
+		self::assertGreaterThanOrEqual($before, new \DateTimeImmutable($rounds[0]['object']['openedAt']));
+		self::assertArrayNotHasKey('closedAt', array_filter($rounds[0]['object'], static fn ($value): bool => $value !== null));
+		self::assertSame(['voting-round'], array_values(array_unique(array_column((array)$this->saves, 'schema'))), 'Without a deadline nothing but the round is written: no calendar event');
+
+	}//end testOpenVotingRoundWithQuorumOpensAndRecordsIt()
+
+	/**
 	 * Test that castVote overwrites an existing vote (duplicate update).
 	 *
 	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5

@@ -174,10 +174,12 @@ class VotingRoundOpener {
 		// fanned out to each participant's active absence delegate.
 		$this->notifier->announce(
 			round: $result,
-			motionId: $request->motionId,
-			meetingId: $request->meetingId,
-			closedAt: $request->closedAt(),
-			subjectType: $request->rules()->subjectType
+			subject: [
+				'motionId'    => $request->motionId,
+				'meetingId'   => $request->meetingId,
+				'closedAt'    => $request->closedAt(),
+				'subjectType' => $request->rules()->subjectType,
+			]
 		);
 
 		return $result;
@@ -224,9 +226,11 @@ class VotingRoundOpener {
 
 		return $this->preflight->resolveRules(
 			governanceBodyId: $bodyId,
-			voteThreshold: ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
-			abstentionHandling: $roundRules->abstentionHandling,
-			tieBreakRule: $roundRules->tieBreakRule,
+			given: [
+				'voteThreshold'      => ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
+				'abstentionHandling' => $roundRules->abstentionHandling,
+				'tieBreakRule'       => $roundRules->tieBreakRule,
+			],
 			subjectType: $roundRules->subjectType
 		);
 	}//end resolveRoundRules()
@@ -279,17 +283,10 @@ class VotingRoundOpener {
 		$meetingId = $request->meetingId;
 		$group = $this->writer->groupParticipants(request: $request, governanceBodyId: $request->rules()->governanceBodyId);
 		$presetIds = $this->presetIdsFor(request: $request, group: $group);
+		$resolution['presets'] = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$resolution['eligibleVoters'] = $this->ruleSource->eligibleVoters(meetingId: $meetingId, resolution: $resolution);
 
-		return $this->writer->save(
-			resolution: [
-				'rules' => $resolution['rules'],
-				'quorumWith' => $resolution['quorumWith'],
-				'presets' => $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds),
-				'options' => $resolution['options'],
-			],
-			request: $request,
-			excludedGroupMembers: ($group['excluded'] ?? [])
-		);
+		return $this->writer->save(resolution: $resolution, request: $request, excludedGroupMembers: ($group['excluded'] ?? []));
 	}//end saveRound()
 
 	/**

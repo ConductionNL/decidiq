@@ -42,6 +42,9 @@ Each entry MUST drop its `component` field (renderer dispatches on
 - THEN it MUST return `{ valid: true, errors: [] }`
 
 #### Scenario: Migrated index has no component field
+
+@e2e exclude a manifest shape with no screen of its own; proven by tests/vitest/manifestPageDispatch.spec.js (no index page, in src/manifest.json or after the manifest.d fragments, names a component) (vitest)
+
 - GIVEN any of the eight migrated index pages
 - WHEN inspecting its manifest entry
 - THEN the entry MUST NOT include a `component` field
@@ -102,6 +105,9 @@ MUST keep its `component` field intact (referencing
 - AND the two ids MUST be `LiveMeeting` and `Settings`
 
 #### Scenario: LiveMeeting still points at LiveMeetingView
+
+@e2e exclude a manifest shape with no screen of its own; proven by tests/vitest/manifestPageDispatch.spec.js (LiveMeeting is a custom page with component LiveMeetingView, which src/registry.js loads from views/LiveMeeting.vue) (vitest)
+
 - GIVEN the `LiveMeeting` page entry
 - WHEN inspecting its `component` field
 - THEN it MUST equal `"LiveMeetingView"`
@@ -146,6 +152,9 @@ re-routed. Only `type`, `config`, and `component` change.
 runnable from the repo with `node tests/validate-manifest.js`.
 
 #### Scenario: Validator script exits 0
+
+@e2e exclude a build-time check with no screen; proven by tests/vitest/manifestPageDispatch.spec.js (node tests/validate-manifest.js exits 0 and reports PASS) (vitest)
+
 - GIVEN the migrated `src/manifest.json`
 - AND the schema bundle from the lib's v1.1.0 release
 - WHEN running `node tests/validate-manifest.js`

@@ -145,7 +145,7 @@ class ReactionIntakeServiceCoverageTest extends TestCase {
 		$this->objects->method('saveObject')->willReturnCallback(fn (array $object): ObjectEntity => $this->entity(data: $object));
 
 		$before   = time();
-		$reaction = $this->service->importReaction(consultationId: 'c-1', body: 'Goed plan', sourceKey: 'forms:1:2', submitter: null, submittedAt: 0);
+		$reaction = $this->service->importReaction(consultationId: 'c-1', body: 'Goed plan', origin: ['sourceKey' => 'forms:1:2', 'submitter' => null, 'submittedAt' => 0]);
 
 		self::assertGreaterThanOrEqual(minimum: $before, actual: strtotime($reaction['submittedAt']));
 		self::assertSame(

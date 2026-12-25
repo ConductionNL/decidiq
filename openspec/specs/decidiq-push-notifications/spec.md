@@ -126,8 +126,11 @@ notification rules.
 
 #### Scenario: Existing decision rules are preserved
 
+@e2e exclude a declared notification rule, not a page; proven by tests/Unit/Settings/PushNotificationRulesRegisterTest.php (testTheEarlierDecisionRulesStayBesideTheVoteRequest: the earlier rules keep their triggers beside voteRequested; outcomeEmitted is now the three outcome rules) (phpunit)
+
 - GIVEN the Decision schema already declares `decisionProposed`, `decisionRecorded`,
-  `decisionSuperseded`, `decisionRepealed`, and `outcomeEmitted`
+  `decisionSuperseded`, `decisionRepealed`, and the outcome rules (`outcomeEmitted` since split into
+  `outcomeDecided`, `outcomeEnacted` and `outcomeWithdrawn`)
 - WHEN `voteRequested` is added
-- THEN all six rules coexist in the Decision `x-openregister-notifications` block and the five
+- THEN all the rules coexist in the Decision `x-openregister-notifications` block and the
   pre-existing rules are unchanged

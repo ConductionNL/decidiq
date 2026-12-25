@@ -35,8 +35,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
 #[UsesClass(\OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException::class)]
-#[UsesClass(GoverningDocumentProjection::class)]
-#[UsesClass(GoverningDocumentRules::class)]
+#[CoversClass(GoverningDocumentProjection::class)]
+#[CoversClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 
 	/**

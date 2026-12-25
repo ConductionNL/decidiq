@@ -184,6 +184,23 @@ class ConfidentialityRegisterTest extends TestCase {
 			self::assertContains(needle: $article, haystack: $legacy);
 		}
 
+		// Every Gemeentewet ground shows the current citation beside its legacy label.
+		$gemeentewet = array_filter($grounds, static fn (array $ground): bool => $ground['category'] === 'municipalities-act');
+		self::assertNotEmpty(actual: $gemeentewet);
+		foreach ($gemeentewet as $ground) {
+			self::assertSame(expected: 'Gemeentewet art. 87-89', actual: $ground['citation'], message: $ground['slug']);
+			self::assertStringStartsWith(prefix: 'voorheen art. ', string: $ground['legacyCitation'], message: $ground['slug']);
+		}
+
+		// Woo art. 5.1 grounds exist in both the absolute and the relative category.
+		foreach (['woo-absolute', 'woo-relative'] as $category) {
+			$woo = array_filter($grounds, static fn (array $ground): bool => $ground['category'] === $category);
+			self::assertNotEmpty(actual: $woo, message: $category);
+			foreach ($woo as $ground) {
+				self::assertStringStartsWith(prefix: 'Woo art. 5.1', string: $ground['citation'], message: $ground['slug']);
+			}
+		}
+
 		$categories = array_column($grounds, 'category');
 		foreach (['woo-absolute', 'woo-relative', 'other'] as $category) {
 			self::assertContains(needle: $category, haystack: $categories);

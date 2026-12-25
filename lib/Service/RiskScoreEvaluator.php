@@ -69,6 +69,26 @@ final class RiskScoreEvaluator {
 			return null;
 		}
 
+		[$score, $basis] = self::scoreRules(rules: $rules, subject: $subject);
+
+		return [
+			'score' => $score,
+			'band'  => $this->bandFor(bands: self::listOf(expression: $expression, key: 'bands'), score: $score),
+			'basis' => $basis,
+		];
+	}//end evaluate()
+
+	/**
+	 * Sum the points of every rule that matches the subject, keeping the matching rules as the basis.
+	 *
+	 * @param array<int|string, mixed> $rules   The declared rules.
+	 * @param array<string, mixed>     $subject The values the rules read.
+	 *
+	 * @return array{0: float|int, 1: array<int, array{property: string, value: string, points: float|int}>} The score and basis.
+	 *
+	 * @throws InvalidArgumentException When a rule is malformed.
+	 */
+	private static function scoreRules(array $rules, array $subject): array {
 		$score = 0;
 		$basis = [];
 		foreach ($rules as $index => $rule) {
@@ -82,12 +102,8 @@ final class RiskScoreEvaluator {
 			$basis[] = ['property' => $checked['property'], 'value' => self::asText(value: $value), 'points' => $checked['points']];
 		}
 
-		return [
-			'score' => $score,
-			'band'  => $this->bandFor(bands: self::listOf(expression: $expression, key: 'bands'), score: $score),
-			'basis' => $basis,
-		];
-	}//end evaluate()
+		return [$score, $basis];
+	}//end scoreRules()
 
 	/**
 	 * The properties an expression reads, in declared order without repeats.

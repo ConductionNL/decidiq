@@ -48,7 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
 #[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 #[UsesClass(\OCA\Decidiq\Service\FullExportRun::class)]
-#[UsesClass(FullExportStore::class)]
+#[CoversClass(FullExportStore::class)]
 class FullExportServiceCoverageTest extends TestCase {
 
 	/**

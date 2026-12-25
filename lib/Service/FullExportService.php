@@ -363,22 +363,23 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			$this->addObjectFiles(zip: $zip, fileService: $fileService, slug: $slug, objectId: $objectId, manifest: $manifest);
+			$this->addObjectFiles(
+				bundle: ['zip' => $zip, 'fileService' => $fileService, 'slug' => $slug, 'objectId' => $objectId],
+				manifest: $manifest
+			);
 		}
 	}//end addFiles()
 
 	/**
 	 * Add the files of one object to the archive; a failure is logged and listed as missing.
 	 *
-	 * @param ZipArchive          $zip         The archive.
-	 * @param object              $fileService OpenRegister's FileService.
-	 * @param string              $slug        The schema slug.
-	 * @param string              $objectId    The object id.
-	 * @param array<string,mixed> $manifest    The manifest, counts updated in place.
+	 * @param array<string,mixed> $bundle   The `zip` (ZipArchive), OpenRegister's `fileService`, the schema `slug` and the `objectId`.
+	 * @param array<string,mixed> $manifest The manifest, counts updated in place.
 	 *
 	 * @return void
 	 */
-	private function addObjectFiles($zip, $fileService, string $slug, string $objectId, array &$manifest): void {
+	private function addObjectFiles(array $bundle, array &$manifest): void {
+		['zip' => $zip, 'fileService' => $fileService, 'slug' => $slug, 'objectId' => $objectId] = $bundle;
 		try {
 			foreach ((array)$fileService->getFiles($objectId) as $node) {
 				$entry = 'files/' . $slug . '/' . $objectId . '/' . basename((string)$node->getName());
