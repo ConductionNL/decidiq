@@ -29,6 +29,7 @@ use OCP\Activity\IEvent;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -36,9 +37,8 @@ use PHPUnit\Framework\TestCase;
  * Branches of DecidiqProvider::parse() the subject tests do not reach:
  * the wrong-type rejection, the language passed to the factory, rich
  * parameter shape, the no-deep-link path and the event icon.
- *
- * @covers \OCA\Decidiq\Activity\DecidiqProvider
  */
+#[CoversClass(\OCA\Decidiq\Activity\DecidiqProvider::class)]
 class DecidiqProviderBehaviourTest extends TestCase {
 	/**
 	 * Language factory mock.

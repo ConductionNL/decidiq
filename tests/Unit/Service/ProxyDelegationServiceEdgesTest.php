@@ -216,6 +216,40 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 	}//end expectNotificationFor()
 
 	/**
+	 * A grant before the round opens stores the proxy from A to B on that round and tells B.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#requirement-req-prx-001-participant-can-delegate-voting-right-to-another-participant
+	 */
+	public function testAGrantBeforeTheRoundOpensIsStoredOnTheRoundAndTellsTheDelegate(): void {
+		$this->stubFind(
+			delegate: ['role' => 'member', 'nextcloudUserId' => 'nc-bob'],
+			round: ['id' => 'round-uuid', 'openedAt' => null, 'notes' => [['title' => 'Other', 'body' => 'keep']]]
+		);
+		$saved = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): ObjectEntity {
+				$saved = $object;
+				return $this->entity(data: []);
+			}
+		);
+		$this->expectNotificationFor(uid: 'nc-bob');
+
+		$this->makeService()->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid', toParticipantId: 'delegate-uuid');
+
+		self::assertSame(expected: 'round-uuid', actual: $saved['id']);
+		self::assertCount(expectedCount: 2, haystack: $saved['notes']);
+		self::assertSame(expected: ['title' => 'Other', 'body' => 'keep'], actual: $saved['notes'][0]);
+		self::assertSame(expected: 'Proxy', actual: $saved['notes'][1]['title']);
+		$proxy = json_decode($saved['notes'][1]['body'], true);
+		self::assertSame(expected: 'granter-uuid', actual: $proxy['fromParticipantId']);
+		self::assertSame(expected: 'delegate-uuid', actual: $proxy['toParticipantId']);
+		self::assertSame(expected: 'round-uuid', actual: $proxy['votingRoundId']);
+
+	}//end testAGrantBeforeTheRoundOpensIsStoredOnTheRoundAndTellsTheDelegate()
+
+	/**
 	 * A delegate stored with a Nextcloud user id is notified directly, without an email lookup.
 	 *
 	 * @return void
@@ -334,12 +368,33 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 	}//end testAFailingCapLookupFallsBackToTheDefault()
 
 	/**
+	 * Only proxy notes count toward the cap: another note naming the holder in
+	 * the same shape is no proxy, so the grant under a cap of 2 goes through.
+	 *
+	 * @return void
+	 */
+	public function testANoteThatIsNoProxyDoesNotCountTowardTheCap(): void {
+		$agenda = array_merge($this->proxyNote(from: 'b', to: 'delegate-uuid'), ['title' => 'Agenda']);
+		$this->stubFind(
+			delegate: null,
+			round: ['id' => 'round-uuid', 'notes' => [$this->proxyNote(from: 'a', to: 'delegate-uuid'), $agenda]]
+		);
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			callback: fn (array $object): ObjectEntity => $this->entity(data: $object)
+		);
+
+		$this->makeService()->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid', toParticipantId: 'delegate-uuid');
+
+	}//end testANoteThatIsNoProxyDoesNotCountTowardTheCap()
+
+	/**
 	 * Revoking removes only the revoker's proxy notes and keeps every other note.
 	 *
 	 * @return void
 	 */
 	public function testRevokeRemovesOnlyTheRevokersProxies(): void {
-		$agenda = ['title' => 'Agenda', 'body' => 'not a proxy'];
+		// Not a proxy note, though its body names the revoker: it stays.
+		$agenda = ['title' => 'Agenda', 'body' => '{"fromParticipantId":"granter-uuid"}'];
 		$bodyless = ['title' => 'Proxy'];
 		$other = $this->proxyNote('other-uuid', 'delegate-uuid');
 		$this->objectService->expects($this->once())->method('find')

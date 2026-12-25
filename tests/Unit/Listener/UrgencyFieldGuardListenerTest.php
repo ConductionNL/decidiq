@@ -29,15 +29,16 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Direct writes refused, the flow's own write allowed, PUT carry-forward.
- *
- * @covers \OCA\Decidiq\Listener\UrgencyFieldGuardListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Service\UrgencyWriteGrant
  */
+#[CoversClass(\OCA\Decidiq\Listener\UrgencyFieldGuardListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\UrgencyWriteGrant::class)]
 class UrgencyFieldGuardListenerTest extends TestCase {
 
 	/**

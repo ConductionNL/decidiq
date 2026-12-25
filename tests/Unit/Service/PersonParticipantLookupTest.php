@@ -23,13 +23,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\PersonParticipantLookup;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Matching people and participants on account, then email.
- *
- * @covers \OCA\Decidiq\Service\PersonParticipantLookup
  */
+#[CoversClass(\OCA\Decidiq\Service\PersonParticipantLookup::class)]
 class PersonParticipantLookupTest extends TestCase {
 
 	/**

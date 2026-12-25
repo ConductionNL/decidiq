@@ -91,10 +91,9 @@ final class BodyQuorum {
 	 * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-002-votes-follow-the-body-rules
 	 */
 	public function threshold(array $meeting, array $body, int $memberCount): int {
-		foreach ([($meeting['quorumRequired'] ?? null), ($body['quorum'] ?? null)] as $count) {
-			if (is_numeric($count) === true && (int)$count > 0) {
-				return (int)$count;
-			}
+		$explicit = self::explicitQuorum(meeting: $meeting, body: $body);
+		if ($explicit > 0) {
+			return $explicit;
 		}
 
 		$rule = strtolower((string)($body['quorumRule'] ?? ''));
@@ -111,6 +110,24 @@ final class BodyQuorum {
 		return intdiv($memberCount, 2) + 1;
 
 	}//end threshold()
+
+	/**
+	 * The quorum count the meeting or else the body states, or 0 when neither does.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param array<string, mixed> $body    Its governance body
+	 *
+	 * @return int
+	 */
+	private static function explicitQuorum(array $meeting, array $body): int {
+		foreach ([($meeting['quorumRequired'] ?? null), ($body['quorum'] ?? null)] as $count) {
+			if (is_numeric($count) === true && (int)$count > 0) {
+				return (int)$count;
+			}
+		}
+
+		return 0;
+	}//end explicitQuorum()
 
 	/**
 	 * Members present: marked present or proxy, or all of them when nobody's

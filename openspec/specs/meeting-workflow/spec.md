@@ -31,9 +31,10 @@ cancelled ← (any state)
 - **AND** the X-DECIDESK-LIFECYCLE VEVENT property is updated
 
 #### Scenario: REQ-MWF-001-S2 — Invalid transition rejected
+@e2e exclude a refusal of the transition service, not a page; proven by tests/Unit/Service/MeetingWorkflowPresetScenariosTest.php (testADraftMeetingCannotBeClosed: a draft meeting cannot be closed, the message names draft, nothing is saved) and tests/Unit/Controller/MeetingControllerLifecycleTest.php (testARefusedStepAnswers422: the controller answers a refused step with 422 and the service's reason) (phpunit)
 - **GIVEN** a meeting is in "draft" state
 - **WHEN** the user triggers action "close"
-- **THEN** the system returns HTTP 409 with message indicating the transition from "draft" to "closed" is not allowed
+- **THEN** the system returns HTTP 422 (every refused step does, see p2-meeting-management) with a message naming the state the transition is not allowed from
 
 #### Scenario: REQ-MWF-001-S3 — Cancellation from any state
 - **GIVEN** a meeting is in any lifecycle state except "closed"
@@ -41,9 +42,10 @@ cancelled ← (any state)
 - **THEN** the lifecycle transitions to "cancelled"
 
 #### Scenario: REQ-MWF-001-S4 — Closed meetings are immutable
+@e2e exclude a refusal of the transition service, not a page; proven by tests/Unit/Service/MeetingWorkflowPresetScenariosTest.php (testAClosedMeetingAcceptsNoAction: schedule, open, pause, resume, adjourn and close are all refused on a closed meeting, nothing is saved) and tests/Unit/Controller/MeetingControllerLifecycleTest.php (testARefusedStepAnswers422: the controller answers a refused step with 422 and the service's reason) (phpunit)
 - **GIVEN** a meeting is in "closed" state
 - **WHEN** the user triggers any action
-- **THEN** the system returns HTTP 409 indicating closed meetings cannot transition
+- **THEN** the system returns HTTP 422 indicating closed meetings cannot transition
 
 ### Requirement: REQ-MWF-002 — Domain-specific workflow presets
 
@@ -66,18 +68,20 @@ The system SHALL support 5 governance domain workflow presets, each defining whi
 - **THEN** the transition is allowed and the meeting moves to "paused"
 
 #### Scenario: REQ-MWF-002-S2 — Operations domain rejects pause
+@e2e exclude a refusal of the transition service, not a page; proven by tests/Unit/Service/MeetingWorkflowPresetScenariosTest.php (testOperationsMayNotPauseAndCorporateMayNotAdjourn: pause is refused in the operations domain, nothing is saved) and tests/Unit/Controller/MeetingControllerLifecycleTest.php (testARefusedStepAnswers422: the controller answers a refused step with 422 and the service's reason) (phpunit)
 - **GIVEN** a meeting belongs to a GovernanceBody with domain "operations"
 - **WHEN** the meeting is in "opened" state and the user triggers "pause"
-- **THEN** the system returns HTTP 409 indicating pause is not available for this domain
+- **THEN** the system returns HTTP 422 indicating pause is not available for this domain
 
 #### Scenario: REQ-MWF-002-S3 — Corporate domain rejects adjourn
+@e2e exclude a refusal of the transition service, not a page; proven by tests/Unit/Service/MeetingWorkflowPresetScenariosTest.php (testOperationsMayNotPauseAndCorporateMayNotAdjourn: adjourn is refused in the corporate domain, nothing is saved) and tests/Unit/Controller/MeetingControllerLifecycleTest.php (testARefusedStepAnswers422: the controller answers a refused step with 422 and the service's reason) (phpunit)
 - **GIVEN** a meeting belongs to a GovernanceBody with domain "corporate"
 - **WHEN** the meeting is in "opened" state and the user triggers "adjourn"
-- **THEN** the system returns HTTP 409 indicating adjournment is not available for this domain
+- **THEN** the system returns HTTP 422 indicating adjournment is not available for this domain
 
 ### Requirement: REQ-MWF-003 — Lifecycle transition API endpoint
 
-The system SHALL provide a POST `/api/meetings/{id}/actions/{action}` endpoint for triggering lifecycle transitions. Valid actions: `schedule`, `open`, `pause`, `resume`, `adjourn`, `reconvene`, `close`, `cancel`.
+The system SHALL provide a POST `/api/meetings/{id}/actions/{action}` endpoint for triggering lifecycle transitions. Valid actions: `schedule`, `open`, `pause`, `resume`, `adjourn`, `close`, `cancel`. Reconvening an adjourned meeting is `open` from `adjourned`; `cancel` moves a draft, scheduled, paused or adjourned meeting to `cancelled`, which offers no further step.
 
 **Nextcloud OCP interface:** `\OCP\IGroupManager` (authorization check)
 
@@ -105,9 +109,10 @@ The system SHALL provide a POST `/api/meetings/{id}/actions/{action}` endpoint f
 - **THEN** the lifecycle transitions to "opened"
 
 #### Scenario: REQ-MWF-003-S5 — Invalid action name
+@e2e exclude a refusal of the transition service, not a page; proven by tests/Unit/Service/MeetingWorkflowPresetScenariosTest.php (testAnUnknownActionIsRefusedWithTheValidOnes: the refusal says Unknown action and lists the valid ones, nothing is saved) and tests/Unit/Controller/MeetingControllerLifecycleTest.php (testARefusedStepAnswers422: the controller answers a refused step with 422 and the service's reason) (phpunit)
 - **GIVEN** any meeting state
 - **WHEN** POST `/api/meetings/abc-123/actions/invalid` is called
-- **THEN** the system returns HTTP 400 with message "Unknown action: invalid"
+- **THEN** the system returns HTTP 422 with message "Unknown action. Valid actions: schedule, open, pause, resume, adjourn, close."
 
 ### Requirement: REQ-MWF-004 — Audit trail for lifecycle transitions
 

@@ -26,16 +26,17 @@ use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCA\Decidiq\Repair\AddDecisionTypesSinceSeed;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A type the seed gained later reaches a seeded instance once, and an
  * administrator's later removal of it sticks.
  *
- * @covers \OCA\Decidiq\Repair\AddDecisionTypesSinceSeed
  *
  * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Repair\AddDecisionTypesSinceSeed::class)]
 class AddDecisionTypesSinceSeedTest extends TestCase {
 
 	/**
@@ -51,7 +52,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueArray')->willReturnCallback(
 			fn (string $app, string $key, array $default): array => ($this->store[$key] ?? $default)
 		);
@@ -71,7 +72,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 			}
 		);
 
-		(new AddDecisionTypesSinceSeed(appConfig: $appConfig))->run(output: $this->createMock(originalClassName: IOutput::class));
+		(new AddDecisionTypesSinceSeed(appConfig: $appConfig))->run(output: $this->createMock(type: IOutput::class));
 	}//end runStep()
 
 	/**
@@ -166,7 +167,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepIsNamed(): void {
-		$step = new AddDecisionTypesSinceSeed(appConfig: $this->createMock(originalClassName: IAppConfig::class));
+		$step = new AddDecisionTypesSinceSeed(appConfig: $this->createMock(type: IAppConfig::class));
 
 		self::assertSame(expected: 'Add decision types the shipped seed gained since this instance was seeded', actual: $step->getName());
 	}//end testTheStepIsNamed()

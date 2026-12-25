@@ -68,21 +68,40 @@ class ApprovalAbsences {
 			return null;
 		}
 
-		try {
-			$delegate = $this->preferences->getActiveDelegate(personId: $person, today: $now);
-		} catch (Throwable $e) {
-			$this->logger?->warning(
-				'Decidiq: could not read the absence of an approver',
-				['actor' => $person, 'reason' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		$delegate = trim((string)$delegate);
-		if ($delegate === '' || $delegate === $person) {
+		$delegate = $this->activeDelegateOf(person: $person, now: $now);
+		if ($delegate === '') {
 			return null;
 		}
 
 		return $delegate;
 	}//end absenceDelegateOf()
+
+	/**
+	 * The delegate the person's active absence names, trimmed; '' when there
+	 * is none, it names the person again, or the absence cannot be read
+	 * (logged as a warning).
+	 *
+	 * @param string            $person The person the step names.
+	 * @param DateTimeImmutable $now    The moment the absence must cover.
+	 *
+	 * @return string The delegate, or ''.
+	 */
+	private function activeDelegateOf(string $person, DateTimeImmutable $now): string {
+		try {
+			$delegate = $this->preferences?->getActiveDelegate(personId: $person, today: $now);
+		} catch (Throwable $e) {
+			$this->logger?->warning(
+				'Decidiq: could not read the absence of an approver',
+				['actor' => $person, 'reason' => $e->getMessage()]
+			);
+			return '';
+		}
+
+		$delegate = trim((string)$delegate);
+		if ($delegate === $person) {
+			return '';
+		}
+
+		return $delegate;
+	}//end activeDelegateOf()
 }//end class

@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,12 +38,11 @@ use RuntimeException;
  * The ondermandaat guard on OpenRegister's pre-save events: a toedeling the
  * guard refuses, or whose chain cannot be checked, is not saved; anything else
  * passes untouched.
- *
- * @covers \OCA\Decidiq\Listener\OndermandaatGuardListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Service\AnyOfFieldsGuard
- * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  */
+#[CoversClass(\OCA\Decidiq\Listener\OndermandaatGuardListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\AnyOfFieldsGuard::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
 class OndermandaatGuardListenerEdgesTest extends TestCase {
 
 	/**
@@ -60,7 +61,7 @@ class OndermandaatGuardListenerEdgesTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $row, ?string $uuid=null): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('getObject')->willReturn($row);
 		$entity->method('jsonSerialize')->willReturn($row);
 		$entity->method('getUuid')->willReturn($uuid);
@@ -76,7 +77,7 @@ class OndermandaatGuardListenerEdgesTest extends TestCase {
 	 * @return OndermandaatGuardListener
 	 */
 	private function listener(?\Throwable $failure=null, ?LoggerInterface $logger=null): OndermandaatGuardListener {
-		$guard = $this->createMock(originalClassName: OndermandaatGuardService::class);
+		$guard = $this->createMock(type: OndermandaatGuardService::class);
 		$guard->method('assertAllowed')->willReturnCallback(
 			function (array $toedeling) use ($failure): void {
 				$this->checked[] = $toedeling;
@@ -86,7 +87,7 @@ class OndermandaatGuardListenerEdgesTest extends TestCase {
 			}
 		);
 
-		return new OndermandaatGuardListener(guard: $guard, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new OndermandaatGuardListener(guard: $guard, logger: ($logger ?? $this->createMock(type: LoggerInterface::class)));
 	}//end listener()
 
 	/**
@@ -140,7 +141,7 @@ class OndermandaatGuardListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChainThatCannotBeCheckedIsLoggedAndRefused(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Decidiq: the ondermandaat chain could not be checked',
 			['error' => 'register offline'],

@@ -34,16 +34,17 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\RegulatorExportRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden test for the regulator export CSV.
- *
- * @covers \OCA\Decidiq\Service\RegulatorExportRenderer
- * @uses   \OCA\Decidiq\Service\CsvCell
  */
+#[CoversClass(\OCA\Decidiq\Service\RegulatorExportRenderer::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
 class RegulatorExportRendererGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/regulator-export-renderer-golden.json';

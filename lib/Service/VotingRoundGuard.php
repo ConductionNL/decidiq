@@ -28,6 +28,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingRoundGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -56,6 +57,8 @@ use Throwable;
  *   express.
  */
 class VotingRoundGuard implements VotingRoundGuardInterface {
+	use TranslatesText;
+
 	/**
 	 * Resolves a round's subject and meeting.
 	 *
@@ -85,17 +88,6 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	) {
 		$this->subjects = new VotingRoundSubjectResolver();
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Require the current user to hold the chair/secretary role for a specific meeting.
@@ -173,28 +165,52 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
+		$denial = $globalDenial;
+		if ($meetingId !== null) {
+			$denial = $meetingDenial;
+		}
 
-		// Per-meeting role check.
+		return $this->denialFor(uid: $user->getUID(), meetingId: $meetingId, roles: $roles, denial: $denial);
+	}//end requireRoles()
+
+	/**
+	 * The 403 for a user who lacks the per-meeting role or, without a meeting, the global authority.
+	 *
+	 * @param string       $uid       The Nextcloud user id
+	 * @param string|null  $meetingId The meeting scope, or null for the global check
+	 * @param array<mixed> $roles     Roles accepted for the per-meeting check
+	 * @param string       $denial    The message for a failed check
+	 *
+	 * @return JSONResponse|null A 403 response on failure, null when authorised
+	 */
+	private function denialFor(string $uid, ?string $meetingId, array $roles, string $denial): ?JSONResponse {
 		if ($meetingId !== null) {
 			$authorized = $this->participantResolver->hasRole(
 				meetingId: $meetingId,
 				nextcloudUid: $uid,
 				roles: $roles
 			);
-			if ($authorized === false) {
-				return new JSONResponse(['message' => $meetingDenial], Http::STATUS_FORBIDDEN);
-			}
-
-			return null;
+			return $this->forbiddenUnless(allowed: $authorized, denial: $denial);
 		}
 
-		if ($this->isGloballyAuthorized(uid: $uid) === false) {
-			return new JSONResponse(['message' => $globalDenial], Http::STATUS_FORBIDDEN);
+		return $this->forbiddenUnless(allowed: $this->isGloballyAuthorized(uid: $uid), denial: $denial);
+	}//end denialFor()
+
+	/**
+	 * A 403 carrying the message unless the check passed.
+	 *
+	 * @param bool   $allowed Whether the check passed
+	 * @param string $denial  The message for a failed check
+	 *
+	 * @return JSONResponse|null A 403 response on failure, null when authorised
+	 */
+	private function forbiddenUnless(bool $allowed, string $denial): ?JSONResponse {
+		if ($allowed === false) {
+			return new JSONResponse(['message' => $denial], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
-	}//end requireRoles()
+	}//end forbiddenUnless()
 
 	/**
 	 * Fallback authority check: the configured chair_group, or system admin.
@@ -247,22 +263,33 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 			// checked the subject lies in that meeting), but OpenRegister does
 			// not keep its `relations` list, so the subject chain above finds
 			// nothing and the chair fell to the global check (403).
-			$ownMeeting = ($round['meeting'] ?? null);
-			if (is_array($ownMeeting) === true) {
-				$ownMeeting = ($ownMeeting['id'] ?? ($ownMeeting['uuid'] ?? null));
-			}
-
-			if (is_string($ownMeeting) === true && $ownMeeting !== '') {
-				return $ownMeeting;
-			}
-
-			return null;
+			return self::ownMeetingOf(round: $round);
 		} catch (Throwable) {
 			// Silently fall through to global check.
 			return null;
-		}//end try
+		}
 
 	}//end resolveMeetingIdFromVotingRound()
+
+	/**
+	 * The meeting a stored round names itself, as an id or an expanded object.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return string|null The meeting UUID, or null when it names none.
+	 */
+	private static function ownMeetingOf(array $round): ?string {
+		$ownMeeting = ($round['meeting'] ?? null);
+		if (is_array($ownMeeting) === true) {
+			$ownMeeting = ($ownMeeting['id'] ?? ($ownMeeting['uuid'] ?? null));
+		}
+
+		if (is_string($ownMeeting) === true && $ownMeeting !== '') {
+			return $ownMeeting;
+		}
+
+		return null;
+	}//end ownMeetingOf()
 
 	/**
 	 * Refuse opening a round on a subject outside the request's meeting.
@@ -283,10 +310,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 */
 	#[Override]
 	public function requireSubjectInMeeting(array $params): ?JSONResponse {
-		if (($params['meetingId'] ?? '') === ''
-			|| ($params['motionId'] ?? '') === ''
-			|| in_array(($params['subjectType'] ?? 'motion'), ['motion', 'amendment'], true) === false
-		) {
+		if ($this->subjectCheckApplies(params: $params) === false) {
 			return null;
 		}
 
@@ -300,6 +324,22 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	}//end requireSubjectInMeeting()
 
 	/**
+	 * Whether the open-round request names a meeting and a motion or amendment subject to check.
+	 *
+	 * @param array<string,mixed> $params The open-round request parameters
+	 *
+	 * @return bool True when the subject-in-meeting check applies
+	 */
+	private function subjectCheckApplies(array $params): bool {
+		if (($params['meetingId'] ?? '') === '' || ($params['motionId'] ?? '') === '') {
+			return false;
+		}
+
+		return in_array(($params['subjectType'] ?? 'motion'), ['motion', 'amendment'], true);
+
+	}//end subjectCheckApplies()
+
+	/**
 	 * The 403 for a subject outside the request's meeting, or a revote of a round on another subject.
 	 *
 	 * @param object $objectService The OpenRegister ObjectService
@@ -310,22 +350,75 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 * @return JSONResponse|null The 403 response, or null when the subject is in the meeting
 	 */
 	private function subjectRefusal(object $objectService, array $params): ?JSONResponse {
-		$subject = ['schema' => ($params['subjectType'] ?? 'motion'), 'id' => $params['motionId']];
-		if ($this->subjects->meetingIdOfRound(objectService: $objectService, round: ['relations' => [$subject]]) !== $params['meetingId']) {
+		return $this->meetingRefusal(objectService: $objectService, params: $params)
+			?? $this->revoteRefusal(objectService: $objectService, params: $params);
+	}//end subjectRefusal()
+
+	/**
+	 * The round's subject relation: `{schema, id}` from subjectType (default motion) and motionId.
+	 *
+	 * @param array<string, mixed> $params The open-round parameters.
+	 *
+	 * @return array{schema: mixed, id: mixed} The subject.
+	 */
+	private static function subjectFrom(array $params): array {
+		return ['schema' => ($params['subjectType'] ?? 'motion'), 'id' => $params['motionId']];
+	}//end subjectFrom()
+
+	/**
+	 * A 403 when the subject does not belong to the meeting, or null.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $params        The open-round parameters.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function meetingRefusal(object $objectService, array $params): ?JSONResponse {
+		$round = ['relations' => [self::subjectFrom(params: $params)]];
+		if ($this->subjects->meetingIdOfRound(objectService: $objectService, round: $round) !== $params['meetingId']) {
 			return new JSONResponse(['message' => $this->translate(text: 'The motion does not belong to this meeting')], Http::STATUS_FORBIDDEN);
 		}
 
-		$revoteOf = ($params['revoteOfRound'] ?? null);
-		if (is_string($revoteOf) === false || $revoteOf === '') {
+		return null;
+	}//end meetingRefusal()
+
+	/**
+	 * A 403 when the round to revote is a round on another subject, or null.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $params        The open-round parameters.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function revoteRefusal(object $objectService, array $params): ?JSONResponse {
+		$revoteOf = self::revoteId(params: $params);
+		if ($revoteOf === '') {
 			return null;
 		}
 
-		$tied = $this->subjects->findData(objectService: $objectService, id: $revoteOf, schema: 'voting-round');
+		$subject = self::subjectFrom(params: $params);
+		$tied    = $this->subjects->findData(objectService: $objectService, id: $revoteOf, schema: 'voting-round');
 		if ($tied !== null && $this->subjects->subjectOf(round: $tied) !== $subject['schema'] . ':' . (string)$subject['id']) {
 			return new JSONResponse(['message' => $this->translate(text: 'The revoted round is not a round on this motion')], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
-	}//end subjectRefusal()
+	}//end revoteRefusal()
+
+	/**
+	 * The id of the round this one revotes, or ''.
+	 *
+	 * @param array<string, mixed> $params The open-round parameters.
+	 *
+	 * @return string The round id, or ''.
+	 */
+	private static function revoteId(array $params): string {
+		$revoteOf = ($params['revoteOfRound'] ?? null);
+		if (is_string($revoteOf) === false) {
+			return '';
+		}
+
+		return $revoteOf;
+	}//end revoteId()
 
 }//end class

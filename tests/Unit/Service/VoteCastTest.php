@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VoteCast;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for VoteCast.
- *
- * @covers \OCA\Decidiq\Service\VoteCast
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteCast::class)]
 class VoteCastTest extends TestCase {
 
 	/**

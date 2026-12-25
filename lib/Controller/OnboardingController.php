@@ -30,6 +30,7 @@ use OCA\Decidiq\Exception\OnboardingStepRefusedException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\Decidiq\Service\OnboardingChecklistService;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -45,6 +46,8 @@ use OCP\IUserSession;
  * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 class OnboardingController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * The scope group whose members steer a body's checklists; the value of
@@ -75,17 +78,6 @@ class OnboardingController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * PUT /api/onboarding/{kind}/{id}/steps/{index}: mark a step completed or skipped.

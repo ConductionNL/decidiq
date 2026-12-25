@@ -37,6 +37,13 @@ final class VoteTally {
 	public int $abstentions = 0;
 
 	/**
+	 * How many members could vote when the round opened; 0 when unknown.
+	 *
+	 * @var int
+	 */
+	public int $eligibleVoters = 0;
+
+	/**
 	 * Describe one tally; the abstentions are set beside it.
 	 *
 	 * @param int $votesFor     Weighted for-votes
@@ -75,4 +82,22 @@ final class VoteTally {
 
 		return ($this->votesFor + $this->votesAgainst);
 	}//end base()
+
+	/**
+	 * The base a threshold counts against: the round's eligible voters for an
+	 * absolute majority (REQ-MSM-003), else base() under the abstention mode.
+	 *
+	 * @param EffectiveVoteRules $rules The effective rules
+	 *
+	 * @return int The base; 0 when an absolute majority has no known electorate
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function baseUnder(EffectiveVoteRules $rules): int {
+		if ($rules->threshold === 'absolute-majority') {
+			return max(0, $this->eligibleVoters);
+		}
+
+		return $this->base(abstentionHandling: $rules->abstentionHandling);
+	}//end baseUnder()
 }//end class

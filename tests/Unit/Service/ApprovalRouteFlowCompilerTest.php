@@ -23,22 +23,24 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
- * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
- * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
- * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
- * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
- * @uses   \OCA\Decidiq\Service\ApprovalCommitteeStep
- * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
- * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
- * @uses   \OCA\Decidiq\Service\ObjectRef
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteFlowCompiler::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCapabilities::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowOrder::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalIntakeStep::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalCommitteeStep::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteRefusals::class)]
+#[UsesClass(\OCA\Decidiq\Service\CommitteeMeetingAgenda::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class ApprovalRouteFlowCompilerTest extends TestCase {
 
 	/**

@@ -28,15 +28,15 @@ use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
 use OCA\Decidiq\Service\ConfidentialPapers;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for ConfidentialPapers.
- *
- * @covers \OCA\Decidiq\Service\ConfidentialPapers
  */
+#[CoversClass(\OCA\Decidiq\Service\ConfidentialPapers::class)]
 class ConfidentialPapersTest extends TestCase {
 
 	/**
@@ -154,6 +154,9 @@ class ConfidentialPapersTest extends TestCase {
 		self::assertSame('portal', $this->appended[0]['payload']['channel']);
 		self::assertSame('substantial', $this->appended[0]['payload']['trust']);
 		self::assertSame('pieter-bos', $this->appended[0]['payload']['person']);
+		self::assertSame('agendapunt-grondaankoop-lindelaan', $this->appended[0]['payload']['agendaItem']);
+		self::assertSame('document-taxatierapport-lindelaan', $this->appended[0]['payload']['document']);
+		self::assertSame('portal-confidential-paper', $this->appended[0]['payload']['kind']);
 	}//end testAnOpeningIsLoggedFirst()
 
 	/**

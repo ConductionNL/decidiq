@@ -242,6 +242,7 @@ resolved). No session-verification theater is performed.
 **Feature tier**: MVP
 
 #### Scenario: Cast vote remotely during hybrid meeting
+@e2e exclude a property of the stored vote, not of a page; proven by tests/Unit/Service/VotingServiceCastAsTest.php (testCastVoteStampsRemoteAttendanceMode: a ballot cast by a remote participant is stored with castAs remote, alongside in-person and unknown) (phpunit)
 
 - GIVEN a hybrid meeting where member is attending remotely
 - WHEN the chair initiates a vote

@@ -49,6 +49,8 @@ use Throwable;
  * @link     https://github.com/ConductionNL/decidiq
  *
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+ *
+ * @psalm-api Reached through ConfidentialPapersInterface from PortalContributionProvider, an entry point psalm cannot see.
  */
 class ConfidentialPapers implements ConfidentialPapersInterface {
 
@@ -148,14 +150,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 			return false;
 		}
 
-		$paper = null;
-		foreach ($this->papersOf(item: $item) as $candidate) {
-			if (in_array($documentId, self::idsOf(row: $candidate), true) === true) {
-				$paper = $candidate;
-				break;
-			}
-		}
-
+		$paper = $this->paperOf(item: $item, documentId: $documentId);
 		if ($paper === null) {
 			return false;
 		}
@@ -166,16 +161,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 				actor: 'portal:' . $subjectRef,
 				action: 'material-access',
 				objectUids: [self::idOf(row: $item), self::idOf(row: $paper)],
-				payload: [
-					'kind' => 'portal-confidential-paper',
-					'channel' => 'portal',
-					'trust' => (string)($subject['trust'] ?? ''),
-					'identityType' => (string)($subject['identityType'] ?? ''),
-					'subjectRef' => $subjectRef,
-					'person' => $this->personOf(subjectRef: $subjectRef),
-					'agendaItem' => self::idOf(row: $item),
-					'document' => self::idOf(row: $paper),
-				]
+				payload: $this->accessPayload(subject: $subject, opened: ['agendaItem' => self::idOf(row: $item), 'document' => self::idOf(row: $paper)])
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: the portal opening of a confidential paper could not be logged', ['exception' => $e->getMessage()]);
@@ -186,6 +172,48 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	}//end opened()
 
 	/**
+	 * The item's paper with the given id, or null.
+	 *
+	 * @param array<string, mixed> $item       The confidential agenda item.
+	 * @param string               $documentId The paper id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
+	 */
+	private function paperOf(array $item, string $documentId): ?array {
+		foreach ($this->papersOf(item: $item) as $candidate) {
+			if (in_array($documentId, self::idsOf(row: $candidate), true) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end paperOf()
+
+	/**
+	 * The `material-access` payload for one portal opening.
+	 *
+	 * @param array<string, mixed>                       $subject The portal session.
+	 * @param array{agendaItem: string, document: string} $opened  The opened item and paper ids.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
+	 */
+	private function accessPayload(array $subject, array $opened): array {
+		$subjectRef = (string)($subject['subjectRef'] ?? '');
+		return [
+			'kind' => 'portal-confidential-paper',
+			'channel' => 'portal',
+			'trust' => (string)($subject['trust'] ?? ''),
+			'identityType' => (string)($subject['identityType'] ?? ''),
+			'subjectRef' => $subjectRef,
+			'person' => $this->personOf(subjectRef: $subjectRef),
+		] + $opened;
+	}//end accessPayload()
+
+	/**
 	 * The agenda item when it exists and is not public, else null.
 	 *
 	 * @param string $itemId The id, uuid or slug.
@@ -193,22 +221,34 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function confidentialItem(string $itemId): ?array {
+		$item = $this->itemById(itemId: $itemId);
+		if ($item === null || ($item['public'] ?? true) !== false) {
+			return null;
+		}
+
+		return $item;
+	}//end confidentialItem()
+
+	/**
+	 * The agenda item with this id, uuid or slug, or null.
+	 *
+	 * @param string $itemId The id, uuid or slug.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function itemById(string $itemId): ?array {
 		if ($itemId === '') {
 			return null;
 		}
 
 		foreach ($this->rows(schema: 'agenda-item', filters: []) as $item) {
 			if (in_array($itemId, self::idsOf(row: $item), true) === true) {
-				if (($item['public'] ?? true) !== false) {
-					return null;
-				}
-
 				return $item;
 			}
 		}
 
 		return null;
-	}//end confidentialItem()
+	}//end itemById()
 
 	/**
 	 * The papers that belong to an item.
@@ -260,7 +300,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	private static function entry(array $paper): ?array {
 		$fileId = ($paper['fileId'] ?? null);
 		$id = self::idOf(row: $paper);
-		if ($id === '' || (is_int($fileId) === false && (is_string($fileId) === false || $fileId === ''))) {
+		if ($id === '' || self::isFileId(fileId: $fileId) === false) {
 			return null;
 		}
 
@@ -277,6 +317,17 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 
 		return $entry;
 	}//end entry()
+
+	/**
+	 * Whether a paper's file id names a file: an int or a non-empty string.
+	 *
+	 * @param mixed $fileId The paper's `fileId` value.
+	 *
+	 * @return bool True when it names a file.
+	 */
+	private static function isFileId(mixed $fileId): bool {
+		return is_int($fileId) === true || (is_string($fileId) === true && $fileId !== '');
+	}//end isFileId()
 
 	/**
 	 * Every name a row answers to: id, uuid and slug.
@@ -327,6 +378,17 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 			return [];
 		}
 
+		return $this->arrays(found: $found);
+	}//end rows()
+
+	/**
+	 * The rows of a result as arrays; anything that is no row is left out.
+	 *
+	 * @param mixed $found The result of a find.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function arrays(mixed $found): array {
 		$rows = [];
 		foreach (($found['results'] ?? $found) as $row) {
 			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
@@ -339,5 +401,5 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 		}
 
 		return $rows;
-	}//end rows()
+	}//end arrays()
 }//end class

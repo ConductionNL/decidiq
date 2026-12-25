@@ -31,6 +31,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,14 +43,17 @@ use Psr\Log\LoggerInterface;
  * Tests for the contract-decision hub integration service:
  * outcome status derivation, idempotent create-decision, and SSRF guard.
  *
- * @covers \OCA\Decidiq\Service\DecisionIntegrationService
- * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
- * @uses \OCA\Decidiq\Service\DelegatedDecisionDefaults
- * @uses \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
  *
  * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\CallbackHost::class)]
+#[CoversClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
+#[UsesClass(\OCA\Decidiq\Service\DelegatedDecisionDefaults::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Service\TakenDecisionRecord::class)]
 class DecisionIntegrationServiceTest extends TestCase {
 
 	/**
@@ -378,6 +384,68 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testCreateDecisionCreatesNewWhenNoTupleMatch()
 
 	/**
+	 * A request that names no subject is never matched against an existing
+	 * decision: idempotency needs both the source app and the subject.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionWithoutASubjectSkipsTheIdempotencyLookup(): void {
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->objectService->method('saveObject')->willReturn($this->entity(['id' => 'dec-free', 'uuid' => 'dec-free']));
+
+		$result = $this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'contract',
+				'title' => 'No subject',
+				'text' => 'Body',
+				'decisionDate' => '2026-06-14T10:00:00Z',
+				'sourceApp' => 'openregister',
+			],
+			actorId: 'alice'
+		);
+
+		self::assertSame('dec-free', $result['decisionId']);
+		self::assertTrue($result['created']);
+
+	}//end testCreateDecisionWithoutASubjectSkipsTheIdempotencyLookup()
+
+	/**
+	 * The audit entry of a created decision names its source app, subject and type.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionAuditsTheSourceSubjectAndType(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('saveObject')->willReturn($this->entity(['id' => 'dec-aud', 'uuid' => 'dec-aud']));
+		$payload = null;
+		$this->auditLog->expects(self::once())->method('append')->willReturnCallback(
+			static function (string $actor, string $action, array $objectUids, array $given = []) use (&$payload): array {
+				$payload = $given;
+				return [];
+			}
+		);
+
+		$this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'contract',
+				'title' => 'Audited',
+				'text' => 'Body',
+				'decisionDate' => '2026-06-14T10:00:00Z',
+				'sourceApp' => 'openregister',
+				'subjectId' => 'obj-789',
+			],
+			actorId: 'carol'
+		);
+
+		self::assertSame(['sourceApp' => 'openregister', 'subjectId' => 'obj-789', 'decisionType' => 'contract'], $payload);
+
+	}//end testCreateDecisionAuditsTheSourceSubjectAndType()
+
+	/**
 	 * A record of a taken decision is written with its fields, as decided.
 	 *
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
@@ -649,6 +717,40 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end capturedCreate()
 
 	/**
+	 * A created decision is a draft that carries its outcome (adopted by default) and its provenance.
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionWritesADraftWithItsOutcomeAndProvenance(): void {
+		$defaulted = $this->capturedCreate(extra: []);
+		$stated    = $this->capturedCreate(extra: ['outcome' => 'rejected']);
+
+		self::assertSame('draft', $defaulted['lifecycle']);
+		self::assertSame('adopted', $defaulted['outcome']);
+		self::assertSame('rejected', $stated['outcome']);
+		self::assertSame('advice', $stated['decisionType']);
+		self::assertSame('dossiq', $stated['sourceApp']);
+		self::assertSame('case-7', $stated['subjectId']);
+	}//end testCreateDecisionWritesADraftWithItsOutcomeAndProvenance()
+
+	/**
+	 * Without a subject id there is no provenance tuple to look up, so nothing is searched and a new decision is saved.
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionSearchesNoExistingDecisionWithoutASubjectId(): void {
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->objectService->method('saveObject')->willReturn($this->entity(['id' => 'dec-n', 'uuid' => 'dec-n']));
+
+		$result = $this->service->createDecision(
+			decisionData: ['decisionType' => 'advice', 'title' => 'T', 'text' => 'B', 'sourceApp' => 'dossiq'],
+			actorId: 'alice'
+		);
+
+		self::assertTrue($result['created']);
+	}//end testCreateDecisionSearchesNoExistingDecisionWithoutASubjectId()
+
+	/**
 	 * A flow-raised decision without a `text` derives it from the delegation
 	 * context (the ask's question), so the created object carries the full
 	 * schema-required triple (title, text, decisionType) from birth. An empty
@@ -878,12 +980,12 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 *
 	 * @param string $decisionType The fleet-raised decision type slug.
 	 *
-	 * @dataProvider provideDelegatedDecisionTypes
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md — REQ-DCDH-002 any fleet app can raise a Decision of any decisionType.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('provideDelegatedDecisionTypes')]
 	public function testCreateDecisionAcceptsDelegatedDecisionType(string $decisionType): void {
 		$this->objectService->method('findAll')->willReturn([]);
 		$savedEntity = $this->entity(['id' => 'dec-'.$decisionType, 'uuid' => 'dec-'.$decisionType]);
@@ -1103,6 +1205,34 @@ class DecisionIntegrationServiceTest extends TestCase {
 		self::assertArrayHasKey('subscriptionId', $result);
 
 	}//end testSubscribeAcceptsValidHttpsCallbackUrl()
+
+	/**
+	 * Subscribing stores the callback URL on the decision it names.
+	 *
+	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 *
+	 * @return void
+	 */
+	public function testSubscribeStoresTheCallbackUrlOnTheDecision(): void {
+		$this->objectService->method('find')->willReturn($this->entity(['id' => 'dec-1', 'decisionType' => 'contract']));
+		$stored = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$stored) {
+				$stored = $object;
+				return $this->entity(['id' => 'dec-1']);
+			}
+		);
+
+		$this->service->registerOutcomeCallback(
+			decisionId: 'dec-1',
+			callbackUrl: 'https://openregister.example.com/callback/hook',
+			actorId: 'alice'
+		);
+
+		self::assertSame('https://openregister.example.com/callback/hook', $stored['outcomeCallbackUrl']);
+		self::assertSame('contract', $stored['decisionType']);
+
+	}//end testSubscribeStoresTheCallbackUrlOnTheDecision()
 
 	/**
 	 * Subscribe returns not_found when the Decision does not exist.

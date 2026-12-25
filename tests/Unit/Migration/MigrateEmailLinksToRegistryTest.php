@@ -82,10 +82,10 @@ class MigrateEmailLinksToRegistryTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateEmailLinksToRegistry(
 			settingsService: $this->settingsService,

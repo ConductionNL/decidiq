@@ -49,6 +49,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 The system SHALL support scheduling an emergency meeting for an urgent decision by reusing the existing Meeting machinery with `meetingType=extraordinary`: the convocation flow (meeting-management) SHALL permit sending the notice below the body's regular notice period, provided the actual notice is not below the body's `urgencyPolicy.minimumNoticeFloorHours`, and MUST record the deviation on the meeting (`shortenedNotice=true`, the actual notice given, and a deviation reason — see the meeting-management delta). The emergency meeting SHALL run the unchanged meeting lifecycle and quorum rules (meeting-workflow); no quorum rule is relaxed by this capability.
 
 #### Scenario: Emergency meeting convened below the regular notice period
+@e2e exclude a server-side convocation; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testTheDeviationIsRecordedWithTheConvocation: members notified, shortenedNotice true, actual notice hours and reason saved with convocationSentAt) and tests/Unit/Service/ShortenedNoticeServiceTest.php (testA72HourNoticeAboveTheFloorIsRecorded); the unchanged quorum rules are proven in the meeting-quorum tests (phpunit)
 
 - GIVEN an urgent Decision for an association board whose regular notice period is 15 days and whose `urgencyPolicy.minimumNoticeFloorHours` is 48
 - WHEN the secretary schedules an `extraordinary` meeting 3 days out and sends the convocation
@@ -102,6 +103,7 @@ When a decision is declared urgent and the body's `urgencyPolicy.ratificationReq
 - AND the decision detail shows where and when ratification is scheduled
 
 #### Scenario: No regular meeting scheduled yet
+@e2e exclude the placement is server-side; proven by tests/Unit/Service/UrgentRatificationServiceTest.php (testWithoutARegularMeetingThePlacementIsPending: no meeting, no agenda item, placementPending true; testAPendingRatificationIsPlacedOnANewRegularMeeting: the item is placed when a regular meeting of the body is created) and tests/vitest/urgencyState.spec.js (reports a pending placement only while ratification is awaited) (phpunit, vitest)
 
 - GIVEN the ratifying body has no future `regular` meeting scheduled
 - WHEN the ratifying stage is appended
@@ -143,6 +145,7 @@ The system SHALL derive `awaitingRatification` on `Decision` declaratively (ADR-
 - AND activating it opens the decision list pre-filtered to `awaitingRatification=true`
 
 #### Scenario: Indicator clears on ratification
+@e2e exclude the indicator is derived data; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage: awaitingRatification is false once the decided ratifying stages equal the ratifying stages) and tests/vitest/urgencyState.spec.js (derives awaiting from the route when the field is absent: a decided ratifying stage gives false) (phpunit, vitest)
 
 - GIVEN an urgent decision whose ratifying stage becomes `decided` with `outcome=adopted`
 - WHEN the list and detail views are reloaded

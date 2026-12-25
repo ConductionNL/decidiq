@@ -19,9 +19,12 @@ The app SHALL allow the secretary or chair to publish the agenda for a Meeting. 
 - **AND** the Meeting status badge on the detail page shows "Gepubliceerd"
 
 #### Scenario: Publication blocked when agenda is empty
+
+@e2e exclude a server-side refusal with no screen of its own; proven by tests/Unit/Service/AgendaPublishEmptyAgendaTest.php (testAMeetingWithoutAgendaItemsIsNotPublished: refused with the message below, nothing saved or announced; testOneAgendaItemIsEnoughToPublish) (phpunit)
+
 - **GIVEN** a Meeting with lifecycle `scheduled` and no AgendaItems
 - **WHEN** the secretary clicks "Agenda publiceren"
-- **THEN** a validation error is shown: "Een agenda moet minimaal één agendapunt bevatten"
+- **THEN** a validation error is shown: "Cannot publish agenda: no agenda items exist for this meeting." (nl: "Agenda publiceren kan niet: deze vergadering heeft geen agendapunten.")
 - **AND** the publication is not executed
 
 #### Scenario: Meeting already published cannot be re-published

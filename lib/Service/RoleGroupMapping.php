@@ -63,23 +63,29 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 	public function normalise(array $mapping): array {
 		$clean = [];
 		foreach (array_keys(self::ROLES) as $role) {
-			$groups = $mapping[$role] ?? [];
-			if (is_array($groups) === false) {
-				$groups = [];
-			}
-
-			$names = [];
-			foreach ($groups as $group) {
-				if (is_string($group) === true && trim($group) !== '') {
-					$names[] = trim($group);
-				}
-			}
-
-			$clean[$role] = array_values(array_unique($names));
+			$clean[$role] = $this->namesOf(groups: ($mapping[$role] ?? []));
 		}
 
 		return $clean;
 	}//end normalise()
+
+	/**
+	 * The non-empty group names of one role, trimmed and unique.
+	 *
+	 * @param mixed $groups The stored value for one role.
+	 *
+	 * @return list<string> The names.
+	 */
+	private function namesOf(mixed $groups): array {
+		if (is_array($groups) === false) {
+			return [];
+		}
+
+		$trimmed = array_map(trim(...), array_filter($groups, is_string(...)));
+		$names   = array_filter($trimmed, static fn (string $name): bool => $name !== '');
+
+		return array_values(array_unique($names));
+	}//end namesOf()
 
 	/**
 	 * Decode the stored mapping.
@@ -136,25 +142,40 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 		}
 
 		foreach (['registers', 'schemas'] as $section) {
-			$items = ($config['components'][$section] ?? []);
-			if (is_array($items) === false) {
-				continue;
-			}
-
-			foreach ($items as $key => $item) {
-				if (is_array($item) === false || is_array($item['authorization'] ?? null) === false) {
-					continue;
-				}
-
-				$config['components'][$section][$key]['authorization'] = $this->rewriteBlock(
-					block: $item['authorization'],
-					extra: $extra
-				);
-			}
+			$config = $this->rewriteSection(config: $config, section: $section, extra: $extra);
 		}
 
 		return $config;
 	}//end rewrite()
+
+	/**
+	 * The configuration with the authorization blocks of one section rewritten.
+	 *
+	 * @param array<string,mixed>         $config  The merged register configuration.
+	 * @param string                      $section The components section.
+	 * @param array<string, list<string>> $extra   The extra groups by name.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function rewriteSection(array $config, string $section, array $extra): array {
+		$items = ($config['components'][$section] ?? []);
+		if (is_array($items) === false) {
+			return $config;
+		}
+
+		foreach ($items as $key => $item) {
+			if (is_array($item) === false || is_array($item['authorization'] ?? null) === false) {
+				continue;
+			}
+
+			$config['components'][$section][$key]['authorization'] = $this->rewriteBlock(
+				block: $item['authorization'],
+				extra: $extra
+			);
+		}
+
+		return $config;
+	}//end rewriteSection()
 
 	/**
 	 * Per record type, who may read, create, change and delete it: the
@@ -181,28 +202,49 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 				continue;
 			}
 
-			$own    = (is_array($schema['authorization'] ?? null) === true);
-			$block  = $baseline;
-			if ($own === true) {
-				$block = $schema['authorization'];
-			}
-
-			$rules = [];
-			foreach (['read', 'create', 'update', 'delete'] as $action) {
-				$rules[$action] = $this->describe(rules: ($block[$action] ?? []));
-			}
-
 			$rows[] = [
 				'slug'      => (string) ($schema['slug'] ?? $key),
 				'title'     => (string) ($schema['title'] ?? $key),
-				'inherited' => ($own === false),
-				'rules'     => $rules,
+				'inherited' => (is_array($schema['authorization'] ?? null) === false),
+				'rules'     => $this->rulesOf(block: self::blockOf(schema: $schema, baseline: $baseline)),
 			];
-		}//end foreach
+		}
 
 		usort($rows, static fn (array $left, array $right): int => strcmp($left['title'], $right['title']));
 		return $rows;
 	}//end overview()
+
+	/**
+	 * The schema's own authorization block, or the register baseline it inherits.
+	 *
+	 * @param array<string, mixed> $schema   The schema.
+	 * @param array<string, mixed> $baseline The register's baseline block.
+	 *
+	 * @return array<string, mixed> The block in force.
+	 */
+	private static function blockOf(array $schema, array $baseline): array {
+		if (is_array($schema['authorization'] ?? null) === true) {
+			return $schema['authorization'];
+		}
+
+		return $baseline;
+	}//end blockOf()
+
+	/**
+	 * The described rules of one authorization block, per action.
+	 *
+	 * @param array<string,mixed> $block The authorization block.
+	 *
+	 * @return array<string, list<array{group: string, conditional: bool}>> The rules per action.
+	 */
+	private function rulesOf(array $block): array {
+		$rules = [];
+		foreach (['read', 'create', 'update', 'delete'] as $action) {
+			$rules[$action] = $this->describe(rules: ($block[$action] ?? []));
+		}
+
+		return $rules;
+	}//end rulesOf()
 
 	/**
 	 * The register-level authorization block: the rules of every schema

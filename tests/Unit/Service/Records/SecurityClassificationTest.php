@@ -29,13 +29,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Records;
 
 use OCA\Decidiq\Service\Records\SecurityClassification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the classification mapping.
- *
- * @covers \OCA\Decidiq\Service\Records\SecurityClassification
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
 class SecurityClassificationTest extends TestCase {
 
 	private const OPENREGISTER_LEVELS = ['openbaar', 'beperkt_openbaar', 'intern', 'zaakvertrouwelijk', 'vertrouwelijk', 'confidentieel', 'geheim', 'zeer_geheim'];

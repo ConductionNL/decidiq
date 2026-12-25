@@ -30,6 +30,7 @@ use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Service\VotingErrorResponder;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use RuntimeException;
 
 /**
  * Each voting endpoint's exception-to-status mapping.
- *
- * @covers \OCA\Decidiq\Service\VotingErrorResponder
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
 class VotingErrorResponderTest extends TestCase {
 
 	/**

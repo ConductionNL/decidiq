@@ -28,17 +28,17 @@ use OCA\Decidiq\Service\RegulatorExportService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\RegulatorExportService
- * @uses   \OCA\Decidiq\Service\RegulatorExportRenderer
- * @uses   \OCA\Decidiq\Service\RowListNormaliser
- * @uses   \OCA\Decidiq\Service\CsvCell
- */
+#[CoversClass(\OCA\Decidiq\Service\RegulatorExportService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RegulatorExportRenderer::class)]
+#[UsesClass(\OCA\Decidiq\Service\RowListNormaliser::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
 class RegulatorExportServiceCoverageTest extends TestCase {
 
 	/**

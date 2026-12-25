@@ -41,6 +41,8 @@
  * live instance when the shape was chosen.
  *
  * @spec exclude ADR-042/ADR-111 setup contract; no per-app behavioural spec.
+ * @e2e first-time-setup::an-unknown-dataset-is-refused
+ * @e2e first-time-setup::a-call-without-a-body-keeps-working
  */
 
 import type { Page } from '@playwright/test'

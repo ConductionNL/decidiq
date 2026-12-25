@@ -43,6 +43,7 @@ final class VotingRoundResolution {
 	 * @param array<string>             $rules          The effective voting rules
 	 * @param bool                      $quorumWith     Whether quorum was met when the round opened
 	 * @param array<int|string, string> $participantIds Eligible preset participant UUIDs
+	 * @param int                       $eligibleVoters How many members could vote when the round opened (REQ-MSM-003)
 	 *
 	 * @return void
 	 *
@@ -52,6 +53,7 @@ final class VotingRoundResolution {
 		public readonly array $rules,
 		public readonly bool $quorumWith,
 		public readonly array $participantIds,
+		public readonly int $eligibleVoters = 0,
 	) {
 	}//end __construct()
 
@@ -91,7 +93,7 @@ final class VotingRoundResolution {
 			'relations' => $relations,
 		];
 
-		$round += self::deadlineOf(closedAt: $request->closedAt());
+		$round += (self::deadlineOf(closedAt: $request->closedAt()) + self::electorateOf(eligibleVoters: $this->eligibleVoters));
 
 		if ($request->meetingId !== '') {
 			$round['meeting'] = $request->meetingId;
@@ -121,4 +123,22 @@ final class VotingRoundResolution {
 
 		return ['votingDeadline' => $closedAt];
 	}//end deadlineOf()
+
+	/**
+	 * An absolute-majority round records its electorate; other rounds carry
+	 * no count (REQ-MSM-003).
+	 *
+	 * @param int $eligibleVoters Members who could vote when the round opened, 0 when not counted
+	 *
+	 * @return array<string, int> `eligibleVoters`, or nothing
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	private static function electorateOf(int $eligibleVoters): array {
+		if ($eligibleVoters <= 0) {
+			return [];
+		}
+
+		return ['eligibleVoters' => $eligibleVoters];
+	}//end electorateOf()
 }//end class

@@ -239,14 +239,28 @@ class ActionItemWriter implements ActionItemWriterInterface {
 
 		$result = $this->taskService->getAllUserTasks(limit: 1000);
 		foreach (($result['results'] ?? []) as $task) {
-			$fields = ($task['fields'] ?? []);
-			if (is_array($fields) === true && (string)($fields[$field] ?? '') === $value) {
+			if ($this->holdsField(task: $task, field: $field, value: $value) === true) {
 				return $task;
 			}
 		}
 
 		return null;
 	}//end findByField()
+
+	/**
+	 * Whether a task carries the value in the named field.
+	 *
+	 * @param array<string, mixed> $task  One VTODO task.
+	 * @param string               $field The field name.
+	 * @param string               $value The value to match.
+	 *
+	 * @return bool True when the field equals the value.
+	 */
+	private function holdsField(array $task, string $field, string $value): bool {
+		$fields = ($task['fields'] ?? []);
+
+		return (is_array($fields) === true && (string)($fields[$field] ?? '') === $value);
+	}//end holdsField()
 
 	/**
 	 * Map an action-item payload onto TaskService::createTask `data`.

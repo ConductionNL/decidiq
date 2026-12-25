@@ -20,13 +20,12 @@ use OCA\Decidiq\Service\LiveDecisionService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Decidiq\Service\LiveDecisionService
- */
+#[CoversClass(\OCA\Decidiq\Service\LiveDecisionService::class)]
 class LiveDecisionServiceCoverageTest extends TestCase {
 
 	/**
