@@ -24,6 +24,8 @@ use OCP\DB\Exception as DbException;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,11 +34,10 @@ use Psr\Log\LoggerInterface;
  * The real database gateway behind RenameDutchDecidiqValues: listing shard
  * tables, reading their columns and rewriting values, each defensive so a
  * repair step never aborts an upgrade.
- *
- * @covers \OCA\Decidiq\Repair\DbValueMigrationGateway
- * @uses   \OCA\Decidiq\Repair\RenameDutchDecidiqValueDecisions
- * @uses   \OCA\Decidiq\Repair\SqlIdentifierQuoter
  */
+#[CoversClass(\OCA\Decidiq\Repair\DbValueMigrationGateway::class)]
+#[UsesClass(\OCA\Decidiq\Repair\RenameDutchDecidiqValueDecisions::class)]
+#[UsesClass(\OCA\Decidiq\Repair\SqlIdentifierQuoter::class)]
 class DbValueMigrationGatewayTest extends TestCase {
 	/**
 	 * Database connection mock.

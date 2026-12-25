@@ -51,10 +51,10 @@ class ClosedAgendaItemNumbersTest extends TestCase {
 	 */
 	private function service(array $asCaller, array $all, bool $meeting=true): ClosedAgendaItemNumbers {
 		$this->reads = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$found   = null;
 		if ($meeting === true) {
-			$found = $this->createMock(originalClassName: ObjectEntityInterface::class);
+			$found = $this->createMock(type: ObjectEntityInterface::class);
 		}
 
 		$objects->method('find')->willReturn($found);

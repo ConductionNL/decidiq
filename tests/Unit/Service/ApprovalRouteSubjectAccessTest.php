@@ -25,18 +25,20 @@ use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\Service\ApprovalRouteService::assertSubjectAccessible
- * @covers \OCA\Decidiq\Service\RegisterObjectStore::findForeign
- * @uses   \OCA\Decidiq\Service\ApprovalRouteService
- * @uses   \OCA\Decidiq\Service\RegisterObjectStore
  *
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
  */
+#[CoversMethod(\OCA\Decidiq\Service\ApprovalRouteService::class, 'assertSubjectAccessible')]
+#[CoversMethod(\OCA\Decidiq\Service\RegisterObjectStore::class, 'findForeign')]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RegisterObjectStore::class)]
 class ApprovalRouteSubjectAccessTest extends TestCase {
 
 	/**
@@ -51,7 +53,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -71,7 +73,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	 * @return ObjectEntityInterface&MockObject The row.
 	 */
 	private function row(): ObjectEntityInterface {
-		$row = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$row = $this->createMock(type: ObjectEntityInterface::class);
 		$row->method('jsonSerialize')->willReturn(['id' => 'doc-1']);
 
 		return $row;

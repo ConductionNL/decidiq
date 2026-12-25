@@ -25,11 +25,11 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Controller\RequiresOrAdmin
- */
+#[CoversTrait(\OCA\Decidiq\Controller\RequiresOrAdmin::class)]
 class RequiresOrAdminTest extends TestCase {
 
 	/**

@@ -633,9 +633,7 @@ class DecisionSupertypeFailureModeTest extends TestCase {
 			static function () use ($preflight): JSONResponse {
 				$preflight->resolveRules(
 					governanceBodyId: null,
-					voteThreshold: null,
-					abstentionHandling: null,
-					tieBreakRule: null,
+					given: [],
 					subjectType: 'resolution',
 				);
 
@@ -669,9 +667,7 @@ class DecisionSupertypeFailureModeTest extends TestCase {
 		try {
 			$preflight->resolveRules(
 				governanceBodyId: null,
-				voteThreshold: null,
-				abstentionHandling: null,
-				tieBreakRule: null,
+				given: [],
 				subjectType: 'resolution',
 			);
 			self::fail('resolveRules() must reject an unknown subjectType.');

@@ -30,9 +30,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCA\Decidiq\Support\FleetAppId;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -91,18 +89,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	];
 
 	/**
-	 * Hostnames that always identify the local machine (SSRF mitigation).
-	 *
-	 * @var list<string>
-	 */
-	private const LOOPBACK_HOSTS = [
-		'localhost',
-		'127.0.0.1',
-		'::1',
-		'0.0.0.0',
-	];
-
-	/**
 	 * Construct the service.
 	 *
 	 * @param ContainerInterface $container DI container (lazy ObjectService lookup)
@@ -155,57 +141,19 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		// the next create accepts the new type, with no release involved.
 		$decisionType = (string)($decisionData['decisionType'] ?? '');
 		if ($this->typeRegistry->isAllowed(decisionType: $decisionType) === false) {
-			return [
-				'success' => false,
-				'message' => "Unrecognised decisionType: '{$decisionType}'. "
-					. "An administrator can add it to the 'decision_types' app setting "
-					. '(occ config:app:set decidiq decision_types). No release is needed.',
-			];
+			return $this->unknownTypeRefusal(decisionType: $decisionType);
 		}
 
-		// Additive provenance fields (REQ-DCDH-001) — empty/absent values are omitted.
-		$provenance = array_filter(
-			array_map(
-				static fn (mixed $value): string => (string)($value ?? ''),
-				array_intersect_key($decisionData, array_flip(self::PROVENANCE_FIELDS))
-			),
-			static fn (string $value): bool => ($value !== '')
-		);
+		$provenance = $this->provenanceOf(decisionData: $decisionData);
+		$sourceApp  = ($provenance['sourceApp'] ?? '');
+		$subjectId  = ($provenance['subjectId'] ?? '');
 
-		$sourceApp = ($provenance['sourceApp'] ?? '');
-		$subjectId = ($provenance['subjectId'] ?? '');
-
-		// Idempotency: search for an existing decision with the same provenance tuple.
-		if ($sourceApp !== '' && $subjectId !== '') {
-			$existingId = $this->findExistingDecisionId(
-				objectService: $objectService,
-				filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
-			);
-
-			if ($existingId !== null) {
-				return ['success' => true, 'decisionId' => $existingId, 'created' => false];
-			}
+		$existingId = $this->existingDecisionId(objectService: $objectService, provenance: $provenance);
+		if ($existingId !== null) {
+			return ['success' => true, 'decisionId' => $existingId, 'created' => false];
 		}
 
-		// Build the Decision object with provenance fields. `title` and `text`
-		// are schema-required, and a flow-raised decision arrives without a
-		// body (the delegation event carries the ask in its context payload),
-		// so both are DERIVED rather than written empty: a decision must be
-		// schema-valid from birth, or every later PUT is rejected on exactly
-		// the required-property validation the create path skipped (observed
-		// live: decision 7f2dc8f4 was created without `text` and could never
-		// be updated again).
-		$object = [
-			'decisionType' => $decisionType,
-			'title' => $this->decisionDefaults->title(decisionData: $decisionData, provenance: $provenance),
-			'text' => $this->decisionDefaults->text(decisionData: $decisionData, provenance: $provenance),
-			'outcome' => (string)($decisionData['outcome'] ?? 'adopted'),
-			'lifecycle' => 'draft',
-		];
-
-		$object = $this->withOptionalFields(object: $object, decisionData: $decisionData);
-
-		$object = (new TakenDecisionRecord())->apply(object: $object, decisionData: $decisionData);
+		$object = $this->newDecisionObject(decisionData: $decisionData, provenance: $provenance);
 		if ($object === null) {
 			return [
 				'success' => false,
@@ -221,6 +169,92 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		);
 
 	}//end createDecision()
+
+	/**
+	 * The refusal for a decisionType outside the configured vocabulary.
+	 *
+	 * @param string $decisionType The type the request named.
+	 *
+	 * @return array{success: false, message: string} The refusal.
+	 */
+	private function unknownTypeRefusal(string $decisionType): array {
+		return [
+			'success' => false,
+			'message' => "Unrecognised decisionType: '{$decisionType}'. "
+				. "An administrator can add it to the 'decision_types' app setting "
+				. '(occ config:app:set decidiq decision_types). No release is needed.',
+		];
+
+	}//end unknownTypeRefusal()
+
+	/**
+	 * The Decision object to create, without its provenance fields.
+	 *
+	 * @param array<string, mixed>  $decisionData Request body.
+	 * @param array<string, string> $provenance   The request's provenance fields.
+	 *
+	 * @return array<string, mixed>|null The object, or null for a taken decision without a decision date.
+	 */
+	private function newDecisionObject(array $decisionData, array $provenance): ?array {
+		// Build the Decision object with provenance fields. `title` and `text`
+		// are schema-required, and a flow-raised decision arrives without a
+		// body (the delegation event carries the ask in its context payload),
+		// so both are DERIVED rather than written empty: a decision must be
+		// schema-valid from birth, or every later PUT is rejected on exactly
+		// the required-property validation the create path skipped (observed
+		// live: decision 7f2dc8f4 was created without `text` and could never
+		// be updated again).
+		$object = [
+			'decisionType' => (string)($decisionData['decisionType'] ?? ''),
+			'title' => $this->decisionDefaults->title(decisionData: $decisionData, provenance: $provenance),
+			'text' => $this->decisionDefaults->text(decisionData: $decisionData, provenance: $provenance),
+			'outcome' => (string)($decisionData['outcome'] ?? 'adopted'),
+			'lifecycle' => 'draft',
+		];
+
+		$object = $this->withOptionalFields(object: $object, decisionData: $decisionData);
+
+		return (new TakenDecisionRecord())->apply(object: $object, decisionData: $decisionData);
+
+	}//end newDecisionObject()
+
+	/**
+	 * The additive provenance fields of a request (REQ-DCDH-001), empty or absent ones omitted.
+	 *
+	 * @param array<string, mixed> $decisionData Request body.
+	 *
+	 * @return array<string, string> The provenance fields that carry a value.
+	 */
+	private function provenanceOf(array $decisionData): array {
+		return array_filter(
+			array_map(
+				static fn (mixed $value): string => (string)($value ?? ''),
+				array_intersect_key($decisionData, array_flip(self::PROVENANCE_FIELDS))
+			),
+			static fn (string $value): bool => ($value !== '')
+		);
+
+	}//end provenanceOf()
+
+	/**
+	 * Idempotency: the id of an existing decision with the same provenance tuple, if any.
+	 *
+	 * @param object                $objectService OpenRegister's object service.
+	 * @param array<string, string> $provenance    The request's provenance fields.
+	 *
+	 * @return string|null The existing decision id, or null when none matches.
+	 */
+	private function existingDecisionId(object $objectService, array $provenance): ?string {
+		if (($provenance['sourceApp'] ?? '') === '' || ($provenance['subjectId'] ?? '') === '') {
+			return null;
+		}
+
+		return $this->findExistingDecisionId(
+			objectService: $objectService,
+			filters: array_intersect_key($provenance, array_flip(self::IDEMPOTENCY_FIELDS))
+		);
+
+	}//end existingDecisionId()
 
 	/**
 	 * The decision with the optional fields the caller supplied: its decision
@@ -279,7 +313,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return null;
 		}
 
-		$firstData = $this->toArray(value: reset($existing));
+		$firstData = (new ObjectRef())->arrayOf(value: reset($existing));
 
 		return (string)($firstData['id'] ?? ($firstData['uuid'] ?? ''));
 	}//end findExistingDecisionId()
@@ -300,10 +334,10 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		try {
 			$saved = $objectService->saveObject(
 				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
+				options: (new RegisterOptions())->save(schema: 'decision')
 			);
 
-			$savedArr = $this->toArray(value: $saved);
+			$savedArr = (new ObjectRef())->arrayOf(value: $saved);
 			$decisionId = (string)($savedArr['id'] ?? ($savedArr['uuid'] ?? ''));
 
 			$this->auditLog->append(
@@ -323,23 +357,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		}//end try
 
 	}//end persistDecision()
-
-	/**
-	 * Normalise an OpenRegister result entry to a plain property array.
-	 *
-	 * @param mixed $value An array payload or an entity exposing jsonSerialize()
-	 *
-	 * @return array<string, mixed> The plain property map
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
-	 */
-	private function toArray(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return (array)$value->jsonSerialize();
-	}//end toArray()
 
 	/**
 	 * Assemble and return the outcome envelope for a Decision (REQ-DCDH-003).
@@ -378,7 +395,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		}
 
 		try {
-			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+			$entity = $objectService->find(id: $decisionId, options: (new RegisterOptions())->find(schema: 'decision'));
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -387,7 +404,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return null;
 		}
 
-		$decision = $this->toArray(value: $entity);
+		$decision = (new ObjectRef())->arrayOf(value: $entity);
 
 		// Derive status (ADR-031 — declarative, no new state machine).
 		$status = $this->deriveStatus(
@@ -502,31 +519,13 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return ['success' => false, 'message' => 'OpenRegister is not available.'];
 		}
 
-		// Load and guard the target Decision.
-		try {
-			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (Throwable $e) {
-			$entity = null;
-		}
-
+		$entity = $this->loadDecision(objectService: $objectService, decisionId: $decisionId);
 		if ($entity === null) {
 			return ['success' => false, 'code' => 'not_found', 'message' => "Decision '{$decisionId}' not found."];
 		}
 
-		// Persist the callback URL on the Decision object (declarative delivery
-		// is then handled by the x-openregister-notifications outcomeDecided,
-		// outcomeEnacted and outcomeWithdrawn rules).
-		$updated = $this->toArray(value: $entity);
-		$updated['outcomeCallbackUrl'] = $callbackUrl;
-
 		try {
-			$objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $decisionId
-				)
-			);
+			$this->storeCallbackUrl(objectService: $objectService, entity: $entity, callbackUrl: $callbackUrl, decisionId: $decisionId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'DecisionIntegrationService: registerOutcomeCallback saveObject failed',
@@ -554,6 +553,45 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	}//end registerOutcomeCallback()
 
 	/**
+	 * Load a decision, or null when it is unknown or cannot be read.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return object|null The decision entity, or null.
+	 */
+	private function loadDecision(object $objectService, string $decisionId): ?object {
+		try {
+			return $objectService->find(id: $decisionId, options: (new RegisterOptions())->find(schema: 'decision'));
+		} catch (Throwable) {
+			return null;
+		}
+
+	}//end loadDecision()
+
+	/**
+	 * Persist the callback URL on the decision. Delivery is then handled by the
+	 * x-openregister-notifications outcomeDecided, outcomeEnacted and
+	 * outcomeWithdrawn rules.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param object $entity        The decision entity.
+	 * @param string $callbackUrl   The subscriber's callback URL.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the save fails.
+	 */
+	private function storeCallbackUrl(object $objectService, object $entity, string $callbackUrl, string $decisionId): void {
+		$updated = (new ObjectRef())->arrayOf(value: $entity);
+		$updated['outcomeCallbackUrl'] = $callbackUrl;
+
+		$objectService->saveObject(object: $updated, options: (new RegisterOptions())->save(schema: 'decision', uuid: $decisionId));
+
+	}//end storeCallbackUrl()
+
+	/**
 	 * Validate that a callback URL belongs to a known ADR-019 integration
 	 * registry consumer. This is the anti-SSRF guard (REQ-DCDH-004).
 	 *
@@ -571,23 +609,29 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 */
 	private function isRegistryConsumer(string $url): bool {
 		// Scheme must be https (no plain-http callbacks for security).
-		$parsed = parse_url($url);
-		if (is_array($parsed) === false || ($parsed['scheme'] ?? '') !== 'https') {
-			return false;
-		}
-
-		$host = ($parsed['host'] ?? '');
-		if ($host === '') {
-			return false;
-		}
+		$host = (new CallbackHost())->httpsHostOf(url: $url);
 
 		// Reject RFC-1918 / loopback / link-local targets (SSRF prevention).
-		if ($this->isPrivateHost(host: $host) === true) {
+		if ($host === '' || (new CallbackHost())->isPrivate(host: $host) === true) {
 			return false;
 		}
 
-		// Try to ask the openconnector/openregister registry whether this URL
-		// is a known consumer. Degrade gracefully if registry is absent.
+		// Fallback: accept any HTTPS URL that isn't a private host (permissive
+		// for local/dev deployments; tighten to an explicit allowlist in prod
+		// by wiring the registry consumer check).
+		return ($this->registryVerdict(url: $url) ?? true);
+	}//end isRegistryConsumer()
+
+	/**
+	 * Ask the registry whether the URL is a known consumer.
+	 *
+	 * Degrades gracefully: null means the registry is absent or unavailable.
+	 *
+	 * @param string $url The callback URL
+	 *
+	 * @return bool|null The registry's verdict, or null when it gave none
+	 */
+	private function registryVerdict(string $url): ?bool {
 		try {
 			$registry = FleetAppId::getService($this->container, 'integriq', 'Service\\IntegrationService');
 			if ($registry !== null && method_exists($registry, 'isRegisteredConsumer') === true) {
@@ -597,41 +641,11 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 				return (bool)$registry->isRegisteredConsumer($url);
 			}
 		} catch (Throwable) {
-			// Registry unavailable — fall through to the domain allowlist.
+			// Registry unavailable: no verdict.
 		}
 
-		// Fallback: accept any HTTPS URL that isn't a private host (permissive
-		// for local/dev deployments; tighten to an explicit allowlist in prod
-		// by wiring the registry consumer check above).
-		return true;
-	}//end isRegistryConsumer()
-
-	/**
-	 * Check whether a hostname resolves to a private / loopback / link-local
-	 * address range (SSRF mitigation).
-	 *
-	 * @param string $host Hostname or IP literal from the callback URL
-	 *
-	 * @return bool True when the host is private and should be blocked
-	 */
-	private function isPrivateHost(string $host): bool {
-		// IP literal check.
-		$ipAddress = filter_var($host, FILTER_VALIDATE_IP);
-		if ($ipAddress !== false) {
-			return filter_var(
-				$ipAddress,
-				FILTER_VALIDATE_IP,
-				FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
-			) === false;
-		}
-
-		// Hostname — block explicit localhost/loopback variants, including the
-		// `.local` (mDNS) and `.localhost` reserved suffixes.
-		$lower = strtolower($host);
-		return in_array($lower, self::LOOPBACK_HOSTS, true) === true
-			|| preg_match('/\.local(host)?$/', $lower) === 1;
-
-	}//end isPrivateHost()
+		return null;
+	}//end registryVerdict()
 
 	/**
 	 * Resolve signing information from DecisionStage objects with method=signature.
@@ -670,7 +684,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		}
 
 		foreach ($stages as $stage) {
-			$stageData = $this->toArray(value: $stage);
+			$stageData = (new ObjectRef())->arrayOf(value: $stage);
 
 			if (($stageData['outcome'] ?? '') === 'adopted' || ($stageData['status'] ?? '') === 'decided') {
 				// At least one signature stage is resolved.

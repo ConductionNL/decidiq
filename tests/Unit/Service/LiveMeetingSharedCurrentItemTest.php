@@ -30,17 +30,16 @@ use OCA\Decidiq\Service\LiveDecisionService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Decidiq\Service\LiveDecisionService
- * @covers \OCA\Decidiq\Service\CurrentAgendaItemService
- * @covers \OCA\Decidiq\Service\EngagementService
- */
+#[CoversClass(\OCA\Decidiq\Service\LiveDecisionService::class)]
+#[CoversClass(\OCA\Decidiq\Service\CurrentAgendaItemService::class)]
+#[CoversClass(\OCA\Decidiq\Service\EngagementService::class)]
 class LiveMeetingSharedCurrentItemTest extends TestCase {
 
 	/**

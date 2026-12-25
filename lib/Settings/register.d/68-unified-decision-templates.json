@@ -151,6 +151,7 @@
                 "description": "Majority rule applied when tallying a round under this template.",
                 "enum": [
                   "simple-majority",
+                  "absolute-majority",
                   "qualified-majority-two-thirds",
                   "qualified-majority-three-quarters",
                   "unanimous"

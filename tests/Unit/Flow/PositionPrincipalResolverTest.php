@@ -28,15 +28,15 @@ use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The `position` type resolves a position-type id to the users holding it on the day.
- *
- * @covers \OCA\Decidiq\Flow\PositionPrincipalResolver
- * @covers \OCA\Decidiq\Flow\DecidiqPrincipalResolverListener
  */
+#[CoversClass(\OCA\Decidiq\Flow\PositionPrincipalResolver::class)]
+#[CoversClass(\OCA\Decidiq\Flow\DecidiqPrincipalResolverListener::class)]
 class PositionPrincipalResolverTest extends TestCase {
 
 	/**

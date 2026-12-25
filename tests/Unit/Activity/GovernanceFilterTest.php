@@ -26,14 +26,14 @@ use OCA\Decidiq\Activity\GovernanceFilter;
 use OCA\Decidiq\Activity\GovernanceSetting;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Behaviour of the activity stream filter for Decidiq governance events.
- *
- * @covers \OCA\Decidiq\Activity\GovernanceFilter
  */
+#[CoversClass(\OCA\Decidiq\Activity\GovernanceFilter::class)]
 class GovernanceFilterTest extends TestCase {
 	/**
 	 * Localisation mock.

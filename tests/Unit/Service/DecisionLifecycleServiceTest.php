@@ -628,9 +628,32 @@ class DecisionLifecycleServiceTest extends TestCase {
 		self::assertSame(expected: 'association', actual: $result['domain']);
 		self::assertCount(expectedCount: 1, haystack: $result['actions']);
 		self::assertSame(expected: 'openVoting', actual: $result['actions'][0]['action']);
+		self::assertSame(expected: 'voting', actual: $result['actions'][0]['to']);
 		self::assertTrue(condition: $result['actions'][0]['chairOnly']);
 
 	}//end testGetAvailableTransitions()
+
+	/**
+	 * A decision without a lifecycle is a draft: it reports `draft` and the
+	 * draft's own next step.
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testADecisionWithoutALifecycleIsADraft(): void {
+		$this->wireFind(
+			decision: ['id' => 'dec-1', 'meeting' => 'meet-1'],
+			meeting: ['id' => 'meet-1', 'quorumWith' => true, 'governanceBody' => 'body-1'],
+			body: ['id' => 'body-1', 'domain' => 'association'],
+		);
+
+		$result = $this->service->getAvailableTransitions(decisionId: 'dec-1');
+		self::assertSame(expected: 'draft', actual: $result['lifecycle']);
+		self::assertSame(expected: ['propose'], actual: array_column($result['actions'], 'action'));
+		self::assertSame(expected: 'proposed', actual: $result['actions'][0]['to']);
+
+	}//end testADecisionWithoutALifecycleIsADraft()
 
 	/**
 	 * Regression #1291: a decision whose meeting belongs to a legislative body

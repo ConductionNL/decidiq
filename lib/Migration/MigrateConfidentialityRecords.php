@@ -23,23 +23,17 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Renames the confidentiality records into plain words.
  *
  * @spec openspec/specs/confidentiality-in-plain-words/spec.md
+ * @spec openspec/specs/confidentiality-in-plain-words/spec.md#requirement-existing-restrictions-are-carried-across
  */
-class MigrateConfidentialityRecords implements IRepairStep {
-	use ReadsLegacyRows;
+class MigrateConfidentialityRecords extends SystemRepairStep {
+	use CopiesRenamedRows;
 
 	/**
 	 * The decidiq register slug.
@@ -54,6 +48,20 @@ class MigrateConfidentialityRecords implements IRepairStep {
 	 * @var string
 	 */
 	private const ORIGIN_KEY = 'migratedFromObject';
+
+	/**
+	 * The words the shared copy loop logs this migration under.
+	 *
+	 * @var string
+	 */
+	private const COPY_SUBJECT = 'confidentiality';
+
+	/**
+	 * The words for one row that failed to copy.
+	 *
+	 * @var string
+	 */
+	private const COPY_ROW = 'a confidentiality record';
 
 	/**
 	 * The two renames, IN DEPENDENCY ORDER.
@@ -85,35 +93,6 @@ class MigrateConfidentialityRecords implements IRepairStep {
 	];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
@@ -125,171 +104,4 @@ class MigrateConfidentialityRecords implements IRepairStep {
 		return 'Copy Decidiq confidentiality records onto schemas named in plain words';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/confidentiality-in-plain-words/spec.md#requirement-existing-restrictions-are-carried-across
-	 */
-	#[Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
-
-	/**
-	 * Copy each schema in dependency order.
-	 *
-	 * @param object  $objectService The OR ObjectService.
-	 * @param IOutput $output        Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/confidentiality-in-plain-words/spec.md#requirement-existing-restrictions-are-carried-across
-	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
-		// Source identifier to NEW identifier, across every schema copied so far,
-		// so a step can find the cycle its parent became.
-		$copiedIds = [];
-		$copied    = 0;
-
-		foreach (self::RENAMES as $source => $target) {
-			$existing = $this->originIndex(objectService: $objectService, schema: $target);
-
-			foreach ($this->readRows(objectService: $objectService, schema: $source, limit: 10000) as $row) {
-				$origin = $this->identifierOf(object: $row);
-				if ($origin === '' || isset($existing[$origin]) === true) {
-					continue;
-				}
-
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema($target);
-					$saved = $objectService->saveObject(
-						object: $this->coerceToTarget(
-							objectService: $objectService,
-							properties: $this->declaredProperties(slug: $target),
-							alreadyResolved: array_column(self::REFERENCES, 'target'),
-							payload: $this->mapRow(
-								objectService: $objectService,
-								row: $row,
-								origin: $origin,
-								copiedIds: $copiedIds
-							),
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $target))
-					);
-					$existing[$origin]  = true;
-					$copiedIds[$origin] = $this->identifierOf(object: $this->toArray(entity: $saved));
-					$copied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to migrate a confidentiality record: ' . $e->getMessage());
-					$this->logger->warning(
-						'Decidiq: confidentiality migration failed for one row',
-						['error' => $e->getMessage(), 'schema' => $source, 'origin' => $origin]
-					);
-				}//end try
-			}//end foreach
-		}//end foreach
-
-		$output->info('Decidiq confidentiality migration complete: ' . $copied . ' record(s).');
-
-	}//end migrateAll()
-
-	/**
-	 * Records already copied, keyed by the source they came from.
-	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $schema        The target schema.
-	 *
-	 * @return array<string,bool> Keyed by source identifier.
-	 */
-	private function originIndex(object $objectService, string $schema): array {
-		$index = [];
-
-		foreach ($this->readRows(objectService: $objectService, schema: $schema, limit: 10000) as $row) {
-			$origin = trim((string)($row[self::ORIGIN_KEY] ?? ''));
-			if ($origin !== '') {
-				$index[$origin] = true;
-			}
-		}
-
-		return $index;
-
-	}//end originIndex()
-
-	/**
-	 * Copy one row across, resolving and retargeting its references.
-	 *
-	 * @param object               $objectService The OR ObjectService.
-	 * @param array<string,mixed>  $row           The legacy row.
-	 * @param string               $origin        The source identifier.
-	 * @param array<string,string> $copiedIds     Source identifier to new identifier.
-	 *
-	 * @return array<string,mixed> The payload.
-	 */
-	private function mapRow(object $objectService, array $row, string $origin, array $copiedIds): array {
-		$payload = [];
-
-		foreach ($row as $key => $value) {
-			if (in_array($key, ['id', 'uuid', '@self'], true) === true) {
-				continue;
-			}
-
-			if (isset(self::REFERENCES[$key]) === true && is_string($value) === true && $value !== '') {
-				$reference = self::REFERENCES[$key];
-				$payload[$reference['target']] = $this->retarget(
-					objectService: $objectService,
-					schema: $reference['schema'],
-					value: $value,
-					copiedIds: $copiedIds
-				);
-				continue;
-			}
-
-			if ($value === null || $value === '') {
-				continue;
-			}
-
-			$payload[$key] = $value;
-		}
-
-		$payload[self::ORIGIN_KEY] = $origin;
-
-		return $payload;
-
-	}//end mapRow()
-
-	/**
-	 * The identifier a copied row should point at.
-	 *
-	 * 🔴 A REFERENCE TO A RETIRED ROW MUST FOLLOW IT. A restriction copied across
-	 * still held its old ground's identifier, so it would have pointed at the
-	 * RETIRED ground while living on the new schema. Where the target was copied
-	 * in this run, the reference follows it; otherwise it is resolved as an
-	 * ordinary slug.
-	 *
-	 * @param object               $objectService The OR ObjectService.
-	 * @param string               $schema        The legacy schema the value points at.
-	 * @param string               $value         The reference as the source holds it.
-	 * @param array<string,string> $copiedIds     Source identifier to new identifier.
-	 *
-	 * @return string The identifier to write.
-	 */
-	private function retarget(object $objectService, string $schema, string $value, array $copiedIds): string {
-		$resolved = $this->resolveReference(
-			objectService: $objectService,
-			schema: $schema,
-			reference: $value
-		);
-
-		return (string)($copiedIds[$resolved] ?? ($copiedIds[$value] ?? $resolved));
-
-	}//end retarget()
 }//end class

@@ -2091,6 +2091,44 @@
 						"successMessage": "The meeting is closed."
 					},
 					{
+						"id": "meeting-cancel",
+						"type": "api-call",
+						"label": "Cancel meeting",
+						"icon": "CloseCircleOutline",
+						"group": "Meeting",
+						"url": "/apps/decidiq/api/meetings/@objectId/lifecycle",
+						"method": "POST",
+						"payload": {
+							"action": "cancel"
+						},
+						"visibleWhen": {
+							"any": [
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "draft"
+								},
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "scheduled"
+								},
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "paused"
+								},
+								{
+									"field": "lifecycle",
+									"op": "eq",
+									"value": "adjourned"
+								}
+							]
+						},
+						"confirm": true,
+						"successMessage": "The meeting is cancelled."
+					},
+					{
 						"id": "meeting-open-integrations",
 						"type": "navigate",
 						"label": "Discussion and integrations",

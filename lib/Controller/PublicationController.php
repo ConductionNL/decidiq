@@ -30,6 +30,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicationStaffGuardInterface;
 use OCA\Decidiq\Service\AccessibilityConsent;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -47,6 +48,7 @@ use Throwable;
  * @spec openspec/specs/public-publication/spec.md
  */
 class PublicationController extends Controller {
+	use TranslatesText;
 	use MissingObjectPassThrough;
 	use HttpStatuses;
 
@@ -75,17 +77,6 @@ class PublicationController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Publish an eligible decision / agenda / minutes object.

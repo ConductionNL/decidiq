@@ -26,11 +26,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\SpeakingSlots;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\SpeakingSlots
- */
+#[CoversClass(\OCA\Decidiq\Service\SpeakingSlots::class)]
 final class SpeakingSlotsTest extends TestCase {
 
 	/**

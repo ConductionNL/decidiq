@@ -18,14 +18,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\VotingDeadlineReminderService;
 use OCA\Decidiq\Service\VotingReminderAudience;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\VotingDeadlineReminderService
- */
+#[CoversClass(\OCA\Decidiq\Service\VotingDeadlineReminderService::class)]
 class VotingDeadlineReminderServiceCoverageTest extends TestCase {
 
 	private const NOW = 1781265600;

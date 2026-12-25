@@ -33,6 +33,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,10 +45,9 @@ use RuntimeException;
  *
  * The guard is mocked (it is a boundary that resolves roles); the error
  * responder is real so the exception-to-status mapping is exercised.
- *
- * @covers \OCA\Decidiq\Controller\VotingController
- * @uses   \OCA\Decidiq\Service\VotingErrorResponder
  */
+#[CoversClass(\OCA\Decidiq\Controller\VotingController::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
 class VotingCloseProxyPublishTest extends TestCase {
 
 	/**

@@ -25,15 +25,15 @@ use OCA\Decidiq\Service\ConflictOfInterestService;
 use OCA\Decidiq\Service\ParticipantToPersonMembershipResolver;
 use OCA\Decidiq\Service\RecusalGuard;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for RecusalGuard.
- *
- * @covers \OCA\Decidiq\Service\RecusalGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\RecusalGuard::class)]
 class RecusalGuardCoverageTest extends TestCase {
 
 	/**

@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Controller;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -45,6 +46,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 class VotingBehaviourController extends Controller {
+	use TranslatesText;
 	use HttpStatuses;
 
 	/**
@@ -89,17 +91,6 @@ class VotingBehaviourController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Get voting behaviour statistics for a participant.
@@ -169,13 +160,7 @@ class VotingBehaviourController extends Controller {
 		// Reorder before deleting the second condition.
 		$slug = $registerSlug->slug;
 		if ($registerSlug->isResolved() === false || $slug === null) {
-			return new JSONResponse(
-				[
-					'message' => 'The participant register is not available on this instance. '
-						. 'Run decidiq\'s register-slug repair step.',
-				],
-				self::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->registerUnavailable();
 		}
 
 		$canViewOther = $this->ownsParticipant(
@@ -190,6 +175,23 @@ class VotingBehaviourController extends Controller {
 
 		return null;
 	}//end accessRefusal()
+
+	/**
+	 * The refusal for a participant register that is not on this instance.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 */
+	private function registerUnavailable(): JSONResponse {
+		return new JSONResponse(
+			[
+				'message' => 'The participant register is not available on this instance. '
+					. 'Run decidiq\'s register-slug repair step.',
+			],
+			self::STATUS_SERVICE_UNAVAILABLE
+		);
+	}//end registerUnavailable()
 
 	/**
 	 * The participant's statistics in the body, or the 404/400 the service's errors map to.

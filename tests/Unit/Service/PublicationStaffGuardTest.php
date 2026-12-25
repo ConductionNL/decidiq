@@ -27,13 +27,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Decidiq\Service\PublicationStaffGuard
- */
+#[CoversClass(\OCA\Decidiq\Service\PublicationStaffGuard::class)]
 class PublicationStaffGuardTest extends TestCase {
 
 	/**

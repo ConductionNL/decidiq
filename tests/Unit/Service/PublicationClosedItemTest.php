@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,13 +54,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * schema sit in the filters or beside them, so these tests prove the
  * confidentiality refusal on its own, apart from the query placement.
  *
- * @covers \OCA\Decidiq\Service\PublicationService
- * @covers \OCA\Decidiq\Service\PublicationPayloadService
- * @covers \OCA\Decidiq\Service\AgendaPapers
- * @covers \OCA\Decidiq\Service\PublicationRepository
- * @covers \OCA\Decidiq\Service\PublicationConfigService
- * @uses \OCA\Decidiq\Service\PublicationRun
- * @uses \OCA\Decidiq\Service\ItemPaperPublisher
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-002-a-confidential-item-never-reaches-the-public
  */
@@ -67,16 +62,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * An item with public false is published by its place only: the public
  * agenda lists it as "Besloten punt", with no title and no papers.
  *
- * @covers \OCA\Decidiq\Service\PublicationPayloadService
- * @uses \OCA\Decidiq\Service\PublicationService
- * @uses \OCA\Decidiq\Service\AgendaPapers
- * @uses \OCA\Decidiq\Service\PublicationRepository
- * @uses \OCA\Decidiq\Service\PublicationConfigService
- * @uses \OCA\Decidiq\Service\PublicationRun
- * @uses \OCA\Decidiq\Service\ItemPaperPublisher
  *
  * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-005-a-non-public-item-stays-out-of-the-pack-and-the-public-site
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationPayloadService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaPapers::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRepository::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationConfigService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\ItemPaperPublisher::class)]
 class PublicationClosedItemTest extends TestCase {
 
 	/**

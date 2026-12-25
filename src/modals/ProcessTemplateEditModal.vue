@@ -158,6 +158,7 @@ export default {
 		thresholdOptions() {
 			return [
 				'simple-majority',
+				'absolute-majority',
 				'qualified-majority-two-thirds',
 				'qualified-majority-three-quarters',
 				'unanimous',

@@ -30,6 +30,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ use Psr\Log\LoggerInterface;
  * Pins what the unified search provider asks OpenRegister and what it
  * builds from the answer.
  *
- * @covers \OCA\Decidiq\Search\DecidiqSearchProvider
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Search\DecidiqSearchProvider::class)]
 class DecidiqSearchProviderBehaviourTest extends TestCase {
 
 	/**
@@ -78,13 +79,13 @@ class DecidiqSearchProviderBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->urlGenerator  = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger        = $this->createMock(type: LoggerInterface::class);
+		$this->urlGenerator  = $this->createMock(type: IURLGenerator::class);
 		$this->urlGenerator->method('imagePath')->willReturn('/img/decidiq/app-dark.svg');
 		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/decidiq/');
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
 
 		$this->provider = new DecidiqSearchProvider(
@@ -103,7 +104,7 @@ class DecidiqSearchProviderBehaviourTest extends TestCase {
 	 * @return ISearchQuery
 	 */
 	private function query(string $term): ISearchQuery {
-		$query = $this->createMock(originalClassName: ISearchQuery::class);
+		$query = $this->createMock(type: ISearchQuery::class);
 		$query->method('getTerm')->willReturn($term);
 
 		return $query;
@@ -130,7 +131,7 @@ class DecidiqSearchProviderBehaviourTest extends TestCase {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function entries(string $term='raad'): array {
-		$result = $this->provider->search(user: $this->createMock(originalClassName: IUser::class), query: $this->query(term: $term))->jsonSerialize();
+		$result = $this->provider->search(user: $this->createMock(type: IUser::class), query: $this->query(term: $term))->jsonSerialize();
 
 		return array_map(static fn ($entry): array => $entry->jsonSerialize(), $result['entries']);
 	}//end entries()
@@ -144,7 +145,7 @@ class DecidiqSearchProviderBehaviourTest extends TestCase {
 		$this->answer(rowsBySchema: []);
 
 		$this->assertSame(expected: 'nl:Decidiq governance', actual: $this->provider->getName());
-		$result = $this->provider->search(user: $this->createMock(originalClassName: IUser::class), query: $this->query(term: 'x'))->jsonSerialize();
+		$result = $this->provider->search(user: $this->createMock(type: IUser::class), query: $this->query(term: 'x'))->jsonSerialize();
 		$this->assertSame(expected: 'nl:Decidiq governance', actual: $result['name']);
 		$this->assertFalse(condition: $result['isPaginated']);
 	}//end testNameIsTranslatedAndNamesTheResult()

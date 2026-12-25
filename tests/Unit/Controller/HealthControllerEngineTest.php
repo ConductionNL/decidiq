@@ -25,18 +25,20 @@ use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Tests for HealthController when the engine answers.
  *
- * @covers \OCA\Decidiq\Controller\HealthController
- * @uses \OCA\Decidiq\Controller\CorsJsonController
- * @uses \OCA\Decidiq\Service\PublicBaseUrl
  *
  * @spec openspec/changes/adopt-apphost/tasks.md#task-2.5
  */
+#[CoversClass(\OCA\Decidiq\Controller\HealthController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
 class HealthControllerEngineTest extends TestCase {
 
 	/**

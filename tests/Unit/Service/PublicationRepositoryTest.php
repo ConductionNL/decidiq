@@ -23,15 +23,15 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\PublicationRepository;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Depublication dates and published stamps skip missing objects and never throw.
- *
- * @covers \OCA\Decidiq\Service\PublicationRepository
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationRepository::class)]
 class PublicationRepositoryTest extends TestCase {
 
 	/**

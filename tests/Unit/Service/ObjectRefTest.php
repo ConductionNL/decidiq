@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ObjectRef;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A stored reference read as an id.
- *
- * @covers \OCA\Decidiq\Service\ObjectRef
  */
+#[CoversClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class ObjectRefTest extends TestCase {
 	public function testReadsAPlainIdANumberAndAnObject(): void {
 		$ref = new ObjectRef();

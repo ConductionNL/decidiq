@@ -20,16 +20,17 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\PdfStructureInspector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Builds small PDFs and reads their structure back.
  *
- * @covers \OCA\Decidiq\Service\PdfStructureInspector
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
  */
+#[CoversClass(\OCA\Decidiq\Service\PdfStructureInspector::class)]
 class PdfStructureInspectorTest extends TestCase {
 
 	/**

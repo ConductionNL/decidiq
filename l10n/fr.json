@@ -682,7 +682,8 @@
         "Transcript": "Transcription",
         "Oral question": "Question orale",
         "Technical question": "Question technique",
-        "Video call: %s": "Appel vidéo : %s"
+        "Video call: %s": "Appel vidéo : %s",
+        "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"
