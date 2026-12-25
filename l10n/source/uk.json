@@ -5552,7 +5552,8 @@
         "Absolute majority (more than half of all members)": "Абсолютна більшість (понад половину всіх членів)",
         "Eligible voters": "Члени з правом голосу",
         "Members who could vote when the round opened.": "Члени, які могли голосувати на момент відкриття раунду.",
-        "A proxy you held to vote for another member was revoked": "Довіреність голосувати за іншого учасника, яка у вас була, відкликано"
+        "A proxy you held to vote for another member was revoked": "Довіреність голосувати за іншого учасника, яка у вас була, відкликано",
+        "There is already an open voting round for this item.": "З цього питання вже триває відкрите голосування."
     },
     "plurals": null
 }

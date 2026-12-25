@@ -694,7 +694,8 @@
         "Oral question": "Mündliche Anfrage",
         "Technical question": "Technische Frage",
         "Video call: %s": "Videoanruf: %s",
-        "A proxy you held to vote for another member was revoked": "Eine Vollmacht, für ein anderes Mitglied abzustimmen, wurde Ihnen entzogen"
+        "A proxy you held to vote for another member was revoked": "Eine Vollmacht, für ein anderes Mitglied abzustimmen, wurde Ihnen entzogen",
+        "There is already an open voting round for this item.": "Für diesen Punkt gibt es bereits eine offene Abstimmungsrunde."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

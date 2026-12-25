@@ -5455,7 +5455,8 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Maġġoranza assoluta (aktar minn nofs il-membri kollha)",
         "Eligible voters": "Membri intitolati jivvutaw",
         "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd.",
-        "A proxy you held to vote for another member was revoked": "Il-prokura li kellek biex tivvota għal membru ieħor ġiet irtirata"
+        "A proxy you held to vote for another member was revoked": "Il-prokura li kellek biex tivvota għal membru ieħor ġiet irtirata",
+        "There is already an open voting round for this item.": "Diġà hemm rawnd ta' votazzjoni miftuħ għal din il-partita."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

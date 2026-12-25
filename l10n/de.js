@@ -5455,7 +5455,8 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Absolute Mehrheit (mehr als die Hälfte aller Mitglieder)",
         "Eligible voters": "Stimmberechtigte",
         "Members who could vote when the round opened.": "Mitglieder, die bei Eröffnung der Runde abstimmen konnten.",
-        "A proxy you held to vote for another member was revoked": "Eine Vollmacht, für ein anderes Mitglied abzustimmen, wurde Ihnen entzogen"
+        "A proxy you held to vote for another member was revoked": "Eine Vollmacht, für ein anderes Mitglied abzustimmen, wurde Ihnen entzogen",
+        "There is already an open voting round for this item.": "Für diesen Punkt gibt es bereits eine offene Abstimmungsrunde."
     },
     "nplurals=2; plural=(n != 1);"
 )

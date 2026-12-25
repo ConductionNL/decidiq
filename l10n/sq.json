@@ -696,7 +696,8 @@
         "Oral question": "Pyetje me gojë",
         "Technical question": "Pyetje teknike",
         "Video call: %s": "Thirrje video: %s",
-        "A proxy you held to vote for another member was revoked": "Prokura që kishit për të votuar për një anëtar tjetër u revokua"
+        "A proxy you held to vote for another member was revoked": "Prokura që kishit për të votuar për një anëtar tjetër u revokua",
+        "There is already an open voting round for this item.": "Për këtë pikë ka tashmë një raund votimi të hapur."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

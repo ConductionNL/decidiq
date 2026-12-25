@@ -689,7 +689,8 @@
         "Oral question": "Pregunta oral",
         "Technical question": "Pregunta tècnica",
         "Video call: %s": "Videotrucada: %s",
-        "A proxy you held to vote for another member was revoked": "S'ha revocat la delegació de vot que teníeu d'un altre membre"
+        "A proxy you held to vote for another member was revoked": "S'ha revocat la delegació de vot que teníeu d'un altre membre",
+        "There is already an open voting round for this item.": "Ja hi ha una ronda de votació oberta per a aquest punt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

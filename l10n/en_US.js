@@ -5324,7 +5324,8 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Absolute majority (more than half of all members)",
         "Eligible voters": "Eligible voters",
         "Members who could vote when the round opened.": "Members who could vote when the round opened.",
-        "A proxy you held to vote for another member was revoked": "A proxy you held to vote for another member was revoked"
+        "A proxy you held to vote for another member was revoked": "A proxy you held to vote for another member was revoked",
+        "There is already an open voting round for this item.": "There is already an open voting round for this item."
     },
     "nplurals=2; plural=(n != 1);"
 )

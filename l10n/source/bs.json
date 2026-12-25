@@ -5552,7 +5552,8 @@
         "Absolute majority (more than half of all members)": "Apsolutna većina (više od polovine svih članova)",
         "Eligible voters": "Članovi s pravom glasa",
         "Members who could vote when the round opened.": "Članovi koji su mogli glasati kada je krug otvoren.",
-        "A proxy you held to vote for another member was revoked": "Punomoć koju ste imali da glasate za drugog člana je povučena"
+        "A proxy you held to vote for another member was revoked": "Punomoć koju ste imali da glasate za drugog člana je povučena",
+        "There is already an open voting round for this item.": "Za ovu tačku već postoji otvoren krug glasanja."
     },
     "plurals": null
 }

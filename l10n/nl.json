@@ -692,7 +692,8 @@
         "Report": "Rapport",
         "Technical question": "Technische vraag",
         "Video call: %s": "Videogesprek: %s",
-        "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken"
+        "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken",
+        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
