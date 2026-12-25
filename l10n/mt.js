@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Identifikatur tal-oġġett relatat.",
         "Slug of the register the related object lives in.": "Slug tar-reġistru fejn jinsab l-oġġett relatat.",
         "Slug of the schema the related object is stored under.": "Slug tal-iskema li taħtha jinħażen l-oġġett relatat.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "L-identifikatur tar-rekord irtirat li minnu ġie kkupjat dan. Jissettjah biss il-migrazzjoni tal-bdil tal-isem (MigrateMemberOnboarding), li terġa' taqrah biex tikkopja kull rekord mhux aktar minn darba; ma jkunx hemm fid-data tal-bidu u f'dak kollu li ħolqot persuna."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "L-identifikatur tar-rekord irtirat li minnu ġie kkupjat dan. Jissettjah biss il-migrazzjoni tal-bdil tal-isem (MigrateMemberOnboarding), li terġa' taqrah biex tikkopja kull rekord mhux aktar minn darba; ma jkunx hemm fid-data tal-bidu u f'dak kollu li ħolqot persuna.",
+        "Cancel meeting": "Ikkanċella l-laqgħa",
+        "The meeting is cancelled.": "Il-laqgħa ġiet ikkanċellata.",
+        "Absolute majority (more than half of all members)": "Maġġoranza assoluta (aktar minn nofs il-membri kollha)",
+        "Eligible voters": "Membri intitolati jivvutaw",
+        "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

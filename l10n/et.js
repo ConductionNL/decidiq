@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Seotud objekti identifikaator.",
         "Slug of the register the related object lives in.": "Registri slug, milles seotud objekt asub.",
         "Slug of the schema the related object is stored under.": "Skeemi slug, mille all seotud objekt on salvestatud.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Kasutusest kõrvaldatud kirje identifikaator, millest see kirje kopeeriti. Selle määrab ainult ümbernimetamise migratsioon (MigrateMemberOnboarding), mis loeb selle tagasi, et kopeerida iga kirje kõige rohkem üks kord; algandmetes ja inimese loodud kirjetes see puudub."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Kasutusest kõrvaldatud kirje identifikaator, millest see kirje kopeeriti. Selle määrab ainult ümbernimetamise migratsioon (MigrateMemberOnboarding), mis loeb selle tagasi, et kopeerida iga kirje kõige rohkem üks kord; algandmetes ja inimese loodud kirjetes see puudub.",
+        "Cancel meeting": "Tühista koosolek",
+        "The meeting is cancelled.": "Koosolek on tühistatud.",
+        "Absolute majority (more than half of all members)": "Absoluutne enamus (üle poole kõigist liikmetest)",
+        "Eligible voters": "Hääleõiguslikud liikmed",
+        "Members who could vote when the round opened.": "Liikmed, kes said hääletada, kui voor avati."
     },
     "nplurals=2; plural=(n != 1);"
 )

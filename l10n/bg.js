@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Идентификатор на свързания обект.",
         "Slug of the register the related object lives in.": "Slug на регистъра, в който се намира свързаният обект.",
         "Slug of the schema the related object is stored under.": "Slug на схемата, под която се съхранява свързаният обект.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Идентификаторът на оттегления запис, от който е копиран този. Задава се само от миграцията за преименуване (MigrateMemberOnboarding), която го прочита, за да копира всеки запис най-много веднъж; липсва в началните данни и във всичко, създадено от човек."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Идентификаторът на оттегления запис, от който е копиран този. Задава се само от миграцията за преименуване (MigrateMemberOnboarding), която го прочита, за да копира всеки запис най-много веднъж; липсва в началните данни и във всичко, създадено от човек.",
+        "Cancel meeting": "Отмяна на заседанието",
+        "The meeting is cancelled.": "Заседанието е отменено.",
+        "Absolute majority (more than half of all members)": "Абсолютно мнозинство (повече от половината от всички членове)",
+        "Eligible voters": "Членове с право на глас",
+        "Members who could vote when the round opened.": "Членове, които можеха да гласуват при отварянето на гласуването."
     },
     "nplurals=2; plural=(n != 1);"
 )

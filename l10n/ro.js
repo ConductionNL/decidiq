@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Identificatorul obiectului asociat.",
         "Slug of the register the related object lives in.": "Slug-ul registrului în care se află obiectul asociat.",
         "Slug of the schema the related object is stored under.": "Slug-ul schemei sub care este stocat obiectul asociat.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identificatorul înregistrării retrase din care a fost copiată aceasta. Este setat doar de migrarea de redenumire (MigrateMemberOnboarding), care îl citește din nou pentru a copia fiecare înregistrare cel mult o dată; lipsește din datele inițiale și din tot ce a creat o persoană."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identificatorul înregistrării retrase din care a fost copiată aceasta. Este setat doar de migrarea de redenumire (MigrateMemberOnboarding), care îl citește din nou pentru a copia fiecare înregistrare cel mult o dată; lipsește din datele inițiale și din tot ce a creat o persoană.",
+        "Cancel meeting": "Anulează ședința",
+        "The meeting is cancelled.": "Ședința este anulată.",
+        "Absolute majority (more than half of all members)": "Majoritate absolută (mai mult de jumătate din toți membrii)",
+        "Eligible voters": "Membri cu drept de vot",
+        "Members who could vote when the round opened.": "Membrii care puteau vota la deschiderea rundei."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

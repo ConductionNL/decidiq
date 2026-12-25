@@ -5532,7 +5532,12 @@
         "Identifier of the related object.": "ID-en til det relaterte objektet.",
         "Slug of the register the related object lives in.": "Slug for registeret det relaterte objektet ligger i.",
         "Slug of the schema the related object is stored under.": "Slug for skjemaet det relaterte objektet er lagret under.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "ID-en til den utfasede posten denne ble kopiert fra. Settes bare av omdøpingsmigreringen (MigrateMemberOnboarding), som leser den igjen for å kopiere hver post høyst én gang; finnes ikke i startdata eller i noe en person har opprettet."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "ID-en til den utfasede posten denne ble kopiert fra. Settes bare av omdøpingsmigreringen (MigrateMemberOnboarding), som leser den igjen for å kopiere hver post høyst én gang; finnes ikke i startdata eller i noe en person har opprettet.",
+        "Cancel meeting": "Avlys møtet",
+        "The meeting is cancelled.": "Møtet er avlyst.",
+        "Absolute majority (more than half of all members)": "Absolutt flertall (mer enn halvparten av alle medlemmer)",
+        "Eligible voters": "Stemmeberettigede",
+        "Members who could vote when the round opened.": "Medlemmer som kunne stemme da runden ble åpnet."
     },
     "plurals": null
 }

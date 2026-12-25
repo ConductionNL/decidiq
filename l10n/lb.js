@@ -5449,7 +5449,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Identifiant vum verknäppten Objet.",
         "Slug of the register the related object lives in.": "Slug vum Register, an deem de verknäppten Objet läit.",
         "Slug of the schema the related object is stored under.": "Slug vum Schema, ënner deem de verknäppten Objet gespäichert ass.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "D'Identifiant vum ausgedingten Enregistrement, aus deem dësen kopéiert gouf. Gëtt nëmme vun der Ëmbenennungsmigratioun (MigrateMemberOnboarding) gesat, déi en erëm liest, fir all Enregistrement héchstens eemol ze kopéieren; feelt bei Startdaten a bei allem, wat eng Persoun ugeluecht huet."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "D'Identifiant vum ausgedingten Enregistrement, aus deem dësen kopéiert gouf. Gëtt nëmme vun der Ëmbenennungsmigratioun (MigrateMemberOnboarding) gesat, déi en erëm liest, fir all Enregistrement héchstens eemol ze kopéieren; feelt bei Startdaten a bei allem, wat eng Persoun ugeluecht huet.",
+        "Cancel meeting": "Sëtzung ofsoen",
+        "The meeting is cancelled.": "D'Sëtzung ass ofgesot.",
+        "Absolute majority (more than half of all members)": "Absolut Majoritéit (méi wéi d'Hallschent vun alle Memberen)",
+        "Eligible voters": "Stëmmberechtegt",
+        "Members who could vote when the round opened.": "Memberen, déi bei der Opmaach vun der Ronn ofstëmme konnten."
     },
     "nplurals=2; plural=(n != 1);"
 )

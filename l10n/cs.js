@@ -5449,7 +5449,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Identifikátor souvisejícího objektu.",
         "Slug of the register the related object lives in.": "Slug registru, ve kterém je související objekt.",
         "Slug of the schema the related object is stored under.": "Slug schématu, pod kterým je související objekt uložen.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identifikátor vyřazeného záznamu, ze kterého byl tento zkopírován. Nastavuje ho jen migrace přejmenování (MigrateMemberOnboarding), která ho čte zpět, aby každý záznam zkopírovala nejvýše jednou; chybí u výchozích dat a u všeho, co vytvořil člověk."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identifikátor vyřazeného záznamu, ze kterého byl tento zkopírován. Nastavuje ho jen migrace přejmenování (MigrateMemberOnboarding), která ho čte zpět, aby každý záznam zkopírovala nejvýše jednou; chybí u výchozích dat a u všeho, co vytvořil člověk.",
+        "Cancel meeting": "Zrušit schůzi",
+        "The meeting is cancelled.": "Schůze je zrušena.",
+        "Absolute majority (more than half of all members)": "Absolutní většina (více než polovina všech členů)",
+        "Eligible voters": "Členové s hlasovacím právem",
+        "Members who could vote when the round opened.": "Členové, kteří mohli hlasovat, když bylo kolo otevřeno."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

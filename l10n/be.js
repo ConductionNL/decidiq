@@ -5449,7 +5449,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Ідэнтыфікатар звязанага аб'екта.",
         "Slug of the register the related object lives in.": "Slug рэестра, у якім знаходзіцца звязаны аб'ект.",
         "Slug of the schema the related object is stored under.": "Slug схемы, па якой захоўваецца звязаны аб'ект.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Ідэнтыфікатар выведзенага з ужытку запісу, з якога скапіяваны гэты. Задаецца толькі міграцыяй перайменавання (MigrateMemberOnboarding), якая чытае яго, каб скапіяваць кожны запіс не больш за адзін раз; адсутнічае ў пачатковых даных і ва ўсім, што стварыў чалавек."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Ідэнтыфікатар выведзенага з ужытку запісу, з якога скапіяваны гэты. Задаецца толькі міграцыяй перайменавання (MigrateMemberOnboarding), якая чытае яго, каб скапіяваць кожны запіс не больш за адзін раз; адсутнічае ў пачатковых даных і ва ўсім, што стварыў чалавек.",
+        "Cancel meeting": "Адмяніць пасяджэнне",
+        "The meeting is cancelled.": "Пасяджэнне адменена.",
+        "Absolute majority (more than half of all members)": "Абсалютная большасць (больш за палову ўсіх членаў)",
+        "Eligible voters": "Членаў з правам голасу",
+        "Members who could vote when the round opened.": "Члены, якія маглі галасаваць, калі раўнд адкрыўся."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

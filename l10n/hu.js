@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "A kapcsolódó objektum azonosítója.",
         "Slug of the register the related object lives in.": "Annak a nyilvántartásnak a slugja, amelyben a kapcsolódó objektum van.",
         "Slug of the schema the related object is stored under.": "Annak a sémának a slugja, amely szerint a kapcsolódó objektum tárolva van.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Annak a kivezetett rekordnak az azonosítója, amelyből ezt másolták. Csak az átnevezési migráció (MigrateMemberOnboarding) állítja be, amely visszaolvassa, hogy minden rekordot legfeljebb egyszer másoljon; a kezdeti adatokban és a személyek által létrehozott elemekben nincs meg."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Annak a kivezetett rekordnak az azonosítója, amelyből ezt másolták. Csak az átnevezési migráció (MigrateMemberOnboarding) állítja be, amely visszaolvassa, hogy minden rekordot legfeljebb egyszer másoljon; a kezdeti adatokban és a személyek által létrehozott elemekben nincs meg.",
+        "Cancel meeting": "Ülés lemondása",
+        "The meeting is cancelled.": "Az ülést lemondták.",
+        "Absolute majority (more than half of all members)": "Abszolút többség (az összes tag több mint fele)",
+        "Eligible voters": "Szavazásra jogosultak",
+        "Members who could vote when the round opened.": "Tagok, akik szavazhattak a forduló megnyitásakor."
     },
     "nplurals=2; plural=(n != 1);"
 )

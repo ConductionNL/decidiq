@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Auðkenni tengda hlutarins.",
         "Slug of the register the related object lives in.": "Slug skrárinnar sem tengdi hluturinn er í.",
         "Slug of the schema the related object is stored under.": "Slug skemans sem tengdi hluturinn er vistaður undir.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Auðkenni úrelta færslunnar sem þessi var afrituð úr. Aðeins nafnbreytingarflutningurinn (MigrateMemberOnboarding) setur það og les það aftur til að afrita hverja færslu í mesta lagi einu sinni; það vantar í upphafsgögn og í allt sem manneskja bjó til."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Auðkenni úrelta færslunnar sem þessi var afrituð úr. Aðeins nafnbreytingarflutningurinn (MigrateMemberOnboarding) setur það og les það aftur til að afrita hverja færslu í mesta lagi einu sinni; það vantar í upphafsgögn og í allt sem manneskja bjó til.",
+        "Cancel meeting": "Aflýsa fundi",
+        "The meeting is cancelled.": "Fundinum hefur verið aflýst.",
+        "Absolute majority (more than half of all members)": "Hreinn meirihluti (meira en helmingur allra félaga)",
+        "Eligible voters": "Atkvæðisbærir félagar",
+        "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst."
     },
     "nplurals=2; plural=(n != 1);"
 )

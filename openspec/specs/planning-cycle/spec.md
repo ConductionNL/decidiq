@@ -10,6 +10,7 @@ A yearly planning and control cycle made from a template gets its steps, with da
 Creating a planning cycle with a template SHALL create its steps in order with dates in the cycle year, once.
 
 #### Scenario: cycle 2027 from the municipal template
+@e2e exclude the steps the listener writes, which the cycle page lists as plain rows; proven by tests/Unit/Listener/PlanningCycleCreatedListenerTest.php (testCycle2027FromTheMunicipalTemplateGetsItsStepsInOrder: one step per template step, sequence 1..n in template order, 2027 deadlines, each valid against planning-cycle-step) (phpunit)
 - GIVEN the template holds kadernota, begroting and jaarrekening
 - WHEN the controller creates cycle 2027 with that template
 - THEN the cycle page lists the three steps in that order with 2027 deadlines

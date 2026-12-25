@@ -63,6 +63,27 @@ class VotingRoundResolutionTest extends TestCase {
 	}//end testRoundPayloadCarriesTheMeeting()
 
 	/**
+	 * A round records how many members could vote when it opened (REQ-MSM-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function testRoundPayloadRecordsTheEligibleVoters(): void {
+		$request = new VotingRoundRequest(motionId: 'motion-1', meetingId: 'meeting-1', votingMethod: 'for-against-abstain', isSecret: false);
+		$resolution = new VotingRoundResolution(
+			rules: ['voteThreshold' => 'absolute-majority', 'abstentionHandling' => 'exclude', 'tieBreakRule' => 'rejected'],
+			quorumWith: true,
+			participantIds: [],
+			eligibleVoters: 40
+		);
+
+		$this->assertSame(expected: 40, actual: $resolution->roundPayload(request: $request)['eligibleVoters']);
+		$this->assertArrayNotHasKey('eligibleVoters', $this->resolution()->roundPayload(request: $request));
+
+	}//end testRoundPayloadRecordsTheEligibleVoters()
+
+	/**
 	 * A request without a meeting writes no meeting field.
 	 *
 	 * @return void

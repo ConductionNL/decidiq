@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Identifiant de l'objet lié.",
         "Slug of the register the related object lives in.": "Slug du registre dans lequel se trouve l'objet lié.",
         "Slug of the schema the related object is stored under.": "Slug du schéma sous lequel l'objet lié est enregistré.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "L'identifiant de l'enregistrement retiré dont celui-ci a été copié. Défini uniquement par la migration de renommage (MigrateMemberOnboarding), qui le relit pour copier chaque enregistrement au plus une fois ; absent des données initiales et de tout ce qu'une personne a créé."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "L'identifiant de l'enregistrement retiré dont celui-ci a été copié. Défini uniquement par la migration de renommage (MigrateMemberOnboarding), qui le relit pour copier chaque enregistrement au plus une fois ; absent des données initiales et de tout ce qu'une personne a créé.",
+        "Cancel meeting": "Annuler la réunion",
+        "The meeting is cancelled.": "La réunion est annulée.",
+        "Absolute majority (more than half of all members)": "Majorité absolue (plus de la moitié de tous les membres)",
+        "Eligible voters": "Votants habilités",
+        "Members who could vote when the round opened.": "Membres qui pouvaient voter à l'ouverture du tour."
     },
     "nplurals=2; plural=(n > 1);"
 )

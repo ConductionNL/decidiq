@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Αναγνωριστικό του σχετικού αντικειμένου.",
         "Slug of the register the related object lives in.": "Slug του μητρώου όπου βρίσκεται το σχετικό αντικείμενο.",
         "Slug of the schema the related object is stored under.": "Slug του σχήματος με το οποίο αποθηκεύεται το σχετικό αντικείμενο.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Το αναγνωριστικό της αποσυρμένης εγγραφής από την οποία αντιγράφηκε αυτή. Ορίζεται μόνο από τη μετάπτωση μετονομασίας (MigrateMemberOnboarding), η οποία το διαβάζει ξανά ώστε να αντιγράφει κάθε εγγραφή το πολύ μία φορά· λείπει από τα αρχικά δεδομένα και από ό,τι δημιούργησε ένα πρόσωπο."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Το αναγνωριστικό της αποσυρμένης εγγραφής από την οποία αντιγράφηκε αυτή. Ορίζεται μόνο από τη μετάπτωση μετονομασίας (MigrateMemberOnboarding), η οποία το διαβάζει ξανά ώστε να αντιγράφει κάθε εγγραφή το πολύ μία φορά· λείπει από τα αρχικά δεδομένα και από ό,τι δημιούργησε ένα πρόσωπο.",
+        "Cancel meeting": "Ακύρωση συνεδρίασης",
+        "The meeting is cancelled.": "Η συνεδρίαση ακυρώθηκε.",
+        "Absolute majority (more than half of all members)": "Απόλυτη πλειοψηφία (περισσότερα από τα μισά από όλα τα μέλη)",
+        "Eligible voters": "Μέλη με δικαίωμα ψήφου",
+        "Members who could vote when the round opened.": "Μέλη που μπορούσαν να ψηφίσουν όταν άνοιξε ο γύρος."
     },
     "nplurals=2; plural=(n != 1);"
 )

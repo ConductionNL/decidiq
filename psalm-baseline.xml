@@ -1261,6 +1261,7 @@
       <code><![CDATA[findBody]]></code>
       <code><![CDATA[loadBody]]></code>
       <code><![CDATA[meetingTypeOf]]></code>
+      <code><![CDATA[memberCount]]></code>
       <code><![CDATA[thresholdOf]]></code>
       <code><![CDATA[typeIdOf]]></code>
     </UnusedMethod>

@@ -5532,7 +5532,12 @@
         "Identifier of the related object.": "Identificador do objeto relacionado.",
         "Slug of the register the related object lives in.": "Slug do registo onde está o objeto relacionado.",
         "Slug of the schema the related object is stored under.": "Slug do esquema com que o objeto relacionado é guardado.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "O identificador do registo retirado a partir do qual este foi copiado. Só é definido pela migração de mudança de nome (MigrateMemberOnboarding), que o volta a ler para copiar cada registo no máximo uma vez; não existe nos dados iniciais nem em nada criado por uma pessoa."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "O identificador do registo retirado a partir do qual este foi copiado. Só é definido pela migração de mudança de nome (MigrateMemberOnboarding), que o volta a ler para copiar cada registo no máximo uma vez; não existe nos dados iniciais nem em nada criado por uma pessoa.",
+        "Cancel meeting": "Cancelar a reunião",
+        "The meeting is cancelled.": "A reunião foi cancelada.",
+        "Absolute majority (more than half of all members)": "Maioria absoluta (mais de metade de todos os membros)",
+        "Eligible voters": "Membros com direito de voto",
+        "Members who could vote when the round opened.": "Membros que podiam votar quando a ronda abriu."
     },
     "plurals": null
 }

@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "Identyfikator powiązanego obiektu.",
         "Slug of the register the related object lives in.": "Slug rejestru, w którym znajduje się powiązany obiekt.",
         "Slug of the schema the related object is stored under.": "Slug schematu, w którym zapisany jest powiązany obiekt.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identyfikator wycofanego rekordu, z którego skopiowano ten. Ustawia go wyłącznie migracja zmiany nazwy (MigrateMemberOnboarding), która odczytuje go ponownie, aby każdy rekord skopiować najwyżej raz; brak go w danych początkowych i we wszystkim, co utworzyła osoba."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identyfikator wycofanego rekordu, z którego skopiowano ten. Ustawia go wyłącznie migracja zmiany nazwy (MigrateMemberOnboarding), która odczytuje go ponownie, aby każdy rekord skopiować najwyżej raz; brak go w danych początkowych i we wszystkim, co utworzyła osoba.",
+        "Cancel meeting": "Odwołaj posiedzenie",
+        "The meeting is cancelled.": "Posiedzenie zostało odwołane.",
+        "Absolute majority (more than half of all members)": "Większość bezwzględna (ponad połowa wszystkich członków)",
+        "Eligible voters": "Uprawnieni do głosowania",
+        "Members who could vote when the round opened.": "Członkowie, którzy mogli głosować w chwili otwarcia rundy."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

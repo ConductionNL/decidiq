@@ -5455,7 +5455,12 @@ OC.L10N.register(
         "Identifier of the related object.": "İlişkili nesnenin tanımlayıcısı.",
         "Slug of the register the related object lives in.": "İlişkili nesnenin bulunduğu kaydın slug değeri.",
         "Slug of the schema the related object is stored under.": "İlişkili nesnenin altında saklandığı şemanın slug değeri.",
-        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Bu kaydın kopyalandığı kullanımdan kaldırılmış kaydın tanımlayıcısı. Yalnızca yeniden adlandırma geçişi (MigrateMemberOnboarding) tarafından ayarlanır; geçiş her kaydı en fazla bir kez kopyalamak için onu geri okur. Başlangıç verilerinde ve bir kişinin oluşturduğu hiçbir şeyde bulunmaz."
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Bu kaydın kopyalandığı kullanımdan kaldırılmış kaydın tanımlayıcısı. Yalnızca yeniden adlandırma geçişi (MigrateMemberOnboarding) tarafından ayarlanır; geçiş her kaydı en fazla bir kez kopyalamak için onu geri okur. Başlangıç verilerinde ve bir kişinin oluşturduğu hiçbir şeyde bulunmaz.",
+        "Cancel meeting": "Toplantıyı iptal et",
+        "The meeting is cancelled.": "Toplantı iptal edildi.",
+        "Absolute majority (more than half of all members)": "Salt çoğunluk (tüm üyelerin yarısından fazlası)",
+        "Eligible voters": "Oy kullanma hakkı olan üyeler",
+        "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler."
     },
     "nplurals=1; plural=0;"
 )
