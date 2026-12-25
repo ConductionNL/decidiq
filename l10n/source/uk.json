@@ -5551,7 +5551,8 @@
         "The meeting is cancelled.": "Засідання скасовано.",
         "Absolute majority (more than half of all members)": "Абсолютна більшість (понад половину всіх членів)",
         "Eligible voters": "Члени з правом голосу",
-        "Members who could vote when the round opened.": "Члени, які могли голосувати на момент відкриття раунду."
+        "Members who could vote when the round opened.": "Члени, які могли голосувати на момент відкриття раунду.",
+        "There is already an open voting round for this item.": "З цього питання вже триває відкрите голосування."
     },
     "plurals": null
 }

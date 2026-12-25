@@ -690,7 +690,8 @@
         "Transcript": "Transkripsjon",
         "Oral question": "Muntlig spørsmål",
         "Technical question": "Teknisk spørsmål",
-        "Video call: %s": "Videosamtale: %s"
+        "Video call: %s": "Videosamtale: %s",
+        "There is already an open voting round for this item.": "Det er allerede en åpen avstemningsrunde for dette punktet."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

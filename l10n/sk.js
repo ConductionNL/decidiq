@@ -5448,7 +5448,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Zasadnutie je zrušené.",
         "Absolute majority (more than half of all members)": "Absolútna väčšina (viac ako polovica všetkých členov)",
         "Eligible voters": "Členovia s hlasovacím právom",
-        "Members who could vote when the round opened.": "Členovia, ktorí mohli hlasovať pri otvorení kola."
+        "Members who could vote when the round opened.": "Členovia, ktorí mohli hlasovať pri otvorení kola.",
+        "There is already an open voting round for this item.": "Pre tento bod už prebieha otvorené hlasovanie."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
