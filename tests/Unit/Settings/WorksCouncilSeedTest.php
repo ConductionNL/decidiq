@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,9 +22,8 @@ use PHPUnit\Framework\TestCase;
  * one in the constituency round, one finished with a decision that departs
  * from the advice, so both dashboard counts and the suspension term show on
  * a fresh example set.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class WorksCouncilSeedTest extends TestCase {
 
 	/**

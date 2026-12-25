@@ -25,15 +25,16 @@ use OCA\Decidiq\Service\ProxyHoldings;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\Service\ProxyHoldings
  *
  * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
  */
+#[CoversClass(\OCA\Decidiq\Service\ProxyHoldings::class)]
 class ProxyHoldingsTest extends TestCase {
 
 	/**
@@ -56,7 +57,7 @@ class ProxyHoldingsTest extends TestCase {
 	 * @return ProxyHoldings
 	 */
 	private function holdings(array $objects): ProxyHoldings {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use ($objects): ?ObjectEntity {
 				$row = ($objects[(string)$options?->schema . '/' . (string)$id] ?? null);
@@ -64,7 +65,7 @@ class ProxyHoldingsTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($row);
 				return $entity;
 			}
@@ -72,7 +73,7 @@ class ProxyHoldingsTest extends TestCase {
 
 		return new ProxyHoldings(
 			objectService: $objectService,
-			participants: $this->createMock(originalClassName: ParticipantUuidLookup::class),
+			participants: $this->createMock(type: ParticipantUuidLookup::class),
 			logger: new NullLogger()
 		);
 	}//end holdings()
@@ -140,9 +141,9 @@ class ProxyHoldingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableNotesAndNameLookupsDegrade(): void {
-		$round = $this->createMock(originalClassName: ObjectEntity::class);
+		$round = $this->createMock(type: ObjectEntity::class);
 		$round->method('jsonSerialize')->willReturn(['notes' => [['title' => 'Proxy', 'body' => '{not json'], self::grant(from: 'a', to: 'me')]]);
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id, ?ObjectFindOptions $options = null) use ($round): ObjectEntity {
 				if ($options?->schema === 'participant') {
@@ -152,13 +153,13 @@ class ProxyHoldingsTest extends TestCase {
 				return $round;
 			}
 		);
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		$logger->expects(self::once())
 			->method('debug')
 			->with('Decidiq: proxy delegator name lookup failed', ['error' => 'participants unreadable']);
 		$holdings = new ProxyHoldings(
 			objectService: $objectService,
-			participants: $this->createMock(originalClassName: ParticipantUuidLookup::class),
+			participants: $this->createMock(type: ParticipantUuidLookup::class),
 			logger: $logger
 		);
 

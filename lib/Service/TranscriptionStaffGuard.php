@@ -220,20 +220,64 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 			return null;
 		}
 
+		return $this->meetingRefusal(resolveMeetings: $resolveMeetings, roleMessage: $roleMessage, admits: $admits, userId: $userId);
+	}//end authorize()
+
+	/**
+	 * Refuse when the meetings cannot be resolved, otherwise apply the role check.
+	 *
+	 * @param callable      $resolveMeetings Returns the meeting ids, or null when unresolvable
+	 * @param string        $roleMessage     Denial message when no staff role matches
+	 * @param callable|null $admits          Whether a user may act on a meeting; staff when null
+	 * @param string        $userId          The user
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function meetingRefusal(callable $resolveMeetings, string $roleMessage, ?callable $admits, string $userId): ?JSONResponse {
 		$meetingIds = $resolveMeetings();
 		if ($meetingIds === null) {
 			return new JSONResponse(['message' => self::UNRESOLVED_MESSAGE], Http::STATUS_FORBIDDEN);
 		}
 
-		$admits ??= $this->isStaff(...);
-		foreach ($meetingIds as $meetingId) {
-			if ($admits($meetingId, $userId) === true) {
-				return null;
-			}
+		return $this->roleRefusal(roleMessage: $roleMessage, admits: $admits, meetingIds: $meetingIds, userId: $userId);
+	}//end meetingRefusal()
+
+	/**
+	 * Null when a meeting admits the user, otherwise the role-denied response.
+	 *
+	 * @param string        $roleMessage Denial message when no staff role matches
+	 * @param callable|null $admits      Whether a user may act on a meeting; staff when null
+	 * @param iterable      $meetingIds  The meeting ids to test
+	 * @param string        $userId      The caller's uid
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function roleRefusal(string $roleMessage, ?callable $admits, iterable $meetingIds, string $userId): ?JSONResponse {
+		if ($this->anyAdmits(admits: ($admits ?? $this->isStaff(...)), meetingIds: $meetingIds, userId: $userId) === true) {
+			return null;
 		}
 
 		return new JSONResponse(['message' => $roleMessage], Http::STATUS_FORBIDDEN);
-	}//end authorize()
+	}//end roleRefusal()
+
+	/**
+	 * Whether the admit check passes for at least one of the meetings.
+	 *
+	 * @param callable $admits     Receives (meetingId, userId) and returns bool
+	 * @param iterable $meetingIds The meeting ids to test
+	 * @param string   $userId     The caller's uid
+	 *
+	 * @return bool
+	 */
+	private function anyAdmits(callable $admits, iterable $meetingIds, string $userId): bool {
+		foreach ($meetingIds as $meetingId) {
+			if ($admits($meetingId, $userId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyAdmits()
 
 	/**
 	 * Whether a user is chair or secretary of a meeting.
@@ -281,17 +325,33 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 		}
 
 		$transcript = (array)$entity->jsonSerialize();
+		$meetingId  = self::meetingIdOf(transcript: $transcript);
+		if ($meetingId === '') {
+			return null;
+		}
+
+		return [$meetingId];
+	}//end meetingsOfTranscript()
+
+	/**
+	 * The meeting id a transcript names, or '' when it names none.
+	 *
+	 * @param array<string, mixed> $transcript The transcript.
+	 *
+	 * @return string
+	 */
+	private static function meetingIdOf(array $transcript): string {
 		$meetingId = ($transcript['relations']['meeting'] ?? ($transcript['meeting'] ?? null));
 		if (is_array($meetingId) === true) {
 			$meetingId = ($meetingId['id'] ?? ($meetingId[0] ?? null));
 		}
 
-		if ($meetingId === null || $meetingId === '') {
-			return null;
+		if ($meetingId === null) {
+			return '';
 		}
 
-		return [(string)$meetingId];
-	}//end meetingsOfTranscript()
+		return (string)$meetingId;
+	}//end meetingIdOf()
 
 	/**
 	 * Resolve the meetings that belong to a governance body.

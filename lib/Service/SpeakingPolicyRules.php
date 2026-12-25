@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use Exception;
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
@@ -37,6 +38,8 @@ use OCP\IL10N;
  * Policy lookups and rules used by SpeakingRequestService.
  */
 class SpeakingPolicyRules {
+	use TranslatesText;
+
 
 	private const REGISTER = 'decidiq';
 
@@ -59,17 +62,6 @@ class SpeakingPolicyRules {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * The body whose policy applies: the meeting's own, never one the caller names instead.
 	 *
 	 * @param array<string, mixed> $meeting  The meeting.
@@ -87,11 +79,7 @@ class SpeakingPolicyRules {
 			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'The meeting belongs to another body.'), status: 400);
 		}
 
-		$body = $supplied;
-		if ($own !== '') {
-			$body = $own;
-		}
-
+		$body = $this->chosenBody(own: $own, supplied: $supplied);
 		if ($body === '') {
 			throw new SpeakingRequestRefusedException(
 				message: $this->translate(text: 'A speaking request needs the body whose meeting it is.'),
@@ -101,6 +89,22 @@ class SpeakingPolicyRules {
 
 		return $body;
 	}//end bodyOf()
+
+	/**
+	 * The meeting's own body when it has one, else the supplied one.
+	 *
+	 * @param string $own      The body on the meeting.
+	 * @param string $supplied The body the caller named.
+	 *
+	 * @return string The body, empty when neither is known.
+	 */
+	private function chosenBody(string $own, string $supplied): string {
+		if ($own !== '') {
+			return $own;
+		}
+
+		return $supplied;
+	}//end chosenBody()
 
 	/**
 	 * The body's speaking policy when it offers speaking rights.

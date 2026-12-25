@@ -50,6 +50,7 @@ OpenRegister validates the whole object on save, so a partial patch is refused f
 Where a source and its target spell the same lifecycle differently, the value SHALL be translated into the target's vocabulary.
 
 #### Scenario: An advice request mid-flight
+@e2e exclude A repair step with no screen; proven by tests/Unit/Migration/MigrateConsultationsToOneSchemaTest.php (testAnAdviceRequestMidFlightLandsInAStateTheGenericSchemaAccepts: every advice-request lifecycle value, advice-issued included, becomes a value in the generic consultation lifecycle enum) (phpunit)
 
 - **WHEN** an advice request in `advice-issued` is migrated
 - **THEN** it lands in a state the generic schema accepts

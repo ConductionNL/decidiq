@@ -34,14 +34,16 @@ use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCP\IL10N;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Decidiq\Flow\DecidiqRequestDecisionNode
- * @uses   \OCA\Decidiq\Service\FlowDecisionService
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Flow\DecidiqRequestDecisionNode::class)]
+#[UsesClass(\OCA\Decidiq\Service\FlowDecisionService::class)]
 class DecidiqRequestDecisionNodeBranchesTest extends TestCase {
 
 	/**

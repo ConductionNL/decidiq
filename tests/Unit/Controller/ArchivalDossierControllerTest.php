@@ -31,16 +31,17 @@ use OCA\Decidiq\Service\ArchivalDossierService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Status mapping of the dossier actions.
- *
- * @covers \OCA\Decidiq\Controller\ArchivalDossierController
- * @uses   \OCA\Decidiq\Exception\DossierRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Controller\ArchivalDossierController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
 class ArchivalDossierControllerTest extends TestCase {
 
 	/**

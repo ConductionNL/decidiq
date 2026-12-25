@@ -132,10 +132,7 @@ class StreamingClient {
 			throw new BroadcastRefusedException(message: 'The streaming service could not be reached: ' . $e->getMessage(), status: 502);
 		}
 
-		$decoded = json_decode($this->answers->body(response: $response), true);
-		if (is_array($decoded) === false) {
-			$decoded = [];
-		}
+		$decoded = $this->decodedBody(response: $response);
 
 		$status = $this->connection->statusOf(response: $response);
 		if ($status >= 400) {
@@ -144,4 +141,20 @@ class StreamingClient {
 
 		return $decoded;
 	}//end call()
+
+	/**
+	 * The answer's JSON body as an array; empty when it is not a JSON object or list.
+	 *
+	 * @param mixed $response The service's answer.
+	 *
+	 * @return array<string,mixed> The decoded body.
+	 */
+	private function decodedBody(mixed $response): array {
+		$decoded = json_decode($this->answers->body(response: $response), true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end decodedBody()
 }//end class

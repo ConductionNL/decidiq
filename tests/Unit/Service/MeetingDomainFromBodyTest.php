@@ -54,7 +54,7 @@ class MeetingDomainFromBodyTest extends TestCase {
 	 * @return list<string>
 	 */
 	private function actionsFor(?array $body, array $meeting = ['governanceBody' => 'body-1']): array {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (...$args) use ($body, $meeting) {
 				$id = ($args['id'] ?? $args[0]);
@@ -69,15 +69,15 @@ class MeetingDomainFromBodyTest extends TestCase {
 				return $this->entity(data: $body);
 			}
 		);
-		$scopeGuard = $this->createMock(originalClassName: GovernanceScopeGuard::class);
+		$scopeGuard = $this->createMock(type: GovernanceScopeGuard::class);
 		$scopeGuard->method('isInBodyScope')->willReturn(true);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$service = new MeetingService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
 			logger: $logger,
 			workflowService: new WorkflowService(),
-			transitionGuard: $this->createMock(originalClassName: MeetingTransitionGuard::class),
+			transitionGuard: $this->createMock(type: MeetingTransitionGuard::class),
 			meetingCostService: new MeetingCostService(logger: $logger, objectService: $objectService),
 			scopeGuard: $scopeGuard,
 			objectService: $objectService,
@@ -95,7 +95,7 @@ class MeetingDomainFromBodyTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $data): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('getObject')->willReturn($data);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;

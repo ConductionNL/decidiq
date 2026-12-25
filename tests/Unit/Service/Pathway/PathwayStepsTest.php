@@ -15,11 +15,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Pathway;
 
 use OCA\Decidiq\Service\Pathway\PathwaySteps;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\Pathway\PathwaySteps
- */
+#[CoversClass(\OCA\Decidiq\Service\Pathway\PathwaySteps::class)]
 class PathwayStepsTest extends TestCase {
 
 	/**
@@ -60,7 +59,7 @@ class PathwayStepsTest extends TestCase {
 	}//end testIsCompletedReadsTheStepStatus()
 
 	public function testCompletingAStepRecordsWhoWhenAndWhatAndLeavesTheOthers(): void {
-		$result = (new PathwaySteps())->complete(self::steps(), 0, 'griffier', '2026-12-08T10:00:00+00:00', 'Sworn in', 'inst-1');
+		$result = (new PathwaySteps())->complete(self::steps(), 0, ['by' => 'griffier', 'at' => '2026-12-08T10:00:00+00:00', 'note' => 'Sworn in', 'reference' => 'inst-1']);
 
 		$this->assertSame(
 			['stepType' => 'installation', 'status' => 'completed', 'note' => 'Sworn in', 'completedBy' => 'griffier', 'completedAt' => '2026-12-08T10:00:00+00:00', 'reference' => 'inst-1'],
@@ -70,11 +69,11 @@ class PathwayStepsTest extends TestCase {
 	}//end testCompletingAStepRecordsWhoWhenAndWhatAndLeavesTheOthers()
 
 	public function testCompletingWithoutAReferenceKeepsTheOldOne(): void {
-		$result = (new PathwaySteps())->complete(self::steps(), 1, 'griffier', '2026-12-08', 'Again');
+		$result = (new PathwaySteps())->complete(self::steps(), 1, ['by' => 'griffier', 'at' => '2026-12-08', 'note' => 'Again']);
 
 		$this->assertSame('grp-1', $result[1]['reference']);
 		$this->assertSame('Again', $result[1]['note']);
-		$this->assertArrayNotHasKey('reference', (new PathwaySteps())->complete(self::steps(), 0, 'g', 'd', 'n')[0]);
+		$this->assertArrayNotHasKey('reference', (new PathwaySteps())->complete(self::steps(), 0, ['by' => 'g', 'at' => 'd', 'note' => 'n'])[0]);
 	}//end testCompletingWithoutAReferenceKeepsTheOldOne()
 
 	public function testAnnotatingChangesOnlyTheNote(): void {

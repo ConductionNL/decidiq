@@ -25,15 +25,16 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A subject without its schema, and an unreachable subject's refusal with and without a translator.
- *
- * @covers \OCA\Decidiq\Service\ApprovalRouteService
- * @uses   \OCA\Decidiq\Service\OpenApprovalGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteService::class)]
+#[UsesClass(\OCA\Decidiq\Service\OpenApprovalGuard::class)]
 class ApprovalRouteServiceCoverageTest extends TestCase {
 
 	/**

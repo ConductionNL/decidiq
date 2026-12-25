@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\OnboardingStepRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A step type that is not text, and a step that is not an array.
- *
- * @covers \OCA\Decidiq\Service\OnboardingStepRules
  */
+#[CoversClass(\OCA\Decidiq\Service\OnboardingStepRules::class)]
 class OnboardingStepRulesCoverageTest extends TestCase {
 
 	/**

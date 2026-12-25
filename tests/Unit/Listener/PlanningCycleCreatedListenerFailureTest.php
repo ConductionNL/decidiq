@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,10 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 /**
  * Step generation never breaks the save that created the cycle, and only a
  * create starts it.
- *
- * @covers \OCA\Decidiq\Listener\PlanningCycleCreatedListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Decidiq\Listener\PlanningCycleCreatedListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class PlanningCycleCreatedListenerFailureTest extends TestCase {
 
 	/**

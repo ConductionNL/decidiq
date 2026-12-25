@@ -68,7 +68,7 @@ class BoardBookDeliveryTest extends TestCase {
 		);
 
 		// The pack lives in OpenRegister's account, so that account shares it.
-		$holder = $this->createMock(originalClassName: IUser::class);
+		$holder = $this->createMock(type: IUser::class);
 		$holder->method('getUID')->willReturn('openregister');
 		$file = $this->createMock(File::class);
 		$file->method('getOwner')->willReturn($holder);
@@ -109,7 +109,7 @@ class BoardBookDeliveryTest extends TestCase {
 		$delivery = new BoardBookDelivery(
 			shares: $shares,
 			users: $users,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			config: $this->config(askUsers: false)
 		);
 		$failures = $delivery->deliver(file: $file, participants: $participants, sharedBy: 'griffier');
@@ -128,25 +128,25 @@ class BoardBookDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testSharesStayPendingWhereUsersAcceptThemselves(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('userExists')->willReturn(true);
-		$share = $this->createMock(originalClassName: IShare::class);
+		$share = $this->createMock(type: IShare::class);
 		$share->method('setNode')->willReturnSelf();
 		$share->method('setShareType')->willReturnSelf();
 		$share->method('setSharedWith')->willReturnSelf();
 		$share->method('setPermissions')->willReturnSelf();
 		$share->expects($this->once())->method('setSharedBy')->with('griffier')->willReturnSelf();
-		$shares = $this->createMock(originalClassName: IManager::class);
+		$shares = $this->createMock(type: IManager::class);
 		$shares->method('newShare')->willReturn($share);
 		$shares->method('createShare')->willReturn($share);
 		$shares->expects($this->never())->method('acceptShare');
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getOwner')->willReturn(null);
 
 		$delivery = new BoardBookDelivery(
 			shares: $shares,
 			users: $users,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			config: $this->config(askUsers: true)
 		);
 		$failures = $delivery->deliver(file: $file, participants: [['displayName' => 'Jan', 'nextcloudUserId' => 'j.jansen']], sharedBy: 'griffier');
@@ -161,24 +161,24 @@ class BoardBookDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamesFallBackAndAnUnreadableOwnerFallsBackToTheCompiler(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid === 'j.jansen');
-		$share = $this->createMock(originalClassName: IShare::class);
+		$share = $this->createMock(type: IShare::class);
 		$share->method('setNode')->willReturnSelf();
 		$share->method('setShareType')->willReturnSelf();
 		$share->method('setSharedWith')->willReturnSelf();
 		$share->method('setPermissions')->willReturnSelf();
 		$share->expects($this->once())->method('setSharedBy')->with('griffier')->willReturnSelf();
-		$shares = $this->createMock(originalClassName: IManager::class);
+		$shares = $this->createMock(type: IManager::class);
 		$shares->method('newShare')->willReturn($share);
 		$shares->expects($this->once())->method('createShare')->willReturn($share);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getOwner')->willThrowException(new RuntimeException('storage gone'));
 
 		$delivery = new BoardBookDelivery(
 			shares: $shares,
 			users: $users,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			config: $this->config(askUsers: true)
 		);
 		$failures = $delivery->deliver(
@@ -203,7 +203,7 @@ class BoardBookDeliveryTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(bool $askUsers): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueBool')->willReturnMap([['sharing.enable_share_accept', false, $askUsers]]);
 		return $config;
 	}//end config()

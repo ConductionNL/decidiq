@@ -91,6 +91,7 @@ class MeetingService implements MeetingServiceInterface {
 		'resume' => ['from' => ['paused'],                                        'to' => 'opened'],
 		'adjourn' => ['from' => ['opened', 'paused'],                             'to' => 'adjourned'],
 		'close' => ['from' => ['scheduled', 'opened', 'paused', 'adjourned'],   'to' => 'closed'],
+		'cancel' => ['from' => ['draft', 'scheduled', 'paused', 'adjourned'],    'to' => 'cancelled'],
 	];
 
 	/**
@@ -252,13 +253,39 @@ class MeetingService implements MeetingServiceInterface {
 			return 'operations';
 		}
 
+		return self::bodyDomain(body: $this->bodyData(bodyId: $bodyId));
+	}//end meetingDomain()
+
+	/**
+	 * The governance body's data, or null when it cannot be read.
+	 *
+	 * @param string $bodyId The body.
+	 *
+	 * @return array<string, mixed>|null The body's data, or null when it is unreadable.
+	 */
+	private function bodyData(string $bodyId): ?array {
 		try {
-			$body = $this->objectService->find(id: $bodyId)?->getObject();
+			$data = $this->objectService->find(id: $bodyId)?->getObject();
 		} catch (Throwable) {
-			$body = null;
+			return null;
 		}
 
-		if (is_array($body) === false) {
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end bodyData()
+
+	/**
+	 * The workflow preset a body's own domain or its body type names, else 'restricted'.
+	 *
+	 * @param array<string, mixed>|null $body The body's data, or null when unreadable.
+	 *
+	 * @return string The preset key.
+	 */
+	private static function bodyDomain(?array $body): string {
+		if ($body === null) {
 			return self::RESTRICTED_DOMAIN;
 		}
 
@@ -268,7 +295,7 @@ class MeetingService implements MeetingServiceInterface {
 		}
 
 		return (self::BODY_TYPE_DOMAINS[(string)($body['bodyType'] ?? '')] ?? self::RESTRICTED_DOMAIN);
-	}//end meetingDomain()
+	}//end bodyDomain()
 
 	/**
 	 * Apply a lifecycle transition to a meeting object.
@@ -279,7 +306,7 @@ class MeetingService implements MeetingServiceInterface {
 	 * OpenRegister's ObjectService.
 	 *
 	 * @param string $meetingId UUID of the meeting to transition
-	 * @param string $action Transition action: schedule|open|pause|resume|adjourn|close
+	 * @param string $action Transition action: schedule|open|pause|resume|adjourn|close|cancel
 	 * @param string|null $currentUserId Nextcloud UID of the requesting user (used for chair-only gates)
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-1.1
@@ -435,14 +462,7 @@ class MeetingService implements MeetingServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-3.3
 	 */
 	private function chairRefusal(string $toState, array $context): ?string {
-		if ($this->chairGateDenies(
-			domain: $context['domain'],
-			fromState: $context['lifecycle'],
-			toState: $toState,
-			meetingData: $context['meeting'],
-			currentUserId: $context['userId']
-		) === true
-		) {
+		if ($this->chairGateDenies(toState: $toState, context: $context) === true) {
 			return 'Only the meeting chair may perform this transition.';
 		}
 
@@ -482,33 +502,25 @@ class MeetingService implements MeetingServiceInterface {
 	 * former NC-UID-vs-chair comparison. Fail-closed: an unresolved body or an
 	 * empty chair scope denies.
 	 *
-	 * @param string $domain The meeting's domain
-	 * @param string $fromState The current lifecycle state
-	 * @param string $toState The target lifecycle state
-	 * @param array<string,mixed> $meetingData Current meeting object
-	 * @param string|null $currentUserId Nextcloud UID of the requesting user
+	 * @param string              $toState The target lifecycle state
+	 * @param array<string,mixed> $context The meeting's `domain`, `lifecycle` state, `meeting` object and the requesting `userId` (or null)
 	 *
 	 * @return bool True when the transition must be refused.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-3.3
 	 */
-	private function chairGateDenies(
-		string $domain,
-		string $fromState,
-		string $toState,
-		array $meetingData,
-		?string $currentUserId,
-	): bool {
-		$chairOnly = $this->workflowService->requiresChairAuthorization(
-			domain: $domain,
-			from: $fromState,
+	private function chairGateDenies(string $toState, array $context): bool {
+		$currentUserId = $context['userId'];
+		$chairOnly     = $this->workflowService->requiresChairAuthorization(
+			domain: $context['domain'],
+			from: $context['lifecycle'],
 			to: $toState
 		);
 		if ($chairOnly === false) {
 			return false;
 		}
 
-		$bodyId = $this->bodies->resolveBodyId(meetingData: $meetingData);
+		$bodyId = $this->bodies->resolveBodyId(meetingData: $context['meeting']);
 
 		return $currentUserId === null
 			|| $bodyId === null

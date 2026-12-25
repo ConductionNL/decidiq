@@ -32,20 +32,21 @@ use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @covers \OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar
- * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar
- *
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FilesEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar::class)]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class RegistrarsWithOpenRegisterTest extends TestCase {
 
 	/**

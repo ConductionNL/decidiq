@@ -107,4 +107,28 @@ class QuorumSchemaDeclarationRegisterTest extends TestCase {
 
 	}//end testQuorumPercentageIsANumberGuardedAgainstZeroParticipants()
 
+	/**
+	 * Scenario: quorumWith boolean present. A boolean that is true when no
+	 * quorum is required, or when the present count reaches the required one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/quorum-schema-declaration/spec.md
+	 */
+	public function testQuorumWithIsABooleanTrueWhenNoQuorumIsRequiredOrPresenceReachesIt(): void {
+		$calculation = (MergedRegisterSchema::forSlug(slug: 'meeting')['x-openregister-calculations']['quorumWith'] ?? []);
+
+		self::assertSame(expected: 'boolean', actual: ($calculation['type'] ?? null));
+		self::assertSame(
+			expected: [
+				'or' => [
+					['eq' => [['prop' => 'quorumRequired'], null]],
+					['gte' => [['prop' => '@aggregate.presentParticipantCount'], ['prop' => 'quorumRequired']]],
+				],
+			],
+			actual: ($calculation['expression'] ?? null)
+		);
+
+	}//end testQuorumWithIsABooleanTrueWhenNoQuorumIsRequiredOrPresenceReachesIt()
+
 }//end class

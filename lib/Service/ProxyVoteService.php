@@ -365,25 +365,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			}
 
 			$previousStatus = (string)($current['proxyStatus'] ?? '');
-			$merged = array_merge(
-				$current,
-				[
-					'proxyStatus' => $newStatus,
-					'lastTransitionAt' => gmdate('Y-m-d\TH:i:s\Z'),
-					'lastTransitionBy' => $actor,
-				]
-			);
-
-			// _rbac: false — isAuthorizedForTransition() above already enforced
-			// REQ-BPV-002; see the class docblock's RBAC note.
-			$saved = $this->objectService->saveObject(
-				object: $merged,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-					uuid: $proxyId
-				),
-				_rbac: false
-			);
+			$saved          = $this->saveTransition(proxyId: $proxyId, current: $current, newStatus: $newStatus, actor: $actor);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: ProxyVoteService::transition failed',
@@ -408,6 +390,39 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 		];
 
 	}//end transition()
+
+	/**
+	 * Save a proxy with its new status and the transition's stamp.
+	 *
+	 * @param string               $proxyId   UUID of the proxy row.
+	 * @param array<string, mixed> $current   The proxy as stored.
+	 * @param string               $newStatus The new status.
+	 * @param string               $actor     UUID of the user driving the transition.
+	 *
+	 * @return mixed The saved entity.
+	 */
+	private function saveTransition(string $proxyId, array $current, string $newStatus, string $actor): mixed {
+		$merged = array_merge(
+			$current,
+			[
+				'proxyStatus'      => $newStatus,
+				'lastTransitionAt' => gmdate('Y-m-d\TH:i:s\Z'),
+				'lastTransitionBy' => $actor,
+			]
+		);
+
+		// _rbac: false: deniesCaller() in transition() already enforced
+		// REQ-BPV-002; see the class docblock's RBAC note.
+		return $this->objectService->saveObject(
+			object: $merged,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
+				uuid: $proxyId
+			),
+			_rbac: false
+		);
+
+	}//end saveTransition()
 
 	/**
 	 * Whether a named caller may not change the proxy's status. A null caller

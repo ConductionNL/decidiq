@@ -26,6 +26,8 @@ use OCA\Decidiq\Listener\RatificationPlacementListener;
 use OCA\Decidiq\Service\UrgentRatificationService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,10 +35,9 @@ use RuntimeException;
 
 /**
  * Regular meetings are handed to the placement, others are not, failures are logged.
- *
- * @covers \OCA\Decidiq\Listener\RatificationPlacementListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\RatificationPlacementListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class RatificationPlacementListenerTest extends TestCase {
 
 	/**

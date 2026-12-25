@@ -23,15 +23,15 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A meeting's participants decide who participates; account first, owner only without one.
- *
- * @covers \OCA\Decidiq\Service\ParticipantResolver
  */
+#[CoversClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
 class ParticipantResolverCoverageTest extends TestCase {
 
 	/**

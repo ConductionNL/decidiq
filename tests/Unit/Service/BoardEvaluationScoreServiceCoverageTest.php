@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\ObjectRelationFilter;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,10 +37,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A cycle that cannot be closed answers why and changes nothing.
- *
- * @covers \OCA\Decidiq\Service\BoardEvaluationScoreService
  */
+#[CoversClass(\OCA\Decidiq\Service\BoardEvaluationScoreService::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
 class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objects;
@@ -54,9 +55,9 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects   = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->objects   = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 	}//end setUp()
 
 	/**
@@ -122,7 +123,7 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 		$this->objects->method('find')->willReturn($this->entity(data: ['lifecycle' => 'closed']));
 		$this->objects->expects($this->never())->method('findAll');
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->with('Only an open evaluation can be closed.')->willReturn('Alleen een open evaluatie kan worden gesloten.');
 
 		self::assertSame(
@@ -141,7 +142,7 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureWhileClosingIsLoggedAndAnswered(): void {
-		$filter = $this->createMock(originalClassName: ObjectRelationFilter::class);
+		$filter = $this->createMock(type: ObjectRelationFilter::class);
 		$filter->method('filterFor')->willReturn([]);
 		$this->container->method('get')->willReturn($filter);
 		$this->objects->method('find')->willReturn($this->entity(data: ['lifecycle' => 'open']));
@@ -157,6 +158,59 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 			actual: $this->service()->closeCycle(evaluationId: 'eval-1')
 		);
 	}//end testAFailureWhileClosingIsLoggedAndAnswered()
+
+	/**
+	 * A draft evaluation is not open either, so it cannot be closed.
+	 *
+	 * @return void
+	 */
+	public function testADraftEvaluationCannotBeClosed(): void {
+		$this->objects->method('find')->willReturn($this->entity(data: ['lifecycle' => 'draft']));
+		$this->objects->expects($this->never())->method('saveObject');
+
+		self::assertSame(
+			expected: ['success' => false, 'message' => 'Only an open evaluation can be closed.'],
+			actual: $this->service()->closeCycle(evaluationId: 'eval-1')
+		);
+	}//end testADraftEvaluationCannotBeClosed()
+
+	/**
+	 * Closing scores the evaluation's own responses and saves it as closed,
+	 * with the respondent count and the score summary on it.
+	 *
+	 * @return void
+	 */
+	public function testClosingSavesTheEvaluationClosedWithItsScores(): void {
+		$responses = [$this->entity(data: ['answers' => []]), $this->entity(data: ['answers' => []])];
+		$filter = $this->createMock(type: ObjectRelationFilter::class);
+		$filter->method('filterFor')->willReturn(['relations.0.id' => 'eval-1']);
+		$filter->expects($this->once())->method('matching')
+			->with($responses, 'board-evaluation', 'eval-1')
+			->willReturn($responses);
+		$this->container->method('get')->willReturn($filter);
+		$this->objects->method('find')->willReturn(
+			$this->entity(data: ['id' => 'eval-1', 'lifecycle' => 'open', 'invitedMemberCount' => 5, 'minRespondentThreshold' => 2])
+		);
+		$this->objects->method('findAll')->willReturn($responses);
+		$saved = null;
+		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): ObjectEntity {
+				$saved = $object;
+				return $this->entity(data: $object);
+			}
+		);
+
+		$result = $this->service()->closeCycle(evaluationId: 'eval-1');
+
+		self::assertTrue($result['success']);
+		self::assertSame('closed', $saved['lifecycle']);
+		self::assertSame(2, $saved['respondedCount']);
+		self::assertNotEmpty($saved['closedAt']);
+		$summary = json_decode($saved['scoreSummary'], true);
+		self::assertSame(2, $summary['respondentCount']);
+		self::assertSame(5, $summary['invitedMemberCount']);
+		self::assertTrue($summary['thresholdMet']);
+	}//end testClosingSavesTheEvaluationClosedWithItsScores()
 
 	/**
 	 * Answers that are not a list entry, lack a dimension or a numeric value
@@ -188,4 +242,37 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 			actual: $summary['themes']
 		);
 	}//end testMalformedAnswersAreIgnored()
+
+	/**
+	 * A response whose answers are missing or not a list counts for nothing,
+	 * without a PHP warning.
+	 *
+	 * @return void
+	 */
+	public function testAResponseWithoutAnAnswerListCountsForNothing(): void {
+		$warnings = [];
+		set_error_handler(
+			static function (int $errno, string $errstr) use (&$warnings): bool {
+				$warnings[] = $errstr;
+				return true;
+			}
+		);
+		try {
+			$summary = $this->service()->computeScoreSummary(
+				responses: [
+					['answers' => 'none'],
+					['submittedAt' => '2026-12-01'],
+					['answers' => [['dimension' => 'chair', 'likertValue' => 5, 'freeText' => 'Voorzitter helder']]],
+				],
+				invitedMemberCount: 3,
+				minRespondents: 1
+			);
+		} finally {
+			restore_error_handler();
+		}
+
+		self::assertSame(expected: [], actual: $warnings);
+		self::assertSame(expected: ['chair' => 5.0], actual: $summary['dimensionScores']);
+		self::assertSame(expected: 5.0, actual: $summary['overallScore']);
+	}//end testAResponseWithoutAnAnswerListCountsForNothing()
 }//end class

@@ -29,6 +29,7 @@ use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\PortalCreateOpenParentGuardListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,14 +39,14 @@ use OCA\Decidiq\Portal\PortalActions;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Decidiq\Listener\PortalCreateOpenParentGuardListener
- * @uses   \OCA\Decidiq\Listener\MotionAdviceGuard
- * @uses   \OCA\Decidiq\Portal\PortalContributionProvider
- * @uses   \OCA\Decidiq\Portal\PortalLabelTranslator
  *
  * @spec openspec/specs/portal-citizen-create-actions/spec.md
  */
-#[UsesClass(PortalCreateSchemaIdentifier::class)]
+#[CoversClass(\OCA\Decidiq\Listener\PortalCreateOpenParentGuardListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\MotionAdviceGuard::class)]
+#[UsesClass(\OCA\Decidiq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Decidiq\Portal\PortalLabelTranslator::class)]
+#[CoversClass(PortalCreateSchemaIdentifier::class)]
 #[UsesClass(PortalActions::class)]
 class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 

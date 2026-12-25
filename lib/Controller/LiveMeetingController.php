@@ -27,6 +27,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\LiveDecisionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,6 +45,8 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2
  */
 class LiveMeetingController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor for LiveMeetingController.
 	 *
@@ -68,17 +71,6 @@ class LiveMeetingController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Verify that the caller is an NC admin or holds a chair/secretary role for the meeting.
 	 *
 	 * @param string $meetingId UUID of the meeting
@@ -91,18 +83,7 @@ class LiveMeetingController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$userId = $user->getUID();
-
-		if ($this->groupManager->isAdmin($userId) === true) {
-			return null;
-		}
-
-		if ($this->participantResolver->hasRole(
-			meetingId: $meetingId,
-			nextcloudUid: $userId,
-			roles: ['chair', 'secretary'],
-		) === true
-		) {
+		if ($this->mayRunMeeting(userId: $user->getUID(), meetingId: $meetingId) === true) {
 			return null;
 		}
 
@@ -112,6 +93,26 @@ class LiveMeetingController extends Controller {
 		);
 
 	}//end requireChairOrAdmin()
+
+	/**
+	 * Whether the user is an administrator or holds the chair or secretary role of the meeting.
+	 *
+	 * @param string $userId    The Nextcloud user id.
+	 * @param string $meetingId UUID of the meeting.
+	 *
+	 * @return bool True when the user may run the meeting.
+	 */
+	private function mayRunMeeting(string $userId, string $meetingId): bool {
+		if ($this->groupManager->isAdmin($userId) === true) {
+			return true;
+		}
+
+		return $this->participantResolver->hasRole(
+			meetingId: $meetingId,
+			nextcloudUid: $userId,
+			roles: ['chair', 'secretary'],
+		) === true;
+	}//end mayRunMeeting()
 
 	/**
 	 * Record a decision during an active meeting.

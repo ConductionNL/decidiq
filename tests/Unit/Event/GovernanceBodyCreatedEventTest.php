@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\GovernanceBodyCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the governance-body announcement: the created flag distinguishes a new body from an existing one matched by reference.
- *
- * @covers \OCA\Decidiq\Event\GovernanceBodyCreatedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\GovernanceBodyCreatedEvent::class)]
 class GovernanceBodyCreatedEventTest extends TestCase {
 	/**
 	 * A newly created body is announced with created=true and no correlation by default.

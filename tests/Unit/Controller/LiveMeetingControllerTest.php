@@ -30,6 +30,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -219,10 +220,10 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider incompleteBodies
 	 *
 	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
+	#[DataProvider('incompleteBodies')]
 	public function testRecordLiveDecisionIncompleteBodyIs400(?string $title, ?string $text, ?string $outcome): void {
 		$this->signIn();
 		$this->participantResolver->method('hasRole')->willReturn(true);
@@ -346,7 +347,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionRefusalsAreTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text): string => [
 				'Meeting not found.' => 'Overleg niet gevonden.',
