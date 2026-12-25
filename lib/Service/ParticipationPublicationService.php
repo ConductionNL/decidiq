@@ -479,8 +479,6 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		$sourceId         = $source['id'];
 		$governanceBodyId = $source['governanceBodyId'];
 		$sourceObject     = ($source['object'] ?? null);
-		$objectService    = $this->objectService();
-
 		if ($sourceObject === null) {
 			$sourceObject = $this->loadSource(sourceSchema: $sourceSchema, sourceId: $sourceId);
 		}
@@ -502,6 +500,46 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		// would have reverted the fix and restored the silent-no-op publish.
 		unset($sourceObject['depublicationDate']);
 
+		[$summary, $predicateSet, $persistError] = $this->persistPublishedSummary(
+			summary: $summary,
+			sourceObject: $sourceObject,
+			sourceSchema: $sourceSchema,
+			sourceId: $sourceId
+		);
+
+		[$catalogiInstalled, $openCatalogiRouted, $warning] = $this->routeToCatalog(summary: $summary, governanceBodyId: $governanceBodyId);
+
+		$warning = $this->withPersistFailure(warning: $warning, persistError: $persistError);
+
+		return [
+			'summary' => $summary,
+			'publishedPredicateSet' => $predicateSet,
+			// Anonymous visibility is governed by the public-group RBAC rule on
+			// the published schema (publicationDate <= $now); when the predicate
+			// write succeeded the object is publicly readable.
+			'anonVisibilityVerified' => $predicateSet,
+			'openCatalogiInstalled' => $catalogiInstalled,
+			'openCatalogiRouted' => $openCatalogiRouted,
+			'warning' => $warning,
+		];
+
+	}//end publishSummary()
+
+	/**
+	 * Save the source object carrying the summary; a failed save is logged and reported, not thrown.
+	 *
+	 * @param array<string, mixed> $summary      The PII-free summary payload.
+	 * @param array<string, mixed> $sourceObject The source object with summary and publicationDate applied.
+	 * @param string               $sourceSchema The source schema slug.
+	 * @param string               $sourceId     The source object UUID.
+	 *
+	 * @return array{0: array<string, mixed>, 1: bool, 2: string|null} The summary (with sourceObject when saved),
+	 *                                                                   whether the predicate was persisted, and the failure reason.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function persistPublishedSummary(array $summary, array $sourceObject, string $sourceSchema, string $sourceId): array {
+		$objectService = $this->objectService();
 		$predicateSet = false;
 		$persistError = null;
 		try {
@@ -528,23 +566,8 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			);
 		}
 
-		[$catalogiInstalled, $openCatalogiRouted, $warning] = $this->routeToCatalog(summary: $summary, governanceBodyId: $governanceBodyId);
-
-		$warning = $this->withPersistFailure(warning: $warning, persistError: $persistError);
-
-		return [
-			'summary' => $summary,
-			'publishedPredicateSet' => $predicateSet,
-			// Anonymous visibility is governed by the public-group RBAC rule on
-			// the published schema (publicationDate <= $now); when the predicate
-			// write succeeded the object is publicly readable.
-			'anonVisibilityVerified' => $predicateSet,
-			'openCatalogiInstalled' => $catalogiInstalled,
-			'openCatalogiRouted' => $openCatalogiRouted,
-			'warning' => $warning,
-		];
-
-	}//end publishSummary()
+		return [$summary, $predicateSet, $persistError];
+	}//end persistPublishedSummary()
 
 	/**
 	 * The catalog warning, led by the reason the published predicate was not persisted.
