@@ -5460,7 +5460,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "D'Sëtzung ass ofgesot.",
         "Absolute majority (more than half of all members)": "Absolut Majoritéit (méi wéi d'Hallschent vun alle Memberen)",
         "Eligible voters": "Stëmmberechtegt",
-        "Members who could vote when the round opened.": "Memberen, déi bei der Opmaach vun der Ronn ofstëmme konnten."
+        "Members who could vote when the round opened.": "Memberen, déi bei der Opmaach vun der Ronn ofstëmme konnten.",
+        "There is already an open voting round for this item.": "Fir dëse Punkt gëtt et schonn eng oppe Ofstëmmungsronn."
     },
     "nplurals=2; plural=(n != 1);"
 )

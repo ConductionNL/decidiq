@@ -5557,7 +5557,8 @@
         "The meeting is cancelled.": "Posėdis atšauktas.",
         "Absolute majority (more than half of all members)": "Absoliuti dauguma (daugiau nei pusė visų narių)",
         "Eligible voters": "Balsavimo teisę turintys nariai",
-        "Members who could vote when the round opened.": "Nariai, galėję balsuoti, kai turas buvo atidarytas."
+        "Members who could vote when the round opened.": "Nariai, galėję balsuoti, kai turas buvo atidarytas.",
+        "There is already an open voting round for this item.": "Šiuo klausimu jau vyksta atviras balsavimo turas."
     },
     "plurals": null
 }

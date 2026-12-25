@@ -5466,7 +5466,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Tá an cruinniú cealaithe.",
         "Absolute majority (more than half of all members)": "Tromlach iomlán (níos mó ná leath de na comhaltaí go léir)",
         "Eligible voters": "Vótálaithe incháilithe",
-        "Members who could vote when the round opened.": "Comhaltaí a raibh cead vótála acu nuair a osclaíodh an babhta."
+        "Members who could vote when the round opened.": "Comhaltaí a raibh cead vótála acu nuair a osclaíodh an babhta.",
+        "There is already an open voting round for this item.": "Tá babhta vótála oscailte don mhír seo cheana féin."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -5436,7 +5436,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "La radunanza è annullada.",
         "Absolute majority (more than half of all members)": "Maioritad absoluta (dapli che la mesadad da tut ils commembers)",
         "Eligible voters": "Commembers cun dretg da votar",
-        "Members who could vote when the round opened.": "Commembers che pudevan votar cura che la runda è vegnida averta."
+        "Members who could vote when the round opened.": "Commembers che pudevan votar cura che la runda è vegnida averta.",
+        "There is already an open voting round for this item.": "Per quest punct datti gia ina runda da votaziun averta."
     },
     "nplurals=1; plural=0;"
 )
