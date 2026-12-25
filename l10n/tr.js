@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Dönem için tarih alanı",
+        "None: the widget does not follow the period": "Yok: pencere öğesi dönemi izlemez",
+        "Report a bug": "Hata bildir",
+        "Copy": "Kopyala",
+        "The administrator has not set a start date field.": "Yönetici bir başlangıç tarihi alanı belirlemedi.",
+        "Starts {weekday}": "{weekday} başlıyor",
+        "People by filter": "Filtreye göre kişiler",
+        "New colleagues": "Yeni çalışma arkadaşları",
+        "Started in the last (days, 1–90)": "Son (gün, 1–90) içinde başlayanlar",
+        "Starts within (days, 0–30)": "Önümüzdeki (gün, 0–30) içinde başlayacaklar",
+        "Must be between {min} and {max}": "{min} ile {max} arasında olmalıdır",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Bu organın YENİ toplantıları için herkese açık bayrağının varsayılan değeri (p3-citizen-participation, 'Governance body sets default publication policy'): 'public', isPublic değeri olmadan oluşturulan bir toplantıyı herkese açık yapar; 'staff' veya değer olmaması onu yalnızca personele görünür bırakır. Personelin toplantıda girdiği değer her zaman önceliklidir; mevcut toplantılar değiştirilmez.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Bu maddenin kaç sürecinin hâlâ planlı veya ertelenmiş olduğu. Konu kaydedildiğinde OpenRegister tarafından x-openregister-aggregate-refs ve x-openregister-calculations üzerinden hesaplanır; süreçlerinden biri değiştiğinde PlannedAgendaTopicRefreshListener konuyu yeniden kaydeder.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kaç sürecin bu maddeyi konusu olarak belirttiği. Konu kaydedildiğinde OpenRegister tarafından x-openregister-aggregate-refs ve x-openregister-calculations üzerinden hesaplanır; süreçlerinden biri değiştiğinde PlannedAgendaTopicRefreshListener konuyu yeniden kaydeder.",

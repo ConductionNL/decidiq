@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Datumsko polje za obdobje",
+        "None: the widget does not follow the period": "Brez: gradnik ne sledi obdobju",
+        "Report a bug": "Prijavi napako",
+        "Copy": "Kopiraj",
+        "The administrator has not set a start date field.": "Skrbnik ni nastavil polja za datum začetka dela.",
+        "Starts {weekday}": "Začne {weekday}",
+        "People by filter": "Ljudje po filtru",
+        "New colleagues": "Novi sodelavci",
+        "Started in the last (days, 1–90)": "Začeli v zadnjih (dneh, 1–90)",
+        "Starts within (days, 0–30)": "Začnejo v naslednjih (dneh, 0–30)",
+        "Must be between {min} and {max}": "Mora biti med {min} in {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Privzeta vrednost zastavice javnosti za NOVE seje tega organa (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' naredi javno sejo, ustvarjeno brez vrednosti isPublic, 'staff' ali manjkajoča vrednost pa jo pusti vidno samo zaposlenim. Vrednost, ki jo zaposleni vnesejo na seji, ima vedno prednost; obstoječe seje se ne spreminjajo.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koliko postopkov te točke je še načrtovanih ali preloženih. OpenRegister ga izračuna iz x-openregister-aggregate-refs in x-openregister-calculations ob shranjevanju teme; PlannedAgendaTopicRefreshListener temo znova shrani, ko se spremeni eden od njenih postopkov.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koliko postopkov to točko navaja kot svojo temo. OpenRegister ga izračuna iz x-openregister-aggregate-refs in x-openregister-calculations ob shranjevanju teme; PlannedAgendaTopicRefreshListener temo znova shrani, ko se spremeni eden od njenih postopkov.",

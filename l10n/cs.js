@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Datové pole pro období",
+        "None: the widget does not follow the period": "Žádné: widget nesleduje období",
+        "Report a bug": "Nahlásit chybu",
+        "Copy": "Kopírovat",
+        "The administrator has not set a start date field.": "Správce nenastavil pole s datem nástupu.",
+        "Starts {weekday}": "Nastupuje {weekday}",
+        "People by filter": "Lidé podle filtru",
+        "New colleagues": "Noví kolegové",
+        "Started in the last (days, 1–90)": "Nastoupili za posledních (dní, 1–90)",
+        "Starts within (days, 0–30)": "Nastoupí během příštích (dní, 0–30)",
+        "Must be between {min} and {max}": "Musí být mezi {min} a {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Výchozí hodnota příznaku veřejnosti pro NOVÁ jednání tohoto orgánu (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' zveřejní jednání vytvořené bez hodnoty isPublic, 'staff' nebo chybějící hodnota ho ponechá viditelné jen pro zaměstnance. Hodnota, kterou zaměstnanci zadají u jednání, má vždy přednost; stávající jednání se nemění.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kolik postupů této položky je stále naplánováno nebo odloženo. Vypočítává OpenRegister z x-openregister-aggregate-refs a x-openregister-calculations při uložení tématu; PlannedAgendaTopicRefreshListener téma znovu uloží, když se změní některý z jeho postupů.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kolik postupů uvádí tuto položku jako své téma. Vypočítává OpenRegister z x-openregister-aggregate-refs a x-openregister-calculations při uložení tématu; PlannedAgendaTopicRefreshListener téma znovu uloží, když se změní některý z jeho postupů.",

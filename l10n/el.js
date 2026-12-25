@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Πεδίο ημερομηνίας για την περίοδο",
+        "None: the widget does not follow the period": "Κανένα: το γραφικό στοιχείο δεν ακολουθεί την περίοδο",
+        "Report a bug": "Αναφορά σφάλματος",
+        "Copy": "Αντιγραφή",
+        "The administrator has not set a start date field.": "Ο διαχειριστής δεν έχει ορίσει πεδίο ημερομηνίας έναρξης.",
+        "Starts {weekday}": "Ξεκινά {weekday}",
+        "People by filter": "Άτομα κατά φίλτρο",
+        "New colleagues": "Νέοι συνάδελφοι",
+        "Started in the last (days, 1–90)": "Ξεκίνησαν τις τελευταίες (ημέρες, 1–90)",
+        "Starts within (days, 0–30)": "Ξεκινούν τις επόμενες (ημέρες, 0–30)",
+        "Must be between {min} and {max}": "Πρέπει να είναι μεταξύ {min} και {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Προεπιλογή της σημαίας δημοσιότητας για τις ΝΕΕΣ συνεδριάσεις αυτού του οργάνου (p3-citizen-participation, 'Governance body sets default publication policy'): το 'public' κάνει δημόσια μια συνεδρίαση που δημιουργήθηκε χωρίς τιμή isPublic, ενώ το 'staff' ή η απουσία τιμής την αφήνει ορατή μόνο στο προσωπικό. Μια τιμή που εισάγει το προσωπικό στη συνεδρίαση υπερισχύει πάντα· οι υπάρχουσες συνεδριάσεις δεν αλλάζουν.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Πόσες από τις διαδικασίες αυτού του σημείου είναι ακόμη προγραμματισμένες ή αναβληθείσες. Υπολογίζεται από το OpenRegister από τα x-openregister-aggregate-refs και x-openregister-calculations κατά την αποθήκευση του θέματος· το PlannedAgendaTopicRefreshListener αποθηκεύει ξανά το θέμα όταν αλλάζει μία από τις διαδικασίες του.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Πόσες διαδικασίες ορίζουν αυτό το σημείο ως θέμα τους. Υπολογίζεται από το OpenRegister από τα x-openregister-aggregate-refs και x-openregister-calculations κατά την αποθήκευση του θέματος· το PlannedAgendaTopicRefreshListener αποθηκεύει ξανά το θέμα όταν αλλάζει μία από τις διαδικασίες του.",

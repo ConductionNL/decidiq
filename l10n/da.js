@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Datofelt for perioden",
+        "None: the widget does not follow the period": "Ingen: widgetten følger ikke perioden",
+        "Report a bug": "Rapportér en fejl",
+        "Copy": "Kopiér",
+        "The administrator has not set a start date field.": "Administratoren har ikke angivet et felt til startdato.",
+        "Starts {weekday}": "Starter {weekday}",
+        "People by filter": "Personer efter filter",
+        "New colleagues": "Nye kolleger",
+        "Started in the last (days, 1–90)": "Startet inden for de sidste (dage, 1–90)",
+        "Starts within (days, 0–30)": "Starter inden for de næste (dage, 0–30)",
+        "Must be between {min} and {max}": "Skal være mellem {min} og {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Standardværdi for offentlig-flaget på NYE møder i dette organ (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' gør et møde oprettet uden isPublic-værdi offentligt, 'staff' eller ingen værdi lader det kun være synligt for medarbejdere. En værdi, medarbejdere angiver på mødet, gælder altid; eksisterende møder ændres ikke.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hvor mange af dette punkts forløb der stadig er planlagt eller udsat. Beregnes af OpenRegister ud fra x-openregister-aggregate-refs og x-openregister-calculations, når emnet gemmes; PlannedAgendaTopicRefreshListener gemmer emnet igen, når et af dets forløb ændres.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hvor mange forløb der angiver dette punkt som deres emne. Beregnes af OpenRegister ud fra x-openregister-aggregate-refs og x-openregister-calculations, når emnet gemmes; PlannedAgendaTopicRefreshListener gemmer emnet igen, når et af dets forløb ændres.",

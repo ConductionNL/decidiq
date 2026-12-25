@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Camp de data per al període",
+        "None: the widget does not follow the period": "Cap: el giny no segueix el període",
+        "Report a bug": "Informa d'un error",
+        "Copy": "Copia",
+        "The administrator has not set a start date field.": "L'administrador no ha definit cap camp de data d'incorporació.",
+        "Starts {weekday}": "Comença {weekday}",
+        "People by filter": "Persones per filtre",
+        "New colleagues": "Companys nous",
+        "Started in the last (days, 1–90)": "Incorporats en els darrers (dies, 1–90)",
+        "Starts within (days, 0–30)": "S'incorporen en els propers (dies, 0–30)",
+        "Must be between {min} and {max}": "Ha d'estar entre {min} i {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valor per defecte de l'indicador públic de les reunions NOVES d'aquest òrgan (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' fa pública una reunió creada sense valor isPublic; 'staff' o l'absència de valor la deixa només per al personal. Un valor que el personal introdueixi a la reunió preval sempre; les reunions existents no es modifiquen.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants dels trajectes d'aquest punt encara són planificats o ajornats. OpenRegister ho materialitza a partir de x-openregister-aggregate-refs i x-openregister-calculations en desar el tema; PlannedAgendaTopicRefreshListener torna a desar el tema quan canvia un dels seus trajectes.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants trajectes anomenen aquest punt com el seu tema. OpenRegister ho materialitza a partir de x-openregister-aggregate-refs i x-openregister-calculations en desar el tema; PlannedAgendaTopicRefreshListener torna a desar el tema quan canvia un dels seus trajectes.",
