@@ -5467,6 +5467,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Absoliuti dauguma (daugiau nei pusė visų narių)",
         "Eligible voters": "Balsavimo teisę turintys nariai",
         "Members who could vote when the round opened.": "Nariai, galėję balsuoti, kai turas buvo atidarytas.",
+        "A proxy you held to vote for another member was revoked": "Jūsų turėtas įgaliojimas balsuoti už kitą narį atšauktas",
         "There is already an open voting round for this item.": "Šiuo klausimu jau vyksta atviras balsavimo turas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

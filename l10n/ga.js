@@ -5467,6 +5467,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Tromlach iomlán (níos mó ná leath de na comhaltaí go léir)",
         "Eligible voters": "Vótálaithe incháilithe",
         "Members who could vote when the round opened.": "Comhaltaí a raibh cead vótála acu nuair a osclaíodh an babhta.",
+        "A proxy you held to vote for another member was revoked": "Cúlghaireadh seachvótáil a bhí agat chun vótáil thar ceann comhalta eile",
         "There is already an open voting round for this item.": "Tá babhta vótála oscailte don mhír seo cheana féin."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

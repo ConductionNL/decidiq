@@ -5467,6 +5467,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Absolut flertal (mere end halvdelen af alle medlemmer)",
         "Eligible voters": "Stemmeberettigede",
         "Members who could vote when the round opened.": "Medlemmer, der kunne stemme, da runden blev åbnet.",
+        "A proxy you held to vote for another member was revoked": "En fuldmagt, du havde til at stemme for et andet medlem, er trukket tilbage",
         "There is already an open voting round for this item.": "Der er allerede en åben afstemningsrunde for dette punkt."
     },
     "nplurals=2; plural=(n != 1);"

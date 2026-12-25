@@ -700,6 +700,7 @@
         "Oral question": "Усне запитання",
         "Technical question": "Технічне запитання",
         "Video call: %s": "Відеодзвінок: %s",
+        "A proxy you held to vote for another member was revoked": "Довіреність голосувати за іншого учасника, яка у вас була, відкликано",
         "There is already an open voting round for this item.": "З цього питання вже триває відкрите голосування."
     },
     "plurals": null,

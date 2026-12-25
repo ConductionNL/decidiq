@@ -1914,6 +1914,7 @@
       <code><![CDATA[delegateUserId]]></code>
       <code><![CDATA[eligibleDelegate]]></code>
       <code><![CDATA[heldProxies]]></code>
+      <code><![CDATA[holdersOfProxyFrom]]></code>
       <code><![CDATA[isProxyFrom]]></code>
       <code><![CDATA[maxProxiesPerHolder]]></code>
       <code><![CDATA[notesInMeeting]]></code>
@@ -1921,6 +1922,7 @@
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[proxyGrantorTo]]></code>
       <code><![CDATA[siblingNotes]]></code>
+      <code><![CDATA[tellHolders]]></code>
       <code><![CDATA[unopenedRound]]></code>
       <code><![CDATA[withoutProxyFrom]]></code>
     </UnusedMethod>

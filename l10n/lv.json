@@ -699,6 +699,7 @@
         "Oral question": "Mutisks jautājums",
         "Technical question": "Tehnisks jautājums",
         "Video call: %s": "Videozvans: %s",
+        "A proxy you held to vote for another member was revoked": "Jums piešķirtā pilnvara balsot cita locekļa vietā ir atsaukta",
         "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta."
     },
     "plurals": null,

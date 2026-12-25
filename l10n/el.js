@@ -5467,6 +5467,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Απόλυτη πλειοψηφία (περισσότερα από τα μισά από όλα τα μέλη)",
         "Eligible voters": "Μέλη με δικαίωμα ψήφου",
         "Members who could vote when the round opened.": "Μέλη που μπορούσαν να ψηφίσουν όταν άνοιξε ο γύρος.",
+        "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος",
         "There is already an open voting round for this item.": "Υπάρχει ήδη ανοιχτός γύρος ψηφοφορίας για αυτό το θέμα."
     },
     "nplurals=2; plural=(n != 1);"

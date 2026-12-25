@@ -698,6 +698,7 @@
         "Oral question": "Ústní dotaz",
         "Technical question": "Technický dotaz",
         "Video call: %s": "Videohovor: %s",
+        "A proxy you held to vote for another member was revoked": "Plná moc hlasovat za jiného člena, kterou jste měli, byla odvolána",
         "There is already an open voting round for this item.": "Pro tento bod už probíhá otevřené hlasování."
     },
     "plurals": null,

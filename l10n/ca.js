@@ -5461,6 +5461,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Majoria absoluta (més de la meitat de tots els membres)",
         "Eligible voters": "Membres amb dret a vot",
         "Members who could vote when the round opened.": "Membres que podien votar quan es va obrir la ronda.",
+        "A proxy you held to vote for another member was revoked": "S'ha revocat la delegació de vot que teníeu d'un altre membre",
         "There is already an open voting round for this item.": "Ja hi ha una ronda de votació oberta per a aquest punt."
     },
     "nplurals=2; plural=(n != 1);"

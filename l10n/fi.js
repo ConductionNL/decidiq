@@ -5467,6 +5467,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Ehdoton enemmistö (yli puolet kaikista jäsenistä)",
         "Eligible voters": "Äänioikeutetut",
         "Members who could vote when the round opened.": "Jäsenet, jotka saattoivat äänestää kierroksen avautuessa.",
+        "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu",
         "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros."
     },
     "nplurals=2; plural=(n != 1);"

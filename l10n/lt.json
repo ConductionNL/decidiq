@@ -699,6 +699,7 @@
         "Oral question": "Žodinis klausimas",
         "Technical question": "Techninis klausimas",
         "Video call: %s": "Vaizdo skambutis: %s",
+        "A proxy you held to vote for another member was revoked": "Jūsų turėtas įgaliojimas balsuoti už kitą narį atšauktas",
         "There is already an open voting round for this item.": "Šiuo klausimu jau vyksta atviras balsavimo turas."
     },
     "plurals": null,

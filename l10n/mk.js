@@ -5461,6 +5461,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Апсолутно мнозинство (повеќе од половина од сите членови)",
         "Eligible voters": "Членови со право на глас",
         "Members who could vote when the round opened.": "Членови кои можеа да гласаат кога кругот беше отворен.",
+        "A proxy you held to vote for another member was revoked": "Полномошното што го имавте да гласате за друг член е повлечено",
         "There is already an open voting round for this item.": "За оваа точка веќе има отворен круг на гласање."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
