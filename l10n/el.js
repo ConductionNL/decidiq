@@ -5450,6 +5450,11 @@ OC.L10N.register(
         "Public base URL": "Δημόσια βασική διεύθυνση URL",
         "Leave empty to use the address set in Nextcloud.": "Αφήστε το κενό για να χρησιμοποιηθεί η διεύθυνση που έχει οριστεί στο Nextcloud.",
         "Video call: %s": "Βιντεοκλήση: %s",
+        "Cancel meeting": "Ακύρωση συνεδρίασης",
+        "The meeting is cancelled.": "Η συνεδρίαση ακυρώθηκε.",
+        "Absolute majority (more than half of all members)": "Απόλυτη πλειοψηφία (περισσότερα από τα μισά από όλα τα μέλη)",
+        "Eligible voters": "Μέλη με δικαίωμα ψήφου",
+        "Members who could vote when the round opened.": "Μέλη που μπορούσαν να ψηφίσουν όταν άνοιξε ο γύρος.",
         "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος"
     },
     "nplurals=2; plural=(n != 1);"

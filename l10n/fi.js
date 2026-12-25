@@ -5450,6 +5450,11 @@ OC.L10N.register(
         "Public base URL": "Julkinen perus-URL",
         "Leave empty to use the address set in Nextcloud.": "Jätä tyhjäksi, niin käytetään Nextcloudissa asetettua osoitetta.",
         "Video call: %s": "Videopuhelu: %s",
+        "Cancel meeting": "Peru kokous",
+        "The meeting is cancelled.": "Kokous on peruttu.",
+        "Absolute majority (more than half of all members)": "Ehdoton enemmistö (yli puolet kaikista jäsenistä)",
+        "Eligible voters": "Äänioikeutetut",
+        "Members who could vote when the round opened.": "Jäsenet, jotka saattoivat äänestää kierroksen avautuessa.",
         "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu"
     },
     "nplurals=2; plural=(n != 1);"

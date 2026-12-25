@@ -5450,6 +5450,11 @@ OC.L10N.register(
         "Public base URL": "URL bazë publike",
         "Leave empty to use the address set in Nextcloud.": "Lëreni bosh për të përdorur adresën e caktuar në Nextcloud.",
         "Video call: %s": "Thirrje video: %s",
+        "Cancel meeting": "Anulo mbledhjen",
+        "The meeting is cancelled.": "Mbledhja është anuluar.",
+        "Absolute majority (more than half of all members)": "Shumicë absolute (më shumë se gjysma e të gjithë anëtarëve)",
+        "Eligible voters": "Anëtarë me të drejtë vote",
+        "Members who could vote when the round opened.": "Anëtarë që mund të votonin kur u hap raundi.",
         "A proxy you held to vote for another member was revoked": "Prokura që kishit për të votuar për një anëtar tjetër u revokua"
     },
     "nplurals=2; plural=(n != 1);"

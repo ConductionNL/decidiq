@@ -5,7 +5,7 @@ status: done
 # quorum-schema-declaration Specification
 
 ## Purpose
-Declares the OpenRegister aggregations and calculations on the Meeting schema that compute meeting quorum directly from related Participant objects. It defines totalParticipantCount and presentParticipantCount aggregations and derives a guarded quorumPercentage and a quorumMet boolean, so quorum status is computed by the data model rather than ad-hoc application code.
+Declares the OpenRegister aggregations and calculations on the Meeting schema that compute meeting quorum directly from related Participant objects. It defines totalParticipantCount and presentParticipantCount aggregations and derives a guarded quorumPercentage and a quorumWith boolean, so quorum status is computed by the data model rather than ad-hoc application code.
 
 ## Requirements
 
@@ -39,11 +39,13 @@ The Meeting schema MUST declare an `x-openregister-calculations.quorumPercentage
 - **THEN** the calculation MUST declare `type: "number"` and guard against zero-division by emitting `null` when `totalParticipantCount` is `0`
 @e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/QuorumSchemaDeclarationRegisterTest.php (testQuorumPercentageIsANumberGuardedAgainstZeroParticipants: type number, computed only above zero participants, null otherwise) (phpunit)
 
-### Requirement: REQ-QSC-4 — Meeting schema declares quorumMet calculation
+### Requirement: REQ-QSC-4 — Meeting schema declares quorumWith calculation
 
-The Meeting schema MUST declare an `x-openregister-calculations.quorumMet` entry of type boolean that evaluates to `true` when `quorumRequired === null OR presentParticipantCount >= quorumRequired`, and `false` otherwise.
+The Meeting schema MUST declare an `x-openregister-calculations.quorumWith` entry of type boolean that evaluates to `true` when `quorumRequired === null OR presentParticipantCount >= quorumRequired`, and `false` otherwise.
 
-#### Scenario: quorumMet boolean present
+#### Scenario: quorumWith boolean present
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/QuorumSchemaDeclarationRegisterTest.php (testQuorumWithIsABooleanTrueWhenNoQuorumIsRequiredOrPresenceReachesIt) (phpunit)
+
 - **GIVEN** the imported Meeting schema
-- **WHEN** inspecting `Meeting.configuration.x-openregister-calculations.quorumMet`
+- **WHEN** inspecting `Meeting.configuration.x-openregister-calculations.quorumWith`
 - **THEN** the calculation MUST declare `type: "boolean"` and reflect the documented expression

@@ -5444,6 +5444,11 @@ OC.L10N.register(
         "Public base URL": "Публічна базова URL-адреса",
         "Leave empty to use the address set in Nextcloud.": "Залиште порожнім, щоб використовувати адресу, задану в Nextcloud.",
         "Video call: %s": "Відеодзвінок: %s",
+        "Cancel meeting": "Скасувати засідання",
+        "The meeting is cancelled.": "Засідання скасовано.",
+        "Absolute majority (more than half of all members)": "Абсолютна більшість (понад половину всіх членів)",
+        "Eligible voters": "Члени з правом голосу",
+        "Members who could vote when the round opened.": "Члени, які могли голосувати на момент відкриття раунду.",
         "A proxy you held to vote for another member was revoked": "Довіреність голосувати за іншого учасника, яка у вас була, відкликано"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

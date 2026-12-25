@@ -5450,6 +5450,11 @@ OC.L10N.register(
         "Public base URL": "URL de bază public",
         "Leave empty to use the address set in Nextcloud.": "Lăsați gol pentru a folosi adresa setată în Nextcloud.",
         "Video call: %s": "Apel video: %s",
+        "Cancel meeting": "Anulează ședința",
+        "The meeting is cancelled.": "Ședința este anulată.",
+        "Absolute majority (more than half of all members)": "Majoritate absolută (mai mult de jumătate din toți membrii)",
+        "Eligible voters": "Membri cu drept de vot",
+        "Members who could vote when the round opened.": "Membrii care puteau vota la deschiderea rundei.",
         "A proxy you held to vote for another member was revoked": "Împuternicirea pe care o aveați de a vota pentru alt membru a fost revocată"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

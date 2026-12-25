@@ -111,10 +111,7 @@ class StepDownScheduleExport {
 		$bodyName = (string) ($body['name'] ?? $body['title'] ?? $bodyId);
 		$html     = $this->document->html(
 			l10n: $this->l10n,
-			bodyName: $bodyName,
-			window: $window,
-			published: $published,
-			depublished: $depublished,
+			heading: ['bodyName' => $bodyName, 'window' => $window, 'published' => $published, 'depublished' => $depublished],
 			lines: $this->lines(bodyId: $bodyId, scope: ['body' => $body, 'window' => $window]),
 		);
 
@@ -187,10 +184,12 @@ class StepDownScheduleExport {
 		$memberships = $this->rows(schema: 'membership', bodyId: $bodyId);
 
 		return $this->schedule->lines(
-			memberships: $memberships,
-			holds: $this->rows(schema: 'position-hold', bodyId: $bodyId),
-			personsById: $this->people(memberships: $memberships),
-			positionTypesById: $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
+			source: [
+				'memberships'   => $memberships,
+				'holds'         => $this->rows(schema: 'position-hold', bodyId: $bodyId),
+				'persons'       => $this->people(memberships: $memberships),
+				'positionTypes' => $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
+			],
 			until: $this->schedule->windowUntil(window: $scope['window'], body: $scope['body'], now: $now),
 			now: $now,
 		);

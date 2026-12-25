@@ -160,13 +160,7 @@ class VotingBehaviourController extends Controller {
 		// Reorder before deleting the second condition.
 		$slug = $registerSlug->slug;
 		if ($registerSlug->isResolved() === false || $slug === null) {
-			return new JSONResponse(
-				[
-					'message' => 'The participant register is not available on this instance. '
-						. 'Run decidiq\'s register-slug repair step.',
-				],
-				self::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->registerUnavailable();
 		}
 
 		$canViewOther = $this->ownsParticipant(
@@ -181,6 +175,23 @@ class VotingBehaviourController extends Controller {
 
 		return null;
 	}//end accessRefusal()
+
+	/**
+	 * The refusal for a participant register that is not on this instance.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 */
+	private function registerUnavailable(): JSONResponse {
+		return new JSONResponse(
+			[
+				'message' => 'The participant register is not available on this instance. '
+					. 'Run decidiq\'s register-slug repair step.',
+			],
+			self::STATUS_SERVICE_UNAVAILABLE
+		);
+	}//end registerUnavailable()
 
 	/**
 	 * The participant's statistics in the body, or the 404/400 the service's errors map to.

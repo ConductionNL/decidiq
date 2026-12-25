@@ -5444,6 +5444,11 @@ OC.L10N.register(
         "Public base URL": "Verejná základná adresa URL",
         "Leave empty to use the address set in Nextcloud.": "Nechajte prázdne, ak chcete použiť adresu nastavenú v Nextcloude.",
         "Video call: %s": "Videohovor: %s",
+        "Cancel meeting": "Zrušiť zasadnutie",
+        "The meeting is cancelled.": "Zasadnutie je zrušené.",
+        "Absolute majority (more than half of all members)": "Absolútna väčšina (viac ako polovica všetkých členov)",
+        "Eligible voters": "Členovia s hlasovacím právom",
+        "Members who could vote when the round opened.": "Členovia, ktorí mohli hlasovať pri otvorení kola.",
         "A proxy you held to vote for another member was revoked": "Splnomocnenie hlasovať za iného člena, ktoré ste mali, bolo odvolané"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

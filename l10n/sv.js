@@ -5444,6 +5444,11 @@ OC.L10N.register(
         "Public base URL": "Offentlig bas-URL",
         "Leave empty to use the address set in Nextcloud.": "Lämna tomt för att använda adressen som är inställd i Nextcloud.",
         "Video call: %s": "Videosamtal: %s",
+        "Cancel meeting": "Ställ in mötet",
+        "The meeting is cancelled.": "Mötet är inställt.",
+        "Absolute majority (more than half of all members)": "Absolut majoritet (mer än hälften av alla medlemmar)",
+        "Eligible voters": "Röstberättigade",
+        "Members who could vote when the round opened.": "Medlemmar som kunde rösta när omgången öppnades.",
         "A proxy you held to vote for another member was revoked": "En fullmakt du hade att rösta för en annan medlem har återkallats"
     },
     "nplurals=2; plural=(n != 1);"

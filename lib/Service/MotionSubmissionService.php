@@ -149,9 +149,11 @@ class MotionSubmissionService {
 		$this->getNotifier()->notify(
 			userId: $uid,
 			motionId: $motion['id'],
-			subject: 'co_sign_request',
-			parameters: ['motionTitle' => $motion['title'], 'motionId' => $motion['id']],
-			failureLog: "Decidiq: Could not send co-sign notification to $uid: "
+			message: [
+				'subject'    => 'co_sign_request',
+				'parameters' => ['motionTitle' => $motion['title'], 'motionId' => $motion['id']],
+				'failureLog' => "Decidiq: Could not send co-sign notification to $uid: ",
+			]
 		);
 	}//end notifyCoSigner()
 

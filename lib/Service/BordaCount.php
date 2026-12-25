@@ -62,6 +62,22 @@ class BordaCount {
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
 	 */
 	public function count(array $options, array $ballots): array {
+		[$labels, $points] = $this->zeroedPoints(options: $options);
+		[$points, $counted] = $this->tally(points: $points, ballots: $ballots);
+
+		$ranking = $this->rankRows(labels: $labels, points: $points);
+
+		return $this->outcomeOf(ranking: $ranking, counted: $counted);
+	}//end count()
+
+	/**
+	 * The label and a zero point total for every option, both keyed by option key.
+	 *
+	 * @param array<int, array{key: string, label?: string}> $options The ballot options.
+	 *
+	 * @return array{0: array<string, string>, 1: array<string, int>} The labels and the zeroed points.
+	 */
+	private function zeroedPoints(array $options): array {
 		$labels = [];
 		$points = [];
 		foreach ($options as $option) {
@@ -70,8 +86,20 @@ class BordaCount {
 			$points[$key] = 0;
 		}
 
+		return [$labels, $points];
+	}//end zeroedPoints()
+
+	/**
+	 * Add the Borda points of every full ranking to the totals.
+	 *
+	 * @param array<string, int>   $points  The point total per option key.
+	 * @param array<int, string[]> $ballots The rankings, best option first.
+	 *
+	 * @return array{0: array<string, int>, 1: int} The points and how many ballots counted.
+	 */
+	private function tally(array $points, array $ballots): array {
 		$optionCount = count($points);
-		$counted = 0;
+		$counted     = 0;
 		foreach ($ballots as $ranking) {
 			if ($this->isFullRanking(ranking: $ranking, keys: array_keys($points)) === false) {
 				continue;
@@ -83,10 +111,8 @@ class BordaCount {
 			}
 		}
 
-		$ranking = $this->rankRows(labels: $labels, points: $points);
-
-		return $this->outcomeOf(ranking: $ranking, counted: $counted);
-	}//end count()
+		return [$points, $counted];
+	}//end tally()
 
 	/**
 	 * Whether a ranking names every option exactly once and nothing else.

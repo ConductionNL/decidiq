@@ -5527,6 +5527,11 @@
         "Schema": "Schema",
         "Slug of the register the related object lives in.": "Slug of the register the related object lives in.",
         "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under.",
+        "Cancel meeting": "Cancel meeting",
+        "The meeting is cancelled.": "The meeting is cancelled.",
+        "Absolute majority (more than half of all members)": "Absolute majority (more than half of all members)",
+        "Eligible voters": "Eligible voters",
+        "Members who could vote when the round opened.": "Members who could vote when the round opened.",
         "A proxy you held to vote for another member was revoked": "A proxy you held to vote for another member was revoked"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

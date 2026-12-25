@@ -58,8 +58,8 @@ class StepDownScheduleScenariosTest extends TestCase {
 		$now = new DateTimeImmutable('2026-12-21T00:00:00Z');
 		$schedule = new StepDownSchedule();
 
-		$before = $schedule->lines($memberships, $holds, ['p-anna' => ['name' => 'Anna de Vries']], $types, null, $now);
-		$after = $schedule->lines($memberships, $holds, ['p-anna' => ['name' => 'Anna Jansen']], $types, null, $now);
+		$before = $schedule->lines(['memberships' => $memberships, 'holds' => $holds, 'persons' => ['p-anna' => ['name' => 'Anna de Vries']], 'positionTypes' => $types], null, $now);
+		$after = $schedule->lines(['memberships' => $memberships, 'holds' => $holds, 'persons' => ['p-anna' => ['name' => 'Anna Jansen']], 'positionTypes' => $types], null, $now);
 
 		self::assertSame(['Anna de Vries', 'Anna de Vries'], array_column($before, 'name'));
 		self::assertSame(['Anna Jansen', 'Anna Jansen'], array_column($after, 'name'));
@@ -78,10 +78,7 @@ class StepDownScheduleScenariosTest extends TestCase {
 		[$memberships, $holds, $types] = self::annaOnTheBoard('2027-01-31');
 
 		$lines = (new StepDownSchedule())->lines(
-			$memberships,
-			$holds,
-			['p-anna' => ['name' => 'Anna de Vries']],
-			$types,
+			['memberships' => $memberships, 'holds' => $holds, 'persons' => ['p-anna' => ['name' => 'Anna de Vries']], 'positionTypes' => $types],
 			null,
 			new DateTimeImmutable('2026-12-21T00:00:00Z')
 		);
@@ -108,10 +105,12 @@ class StepDownScheduleScenariosTest extends TestCase {
 		$schedule = new StepDownSchedule();
 
 		$lines = $schedule->lines(
-			[['id' => 'ms-joost', 'person' => 'p-joost', 'endDate' => '2028-06-30']],
-			[['id' => 'ph-joost', 'membership' => 'ms-joost', 'position' => 'pt-penningmeester', 'termNumber' => 2, 'endDate' => '2027-06-30']],
-			['p-joost' => ['name' => 'Joost Hendriks']],
-			['pt-penningmeester' => $penningmeester],
+			[
+				'memberships'   => [['id' => 'ms-joost', 'person' => 'p-joost', 'endDate' => '2028-06-30']],
+				'holds'         => [['id' => 'ph-joost', 'membership' => 'ms-joost', 'position' => 'pt-penningmeester', 'termNumber' => 2, 'endDate' => '2027-06-30']],
+				'persons'       => ['p-joost' => ['name' => 'Joost Hendriks']],
+				'positionTypes' => ['pt-penningmeester' => $penningmeester],
+			],
 			null,
 			new DateTimeImmutable('2026-12-21T00:00:00Z')
 		);

@@ -146,8 +146,7 @@ class MigratePostsToPositions extends SystemRepairStep {
 			$saved = $this->save(
 				objectService: $objectService,
 				output: $output,
-				schema: 'position-type',
-				payload: self::positionPayload(post: $post, body: $body, origin: $postId)
+				write: ['schema' => 'position-type', 'payload' => self::positionPayload(post: $post, body: $body, origin: $postId)]
 			);
 			if ($saved !== '') {
 				$positions[$postId] = $saved;
@@ -246,7 +245,7 @@ class MigratePostsToPositions extends SystemRepairStep {
 				continue;
 			}
 
-			if ($this->save(objectService: $objectService, output: $output, schema: 'position-hold', payload: $hold) !== '') {
+			if ($this->save(objectService: $objectService, output: $output, write: ['schema' => 'position-hold', 'payload' => $hold]) !== '') {
 				$existing[$membershipId . '|' . $position] = true;
 				$written++;
 			}
@@ -371,7 +370,11 @@ class MigratePostsToPositions extends SystemRepairStep {
 			$payload['targetPosts'] = $targets;
 			unset($payload['@self']);
 
-			if ($this->save(objectService: $objectService, output: $output, schema: 'decision', payload: $payload, uuid: $id) !== '') {
+			if ($this->save(
+				objectService: $objectService,
+				output: $output,
+				write: ['schema' => 'decision', 'payload' => $payload, 'uuid' => $id]
+			) !== '') {
 				$rewritten++;
 			}
 		}
@@ -425,13 +428,14 @@ class MigratePostsToPositions extends SystemRepairStep {
 	 *
 	 * @param object              $objectService The OR ObjectService.
 	 * @param IOutput             $output        Progress reporting.
-	 * @param string              $schema        The target schema.
-	 * @param array<string,mixed> $payload       The object.
-	 * @param string|null         $uuid          The object to update, null to create.
+	 * @param array<string,mixed> $write         The target `schema`, the object `payload` and the `uuid` to update (absent to create).
 	 *
 	 * @return string The saved object's identifier, or '' on failure.
 	 */
-	private function save(object $objectService, IOutput $output, string $schema, array $payload, ?string $uuid = null): string {
+	private function save(object $objectService, IOutput $output, array $write): string {
+		$schema  = $write['schema'];
+		$payload = $write['payload'];
+		$uuid    = ($write['uuid'] ?? null);
 		try {
 			$objectService->setRegister(self::REGISTER);
 			$objectService->setSchema($schema);
