@@ -91,6 +91,7 @@ class MeetingService implements MeetingServiceInterface {
 		'resume' => ['from' => ['paused'],                                        'to' => 'opened'],
 		'adjourn' => ['from' => ['opened', 'paused'],                             'to' => 'adjourned'],
 		'close' => ['from' => ['scheduled', 'opened', 'paused', 'adjourned'],   'to' => 'closed'],
+		'cancel' => ['from' => ['draft', 'scheduled', 'paused', 'adjourned'],    'to' => 'cancelled'],
 	];
 
 	/**
@@ -305,7 +306,7 @@ class MeetingService implements MeetingServiceInterface {
 	 * OpenRegister's ObjectService.
 	 *
 	 * @param string $meetingId UUID of the meeting to transition
-	 * @param string $action Transition action: schedule|open|pause|resume|adjourn|close
+	 * @param string $action Transition action: schedule|open|pause|resume|adjourn|close|cancel
 	 * @param string|null $currentUserId Nextcloud UID of the requesting user (used for chair-only gates)
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-1.1

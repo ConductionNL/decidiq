@@ -80,6 +80,7 @@
                   "description": "The required majority for this category per the splitsingsakte (mirrors the VotingRound voteThreshold enum). Resolves into the existing round-open defaults; never a second threshold enum.",
                   "enum": [
                     "simple-majority",
+                    "absolute-majority",
                     "qualified-majority-two-thirds",
                     "qualified-majority-three-quarters",
                     "unanimous"
@@ -168,6 +169,7 @@
             "description": "Default required majority for this category (mirrors the VotingRound voteThreshold enum). The lowest precedence tier: caller > akte override > preset > this default.",
             "enum": [
               "simple-majority",
+              "absolute-majority",
               "qualified-majority-two-thirds",
               "qualified-majority-three-quarters",
               "unanimous"
@@ -254,6 +256,7 @@
                   "description": "The required majority for this category per the modelreglement (mirrors the VotingRound voteThreshold enum).",
                   "enum": [
                     "simple-majority",
+                    "absolute-majority",
                     "qualified-majority-two-thirds",
                     "qualified-majority-three-quarters",
                     "unanimous"

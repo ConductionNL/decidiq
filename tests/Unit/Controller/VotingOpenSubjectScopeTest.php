@@ -57,7 +57,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\VotingRoundRequest::class)]
 #[UsesClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
 #[UsesClass(\OCA\Decidiq\Service\ProxyDelegationService::class)]
-#[UsesClass(VotingRoundSubjectResolver::class)]
+#[CoversClass(VotingRoundSubjectResolver::class)]
 class VotingOpenSubjectScopeTest extends TestCase {
 
 	/**

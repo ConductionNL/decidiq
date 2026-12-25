@@ -68,8 +68,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
 #[UsesClass(\OCA\Decidiq\Service\OriMeetingVisibility::class)]
 #[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
-#[UsesClass(ApiObjects::class)]
-#[UsesClass(OriObjects::class)]
+#[CoversClass(ApiObjects::class)]
+#[CoversClass(OriObjects::class)]
 #[UsesClass(RegisterOptions::class)]
 class CorsControllersGoldenTest extends TestCase {
 

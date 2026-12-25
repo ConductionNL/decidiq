@@ -44,7 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Decidiq\Service\NotificationPreferenceService::class)]
 #[UsesClass(DelegationWindow::class)]
-#[UsesClass(InAppNoticeSender::class)]
+#[CoversClass(InAppNoticeSender::class)]
 #[UsesClass(RegisterOptions::class)]
 class NotificationPreferenceServiceCoverageTest extends TestCase {
 

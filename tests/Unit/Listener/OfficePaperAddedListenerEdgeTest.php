@@ -51,7 +51,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Decidiq\Listener\OfficePaperAddedListener::class)]
 #[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
-#[UsesClass(PaperFolderOwner::class)]
+#[CoversClass(PaperFolderOwner::class)]
 class OfficePaperAddedListenerEdgeTest extends TestCase {
 
 	private const ITEM = '5b1f3c2a-8d4e-4f6a-9b7c-0e1d2f3a4b5c';

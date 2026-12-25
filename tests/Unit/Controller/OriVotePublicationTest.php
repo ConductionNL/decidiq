@@ -71,7 +71,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Service\RoleGroupMapping::class)]
 #[UsesClass(\OCA\Decidiq\Service\OriObjectsById::class)]
 #[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
-#[UsesClass(OriObjects::class)]
+#[CoversClass(OriObjects::class)]
 class OriVotePublicationTest extends TestCase {
 
 	/**

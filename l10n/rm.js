@@ -5419,7 +5419,12 @@ OC.L10N.register(
         "Unit": "Unitad",
         "Public base URL": "URL da basa publica",
         "Leave empty to use the address set in Nextcloud.": "Laschar vid per utilisar l’adressa definida en Nextcloud.",
-        "Video call: %s": "Clom video: %s"
+        "Video call: %s": "Clom video: %s",
+        "Cancel meeting": "Annullar la radunanza",
+        "The meeting is cancelled.": "La radunanza è annullada.",
+        "Absolute majority (more than half of all members)": "Maioritad absoluta (dapli che la mesadad da tut ils commembers)",
+        "Eligible voters": "Commembers cun dretg da votar",
+        "Members who could vote when the round opened.": "Commembers che pudevan votar cura che la runda è vegnida averta."
     },
     "nplurals=1; plural=0;"
 )
