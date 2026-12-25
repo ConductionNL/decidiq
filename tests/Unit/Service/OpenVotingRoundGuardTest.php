@@ -67,7 +67,7 @@ class OpenVotingRoundGuardTest extends TestCase {
 		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())
 			->method('findAll')
-			->with(['filters' => ['_relations.relations' => 'mot-1']])
+			->with(['filters' => ['register' => 'decidiq', 'schema' => 'voting-round', '_relations.relations' => 'mot-1'], 'limit' => 1000])
 			->willReturn($rounds);
 		return new OpenVotingRoundGuard(objectService: $objects);
 
@@ -108,7 +108,7 @@ class OpenVotingRoundGuardTest extends TestCase {
 	}//end testARoundClosingLaterStillBlocksANewOne()
 
 	/**
-	 * A round with a result, a past close time, no opening, or on another subject does not block a new round.
+	 * A round with a result, a past or unreadable close time, no opening, or on another subject does not block a new round.
 	 *
 	 * @spec openspec/specs/voting-round-management/spec.md#requirement-req-vrm-001-chair-opens-a-votinground-for-a-motion-in-lifecycle-voting
 	 *
@@ -119,6 +119,7 @@ class OpenVotingRoundGuardTest extends TestCase {
 			$this->round(row: ['openedAt' => '2026-12-23T10:00:00+00:00', 'closedAt' => null, 'result' => 'adopted']),
 			$this->round(row: ['openedAt' => '2026-12-23T10:00:00+00:00', 'closedAt' => '2026-12-23T10:05:00+00:00', 'result' => null]),
 			$this->round(row: ['openedAt' => null, 'closedAt' => null, 'result' => null]),
+			$this->round(row: ['openedAt' => '2026-12-23T10:00:00+00:00', 'closedAt' => 'not a date', 'result' => null]),
 			$this->round(row: ['openedAt' => '2026-12-23T10:00:00+00:00', 'result' => null, 'relations' => [['register' => 'decidiq', 'schema' => 'motion', 'id' => 'mot-2']]]),
 		]);
 

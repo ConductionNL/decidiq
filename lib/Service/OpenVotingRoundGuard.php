@@ -65,11 +65,12 @@ class OpenVotingRoundGuard {
 	 * @spec openspec/specs/voting-round-management/spec.md#requirement-req-vrm-001-chair-opens-a-votinground-for-a-motion-in-lifecycle-voting
 	 */
 	public function assertNoOpenRound(string $subjectId, string $subjectType): void {
+		// Register, schema and limit go in the query itself: the object service is
+		// shared, and setting its context here would leak into the opener's later reads.
 		$relations = new ObjectRelationFilter();
-		$this->objectService->setRegister('decidiq');
-		$this->objectService->setSchema('voting-round');
+		$filters = (['register' => 'decidiq', 'schema' => 'voting-round'] + $relations->filterFor(targetId: $subjectId));
 		$rounds = $relations->matching(
-			entities: $this->objectService->findAll(['filters' => $relations->filterFor(targetId: $subjectId)]),
+			entities: $this->objectService->findAll(['filters' => $filters, 'limit' => 1000]),
 			schema: $subjectType,
 			targetId: $subjectId
 		);
