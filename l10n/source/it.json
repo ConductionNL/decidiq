@@ -5532,6 +5532,7 @@
         "Absolute majority (more than half of all members)": "Maggioranza assoluta (più della metà di tutti i membri)",
         "Eligible voters": "Aventi diritto al voto",
         "Members who could vote when the round opened.": "Membri che potevano votare all'apertura del turno.",
+        "A proxy you held to vote for another member was revoked": "La delega che avevi per votare per un altro membro è stata revocata",
         "There is already an open voting round for this item.": "C'è già una votazione aperta per questo punto."
     },
     "plurals": null

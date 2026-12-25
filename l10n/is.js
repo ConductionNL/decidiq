@@ -5455,6 +5455,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Hreinn meirihluti (meira en helmingur allra félaga)",
         "Eligible voters": "Atkvæðisbærir félagar",
         "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst.",
+        "A proxy you held to vote for another member was revoked": "Umboð sem þú hafðir til að kjósa fyrir annan meðlim hefur verið afturkallað",
         "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál."
     },
     "nplurals=2; plural=(n != 1);"

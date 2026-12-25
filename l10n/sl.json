@@ -700,6 +700,7 @@
         "Oral question": "Ustno vprašanje",
         "Technical question": "Tehnično vprašanje",
         "Video call: %s": "Videoklic: %s",
+        "A proxy you held to vote for another member was revoked": "Pooblastilo, ki ste ga imeli za glasovanje namesto drugega člana, je bilo preklicano",
         "There is already an open voting round for this item.": "Za to točko že poteka odprt krog glasovanja."
     },
     "plurals": null,

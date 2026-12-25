@@ -697,6 +697,7 @@
         "Oral question": "Pytanie ustne",
         "Technical question": "Pytanie techniczne",
         "Video call: %s": "Rozmowa wideo: %s",
+        "A proxy you held to vote for another member was revoked": "Pełnomocnictwo do głosowania za innego członka, które miałeś, zostało cofnięte",
         "There is already an open voting round for this item.": "Dla tego punktu trwa już otwarte głosowanie."
     },
     "plurals": null,

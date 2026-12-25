@@ -5775,6 +5775,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Volstrekte meerderheid (meer dan de helft van alle leden)",
         "Eligible voters": "Stemgerechtigden",
         "Members who could vote when the round opened.": "Leden die konden stemmen toen de stemronde openging.",
+        "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken",
         "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
     },
     "nplurals=2; plural=(n != 1);"

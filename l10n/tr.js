@@ -5455,6 +5455,7 @@ OC.L10N.register(
         "Absolute majority (more than half of all members)": "Salt çoğunluk (tüm üyelerin yarısından fazlası)",
         "Eligible voters": "Oy kullanma hakkı olan üyeler",
         "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler.",
+        "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı",
         "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var."
     },
     "nplurals=1; plural=0;"
