@@ -691,7 +691,8 @@
         "Transcript": "Transkription",
         "Oral question": "Muntlig fråga",
         "Technical question": "Teknisk fråga",
-        "Video call: %s": "Videosamtal: %s"
+        "Video call: %s": "Videosamtal: %s",
+        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

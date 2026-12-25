@@ -72,7 +72,7 @@ final class ScheduledNotificationFiltersTest extends TestCase {
 			$checked++;
 		}
 
-		self::assertGreaterThan(expected: 20, actual: $checked);
+		self::assertGreaterThan(minimum: 20, actual: $checked);
 	}//end testEveryScheduledFilterIsInTheGrammar()
 
 	/**

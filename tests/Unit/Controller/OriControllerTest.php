@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -346,6 +347,20 @@ class OriControllerTest extends TestCase {
 	}//end testShowFutureDatedPayloadIs404()
 
 	/**
+	 * A resource slug the API does not serve is a 404 before any object is read.
+	 *
+	 * @return void
+	 */
+	public function testShowOfAnUnknownResourceIs404WithoutReadingAnObject(): void {
+		$this->objectService->expects($this->never())->method('find');
+
+		$response = $this->controller->show(resource: 'no-such-resource', id: 'x-1');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame('Unknown resource', ($response->getData()['error']['message'] ?? $response->getData()['message'] ?? null));
+	}//end testShowOfAnUnknownResourceIs404WithoutReadingAnObject()
+
+	/**
 	 * show() returns 404 — not 500 — when OpenRegister's published-predicate RBAC
 	 * hides the payload by making find() THROW instead of returning null.
 	 *
@@ -522,10 +537,10 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider lifecyclelessResourceProvider
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[DataProvider('lifecyclelessResourceProvider')]
 	public function testShowWithholdsEveryLifecyclelessResource(string $resource): void {
 		self::assertSame(
 			expected: Http::STATUS_NOT_FOUND,
@@ -776,10 +791,10 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider nonPublicDecisionProvider
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[DataProvider('nonPublicDecisionProvider')]
 	public function testShowWithholdsANonPublicDecision(string $isPublished): void {
 		self::assertSame(
 			expected: Http::STATUS_NOT_FOUND,

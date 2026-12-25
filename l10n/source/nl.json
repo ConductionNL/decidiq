@@ -1994,7 +1994,7 @@
         "Pick a report to open it.": "Kies een rapport om het te openen.",
         "Pick the items to copy. With none picked, the whole agenda is copied.": "Kies de punten om te kopiëren. Zonder keuze wordt de hele agenda gekopieerd.",
         "Pick the organisation this app runs for and you get a worked example of it: bodies, meetings, decisions and templates that fit. Installing the app plants nothing on its own, so this is the only step that adds data. Choose \"None\" on a production install.": "Kies de organisatie waarvoor deze app draait en je krijgt een uitgewerkt voorbeeld: organen, vergaderingen, besluiten en sjablonen die daarbij passen. De app zet zelf niets klaar, dus dit is de enige stap die gegevens toevoegt. Kies \"Geen\" op een productieomgeving.",
-        "Pick the organisation this app runs for. You get a worked example of it: bodies, meetings, decisions and templates that fit. Pick several if you want to compare them. Each card has its own Load button. Installing the app plants nothing on its own. Choose \"None\" on a production install.": "Kies de organisatie waarvoor deze app draait. Je krijgt een uitgewerkt voorbeeld: organen, vergaderingen, besluiten en sjablonen die daarbij passen. Kies er meerdere als je ze wilt vergelijken. Elke kaart heeft een eigen knop Laden. De app zet zelf niets klaar. Kies \"Geen\" op een productieomgeving.",
+        "Pick the organisation this app runs for. You get a worked example of it: bodies, meetings, decisions and templates that fit. Pick several if you want to compare them. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Installing the app plants nothing on its own. Choose \"None\" on a production install.": "Kies de organisatie waarvoor deze app draait. Je krijgt een uitgewerkt voorbeeld: organen, vergaderingen, besluiten en sjablonen die daarbij passen. Kies er meerdere als je ze wilt vergelijken. Vink de sets aan die je wilt en klik op Laden. De aangevinkte sets laden na elkaar, elk met de voortgang op de eigen kaart. De app zet zelf niets klaar. Kies \"Geen\" op een productieomgeving.",
         "Placeholder: comment added": "Placeholder: reactie toegevoegd",
         "Placeholder: status changed to Review": "Placeholder: status gewijzigd naar Review",
         "Placeholder: user opened a record": "Placeholder: gebruiker opende een record",
@@ -5846,7 +5846,13 @@
         "Object id": "Object-id",
         "Schema": "Schema",
         "Slug of the register the related object lives in.": "Slug van het register waarin het gerelateerde object staat.",
-        "Slug of the schema the related object is stored under.": "Slug van het schema waaronder het gerelateerde object is opgeslagen."
+        "Slug of the schema the related object is stored under.": "Slug van het schema waaronder het gerelateerde object is opgeslagen.",
+        "Cancel meeting": "Vergadering afgelasten",
+        "The meeting is cancelled.": "De vergadering is afgelast.",
+        "Absolute majority (more than half of all members)": "Volstrekte meerderheid (meer dan de helft van alle leden)",
+        "Eligible voters": "Stemgerechtigden",
+        "Members who could vote when the round opened.": "Leden die konden stemmen toen de stemronde openging.",
+        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

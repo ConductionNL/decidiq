@@ -26,15 +26,15 @@ use OCA\Decidiq\Service\ParticipantToPersonMembershipResolver;
 use OCA\Decidiq\Service\ProxyVoteService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ProxyVoteService.
- *
- * @covers \OCA\Decidiq\Service\ProxyVoteService
  */
+#[CoversClass(\OCA\Decidiq\Service\ProxyVoteService::class)]
 class ProxyVoteServiceCoverageTest extends TestCase {
 
 	/**

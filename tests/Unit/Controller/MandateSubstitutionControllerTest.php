@@ -31,15 +31,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The substitution endpoints of a meeting.
- *
- * @covers \OCA\Decidiq\Controller\MandateSubstitutionController
- * @uses   \OCA\Decidiq\Exception\SubstitutionRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Controller\MandateSubstitutionController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\SubstitutionRefusedException::class)]
 class MandateSubstitutionControllerTest extends TestCase {
 
 	/**

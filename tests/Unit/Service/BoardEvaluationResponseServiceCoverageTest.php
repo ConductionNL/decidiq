@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,9 @@ use RuntimeException;
 use OCA\Decidiq\Support\RegisterOptions;
 use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Decidiq\Service\BoardEvaluationResponseService
- */
+#[CoversClass(\OCA\Decidiq\Service\BoardEvaluationResponseService::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
 final class BoardEvaluationResponseServiceCoverageTest extends TestCase {
 
 	/**
@@ -187,6 +187,38 @@ final class BoardEvaluationResponseServiceCoverageTest extends TestCase {
 			$this->service()->submitResponse('eval-1', 'p-1', [['likertValue' => 3]])
 		);
 	}//end testAFailingWriteIsReported()
+
+	/**
+	 * An accepted response is saved under the opaque token only, as an
+	 * evaluation-response linked to its evaluation; the participant id is
+	 * never written on it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 */
+	public function testAnAcceptedResponseIsSavedUnderItsTokenOnly(): void {
+		$this->objectService->method('find')->willReturn($this->entity(['lifecycle' => 'open', 'invitedParticipantIds' => ['p-1']]));
+		$this->objectService->expects($this->atLeastOnce())->method('setSchema')->with('evaluation-response');
+		$saves = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saves) {
+				$saves[] = ['object' => $object];
+				return $this->entity($object);
+			}
+		);
+
+		$result = $this->service()->submitResponse('eval-1', 'p-1', [['questionId' => 'q1', 'dimension' => 'd1', 'likertValue' => 4]]);
+
+		$token = hash_hmac('sha256', 'p-1:eval-1', 'secret');
+		$this->assertTrue($result['success']);
+		$response = $saves[0]['object'];
+		$this->assertSame($token, $response['responseToken']);
+		$this->assertSame(['slug' => $token], $response['@self']);
+		$this->assertSame([['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => 'eval-1']], $response['relations']);
+		$this->assertStringNotContainsString('p-1', (string)json_encode($response));
+		$this->assertSame($token, $result['response']['responseToken']);
+	}//end testAnAcceptedResponseIsSavedUnderItsTokenOnly()
 
 	/**
 	 * Non-responders are the invited who have not responded, re-indexed.

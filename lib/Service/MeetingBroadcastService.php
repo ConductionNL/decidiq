@@ -420,24 +420,37 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function newBroadcast(string $meetingId, array $meeting): array {
-		$broadcast = ['meeting' => $meetingId, 'title' => (string)($meeting['title'] ?? $meetingId), 'lifecycle' => 'planned'];
-		$body      = $this->read(schema: 'governance-body', id: (string)($meeting['governanceBody'] ?? ''));
-		if (is_string($body['name'] ?? null) === true && $body['name'] !== '') {
-			$broadcast['bodyName'] = $body['name'];
-		}
-
-		if (is_string($meeting['scheduledDate'] ?? null) === true && $meeting['scheduledDate'] !== '') {
-			$broadcast['scheduledDate'] = $meeting['scheduledDate'];
-		}
-
+		$body = $this->read(schema: 'governance-body', id: (string)($meeting['governanceBody'] ?? ''));
 		// A session names its evening, so residents find the evening's sessions together.
 		$evening = $this->read(schema: 'meeting', id: (string)($meeting['parentMeeting'] ?? ''));
-		if (is_string($evening['title'] ?? null) === true && $evening['title'] !== '') {
-			$broadcast['eveningTitle'] = $evening['title'];
+
+		return array_filter(
+			[
+				'meeting'       => $meetingId,
+				'title'         => (string)($meeting['title'] ?? $meetingId),
+				'lifecycle'     => 'planned',
+				'bodyName'      => self::text(value: ($body['name'] ?? null)),
+				'scheduledDate' => self::text(value: ($meeting['scheduledDate'] ?? null)),
+				'eveningTitle'  => self::text(value: ($evening['title'] ?? null)),
+			],
+			static fn (?string $value): bool => $value !== null
+		);
+	}//end newBroadcast()
+
+	/**
+	 * A non-empty string, or null for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The text, or null.
+	 */
+	private static function text(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
-		return $broadcast;
-	}//end newBroadcast()
+		return null;
+	}//end text()
 
 	/**
 	 * The meeting's one broadcast, or null.

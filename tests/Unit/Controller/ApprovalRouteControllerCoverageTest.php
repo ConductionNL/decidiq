@@ -30,12 +30,11 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Decidiq\Controller\ApprovalRouteController
- */
+#[CoversClass(\OCA\Decidiq\Controller\ApprovalRouteController::class)]
 class ApprovalRouteControllerCoverageTest extends TestCase {
 
 	private const ROUTE = ['id' => 'route-1', 'steps' => [['order' => 1, 'actorType' => 'person', 'actor' => 'wouter']]];

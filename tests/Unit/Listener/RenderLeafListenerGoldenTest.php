@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -204,10 +205,10 @@ class RenderLeafListenerGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider listeners
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
 	 */
+	#[DataProvider('listeners')]
 	public function testTheListenerBehavesAsRecorded(string $listenerClass): void {
 		$observed = $this->observe($listenerClass);
 		$golden   = is_file(self::GOLDEN) === true ? json_decode((string) file_get_contents(self::GOLDEN), true) : [];

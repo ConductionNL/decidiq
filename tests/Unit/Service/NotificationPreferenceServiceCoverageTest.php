@@ -29,6 +29,7 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,11 +41,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A failing channel is logged and counts as no delivery; it never throws.
- *
- * @covers \OCA\Decidiq\Service\NotificationPreferenceService
  */
+#[CoversClass(\OCA\Decidiq\Service\NotificationPreferenceService::class)]
 #[UsesClass(DelegationWindow::class)]
-#[UsesClass(InAppNoticeSender::class)]
+#[CoversClass(InAppNoticeSender::class)]
 #[UsesClass(RegisterOptions::class)]
 class NotificationPreferenceServiceCoverageTest extends TestCase {
 
@@ -64,11 +64,11 @@ class NotificationPreferenceServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->notifications = $this->createMock(originalClassName: INotificationManager::class);
-		$this->mailer        = $this->createMock(originalClassName: IMailer::class);
-		$this->users         = $this->createMock(originalClassName: IUserManager::class);
-		$this->sync          = $this->createMock(originalClassName: OpenRegisterNotificationPreferenceSync::class);
+		$this->logger        = $this->createMock(type: LoggerInterface::class);
+		$this->notifications = $this->createMock(type: INotificationManager::class);
+		$this->mailer        = $this->createMock(type: IMailer::class);
+		$this->users         = $this->createMock(type: IUserManager::class);
+		$this->sync          = $this->createMock(type: OpenRegisterNotificationPreferenceSync::class);
 	}//end setUp()
 
 	/**
@@ -132,7 +132,7 @@ class NotificationPreferenceServiceCoverageTest extends TestCase {
 			IUserManager::class                       => $this->users,
 		];
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
 
 		return new NotificationPreferenceService(container: $container, logger: $this->logger, openRegisterSync: $this->sync);
@@ -144,7 +144,7 @@ class NotificationPreferenceServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingInAppNoticeIsLoggedAndNotCounted(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 			$notification->method($setter)->willReturnSelf();
 		}
@@ -187,7 +187,7 @@ class NotificationPreferenceServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMailerIsLoggedAndNotCounted(): void {
-		$message = $this->createMock(originalClassName: IMessage::class);
+		$message = $this->createMock(type: IMessage::class);
 		$message->method('setTo')->willReturnSelf();
 		$message->method('setSubject')->willReturnSelf();
 		$message->method('setPlainBody')->willReturnSelf();

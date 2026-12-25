@@ -19,7 +19,9 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 
 use OCA\Decidiq\Migration\MigrateConsultationsToOneSchema;
 use OCA\Decidiq\Service\SettingsService;
+use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,10 +50,10 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container       = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger          = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output          = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container       = $this->createMock(type: ContainerInterface::class);
+		$this->logger          = $this->createMock(type: LoggerInterface::class);
+		$this->output          = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateConsultationsToOneSchema(
 			$this->settingsService,
@@ -105,6 +107,51 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 		self::assertSame(expected: 'ar-1', actual: $ask['migratedFromObject']);
 
 	}//end testAnAdviceRequestBecomesABindingConsultation()
+
+	/**
+	 * An advice request mid-flight lands in a state the generic schema accepts.
+	 *
+	 * @param string $legacy   The advice-request lifecycle value.
+	 * @param string $expected The generic consultation lifecycle value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/migrations-that-actually-run/spec.md
+	 */
+	#[DataProvider('carriedLifecycleProvider')]
+	public function testAnAdviceRequestMidFlightLandsInAStateTheGenericSchemaAccepts(string $legacy, string $expected): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+
+		$service = $this->makeObjectService(
+			adviceRequests: [['id' => 'ar-1', 'subject' => 'Midden in de procedure', 'requestingBody' => 'gemeenteraad', 'lifecycle' => $legacy]],
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->migration->run(output: $this->output);
+
+		$asks = $service->savedFor('governance-consultation');
+		self::assertCount(expectedCount: 1, haystack: $asks);
+		self::assertSame(expected: $expected, actual: $asks[0]['lifecycle']);
+		$accepted = MergedRegisterSchema::forSlug(slug: 'governance-consultation')['properties']['lifecycle']['enum'];
+		self::assertContains(needle: $asks[0]['lifecycle'], haystack: $accepted);
+
+	}//end testAnAdviceRequestMidFlightLandsInAStateTheGenericSchemaAccepts()
+
+	/**
+	 * Legacy advice-request lifecycle values and the generic value each becomes.
+	 *
+	 * @return array<string,array{string,string}>
+	 */
+	public static function carriedLifecycleProvider(): array {
+		return [
+			'sent'          => ['sent', 'open'],
+			'in-progress'   => ['in-progress', 'processing'],
+			'advice-issued' => ['advice-issued', 'processed'],
+			'accounted-for' => ['accounted-for', 'closed'],
+			'completed'     => ['completed', 'closed'],
+		];
+
+	}//end carriedLifecycleProvider()
 
 	/**
 	 * A member poll becomes a non-binding consultation keeping its audience.

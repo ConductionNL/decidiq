@@ -28,6 +28,8 @@ use OCA\Decidiq\Lifecycle\QesGuard;
 use OCA\Decidiq\Service\IEIDASSignatureService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +38,9 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for QesGuard's fail-closed and skip paths.
- *
- * @covers \OCA\Decidiq\Lifecycle\QesGuard
- * @uses \OCA\Decidiq\Service\RowArrayNormaliser
  */
+#[CoversClass(\OCA\Decidiq\Lifecycle\QesGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\RowArrayNormaliser::class)]
 class QesGuardEdgeCaseTest extends TestCase {
 
 	/**

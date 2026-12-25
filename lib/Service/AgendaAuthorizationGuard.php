@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
@@ -62,6 +63,8 @@ use Override;
  *   express.
  */
 class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
+	use TranslatesText;
+
 	/**
 	 * Construct the AgendaAuthorizationGuard.
 	 *
@@ -81,17 +84,6 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Verify a user is authenticated.
@@ -125,18 +117,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$userId = $user->getUID();
-
-		if ($this->groupManager->isAdmin($userId) === true) {
-			return null;
-		}
-
-		if ($this->participantResolver->hasRole(
-			meetingId: $meetingId,
-			nextcloudUid: $userId,
-			roles: ['chair', 'secretary'],
-		) === true
-		) {
+		if ($this->mayRunMeeting(userId: $user->getUID(), meetingId: $meetingId) === true) {
 			return null;
 		}
 
@@ -146,6 +127,26 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		);
 
 	}//end requireChairOrAdmin()
+
+	/**
+	 * Whether the user is an administrator or holds the chair or secretary role of the meeting.
+	 *
+	 * @param string $userId    The Nextcloud user id.
+	 * @param string $meetingId UUID of the meeting.
+	 *
+	 * @return bool True when the user may run the meeting.
+	 */
+	private function mayRunMeeting(string $userId, string $meetingId): bool {
+		if ($this->groupManager->isAdmin($userId) === true) {
+			return true;
+		}
+
+		return $this->participantResolver->hasRole(
+			meetingId: $meetingId,
+			nextcloudUid: $userId,
+			roles: ['chair', 'secretary'],
+		) === true;
+	}//end mayRunMeeting()
 
 	/**
 	 * Resolve an agenda item's meeting and authorise the caller against it.

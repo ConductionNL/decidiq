@@ -202,6 +202,7 @@ Admins SHALL configure, per governance body: the target OpenCatalogi catalog, th
 A member SHALL be able to subscribe on the user settings page, and a resident through the portal, to one or more governance bodies (or all), to the kinds agenda, paper, decision and minutes, with the frequency immediately, daily or weekly. A subscriber SHALL see and remove only their own subscriptions.
 
 #### Scenario: A journalist follows the council
+@e2e exclude the portal page is portaliq's; decidiq's side is the contribution, proven by tests/Unit/Portal/PortalContributionProviderTest.php (testResidentsSubscribeToPublications: a resident creates a publication-subscription with bodies, kinds and frequency; testResidentsListAndStopTheirSubscriptions: citizenSubscriptions lists it under her own subscriberRef) (phpunit)
 - GIVEN a resident signed in on the portal
 - WHEN she subscribes to the municipal council's agendas and decisions, daily
 - THEN her subscription is listed under her subscriptions on the portal

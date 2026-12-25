@@ -180,6 +180,18 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 			return self::READ_ALLOWED;
 		}
 
+		return $this->readAccessOf(decision: $decision, callerUid: $callerUid);
+	}//end resolveOutcomeReadAccess()
+
+	/**
+	 * Read access to a found decision: its raising consumer, or anyone when it is published.
+	 *
+	 * @param array<string,mixed> $decision  The decision.
+	 * @param string              $callerUid The caller.
+	 *
+	 * @return string self::READ_ALLOWED or self::READ_DENIED
+	 */
+	private function readAccessOf(array $decision, string $callerUid): string {
 		// (a) The raising consumer.
 		if ($this->isDecisionOwner(decision: $decision, callerUid: $callerUid) === true) {
 			return self::READ_ALLOWED;
@@ -191,7 +203,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 		}
 
 		return self::READ_DENIED;
-	}//end resolveOutcomeReadAccess()
+	}//end readAccessOf()
 
 	/**
 	 * Authorize a WRITE of one Decision's outcome callback (REQ-DCDH-102).

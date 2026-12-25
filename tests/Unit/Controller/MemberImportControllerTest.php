@@ -23,16 +23,17 @@ use InvalidArgumentException;
 use OCA\Decidiq\Controller\MemberImportController;
 use OCA\Decidiq\Service\MemberImportService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the member import admin endpoints.
  *
- * @covers \OCA\Decidiq\Controller\MemberImportController
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Controller\MemberImportController::class)]
 class MemberImportControllerTest extends TestCase {
 	private IRequest&MockObject $request;
 

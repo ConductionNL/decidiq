@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCP\IL10N;
 use Override;
 use RuntimeException;
@@ -63,6 +64,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class ApprovalRouteService implements ApprovalRouteServiceInterface {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Shapes a run's open step tasks as the routes the clearance answer reads.
 	 *
@@ -86,18 +89,6 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	) {
 		$this->openGuard = new OpenApprovalGuard();
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Refuse a caller who cannot reach the subject.
@@ -201,23 +192,29 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 			return $routes;
 		}
 
-		$grouped = [];
-		foreach ($this->stagesFor(subject: $subject) as $stage) {
-			$routeId = (string)($stage['route'] ?? '');
-			if (isset($grouped[$routeId]) === false) {
-				$grouped[$routeId] = [];
-			}
-
-			$grouped[$routeId][] = $stage;
-		}
-
 		$routes = [];
-		foreach ($grouped as $routeId => $stages) {
+		foreach ($this->stagesByRoute(subject: $subject) as $routeId => $stages) {
 			$routes[] = $this->routeWithStages(routeId: (string)$routeId, stages: $stages);
 		}
 
 		return $routes;
 	}//end routesWithStagesFor()
+
+	/**
+	 * A subject's stages grouped by their route id.
+	 *
+	 * @param string $subject The subject uuid
+	 *
+	 * @return array<string, array<int, array<string, mixed>>>
+	 */
+	private function stagesByRoute(string $subject): array {
+		$grouped = [];
+		foreach ($this->stagesFor(subject: $subject) as $stage) {
+			$grouped[(string)($stage['route'] ?? '')][] = $stage;
+		}
+
+		return $grouped;
+	}//end stagesByRoute()
 
 	/**
 	 * A subject's route steps, read from its approval runs' tasks.

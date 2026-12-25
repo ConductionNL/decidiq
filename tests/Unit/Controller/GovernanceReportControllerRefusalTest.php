@@ -29,14 +29,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The governance report list, every admin refusal, and the export failures.
- *
- * @covers \OCA\Decidiq\Controller\GovernanceReportController
  */
+#[CoversClass(\OCA\Decidiq\Controller\GovernanceReportController::class)]
 class GovernanceReportControllerRefusalTest extends TestCase {
 
 	/**

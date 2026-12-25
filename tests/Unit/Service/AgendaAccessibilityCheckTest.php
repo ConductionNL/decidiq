@@ -17,7 +17,7 @@
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
-// SPDX-License-Identifier: EUPL-1.2.
+// SPDX-License-Identifier: EUPL-1.2
 
 declare(strict_types=1);
 
@@ -27,16 +27,16 @@ use OCA\Decidiq\Service\AgendaAccessibilityCheck;
 use OCA\Decidiq\Service\DocumentPublicationGate;
 use OCA\Decidiq\Support\OpenRegisterFiles;
 use OCP\Files\Node;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The meeting's files and each identifiable item's files go to the gate,
  * tagged with their source and the meeting's governance body.
- *
- * @covers \OCA\Decidiq\Service\AgendaAccessibilityCheck
- *
- * @uses \OCA\Decidiq\Service\AgendaRules
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaAccessibilityCheck::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaRules::class)]
 class AgendaAccessibilityCheckTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ class AgendaAccessibilityCheckTest extends TestCase {
 	 * @return Node
 	 */
 	private function node(int $id, string $name): Node {
-		$node = $this->createMock(originalClassName: Node::class);
+		$node = $this->createMock(type: Node::class);
 		$node->method('getId')->willReturn($id);
 		$node->method('getName')->willReturn($name);
 		return $node;
@@ -80,7 +80,7 @@ class AgendaAccessibilityCheckTest extends TestCase {
 			}
 		};
 
-		$openRegister = $this->createMock(originalClassName: OpenRegisterFiles::class);
+		$openRegister = $this->createMock(type: OpenRegisterFiles::class);
 		$openRegister->method('installed')->willReturn($installed);
 		$openRegister->method('fileService')->willReturn($fileService);
 		return $openRegister;
@@ -119,7 +119,7 @@ class AgendaAccessibilityCheckTest extends TestCase {
 		);
 
 		$override = ['reason' => 'urgent'];
-		$gate     = $this->createMock(originalClassName: DocumentPublicationGate::class);
+		$gate     = $this->createMock(type: DocumentPublicationGate::class);
 		$gate->expects($this->once())->method('check')->with(
 			[
 				['fileId' => 1, 'fileName' => 'Agenda.pdf', 'sourceObject' => 'meeting-1', 'sourceSchema' => 'meeting', 'governanceBody' => 'body-1'],
@@ -150,7 +150,7 @@ class AgendaAccessibilityCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMeetingWithoutABodyHasANullBody(): void {
-		$gate = $this->createMock(originalClassName: DocumentPublicationGate::class);
+		$gate = $this->createMock(type: DocumentPublicationGate::class);
 		$gate->expects($this->once())->method('check')->with(
 			[['fileId' => 4, 'fileName' => 'A.pdf', 'sourceObject' => 'meeting-1', 'sourceSchema' => 'meeting', 'governanceBody' => null]],
 			[]
@@ -170,7 +170,7 @@ class AgendaAccessibilityCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNoDocumentsAreChecked(): void {
-		$gate = $this->createMock(originalClassName: DocumentPublicationGate::class);
+		$gate = $this->createMock(type: DocumentPublicationGate::class);
 		$gate->expects($this->exactly(2))->method('check')->with([], [])->willReturn(null);
 
 		$publication = ['meetingId' => 'meeting-1', 'meeting' => [], 'items' => [['id' => 'i']]];

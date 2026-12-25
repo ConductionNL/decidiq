@@ -12,6 +12,7 @@
 /** Majority thresholds — mirrors VotingService::VOTE_THRESHOLDS. */
 export const VOTE_THRESHOLDS = [
 	'simple-majority',
+	'absolute-majority',
 	'qualified-majority-two-thirds',
 	'qualified-majority-three-quarters',
 	'unanimous',
@@ -49,6 +50,21 @@ export function computeBase(round) {
 }
 
 /**
+ * The base the round's threshold counts against: its eligible voters under
+ * an absolute majority (REQ-MSM-003), else computeBase().
+ *
+ * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+ * @param {object} round Round-like object with vote counts, voteThreshold and eligibleVoters
+ * @return {number} The base
+ */
+export function thresholdBase(round) {
+	if (round?.voteThreshold === 'absolute-majority') {
+		return round.eligibleVoters || 0
+	}
+	return computeBase(round)
+}
+
+/**
  * Resolve the effective rules of a round, applying the documented defaults
  * for rounds created before voting-rules-v1 (simple majority, abstentions
  * excluded, tie = motion fails).
@@ -71,6 +87,23 @@ export function effectiveRules(round) {
 }
 
 /**
+ * Human-readable labels of the majority thresholds, keyed by enum value.
+ *
+ * @spec openspec/specs/voting-system/spec.md
+ * @param {Function} t Translate function (text) => translated text (app domain pre-bound)
+ * @return {object} Label map keyed by voteThreshold value
+ */
+export function voteThresholdLabels(t) {
+	return {
+		'simple-majority': t('Simple majority (50%+1)'),
+		'absolute-majority': t('Absolute majority (more than half of all members)'),
+		'qualified-majority-two-thirds': t('Qualified majority (2/3)'),
+		'qualified-majority-three-quarters': t('Qualified majority (3/4)'),
+		unanimous: t('Unanimous'),
+	}
+}
+
+/**
  * Human-readable label maps for the rule enums. Keys are passed through the
  * caller-supplied translate function so the component owns the i18n domain.
  *
@@ -80,12 +113,7 @@ export function effectiveRules(round) {
  */
 export function ruleLabels(t) {
 	return {
-		voteThreshold: {
-			'simple-majority': t('Simple majority (50%+1)'),
-			'qualified-majority-two-thirds': t('Qualified majority (2/3)'),
-			'qualified-majority-three-quarters': t('Qualified majority (3/4)'),
-			unanimous: t('Unanimous'),
-		},
+		voteThreshold: voteThresholdLabels(t),
 		abstentionHandling: {
 			exclude: t('Abstentions excluded from base'),
 			count: t('Abstentions count toward base'),

@@ -22,6 +22,8 @@ use OCA\Decidiq\Service\ApprovalRouteCommandService;
 use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -29,10 +31,9 @@ use RuntimeException;
 /**
  * A route request that names people and a subject is held ad hoc, without a
  * template; one that names people without a subject still goes the template way.
- *
- * @covers \OCA\Decidiq\Listener\ApprovalRouteRequestedListener
- * @uses   \OCA\Decidiq\Event\ApprovalRouteRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Listener\ApprovalRouteRequestedListener::class)]
+#[UsesClass(\OCA\Decidiq\Event\ApprovalRouteRequestedEvent::class)]
 class ApprovalRouteRequestedAdhocTest extends TestCase {
 
 	/**

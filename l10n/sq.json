@@ -695,7 +695,8 @@
         "Transcript": "Transkriptim",
         "Oral question": "Pyetje me gojë",
         "Technical question": "Pyetje teknike",
-        "Video call: %s": "Thirrje video: %s"
+        "Video call: %s": "Thirrje video: %s",
+        "There is already an open voting round for this item.": "Për këtë pikë ka tashmë një raund votimi të hapur."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

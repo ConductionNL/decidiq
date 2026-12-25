@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\MinutesOutcomes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An agenda item's voting rounds and decisions, by every link shape.
- *
- * @covers \OCA\Decidiq\Service\MinutesOutcomes
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesOutcomes::class)]
 class MinutesOutcomesTest extends TestCase {
 
 	/**

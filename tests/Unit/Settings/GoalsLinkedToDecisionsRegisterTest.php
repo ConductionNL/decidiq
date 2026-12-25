@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\SettingsService::shippedRegisterDescriptor
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Service\SettingsService
- */
+#[CoversMethod(\OCA\Decidiq\Service\SettingsService::class, 'shippedRegisterDescriptor')]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
 class GoalsLinkedToDecisionsRegisterTest extends TestCase {
 
 	private const RETIRED = ['Toezegging', 'toezegging', 'TermijnagendaItem', 'termijnagenda-item'];

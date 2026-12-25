@@ -29,18 +29,21 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for VotingRecordController.
  *
- * @covers \OCA\Decidiq\Controller\VotingRecordController
- * @uses \OCA\Decidiq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Decidiq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Decidiq\Middleware\Support\ApiRouteFolding
  *
  * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
  */
+#[CoversClass(\OCA\Decidiq\Controller\VotingRecordController::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteFolding::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteOverlap::class)]
 class VotingRecordControllerTest extends TestCase {
 
 	/**

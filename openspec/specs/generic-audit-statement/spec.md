@@ -12,6 +12,7 @@ The system SHALL declare `AuditStatement` (slug `audit-statement`) carrying a fi
 A body SHALL file at most one statement per financial year.
 
 #### Scenario: A provincial audit committee files a statement
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/GenericBodyAndAuditRegisterTest.php (testAProvincialAuditCommitteeFilesAStatementWithoutAnyVveField: year, verdict and body fit the schema, a missing verdict is refused, no VvE property) (phpunit)
 
 - **WHEN** a body that is not an association records a verdict for a financial year
 - **THEN** the statement is valid, with no VvE-specific field involved

@@ -32,6 +32,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,13 +45,13 @@ use RuntimeException;
  * old state is treated as a change; a signed-in user's change is announced
  * as that user; and a failing announcement is logged.
  *
- * @covers \OCA\Decidiq\Listener\AgendaItemChangeListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
- * @uses   \OCA\Decidiq\Service\SystemWhenNobodySignedIn
  *
  * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\Decidiq\Listener\AgendaItemChangeListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemWhenNobodySignedIn::class)]
 class AgendaItemChangeListenerEdgeTest extends TestCase {
 
 	/**

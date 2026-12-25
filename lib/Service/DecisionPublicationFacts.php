@@ -54,6 +54,17 @@ class DecisionPublicationFacts {
 			return null;
 		}
 
+		return self::normalisedClause(clause: $clause);
+	}//end remedyClause()
+
+	/**
+	 * A remedy clause with every field trimmed and typed, or null when it names neither a kind nor a text.
+	 *
+	 * @param array<string,mixed> $clause The declared clause.
+	 *
+	 * @return array{kind: string, termDays: int, body: string, text: string}|null
+	 */
+	private static function normalisedClause(array $clause): ?array {
 		$kind = trim((string)($clause['kind'] ?? ''));
 		$text = trim((string)($clause['text'] ?? ''));
 		if ($kind === '' && $text === '') {
@@ -66,8 +77,7 @@ class DecisionPublicationFacts {
 			'body' => trim((string)($clause['body'] ?? '')),
 			'text' => $text,
 		];
-
-	}//end remedyClause()
+	}//end normalisedClause()
 
 	/**
 	 * Extract for/against/abstain totals from a decision; never per-member votes.

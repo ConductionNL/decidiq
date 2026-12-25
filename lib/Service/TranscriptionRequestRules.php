@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Service;
 
 use DomainException;
 use InvalidArgumentException;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\IL10N;
 
 /**
@@ -34,6 +35,8 @@ use OCP\IL10N;
  * @spec openspec/specs/meeting-transcription/spec.md
  */
 class TranscriptionRequestRules {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -96,15 +99,4 @@ class TranscriptionRequestRules {
 			throw new DomainException($this->translate(text: 'No speech-to-text provider is available on this server.'), 503);
 		}
 	}//end assertSubmittable()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 }//end class

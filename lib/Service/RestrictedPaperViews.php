@@ -108,31 +108,67 @@ class RestrictedPaperViews {
 			return 'This paper is not shown: its confidentiality could not be checked. Try again in a moment.';
 		}
 
+		$opening = ['reader' => $readerUid, 'agendaItem' => (string)$agendaItemId, 'fileId' => $fileId];
+		return $this->recordUnder(opening: $opening, restrictions: $restrictions);
+	}//end record()
+
+	/**
+	 * Append the opening under every restriction; the refusal when one cannot be recorded.
+	 *
+	 * @param array{reader: string, agendaItem: string, fileId: int} $opening      Who opened which paper, on which item.
+	 * @param iterable<array<string, mixed>>                          $restrictions The active restrictions.
+	 *
+	 * @return string|null Null when all were recorded, else the refusal.
+	 */
+	private function recordUnder(array $opening, iterable $restrictions): ?string {
 		foreach ($restrictions as $restriction) {
-			$document = (string)($restriction['targetDocument'] ?? '');
-			$uids     = array_values(
-				array_filter([(string)($restriction['id'] ?? ''), $document, (string)$agendaItemId], static fn (string $uid): bool => $uid !== '')
-			);
-			$result   = $this->auditLog->append(
-				actor: $readerUid,
-				action: self::ACTION,
-				objectUids: $uids,
-				payload: [
-					'kind'        => self::KIND,
-					'channel'     => 'app',
-					'restriction' => (string)($restriction['id'] ?? ''),
-					'document'    => $document,
-					'agendaItem'  => (string)$agendaItemId,
-					'fileId'      => $fileId,
-				]
-			);
-			if (($result['success'] ?? false) !== true) {
+			if ($this->appendOpening(opening: $opening, restriction: $restriction) === false) {
 				return 'This paper is not shown: the opening of a confidential paper could not be recorded. Try again in a moment.';
 			}
 		}
 
 		return null;
-	}//end record()
+	}//end recordUnder()
+
+	/**
+	 * Append one opening of a paper under one restriction to the audit log.
+	 *
+	 * @param array{reader: string, agendaItem: string, fileId: int} $opening     Who opened which paper, on which item.
+	 * @param array<string, mixed>                                    $restriction The active restriction.
+	 *
+	 * @return bool Whether the audit log took the entry.
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 */
+	private function appendOpening(array $opening, array $restriction): bool {
+		$payload = $this->openingPayload(opening: $opening, restriction: $restriction);
+		$uids    = array_values(
+			array_filter([$payload['restriction'], $payload['document'], $payload['agendaItem']], static fn (string $uid): bool => $uid !== '')
+		);
+		$result  = $this->auditLog->append(actor: $opening['reader'], action: self::ACTION, objectUids: $uids, payload: $payload);
+		return ($result['success'] ?? false) === true;
+	}//end appendOpening()
+
+	/**
+	 * The audit payload of one opening under one restriction.
+	 *
+	 * @param array{reader: string, agendaItem: string, fileId: int} $opening     Who opened which paper, on which item.
+	 * @param array<string, mixed>                                    $restriction The active restriction.
+	 *
+	 * @return array{kind: string, channel: string, restriction: string, document: string, agendaItem: string, fileId: int}
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 */
+	private function openingPayload(array $opening, array $restriction): array {
+		return [
+			'kind'        => self::KIND,
+			'channel'     => 'app',
+			'restriction' => (string)($restriction['id'] ?? ''),
+			'document'    => (string)($restriction['targetDocument'] ?? ''),
+			'agendaItem'  => $opening['agendaItem'],
+			'fileId'      => $opening['fileId'],
+		];
+	}//end openingPayload()
 
 	/**
 	 * The openings recorded for one restriction, newest first.
@@ -224,12 +260,7 @@ class RestrictedPaperViews {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	private function activeOn(string $agendaItemId, int $fileId): array {
-		$documents = [];
-		foreach ($this->rows(filters: ['schema' => 'digital-document', 'fileId' => $fileId]) as $document) {
-			if ((int)($document['fileId'] ?? 0) === $fileId && (string)($document['id'] ?? '') !== '') {
-				$documents[] = (string)$document['id'];
-			}
-		}
+		$documents = $this->documentIdsOf(fileId: $fileId);
 
 		$active = [];
 		foreach ($this->rows(filters: ['schema' => 'confidentiality-restriction']) as $restriction) {
@@ -242,6 +273,24 @@ class RestrictedPaperViews {
 
 		return $active;
 	}//end activeOn()
+
+	/**
+	 * The ids of the digital documents that hold a file.
+	 *
+	 * @param int $fileId The paper's file id.
+	 *
+	 * @return list<string> The document ids.
+	 */
+	private function documentIdsOf(int $fileId): array {
+		$documents = [];
+		foreach ($this->rows(filters: ['schema' => 'digital-document', 'fileId' => $fileId]) as $document) {
+			if ((int)($document['fileId'] ?? 0) === $fileId && (string)($document['id'] ?? '') !== '') {
+				$documents[] = (string)$document['id'];
+			}
+		}
+
+		return $documents;
+	}//end documentIdsOf()
 
 	/**
 	 * Whether a restriction targets the agenda item or one of the paper's document records.
