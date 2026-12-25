@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Which motion stage steps the caller may take.
@@ -84,7 +85,7 @@ class MotionStages implements MotionStagesInterface {
 	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-mst-001-move-a-motion-through-its-stages-on-its-page
 	 */
-	#[\Override]
+	#[Override]
 	public function forCaller(string $motionId, string $uid): ?array {
 		$motion = $this->load(motionId: $motionId);
 		if ($motion === null) {
@@ -113,7 +114,7 @@ class MotionStages implements MotionStagesInterface {
 	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-mst-001-move-a-motion-through-its-stages-on-its-page
 	 */
-	#[\Override]
+	#[Override]
 	public function mayWithdraw(string $motionId, string $uid): bool {
 		$stages = $this->forCaller(motionId: $motionId, uid: $uid);
 		if ($stages === null) {
@@ -143,14 +144,7 @@ class MotionStages implements MotionStagesInterface {
 	public static function actionsFor(string $lifecycle, bool $canManage, bool $isSubmitter): array {
 		$next = (MotionLifecycleTransitioner::MOTION_TRANSITIONS[$lifecycle] ?? []);
 		if ($canManage === false) {
-			if ($isSubmitter === true
-				&& in_array($lifecycle, self::SUBMITTER_MAY_WITHDRAW_FROM, true) === true
-				&& in_array('withdrawn', $next, true) === true
-			) {
-				return [['to' => 'withdrawn']];
-			}
-
-			return [];
+			return self::submitterActions(lifecycle: $lifecycle, isSubmitter: $isSubmitter, next: $next);
 		}
 
 		$actions = [];
@@ -166,6 +160,28 @@ class MotionStages implements MotionStagesInterface {
 
 		return $actions;
 	}//end actionsFor()
+
+	/**
+	 * What a caller who does not manage the motion may do: withdraw their own, where that is allowed.
+	 *
+	 * @param string             $lifecycle   The motion's lifecycle state
+	 * @param bool               $isSubmitter Whether the caller submitted the motion
+	 * @param array<int, string> $next        The states the lifecycle may move to
+	 *
+	 * @return array<int, array{to: string}>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A fact about the caller, not a mode switch.
+	 */
+	private static function submitterActions(string $lifecycle, bool $isSubmitter, array $next): array {
+		if ($isSubmitter === true
+			&& in_array($lifecycle, self::SUBMITTER_MAY_WITHDRAW_FROM, true) === true
+			&& in_array('withdrawn', $next, true) === true
+		) {
+			return [['to' => 'withdrawn']];
+		}
+
+		return [];
+	}//end submitterActions()
 
 	/**
 	 * Load the motion and its owner (the user who submitted it).

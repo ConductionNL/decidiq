@@ -58,6 +58,7 @@ lookups in `lib/`) SHALL be documented in `info.xml`, using a comment inside
 inter-app dependencies (per the `procest` convention).
 
 #### Scenario: OpenRegister dependency is documented in info.xml
+@e2e exclude a property of appinfo/info.xml, not of a page; proven by tests/Unit/AppInfo/InfoXmlAppDependencyTest.php (testEveryManifestDependencyIsNamedInTheDependenciesBlock: every app in the manifest's dependencies, openregister among them, is named in a comment in info.xml's dependencies block as the required data layer) (phpunit)
 - **WHEN** `src/manifest.json` declares `"dependencies": ["openregister"]`
 - **THEN** `info.xml`'s `<dependencies>` block contains a comment naming
   OpenRegister as a required data-layer dependency

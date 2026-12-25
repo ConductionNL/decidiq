@@ -21,15 +21,16 @@ namespace OCA\Decidiq\Tests\Unit\Listener;
 
 use JsonSerializable;
 use OCA\Decidiq\Listener\MotionAdviceGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the one-advice-per-resident guard on motion votes.
  *
- * @covers \OCA\Decidiq\Listener\MotionAdviceGuard
  *
  * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
  */
+#[CoversClass(\OCA\Decidiq\Listener\MotionAdviceGuard::class)]
 class MotionAdviceGuardTest extends TestCase {
 	/**
 	 * An object service stub recording its findAll calls.
@@ -78,8 +79,7 @@ class MotionAdviceGuardTest extends TestCase {
 			(new MotionAdviceGuard())->refusal(
 				['motionId' => 'm', 'voterId' => 'someone-else', 'voteValue' => 'voor'],
 				$this->objectService([]),
-				actingUid: 'alice',
-				actingIsAdmin: false
+				boundVoter: 'alice'
 			)
 		);
 	}
@@ -87,9 +87,9 @@ class MotionAdviceGuardTest extends TestCase {
 	public function testAcceptsTheResidentAsHerselfAnAdminPaperVoteAndAWriteWithoutSession(): void {
 		$guard = new MotionAdviceGuard();
 		$row = ['motionId' => 'm', 'voterId' => 'alice', 'voteValue' => 'voor'];
-		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: 'alice', actingIsAdmin: false));
-		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: 'admin', actingIsAdmin: true));
-		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: null, actingIsAdmin: false));
+		self::assertNull($guard->refusal($row, $this->objectService([]), boundVoter: 'alice'));
+		// An admin (paper vote) and a write without a session are not bound to a voter.
+		self::assertNull($guard->refusal($row, $this->objectService([]), boundVoter: null));
 	}
 
 	public function testAcceptsAFirstVoteAndSearchesWithoutAccessFilters(): void {

@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -101,32 +102,66 @@ class ParticipantResolver implements ParticipantResolverInterface {
 			return null;
 		}
 
-		$meeting = $meetingEntity->jsonSerialize();
+		return self::governanceBodyIn(meeting: $meetingEntity->jsonSerialize());
+	}//end resolveGovernanceBodyId()
 
+	/**
+	 * The governance-body UUID in a serialised meeting's relations, or null.
+	 *
+	 * @param array<string, mixed> $meeting The serialised meeting.
+	 *
+	 * @return string|null The governance-body UUID or null
+	 */
+	private static function governanceBodyIn(array $meeting): ?string {
 		// OpenRegister serialises relations in two shapes: a structured list
 		// ([{ 'schema' => ..., 'id' => ... }, ...]) and a flat object keyed by the
 		// source field name ({ 'governanceBody' => '<id>', ... }). Meetings carry
 		// the body link in the flat form, so both must be honoured.
 		$relations = ($meeting['@self']['relations'] ?? ($meeting['relations'] ?? []));
-		if (is_array($relations) === true) {
-			foreach ($relations as $key => $relation) {
-				if (is_array($relation) === true) {
-					if (($relation['schema'] ?? '') === 'governance-body') {
-						return ($relation['id'] ?? null);
-					}
+		if (is_array($relations) === false) {
+			return null;
+		}
 
-					continue;
-				}
-
-				// Flat form: the field name is the relation target (e.g. 'governanceBody').
-				if (is_string($relation) === true && $key === 'governanceBody') {
-					return $relation;
-				}
+		foreach ($relations as $key => $relation) {
+			if (self::isBodyRelation(key: $key, relation: $relation) === true) {
+				return self::bodyIdOf(relation: $relation);
 			}
 		}
 
 		return null;
-	}//end resolveGovernanceBodyId()
+	}//end governanceBodyIn()
+
+	/**
+	 * Whether one relations entry is the governance-body link, in either shape.
+	 *
+	 * @param int|string $key      The entry's key (the field name in the flat form).
+	 * @param mixed      $relation The entry.
+	 *
+	 * @return bool True for the governance-body link
+	 */
+	private static function isBodyRelation(int|string $key, mixed $relation): bool {
+		if (is_array($relation) === true) {
+			return ($relation['schema'] ?? '') === 'governance-body';
+		}
+
+		// Flat form: the field name is the relation target (e.g. 'governanceBody').
+		return is_string($relation) === true && $key === 'governanceBody';
+	}//end isBodyRelation()
+
+	/**
+	 * The UUID of a governance-body link: the structured entry's id, or the flat string itself.
+	 *
+	 * @param mixed $relation The entry, already known to be the governance-body link.
+	 *
+	 * @return string|null The UUID, or null when a structured entry has no id
+	 */
+	private static function bodyIdOf(mixed $relation): ?string {
+		if (is_array($relation) === true) {
+			return ($relation['id'] ?? null);
+		}
+
+		return $relation;
+	}//end bodyIdOf()
 
 	/**
 	 * Return all participant objects for a meeting.
@@ -170,7 +205,7 @@ class ParticipantResolver implements ParticipantResolverInterface {
 		$participants = [];
 		foreach ($entities as $entity) {
 			$participant = $entity->jsonSerialize();
-			if ($this->relationsReference(object: $participant, schema: 'governance-body', targetId: $governanceBodyId) === false) {
+			if ($this->relationsReference(object: $participant, target: ['schema' => 'governance-body', 'id' => $governanceBodyId]) === false) {
 				continue;
 			}
 
@@ -187,36 +222,59 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 * "relations.N.schema": "..."}`) and the legacy flat (`{"<field>": "<id>"}`)
 	 * relation shapes returned by OpenRegister.
 	 *
-	 * @param array<string, mixed> $object The serialised object (jsonSerialize()).
-	 * @param string $schema The expected related schema slug.
-	 * @param string $targetId The related UUID to look for.
+	 * @param array<string, mixed>               $object The serialised object (jsonSerialize()).
+	 * @param array{schema: string, id: string} $target The expected related schema slug and the related UUID to look for.
 	 *
-	 * @return bool True when $targetId is referenced.
+	 * @return bool True when the target id is referenced.
 	 */
-	private function relationsReference(array $object, string $schema, string $targetId): bool {
+	private function relationsReference(array $object, array $target): bool {
 		$relations = ($object['@self']['relations'] ?? ($object['relations'] ?? []));
 		if (is_array($relations) === false) {
 			return false;
 		}
 
 		foreach ($relations as $value) {
-			if (is_array($value) === true) {
-				$relSchema = ($value['schema'] ?? null);
-				$relId = ($value['id'] ?? null);
-				if ($relId === $targetId && ($relSchema === null || $relSchema === $schema)) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if (is_string($value) === true && $value === $targetId) {
+			if (self::namesTarget(value: $value, target: $target) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end relationsReference()
+
+	/**
+	 * Whether one relation entry names the target: a bare id, or an object with its id and (when given) its schema.
+	 *
+	 * @param mixed                              $value  The relation entry.
+	 * @param array{schema: string, id: string} $target The expected schema and id.
+	 *
+	 * @return bool
+	 */
+	private static function namesTarget(mixed $value, array $target): bool {
+		if (is_string($value) === true) {
+			return $value === $target['id'];
+		}
+
+		if (is_array($value) === false) {
+			return false;
+		}
+
+		return ($value['id'] ?? null) === $target['id'] && self::schemaMatches(value: $value, schema: $target['schema']);
+	}//end namesTarget()
+
+	/**
+	 * Whether a relation object's schema, when it names one, is the expected one.
+	 *
+	 * @param array<string, mixed> $value  The relation object.
+	 * @param string               $schema The expected schema slug.
+	 *
+	 * @return bool
+	 */
+	private static function schemaMatches(array $value, string $schema): bool {
+		$relSchema = ($value['schema'] ?? null);
+
+		return $relSchema === null || $relSchema === $schema;
+	}//end schemaMatches()
 
 	/**
 	 * Check whether a Nextcloud UID is a participant in a meeting.
@@ -231,21 +289,34 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2
 	 */
-	#[\Override]
+	#[Override]
 	public function isParticipant(string $meetingId, string $nextcloudUid): bool {
 		foreach ($this->resolveMeetingParticipants(meetingId: $meetingId) as $p) {
-			$uid = $p['nextcloudUserId'] ?? null;
-			$owner = $p['owner'] ?? null;
-
-			if (($uid !== null && $uid === $nextcloudUid)
-				|| ($uid === null && $owner !== null && $owner === $nextcloudUid)
-			) {
+			if (self::isParticipantRowOf(participant: $p, nextcloudUid: $nextcloudUid) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isParticipant()
+
+	/**
+	 * Whether a participant row belongs to the user: by its linked account,
+	 * or by its owner when no account is linked.
+	 *
+	 * @param array<string, mixed> $participant  A resolved participant row.
+	 * @param string               $nextcloudUid Nextcloud user ID to check.
+	 *
+	 * @return bool True when the row is the user's.
+	 */
+	private static function isParticipantRowOf(array $participant, string $nextcloudUid): bool {
+		$uid = $participant['nextcloudUserId'] ?? null;
+		if ($uid !== null) {
+			return $uid === $nextcloudUid;
+		}
+
+		return ($participant['owner'] ?? null) === $nextcloudUid;
+	}//end isParticipantRowOf()
 
 	/**
 	 * Check whether a Nextcloud UID holds one of the given roles in a meeting.
@@ -261,21 +332,32 @@ class ParticipantResolver implements ParticipantResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2
 	 */
-	#[\Override]
+	#[Override]
 	public function hasRole(string $meetingId, string $nextcloudUid, array $roles): bool {
 		foreach ($this->resolveMeetingParticipants(meetingId: $meetingId) as $p) {
-			$uid = $p['nextcloudUserId'] ?? null;
-			$owner = $p['owner'] ?? null;
 			$role = $p['role'] ?? null;
-
-			$isCallerMatch = ($uid !== null && $uid === $nextcloudUid)
-				|| ($uid === null && $owner !== null && $owner === $nextcloudUid);
-
-			if ($isCallerMatch === true && in_array(needle: $role, haystack: $roles, strict: true) === true) {
+			if (self::isCaller(participant: $p, nextcloudUid: $nextcloudUid) === true && in_array(needle: $role, haystack: $roles, strict: true) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end hasRole()
+
+	/**
+	 * Whether a participant row is the caller (by Nextcloud id, or by owner when no id is set).
+	 *
+	 * @param array<string,mixed> $participant  The participant row
+	 * @param string              $nextcloudUid The caller's Nextcloud uid
+	 *
+	 * @return bool
+	 */
+	private static function isCaller(array $participant, string $nextcloudUid): bool {
+		$uid = $participant['nextcloudUserId'] ?? null;
+		if ($uid !== null) {
+			return $uid === $nextcloudUid;
+		}
+
+		return ($participant['owner'] ?? null) === $nextcloudUid;
+	}//end isCaller()
 }//end class

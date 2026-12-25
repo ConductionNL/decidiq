@@ -15,6 +15,8 @@ use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCA\Decidiq\Service\RegisterObjectStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -23,20 +25,21 @@ use RuntimeException;
  *
  * The starter, the route preparation and the compiler are real; OpenRegister (the gateway) and the object store are not.
  *
- * @covers \OCA\Decidiq\Service\ApprovalRouteFlowStarter
- * @covers \OCA\Decidiq\Service\ApprovalFlowRoute
- * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
- * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
- * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
- * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
- * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
- * @uses   \OCA\Decidiq\Service\ApprovalCommitteeStep
- * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
- * @uses   \OCA\Decidiq\Service\ApprovalRouteStepMapper
- * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteFlowStarter::class)]
+#[CoversClass(\OCA\Decidiq\Service\ApprovalFlowRoute::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCompiler::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCapabilities::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowOrder::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalIntakeStep::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalCommitteeStep::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteRefusals::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteStepMapper::class)]
+#[UsesClass(\OCA\Decidiq\Service\CommitteeMeetingAgenda::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class ApprovalRouteFlowStarterSendTest extends TestCase {
 
 	/**
@@ -61,7 +64,7 @@ class ApprovalRouteFlowStarterSendTest extends TestCase {
 	 * @return ApprovalRouteFlowStarter The starter.
 	 */
 	private function starter(RegisterObjectStore $store): ApprovalRouteFlowStarter {
-		$gateway = $this->createMock(originalClassName: ApprovalFlowGateway::class);
+		$gateway = $this->createMock(type: ApprovalFlowGateway::class);
 		$gateway->method('subjectOf')->willReturnCallback(
 			static fn (string $register, string $schema): ApprovalFlowSubject => new ApprovalFlowSubject(
 				register: $register,
@@ -73,8 +76,8 @@ class ApprovalRouteFlowStarterSendTest extends TestCase {
 			$this->documents[] = $document;
 			return 'flow-'.count($this->documents);
 		});
-		$gateway->method('startRun')->willReturnCallback(function (string $flowId, string $subject, ApprovalFlowSubject $on): string {
-			$this->runs[] = [$subject, $on->register.'.'.$on->schema];
+		$gateway->method('startRun')->willReturnCallback(function (string $flowId, string $subject, ApprovalFlowSubject $home): string {
+			$this->runs[] = [$subject, $home->register.'.'.$home->schema];
 			return 'run-'.count($this->runs);
 		});
 
@@ -97,7 +100,7 @@ class ApprovalRouteFlowStarterSendTest extends TestCase {
 			'steps'  => [['actor' => 'sanne'], ['actor' => 'wouter'], ['actor' => 'sanne']],
 		];
 
-		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
+		$store = $this->createMock(type: RegisterObjectStore::class);
 		$store->method('findSubject')->willReturnCallback(static fn (string $uuid): array => ['id' => $uuid]);
 		$store->expects($this->never())->method('save');
 		$store->expects($this->once())->method('patch')->with('decision', $this->anything(), 'd-1')->willReturn([]);
@@ -124,7 +127,7 @@ class ApprovalRouteFlowStarterSendTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocRouteNamingNobodyIsRefused(): void {
-		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
+		$store = $this->createMock(type: RegisterObjectStore::class);
 		$store->expects($this->never())->method('findSubject');
 
 		try {

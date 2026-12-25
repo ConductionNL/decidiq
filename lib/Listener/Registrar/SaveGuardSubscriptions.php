@@ -33,7 +33,6 @@ use OCA\Decidiq\Listener\ApprovalRouteSavedListener;
 use OCA\Decidiq\Listener\BudgetProposalTallyGuardListener;
 use OCA\Decidiq\Listener\ChecklistSaveListener;
 use OCA\Decidiq\Listener\ConfidentialityTermGuardListener;
-use OCA\Decidiq\Listener\LiftAfterRatificationGuard;
 use OCA\Decidiq\Listener\DecisionAgendaClearanceGuard;
 use OCA\Decidiq\Listener\DecisionCompetenceGuardListener;
 use OCA\Decidiq\Listener\DecisionDecidingBodyListener;
@@ -44,6 +43,7 @@ use OCA\Decidiq\Listener\DeclaredGiftThresholdListener;
 use OCA\Decidiq\Listener\DocumentTypeFieldsGuardListener;
 use OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener;
 use OCA\Decidiq\Listener\ImplementationUpdateListener;
+use OCA\Decidiq\Listener\LiftAfterRatificationGuard;
 use OCA\Decidiq\Listener\MeetingDefaultsListener;
 use OCA\Decidiq\Listener\OndermandaatGuardListener;
 use OCA\Decidiq\Listener\ParallelSessionListener;
@@ -51,9 +51,9 @@ use OCA\Decidiq\Listener\PlannedAgendaItemRulesGuardListener;
 use OCA\Decidiq\Listener\PlannedAgendaTrackGuardListener;
 use OCA\Decidiq\Listener\SubmissionDeadlineListener;
 use OCA\Decidiq\Listener\UrgencyFieldGuardListener;
+use OCA\Decidiq\Service\OndermandaatGuardService;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Decidiq\Service\OndermandaatGuardService;
 
 /**
  * The before-save listener subscriptions.

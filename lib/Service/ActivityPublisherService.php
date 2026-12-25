@@ -30,6 +30,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCP\Activity\IManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Fail-soft publisher for Decidiq governance activity events.
@@ -120,7 +121,7 @@ class ActivityPublisherService {
 			}
 
 			return $published;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: activity publication skipped',
 				['subject' => $entry['subject'], 'objectUuid' => $entry['objectUuid'], 'error' => $e->getMessage()]
@@ -175,7 +176,7 @@ class ActivityPublisherService {
 
 			$manager->publish($event);
 			return 1;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: failed to publish activity entry for user',
 				['uid' => $entry['uid'], 'subject' => $entry['subject'], 'error' => $e->getMessage()]
@@ -212,7 +213,7 @@ class ActivityPublisherService {
 			}
 
 			return array_values(array_unique($uids));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: meeting audience resolution failed',
 				['meetingId' => $meetingId, 'error' => $e->getMessage()]
@@ -234,7 +235,7 @@ class ActivityPublisherService {
 			if ($user !== null) {
 				return (string)$user->getUID();
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: could not resolve session user for activity',
 				['error' => $e->getMessage()]

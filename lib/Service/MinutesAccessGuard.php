@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Per-object authorisation for the Minutes endpoints. Fail-closed.
@@ -92,20 +93,30 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requireChairOrAdmin(string $minutesId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {
-			return new JSONResponse(
-				['message' => 'Unauthenticated.'],
-				Http::STATUS_UNAUTHORIZED
-			);
+			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return null;
 		}
 
+		return $this->chairOrSecretaryRefusal(minutesId: $minutesId, userId: $userId);
+
+	}//end requireChairOrAdmin()
+
+	/**
+	 * Refuse a non-admin caller who is neither chair nor secretary of the minutes' meeting.
+	 *
+	 * @param string $minutesId The minutes record.
+	 * @param string $userId    The signed-in caller.
+	 *
+	 * @return JSONResponse|null The 403, or null when the caller may act.
+	 */
+	private function chairOrSecretaryRefusal(string $minutesId, string $userId): ?JSONResponse {
 		// A missing Minutes object is the caller's 404 to raise, not this
 		// guard's 403 — return null so the action can produce it.
 		$minutesEntity = $this->objectService->find(id: $minutesId, options: new ObjectFindOptions(register: 'decidiq', schema: 'minutes'));
@@ -115,27 +126,28 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 
 		$meetingId = $this->meetingIdFrom(minutes: $minutesEntity->jsonSerialize());
 		if ($meetingId === null) {
-			return new JSONResponse(
-				['message' => 'Forbidden: could not resolve meeting for authorisation.'],
-				Http::STATUS_FORBIDDEN
-			);
+			return self::forbidden(message: 'Forbidden: could not resolve meeting for authorisation.');
 		}
 
-		if ($this->participantResolver->hasRole(
-			meetingId: $meetingId,
-			nextcloudUid: $userId,
-			roles: ['chair', 'secretary'],
-		) === true
-		) {
+		if ($this->participantResolver->hasRole(meetingId: $meetingId, nextcloudUid: $userId, roles: ['chair', 'secretary']) === true) {
 			return null;
 		}
 
-		return new JSONResponse(
-			['message' => 'Forbidden: chair or secretary role required for this minutes record.'],
-			Http::STATUS_FORBIDDEN
-		);
+		return self::forbidden(message: 'Forbidden: chair or secretary role required for this minutes record.');
 
-	}//end requireChairOrAdmin()
+	}//end chairOrSecretaryRefusal()
+
+	/**
+	 * A 403 with one message.
+	 *
+	 * @param string $message Why the caller is refused.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function forbidden(string $message): JSONResponse {
+		return new JSONResponse(['message' => $message], Http::STATUS_FORBIDDEN);
+
+	}//end forbidden()
 
 	/**
 	 * Require that the caller is a participant of the meeting linked to the
@@ -152,38 +164,53 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requireParticipant(string $minutesId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {
-			return new JSONResponse(
-				['message' => 'Unauthenticated.'],
-				Http::STATUS_UNAUTHORIZED
-			);
+			return self::refusal(message: 'Unauthenticated.', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return null;
 		}
 
+		return $this->participantRefusal(minutesId: $minutesId, userId: $userId);
+
+	}//end requireParticipant()
+
+	/**
+	 * Refuse a user who is not a participant of the minutes' meeting.
+	 *
+	 * @param string $minutesId UUID of the Minutes object
+	 * @param string $userId    The Nextcloud user
+	 *
+	 * @return JSONResponse|null A 403 response, or null when the user may proceed
+	 */
+	private function participantRefusal(string $minutesId, string $userId): ?JSONResponse {
 		$meetingId = $this->resolveMeetingId(minutesId: $minutesId);
 		if ($meetingId === null) {
-			return new JSONResponse(
-				['message' => 'Forbidden: could not resolve meeting for authorisation.'],
-				Http::STATUS_FORBIDDEN
-			);
+			return self::forbidden(message: 'Forbidden: could not resolve meeting for authorisation.');
 		}
 
 		if ($this->participantResolver->isParticipant(meetingId: $meetingId, nextcloudUid: $userId) === true) {
 			return null;
 		}
 
-		return new JSONResponse(
-			['message' => 'Forbidden: meeting participation required to suggest corrections.'],
-			Http::STATUS_FORBIDDEN
-		);
+		return self::forbidden(message: 'Forbidden: meeting participation required to suggest corrections.');
+	}//end participantRefusal()
 
-	}//end requireParticipant()
+	/**
+	 * A refusal response with the given status.
+	 *
+	 * @param string $message The message
+	 * @param int    $status  The HTTP status
+	 *
+	 * @return JSONResponse
+	 */
+	private static function refusal(string $message, int $status): JSONResponse {
+		return new JSONResponse(['message' => $message], $status);
+	}//end refusal()
 
 	/**
 	 * Resolve the linked meeting UUID from a Minutes record.
@@ -224,14 +251,9 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
 	private function meetingIdFrom(array $minutes): ?string {
-		$meetingRelation = ($minutes['relations']['meeting'] ?? $minutes['meeting'] ?? null);
-		if ($meetingRelation === null) {
-			return null;
-		}
-
-		$meetingId = $meetingRelation;
-		if (is_array($meetingRelation) === true) {
-			$meetingId = ($meetingRelation['id'] ?? null);
+		$meetingId = ($minutes['relations']['meeting'] ?? $minutes['meeting'] ?? null);
+		if (is_array($meetingId) === true) {
+			$meetingId = ($meetingId['id'] ?? null);
 		}
 
 		if (is_string($meetingId) === false || $meetingId === '') {

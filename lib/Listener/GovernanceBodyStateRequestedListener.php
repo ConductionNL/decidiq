@@ -30,6 +30,7 @@ use OCA\Decidiq\Event\GovernanceBodyStateRequestedEvent;
 use OCA\Decidiq\Kernel\Contracts\GovernanceBodyQueryServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -63,7 +64,7 @@ class GovernanceBodyStateRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof GovernanceBodyStateRequestedEvent === false) {
 			return;

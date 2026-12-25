@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
+use Override;
 use RuntimeException;
 
 /**
@@ -47,6 +48,7 @@ class VotingService implements VotingServiceInterface {
 	 */
 	public const VOTE_THRESHOLDS = [
 		'simple-majority',
+		'absolute-majority',
 		'qualified-majority-two-thirds',
 		'qualified-majority-three-quarters',
 		'unanimous',
@@ -105,7 +107,7 @@ class VotingService implements VotingServiceInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveParticipantUuid(string $nextcloudUid): ?string {
 		return $this->participants->forNextcloudUser(nextcloudUid: $nextcloudUid);
 	}//end resolveParticipantUuid()
@@ -165,7 +167,7 @@ class VotingService implements VotingServiceInterface {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
 	 */
-	#[\Override]
+	#[Override]
 	public function castVote(VoteCast $cast, ?string $callerUid = null): array {
 		return $this->caster->castVote(cast: $cast, callerUid: $callerUid);
 
@@ -192,7 +194,7 @@ class VotingService implements VotingServiceInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function closeVotingRound(string $votingRoundId, ?string $chairCasting = null): array {
 		return $this->closeRound(votingRoundId: $votingRoundId, chairCasting: $chairCasting, anonymise: false);
 	}//end closeVotingRound()
@@ -213,7 +215,7 @@ class VotingService implements VotingServiceInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function closeVotingRoundAnonymised(string $votingRoundId, ?string $chairCasting = null): array {
 		return $this->closeRound(votingRoundId: $votingRoundId, chairCasting: $chairCasting, anonymise: true);
 	}//end closeVotingRoundAnonymised()
@@ -283,7 +285,7 @@ class VotingService implements VotingServiceInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function saveShowOfHandsTally(string $votingRoundId, int $votesFor, int $votesAgainst, int $votesAbstain): array {
 		return $this->results->saveShowOfHands(
 			votingRoundId: $votingRoundId,
@@ -307,7 +309,7 @@ class VotingService implements VotingServiceInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getPublicState(string $votingRoundId): ?array {
 		return $this->projection->publicState(votingRoundId: $votingRoundId);
 	}//end getPublicState()

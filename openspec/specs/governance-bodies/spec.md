@@ -60,11 +60,17 @@ demonstrable on install.
 
 
 #### Scenario: Pre-filled meeting from a corporate governance body
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testASupervisoryBoardMeetsInTheUniversalMeeting: no board-meeting schema, a meeting referencing the body fits) (phpunit)
+
 - GIVEN a `governance-body` with `bodyType=supervisory-board`
 - WHEN a meeting is created from it
 - THEN a universal `meeting` is created (no `board-meeting` schema is used)
 
 #### Scenario: Corporate meeting + minutes seeded
+
+@e2e exclude seed data, not a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheCorporateSetSeedsTheBoardMeetingAndItsMinutes) (phpunit)
+
 - GIVEN the register is imported on a clean instance
 - WHEN meetings and minutes are listed
 - THEN a `meeting` seed `rvc-vergadering-2025-q2` and a `minutes` seed `notulen-rvc-2025-q2` exist
@@ -216,13 +222,17 @@ The Leden add and edit form on a body's page SHALL ask "Termijn begint" and "Ter
 The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en integriteit. The list MUST union the body's memberships and position holds whose end date falls in the chosen window, sorted by end date ascending, with name, position or "Lid", term number, end date and Herbenoembaar. The list MUST be computed on read; the system MUST NOT store a copy of it.
 
 #### Scenario: a position term ends before a membership term
+@e2e exclude The order of the schedule rows; proven by tests/vitest/stepDownSchedule.spec.js (lists a position term ending before a membership term first: the 2027-01-01 Plaatsvervanger hold precedes the 2030-03-29 membership line) (vitest)
 
 - GIVEN Lars de Koning's membership ends on 29 March 2030
 - AND his hold of Plaatsvervanger ends on 1 January 2027
 - WHEN the griffier opens Rooster van aftreden with the window "alles"
 - THEN the Plaatsvervanger line for 1 January 2027 is listed before the membership line for 29 March 2030
 
+
 #### Scenario: nothing is stored
+@e2e exclude a register property, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored: no step-down-schedule or term-of-office schema exists to store one) (phpunit)
+
 
 - GIVEN the griffier opened the schedule
 - WHEN the register is searched for a schedule object
@@ -233,6 +243,7 @@ The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en inte
 For a position hold, Herbenoembaar MUST read "nee" when the position type is not reappointable, "laatste termijn" when the term number equals the position type's maximum consecutive terms, and "ja" otherwise.
 
 #### Scenario: a treasurer in the last allowed term
+@e2e exclude a property of the schedule's lines, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleScenariosTest.php (testATreasurerInTheLastAllowedTerm: term 2 of a 2-term Penningmeester is last-term, worded Laatste termijn in Dutch) (phpunit)
 
 - GIVEN position type Penningmeester allows 2 consecutive terms
 - AND Joost Hendriks holds it in term 2
@@ -244,6 +255,8 @@ For a position hold, Herbenoembaar MUST read "nee" when the position type is not
 The register SHALL declare a notification to the body's secretary group a number of days before a membership or position hold ends. The number of days MUST come from the body's `termReminderDays`, default 90.
 
 #### Scenario: a reminder 90 days ahead
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheReminderFiresNinetyDaysBeforeTheEndDate, testTheReminderNamesExistingProperties, testTheReminderGoesToTheSecretariat: daily sweep, endDate within P90D, subject naming the end date, sent to the secretariat group) (phpunit)
+
 
 - GIVEN a body without its own reminder setting
 - AND a position hold ending on 1 January 2027
@@ -266,6 +279,7 @@ A membership whose end date has passed MUST be listed under "Oud-leden" on the b
 The griffier SHALL be able to export a body's step-down schedule for the chosen window as a PDF. The export MUST take a publication date and MAY take a depublication date, MUST refuse a depublication date before the publication date, and MUST print both dates in the document header. The exported lines MUST equal the lines the schedule shows for that window. The export MUST NOT store a schedule or an export object; the publication and depublication dates exist only on the exported document.
 
 #### Scenario: an export carries its publication dates
+@e2e exclude a PDF export, not a page; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testExportCarriesDatesAndLinesAndStoresNothing: Commissie Ruimte, header shows 2027-01-15 and 2027-12-31, the rows equal the schedule's lines in order) (phpunit)
 
 - GIVEN the Commissie Ruimte has two terms ending in the next 12 months
 - WHEN the griffier exports the schedule with publication date 15 January 2027 and depublication date 31 December 2027
@@ -274,11 +288,15 @@ The griffier SHALL be able to export a body's step-down schedule for the chosen 
 
 #### Scenario: a depublication date before the publication date is refused
 
+@e2e exclude a refusal of the export request, before anything is read; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testDepublicationBeforePublicationIsRefused) (phpunit)
+
 - GIVEN the griffier exports with publication date 15 January 2027
 - WHEN the depublication date is 1 January 2027
 - THEN the export is refused with a message naming both dates
 
 #### Scenario: an export stores nothing
+
+@e2e exclude a property of the export service, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testExportCarriesDatesAndLinesAndStoresNothing) (phpunit)
 
 - GIVEN the griffier exported the schedule
 - WHEN the register is searched for a schedule or export object
@@ -296,6 +314,8 @@ A user in a body's signatory scope SHALL be able to create, edit and deactivate 
 
 #### Scenario: A member cannot change the profile
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/MemberCompetenceServiceTest.php (testOnlyASignatoryChangesTheBodysCompetences: mark is refused, nothing saved) (phpunit)
+
 - GIVEN Mark van den Berg is an ordinary member of the board
 - WHEN Mark tries to edit the required holders of "Legal"
 - THEN the change is refused and the competence is unchanged
@@ -312,6 +332,8 @@ A member SHALL be able to record their own competence against their membership w
 - AND after chair Janneke de Bruin confirms it, the cell shows "expert" and names her as confirmer
 
 #### Scenario: A member cannot confirm their own competence
+
+@e2e exclude an authorisation refusal in the service; proven by tests/Unit/Service/MemberCompetenceServiceTest.php (testTheMemberCannotConfirmTheirOwn) (phpunit)
 
 - GIVEN Mark's unconfirmed competence
 - WHEN Mark tries to confirm it
@@ -350,16 +372,21 @@ The "Composition" widget SHALL show the current members by gender, age band, nat
 The app SHALL let the secretariat record, per position hold and year, a fixed annual fee, a fee per meeting, an expense allowance, the currency, the decision that set them, and whether the record is disclosed with a publication date. Only the secretariat and administrators SHALL read these records, except that anyone SHALL read a record that is disclosed and whose publication date has passed.
 
 #### Scenario: The company secretary records the chair's fee
+
+@e2e exclude a property of the merged register and seed, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheSecretaryRecordsTheChairsFeeOnTheHold) (phpunit)
+
 - GIVEN the general meeting decided the supervisory board's fees for 2026
 - WHEN the company secretary records 32000 EUR fixed and 1500 EUR expenses for the chair, linked to that decision
 - THEN the record is saved and shows on the chair's position hold
 
 #### Scenario: A member cannot read a colleague's pay
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: neither authenticated nor public reads an undisclosed record) (phpunit)
 - GIVEN the chair's record is not disclosed
 - WHEN a member of the supervisory board lists remuneration
 - THEN the chair's record is not returned
 
 #### Scenario: Disclosed pay is public
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: the public group reads a record once disclosed and its publicationDate has passed) (phpunit)
 - GIVEN the chair's record is disclosed with publication date 30 April 2026
 - WHEN an anonymous visitor reads it on 1 May 2026
 - THEN the record is returned
@@ -378,6 +405,7 @@ The governance body page SHALL show the remuneration records of the current year
 The position hold page SHALL list that hold's remuneration records, newest year first.
 
 #### Scenario: Two years of fees
+@e2e exclude a reading of the page's declaration; proven by tests/vitest/holdRemunerationNewestFirst.spec.js (lists the hold's own remuneration records, newest year first: PositionHoldDetail's hold-remuneration list filters on the hold and sorts on year descending) (vitest)
 - GIVEN the chair's hold has records for 2025 and 2026
 - WHEN the company secretary opens the hold
 - THEN 2026 is listed above 2025

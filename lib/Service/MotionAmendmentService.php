@@ -48,6 +48,16 @@ use RuntimeException;
  */
 class MotionAmendmentService {
 	/**
+	 * The refusal for a missing decision, per expected type.
+	 *
+	 * @var array<string, string>
+	 */
+	private const NOT_FOUND = [
+		'amendment' => 'Amendment not found.',
+		'motion'    => 'Motion not found.',
+	];
+
+	/**
 	 * Constructor for the MotionAmendmentService.
 	 *
 	 * @param ContainerInterface $container The DI container (for ObjectService / MotionLinkResolver)
@@ -103,66 +113,51 @@ class MotionAmendmentService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
 	public function getAmendmentsForMotion(string $motionId): array {
-		$objectService = $this->getObjectService();
-
-		$found = [];
-
 		// Shape 1: flat parent-decision property (canonical UI shape).
 		// ADR-005: amendments are `decision` objects discriminated by
 		// decisionType=amendment, and the retired Amendment schema's flat
 		// `parentMotion` property is now the `amends` relation declared on
 		// Decision.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$byProperty = $objectService->findAll(
-			[
-				'filters' => [
-					'amends' => $motionId,
-					'decisionType' => 'amendment',
-				],
-			]
-		);
-		foreach ($byProperty as $entity) {
-			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
-			if ($amendment !== null && $this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
-				$key = (string)($amendment['id'] ?? $amendment['uuid'] ?? '');
-				$found[$key] = $amendment;
-			}
-		}
-
 		// Shape 2: structured relations entry. OpenRegister's dotted
 		// `_relations.<field>` filter keys on the RELATION PROPERTY name (see
 		// MagicSearchHandler::applyRelationFieldFilter), which ADR-005 moved from
 		// the retired `parentMotion` to `amends`. Each hit is still re-checked
-		// for an exact motion-id reference before it counts.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$byRelation = $objectService->findAll(
-			[
-				'filters' => [
-					'_relations.amends' => $motionId,
-					'decisionType' => 'amendment',
-				],
-			]
-		);
-		foreach ($byRelation as $entity) {
-			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
-			if ($amendment === null) {
-				continue;
-			}
-
-			$key = (string)($amendment['id'] ?? $amendment['uuid'] ?? '');
-			if (isset($found[$key]) === true) {
-				continue;
-			}
-
-			if ($this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
-				$found[$key] = $amendment;
+		// for an exact motion-id reference before it counts, and an amendment
+		// already found through shape 1 keeps that copy.
+		$found = [];
+		foreach (['amends', '_relations.amends'] as $filter) {
+			foreach ($this->amendmentsMatching(filter: [$filter => $motionId], motionId: $motionId) as $key => $amendment) {
+				$found[$key] = ($found[$key] ?? $amendment);
 			}
 		}
 
 		return array_values($found);
 	}//end getAmendmentsForMotion()
+
+	/**
+	 * The amendments one filter finds that really reference the motion, by id.
+	 *
+	 * @param array<string, string> $filter   The motion filter (flat or relation)
+	 * @param string                $motionId UUID of the parent Motion
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function amendmentsMatching(array $filter, string $motionId): array {
+		$objectService = $this->getObjectService();
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$entities = $objectService->findAll(['filters' => ($filter + ['decisionType' => 'amendment'])]);
+
+		$matching = [];
+		foreach ($entities as $entity) {
+			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
+			if ($amendment !== null && $this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
+				$matching[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
+			}
+		}
+
+		return $matching;
+	}//end amendmentsMatching()
 
 	/**
 	 * Determine whether a serialized amendment references the given motion.
@@ -199,6 +194,35 @@ class MotionAmendmentService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
 	public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {
+		$this->assertOrderRequest(orderedAmendmentIds: $orderedAmendmentIds, actorId: $actorId);
+		$byId = $this->amendmentsById(motionId: $motionId, orderedAmendmentIds: $orderedAmendmentIds);
+
+		$updated = [];
+		foreach (array_values($orderedAmendmentIds) as $position => $amendmentId) {
+			$amendment = $byId[$amendmentId];
+			$amendment['votingOrder'] = ($position + 1);
+			$updated[] = $this->saveOrderedAmendment(amendment: $amendment, amendmentId: $amendmentId);
+		}
+
+		$this->logger->info(
+			"Decidiq: amendment voting order set on motion $motionId by $actorId",
+			['order' => array_values($orderedAmendmentIds)]
+		);
+
+		return $updated;
+	}//end setAmendmentVotingOrder()
+
+	/**
+	 * Refuse an ordering request without an actor, without ids or with repeated ids.
+	 *
+	 * @param array<int, string> $orderedAmendmentIds The amendment ids in voting order
+	 * @param string             $actorId             The acting user's UID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When actorId is empty or the ids are empty or repeat
+	 */
+	private function assertOrderRequest(array $orderedAmendmentIds, string $actorId): void {
 		if ($actorId === '') {
 			throw new InvalidArgumentException('actorId must be a non-empty Nextcloud user UID');
 		}
@@ -210,55 +234,81 @@ class MotionAmendmentService {
 		if (count($orderedAmendmentIds) !== count(array_unique($orderedAmendmentIds))) {
 			throw new InvalidArgumentException('orderedAmendmentIds must not contain duplicates');
 		}
+	}//end assertOrderRequest()
 
+	/**
+	 * A motion's amendments by id, refusing an id that is not one of them.
+	 *
+	 * @param string             $motionId            The motion
+	 * @param array<int, string> $orderedAmendmentIds The amendment ids in voting order
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When an id does not belong to the motion
+	 * @throws RuntimeException When the motion has no amendments to order
+	 */
+	private function amendmentsById(string $motionId, array $orderedAmendmentIds): array {
 		$amendments = $this->getAmendmentsForMotion(motionId: $motionId);
 		if ($amendments === []) {
 			throw new RuntimeException("Motion $motionId has no amendments to order");
 		}
 
+		$byId    = $this->indexById(amendments: $amendments);
+		$unknown = array_diff($orderedAmendmentIds, array_keys($byId));
+		if ($unknown !== []) {
+			$amendmentId = reset($unknown);
+			throw new InvalidArgumentException(
+				"Amendment $amendmentId does not belong to motion $motionId"
+			);
+		}
+
+		return $byId;
+	}//end amendmentsById()
+
+	/**
+	 * Amendments keyed by their id (or uuid).
+	 *
+	 * @param array<int, array<string, mixed>> $amendments The amendments
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function indexById(array $amendments): array {
 		$byId = [];
 		foreach ($amendments as $amendment) {
 			$byId[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
 		}
 
-		foreach ($orderedAmendmentIds as $amendmentId) {
-			if (isset($byId[$amendmentId]) === false) {
-				throw new InvalidArgumentException(
-					"Amendment $amendmentId does not belong to motion $motionId"
-				);
-			}
-		}
+		return $byId;
+	}//end indexById()
+
+	/**
+	 * Save one amendment with its voting order, keeping it an amendment.
+	 *
+	 * @param array<string, mixed> $amendment   The amendment with its votingOrder set
+	 * @param string               $amendmentId Its id
+	 *
+	 * @return array<string, mixed> The amendment as written
+	 */
+	private function saveOrderedAmendment(array $amendment, string $amendmentId): array {
+		// `decisionType` is required on the Decision schema and defaults to
+		// `meeting-outcome`, so a write that dropped it would retype the
+		// amendment. These came from a decisionType=amendment query, so this
+		// restates what is already true rather than deciding anything.
+		$amendment['decisionType'] = 'amendment';
 
 		$objectService = $this->getObjectService();
-		$updated = [];
-		foreach (array_values($orderedAmendmentIds) as $position => $amendmentId) {
-			$amendment = $byId[$amendmentId];
-			$amendment['votingOrder'] = ($position + 1);
-			// `decisionType` is required on the Decision schema and defaults to
-			// `meeting-outcome`, so a write that dropped it would retype the
-			// amendment. These came from a decisionType=amendment query, so this
-			// restates what is already true rather than deciding anything.
-			$amendment['decisionType'] = 'amendment';
-
-			$objectService->setRegister('decidiq');
-			$objectService->setSchema('decision');
-			$objectService->saveObject(
-				object: $amendment,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $amendmentId
-				)
-			);
-			$updated[] = $amendment;
-		}
-
-		$this->logger->info(
-			"Decidiq: amendment voting order set on motion $motionId by $actorId",
-			['order' => array_values($orderedAmendmentIds)]
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$objectService->saveObject(
+			object: $amendment,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+				uuid: $amendmentId
+			)
 		);
 
-		return $updated;
-	}//end setAmendmentVotingOrder()
+		return $amendment;
+	}//end saveOrderedAmendment()
 
 	/**
 	 * Detect text overlap between a new amendment and existing amendments on a motion.
@@ -417,37 +467,10 @@ class MotionAmendmentService {
 	 * @return void
 	 */
 	public function applyAmendment(string $motionId, string $amendmentId): void {
-		$objectService = $this->getObjectService();
-
 		// ADR-005: both sides are `decision` objects; the discriminator carries
 		// the identity the retired schemas used to carry.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$amendmentObject = $objectService->find($amendmentId);
-		$amendmentData = [];
-		if ($amendmentObject !== null) {
-			$amendmentData = $amendmentObject->getObject();
-		}
-
-		if ($amendmentObject === null
-			|| ($amendmentData['decisionType'] ?? null) !== 'amendment'
-		) {
-			throw new RuntimeException('Amendment not found.');
-		}
-
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$motionObject = $objectService->find($motionId);
-		$motionData = [];
-		if ($motionObject !== null) {
-			$motionData = $motionObject->getObject();
-		}
-
-		if ($motionObject === null
-			|| ($motionData['decisionType'] ?? null) !== 'motion'
-		) {
-			throw new RuntimeException('Motion not found.');
-		}
+		$amendmentData = $this->decisionOfType(id: $amendmentId, type: 'amendment');
+		$motionData    = $this->decisionOfType(id: $motionId, type: 'motion');
 
 		// #1394: work the amendment's structured change into the wording and
 		// keep the original plus a before/after history, instead of pasting the
@@ -461,7 +484,7 @@ class MotionAmendmentService {
 			return;
 		}
 
-		$objectService->saveObject(
+		$this->getObjectService()->saveObject(
 			object: array_merge($motionData, $merged),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
@@ -470,4 +493,33 @@ class MotionAmendmentService {
 		);
 
 	}//end applyAmendment()
+
+	/**
+	 * A `decision` object's data, refused unless its discriminator is the expected type.
+	 *
+	 * @param string $id   The decision's UUID.
+	 * @param string $type The decisionType it must carry (`amendment` or `motion`).
+	 *
+	 * @return array<string, mixed> The object's data.
+	 *
+	 * @throws RuntimeException When the object is missing or of another type.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 */
+	private function decisionOfType(string $id, string $type): array {
+		$objectService = $this->getObjectService();
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$found = $objectService->find($id);
+		$data  = [];
+		if ($found !== null) {
+			$data = $found->getObject();
+		}
+
+		if (($data['decisionType'] ?? null) !== $type) {
+			throw new RuntimeException(self::NOT_FOUND[$type]);
+		}
+
+		return $data;
+	}//end decisionOfType()
 }//end class

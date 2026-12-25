@@ -118,7 +118,7 @@ final class PortalPublicRecordsTest extends TestCase {
 				self::assertMatchesRegularExpression(pattern: '/^[a-z][A-Za-z0-9]*$/', string: $method);
 				$reflection = new ReflectionMethod(PortalContributionProvider::class, $method);
 				self::assertTrue(condition: $reflection->isPublic() && $reflection->isStatic() === false, message: $method.' must be a public instance method');
-				self::assertLessThanOrEqual(expected: 1, actual: $reflection->getNumberOfRequiredParameters(), message: $method);
+				self::assertLessThanOrEqual(maximum: 1, actual: $reflection->getNumberOfRequiredParameters(), message: $method);
 			}
 		}
 	}//end testEveryListNamesMethodsPortaliqCanCall()

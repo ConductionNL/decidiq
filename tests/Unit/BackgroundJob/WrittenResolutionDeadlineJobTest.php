@@ -27,20 +27,21 @@ use OCA\Decidiq\Service\WrittenRoundCloser;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
  * The deadline close of written rounds.
- *
- * @covers \OCA\Decidiq\BackgroundJob\WrittenResolutionDeadlineJob
- * @uses   \OCA\Decidiq\Service\WrittenRoundCloser
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
- * @uses   \OCA\Decidiq\Service\VotingResultCalculator
- * @uses   \OCA\Decidiq\Service\EffectiveVoteRules
- * @uses   \OCA\Decidiq\Service\VoteTally
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\WrittenResolutionDeadlineJob::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundCloser::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingResultCalculator::class)]
+#[UsesClass(\OCA\Decidiq\Service\EffectiveVoteRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteTally::class)]
 class WrittenResolutionDeadlineJobTest extends TestCase {
 
 	/**

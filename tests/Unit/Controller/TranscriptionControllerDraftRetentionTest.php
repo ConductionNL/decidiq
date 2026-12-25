@@ -33,15 +33,16 @@ use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for TranscriptionController actions the contract test leaves open.
- *
- * @covers \OCA\Decidiq\Controller\TranscriptionController
- * @uses \OCA\Decidiq\Exception\MissingObjectException
  */
+#[CoversClass(\OCA\Decidiq\Controller\TranscriptionController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
 class TranscriptionControllerDraftRetentionTest extends TestCase {
 
 	/**

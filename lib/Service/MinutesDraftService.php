@@ -30,13 +30,13 @@ namespace OCA\Decidiq\Service;
 use DomainException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\MinutesDraftServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Generates AI-assisted draft minutes from an aligned transcript.
@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * non-matches are flagged unverified.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Reached through MinutesDraftServiceInterface from TranscriptionController, a routes.php entry point psalm cannot see.
  */
 class MinutesDraftService implements MinutesDraftServiceInterface {
 	/**
@@ -76,11 +78,11 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isProviderAvailable(): bool {
 		try {
 			$manager = $this->container->get(\OCP\TaskProcessing\IManager::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq MinutesDraftService: TaskProcessing manager unavailable',
 				['error' => $e->getMessage()]
@@ -90,7 +92,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 
 		try {
 			return $manager->hasProviders();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq MinutesDraftService: hasProviders() failed',
 				['error' => $e->getMessage()]
@@ -117,7 +119,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function generate(string $transcriptId): array {
 		if ($this->isProviderAvailable() === false) {
 			throw new DomainException('No TaskProcessing/AI provider is available on this instance.', 503);
@@ -134,14 +136,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 			$segments = [];
 		}
 
-		$agendaItems = [];
-		$votingRounds = [];
-		$decisions = [];
-		if ($meetingId !== null) {
-			$agendaItems = $this->fetchRelated(meetingId: $meetingId, schema: 'agenda-item');
-			$votingRounds = $this->fetchRelated(meetingId: $meetingId, schema: 'voting-round');
-			$decisions = $this->fetchRelated(meetingId: $meetingId, schema: 'decision');
-		}
+		[$agendaItems, $votingRounds, $decisions] = $this->meetingRecords(meetingId: $meetingId);
 
 		$provenance = DraftProvenance::now(providerId: $this->preferredProviderId())->toArray();
 		$sections = $this->buildSections(
@@ -165,6 +160,28 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 
 		return $draft;
 	}//end generate()
+
+	/**
+	 * The meeting's agenda items, voting rounds and decisions; three empty
+	 * lists when the transcript names no meeting.
+	 *
+	 * @param string|null $meetingId The transcript's meeting, if any
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>, 2: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	private function meetingRecords(?string $meetingId): array {
+		if ($meetingId === null) {
+			return [[], [], []];
+		}
+
+		return [
+			$this->fetchRelated(meetingId: $meetingId, schema: 'agenda-item'),
+			$this->fetchRelated(meetingId: $meetingId, schema: 'voting-round'),
+			$this->fetchRelated(meetingId: $meetingId, schema: 'decision'),
+		];
+	}//end meetingRecords()
 
 	/**
 	 * Build the per-section draft (or a flat whole-meeting section).
@@ -264,7 +281,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 			}
 
 			return '';
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq MinutesDraftService: prompt run failed',
 				['error' => $e->getMessage()]
@@ -288,7 +305,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 			if (is_object($provider) === true && method_exists($provider, 'getId') === true) {
 				return (string)$provider->getId();
 			}
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return '';
 		}
 
@@ -319,7 +336,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 					],
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq MinutesDraftService: related fetch failed',
 				['schema' => $schema, 'error' => $e->getMessage()]
@@ -327,6 +344,17 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 			return [];
 		}
 
+		return $this->asArrays(entities: $entities);
+	}//end fetchRelated()
+
+	/**
+	 * The found entities as plain arrays; anything that is not one is dropped.
+	 *
+	 * @param iterable<mixed> $entities findAll() rows.
+	 *
+	 * @return array<int,array<string,mixed>> The rows as arrays.
+	 */
+	private function asArrays(iterable $entities): array {
 		$result = [];
 		foreach ($entities as $entity) {
 			if (is_array($entity) === true) {
@@ -339,7 +367,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 		}
 
 		return $result;
-	}//end fetchRelated()
+	}//end asArrays()
 
 	/**
 	 * Fetch a single object as an array (or null).
@@ -354,8 +382,8 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	private function fetchObject(string $id, string $schema): ?array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (\Throwable) {
+			$entity = $objectService->find(id: $id, options: (new RegisterOptions())->find(schema: $schema));
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -386,12 +414,9 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 
 			$objectService->saveObject(
 				object: $transcript,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'transcript'),
-					uuid: $uuid
-				)
+				options: (new RegisterOptions())->save(schema: 'transcript', uuid: $uuid)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq MinutesDraftService: provenance save failed',
 				['error' => $e->getMessage()]

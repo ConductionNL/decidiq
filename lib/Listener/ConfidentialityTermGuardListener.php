@@ -23,8 +23,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener;
 
 use DateTimeImmutable;
+use Exception;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * A `confidentiality-restriction` is saved only when its `liftBy` is not before
@@ -57,7 +59,7 @@ class ConfidentialityTermGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = (new SaveGuardEvent())->entityOf(event: $event);
 		if ($entity === null) {
@@ -112,7 +114,7 @@ class ConfidentialityTermGuardListener implements IEventListener {
 
 		try {
 			return (new DateTimeImmutable(trim($value)))->format('Y-m-d');
-		} catch (\Exception) {
+		} catch (Exception) {
 			return null;
 		}
 	}//end day()

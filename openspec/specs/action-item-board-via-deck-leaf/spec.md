@@ -57,6 +57,7 @@ The system SHALL provide an idempotent migration that, for each existing in-app 
 - **THEN** the legacy `Task` object is set to an archived state and remains queryable for audit
 
 #### Scenario: Migration is idempotent
+@e2e exclude a data migration with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: a re-run creates no second VTODO for an already-migrated object) (phpunit)
 - **GIVEN** the migration has already run
 - **WHEN** it runs again
 - **THEN** no duplicate VTODOs or deck cards are created and already-archived objects are skipped
@@ -74,10 +75,14 @@ app-side writes to it SHALL be rejected.
 - THEN a CalDAV VTODO ActionItem is created (title / assignee / dueDate / status)
 - AND no app-local `ActionItem` object is written as the authoritative record.
 
+@e2e exclude a server-side write path with no screen; proven by tests/Unit/Service/ActionItemExtractionServiceTest.php (testSaveExtractedWritesEachConfirmedCandidate: title, assignee, due date and status go to ActionItemWriter, the service holds no ObjectService) and tests/Unit/Service/ActionItemWriterTest.php (testCreateMapsTheItemOntoATask: the VTODO is created through TaskService) (phpunit)
+
 #### Scenario: Projection rejects writes
 - GIVEN the read-only `ActionItem` projection
 - WHEN any code path attempts to write/update an `ActionItem` object directly
 - THEN the write is rejected (the VTODO remains the only authoritative write path).
+
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/ActionItemProjectionRegisterTest.php (testTheProjectionIsDeclaredReadOnly: the action-item object source is readOnly, OpenRegister refuses the write) (phpunit)
 
 #### Scenario: Deck leaf is registered and renders the board
 - GIVEN the Deck app is installed and a meeting has action-item VTODOs
@@ -107,6 +112,8 @@ adding it.
 - THEN it resolves via the OpenRegister virtual-schema-over-leaf capability bound to the VTODO source,
   not via decidiq-local copy/sync code.
 
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/ActionItemProjectionRegisterTest.php (testTheProjectionIsBoundToTheVtodoSource: provider caldav-vtodo, nothing else declared, no local lifecycle) (phpunit)
+
 ### Requirement: REQ-AI-DECK-007 Deck-board surface for action items
 The meeting and decision detail SHALL offer a Deck-board view of that object's action items when the
 Nextcloud Deck app is installed, rendering one card per action-item VTODO (the read-only projection),
@@ -121,6 +128,7 @@ the current meeting/decision.
 - AND only action items linked to the current meeting/decision are shown.
 
 #### Scenario: Lanes follow the canonical statuses
+@e2e exclude the board's lane mapping, not a page state; proven by tests/vitest/deckProjection.spec.js (maps canonical statuses, folds unknown/legacy statuses onto open, exposes lanes in display order) (vitest)
 - GIVEN action items with statuses open / in-progress / done (and any legacy value)
 - WHEN the board renders
 - THEN cards are grouped into `open`, `in-progress`, and `done` lanes
@@ -132,12 +140,14 @@ Moving a card between lanes or completing it SHALL update the action item throug
 authoritative. The board SHALL NOT write to a Deck-native or app-local store.
 
 #### Scenario: Drag to a lane updates the VTODO
+@e2e exclude the board's write, not a page state; proven by tests/vitest/deckBoardLaneMove.spec.js (drag to a lane updates the VTODO: updateActionItem with taskStatus in-progress, the card stays; on a failed write it returns to open) (vitest)
 - GIVEN an action item in the `open` lane
 - WHEN a user moves its card to `in-progress`
 - THEN `/api/action-items/{uid}` is called with `taskStatus: in-progress`
 - AND on success the card stays in `in-progress`; on failure it returns to `open` (optimistic rollback).
 
 #### Scenario: No second write store
+@e2e exclude the board's write, not a page state; proven by tests/vitest/deckBoardLaneMove.spec.js (no second write store: a move writes only through the action-item API, never saveObject) (vitest)
 - GIVEN any board mutation (move, complete)
 - WHEN it is applied
 - THEN the only persisted write is the VTODO update; no Deck-native or `saveObject('action-item')` write occurs.
@@ -167,6 +177,8 @@ repair step) and SHALL be resumable; absence of legacy data SHALL be a clean no-
 - AND it appears in the read-only `action-item` projection scoped to U.
 
 #### Scenario: No legacy data is a no-op
+
+@e2e exclude a migration step with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testNoLegacyDataIsANoOp) (phpunit)
 - GIVEN an instance with no legacy `task`/`delegation`/`ActionItem` objects
 - WHEN the migration runs
 - THEN it completes successfully creating nothing and logs a no-op result.
@@ -177,11 +189,13 @@ and SHALL skip already-marked objects on re-run, creating no duplicate VTODOs. L
 soft-archived (never hard-deleted) and only AFTER their VTODO is confirmed created.
 
 #### Scenario: Re-run creates no duplicates
+@e2e exclude a data migration with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testARerunCreatesNoDuplicate: a legacy object already marked finds its VTODO and no second one is created) (phpunit)
 - GIVEN a legacy object already migrated (marked)
 - WHEN the migration runs again
 - THEN no second VTODO is created for it and it is skipped.
 
 #### Scenario: Archive only after VTODO confirmed
+@e2e exclude a data migration with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testAFailedWriteLeavesTheLegacyObjectIntact: a failed VTODO write neither marks nor archives; testALegacyTaskBecomesAVtodoThenIsMarkedAndArchived: after success the legacy object is soft-deleted with permanent false) (phpunit)
 - GIVEN a legacy object being migrated
 - WHEN VTODO creation fails
 - THEN the legacy object is NOT archived and is left for retry
@@ -192,6 +206,9 @@ A legacy `delegation` SHALL be applied as the assignee (and an audit note) on th
 VTODO rather than creating a separate VTODO, preserving who the item is currently delegated to.
 
 #### Scenario: Delegation reassigns the VTODO
+
+@e2e exclude a migration rule with no screen; proven by tests/Unit/Service/ActionItemMigrationServiceTest.php (testADelegationFoldsOntoTheAssignee: assignee set with an audit note, no VTODO created for the delegation) (phpunit)
+
 - GIVEN a legacy `delegation` retargeting action item A to person P
 - WHEN the migration runs
 - THEN A's VTODO assignee is set to P (with an audit note), and no standalone VTODO is created for the delegation.

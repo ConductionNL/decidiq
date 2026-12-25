@@ -14,12 +14,17 @@ The cost of an append MUST NOT grow with the number of rows already in the trail
 append MUST NOT read or write anything.
 
 #### Scenario: Appending against a trail that already holds entries
+
+@e2e exclude a service write with no screen; proven by tests/Unit/Service/AuditLogServiceTest.php (testAppendNeverReadsTheTrailHowLongItIs) (phpunit)
+
 - **GIVEN** an audit trail that already holds decidiq entries
 - **WHEN** `append()` logs three more governance actions
 - **THEN** no audit-trail read is issued, the chain verifier is not called, and the three
   entries land after the existing ones in order
 
 #### Scenario: A refused append touches nothing
+
+@e2e exclude a service refusal, not drivable from a page; proven by tests/Unit/Service/AuditLogServiceTest.php (testRefusedAppendReadsNothing) (phpunit)
 - **GIVEN** an append with an unknown action, no object uids, or no uid that resolves
 - **WHEN** `append()` is called
 - **THEN** it answers `success: false` and the trail is neither read nor written
@@ -31,12 +36,18 @@ chain verifier without reading rows itself. Whole-chain work happens only when a
 it, never on the write path.
 
 #### Scenario: Exporting reads the slice once, oldest first
+
+@e2e exclude a service read with no screen; proven by tests/Unit/Service/AuditLogServiceTest.php (testExportReadsTheWholeSliceOldestFirst) (phpunit)
+
 - **GIVEN** a trail with five decidiq entries
 - **WHEN** `export()` runs over a period holding all five
 - **THEN** it issues one read ordered by `created` ascending and bounded to 10,000 rows, and
   exports five entries
 
 #### Scenario: Verifying the whole chain is the platform's
+
+@e2e exclude a service read with no screen; proven by tests/Unit/Service/AuditLogServiceTest.php (testWholeChainVerifyReadsNoRows) (phpunit)
+
 - **GIVEN** a trail of any size
 - **WHEN** `verify()` is called without an entry uuid
 - **THEN** OpenRegister's `verifyChain()` is called once for the whole chain and no row is read

@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the merged register as the import does: the main file, then every register.d fragment.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RoomSystemLinkRegisterTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';

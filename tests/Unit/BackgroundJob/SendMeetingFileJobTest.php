@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 use OCA\Decidiq\BackgroundJob\SendMeetingFileJob;
 use OCA\Decidiq\Service\CaseSystemExchangeService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * The queued job resends a failed record, or sends a meeting's file, never both.
- *
- * @covers \OCA\Decidiq\BackgroundJob\SendMeetingFileJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\SendMeetingFileJob::class)]
 class SendMeetingFileJobTest extends TestCase {
 
 	/**

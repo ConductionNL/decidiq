@@ -70,6 +70,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -143,7 +144,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return string The lower-cased schema slug, or '' when unresolvable
 	 */
-	#[\Override]
+	#[Override]
 	public function schemaSlug(?object $entity, array $row = []): string {
 		$raw = $this->rawSchema(entity: $entity, row: $row);
 		if ($raw === '') {
@@ -173,7 +174,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return boolean True when the entity is an instance of that schema
 	 */
-	#[\Override]
+	#[Override]
 	public function matchesSchema(?object $entity, string $expectedSlug, array $row = []): bool {
 		if ($expectedSlug === '') {
 			return false;
@@ -201,19 +202,37 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return string The value as a string, or '' when unavailable
 	 */
-	#[\Override]
+	#[Override]
 	public function readValue(?object $entity, string $getter): string {
-		if ($entity === null || str_starts_with($getter, 'get') === false) {
+		if ($entity === null || self::hasGetter(entity: $entity, getter: $getter) === false) {
 			return '';
 		}
 
-		$property = lcfirst(substr($getter, 3));
-		if (method_exists($entity, $getter) === false
-			&& property_exists($entity, $property) === false
-		) {
-			return '';
-		}
+		return self::scalarOf(entity: $entity, getter: $getter);
+	}//end readValue()
 
+	/**
+	 * Whether `$getter` is a get-prefixed method, or names a property, of the entity.
+	 *
+	 * @param object $entity The entity.
+	 * @param string $getter The getter name.
+	 *
+	 * @return bool True when the getter can be asked.
+	 */
+	private static function hasGetter(object $entity, string $getter): bool {
+		return str_starts_with($getter, 'get') === true
+			&& (method_exists($entity, $getter) === true || property_exists($entity, lcfirst(substr($getter, 3))) === true);
+	}//end hasGetter()
+
+	/**
+	 * The getter's value as a string, or '' when it throws or is not scalar.
+	 *
+	 * @param object $entity The entity.
+	 * @param string $getter The getter name.
+	 *
+	 * @return string The value, or ''.
+	 */
+	private static function scalarOf(object $entity, string $getter): string {
 		try {
 			$value = $entity->{$getter}();
 		} catch (Throwable $e) {
@@ -225,7 +244,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 		}
 
 		return (string)$value;
-	}//end readValue()
+	}//end scalarOf()
 
 	/**
 	 * Collect the schema value from the row, then from the entity.
@@ -236,6 +255,43 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 * @return string The raw schema value (a slug or an id), or '' when absent
 	 */
 	private function rawSchema(?object $entity, array $row): string {
+		$fromRow = self::rowSchema(row: $row);
+		if ($fromRow !== '') {
+			return $fromRow;
+		}
+
+		return $this->entitySchema(entity: $entity);
+	}//end rawSchema()
+
+	/**
+	 * The schema value the entity carries: its slug when it has one, else its id.
+	 *
+	 * @param object|null $entity The OpenRegister ObjectEntity from the event
+	 *
+	 * @return string The raw schema value, or '' when absent
+	 */
+	private function entitySchema(?object $entity): string {
+		// No OpenRegister version shipped to date declares getSchemaSlug(), on
+		// the entity or in its docblock, so this resolves nothing today. It is
+		// consulted first so that an OpenRegister which adds it wins over the
+		// id round-trip below without another change here.
+		$slug = $this->readValue(entity: $entity, getter: 'getSchemaSlug');
+		if ($slug !== '') {
+			return $slug;
+		}
+
+		return $this->readValue(entity: $entity, getter: 'getSchema');
+	}//end entitySchema()
+
+	/**
+	 * The schema value the row itself carries, under the first ROW_KEYS key
+	 * that holds a non-empty string or an int.
+	 *
+	 * @param array<string, mixed> $row Serialised payload
+	 *
+	 * @return string The raw schema value, or '' when the row has none
+	 */
+	private static function rowSchema(array $row): string {
 		foreach (self::ROW_KEYS as $key) {
 			$candidate = ($row[$key] ?? null);
 			if (is_string($candidate) === true && $candidate !== '') {
@@ -247,17 +303,8 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 			}
 		}
 
-		// No OpenRegister version shipped to date declares getSchemaSlug(), on
-		// the entity or in its docblock, so this resolves nothing today. It is
-		// consulted first so that an OpenRegister which adds it wins over the
-		// id round-trip below without another change here.
-		$slug = $this->readValue(entity: $entity, getter: 'getSchemaSlug');
-		if ($slug !== '') {
-			return $slug;
-		}
-
-		return $this->readValue(entity: $entity, getter: 'getSchema');
-	}//end rawSchema()
+		return '';
+	}//end rowSchema()
 
 	/**
 	 * Look a schema's slug up by id through OpenRegister's SchemaMapper.

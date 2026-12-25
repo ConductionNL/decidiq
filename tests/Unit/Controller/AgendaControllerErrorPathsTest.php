@@ -28,17 +28,19 @@ use OCA\Decidiq\Service\CurrentAgendaItemService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for AgendaController behaviour once the caller is authorised.
- *
- * @covers \OCA\Decidiq\Controller\AgendaController
- * @uses   \OCA\Decidiq\Service\AccessibilityConsent
- * @uses   \OCA\Decidiq\Exception\AccessibilityGateException
  */
+#[CoversClass(\OCA\Decidiq\Controller\AgendaController::class)]
+#[UsesClass(\OCA\Decidiq\Service\AccessibilityConsent::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessibilityGateException::class)]
 class AgendaControllerErrorPathsTest extends TestCase {
 
 	/**
@@ -487,10 +489,10 @@ class AgendaControllerErrorPathsTest extends TestCase {
 	 * @param string       $action  The controller action.
 	 * @param list<string> $args    The action arguments.
 	 *
-	 * @dataProvider unknownObjectActions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unknownObjectActions')]
 	public function testAnUnknownObjectIsRethrown(string $mock, string $method, string $action, array $args): void {
 		$this->request->method('getParams')->willReturn(['ids' => ['i-1']]);
 		$this->{$mock}->method($method)->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no such object'));

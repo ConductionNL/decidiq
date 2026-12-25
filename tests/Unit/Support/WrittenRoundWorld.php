@@ -70,6 +70,17 @@ final class WrittenRoundWorld {
 	}//end __construct()
 
 	/**
+	 * A mock of the given type, made by the owning test (createMock is protected since PHPUnit 12).
+	 *
+	 * @param class-string $type The type to mock.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function mockOf(string $type): \PHPUnit\Framework\MockObject\MockObject {
+		return (fn (string $type) => $this->createMock($type))->call($this->test, $type);
+	}//end mockOf()
+
+	/**
 	 * Put a row in.
 	 *
 	 * @param string               $schema The schema.
@@ -98,7 +109,7 @@ final class WrittenRoundWorld {
 	 * @return ObjectServiceInterface
 	 */
 	public function objectService(): ObjectServiceInterface {
-		$service = $this->test->getMockBuilder(ObjectServiceInterface::class)->getMock();
+		$service = $this->mockOf(ObjectServiceInterface::class);
 		$service->method('find')->willReturnCallback(
 			fn (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface
 				=> isset($this->rows[(string)($options?->schema)][(string)$id]) ? $this->entity(row: $this->rows[(string)($options?->schema)][(string)$id]) : null
@@ -150,7 +161,7 @@ final class WrittenRoundWorld {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(array $row): ObjectEntityInterface {
-		$entity = $this->test->getMockBuilder(ObjectEntityInterface::class)->getMock();
+		$entity = $this->mockOf(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($row);
 		$entity->method('getObject')->willReturn($row);
 		$entity->method('getUuid')->willReturn((string)($row['id'] ?? ''));

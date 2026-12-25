@@ -23,6 +23,7 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A refused reader change, with its status.
@@ -35,7 +36,7 @@ namespace OCA\Decidiq\Exception;
  *
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
-class ConfidentialReaderRefusedException extends \RuntimeException {
+class ConfidentialReaderRefusedException extends RuntimeException {
 
 	/**
 	 * Constructor.

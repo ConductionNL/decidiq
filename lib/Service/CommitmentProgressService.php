@@ -30,11 +30,13 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\CommitmentProgressServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IL10N;
+use Override;
 
 /**
  * Progress entries on a commitment.
@@ -42,6 +44,8 @@ use OCP\IL10N;
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
  */
 class CommitmentProgressService implements CommitmentProgressServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The longest note an entry may carry.
@@ -65,18 +69,6 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
 	 * Whether the caller may add progress to this commitment: chair or
 	 * secretary of its meeting, or an administrator.
 	 *
@@ -87,7 +79,7 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
 	 */
-	#[\Override]
+	#[Override]
 	public function canAddProgress(string $commitmentId, string $uid): bool {
 		if ($uid === '') {
 			return false;
@@ -118,7 +110,7 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
 	 */
-	#[\Override]
+	#[Override]
 	public function addEntry(string $commitmentId, string $note): array {
 		$note = trim($note);
 		if ($note === '') {
@@ -129,13 +121,7 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 			throw new InvalidArgumentException($this->translate(text: 'The note is too long.'));
 		}
 
-		$progress = [];
-		foreach ((array)($this->load(commitmentId: $commitmentId)['progress'] ?? []) as $entry) {
-			if (is_array($entry) === true && isset($entry['date'], $entry['note']) === true) {
-				$progress[] = ['date' => (string)$entry['date'], 'note' => (string)$entry['note']];
-			}
-		}
-
+		$progress = $this->entriesOf(commitmentId: $commitmentId);
 		$progress[] = ['date' => (new DateTimeImmutable())->format('Y-m-d'), 'note' => $note];
 
 		$this->objectService->patchObject(
@@ -149,6 +135,24 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 
 		return $progress;
 	}//end addEntry()
+
+	/**
+	 * The well-formed progress entries already stored on a commitment.
+	 *
+	 * @param string $commitmentId The commitment UUID
+	 *
+	 * @return list<array{date: string, note: string}>
+	 */
+	private function entriesOf(string $commitmentId): array {
+		$progress = [];
+		foreach ((array)($this->load(commitmentId: $commitmentId)['progress'] ?? []) as $entry) {
+			if (is_array($entry) === true && isset($entry['date'], $entry['note']) === true) {
+				$progress[] = ['date' => (string)$entry['date'], 'note' => (string)$entry['note']];
+			}
+		}
+
+		return $progress;
+	}//end entriesOf()
 
 	/**
 	 * Read a commitment, or an empty array when it does not exist.

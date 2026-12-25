@@ -144,14 +144,13 @@ import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
 import { DECISION_LIFECYCLE_COLORS } from '../../constants/decisionLifecycle.js'
 import { compareByVotingOrder } from '../../utils/amendmentVotingOrder.js'
 import { suggestVotingOrder } from '../../utils/textDiff.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'MotionAmendmentOrderTab',
 	components: { ArrowDown, ArrowUp, CnNoteCard, CnStatusBadge, NcButton },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -170,16 +169,6 @@ export default {
 		/** @spec openspec/specs/motion-amendment/spec.md */
 		lifecycleColors() {
 			return DECISION_LIFECYCLE_COLORS
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/motion-amendment/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

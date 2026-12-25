@@ -66,15 +66,15 @@ class ProxyDelegationServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$container->method('get')->willReturn($this->objectService);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueInt')->willReturnArgument(2);
 
 		$this->service = new ProxyDelegationService(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $this->objectService,
 			appConfig: $this->appConfig,
 		);
@@ -89,7 +89,7 @@ class ProxyDelegationServiceTest extends TestCase {
 	 * @return ObjectEntity&MockObject
 	 */
 	private function entity(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()
@@ -150,6 +150,39 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->service->revokeProxy('round-uuid', 'granter-uuid');
 
 	}//end testRevokeProxyRefusedOnOpenedRound()
+
+	/**
+	 * A proxy revoked before the round opens is removed; other proxies stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#requirement-req-prx-003-proxy-delegation-is-revocable-before-the-votinground-opens
+	 */
+	public function testRevokeProxyBeforeOpenRemovesOnlyThatGrantorsNote(): void {
+		$round = [
+			'id'    => 'round-uuid',
+			'notes' => [
+				['title' => 'Proxy', 'body' => json_encode(['fromParticipantId' => 'grantor-a', 'toParticipantId' => 'delegate-uuid'])],
+				['title' => 'Proxy', 'body' => json_encode(['fromParticipantId' => 'grantor-b', 'toParticipantId' => 'delegate-uuid'])],
+				['title' => 'Other', 'body' => 'keep'],
+			],
+		];
+		$this->objectService->method('find')->willReturn($this->entity(data: $round));
+		$saved = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): ObjectEntity {
+				$saved = $object;
+				return new ObjectEntity();
+			}
+		);
+
+		$this->service->revokeProxy('round-uuid', 'grantor-a');
+
+		$this->assertCount(expectedCount: 2, haystack: $saved['notes']);
+		$this->assertSame(expected: 'grantor-b', actual: json_decode($saved['notes'][0]['body'], true)['fromParticipantId']);
+		$this->assertSame(expected: 'Other', actual: $saved['notes'][1]['title']);
+
+	}//end testRevokeProxyBeforeOpenRemovesOnlyThatGrantorsNote()
 
 	/**
 	 * Build a voting-round entity carrying a proxy note per grantor, all held by the holder.
@@ -258,13 +291,13 @@ class ProxyDelegationServiceTest extends TestCase {
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
 	public function testGrantProxyUsesConfiguredCap(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->expects($this->once())->method('getValueInt')
 			->with('decidiq', 'max_proxies_per_holder', 2)
 			->willReturn(1);
 		$service = new ProxyDelegationService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $this->objectService,
 			appConfig: $appConfig,
 		);
@@ -286,11 +319,11 @@ class ProxyDelegationServiceTest extends TestCase {
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
 	public function testGrantProxyFallsBackToDefaultForInvalidCap(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(0);
 		$service = new ProxyDelegationService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $this->objectService,
 			appConfig: $appConfig,
 		);
@@ -410,6 +443,23 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
 
 	}//end testGrantProxySkipsTheRoundItselfAndOtherMeetings()
+
+	/**
+	 * A stale copy of the round itself in the meeting listing does not add its proxies to the count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
+	 */
+	public function testGrantProxyDoesNotCountAStaleCopyOfTheRoundItself(): void {
+		$this->stubFind(round: $this->roundWithProxies(holder: 'delegate-uuid', grantors: ['grantor-a'], meeting: 'meeting-1'));
+		$this->objectService->method('findAll')->willReturn(
+			[$this->roundWithProxies(holder: 'delegate-uuid', grantors: ['grantor-b'], id: 'round-uuid', meeting: 'meeting-1')]
+		);
+		$this->objectService->expects($this->once())->method('saveObject');
+
+		$this->service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
+	}//end testGrantProxyDoesNotCountAStaleCopyOfTheRoundItself()
 
 	/**
 	 * A round without a meeting counts its own proxies only and reads no other rounds.

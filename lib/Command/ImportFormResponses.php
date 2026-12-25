@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Command;
 
 use OCA\Decidiq\Kernel\Contracts\FormResponseImportServiceInterface;
+use Override;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -59,7 +60,7 @@ class ImportFormResponses extends Command {
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'decidiq:consultation:import-form-responses')
 			->setDescription(description: 'Import the responses of the forms linked to a consultation as reactions awaiting moderation')
@@ -76,7 +77,7 @@ class ImportFormResponses extends Command {
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$counts = $this->import->import(consultationId: (string)$input->getArgument('consultation'));

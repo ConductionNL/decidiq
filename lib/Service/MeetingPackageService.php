@@ -28,11 +28,14 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Closure;
 use OCA\Decidiq\Kernel\Contracts\MeetingPackageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IUserManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Builds the per-meeting document package.
@@ -99,7 +102,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 *
 	 * @return array{success: bool, path: string|null, items: int, files: int, skipped: array<int, string>, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function assemble(string $meetingId, string $userId): array {
 		$loaded = $this->loadMeeting(meetingId: $meetingId);
 		if (isset($loaded['failure']) === true) {
@@ -128,11 +131,11 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 * @param array<string, mixed> $meeting The meeting
 	 * @param string               $userId  The person who takes the package
 	 *
-	 * @return \Closure(array<string, mixed>, object, string): string
+	 * @return Closure(array<string, mixed>, object, string): string
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-paper-watermark/specs/agenda-paper-watermark/spec.md#requirement-req-wmk-003-the-meeting-package-is-stamped-for-the-person-who-takes-it
 	 */
-	private function stampFor(array $meeting, string $userId): \Closure {
+	private function stampFor(array $meeting, string $userId): Closure {
 		$user   = $this->userManager->get($userId);
 		$reader = ['uid' => $userId, 'displayName' => $userId];
 		if ($user !== null) {
@@ -168,7 +171,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$entity = $objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: MeetingPackageService::assemble lookup failed', ['meetingId' => $meetingId, 'exception' => $e->getMessage()]);
 			return ['failure' => $this->failure(message: 'Failed to load meeting.')];
 		}
@@ -237,7 +240,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 		$writer = new MeetingPackageWriter(logger: $this->logger);
 		try {
 			$writer->write(fileService: $this->container->get('OCA\OpenRegister\Service\FileService'), package: $package);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: meeting package assembly failed', ['meetingId' => $package['meetingId'], 'exception' => $e->getMessage()]);
 			$result = ['path' => $package['meetingPath'], 'items' => count($package['items'])] + $writer->tally();
 			return $this->failure(message: 'Package assembly failed. See server log for details.', result: $result);
@@ -454,7 +457,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 		try {
 			$query = ['register' => 'decidiq', 'schema' => 'agenda-item', 'filters' => ['meeting' => $meetingId], 'limit' => 500];
 			return (array)$objectService->findAll($query);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: package agenda-item lookup failed', ['meetingId' => $meetingId, 'exception' => $e->getMessage()]);
 			return [];
 		}

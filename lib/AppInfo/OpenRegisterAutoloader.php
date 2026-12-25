@@ -21,6 +21,8 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\AppInfo;
+use Closure;
+use Throwable;
 
 /**
  * Registers OpenRegister's autoload prefix before AppHost is referenced.
@@ -63,9 +65,9 @@ final class OpenRegisterAutoloader {
 	/**
 	 * The registered loader, or null when none is on the SPL chain.
 	 *
-	 * @var (\Closure(string): void)|null
+	 * @var (Closure(string): void)|null
 	 */
-	private static ?\Closure $loader = null;
+	private static ?Closure $loader = null;
 
 	/**
 	 * Register OpenRegister's PSR-4 prefix on the autoloader.
@@ -116,30 +118,12 @@ final class OpenRegisterAutoloader {
 			// Checked before the short-circuit: under a long-lived worker this
 			// static outlives the request, and an OpenRegister disabled since
 			// must not stay wired.
-			if ($appManager->isEnabledForAnyone(self::OPENREGISTER_APP_ID) === false) {
-				self::unregister();
+			if (self::unwiredWhenDisabled(appManager: $appManager) === true) {
 				return false;
 			}
 
-			if (self::$loader !== null) {
-				return true;
-			}
-
-			$path = rtrim($appManager->getAppPath(self::OPENREGISTER_APP_ID), '/');
-			if (is_dir($path.'/lib') === false) {
-				return false;
-			}
-
-			self::$loader = static function (string $class) use ($path): void {
-				$file = self::classFile(appPath: $path, class: $class);
-				if ($file !== null && is_file($file) === true) {
-					require_once $file;
-				}
-			};
-			spl_autoload_register(self::$loader);
-
-			return true;
-		} catch (\Throwable) {
+			return self::wire(appManager: $appManager);
+		} catch (Throwable) {
 			// OpenRegister absent, or the server container is not up (unit
 			// tests). The caller's class_exists() guard then skips the AppHost
 			// plumbing. Never rethrow: an exception escaping here would abort
@@ -149,6 +133,88 @@ final class OpenRegisterAutoloader {
 		}//end try
 
 	}//end register()
+
+	/**
+	 * Put the OpenRegister loader on the chain unless it is already there.
+	 *
+	 * @param \OCP\App\IAppManager $appManager The app manager
+	 *
+	 * @return bool True when the loader is wired, false when OpenRegister's library cannot be found
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function wire(\OCP\App\IAppManager $appManager): bool {
+		if (self::$loader !== null) {
+			return true;
+		}
+
+		$path = self::libraryRoot(appManager: $appManager);
+		if ($path === null) {
+			return false;
+		}
+
+		self::install(path: $path);
+
+		return true;
+	}//end wire()
+
+	/**
+	 * Take the loader off the chain when OpenRegister is disabled.
+	 *
+	 * @param \OCP\App\IAppManager $appManager The app manager
+	 *
+	 * @return bool True when OpenRegister is disabled
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function unwiredWhenDisabled(\OCP\App\IAppManager $appManager): bool {
+		if ($appManager->isEnabledForAnyone(self::OPENREGISTER_APP_ID) === false) {
+			self::unregister();
+			return true;
+		}
+
+		return false;
+
+	}//end unwiredWhenDisabled()
+
+	/**
+	 * The OpenRegister app path, or null when it has no `lib/` directory.
+	 *
+	 * @param \OCP\App\IAppManager $appManager The app manager
+	 *
+	 * @return string|null The app path without trailing slash
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function libraryRoot(\OCP\App\IAppManager $appManager): ?string {
+		$path = rtrim($appManager->getAppPath(self::OPENREGISTER_APP_ID), '/');
+		if (is_dir($path.'/lib') === false) {
+			return null;
+		}
+
+		return $path;
+
+	}//end libraryRoot()
+
+	/**
+	 * Put the PSR-4 loader for the given app path on the SPL chain.
+	 *
+	 * @param string $path The OpenRegister app path
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function install(string $path): void {
+		self::$loader = static function (string $class) use ($path): void {
+			$file = self::classFile(appPath: $path, class: $class);
+			if ($file !== null && is_file($file) === true) {
+				require_once $file;
+			}
+		};
+		spl_autoload_register(self::$loader);
+
+	}//end install()
 
 	/**
 	 * Take the loader off the SPL chain (tests, and OpenRegister disabled).

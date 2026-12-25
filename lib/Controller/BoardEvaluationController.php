@@ -34,6 +34,7 @@ use OCA\Decidiq\Kernel\Contracts\BoardEvaluationReportServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationResponseServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -41,6 +42,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * REST controller for the board self-evaluation workflow.
@@ -48,6 +50,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/board-self-evaluation/spec.md
  */
 class BoardEvaluationController extends Controller {
+	use TranslatesText;
 	use GovernanceControllerTrait;
 
 	/**
@@ -74,17 +77,6 @@ class BoardEvaluationController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Submit the authenticated user's anonymous response to an evaluation
@@ -211,7 +203,7 @@ class BoardEvaluationController extends Controller {
 		try {
 			$result = $this->publicationService->publishEvaluationResults(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
@@ -249,7 +241,7 @@ class BoardEvaluationController extends Controller {
 		try {
 			$result = $this->reportService->generate(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 

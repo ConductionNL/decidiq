@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\OpenCatalogiPublisher;
 use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -35,29 +36,33 @@ use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\DecisionPublicationFacts;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Publishing an agenda publishes the papers of its public items and leaves
  * out every item under an active confidentiality restriction.
  *
- * @covers \OCA\Decidiq\Service\PublicationPayloadService
- * @covers \OCA\Decidiq\Service\PublicationConfigService
- * @covers \OCA\Decidiq\Service\AgendaPapers
- * @covers \OCA\Decidiq\Service\PublicationService
- * @covers \OCA\Decidiq\Service\PublicationRepository
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Decidiq\Service\PublicationRun
- * @uses \OCA\Decidiq\Service\ItemPaperPublisher
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-001-public-papers-are-published-with-the-agenda
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationPayloadService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationConfigService::class)]
+#[CoversClass(\OCA\Decidiq\Service\AgendaPapers::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationRepository::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\ItemPaperPublisher::class)]
+#[UsesClass(DecisionPublicationFacts::class)]
 class PublicationPapersTest extends TestCase {
 
 	/**
@@ -418,14 +423,13 @@ class PublicationPapersTest extends TestCase {
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => '']);
 
 		return new PublicationService(
-			$this->createMock(LoggerInterface::class),
 			$this->createMock(IAppManager::class),
 			$eligibility,
 			$payload,
 			new PublicationConfigService($appConfig),
 			$this->createMock(OpenCatalogiPublisher::class),
 			$audit,
-			$this->objects,
+			new PublicationRepository($this->createMock(LoggerInterface::class), $this->objects),
 			eventRecorder: $this->createMock(\OCA\Decidiq\Service\PublicationEventRecorder::class),
 		);
 	}//end publicationService()

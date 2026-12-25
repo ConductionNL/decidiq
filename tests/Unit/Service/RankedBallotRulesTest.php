@@ -24,13 +24,16 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Service\RankedBallotRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Decidiq\Service\BordaCount;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for RankedBallotRules.
- *
- * @covers \OCA\Decidiq\Service\RankedBallotRules
  */
+#[CoversClass(\OCA\Decidiq\Service\RankedBallotRules::class)]
+#[UsesClass(BordaCount::class)]
 class RankedBallotRulesTest extends TestCase {
 
 	/**
@@ -64,5 +67,55 @@ class RankedBallotRulesTest extends TestCase {
 			}
 		}
 	}//end testAnOptionWithoutKeyOrLabelIsRefused()
+
+	/**
+	 * Only ranked votes are counted; a left-over for vote is skipped.
+	 *
+	 * @return void
+	 */
+	public function testCountRankingsCountsOnlyRankedVotes(): void {
+		$round = ['votingMethod' => RankedBallotRules::METHOD, 'options' => [['key' => 'a', 'label' => 'Anna'], ['key' => 'b', 'label' => 'Bas']]];
+		$votes = [
+			['value' => RankedBallotRules::VALUE, 'ranking' => ['a', 'b']],
+			['value' => RankedBallotRules::VALUE, 'ranking' => ['a', 'b']],
+			['value' => 'for'],
+		];
+
+		$outcome = (new RankedBallotRules())->countRankings(round: $round, votes: $votes);
+
+		$this->assertSame(expected: 2, actual: $outcome['counted']);
+		$this->assertSame(expected: 'a', actual: $outcome['winningOption']);
+	}//end testCountRankingsCountsOnlyRankedVotes()
+
+	/**
+	 * A ranked round takes a full ranking only; any other round takes a plain value only.
+	 *
+	 * @return void
+	 */
+	public function testBallotValueFollowsTheRoundMethod(): void {
+		$rules  = new RankedBallotRules();
+		$ranked = ['votingMethod' => RankedBallotRules::METHOD, 'options' => [['key' => 'a', 'label' => 'Anna'], ['key' => 'b', 'label' => 'Bas']]];
+
+		$this->assertSame(expected: RankedBallotRules::VALUE, actual: $rules->ballotValue(round: $ranked, value: RankedBallotRules::VALUE, ranking: ['b', 'a']));
+		$this->assertSame(expected: 'for', actual: $rules->ballotValue(round: [], value: 'for', ranking: null));
+
+		foreach ([null, ['a'], ['a', 'a'], ['a', 'b', 'c']] as $ranking) {
+			try {
+				$rules->ballotValue(round: $ranked, value: RankedBallotRules::VALUE, ranking: $ranking);
+				$this->fail('A ranking that is not full must be refused.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame(expected: 'Every option must be ranked exactly once', actual: $e->getMessage());
+			}
+		}
+
+		foreach ([['for', ['a']], [RankedBallotRules::VALUE, null]] as [$value, $ranking]) {
+			try {
+				$rules->ballotValue(round: [], value: $value, ranking: $ranking);
+				$this->fail('A ranking cannot be cast on a round that is not ranked.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame(expected: 'A ranking can only be cast on a ranked-choice round', actual: $e->getMessage());
+			}
+		}
+	}//end testBallotValueFollowsTheRoundMethod()
 
 }//end class

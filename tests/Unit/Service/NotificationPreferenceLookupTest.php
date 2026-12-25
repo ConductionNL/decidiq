@@ -111,8 +111,8 @@ class NotificationPreferenceLookupTest extends TestCase {
 
 		return new NotificationPreferenceService(
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
-			openRegisterSync: $this->createMock(originalClassName: OpenRegisterNotificationPreferenceSync::class)
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
+			openRegisterSync: $this->createMock(type: OpenRegisterNotificationPreferenceSync::class)
 		);
 	}//end serviceOver()
 
@@ -132,7 +132,7 @@ class NotificationPreferenceLookupTest extends TestCase {
 		$service = new NotificationPreferenceService(
 			container: $container,
 			logger: $logger,
-			openRegisterSync: $this->createMock(originalClassName: OpenRegisterNotificationPreferenceSync::class)
+			openRegisterSync: $this->createMock(type: OpenRegisterNotificationPreferenceSync::class)
 		);
 
 		self::assertNull($service->findPreference(personId: 'alice'));

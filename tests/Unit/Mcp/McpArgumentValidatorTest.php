@@ -25,14 +25,15 @@ namespace OCA\Decidiq\Tests\Unit\Mcp;
 
 use OCA\Decidiq\Mcp\McpArgumentValidator;
 use OCA\Decidiq\Mcp\McpSourceFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for McpArgumentValidator.
- *
- * @covers \OCA\Decidiq\Mcp\McpArgumentValidator
- * @uses \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class McpArgumentValidatorTest extends TestCase {
 
 	/**

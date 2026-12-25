@@ -19,9 +19,12 @@ The app SHALL allow the secretary or chair to publish the agenda for a Meeting. 
 - **AND** the Meeting status badge on the detail page shows "Gepubliceerd"
 
 #### Scenario: Publication blocked when agenda is empty
+
+@e2e exclude a server-side refusal with no screen of its own; proven by tests/Unit/Service/AgendaPublishEmptyAgendaTest.php (testAMeetingWithoutAgendaItemsIsNotPublished: refused with the message below, nothing saved or announced; testOneAgendaItemIsEnoughToPublish) (phpunit)
+
 - **GIVEN** a Meeting with lifecycle `scheduled` and no AgendaItems
 - **WHEN** the secretary clicks "Agenda publiceren"
-- **THEN** a validation error is shown: "Een agenda moet minimaal één agendapunt bevatten"
+- **THEN** a validation error is shown: "Cannot publish agenda: no agenda items exist for this meeting." (nl: "Agenda publiceren kan niet: deze vergadering heeft geen agendapunten.")
 - **AND** the publication is not executed
 
 #### Scenario: Meeting already published cannot be re-published
@@ -35,6 +38,8 @@ The app SHALL allow the secretary or chair to publish the agenda for a Meeting. 
 Upon agenda publication, all active Participants (leftAt is null) of the GovernanceBody SHALL receive a Nextcloud notification linking directly to the Meeting detail page.
 
 #### Scenario: Notification sent to all active participants
+
+@e2e exclude a server-side notice; proven by tests/Unit/Service/AgendaServiceTest.php (testPublishAgendaNotifiesOnlyActiveParticipants: one notice per active participant, none for the one with leftAt) (phpunit)
 - **GIVEN** a GovernanceBody with 5 active Participants and 1 former Participant (leftAt set)
 - **WHEN** the agenda is published
 - **THEN** exactly 5 Nextcloud notifications are sent via `NotificationService`
@@ -98,6 +103,8 @@ The app SHALL allow export of the full agenda for a meeting to CSV via `ExportSe
 The chair or secretary SHALL be able to publish the agenda from the meeting page; each member SHALL receive an invitation with the date, place and agenda items by the delivery they chose.
 
 #### Scenario: Members are invited
+
+
 - GIVEN a council meeting with five agenda items and 30 members
 - WHEN the secretary presses Publish agenda
 - THEN each member finds an invitation in the bell, and members who chose email get one listing the five items
@@ -122,6 +129,8 @@ Publishing an agenda SHALL publish the non-confidential papers of its public ite
 - AND each publication names its document type (agenda, decision or minutes), and body and meeting date are facetable
 
 #### Scenario: Withdrawing the agenda takes its papers offline
+
+@e2e exclude server-side publication state of the papers; proven by tests/Unit/Service/PublicationPapersTest.php (testWithdrawingTheAgendaTakesItsPapersOffline) (phpunit)
 - GIVEN the agenda of 14 October was published with the papers of two items
 - WHEN the clerk withdraws the publication
 - THEN those papers are no longer public, and a rectified version keeps online the papers it still publishes
@@ -141,6 +150,8 @@ An agenda item under an imposed or ratified confidentiality restriction (scope i
 - THEN item 3 is on the published agenda with its papers
 
 #### Scenario: Unreadable restrictions stop the publication
+
+@e2e exclude a server-side publication refusal; proven by tests/Unit/Service/PublicationPapersTest.php (testRestrictionsThatCannotBeReadStopThePublication) (phpunit)
 - GIVEN the confidentiality restrictions cannot be read
 - WHEN the clerk publishes the agenda
 - THEN the publication is refused with a message, no payload is stored, nothing reaches the catalogue and no paper is made public

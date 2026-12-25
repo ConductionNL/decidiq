@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\PublicVotingRecordsInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use Override;
 
 /**
  * Lists the public members and builds one member's public voting record.
@@ -127,7 +128,7 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 * @spec openspec/specs/voting-system/spec.md#requirement-req-vpb-001-a-body-declares-whether-its-chair-votes-and-staff-never-vote
 	 */
-	#[\Override]
+	#[Override]
 	public function members(): array {
 		$offices = $this->offices();
 		$entries = [];
@@ -161,11 +162,11 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 * @spec openspec/specs/voting-system/spec.md#requirement-req-vpb-001-a-body-declares-whether-its-chair-votes-and-staff-never-vote
 	 */
-	#[\Override]
+	#[Override]
 	public function record(string $personId): ?array {
 		$person = $this->personRule->person(personId: $personId);
 		$memberships = ($this->offices()[$personId] ?? []);
-		if ($person === null || is_string($person['name'] ?? null) === false || $memberships === []) {
+		if ($this->isListable(person: $person, memberships: $memberships) === false) {
 			return null;
 		}
 
@@ -185,6 +186,22 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 
 		return $record;
 	}//end record()
+
+	/**
+	 * Whether the person is named and holds at least one public office.
+	 *
+	 * @param array<string, mixed>|null $person The person, or null when unknown.
+	 * @param array<int|string, mixed> $memberships The person's public offices.
+	 *
+	 * @return bool
+	 */
+	private function isListable(?array $person, array $memberships): bool {
+		if ($memberships === []) {
+			return false;
+		}
+
+		return is_string($person['name'] ?? null);
+	}//end isListable()
 
 	/**
 	 * A member's open votes on published decisions: the count per choice and
@@ -350,24 +367,56 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 
 		$offices = [];
 		foreach ($entities as $entity) {
-			$membership = $entity->jsonSerialize();
-			$personId = ($membership['person'] ?? null);
-			$bodyId = ($membership['governanceBody'] ?? null);
-			if (is_string($personId) === false || is_string($bodyId) === false || isset(self::ROLE_LABELS[($membership['role'] ?? '')]) === false) {
+			$membership = $this->publicOffice(membership: $entity->jsonSerialize());
+			if ($membership === null) {
 				continue;
 			}
 
-			$body = $this->context->object(schema: 'governance-body', id: $bodyId);
-			if (($body['publishVotingRecords'] ?? false) !== true || $this->voters->mayVote(role: $membership['role'], body: $body) === false) {
-				continue;
-			}
-
-			$membership['bodyName'] = (string)($body['name'] ?? '');
-			$offices[$personId][] = $membership;
+			$offices[$membership['person']][] = $membership;
 		}
 
 		return $offices;
 	}//end offices()
+
+	/**
+	 * The body uuid of a membership that names a person, a body and a known role, else null.
+	 *
+	 * @param array<string, mixed> $membership The membership.
+	 *
+	 * @return string|null
+	 */
+	private function bodyIdOf(array $membership): ?string {
+		$bodyId = ($membership['governanceBody'] ?? null);
+		$named  = (is_string(($membership['person'] ?? null)) === true && is_string($bodyId) === true);
+		if ($named === false || isset(self::ROLE_LABELS[($membership['role'] ?? '')]) === false) {
+			return null;
+		}
+
+		return $bodyId;
+	}//end bodyIdOf()
+
+	/**
+	 * The membership with its body name when it is a public voting office, else null.
+	 *
+	 * @param array<string, mixed> $membership The membership.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function publicOffice(array $membership): ?array {
+		$bodyId = $this->bodyIdOf(membership: $membership);
+		if ($bodyId === null) {
+			return null;
+		}
+
+		$body = $this->context->object(schema: 'governance-body', id: $bodyId);
+		if (($body['publishVotingRecords'] ?? false) !== true || $this->voters->mayVote(role: $membership['role'], body: $body) === false) {
+			return null;
+		}
+
+		$membership['bodyName'] = (string)($body['name'] ?? '');
+
+		return $membership;
+	}//end publicOffice()
 
 	/**
 	 * "Member, Green party" for the person's current public office, or ''.

@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use JsonSerializable;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -124,21 +124,43 @@ class ClosedAgendaItemNumbers {
 	 * @return array{orderNumber: int, parentItem: ?string}|null
 	 */
 	private function hiddenClosedEntry(?array $item, string $meetingId, array $visible): ?array {
-		if ($this->isHiddenClosed(item: $item, meetingId: $meetingId, visible: $visible) === false) {
+		if ($this->isHiddenClosed(item: $item, meetingId: $meetingId, visible: $visible) === false
+			|| $this->parentIsHidden(item: $item, visible: $visible) === true
+		) {
 			return null;
 		}
 
+		return ['orderNumber' => (int)($item['orderNumber'] ?? 0), 'parentItem' => $this->parentIdOf(item: $item)];
+	}//end hiddenClosedEntry()
+
+	/**
+	 * Whether the item sits under a parent the caller cannot read.
+	 *
+	 * @param array<string, mixed>|null $item    The item data.
+	 * @param array<string, true>       $visible Ids the caller can read.
+	 *
+	 * @return bool
+	 */
+	private function parentIsHidden(?array $item, array $visible): bool {
+		$parent = $this->parentIdOf(item: $item);
+		return $parent !== null && isset($visible[$parent]) === false;
+	}//end parentIsHidden()
+
+	/**
+	 * The id of the item's parent, or null for a top-level item.
+	 *
+	 * @param array<string, mixed>|null $item The item data.
+	 *
+	 * @return string|null
+	 */
+	private function parentIdOf(?array $item): ?string {
 		$parent = $this->refId(ref: ($item['parentItem'] ?? null));
 		if ($parent === '') {
-			return ['orderNumber' => (int)($item['orderNumber'] ?? 0), 'parentItem' => null];
-		}
-
-		if (isset($visible[$parent]) === false) {
 			return null;
 		}
 
-		return ['orderNumber' => (int)($item['orderNumber'] ?? 0), 'parentItem' => $parent];
-	}//end hiddenClosedEntry()
+		return $parent;
+	}//end parentIdOf()
 
 	/**
 	 * Whether an item is non-public, on this meeting, and not readable by the caller.
@@ -158,9 +180,26 @@ class ClosedAgendaItemNumbers {
 			return false;
 		}
 
-		$id = $this->idOf(item: $item);
-		return $id !== '' && isset($visible[$id]) === false && $this->onMeeting(item: $item, meetingId: $meetingId) === true;
+		return $this->hiddenFrom(item: $item, meetingId: $meetingId, visible: $visible);
 	}//end isHiddenClosed()
+
+	/**
+	 * Whether a non-public item is on the meeting and outside the caller's visible set.
+	 *
+	 * @param array<string, mixed> $item      The item data.
+	 * @param string               $meetingId The meeting.
+	 * @param array<string, true>  $visible   Ids the caller can read.
+	 *
+	 * @return bool
+	 */
+	private function hiddenFrom(array $item, string $meetingId, array $visible): bool {
+		$id = $this->idOf(item: $item);
+		if ($id === '' || isset($visible[$id]) === true) {
+			return false;
+		}
+
+		return $this->onMeeting(item: $item, meetingId: $meetingId) === true;
+	}//end hiddenFrom()
 
 	/**
 	 * The agenda item rows of the meeting, as the caller or in system context.

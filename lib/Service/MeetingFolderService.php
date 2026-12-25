@@ -28,8 +28,11 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\MeetingFolderServiceInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Throwable;
 
 /**
  * Builds the per-meeting document folder structure via OpenRegister's
@@ -80,7 +83,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 	 *
 	 * @return string|null The created meeting folder path, or null on failure
 	 */
-	#[\Override]
+	#[Override]
 	public function ensureMeetingFolders(array $meeting): ?string {
 		$title = (string)($meeting['title'] ?? ($meeting['name'] ?? ''));
 		$uuid = (string)($meeting['id'] ?? ($meeting['@self']['id'] ?? ''));
@@ -89,32 +92,11 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 		}
 
 		try {
-			$bodyName = $this->resolveBodyName(meeting: $meeting);
-			$date = $this->resolveDate(meeting: $meeting);
-
-			$segments = ['Decidesk'];
-			if ($bodyName !== '') {
-				$segments[] = $this->sanitize(name: $bodyName);
-			}
-
-			$leafName = $uuid;
-			if ($title !== '') {
-				$leafName = $title . $this->sessionSuffix(meeting: $meeting, uuid: $uuid);
-			}
-
-			$segments[] = trim($date . ' ' . $this->sanitize(name: $leafName));
-
-			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
-
-			$path = (new MeetingFileTree())->createPath(fileService: $fileService, segments: $segments);
-
-			foreach (self::SUBFOLDERS as $subfolder) {
-				$fileService->createFolder($path . '/' . $subfolder);
-			}
+			$path = $this->createTree(meeting: $meeting, title: $title, uuid: $uuid);
 
 			$this->logger->info('Decidiq: meeting folder tree ensured', ['path' => $path, 'meetingId' => $uuid]);
 			return $path;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail soft: a meeting must never fail to save because Files is unavailable.
 			$this->logger->warning(
 				'Decidiq: meeting folder creation failed',
@@ -124,6 +106,59 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 		}//end try
 
 	}//end ensureMeetingFolders()
+
+	/**
+	 * Create the meeting's folder and its subfolders.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param string               $title   The meeting title
+	 * @param string               $uuid    The meeting id
+	 *
+	 * @return string The meeting folder path
+	 */
+	private function createTree(array $meeting, string $title, string $uuid): string {
+		if (class_exists('OCA\OpenRegister\Service\FileService') === false) {
+			throw new RuntimeException('OpenRegister is not available to hold the meeting folders.');
+		}
+
+		$segments    = $this->folderSegments(meeting: $meeting, ids: ['title' => $title, 'uuid' => $uuid]);
+		$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
+
+		$path = (new MeetingFileTree())->createPath(fileService: $fileService, segments: $segments);
+		foreach (self::SUBFOLDERS as $subfolder) {
+			$fileService->createFolder($path . '/' . $subfolder);
+		}
+
+		return $path;
+	}//end createTree()
+
+	/**
+	 * The path segments of a meeting's folder: Decidesk, the body, then date and title.
+	 *
+	 * @param array<string, mixed>                $meeting Meeting object payload
+	 * @param array{title: string, uuid: string} $ids     The meeting's title and UUID
+	 *
+	 * @return array<int, string> The folder path segments, outermost first
+	 */
+	private function folderSegments(array $meeting, array $ids): array {
+		$bodyName = $this->resolveBodyName(meeting: $meeting);
+		$date = $this->resolveDate(meeting: $meeting);
+
+		$segments = ['Decidesk'];
+		if ($bodyName !== '') {
+			$segments[] = $this->sanitize(name: $bodyName);
+		}
+
+		$leafName = $ids['uuid'];
+		if ($ids['title'] !== '') {
+			$leafName = $ids['title'] . $this->sessionSuffix(meeting: $meeting, uuid: $ids['uuid']);
+		}
+
+		$segments[] = trim($date . ' ' . $this->sanitize(name: $leafName));
+
+		return $segments;
+
+	}//end folderSegments()
 
 	/**
 	 * What keeps a session's folder apart from its sibling sessions' folders.
@@ -188,7 +223,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 			$filePath = $folderPath . '/' . $safeName;
 			$this->logger->info('Decidiq: meeting file written', ['path' => $filePath]);
 			return $filePath;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail soft, same posture as ensureMeetingFolders: document generation
 			// surfaces the failure to the caller (null), nothing fatals.
 			$this->logger->warning(
@@ -253,7 +288,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 	private function fileNode(string $folderPath, string $name): ?\OCP\Files\File {
 		try {
 			$node = $this->container->get('OCA\OpenRegister\Service\FileService')->createFolder($folderPath)->get($name);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -283,7 +318,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 		try {
 			$folder = $this->container->get('OCA\OpenRegister\Service\FileService')->createFolder(substr($path, 0, $slash));
 			return (string)$folder->get(substr($path, ($slash + 1)))->getContent();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: meeting file read failed', ['path' => $path, 'error' => $e->getMessage()]);
 			return null;
 		}
@@ -307,7 +342,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return '';
 		}
 
@@ -331,7 +366,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 
 		try {
 			return (new DateTimeImmutable($raw))->format('Y-m-d');
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return '';
 		}
 

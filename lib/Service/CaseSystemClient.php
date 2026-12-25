@@ -26,6 +26,7 @@ use OCA\Decidiq\Exception\CaseSystemException;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemClientInterface;
 use OCA\Decidiq\Support\FleetAppId;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -78,7 +79,7 @@ class CaseSystemClient implements CaseSystemClientInterface {
 	 *
 	 * @return bool
 	 */
-	#[\Override]
+	#[Override]
 	public function isConnected(): bool {
 		return $this->connection->isLinked(connectionKey: self::CONNECTION_KEY);
 	}//end isConnected()
@@ -239,6 +240,19 @@ class CaseSystemClient implements CaseSystemClientInterface {
 			throw new CaseSystemException(message: 'The case system could not be reached: ' . $e->getMessage(), status: 502, previous: $e);
 		}
 
+		return $this->checkedAnswer(response: $response);
+	}//end call()
+
+	/**
+	 * The decoded answer of the case system; an answer of 400 or above is refused with its own message.
+	 *
+	 * @param mixed $response The raw response.
+	 *
+	 * @throws CaseSystemException When the case system answers with an error status.
+	 *
+	 * @return array<string,mixed> The decoded answer.
+	 */
+	private function checkedAnswer(mixed $response): array {
 		$decoded = json_decode($this->answers->body(response: $response), true);
 		if (is_array($decoded) === false) {
 			$decoded = [];
@@ -250,5 +264,5 @@ class CaseSystemClient implements CaseSystemClientInterface {
 		}
 
 		return $decoded;
-	}//end call()
+	}//end checkedAnswer()
 }//end class

@@ -27,6 +27,8 @@ use OCA\Decidiq\Service\SigningConclusion;
 use OCA\Filinq\Event\SigningConcludedEvent;
 use OCA\Filinq\Event\SigningProvenance;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,7 +53,7 @@ class SigningConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->conclusion = $this->createMock(originalClassName: SigningConclusion::class);
+		$this->conclusion = $this->createMock(type: SigningConclusion::class);
 	}//end setUp()
 
 	/**
@@ -62,7 +64,7 @@ class SigningConcludedListenerTest extends TestCase {
 	private function listener(): SigningConcludedListener {
 		return new SigningConcludedListener(
 			conclusion: $this->conclusion,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -155,11 +157,11 @@ class SigningConcludedListenerTest extends TestCase {
 	 * handled: each missing field reads as ''. Runs in its own process so the
 	 * legacy class it declares cannot reach another test.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAMissingGetterReadsAsEmpty(): void {
 		eval(
 			'namespace OCA\\DocuDesk\\Event; class SigningConcludedEvent extends \\OCP\\EventDispatcher\\Event {'

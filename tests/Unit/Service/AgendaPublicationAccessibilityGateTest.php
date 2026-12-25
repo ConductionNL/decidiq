@@ -33,23 +33,27 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\Files\File;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * publishAgenda consults the gate with the meeting's and items' files before writing.
  *
- * @covers \OCA\Decidiq\Service\AgendaService
- * @uses   \OCA\Decidiq\Service\AgendaRules
- * @uses   \OCA\Decidiq\Service\AgendaNotices
- * @uses   \OCA\Decidiq\Exception\AccessibilityGateException
- * @uses   \OCA\Decidiq\Service\AgendaAccessibilityCheck
- * @uses   \OCA\Decidiq\Service\AgendaInvitation
- * @uses   \OCA\Decidiq\Service\DateValueParser
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaNotices::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessibilityGateException::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaAccessibilityCheck::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaInvitation::class)]
+#[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
+#[UsesClass(RegisterOptions::class)]
 class AgendaPublicationAccessibilityGateTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objectService;
@@ -88,7 +92,7 @@ class AgendaPublicationAccessibilityGateTest extends TestCase {
 			 * @return list<File>
 			 */
 			public function getFiles(string $id): array {
-				$file = $this->test->getMockBuilder(File::class)->getMock();
+				$file = (fn () => $this->createMock(File::class))->call($this->test);
 				$file->method('getId')->willReturn(($id === 'meeting-1') ? 10 : 20);
 				$file->method('getName')->willReturn($id . '.pdf');
 				return [$file];

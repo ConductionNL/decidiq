@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\DecidiqProviderInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -36,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Server-side Decision publication (OWASP A01 / ADR-005).
@@ -47,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
  */
 class DecisionPublicationService {
+	use TranslatesText;
+
 	/**
 	 * Constructor for DecisionPublicationService.
 	 *
@@ -75,17 +79,6 @@ class DecisionPublicationService {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Publish a Decision.
 	 *
 	 * Validates server-side that outcome='adopted' and that the decision is
@@ -102,7 +95,7 @@ class DecisionPublicationService {
 	public function publish(string $decisionId, string $actorUid): array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return $this->envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: $this->translate(text: 'OpenRegister is not available.'));
 		}
 
@@ -180,7 +173,7 @@ class DecisionPublicationService {
 		if ($type !== null) {
 			try {
 				$this->remedies->assertPublishable(type: $type);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				return [
 					$decision,
 					$this->envelope(
@@ -225,7 +218,7 @@ class DecisionPublicationService {
 		try {
 			$objectService->setSchema('decision-template');
 			$found = $objectService->find(id: $typeId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// An unreadable type must not take publication down; it means we
 			// cannot answer the remedy question, not that the answer is no.
 			$this->logger->warning(
@@ -266,7 +259,7 @@ class DecisionPublicationService {
 			}
 
 			$restricted = $reader->isDecisionRestricted(decisionId: $decisionId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: confidentiality restrictions unreadable, decision not published',
 				['decision' => $decisionId, 'reason' => $e->getMessage()]
@@ -386,7 +379,7 @@ class DecisionPublicationService {
 			);
 
 			return ['status' => Http::STATUS_OK, 'data' => $result];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: Failed to publish Decision',
 				['id' => $decisionId, 'exception' => $e->getMessage()]
@@ -424,7 +417,7 @@ class DecisionPublicationService {
 					'segment' => 'decisions',
 				]
 			);
-		} catch (\Throwable $activityError) {
+		} catch (Throwable $activityError) {
 			$this->logger->debug(
 				'Decidiq: activity publish skipped',
 				['error' => $activityError->getMessage()]

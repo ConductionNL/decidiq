@@ -83,8 +83,10 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Rejects a citizen `createReaction` / `createBudgetProposal` /
@@ -105,41 +107,6 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	private const REGISTER = 'decidiq';
 
 	/**
-	 * The schema slug this listener recognises as a consultation reaction.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA_CONSULTATION_REACTION = 'consultation-reaction';
-
-	/**
-	 * The schema slug this listener recognises as a budget proposal.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA_BUDGET_PROPOSAL = 'budget-proposal';
-
-	/**
-	 * The schema slug this listener recognises as a resident's advisory vote.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA_CITIZEN_VOTE = 'citizen-vote';
-
-	/**
-	 * The required, jointly distinctive fields that identify each guarded
-	 * schema on a raw row (tier 2, see the class docblock).
-	 *
-	 * @var array<string, array<int, string>>
-	 */
-	private const SIGNATURES = [
-		self::SCHEMA_CONSULTATION_REACTION => ['moderationStatus', 'submitterId', 'body'],
-		// The schema's own required fields: `submitter` is optional, so a
-		// signature naming it let a create without one skip every check here.
-		self::SCHEMA_BUDGET_PROPOSAL => ['title', 'requestedAmount', 'status'],
-		self::SCHEMA_CITIZEN_VOTE => ['voterId', 'voteValue', 'motionId'],
-	];
-
-	/**
 	 * OpenRegister's object service FQCN (lazily resolved from the container).
 	 *
 	 * @var string
@@ -155,6 +122,13 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	private MotionAdviceGuard $motionAdvice;
 
 	/**
+	 * Which guarded schema a created row belongs to.
+	 *
+	 * @var PortalCreateSchemaIdentifier
+	 */
+	private PortalCreateSchemaIdentifier $schemas;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container (lazy ObjectService resolution).
@@ -165,6 +139,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->motionAdvice = new MotionAdviceGuard();
+		$this->schemas      = new PortalCreateSchemaIdentifier(motionAdvice: $this->motionAdvice);
 	}//end __construct()
 
 	/**
@@ -177,7 +152,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;
@@ -185,7 +160,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 
 		try {
 			$this->evaluate(event: $event);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// A resolution error must never silently ALLOW a guarded write
 			// through: reject closed rather than fail open on the two schemas
 			// this listener owns. Unrelated schemas never reach this catch
@@ -219,12 +194,8 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		$row = [];
-		if (method_exists($entity, 'getObject') === true) {
-			$row = (array)$entity->getObject();
-		}
-
-		$schema = $this->identifySchema(entity: $entity, row: $row);
+		$row    = $this->rowOf(entity: $entity);
+		$schema = $this->schemas->identifySchema(entity: $entity, row: $row);
 		if ($schema === '') {
 			return;
 		}
@@ -234,40 +205,112 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		$parentId = $this->resolveParentId(row: $row, constraint: $constraint);
-		$satisfied = ($parentId !== '' && $this->parentSatisfiesConstraint(parentId: $parentId, constraint: $constraint) === true);
-		if ($satisfied === false) {
+		if ($this->parentIsSatisfied(row: $row, constraint: $constraint) === false) {
 			$this->reject(event: $event, schema: $schema, constraint: $constraint);
 			return;
 		}
 
-		if ($schema === self::SCHEMA_BUDGET_PROPOSAL) {
+		$this->refuseBySchema(event: $event, schema: $schema, row: $row);
+
+	}//end evaluate()
+
+	/**
+	 * Whether the row names a parent that satisfies the declared constraint.
+	 *
+	 * @param array<string, mixed> $row        The raw object data.
+	 * @param array<string, mixed> $constraint The declared parent constraint.
+	 *
+	 * @return bool True when the parent satisfies the constraint.
+	 */
+	private function parentIsSatisfied(array $row, array $constraint): bool {
+		$parentId = $this->resolveParentId(row: $row, constraint: $constraint);
+		return ($parentId !== '' && $this->parentSatisfiesConstraint(parentId: $parentId, constraint: $constraint) === true);
+
+	}//end parentIsSatisfied()
+
+	/**
+	 * Apply the schema-specific refusal once the parent is satisfied.
+	 *
+	 * @param ObjectCreatingEvent  $event  The event to stop.
+	 * @param string               $schema The identified schema.
+	 * @param array<string, mixed> $row    The raw object data.
+	 *
+	 * @return void
+	 */
+	private function refuseBySchema(ObjectCreatingEvent $event, string $schema, array $row): void {
+		if ($schema === PortalCreateSchemaIdentifier::SCHEMA_BUDGET_PROPOSAL) {
 			$this->refuseUncleanProposal(event: $event, row: $row);
 			return;
 		}
 
-		if ($schema !== self::SCHEMA_CITIZEN_VOTE) {
-			return;
+		if ($schema === PortalCreateSchemaIdentifier::SCHEMA_CITIZEN_VOTE) {
+			$this->refuseMotionAdvice(event: $event, row: $row);
 		}
 
-		$actingUid = null;
-		if ($this->container->has(IUserSession::class) === true) {
-			$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
+	}//end refuseBySchema()
+
+	/**
+	 * Read the row's object data, or an empty array when the entity carries none.
+	 *
+	 * @param object $entity The entity being created.
+	 *
+	 * @return array<string, mixed> The raw object data.
+	 *
+	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 */
+	private function rowOf(object $entity): array {
+		if (method_exists($entity, 'getObject') === false) {
+			return [];
 		}
 
-		$actingIsAdmin = ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true);
+		return (array)$entity->getObject();
+
+	}//end rowOf()
+
+	/**
+	 * Refuse a citizen vote the motion-advice guard refuses (closed advice
+	 * window, a vote by someone who may not advise).
+	 *
+	 * @param ObjectCreatingEvent  $event The event to stop.
+	 * @param array<string, mixed> $row   The raw object data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 */
+	private function refuseMotionAdvice(ObjectCreatingEvent $event, array $row): void {
 		$refusal = $this->motionAdvice->refusal(
 			row: $row,
 			objectService: $this->container->get(self::OBJECT_SERVICE),
-			actingUid: $actingUid,
-			actingIsAdmin: $actingIsAdmin
+			boundVoter: $this->boundVoter()
 		);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();
 		}
 
-	}//end evaluate()
+	}//end refuseMotionAdvice()
+
+	/**
+	 * The voter a citizen vote is bound to: a resident votes as themself, an
+	 * admin enters paper votes for anyone (null).
+	 *
+	 * @return string|null The acting user's uid, or null for an admin or nobody signed in.
+	 *
+	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 */
+	private function boundVoter(): ?string {
+		if ($this->container->has(IUserSession::class) === false) {
+			return null;
+		}
+
+		$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
+		if ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true) {
+			return null;
+		}
+
+		return $actingUid;
+	}//end boundVoter()
 
 	/**
 	 * A new budget proposal starts clean: status `submitted` and no votes.
@@ -289,16 +332,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md
 	 */
 	private function refuseUncleanProposal(ObjectCreatingEvent $event, array $row): void {
-		// A missing status is left to the schema, which requires one.
-		$clean = (array_key_exists('status', $row) === false || (string)$row['status'] === 'submitted');
-		foreach (['votesFor', 'votesAgainst'] as $field) {
-			$value = ($row[$field] ?? null);
-			if ($value !== null && $value !== '' && (is_numeric($value) === false || (float)$value !== 0.0)) {
-				$clean = false;
-			}
-		}
-
-		if ($clean === true) {
+		if (self::isClean(row: $row) === true) {
 			return;
 		}
 
@@ -308,34 +342,33 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	}//end refuseUncleanProposal()
 
 	/**
-	 * Which guarded schema a row belongs to, or '' when none: the row's own
-	 * schema hint, then the entity's, then the field signature. A citizen
-	 * vote without a motion is an advisory vote on a budget proposal, which
-	 * AdvisoryVoteService guards itself, so it is not one of ours.
+	 * Whether a new budget proposal is submitted (or leaves the status to the schema) and carries no votes.
 	 *
-	 * @param object $entity The OR object entity.
-	 * @param array<string, mixed> $row The raw object data.
+	 * @param array<string, mixed> $row The proposal as created.
 	 *
-	 * @return string The schema slug, or ''.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 * @return bool True when it is clean.
 	 */
-	private function identifySchema(object $entity, array $row): string {
-		$schema = $this->schemaSlugFromRow(row: $row);
-		if ($schema === '') {
-			$schema = $this->schemaSlugFromEntity(entity: $entity);
+	private static function isClean(array $row): bool {
+		foreach (['votesFor', 'votesAgainst'] as $field) {
+			if (self::isNonZero(value: ($row[$field] ?? null)) === true) {
+				return false;
+			}
 		}
 
-		if (array_key_exists($schema, self::SIGNATURES) === false) {
-			$schema = $this->detectSchemaBySignature(row: $row);
-		}
+		// A missing status is left to the schema, which requires one.
+		return array_key_exists('status', $row) === false || (string)$row['status'] === 'submitted';
+	}//end isClean()
 
-		if ($schema === self::SCHEMA_CITIZEN_VOTE && $this->motionAdvice->appliesTo(row: $row) === false) {
-			return '';
-		}
-
-		return $schema;
-	}//end identifySchema()
+	/**
+	 * Whether a vote count is given and is not zero.
+	 *
+	 * @param mixed $value The vote count.
+	 *
+	 * @return bool True when it counts votes.
+	 */
+	private static function isNonZero(mixed $value): bool {
+		return $value !== null && $value !== '' && (is_numeric($value) === false || (float)$value !== 0.0);
+	}//end isNonZero()
 
 	/**
 	 * Reject the create: set a descriptive error and stop propagation so
@@ -364,91 +397,6 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		$event->stopPropagation();
 
 	}//end reject()
-
-	/**
-	 * Tier 1a: resolve the schema slug from the raw object payload's own
-	 * schema-hint keys (the same row-key candidates
-	 * `SubmissionDeadlineListener`/`MeetingFolderListener` use for
-	 * `ObjectCreatingEvent`/`ObjectCreatedEvent` elsewhere in this codebase).
-	 * Returns '' when none resolve, in which case the caller falls back to
-	 * {@see detectSchemaBySignature()}.
-	 *
-	 * @param array<string, mixed> $row Serialized payload.
-	 *
-	 * @return string Schema slug, or '' when unresolvable.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function schemaSlugFromRow(array $row): string {
-		$candidates = [
-			$row['_schemaSlug'] ?? null,
-			$row['_schema'] ?? null,
-			$row['schema'] ?? null,
-		];
-		foreach ($candidates as $candidate) {
-			if (is_string($candidate) === true && $candidate !== '') {
-				return strtolower($candidate);
-			}
-		}
-
-		return '';
-	}//end schemaSlugFromRow()
-
-	/**
-	 * Tier 1b: resolve the schema slug from the entity's own accessor methods
-	 * (matches `SubmissionDeadlineListener`/`MeetingFolderListener`'s
-	 * fallback). Note: the REAL `ObjectEntity::getSchema()` returns the
-	 * schema's numeric database id, not its slug (verified against
-	 * `MagicMapper` at HEAD), so in practice this tier only ever resolves via
-	 * a (currently hypothetical) `getSchemaSlug()` method; it is kept for
-	 * forward-compatibility and codebase consistency, not because it fires
-	 * today.
-	 *
-	 * @param object $entity The OR object entity.
-	 *
-	 * @return string Schema slug, or '' when unresolvable.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function schemaSlugFromEntity(object $entity): string {
-		if (method_exists($entity, 'getSchemaSlug') === true) {
-			$slug = $entity->getSchemaSlug();
-			if (is_string($slug) === true && $slug !== '') {
-				return strtolower($slug);
-			}
-		}
-
-		if (method_exists($entity, 'getSchema') === true) {
-			$schema = $entity->getSchema();
-			if (is_string($schema) === true && $schema !== '') {
-				return strtolower($schema);
-			}
-		}
-
-		return '';
-	}//end schemaSlugFromEntity()
-
-	/**
-	 * Tier 2: identify whether a row is a `consultation-reaction`,
-	 * `budget-proposal` or `citizen-vote` create by its required,
-	 * jointly-distinctive field signature (see class docblock for why schema
-	 * slugs are usually unavailable at this lifecycle point).
-	 *
-	 * @param array<string, mixed> $row The raw (pre-render) object data.
-	 *
-	 * @return string The recognised schema slug, or '' when none matches.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function detectSchemaBySignature(array $row): string {
-		foreach (self::SIGNATURES as $schema => $fields) {
-			if (array_diff_key(array_flip($fields), $row) === []) {
-				return $schema;
-			}
-		}
-
-		return '';
-	}//end detectSchemaBySignature()
 
 	/**
 	 * Resolve the declared `parentConstraint` for a schema from
@@ -485,12 +433,40 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
 	private function resolveParentId(array $row, array $constraint): string {
-		$field = (string)($constraint['field'] ?? '');
-		if ($field !== '' && is_string($row[$field] ?? null) === true && (string)$row[$field] !== '') {
-			return (string)$row[$field];
+		$fromField = self::fieldValue(row: $row, field: (string)($constraint['field'] ?? ''));
+		if ($fromField !== '') {
+			return $fromField;
 		}
 
-		$parentSchema = (string)($constraint['parentSchema'] ?? '');
+		return self::relationParent(row: $row, parentSchema: (string)($constraint['parentSchema'] ?? ''));
+	}//end resolveParentId()
+
+	/**
+	 * The row's string value of the constraint's field, or ''.
+	 *
+	 * @param array<string, mixed> $row   The row.
+	 * @param string               $field The field name, or ''.
+	 *
+	 * @return string The value, or ''.
+	 */
+	private static function fieldValue(array $row, string $field): string {
+		$value = ($row[$field] ?? null);
+		if ($field !== '' && is_string($value) === true) {
+			return $value;
+		}
+
+		return '';
+	}//end fieldValue()
+
+	/**
+	 * The id of the row's first relation to the parent schema, or ''.
+	 *
+	 * @param array<string, mixed> $row          The row.
+	 * @param string               $parentSchema The parent schema slug.
+	 *
+	 * @return string The parent id, or ''.
+	 */
+	private static function relationParent(array $row, string $parentSchema): string {
 		foreach ((array)($row['relations'] ?? []) as $relation) {
 			if (is_array($relation) === true
 				&& ($relation['schema'] ?? '') === $parentSchema
@@ -501,7 +477,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		}
 
 		return '';
-	}//end resolveParentId()
+	}//end relationParent()
 
 	/**
 	 * Fetch the parent object and confirm it satisfies the constraint's

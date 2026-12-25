@@ -43,8 +43,10 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Per-object authorization guard for the contract-decision hub's outcome-read
@@ -122,7 +124,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 	 *
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-101-only-the-raising-consumer-an-admin-or-any-caller-of-a-published-decision-may-read-an-outcome-envelope
 	 */
-	#[\Override]
+	#[Override]
 	public function isAuthorizedToReadOutcome(string $decisionId, string $callerUid): bool {
 		return ($this->resolveOutcomeReadAccess(
 			decisionId: $decisionId,
@@ -154,7 +156,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveOutcomeReadAccess(string $decisionId, string $callerUid): string {
 		if ($decisionId === '' || $callerUid === '') {
 			return self::READ_DENIED;
@@ -178,6 +180,18 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 			return self::READ_ALLOWED;
 		}
 
+		return $this->readAccessOf(decision: $decision, callerUid: $callerUid);
+	}//end resolveOutcomeReadAccess()
+
+	/**
+	 * Read access to a found decision: its raising consumer, or anyone when it is published.
+	 *
+	 * @param array<string,mixed> $decision  The decision.
+	 * @param string              $callerUid The caller.
+	 *
+	 * @return string self::READ_ALLOWED or self::READ_DENIED
+	 */
+	private function readAccessOf(array $decision, string $callerUid): string {
 		// (a) The raising consumer.
 		if ($this->isDecisionOwner(decision: $decision, callerUid: $callerUid) === true) {
 			return self::READ_ALLOWED;
@@ -189,7 +203,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 		}
 
 		return self::READ_DENIED;
-	}//end resolveOutcomeReadAccess()
+	}//end readAccessOf()
 
 	/**
 	 * Authorize a WRITE of one Decision's outcome callback (REQ-DCDH-102).
@@ -244,7 +258,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 	 *
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-102-only-the-raising-consumer-or-an-admin-may-attach-an-outcome-callback-to-a-decision
 	 */
-	#[\Override]
+	#[Override]
 	public function isAuthorizedToSubscribe(string $decisionId, string $callerUid): bool {
 		if ($decisionId === '' || $callerUid === '') {
 			return false;
@@ -295,7 +309,7 @@ class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardI
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DecisionIntegrationAuthorizationGuard: could not resolve Decision for the ' . $guard . ' guard; denying',
 				['decisionId' => $decisionId, 'caller' => $callerUid, 'exception' => $e->getMessage()]

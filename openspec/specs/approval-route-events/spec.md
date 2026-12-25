@@ -17,6 +17,8 @@ than creating a second.
 
 #### Scenario: The pair is additive
 
+@e2e exclude a property of the merged register and the seeded route, not of a page; proven by tests/Unit/Settings/ApprovalRouteProvenanceRegisterTest.php (testThePairIsAdditive) (phpunit)
+
 - **GIVEN** the register fragment
 - **WHEN** the register imports
 - **THEN** `ApprovalRoute` has `sourceApp` and `externalReference`
@@ -31,12 +33,16 @@ dispatched instance.
 
 #### Scenario: A command holds a route and answers with its id
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testNoMatchingRowCreatesARoute, testReRunUpdatesTheMatchingRoute: the commanded steps are saved) and tests/Unit/Listener/ApprovalRouteListenersTest.php (testHandledRouteCommandWritesResultSlots: handled, created and routeId) (phpunit)
+
 - **GIVEN** no route for `(dossiq, pr-1)`
 - **WHEN** a producer dispatches `ApprovalRouteRequestedEvent` for it
 - **THEN** an `ApprovalRoute` exists with the commanded steps
 - **AND** the event reports `handled = true`, `created = true` and a non-empty `routeId`
 
 #### Scenario: A repeated command updates rather than duplicating
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testReRunUpdatesTheMatchingRoute: the matching route is saved under its own id, created = false) (phpunit)
 
 - **GIVEN** a handled command for `(dossiq, pr-1)`
 - **WHEN** the identical command is dispatched again
@@ -45,10 +51,14 @@ dispatched instance.
 
 #### Scenario: A route with no steps is refused
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testIncompleteCommandsAreRefused: refused before anything is read or saved) and tests/Unit/Listener/ApprovalRouteListenersTest.php (testFailingRouteCommandThrowsNothing: handled stays false) (phpunit)
+
 - **WHEN** a command carries an empty `steps[]`
 - **THEN** it is refused, nothing is written, and `handled` is false
 
 #### Scenario: A failure leaves the event unhandled and throws nothing
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Listener/ApprovalRouteListenersTest.php (testFailingRouteCommandThrowsNothing) (phpunit)
 
 - **GIVEN** the store rejects the write
 - **WHEN** the event is dispatched
@@ -68,6 +78,7 @@ instantiate the route against it through the EXISTING
 - **AND** the event reports `stageCount = 3`
 
 #### Scenario: Instantiating twice does not double the stages
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: a repeated command while the run is open starts nothing and answers the same stage count) (phpunit)
 
 - **GIVEN** a subject already travelling the route
 - **WHEN** the identical command is dispatched again
@@ -97,17 +108,21 @@ the seam delegates to them.
 - **AND** the event reports `handled = true`, `completed = false`
 
 #### Scenario: The last approval completes the route
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testTheLastStepCompletesTheRouteAndNamesItsOutcome: the action answers completed = true and no step is left open) (phpunit)
 
 - **GIVEN** a subject on the final step
 - **WHEN** an approval is dispatched
 - **THEN** no stage is left active
 - **AND** the event reports `completed = true`
 
+
 #### Scenario: An actor the stage does not name is refused
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: refused and no task is completed) (phpunit)
 
 - **GIVEN** a stage assigned to another person
 - **WHEN** a different actor dispatches an action
 - **THEN** it is refused, no action row is written, no stage changes, and `handled` is false
+
 
 #### Scenario: A return sends the route back through the same engine
 
@@ -140,6 +155,8 @@ subject, and the final outcome.
 - **THEN** an `ApprovalRouteConcludedEvent` is dispatched with `correlationId = abc`
 
 #### Scenario: A non-final action announces nothing
+
+@e2e exclude an event listener with no screen; proven by tests/Unit/Listener/ApprovalRouteListenersTest.php (testNonFinalActionAnnouncesNothing) (phpunit)
 
 - **GIVEN** an approval on step 1 of three
 - **WHEN** it is handled

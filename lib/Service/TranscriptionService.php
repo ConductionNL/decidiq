@@ -27,15 +27,15 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DomainException;
-use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless orchestration service for meeting transcription.
@@ -65,6 +65,13 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	private readonly TranscriptAlignmentService $aligner;
 
 	/**
+	 * The preconditions of an attach and a submit.
+	 *
+	 * @var TranscriptionRequestRules
+	 */
+	private readonly TranscriptionRequestRules $rules;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container (lazy OR + NC providers).
@@ -84,8 +91,9 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		private readonly MeetingFolderService $folderService,
 		FileService $fileService,
 		ObjectServiceInterface $objectService,
-		private readonly ?IL10N $l10n=null,
+		?IL10N $l10n=null,
 	) {
+		$this->rules = new TranscriptionRequestRules(l10n: $l10n);
 		$this->repository = new TranscriptRepository(
 			fileService: $fileService,
 			objectService: $objectService
@@ -93,18 +101,6 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		$this->aligner = new TranscriptAlignmentService(repository: $this->repository);
 
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Whether a SpeechToText provider is available on this instance.
@@ -116,11 +112,11 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isProviderAvailable(): bool {
 		try {
 			$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// The SpeechToText manager itself is unavailable (very old NC / DI
 			// gap): treat as no provider rather than failing the panel.
 			$this->logger->debug(
@@ -132,7 +128,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 
 		try {
 			return $manager->hasProviders();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq TranscriptionService: hasProviders() check failed',
 				['error' => $e->getMessage()]
@@ -153,7 +149,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function listSources(string $meetingId): array {
 		$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
 		return $this->sourceResolver->listSources(meeting: $meeting);
@@ -176,11 +172,10 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 * @return array<string,mixed> The created Transcript object.
 	 *
 	 * @throws MissingObjectException When the meeting cannot be found.
-	 * @throws InvalidArgumentException When source type/path is invalid.
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function attach(
 		string $meetingId,
 		string $sourceType,
@@ -188,17 +183,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 		string $confirmedBy,
 		string $language = '',
 	): array {
-		if (in_array($sourceType, ['talk-recording', 'uploaded-file'], true) === false) {
-			throw new InvalidArgumentException('Invalid source type.', 422);
-		}
-
-		if (trim($sourcePath) === '') {
-			throw new InvalidArgumentException($this->translate(text: 'A source file path is required.'), 422);
-		}
-
-		if (trim($confirmedBy) === '') {
-			throw new InvalidArgumentException($this->translate(text: 'A consent confirmation is required.'), 422);
-		}
+		$this->rules->assertAttachable(sourceType: $sourceType, sourcePath: $sourcePath, confirmedBy: $confirmedBy);
 
 		$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
 
@@ -234,22 +219,14 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 * @return array<string,mixed> The Transcript object (status unchanged at submit).
 	 *
 	 * @throws MissingObjectException When the Transcript cannot be found.
-	 * @throws DomainException When consent is missing (code 422) or no provider (code 503).
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function submit(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
-		$consent = ($transcript['consent'] ?? null);
-		if (is_array($consent) === false || trim((string)($consent['confirmedBy'] ?? '')) === '') {
-			throw new DomainException($this->translate(text: 'Consent is required before a transcription can be requested.'), 422);
-		}
-
-		if ($this->isProviderAvailable() === false) {
-			throw new DomainException($this->translate(text: 'No speech-to-text provider is available on this server.'), 503);
-		}
+		$this->rules->assertSubmittable(transcript: $transcript, providerAvailable: fn (): bool => $this->isProviderAvailable());
 
 		// Preconditions satisfied; the queued TranscriptionJob will move the
 		// status pending → processing → done|failed.
@@ -273,58 +250,126 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function process(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
-
-		$consent = ($transcript['consent'] ?? null);
-		if (is_array($consent) === false || trim((string)($consent['confirmedBy'] ?? '')) === '') {
+		if ($this->hasConsent(transcript: $transcript) === false) {
 			return $this->markFailed(transcript: $transcript, reason: 'Consent missing at processing time.');
 		}
 
-		$transcript['status'] = 'processing';
-		$transcript = $this->repository->saveTranscript(transcript: $transcript);
+		$transcript = $this->repository->saveTranscript(transcript: array_replace($transcript, ['status' => 'processing']));
 
 		try {
-			$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
-			$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
-			$rawText = $manager->transcribeFile($file, null, 'decidesk');
-			$segments = $this->aligner->parseSegments(raw: $rawText);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Decidiq TranscriptionService: transcription failed',
-				['transcriptId' => $transcriptId, 'error' => $e->getMessage()]
-			);
+			$transcription = $this->transcribe(transcript: $transcript);
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq TranscriptionService: transcription failed', ['transcriptId' => $transcriptId, 'error' => $e->getMessage()]);
 			return $this->markFailed(transcript: $transcript, reason: $e->getMessage());
 		}
 
-		// Write the plain-text transcript file into the meeting folder.
-		$transcriptPath = $this->writeTranscriptFile(transcript: $transcript, segments: $segments);
+		return $this->complete(transcript: $transcript, transcription: $transcription);
+	}//end process()
 
-		$providerId = '';
+	/**
+	 * Whether the transcript carries a confirmed recording consent.
+	 *
+	 * @param array<string, mixed> $transcript The transcript
+	 *
+	 * @return bool
+	 */
+	private function hasConsent(array $transcript): bool {
+		$consent = ($transcript['consent'] ?? null);
+
+		return is_array($consent) === true && trim((string)($consent['confirmedBy'] ?? '')) !== '';
+	}//end hasConsent()
+
+	/**
+	 * Transcribe the transcript's source recording into segments.
+	 *
+	 * @param array<string, mixed> $transcript The transcript
+	 *
+	 * @return array{manager: mixed, segments: array<int, array<string, mixed>>}
+	 */
+	private function transcribe(array $transcript): array {
+		$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
+		$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
+		$rawText = $manager->transcribeFile($file, null, 'decidesk');
+
+		return ['manager' => $manager, 'segments' => $this->aligner->parseSegments(raw: $rawText)];
+	}//end transcribe()
+
+	/**
+	 * Store a finished transcription (file, segments, provider) and align it
+	 * to the agenda. Alignment is a derivation over stored data; it runs now
+	 * and on demand.
+	 *
+	 * @param array<string, mixed>                                              $transcript    The transcript
+	 * @param array{manager: mixed, segments: array<int, array<string, mixed>>} $transcription The transcription
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function complete(array $transcript, array $transcription): array {
+		// Write the plain-text transcript file into the meeting folder.
+		$transcriptPath = $this->writeTranscriptFile(transcript: $transcript, segments: $transcription['segments']);
+
+		$transcript = $this->repository->saveTranscript(
+			transcript: array_replace($transcript, $this->doneFields(transcription: $transcription, transcriptPath: $transcriptPath))
+		);
+
+		return $this->align(transcriptId: (string)$this->repository->transcriptId(transcript: $transcript));
+	}//end complete()
+
+	/**
+	 * The fields a finished transcription sets on its transcript.
+	 *
+	 * @param array{manager: mixed, segments: array<int, array<string, mixed>>} $transcription  The transcription
+	 * @param string|null                                                      $transcriptPath The written transcript file, if any
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function doneFields(array $transcription, ?string $transcriptPath): array {
+		return [
+			'status' => 'done',
+			'failureReason' => '',
+			'providerId' => $this->providerIdOf(manager: $transcription['manager']),
+			'segments' => $transcription['segments'],
+			'transcriptFilePath' => ($transcriptPath ?? ''),
+		];
+	}//end doneFields()
+
+	/**
+	 * The name of the first speech-to-text provider, or '' when none answers.
+	 *
+	 * @param mixed $manager The speech-to-text manager
+	 *
+	 * @return string
+	 */
+	private function providerIdOf($manager): string {
 		try {
-			$providers = $manager->getProviders();
-			if (is_array($providers) === true && $providers !== []) {
-				$first = $providers[array_key_first($providers)];
-				if (is_object($first) === true && method_exists($first, 'getName') === true) {
-					$providerId = (string)$first->getName();
-				}
-			}
-		} catch (\Throwable) {
-			$providerId = '';
+			return $this->firstProviderName(providers: $manager->getProviders());
+		} catch (Throwable) {
+			return '';
+		}
+	}//end providerIdOf()
+
+	/**
+	 * The name of the first provider in a list, or ''.
+	 *
+	 * @param mixed $providers The providers the manager reports
+	 *
+	 * @return string
+	 */
+	private function firstProviderName($providers): string {
+		if (is_array($providers) === false || $providers === []) {
+			return '';
 		}
 
-		$transcript['status'] = 'done';
-		$transcript['failureReason'] = '';
-		$transcript['providerId'] = $providerId;
-		$transcript['segments'] = $segments;
-		$transcript['transcriptFilePath'] = ($transcriptPath ?? '');
+		$first = $providers[array_key_first($providers)];
+		if (is_object($first) === true && method_exists($first, 'getName') === true) {
+			return (string)$first->getName();
+		}
 
-		$transcript = $this->repository->saveTranscript(transcript: $transcript);
-
-		// Agenda alignment is a derivation over stored data; run it now and on demand.
-		return $this->align(transcriptId: (string)$this->repository->transcriptId(transcript: $transcript));
-	}//end process()
+		return '';
+	}//end firstProviderName()
 
 	/**
 	 * Parse a provider transcription result into neutral-label segments.
@@ -362,7 +407,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function align(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 		$meetingId = $this->repository->resolveMeetingId(transcript: $transcript);
@@ -414,7 +459,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function setRetentionPolicy(string $bodyId, string $policy, int $days): void {
 		$this->repository->saveRetentionPolicy(bodyId: $bodyId, policy: $policy, days: $days);
 
@@ -454,7 +499,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 
 		try {
 			$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

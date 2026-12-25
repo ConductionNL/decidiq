@@ -21,15 +21,16 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\AccessibilityConsent;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The consent a publish request carries for the accessibility gate.
  *
- * @covers \OCA\Decidiq\Service\AccessibilityConsent
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
  */
+#[CoversClass(\OCA\Decidiq\Service\AccessibilityConsent::class)]
 class AccessibilityConsentTest extends TestCase {
 
 	/**

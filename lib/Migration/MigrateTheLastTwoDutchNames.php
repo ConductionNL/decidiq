@@ -23,13 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -37,7 +34,7 @@ use Throwable;
  *
  * @spec openspec/specs/the-last-two-dutch-names/spec.md
  */
-class MigrateTheLastTwoDutchNames implements IRepairStep {
+class MigrateTheLastTwoDutchNames extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -112,63 +109,17 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 	];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq forward-agenda and delegation records onto schemas named in plain words';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/the-last-two-dutch-names/spec.md#requirement-existing-records-are-carried-across
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 
 	/**
 	 * Copy each schema in dependency order.
@@ -180,7 +131,8 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 	 *
 	 * @spec openspec/specs/the-last-two-dutch-names/spec.md#requirement-existing-records-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		// Source identifier to NEW identifier, across every schema copied so far,
 		// so a step can find the cycle its parent became.
 		$copiedIds = [];
@@ -339,8 +291,7 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 		while ($pending !== []) {
 			$progress = false;
 			foreach ($pending as $id => $row) {
-				$parent = (string)($row['parentAllocation'] ?? '');
-				if ($parent !== '' && isset($pending[$parent]) === true && $parent !== strval($id)) {
+				if ($this->waitsForParent(row: $row, id: $id, pending: $pending) === true) {
 					continue;
 				}
 
@@ -360,6 +311,22 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 	}//end parentsFirst()
 
 	/**
+	 * Whether a row's parent allocation is still waiting to be copied.
+	 *
+	 * @param array<string,mixed>              $row     The row.
+	 * @param int|string                       $id      The row's identifier.
+	 * @param array<int|string,array<mixed>>   $pending The rows not yet ordered.
+	 *
+	 * @return bool True when the parent is another pending row.
+	 */
+	private function waitsForParent(array $row, int|string $id, array $pending): bool {
+		$parent = (string)($row['parentAllocation'] ?? '');
+
+		return $parent !== '' && isset($pending[$parent]) === true && $parent !== strval($id);
+
+	}//end waitsForParent()
+
+	/**
 	 * Copy one row across, resolving and retargeting its references.
 	 *
 	 * @param object               $objectService The OR ObjectService.
@@ -377,7 +344,7 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 				continue;
 			}
 
-			if (isset(self::REFERENCES[$key]) === true && is_string($value) === true && $value !== '') {
+			if ($this->isReference(key: $key, value: $value) === true) {
 				$reference = self::REFERENCES[$key];
 				$payload[$reference['target']] = $this->retarget(
 					objectService: $objectService,
@@ -388,11 +355,9 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 				continue;
 			}
 
-			if ($value === null || $value === '') {
-				continue;
+			if ($value !== null && $value !== '') {
+				$payload[(self::RENAMED_FIELDS[$key] ?? $key)] = $value;
 			}
-
-			$payload[(self::RENAMED_FIELDS[$key] ?? $key)] = $value;
 		}
 
 		$payload[self::ORIGIN_KEY] = $origin;
@@ -400,6 +365,19 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 		return $payload;
 
 	}//end mapRow()
+
+	/**
+	 * Whether a field holds a reference to another retired row.
+	 *
+	 * @param mixed $key   The field name.
+	 * @param mixed $value The field value.
+	 *
+	 * @return bool True for a non-empty string in a reference field.
+	 */
+	private function isReference(mixed $key, mixed $value): bool {
+		return isset(self::REFERENCES[$key]) === true && is_string($value) === true && $value !== '';
+
+	}//end isReference()
 
 	/**
 	 * The identifier a copied row should point at.

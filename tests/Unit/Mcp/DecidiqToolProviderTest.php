@@ -42,6 +42,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -432,6 +433,49 @@ class DecidiqToolProviderTest extends TestCase {
 		self::assertSame('invalid_arguments', $result['error']);
 
 	}//end testInvalidUuidGetMeetingDetailsReturnsInvalidArguments()
+
+	/**
+	 * startMeeting without a meetingUuid returns invalid_arguments naming the
+	 * missing field, and the meeting is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md#requirement-req-dmcp-003-invoketool-dispatch-and-error-envelope
+	 */
+	public function testStartMeetingWithoutMeetingUuidNamesTheMissingField(): void {
+		$this->meetingService->expects(self::never())->method('transition');
+
+		$result = $this->provider->invokeTool('decidesk.startMeeting', []);
+
+		self::assertTrue($result['isError']);
+		self::assertSame('invalid_arguments', $result['error']);
+		self::assertStringContainsString('meetingUuid', $result['message']);
+
+	}//end testStartMeetingWithoutMeetingUuidNamesTheMissingField()
+
+	/**
+	 * A valid startMeeting goes through MeetingService::transition() once and
+	 * writes no OpenRegister object itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md#requirement-req-dmcp-005-startmeeting-state-machine-guard
+	 */
+	public function testStartMeetingDelegatesAndWritesNothingItself(): void {
+		$this->setCurrentUser('alice');
+		$meeting = $this->makeMeeting($this->meetingUuid, 'scheduled', 'alice');
+		$this->mockObjectService(meetingEntity: $this->makeObjectEntityMock($meeting));
+		$this->objectService->expects(self::never())->method('saveObject');
+		$this->objectService->expects(self::never())->method('deleteObject');
+		$this->meetingService->expects(self::once())->method('transition')
+			->with($this->meetingUuid, 'open', 'alice')
+			->willReturn(['success' => true, 'meeting' => $meeting, 'message' => 'Opened.']);
+
+		$result = $this->provider->invokeTool('decidesk.startMeeting', ['meetingUuid' => $this->meetingUuid]);
+
+		self::assertTrue($result['success']);
+
+	}//end testStartMeetingDelegatesAndWritesNothingItself()
 
 	/**
 	 * addActionItem with invalid UUID returns invalid_arguments; service not called.
@@ -987,6 +1031,85 @@ class DecidiqToolProviderTest extends TestCase {
 
 	}//end testAdmin_canStartMeetingAsNonChair()
 
+	/**
+	 * Scenario "Admin can start any meeting": a governance admin who is not the chair starts a
+	 * scheduled meeting through exactly one MeetingService::transition() to the open (in-progress)
+	 * state, under the admin's own uid, and the payload reports success.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	public function testAdminStartsAScheduledMeetingThroughOneTransition(): void {
+		$this->setAdminUser('admin');
+		$meeting = $this->makeMeeting($this->meetingUuid, 'scheduled', 'alice');
+		$this->mockObjectService(meetingEntity: $this->makeObjectEntityMock($meeting));
+		$this->meetingService->expects(self::once())->method('transition')
+			->with($this->meetingUuid, 'open', 'admin')
+			->willReturn(['success' => true, 'meeting' => $meeting, 'message' => 'Opened.']);
+
+		$result = $this->provider->invokeTool('decidesk.startMeeting', ['meetingUuid' => $this->meetingUuid]);
+
+		self::assertTrue($result['success']);
+		self::assertTrue($result['started']);
+
+	}//end testAdminStartsAScheduledMeetingThroughOneTransition()
+
+	/**
+	 * Scenario "Valid UUID with no matching object returns not_found": the whole envelope,
+	 * including the message, for the all-zero uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	public function testAValidUuidWithoutAMeetingAnswersMeetingNotFound(): void {
+		$this->setAdminUser('admin');
+		$this->mockObjectService(meetingEntity: null);
+
+		$result = $this->provider->invokeTool('decidesk.getMeetingDetails', ['meetingUuid' => '00000000-0000-0000-0000-000000000000']);
+
+		self::assertTrue($result['isError']);
+		self::assertSame('not_found', $result['error']);
+		self::assertSame('Meeting not found.', $result['message']);
+
+	}//end testAValidUuidWithoutAMeetingAnswersMeetingNotFound()
+
+	/**
+	 * Scenario "getMeetingDetails sources include sub-objects": 3 agenda items, 1 decision and
+	 * 2 action items give 7 source descriptors, each typed after its own kind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	public function testGetMeetingDetailsNamesEverySubObjectAsASource(): void {
+		$this->setCurrentUser('alice');
+		$this->setParticipant('alice');
+		$meeting = $this->makeMeeting($this->meetingUuid, 'scheduled', 'alice');
+		$this->objectService->method('find')->willReturn($this->makeObjectEntityMock($meeting));
+		$rows = [
+			'agenda-item' => [['uuid' => 'ai-1', 'title' => 'A'], ['uuid' => 'ai-2', 'title' => 'B'], ['uuid' => 'ai-3', 'title' => 'C']],
+			'decision'    => [['uuid' => 'dec-1', 'title' => 'D']],
+			'action-item' => [['uuid' => 'act-1', 'title' => 'E'], ['uuid' => 'act-2', 'title' => 'F']],
+		];
+		$this->objectService->method('findAll')->willReturnCallback(
+			static fn (array $config): array => $rows[$config['filters']['schema'] ?? ''] ?? []
+		);
+
+		$result = $this->provider->invokeTool('decidesk.getMeetingDetails', ['meetingUuid' => $this->meetingUuid]);
+
+		self::assertCount(7, $result['sources']);
+		self::assertSame(
+			['decidesk.actionItem' => 2, 'decidesk.agendaItem' => 3, 'decidesk.decision' => 1, 'decidesk.meeting' => 1],
+			(static function (array $counts): array {
+				ksort($counts);
+				return $counts;
+			})(array_count_values(array_column($result['sources'], 'type')))
+		);
+
+	}//end testGetMeetingDetailsNamesEverySubObjectAsASource()
+
 	// =========================================================================
 	// addActionItem input validation tests
 	// =========================================================================
@@ -1081,10 +1204,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider actionItemScopes
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-004
 	 */
+	#[DataProvider('actionItemScopes')]
 	public function testSignedOut_listOpenActionItems_refusesWithoutQuery(string $scope): void {
 		$this->setCurrentUser('');
 		$this->objectService->expects(self::never())->method('findAll');
@@ -1138,10 +1261,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider meetingTools
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-003
 	 */
+	#[DataProvider('meetingTools')]
 	public function testMeetingLookupThrows_returnsInternalError(string $tool, array $args): void {
 		$this->setCurrentUser('alice');
 		$this->objectService->method('find')->willThrowException(new \RuntimeException('register down at db-7'));
@@ -1173,10 +1296,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider meetingTools
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
+	#[DataProvider('meetingTools')]
 	public function testUnknownMeeting_nonAdmin_answersLikeHiddenMeeting(string $tool, array $args): void {
 		$this->setCurrentUser('carol');
 		$hidden = $this->makeObjectEntityMock($this->makeMeeting($this->meetingUuid, 'scheduled', 'alice', ['bob']));
@@ -1203,10 +1326,10 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider meetingTools
 	 *
 	 * @spec openspec/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
+	#[DataProvider('meetingTools')]
 	public function testUnknownMeeting_signedOut_isForbidden(string $tool, array $args): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->groupManager->expects(self::never())->method('isAdmin');

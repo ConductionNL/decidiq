@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\EngagementServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -95,7 +96,7 @@ class EngagementService implements EngagementServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.1
 	 */
-	#[\Override]
+	#[Override]
 	public function captureEngagement(
 		string $meetingId,
 		string $participant,
@@ -309,7 +310,7 @@ class EngagementService implements EngagementServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.1
 	 */
-	#[\Override]
+	#[Override]
 	public function findEngagementForMeeting(string $meetingId): array {
 		try {
 			$results = $this->queryEngagement(query: ['filters' => ['meeting' => $meetingId], 'limit' => 500, 'offset' => 0]);

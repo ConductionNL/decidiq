@@ -33,24 +33,27 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The digital Commissie Ruimte of 16 April gets a Teams meeting through the
  * organisation's Microsoft 365 connection in integriq.
  *
- * @covers \OCA\Decidiq\Service\TeamsMeetingService
  *
  * @spec openspec/changes/archive/2026-11-24-platform-microsoft-365-calendar-and-teams/specs/microsoft-365-work/spec.md#requirement-req-m365-004-a-digital-or-hybrid-meeting-can-carry-a-teams-meeting
- *
- * @uses \OCA\Decidiq\Service\SigningAnswer
- * @uses \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Exception\TeamsMeetingRefusedException
- * @uses \OCA\Decidiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Decidiq\Service\TeamsMeetingService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Exception\TeamsMeetingRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(RegisterOptions::class)]
 final class TeamsMeetingServiceTest extends TestCase {
 	/**
 	 * When the griffier creates the Teams meeting.

@@ -70,18 +70,55 @@ class MotionAdviceGuard {
 	 *
 	 * @param array<string, mixed> $row The raw citizen vote being created.
 	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string|null $actingUid The signed-in user writing the vote, null without a session.
-	 * @param bool $actingIsAdmin Whether that user is a Nextcloud admin.
+	 * @param string|null $boundVoter The voter the signed-in writer must be: their uid for a resident, null for an
+	 *                                admin (paper votes entered for a resident) or a write without a session.
 	 *
 	 * @return string|null The refusal, or null when the vote is accepted.
 	 *
 	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
 	 */
-	public function refusal(array $row, object $objectService, ?string $actingUid=null, bool $actingIsAdmin=false): ?string {
+	public function refusal(array $row, object $objectService, ?string $boundVoter=null): ?string {
+		$refusal = $this->shapeRefusal(row: $row, boundVoter: $boundVoter);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$vote = [
+			'motionId' => self::scalar(row: $row, field: 'motionId'),
+			'voterId' => self::scalar(row: $row, field: 'voterId'),
+		];
+		if ($this->votedBefore(objectService: $objectService, vote: $vote) === true) {
+			return 'You have already given your advice on this motion';
+		}
+
+		return null;
+	}//end refusal()
+
+	/**
+	 * The refusal the vote earns on its own fields, or null.
+	 *
+	 * @param array<string, mixed> $row        The raw citizen vote being created.
+	 * @param string|null          $boundVoter The voter the signed-in writer must be, or null when unbound.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function shapeRefusal(array $row, ?string $boundVoter): ?string {
 		if (in_array($row['voteValue'] ?? null, self::VALUES, true) === false) {
 			return 'Your advice on a motion must be voor, tegen or onthoud';
 		}
 
+		return $this->voterRefusal(row: $row, boundVoter: $boundVoter);
+	}//end shapeRefusal()
+
+	/**
+	 * The refusal the vote earns on its voter, or null.
+	 *
+	 * @param array<string, mixed> $row        The raw citizen vote being created.
+	 * @param string|null          $boundVoter The voter the signed-in writer must be, or null when unbound.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function voterRefusal(array $row, ?string $boundVoter): ?string {
 		$voterId = self::scalar(row: $row, field: 'voterId');
 		if ($voterId === '') {
 			return 'A vote on a motion must name its voter';
@@ -89,37 +126,70 @@ class MotionAdviceGuard {
 
 		// A signed-in resident votes as themself: without this, one account
 		// cast any number of votes by changing voterId, and the one-vote check
-		// below never matched. Admins (paper votes entered for a resident) and
+		// never matched. Admins (paper votes entered for a resident) and
 		// writes without a session (decidiq's own services) are not bound.
-		if ($actingUid !== null && $actingIsAdmin === false && $voterId !== $actingUid) {
+		if (self::isSomeoneElse(voterId: $voterId, boundVoter: $boundVoter) === true) {
 			return 'You can only give your advice on a motion as yourself';
 		}
 
-		$motionId = self::scalar(row: $row, field: 'motionId');
-		$earlier = $objectService->findAll(
+		return null;
+	}//end voterRefusal()
+
+	/**
+	 * Whether a bound writer is casting the vote as somebody else.
+	 *
+	 * @param string      $voterId    The vote's voter.
+	 * @param string|null $boundVoter The voter the writer must be, or null when unbound.
+	 *
+	 * @return bool True when the voter is not the bound one.
+	 */
+	private static function isSomeoneElse(string $voterId, ?string $boundVoter): bool {
+		return $boundVoter !== null && $voterId !== $boundVoter;
+	}//end isSomeoneElse()
+
+	/**
+	 * Whether this voter already advised on this motion.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $vote          Keys: motionId, voterId.
+	 *
+	 * @return bool True when an earlier vote exists.
+	 */
+	private function votedBefore(object $objectService, array $vote): bool {
+		foreach ($this->earlierVotes(objectService: $objectService, vote: $vote) as $entity) {
+			$earlier = self::normalise(row: $entity);
+			if (self::scalar(row: $earlier, field: 'voterId') === $vote['voterId']
+				&& self::scalar(row: $earlier, field: 'motionId') === $vote['motionId']
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end votedBefore()
+
+	/**
+	 * The stored votes of this voter on this motion, read without RBAC.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $vote          Keys: motionId, voterId.
+	 *
+	 * @return iterable<mixed> The stored votes.
+	 */
+	private function earlierVotes(object $objectService, array $vote): iterable {
+		return $objectService->findAll(
 			config: [
 				'filters' => [
 					'register' => self::REGISTER,
 					'schema' => 'citizen-vote',
-					'motionId' => $motionId,
-					'voterId' => $voterId,
+					'motionId' => $vote['motionId'],
+					'voterId' => $vote['voterId'],
 				],
 			],
 			_rbac: false,
 			_multitenancy: false
 		);
-
-		foreach ($earlier as $entity) {
-			$vote = self::normalise(row: $entity);
-			if (self::scalar(row: $vote, field: 'voterId') === $voterId
-				&& self::scalar(row: $vote, field: 'motionId') === $motionId
-			) {
-				return 'You have already given your advice on this motion';
-			}
-		}
-
-		return null;
-	}//end refusal()
+	}//end earlierVotes()
 
 	/**
 	 * Read a field as a trimmed string, or '' when it is absent or not a scalar.

@@ -40,6 +40,7 @@ The system SHALL provide a one-shot, idempotent migration that, for each governa
 - **THEN** each of the three `Comment` objects is set to an archived state and remains queryable for audit
 
 #### Scenario: Migration is idempotent
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateCommentsToTalkLeafTest.php (testRunSkipsAlreadyMigratedComment: a comment already carried across is skipped, nothing is saved or deleted on the next run) (phpunit)
 - **GIVEN** the migration has already run for a given artifact
 - **WHEN** the migration runs again
 - **THEN** no duplicate Talk messages are created and already-archived `Comment` objects are skipped

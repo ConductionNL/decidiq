@@ -24,21 +24,22 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Steps done and skipped, the lifecycle, the membership effects, and who may mark a step.
- *
- * @covers \OCA\Decidiq\Service\OnboardingChecklistService
- * @covers \OCA\Decidiq\Service\OnboardingStepEffects
- * @covers \OCA\Decidiq\Service\OnboardingStepRules
- * @covers \OCA\Decidiq\Controller\OnboardingController
- * @uses   \OCA\Decidiq\Exception\OnboardingStepRefusedException
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\OnboardingChecklistService::class)]
+#[CoversClass(\OCA\Decidiq\Service\OnboardingStepEffects::class)]
+#[CoversClass(\OCA\Decidiq\Service\OnboardingStepRules::class)]
+#[CoversClass(\OCA\Decidiq\Controller\OnboardingController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\OnboardingStepRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class OnboardingChecklistServiceTest extends TestCase {
 
 	/**
@@ -55,10 +56,11 @@ final class OnboardingChecklistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBodyOfReadsTheFieldForTheKind(): void {
-		self::assertSame('body-raad', OnboardingChecklistService::bodyOf(kind: 'onboarding', record: ['targetBody' => 'body-raad', 'body' => 'other']));
-		self::assertSame('body-rvc', OnboardingChecklistService::bodyOf(kind: 'offboarding', record: ['targetBody' => 'other', 'body' => 'body-rvc']));
-		self::assertSame('', OnboardingChecklistService::bodyOf(kind: 'onboarding', record: ['targetBody' => ['id' => 'body-raad']]));
-		self::assertSame('', OnboardingChecklistService::bodyOf(kind: 'offboarding', record: ['targetBody' => 'body-raad']));
+		$checklist = $this->service();
+		self::assertSame('body-raad', $checklist->bodyOf(kind: 'onboarding', record: ['targetBody' => 'body-raad', 'body' => 'other']));
+		self::assertSame('body-rvc', $checklist->bodyOf(kind: 'offboarding', record: ['targetBody' => 'other', 'body' => 'body-rvc']));
+		self::assertSame('', $checklist->bodyOf(kind: 'onboarding', record: ['targetBody' => ['id' => 'body-raad']]));
+		self::assertSame('', $checklist->bodyOf(kind: 'offboarding', record: ['targetBody' => 'body-raad']));
 	}//end testBodyOfReadsTheFieldForTheKind()
 
 	/**

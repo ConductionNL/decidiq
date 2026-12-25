@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Middleware\Support;
 
 use OCA\Decidiq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -28,10 +29,10 @@ use PHPUnit\Framework\TestCase;
  * app, so the app's own API conventions leave them alone; every other path,
  * including a near miss, is the app's own.
  *
- * @covers \OCA\Decidiq\Middleware\Support\StandardProtocolPaths
  *
  * @spec openspec/specs/api-contract/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Middleware\Support\StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

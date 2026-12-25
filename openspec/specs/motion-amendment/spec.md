@@ -193,6 +193,8 @@ Built after the fact (spec written 2026-10-07, matrix row mot-20, #1394): `lib/S
 
 #### Scenario: An adopted amendment replaces its passage
 
+@e2e exclude the server-side motion text; proven by tests/Unit/Service/MotionServiceTest.php (testApplyAmendmentReplacesTheTargetPassage) (phpunit)
+
 - GIVEN the motion "Verlichting fietspaden 2027" with the text "Een krediet van 640.000 euro beschikbaar stellen."
 - AND an amendment with `targetPassage` "640.000 euro" and `proposedText` "735.000 euro"
 - WHEN the amendment's voting round closes as adopted
@@ -287,6 +289,8 @@ When the chair or secretary accepts a pending recommendation, the system SHALL r
 
 #### Scenario: Too late to accept
 
+@e2e exclude a service refusal; proven by tests/Unit/Service/ChangeRecommendationServiceTest.php (testAMotionPastDeliberationRefusesBoth: a motion in voting refuses accept with 409, nothing saved) (phpunit)
+
 - GIVEN a motion whose voting round is open
 - WHEN the chair presses Accept on a pending recommendation
 - THEN the request is refused and the text is unchanged
@@ -307,6 +311,8 @@ When the chair or secretary rejects a pending recommendation, the system SHALL s
 When a recommendation's `targetPassage` no longer occurs in the motion text, the system SHALL show it as "Passage changed" and MUST refuse to accept it, leaving the motion and the recommendation unchanged.
 
 #### Scenario: An amendment changed the lines first
+
+@e2e exclude a service refusal; proven by tests/Unit/Service/ChangeRecommendationServiceTest.php (testAChangedPassageIsRefusedAndNothingIsWritten: refused with 'The passage has changed since this recommendation was made', nothing written) (phpunit)
 
 - GIVEN a pending recommendation on lines 4 to 5
 - AND an adopted amendment that rewrote line 4

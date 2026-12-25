@@ -33,6 +33,7 @@ use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Locates a paper and the meeting it belongs to.
@@ -78,7 +79,7 @@ class PaperLocator {
 			return null;
 		}
 
-		if ($this->recordsPaper(data: $data, fileId: $fileId) === false && self::inObjectFolder(file: $file, objectId: $objectId) === false) {
+		if ($this->belongsTo(data: $data, file: $file, objectId: $objectId, fileId: $fileId) === false) {
 			return null;
 		}
 
@@ -88,6 +89,24 @@ class PaperLocator {
 
 		return ['meeting' => $data, 'agendaItemId' => null, 'file' => $file, 'fileId' => $fileId];
 	}//end locate()
+
+	/**
+	 * Whether the object records the paper or the paper sits in the object's folder.
+	 *
+	 * @param array<string, mixed> $data     The object's data
+	 * @param File                 $file     The paper
+	 * @param string               $objectId The object's id
+	 * @param int                  $fileId   The paper's file id
+	 *
+	 * @return bool
+	 */
+	private function belongsTo(array $data, File $file, string $objectId, int $fileId): bool {
+		if ($this->recordsPaper(data: $data, fileId: $fileId) === true) {
+			return true;
+		}
+
+		return self::inObjectFolder(file: $file, objectId: $objectId) === true;
+	}//end belongsTo()
 
 	/**
 	 * The meeting of an agenda item the caller may read, or an empty meeting.
@@ -112,7 +131,7 @@ class PaperLocator {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: meeting of a paper unreadable; stamping it', ['meetingId' => $meetingId, 'exception' => $e->getMessage()]);
 			return [];
 		}
@@ -167,13 +186,7 @@ class PaperLocator {
 		}
 
 		foreach ($this->mountCache->getMountsForFileId($fileId) as $mount) {
-			try {
-				$file = $this->rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
-			} catch (\Throwable $e) {
-				$this->logger->debug('Decidiq: paper not reachable through a mount', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
-				continue;
-			}
-
+			$file = $this->fileInMount(mount: $mount, fileId: $fileId);
 			if ($file instanceof File) {
 				return $file;
 			}
@@ -181,6 +194,23 @@ class PaperLocator {
 
 		return null;
 	}//end fileById()
+
+	/**
+	 * The file as one mount's user sees it, or null when that mount cannot reach it.
+	 *
+	 * @param object $mount  The cached mount.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return mixed The node, or null.
+	 */
+	private function fileInMount(object $mount, int $fileId): mixed {
+		try {
+			return $this->rootFolder->getUserFolder($mount->getUser()->getUID())->getFirstNodeById($fileId);
+		} catch (Throwable $e) {
+			$this->logger->debug('Decidiq: paper not reachable through a mount', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end fileInMount()
 
 	/**
 	 * Whether the file sits in the object's own folder: OpenRegister keeps
@@ -201,7 +231,7 @@ class PaperLocator {
 
 		try {
 			return strcasecmp($file->getParent()->getName(), trim($objectId)) === 0;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return false;
 		}
 	}//end inObjectFolder()

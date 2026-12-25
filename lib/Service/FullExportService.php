@@ -23,16 +23,17 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
+use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IAppData;
-use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
-use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\ITempManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -73,6 +74,13 @@ class FullExportService implements FullExportServiceInterface {
 	private const JSON_FLAGS = (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 	/**
+	 * The app data folder holding the exports.
+	 *
+	 * @var FullExportStore
+	 */
+	private readonly FullExportStore $store;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister object service.
@@ -87,11 +95,12 @@ class FullExportService implements FullExportServiceInterface {
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ContainerInterface $container,
-		private readonly IAppData $appData,
+		IAppData $appData,
 		private readonly ITempManager $tempManager,
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->store = new FullExportStore(appData: $appData);
 	}//end __construct()
 
 	/**
@@ -101,17 +110,15 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @throws RuntimeException When the archive cannot be written.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SettingsService::shippedRegisterDescriptor() is a pure read of the schemas this app ships.
-	 *
 	 * @return string The export's file name.
 	 */
-	#[\Override]
+	#[Override]
 	public function build(): string {
 		$now  = $this->timeFactory->getDateTime();
 		$name = 'decidiq-export-' . $now->format('Ymd-His') . '.zip';
 		$path = (string)$this->tempManager->getTemporaryFile('.zip');
 		$run  = new FullExportRun(zip: $this->openArchive(path: $path), exportedAt: $now->format(DATE_ATOM));
-		foreach (SettingsService::shippedRegisterDescriptor()['components']['schemas'] as $schema) {
+		foreach ((new RegisterFragmentMerger())->shippedDescriptor()['components']['schemas'] as $schema) {
 			$this->exportSchema(run: $run, schema: $schema);
 		}
 
@@ -120,7 +127,7 @@ class FullExportService implements FullExportServiceInterface {
 			throw new RuntimeException('The export archive could not be written.');
 		}
 
-		$this->keepOnly(name: $name, path: $path);
+		$this->store->keepOnly(name: $name, path: $path);
 		return $name;
 	}//end build()
 
@@ -160,7 +167,7 @@ class FullExportService implements FullExportServiceInterface {
 
 		try {
 			$objects = $this->readAll(slug: $slug);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$run->manifest['skipped'][] = ['schema' => $slug, 'reason' => $e->getMessage()];
 			return;
 		}
@@ -199,28 +206,9 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return array{name:string,size:int,createdAt:string}|null
 	 */
-	#[\Override]
+	#[Override]
 	public function latest(): ?array {
-		$newest = null;
-		foreach ($this->folder()->getDirectoryListing() as $file) {
-			if (preg_match(self::NAME_PATTERN, $file->getName()) !== 1) {
-				continue;
-			}
-
-			if ($newest === null || strcmp($file->getName(), $newest->getName()) > 0) {
-				$newest = $file;
-			}
-		}
-
-		if ($newest === null) {
-			return null;
-		}
-
-		return [
-			'name' => $newest->getName(),
-			'size' => (int)$newest->getSize(),
-			'createdAt' => date(DATE_ATOM, $newest->getMTime()),
-		];
+		return $this->store->latest();
 	}//end latest()
 
 	/**
@@ -230,17 +218,11 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
 	 *
-	 * @throws NotFoundException When the name is not an export or it is gone.
-	 *
 	 * @return ISimpleFile
 	 */
-	#[\Override]
+	#[Override]
 	public function open(string $name): ISimpleFile {
-		if (preg_match(self::NAME_PATTERN, $name) !== 1) {
-			throw new NotFoundException('No such export.');
-		}
-
-		return $this->folder()->getFile($name);
+		return $this->store->open($name);
 	}//end open()
 
 	/**
@@ -256,33 +238,58 @@ class FullExportService implements FullExportServiceInterface {
 		$objects = [];
 		$offset  = 0;
 		do {
-			$page = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => 'decidiq', 'schema' => $slug],
-					'limit' => self::PAGE_SIZE,
-					'offset' => $offset,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-			$rows = ($page['results'] ?? $page);
-			foreach ($rows as $row) {
-				$data = $row;
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$data = $row->jsonSerialize();
-				}
-
-				if (is_array($data) === true) {
-					$objects[] = $data;
-				}
-			}
-
-			$offset  += self::PAGE_SIZE;
-			$pageFull = (count($rows) === self::PAGE_SIZE);
-		} while ($pageFull === true);
+			$rows    = $this->readPage(slug: $slug, offset: $offset);
+			$objects = array_merge($objects, $this->pageData(rows: $rows));
+			$offset += self::PAGE_SIZE;
+			$full    = count($rows) === self::PAGE_SIZE;
+		} while ($full === true);
 
 		return $objects;
 	}//end readAll()
+
+	/**
+	 * The rows of one page as arrays, leaving out what is neither an array nor serialisable.
+	 *
+	 * @param array<mixed> $rows The page's rows.
+	 *
+	 * @return list<array<string,mixed>> The data.
+	 */
+	private function pageData(array $rows): array {
+		$data = [];
+		foreach ($rows as $row) {
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				$data[] = $row;
+			}
+		}
+
+		return $data;
+	}//end pageData()
+
+	/**
+	 * One page of a schema's objects, in system context.
+	 *
+	 * @param string $slug   The schema slug.
+	 * @param int    $offset The page's first row.
+	 *
+	 * @return array<mixed> The rows OpenRegister returned.
+	 */
+	private function readPage(string $slug, int $offset): array {
+		$page = $this->objectService->findAll(
+			config: [
+				'filters' => ['register' => 'decidiq', 'schema' => $slug],
+				'limit' => self::PAGE_SIZE,
+				'offset' => $offset,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return (array)($page['results'] ?? $page);
+	}//end readPage()
 
 	/**
 	 * The properties of a schema that point at another object.
@@ -300,20 +307,35 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			$target = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
-			$format = ($definition['format'] ?? ($definition['items']['format'] ?? null));
-			if (is_string($target) === true && $target !== '') {
-				$relations[(string)$property] = basename($target);
-				continue;
-			}
-
-			if ($format === 'uuid') {
-				$relations[(string)$property] = 'object';
+			$target = $this->relationTarget(definition: $definition);
+			if ($target !== null) {
+				$relations[(string)$property] = $target;
 			}
 		}
 
 		return $relations;
 	}//end relationsOf()
+
+	/**
+	 * The schema a property definition points at: its basename, 'object' for a bare uuid, null for neither.
+	 *
+	 * @param array<string,mixed> $definition The property definition.
+	 *
+	 * @return string|null
+	 */
+	private function relationTarget(array $definition): ?string {
+		$target = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
+		$format = ($definition['format'] ?? ($definition['items']['format'] ?? null));
+		if (is_string($target) === true && $target !== '') {
+			return basename($target);
+		}
+
+		if ($format === 'uuid') {
+			return 'object';
+		}
+
+		return null;
+	}//end relationTarget()
 
 	/**
 	 * Add the files of each object to the archive under files/<schema>/<id>/.
@@ -330,7 +352,7 @@ class FullExportService implements FullExportServiceInterface {
 	private function addFiles(ZipArchive $zip, string $slug, array $objects, array &$manifest): void {
 		try {
 			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$manifest['missingFiles'][] = ['schema' => $slug, 'reason' => 'OpenRegister FileService unavailable'];
 			return;
 		}
@@ -341,59 +363,32 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			try {
-				foreach ((array)$fileService->getFiles($objectId) as $node) {
-					$entry = 'files/' . $slug . '/' . $objectId . '/' . basename((string)$node->getName());
-					$zip->addFromString($entry, (string)$node->getContent());
-					$manifest['files']++;
-				}
-			} catch (\Throwable $e) {
-				$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
-				$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
-			}
+			$this->addObjectFiles(
+				bundle: ['zip' => $zip, 'fileService' => $fileService, 'slug' => $slug, 'objectId' => $objectId],
+				manifest: $manifest
+			);
 		}
 	}//end addFiles()
 
 	/**
-	 * Store the archive, then remove every older export.
+	 * Add the files of one object to the archive; a failure is logged and listed as missing.
 	 *
-	 * @param string $name The new export's name.
-	 * @param string $path The archive on local disk.
-	 *
-	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
+	 * @param array<string,mixed> $bundle   The `zip` (ZipArchive), OpenRegister's `fileService`, the schema `slug` and the `objectId`.
+	 * @param array<string,mixed> $manifest The manifest, counts updated in place.
 	 *
 	 * @return void
 	 */
-	private function keepOnly(string $name, string $path): void {
-		$stream = fopen($path, 'r');
-		if ($stream === false) {
-			throw new RuntimeException('The export archive could not be read back.');
-		}
-
-		$folder = $this->folder();
-		$folder->newFile($name, $stream);
-		fclose($stream);
-
-		// Only after the new export is stored: a failed write keeps the old one.
-		foreach ($folder->getDirectoryListing() as $old) {
-			if ($old->getName() !== $name) {
-				$old->delete();
-			}
-		}
-	}//end keepOnly()
-
-	/**
-	 * The exports folder, created on first use.
-	 *
-	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
-	 *
-	 * @return ISimpleFolder
-	 */
-	private function folder(): ISimpleFolder {
+	private function addObjectFiles(array $bundle, array &$manifest): void {
+		['zip' => $zip, 'fileService' => $fileService, 'slug' => $slug, 'objectId' => $objectId] = $bundle;
 		try {
-			return $this->appData->getFolder(self::FOLDER);
-		} catch (NotFoundException $e) {
-			return $this->appData->newFolder(self::FOLDER);
+			foreach ((array)$fileService->getFiles($objectId) as $node) {
+				$entry = 'files/' . $slug . '/' . $objectId . '/' . basename((string)$node->getName());
+				$zip->addFromString($entry, (string)$node->getContent());
+				$manifest['files']++;
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
+			$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
 		}
-	}//end folder()
+	}//end addObjectFiles()
 }//end class

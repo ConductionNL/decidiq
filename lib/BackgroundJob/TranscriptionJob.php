@@ -28,7 +28,9 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * One-shot queued job that transcribes a single Transcript object.
@@ -69,7 +71,7 @@ class TranscriptionJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$transcriptId = '';
 		if (is_array($argument) === true) {
@@ -83,7 +85,7 @@ class TranscriptionJob extends QueuedJob {
 
 		try {
 			$this->transcriptionService->process(transcriptId: $transcriptId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Process() already marks the Transcript failed for provider errors;
 			// this catch covers infrastructure faults (e.g. OR briefly down) so
 			// the cron worker never crashes on a single bad job.

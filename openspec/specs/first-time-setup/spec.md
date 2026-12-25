@@ -34,6 +34,7 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 - @e2e tests/e2e/spec-coverage/example-set-setup-step.spec.ts
 
 #### Scenario: A failed load leaves the step open
+@e2e exclude A server answer, not a screen; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED: a failing example-set load answers success false and never stores the setup decision) (phpunit)
 
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 
 /**
  * The OpenRegister reads and writes of a written round, as plain arrays.
@@ -97,7 +98,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findAll(string $schema, array $filters): array {
 		$rows   = [];
 		$offset = 0;
@@ -184,6 +185,17 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 			return null;
 		}
 
+		return $this->withId(row: $row);
+	}//end arrayOf()
+
+	/**
+	 * The row with a top-level `id`, taken from `@self` when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function withId(array $row): array {
 		if (isset($row['id']) === false) {
 			$id = $this->idOf(value: ($row['@self'] ?? null));
 			if ($id !== null) {
@@ -192,7 +204,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 		}
 
 		return $row;
-	}//end arrayOf()
+	}//end withId()
 
 	/**
 	 * Whether a row carries every filter value (the store does not trust the backend filter alone).

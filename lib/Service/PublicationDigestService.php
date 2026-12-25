@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -103,7 +104,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
 	 */
-	#[\Override]
+	#[Override]
 	public function run(int $now): int {
 		$events = $this->purgeAndList(now: $now);
 		$sent   = 0;
@@ -145,20 +146,35 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 			return 0;
 		}
 
-		$uid      = (string)($subscription['subscriberUserId'] ?? '');
-		$resident = (string)($subscription['subscriberRef'] ?? '');
-		$sent     = 0;
-		if ($uid !== '' && $this->ownedBySubscriber(subscription: $subscription, uid: $uid) === true) {
-			$sent = $this->sendToMember(uid: $uid, events: $this->readableBy(uid: $uid, events: $matched));
-		} else if ($uid === '' && $resident !== '') {
-			$published = array_values(array_filter($matched, static fn(array $event): bool => ($event['isPublished'] ?? false) === true));
-			$sent      = $this->sendToResident(subjectRef: $resident, events: $published, now: $now);
-		}
-
+		$sent = $this->deliver(subscription: $subscription, matched: $matched, now: $now);
 		$this->stamp(subscription: $subscription, moment: $until);
 
 		return $sent;
 	}//end sendOne()
+
+	/**
+	 * Send the matched events to the member or resident who owns the subscription.
+	 *
+	 * @param array<string, mixed>             $subscription The subscription row
+	 * @param array<int, array<string, mixed>> $matched      The events due in this digest
+	 * @param int                              $now          Current unix time
+	 *
+	 * @return int Number of mails sent
+	 */
+	private function deliver(array $subscription, array $matched, int $now): int {
+		$uid      = (string)($subscription['subscriberUserId'] ?? '');
+		$resident = (string)($subscription['subscriberRef'] ?? '');
+		if ($uid !== '' && $this->ownedBySubscriber(subscription: $subscription, uid: $uid) === true) {
+			return $this->sendToMember(uid: $uid, events: $this->readableBy(uid: $uid, events: $matched));
+		}
+
+		if ($uid === '' && $resident !== '') {
+			$published = array_values(array_filter($matched, static fn(array $event): bool => ($event['isPublished'] ?? false) === true));
+			return $this->sendToResident(subjectRef: $resident, events: $published, now: $now);
+		}
+
+		return 0;
+	}//end deliver()
 
 	/**
 	 * A member's subscription only sends to the account that made it.
@@ -199,17 +215,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 		try {
 			$readable = [];
 			foreach ($events as $event) {
-				try {
-					$found = $this->objectService->find(
-						id: (string)$event['objectId'],
-						options: new ObjectFindOptions(register: 'decidiq', schema: (string)$event['objectType']),
-						_rbac: true
-					);
-				} catch (Throwable) {
-					$found = null;
-				}
-
-				if ($found !== null) {
+				if ($this->isReadable(event: $event) === true) {
 					$readable[] = $event;
 				}
 			}
@@ -219,6 +225,27 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 
 		return $readable;
 	}//end readableBy()
+
+	/**
+	 * Whether the signed-in user can read the object an event is about; an error reads as no.
+	 *
+	 * @param array<string,mixed> $event The event.
+	 *
+	 * @return bool True when the object can be read.
+	 */
+	private function isReadable(array $event): bool {
+		try {
+			$found = $this->objectService->find(
+				id: (string)$event['objectId'],
+				options: new ObjectFindOptions(register: 'decidiq', schema: (string)$event['objectType']),
+				_rbac: true
+			);
+		} catch (Throwable) {
+			return false;
+		}
+
+		return $found !== null;
+	}//end isReadable()
 
 	/**
 	 * One message to a member through his delivery choice.
@@ -377,14 +404,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 	private static function plain(mixed $row): array {
 		$data = $row;
 		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$data = $row->getObject();
-			if (method_exists($row, 'getUuid') === true) {
-				$data['id'] = ($data['id'] ?? $row->getUuid());
-			}
-
-			if (method_exists($row, 'getOwner') === true) {
-				$data['_owner'] = (string)$row->getOwner();
-			}
+			$data = self::entityData(row: $row);
 		}
 
 		if (is_array($data) === false) {
@@ -395,5 +415,25 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 
 		return $data;
 	}//end plain()
+
+	/**
+	 * The data of an entity, with its uuid as id when it has none and its owner as _owner.
+	 *
+	 * @param object $row An entity with getObject().
+	 *
+	 * @return mixed
+	 */
+	private static function entityData(object $row): mixed {
+		$data = $row->getObject();
+		if (method_exists($row, 'getUuid') === true) {
+			$data['id'] = ($data['id'] ?? $row->getUuid());
+		}
+
+		if (method_exists($row, 'getOwner') === true) {
+			$data['_owner'] = (string)$row->getOwner();
+		}
+
+		return $data;
+	}//end entityData()
 
 }//end class

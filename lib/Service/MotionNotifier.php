@@ -36,6 +36,7 @@ use DateTime;
 use OCP\Notification\IManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Best-effort delivery of motion-related Nextcloud notifications.
@@ -63,15 +64,14 @@ class MotionNotifier {
 	 *
 	 * @param string $userId Nextcloud UID of the recipient
 	 * @param string $motionId UUID the notification is about
-	 * @param string $subject Notification subject key
-	 * @param array<string, mixed> $parameters Subject parameters
-	 * @param string $failureLog Warning message prefix logged on failure
+	 * @param array<string, mixed> $message The notification's `subject` key, its `parameters` and the `failureLog` warning prefix logged on failure
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
 	 *
 	 * @return void
 	 */
-	public function notify(string $userId, string $motionId, string $subject, array $parameters, string $failureLog): void {
+	public function notify(string $userId, string $motionId, array $message): void {
+		['subject' => $subject, 'parameters' => $parameters, 'failureLog' => $failureLog] = $message;
 		try {
 			$manager = $this->container->get(IManager::class);
 			$notification = $manager->createNotification();
@@ -81,7 +81,7 @@ class MotionNotifier {
 				->setObject('motion', $motionId)
 				->setSubject($subject, $parameters);
 			$manager->notify($notification);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: $failureLog . $e->getMessage(),
 				context: ['exception' => $e]

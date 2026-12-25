@@ -510,6 +510,41 @@ class AgendaServiceTest extends TestCase {
 
 	}//end testReorderItemsAssignsSequentialNumbers()
 
+	/**
+	 * Moving the third item of four to the front renumbers all four contiguously.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-agenda/spec.md#requirement-req-mta-003-reorder-agenda-items
+	 */
+	public function testMovingTheThirdItemToTheFrontRenumbersTheOthers(): void {
+		$this->objectService
+			->method('findAll')
+			->willReturn(
+				[
+					$this->entity(['id' => 'item-a']),
+					$this->entity(['id' => 'item-b']),
+					$this->entity(['id' => 'item-c']),
+					$this->entity(['id' => 'item-d']),
+				]
+			);
+
+		$patches = $this->capturePatches();
+
+		$this->service->reorderItems('meeting-uuid-1', ['item-c', 'item-a', 'item-b', 'item-d']);
+
+		$this->assertSame(
+			[
+				['id' => 'item-c', 'data' => ['orderNumber' => 1]],
+				['id' => 'item-a', 'data' => ['orderNumber' => 2]],
+				['id' => 'item-b', 'data' => ['orderNumber' => 3]],
+				['id' => 'item-d', 'data' => ['orderNumber' => 4]],
+			],
+			$patches->getArrayCopy()
+		);
+
+	}//end testMovingTheThirdItemToTheFrontRenumbersTheOthers()
+
 	// -----------------------------------------------------------------------
 	// agenda publication state and change notices (#1396)
 	// -----------------------------------------------------------------------

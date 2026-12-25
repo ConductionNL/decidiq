@@ -25,15 +25,15 @@ namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 use OCA\Decidiq\BackgroundJob\ConnectionReportJob;
 use OCA\Decidiq\Service\ConnectionReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
 /**
  * Unit tests for ConnectionReportJob.
- *
- * @covers \OCA\Decidiq\BackgroundJob\ConnectionReportJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\ConnectionReportJob::class)]
 class ConnectionReportJobTest extends TestCase {
 
 	/**
@@ -45,11 +45,11 @@ class ConnectionReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobReportsOncePerRunOnADailyInterval(): void {
-		$reporter = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reporter = $this->createMock(type: ConnectionReportService::class);
 		$reporter->expects($this->once())->method('reportBindings');
 
 		$job = new ConnectionReportJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			reporter: $reporter,
 		);
 

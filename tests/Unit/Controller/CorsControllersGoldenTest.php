@@ -44,6 +44,7 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,18 +52,25 @@ use ReflectionProperty;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Controller\ApiObjects;
+use OCA\Decidiq\Controller\OriObjects;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for ApiController, OriController and HealthController.
- *
- * @covers \OCA\Decidiq\Controller\ApiController
- * @covers \OCA\Decidiq\Controller\OriController
- * @uses   \OCA\Decidiq\Controller\CorsJsonController
- * @covers \OCA\Decidiq\Controller\HealthController
- * @uses   \OCA\Decidiq\Service\OriSerializer
- * @uses   \OCA\Decidiq\Service\DateValueParser
- * @uses   \OCA\Decidiq\Service\OriMeetingVisibility
  */
+#[CoversClass(\OCA\Decidiq\Controller\ApiController::class)]
+#[CoversClass(\OCA\Decidiq\Controller\OriController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[CoversClass(\OCA\Decidiq\Controller\HealthController::class)]
+#[UsesClass(\OCA\Decidiq\Service\OriSerializer::class)]
+#[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
+#[UsesClass(\OCA\Decidiq\Service\OriMeetingVisibility::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
+#[CoversClass(ApiObjects::class)]
+#[CoversClass(OriObjects::class)]
+#[UsesClass(RegisterOptions::class)]
 class CorsControllersGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/cors-controllers-golden.json';

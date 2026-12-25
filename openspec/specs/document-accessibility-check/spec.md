@@ -12,12 +12,16 @@ The system SHALL scan uploaded meeting/agenda document attachments of MIME type 
 
 #### Scenario: Untagged scanned PDF fails the scan
 
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAnUntaggedScannedPdfFails) (phpunit)
+
 - GIVEN a secretary uploads a PDF that is a scanned image without a text layer and without a structure tree
 - WHEN the scan runs
 - THEN the resulting status is `fail`
 - AND the findings include `no-text-layer` and `not-tagged`, each with the evidence observed (e.g. "0 extractable characters across 12 pages")
 
 #### Scenario: Well-formed tagged PDF passes
+
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAWellFormedTaggedPdfPasses) (phpunit)
 
 - GIVEN an uploaded PDF with a structure tree, `/Lang` set to `nl`, a document title, and extractable text on every page
 - WHEN the scan runs
@@ -26,12 +30,16 @@ The system SHALL scan uploaded meeting/agenda document attachments of MIME type 
 
 #### Scenario: Malformed PDF yields not-scanned, not a crash
 
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAMalformedPdfIsNotScanned: status not-scanned with a parse-failure finding, no exception) (phpunit)
+
 - GIVEN an uploaded file with a `.pdf` extension whose content the parser cannot read
 - WHEN the scan runs
 - THEN no exception escapes the scan job
 - AND the resulting status is `not-scanned` with a `parse-failure` finding
 
 #### Scenario: Non-PDF attachment gets a basic sanity report only
+
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testANonPdfGetsATypeNoteOnly: not-scanned with only a size/type note saying content checks apply to PDF only) (phpunit)
 
 - GIVEN a secretary uploads a `.docx` attachment
 - WHEN the scan runs
@@ -72,6 +80,8 @@ When an agenda, meeting, or publication payload referencing document attachments
 
 #### Scenario: Override publishes and records the reason
 
+@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testBlockWithAReasonRecordsTheOverride) and tests/Unit/Service/PublicationAccessibilityGateTest.php (testAnOverrideIsRecordedOnThePublicationRecord: actor, reason, time and report references on the record) (phpunit)
+
 - GIVEN enforcement mode `block` and a failing attachment
 - WHEN an authorised user publishes with override reason "Origineel bij leverancier opgevraagd, publicatie wettelijk termijngebonden"
 - THEN the publication proceeds
@@ -92,6 +102,8 @@ When an agenda, meeting, or publication payload referencing document attachments
 - THEN the request is rejected regardless of any UI state
 
 #### Scenario: Mode off preserves current behaviour
+
+@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testOffChangesNothing: no report read, no scan, publication passes) (phpunit)
 
 - GIVEN enforcement mode `off`
 - WHEN an agenda with a failing attachment is published
@@ -116,6 +128,7 @@ Each finding in a scan report SHALL carry remediation guidance describing what i
 The system SHALL provide an aggregate accessibility report per governance body and selectable period, computed declaratively from `AccessibilityScanReport` objects (`x-openregister-aggregations`, ADR-031): counts and percentages of `pass` / `warnings` / `fail` / `not-scanned` documents, and the number of publication overrides in the period. The report SHALL be exportable to CSV so it can support the organisation's toegankelijkheidsverklaring. The report SHALL state that figures derive from a heuristic scan.
 
 #### Scenario: Body report over a quarter
+@e2e exclude the report's figures and export, not a page interaction; proven by tests/vitest/accessibilityReportQuarter.spec.js (40 Q1 documents read as 30/6/3/1 with 75/15/7.5/2.5% and 2 overrides, and the CSV carries the same figures and the disclaimer) (vitest)
 
 - GIVEN a governance body with 40 scanned attachments in Q1 (30 pass, 6 warnings, 3 fail, 1 not-scanned) and 2 recorded overrides
 - WHEN staff open the accessibility report for that body and period

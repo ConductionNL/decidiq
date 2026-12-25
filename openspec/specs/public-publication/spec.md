@@ -202,6 +202,7 @@ Admins SHALL configure, per governance body: the target OpenCatalogi catalog, th
 A member SHALL be able to subscribe on the user settings page, and a resident through the portal, to one or more governance bodies (or all), to the kinds agenda, paper, decision and minutes, with the frequency immediately, daily or weekly. A subscriber SHALL see and remove only their own subscriptions.
 
 #### Scenario: A journalist follows the council
+@e2e exclude the portal page is portaliq's; decidiq's side is the contribution, proven by tests/Unit/Portal/PortalContributionProviderTest.php (testResidentsSubscribeToPublications: a resident creates a publication-subscription with bodies, kinds and frequency; testResidentsListAndStopTheirSubscriptions: citizenSubscriptions lists it under her own subscriberRef) (phpunit)
 - GIVEN a resident signed in on the portal
 - WHEN she subscribes to the municipal council's agendas and decisions, daily
 - THEN her subscription is listed under her subscriptions on the portal
@@ -216,6 +217,8 @@ A member SHALL be able to subscribe on the user settings page, and a resident th
 The app SHALL record an event when an agenda is published or changed, when a paper is added to a meeting whose agenda is published, and when a decision or minutes are published, with the body, the meeting, a one-line summary and whether residents may hear of it.
 
 #### Scenario: A changed agenda
+
+@e2e exclude a recorded event, not a page; proven by tests/Unit/Service/PublicationEventRecorderTest.php (testAChangedAgenda: one agenda event 'Agenda changed: item 4 added' for the meeting and its body) (phpunit)
 - GIVEN the published agenda of the council meeting of 14 October
 - WHEN the griffier adds item 4, Motie vreemd aan de orde
 - THEN an event "Agenda changed: item 4 added" is recorded for that meeting and body
@@ -228,11 +231,13 @@ The app SHALL send each subscriber the events matching their bodies and kinds si
 - GIVEN Pieter subscribes daily and five matching events happened since yesterday's digest
 - WHEN the 07:00 run happens
 - THEN he receives one email listing the five events under their meetings
+@e2e exclude a background job with no screen of its own; proven by tests/Unit/Service/PublicationDigestServiceTest.php (testADailySubscriberGetsOneMessageWithFiveEventsGroupedPerMeeting: nothing before 07:00, then one message with five events under their meetings) (phpunit)
 
 #### Scenario: A paper Pieter may not read
 - GIVEN one of the events is about a paper under a confidentiality restriction Pieter is outside
 - WHEN his digest is sent
 - THEN that event is not in it
+@e2e exclude a background job with no screen of its own; proven by tests/Unit/Service/PublicationDigestServiceTest.php (testAnEventTheMemberMayNotReadIsLeftOut: the confidential paper event is read under his account and left out) (phpunit)
 
 ### Requirement: REQ-PSD-004 Residents subscribe on the portal and receive published news only
 
@@ -242,6 +247,7 @@ For a resident, the app SHALL deliver the digest as a message in the resident's 
 - GIVEN the journalist's daily subscription, one event about an unpublished agenda and two about published decisions
 - WHEN the daily run happens
 - THEN her portal inbox receives one message listing the two decisions
+@e2e exclude a background job with no screen of its own; proven by tests/Unit/Service/PublicationDigestServiceTest.php (testAResidentGetsOneInboxNotificationWithThePublishedEventsOnly: one portal inbox notification holding only the published events, the unpublished agenda left out) (phpunit)
 
 ### Requirement: REQ-THP-001 The griffie gathers a long-running topic in a theme
 
@@ -275,6 +281,8 @@ Publishing a theme SHALL use the existing publication path with the publication 
 A nightly run SHALL republish every active public theme whose timeline changed since its last version. A concluded theme SHALL not be republished.
 
 #### Scenario: A new decision joins the story
+
+@e2e exclude a nightly job, not a page; proven by tests/Unit/Service/ThemeRefreshServiceTest.php (testOnlyAnActivePublicThemeWithAChangedTimelineIsRepublished: the pool theme is republished with the construction decision) (phpunit)
 - GIVEN the council adopted and published the construction decision for the pool
 - WHEN the nightly run passes
 - THEN the published theme's timeline includes the construction decision

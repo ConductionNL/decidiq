@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
+use Override;
 use RuntimeException;
 
 /**
@@ -45,6 +46,13 @@ use RuntimeException;
  * @spec openspec/specs/approval-route-events/spec.md
  */
 class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterface {
+
+	/**
+	 * Who may act on a step and with which outcome.
+	 *
+	 * @var RouteActionRules
+	 */
+	private readonly RouteActionRules $rules;
 
 	/**
 	 * Schema slug of the route template.
@@ -67,6 +75,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		private readonly ?ApprovalFlowGateway $gateway = null,
 		private readonly ?MandateDirectory $mandates = null,
 	) {
+		$this->rules = new RouteActionRules();
 	}//end __construct()
 
 	/**
@@ -84,7 +93,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function holdRoute(
 		string $sourceApp,
 		string $externalReference,
@@ -105,30 +114,13 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		);
 
 		$existing = $this->findRoute(sourceApp: $sourceApp, externalReference: $externalReference);
-		$created = ($existing === null);
+		$saved    = $this->saveRoute(payload: $payload, existing: $existing);
+		$routeId  = $saved['id'];
+		$created  = ($existing === null);
 
-		$stored = $this->store->save(
-			schema: self::SCHEMA_ROUTE,
-			object: $payload,
-			uuid: $this->idOf(row: ($existing ?? [])),
+		$stageCount = $this->startTravel(
+			travel: ['route' => $saved['row'], 'routeId' => $routeId, 'subject' => $subject, 'subjectSchema' => $subjectSchema]
 		);
-
-		$routeId = $this->idOf(row: $stored);
-		if ($routeId === null) {
-			throw new RuntimeException('OpenRegister returned an approval route with no id');
-		}
-
-		$stageCount = 0;
-		if ($subject !== '' && $this->flows !== null) {
-			// On the flow (retire-the-stage-approval-engine 2.1): one run per
-			// travel, and a re-run of the same command while that run is still
-			// open starts nothing, as instantiate() never doubled the stages.
-			$stageCount = $this->travelAsFlow(route: $stored, routeId: $routeId, subject: $subject, subjectSchema: $subjectSchema);
-		} else if ($subject !== '') {
-			// The stage engine that travelled a route without OpenRegister's
-			// flows was retired (retire-the-stage-approval-engine 9.1).
-			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
-		}
 
 		return [
 			'id' => $routeId,
@@ -137,6 +129,66 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		];
 
 	}//end holdRoute()
+
+	/**
+	 * Save the route over the one a re-run resolves to, and read its id.
+	 *
+	 * @param array<string, mixed>      $payload  The route template.
+	 * @param array<string, mixed>|null $existing The route this command held before, if any.
+	 *
+	 * @return array{row: array<string, mixed>, id: string} The stored row and its id.
+	 *
+	 * @throws RuntimeException When OpenRegister returns a route with no id.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private function saveRoute(array $payload, ?array $existing): array {
+		$stored = $this->store->save(
+			schema: self::SCHEMA_ROUTE,
+			object: $payload,
+			uuid: (new ObjectRef())->idOrNull(row: ($existing ?? [])),
+		);
+
+		$routeId = (new ObjectRef())->idOrNull(row: $stored);
+		if ($routeId === null) {
+			throw new RuntimeException('OpenRegister returned an approval route with no id');
+		}
+
+		return ['row' => $stored, 'id' => $routeId];
+	}//end saveRoute()
+
+	/**
+	 * Start the subject travelling the route, when the command names one.
+	 *
+	 * @param array{route: array<string, mixed>, routeId: string, subject: string, subjectSchema: string} $travel The route, its id and the subject.
+	 *
+	 * @return int The number of stages started; 0 without a subject.
+	 *
+	 * @throws RuntimeException When a subject is named but OpenRegister offers no flows.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private function startTravel(array $travel): int {
+		if ($travel['subject'] === '') {
+			return 0;
+		}
+
+		if ($this->flows === null) {
+			// The stage engine that travelled a route without OpenRegister's
+			// flows was retired (retire-the-stage-approval-engine 9.1).
+			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+		}
+
+		// On the flow (retire-the-stage-approval-engine 2.1): one run per
+		// travel, and a re-run of the same command while that run is still
+		// open starts nothing, as instantiate() never doubled the stages.
+		return $this->travelAsFlow(
+			route: $travel['route'],
+			routeId: $travel['routeId'],
+			subject: $travel['subject'],
+			subjectSchema: $travel['subjectSchema']
+		);
+	}//end startTravel()
 
 	/**
 	 * Record one action against a subject already travelling a route.
@@ -149,7 +201,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function recordAction(array $action): array {
 		// A subject on a flow: the action completes its open step task.
 		$open = $this->openRunStepsOf(subject: (string)($action['subject'] ?? ''));
@@ -175,7 +227,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	public function finalOutcomeOf(string $subject): string {
 		$steps = $this->engine->runStepsFor(subject: $subject);
 		if ($steps !== []) {
-			return $this->runOutcomeOf(steps: $steps);
+			return (new ApprovalRunOutcome())->outcomeOf(steps: $steps);
 		}
 
 		$stages = $this->engine->stagesFor(subject: $subject);
@@ -255,63 +307,23 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
 		$mandate    = trim((string)($action['mandate'] ?? ''));
 
-		$step = $open[0];
-		foreach ($open as $candidate) {
-			if (self::names(step: $candidate, actor: $actor) === true
-				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
-			) {
-				$step = $candidate;
-				break;
-			}
-		}
+		$step = $this->stepFor(open: $open, action: $action);
 
 		if ($onBehalfOf !== '' || $mandate !== '') {
 			$this->handToMandatedDelegate(step: $step, actor: $actor, onBehalfOf: $onBehalfOf, mandate: $mandate);
 			$step['assignedPerson'] = $actor;
 		}
 
-		// The seam's rule, as on the old engine: only the person a step names
-		// acts on it (REQ-ARE-004). OpenRegister would also let an administrator
-		// complete somebody else's task, which a producer must not be able to
-		// do in somebody's name. A step for a group or role names no person
-		// here; OpenRegister decides who of them may.
-		$named = (string)($step['assignedPerson'] ?? '') !== '' || ((array)($step['candidates'] ?? [])) !== [];
-		if ($named === true && self::names(step: $step, actor: $actor) === false) {
-			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
-		}
+		$this->rules->assertActsOn(step: $step, actor: $actor);
 
-		// REQ-PRR-001: the verb is one the step's stage type offers, and an
-		// advice carries its text. OpenRegister records the offered outcomes on
-		// the task for its inbox but does not refuse another one, so the seam
-		// refuses it here, before anything is written.
-		$verb    = (string)($action['action'] ?? '');
-		$offered = (array)($step['outcomes'] ?? []);
-		if ($offered !== [] && in_array($verb, $offered, true) === false) {
-			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
-		}
-
-		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED
-			&& trim((string)($action['advice'] ?? '')) === ''
-			&& trim((string)($action['comment'] ?? '')) === ''
-		) {
-			throw new RuntimeException('An advice needs its text.');
-		}
-
-		$answers = [];
-		if ((int)($action['returnToStep'] ?? 0) > 0) {
-			$answers['returnToStep'] = (int)$action['returnToStep'];
-		}
-
-		$comment = (string)($action['comment'] ?? '');
-		if ($comment === '') {
-			$comment = (string)($action['advice'] ?? '');
-		}
+		$verb = (string)($action['action'] ?? '');
+		$this->rules->assertOutcome(step: $step, action: $action);
 
 		$this->gateway?->completeTask(
 			task: (string)$step['task'],
 			outcome: $verb,
-			comment: $comment,
-			answers: $answers,
+			comment: $this->commentOf(action: $action),
+			answers: $this->answersOf(action: $action),
 			actor: $actor
 		);
 
@@ -322,6 +334,62 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 
 		return ['recorded' => true, 'completed' => ($stillOpen === [])];
 	}//end recordOnRun()
+
+	/**
+	 * The comment an action carries; its advice when the comment is empty.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return string The comment.
+	 */
+	private function commentOf(array $action): string {
+		$comment = (string)($action['comment'] ?? '');
+		if ($comment === '') {
+			return (string)($action['advice'] ?? '');
+		}
+
+		return $comment;
+	}//end commentOf()
+
+	/**
+	 * The answers an action hands the completed task: the step it returns to, when it names one.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return array<string, int> The answers.
+	 */
+	private function answersOf(array $action): array {
+		if ((int)($action['returnToStep'] ?? 0) > 0) {
+			return ['returnToStep' => (int)$action['returnToStep']];
+		}
+
+		return [];
+	}//end answersOf()
+
+	/**
+	 * The open step the action is for: the actor's own, or the one waiting on
+	 * the person they sign for; otherwise the first open step.
+	 *
+	 * @param list<array<string, mixed>> $open   The open steps that wait on a person (non-empty).
+	 * @param array<string, mixed>       $action The action, naming its actor and whom they sign for.
+	 *
+	 * @return array<string, mixed> The step.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private function stepFor(array $open, array $action): array {
+		$actor      = (string)($action['actor'] ?? '');
+		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
+		foreach ($open as $candidate) {
+			if ($this->rules->names(step: $candidate, actor: $actor) === true
+				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
+			) {
+				return $candidate;
+			}
+		}
+
+		return $open[0];
+	}//end stepFor()
 
 	/**
 	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).
@@ -352,23 +420,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	}//end handToMandatedDelegate()
 
 	/**
-	 * Whether a step names this person: its assignee or one of its candidate users.
-	 *
-	 * @param array<string, mixed> $step  The open step.
-	 * @param string               $actor The acting user id.
-	 *
-	 * @return bool True when the step names them.
-	 */
-	private static function names(array $step, string $actor): bool {
-		if ($actor === '') {
-			return false;
-		}
-
-		return (string)($step['assignedPerson'] ?? '') === $actor
-			|| in_array($actor, (array)($step['candidates'] ?? []), true);
-	}//end names()
-
-	/**
 	 * The open steps of the subject's approval runs.
 	 *
 	 * @param string $subject The subject's uuid.
@@ -387,36 +438,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			)
 		);
 	}//end openRunStepsOf()
-
-	/**
-	 * The outcome of the subject's newest run: '' while a step is open, else its latest decided step's.
-	 *
-	 * @param list<array<string, mixed>> $steps The subject's run steps, oldest run first.
-	 *
-	 * @return string The outcome.
-	 */
-	private function runOutcomeOf(array $steps): string {
-		$newest  = (string)($steps[(count($steps) - 1)]['run'] ?? '');
-		$outcome = '';
-		$last    = '';
-		foreach ($steps as $step) {
-			if (($step['run'] ?? '') !== $newest) {
-				continue;
-			}
-
-			$status = (string)($step['status'] ?? '');
-			if ($status === 'active') {
-				return '';
-			}
-
-			if ($status !== 'cancelled' && (string)($step['decidedAt'] ?? '') >= $last) {
-				$outcome = $status;
-				$last    = (string)($step['decidedAt'] ?? '');
-			}
-		}
-
-		return $outcome;
-	}//end runOutcomeOf()
 
 	/**
 	 * Build the template object to store.
@@ -452,16 +473,27 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			'externalReference' => $externalReference,
 		];
 
+		return ($payload + $this->optionalTextFields(template: $template));
+	}//end buildTemplate()
+
+	/**
+	 * The template's non-empty optional text fields, trimmed.
+	 *
+	 * @param array<string, mixed> $template The commanded template fields.
+	 *
+	 * @return array<string, string> The fields that carry text.
+	 */
+	private function optionalTextFields(array $template): array {
+		$fields = [];
 		foreach (['subjectType', 'description'] as $key) {
 			$value = trim((string)($template[$key] ?? ''));
 			if ($value !== '') {
-				$payload[$key] = $value;
+				$fields[$key] = $value;
 			}
 		}
 
-		return $payload;
-
-	}//end buildTemplate()
+		return $fields;
+	}//end optionalTextFields()
 
 	/**
 	 * Resolve an existing route by its provenance pair.
@@ -495,22 +527,5 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		return null;
 
 	}//end findRoute()
-
-	/**
-	 * Read an object's id out of either shape OpenRegister returns.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string|null The id, or null when absent.
-	 */
-	private function idOf(array $row): ?string {
-		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
-		if ($id === '') {
-			return null;
-		}
-
-		return $id;
-
-	}//end idOf()
 
 }//end class

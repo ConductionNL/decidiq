@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\PlanningCycleGeneratorInterface;
+use Override;
 
 /**
  * Builds the step payloads of a planning cycle from its template.
@@ -63,7 +64,7 @@ class PlanningCycleGenerator implements PlanningCycleGeneratorInterface {
 	 *
 	 * @spec openspec/specs/planning-cycle/spec.md#requirement-req-pcg-001-a-cycle-made-from-a-template-gets-its-steps
 	 */
-	#[\Override]
+	#[Override]
 	public function stepsFor(string $cycleId, int $year, array $template): array {
 		$steps = [];
 		foreach (array_values((array)($template['steps'] ?? [])) as $index => $templateStep) {

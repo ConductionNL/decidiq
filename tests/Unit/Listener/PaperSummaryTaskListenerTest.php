@@ -38,19 +38,19 @@ use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\IProvider;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToTextSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Decidiq\Listener\PaperSummaryTaskListener
- * @covers \OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
- * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Decidiq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Decidiq\Listener\PaperSummaryTaskListener::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FilesEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 class PaperSummaryTaskListenerTest extends TestCase {
 
 	private const UUID = '7a1d2c3e-0000-4000-8000-000000000119';

@@ -32,6 +32,8 @@ use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\SpeakingRequestServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Service\RegistrationDeadline;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,6 +46,8 @@ use OCP\IRequest;
  * Registration and moderation endpoints for speaking requests.
  */
 class SpeakingRequestController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -62,17 +66,6 @@ class SpeakingRequestController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Register to speak. Registering past the deadline (override) is for the meeting's staff.
 	 *
 	 * @no-admin-idor-exempt Creates a new request and reads no existing object by a
@@ -87,23 +80,36 @@ class SpeakingRequestController extends Controller {
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 20, period: 3600)]
 	public function create(): JSONResponse {
-		$input    = [
+		$input    = $this->registrationInput();
+		$deadline = RegistrationDeadline::Enforced;
+		if (filter_var($this->request->getParam('override', false), FILTER_VALIDATE_BOOLEAN) === true) {
+			$denied = $this->guard->forMeeting(meetingId: (string)$input['meeting']);
+			if ($denied !== null) {
+				return $denied;
+			}
+
+			$deadline = RegistrationDeadline::Waived;
+		}
+
+		return $this->answer(action: fn (): array => $this->requests->register(input: $input, deadline: $deadline), status: Http::STATUS_CREATED);
+	}//end create()
+
+	/**
+	 * The registration fields of the request.
+	 *
+	 * @return array<string, mixed> meeting, agendaItem, governanceBody, topic and contactDetails.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-004-registration-api-enforces-policy-and-closes-at-the-deadline
+	 */
+	private function registrationInput(): array {
+		return [
 			'meeting'        => $this->request->getParam('meeting', ''),
 			'agendaItem'     => $this->request->getParam('agendaItem', ''),
 			'governanceBody' => $this->request->getParam('governanceBody', ''),
 			'topic'          => $this->request->getParam('topic', []),
 			'contactDetails' => $this->request->getParam('contactDetails', []),
 		];
-		$override = filter_var($this->request->getParam('override', false), FILTER_VALIDATE_BOOLEAN);
-		if ($override === true) {
-			$denied = $this->guard->forMeeting(meetingId: (string)$input['meeting']);
-			if ($denied !== null) {
-				return $denied;
-			}
-		}
-
-		return $this->answer(action: fn (): array => $this->requests->register(input: $input, override: $override), status: Http::STATUS_CREATED);
-	}//end create()
+	}//end registrationInput()
 
 	/**
 	 * Approve a request, with an optional speaking time and order.

@@ -40,6 +40,8 @@ use OCP\Files\IRootFolder;
 use OCP\ITempManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -48,17 +50,17 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * @covers \OCA\Decidiq\Service\ExportBundleService
- * @covers \OCA\Decidiq\Service\ExportBundleWriter
- * @uses   \OCA\Decidiq\Service\ExportPdfRun
- * @uses   \OCA\Decidiq\Support\OpenRegisterFiles
- * @covers \OCA\Decidiq\Exception\ExportBundleException
- * @uses   \OCA\Decidiq\Support\FilinqPdf
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses \OCA\Decidiq\Service\ExportRequest
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-002-a-selection-or-a-filtered-set-exports-as-a-zip-of-its-documents
  */
+#[CoversClass(\OCA\Decidiq\Service\ExportBundleService::class)]
+#[CoversClass(\OCA\Decidiq\Service\ExportBundleWriter::class)]
+#[UsesClass(\OCA\Decidiq\Service\ExportPdfRun::class)]
+#[UsesClass(\OCA\Decidiq\Support\OpenRegisterFiles::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ExportBundleException::class)]
+#[UsesClass(\OCA\Decidiq\Support\FilinqPdf::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Service\ExportRequest::class)]
 class ExportBundleServiceTest extends TestCase {
 
 	/**

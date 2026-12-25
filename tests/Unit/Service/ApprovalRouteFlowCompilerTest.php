@@ -23,21 +23,24 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
- * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
- * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
- * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
- * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
- * @uses   \OCA\Decidiq\Service\ApprovalCommitteeStep
- * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
- * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteFlowCompiler::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCapabilities::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowOrder::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalIntakeStep::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalCommitteeStep::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteRefusals::class)]
+#[UsesClass(\OCA\Decidiq\Service\CommitteeMeetingAgenda::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class ApprovalRouteFlowCompilerTest extends TestCase {
 
 	/**
@@ -157,6 +160,29 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 		$this->assertSame(['end-approved'], self::targets($flow, 'route-approved'));
 		$this->assertSame('openregister.trigger-manual', self::node($flow, 'start')['type']);
 	}//end testAFourStepRouteCompilesToFourUserTasksInOrder()
+
+	/**
+	 * Scenario "a four-step route compiles", its second half: each of the four
+	 * user-task nodes lists the outcomes its own step allows (an advisory step
+	 * advises, a decisive one approves; every step can reject or return).
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md
+	 */
+	public function testEachOfTheFourNodesListsTheOutcomesItsStepAllows(): void {
+		$flow = $this->compiler->compile(self::raadscyclus());
+		$this->assertSame(
+			[
+				'step-1-1' => ['advised', 'rejected', 'returned'],
+				'step-2-1' => ['approved', 'rejected', 'returned'],
+				'step-3-1' => ['advised', 'rejected', 'returned'],
+				'step-4-1' => ['approved', 'rejected', 'returned'],
+			],
+			array_combine(
+				self::taskIds($flow),
+				array_map(static fn (string $id): array => self::node($flow, $id)['config']['outcomes'], self::taskIds($flow))
+			)
+		);
+	}//end testEachOfTheFourNodesListsTheOutcomesItsStepAllows()
 
 	/**
 	 * Each node lists the outcomes its step allows: its stage type's granting verb, a rejection and a return (REQ-PRR-001).

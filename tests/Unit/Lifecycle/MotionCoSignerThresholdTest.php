@@ -27,6 +27,8 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,10 +36,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the co-signer threshold and the transition table of MotionLifecycleTransitioner.
- *
- * @covers \OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner
- * @uses \OCA\Decidiq\Lifecycle\DecisionTransitionGuard
  */
+#[CoversClass(\OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner::class)]
+#[UsesClass(\OCA\Decidiq\Lifecycle\DecisionTransitionGuard::class)]
 class MotionCoSignerThresholdTest extends TestCase {
 
 	/**

@@ -28,19 +28,19 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesDocumentServiceInterface;
 use OCA\Decidiq\Support\FilinqPdf;
+use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Generates and persists minutes documents (markdown canonical, Docudesk PDF
@@ -49,6 +49,8 @@ use RuntimeException;
  * @spec openspec/specs/resolution-minutes/spec.md
  */
 class MinutesDocumentService implements MinutesDocumentServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Formats the caller may request.
@@ -101,18 +103,6 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
 	 * Generate a minutes document and persist it into the meeting folder.
 	 *
 	 * Content resolution: the minutes' own `content` when non-empty, otherwise
@@ -137,7 +127,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function generate(string $minutesId, string $format, string $displayName): array {
 		self::requireFormat(format: $format);
 
@@ -212,7 +202,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		$markdown = $this->resolveContent(minutes: $minutes, minutesId: $minutesId);
 		$title = (string)($minutes['title'] ?? 'Minutes');
 		$version = (int)($minutes['version'] ?? 1);
-		$stamp = (new DateTimeImmutable())->format('Y-m-d Hi');
+		$stamp = date('Y-m-d Hi');
 
 		return ['markdown' => $markdown, 'title' => $title, 'baseName' => sprintf('%s v%d %s', $title, $version, $stamp)];
 	}//end documentRequest()
@@ -229,7 +219,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		return [
 			'path' => $document['path'],
 			'format' => $document['format'],
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
+			'generatedAt' => date(DATE_ATOM),
 			'generatedBy' => $displayName,
 			'docudesk' => $document['docudesk'],
 		];
@@ -415,7 +405,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 
 		try {
 			return $this->lookupAgendaItemTitle(agendaItemId: $agendaItemId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: agenda item title lookup failed for document generation',
 				['agendaItemId' => $agendaItemId, 'error' => $e->getMessage()]
@@ -433,7 +423,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 * @return string
 	 */
 	private function lookupAgendaItemTitle(string $agendaItemId): string {
-		$entity = $this->objectService->find(id: $agendaItemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
+		$entity = $this->objectService->find(id: $agendaItemId, options: (new RegisterOptions())->find(schema: 'agenda-item'));
 		if ($entity === null) {
 			return $agendaItemId;
 		}
@@ -573,9 +563,9 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		try {
 			$this->objectService->saveObject(
 				object: $minutes,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'), uuid: $minutesId)
+				options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// The document itself was persisted; a failed bookkeeping write must
 			// not fail the request. Log and continue.
 			$this->logger->warning(

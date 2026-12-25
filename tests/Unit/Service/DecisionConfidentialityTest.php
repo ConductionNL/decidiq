@@ -32,18 +32,23 @@ use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\Decidiq\Tests\Unit\Support\RegisterScopedObjectServiceFake;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\DecisionPublicationFacts;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Confidentiality of a decision lives in confidentiality-restriction objects
@@ -51,23 +56,24 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Both publication paths read them before writing anything: the catalogue
  * publication and the decision's own publish action.
  *
- * @covers \OCA\Decidiq\Service\ConfidentialityRestrictions
- * @covers \OCA\Decidiq\Service\PublicationEligibilityService
- * @covers \OCA\Decidiq\Service\PublicationService
- * @covers \OCA\Decidiq\Service\DecisionPublicationService
- * @uses   \OCA\Decidiq\Service\AgendaPapers
- * @uses   \OCA\Decidiq\Service\LegalRemedyResolver
- * @uses   \OCA\Decidiq\Service\PublicationConfigService
- * @uses   \OCA\Decidiq\Service\PublicationPayloadService
- * @uses   \OCA\Decidiq\Service\PublicationRepository
- * @uses   \OCA\Decidiq\Service\Records\SecurityClassification
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Decidiq\Service\PublicationRun
- * @uses   \OCA\Decidiq\Service\ThemeTimelineBuilder
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-a-decision-under-a-confidentiality-restriction-is-never-published
  */
+#[CoversClass(\OCA\Decidiq\Service\ConfidentialityRestrictions::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationEligibilityService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationService::class)]
+#[CoversClass(\OCA\Decidiq\Service\DecisionPublicationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaPapers::class)]
+#[UsesClass(\OCA\Decidiq\Service\LegalRemedyResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationConfigService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationPayloadService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRepository::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\ThemeTimelineBuilder::class)]
+#[UsesClass(DecisionPublicationFacts::class)]
 class DecisionConfidentialityTest extends TestCase {
 
 	/**
@@ -199,14 +205,13 @@ class DecisionConfidentialityTest extends TestCase {
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => '']);
 
 		return new PublicationService(
-			$logger,
 			$appManager,
 			new PublicationEligibilityService($logger, $objects),
 			new PublicationPayloadService($container, $logger, new PublicationConfigService($appConfig), new AgendaPapers($objects, $container, $logger)),
 			new PublicationConfigService($appConfig),
 			$publisher,
 			$audit,
-			$objects,
+			new PublicationRepository($logger, $objects),
 			eventRecorder: $this->createMock(\OCA\Decidiq\Service\PublicationEventRecorder::class),
 		);
 	}//end catalogue()
@@ -260,10 +265,10 @@ class DecisionConfidentialityTest extends TestCase {
 	 *
 	 * @param string $state The restriction lifecycle
 	 *
-	 * @dataProvider activeStates
 	 *
 	 * @return void
 	 */
+	#[DataProvider('activeStates')]
 	public function testARestrictedDecisionReachesNoPublicSurface(string $state): void {
 		$service = $this->catalogue([self::restriction($state)]);
 
@@ -320,10 +325,10 @@ class DecisionConfidentialityTest extends TestCase {
 	 *
 	 * @param string $state The restriction lifecycle
 	 *
-	 * @dataProvider activeStates
 	 *
 	 * @return void
 	 */
+	#[DataProvider('activeStates')]
 	public function testTheDecisionsOwnPublishActionRefusesARestrictedDecision(string $state): void {
 		[$service, $register] = $this->direct([self::restriction($state)]);
 

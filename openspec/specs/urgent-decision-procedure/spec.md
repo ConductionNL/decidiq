@@ -14,6 +14,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Chair declares a college spoedbesluit
 
+
 - GIVEN a Decision "Noodopvang statushouders" in lifecycle `proposed` for a body whose `urgencyPolicy.allowedTriggerRoles` includes `chair`
 - WHEN the resolved chair declares it urgent with reason "Acute opvangcrisis; eerstvolgende raadsvergadering is pas over drie weken"
 - THEN `isUrgent` is true, `urgencyReason`, `urgencyDeclaredBy`, and `urgencyDeclaredAt` are stored
@@ -22,18 +23,22 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Unauthorised actor is rejected
 
+
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
 - THEN the request is rejected with an authorization error
 - AND `isUrgent` remains false and no audit entry is created
 
 #### Scenario: Body without urgency policy fails closed
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testABodyWithoutAPolicyFailsClosed: 422 naming the unconfigured procedure, nothing saved) and tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testWithoutAPolicyTheProcedureIsUnavailable) (phpunit)
+
 
 - GIVEN a Decision for a body whose process template has no `urgencyPolicy`
 - WHEN any user (including the chair) attempts the urgency declaration
 - THEN the request is rejected indicating the urgent procedure is not configured for this body
 
 #### Scenario: Declaration without justification is rejected
+
 
 - GIVEN an authorised chair on an eligible decision
 - WHEN they submit the urgency declaration with an empty `urgencyReason`
@@ -44,6 +49,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 The system SHALL support scheduling an emergency meeting for an urgent decision by reusing the existing Meeting machinery with `meetingType=extraordinary`: the convocation flow (meeting-management) SHALL permit sending the notice below the body's regular notice period, provided the actual notice is not below the body's `urgencyPolicy.minimumNoticeFloorHours`, and MUST record the deviation on the meeting (`shortenedNotice=true`, the actual notice given, and a deviation reason — see the meeting-management delta). The emergency meeting SHALL run the unchanged meeting lifecycle and quorum rules (meeting-workflow); no quorum rule is relaxed by this capability.
 
 #### Scenario: Emergency meeting convened below the regular notice period
+@e2e exclude a server-side convocation; proven by tests/Unit/Service/AgendaShortenedNoticeTest.php (testTheDeviationIsRecordedWithTheConvocation: members notified, shortenedNotice true, actual notice hours and reason saved with convocationSentAt) and tests/Unit/Service/ShortenedNoticeServiceTest.php (testA72HourNoticeAboveTheFloorIsRecorded); the unchanged quorum rules are proven in the meeting-quorum tests (phpunit)
 
 - GIVEN an urgent Decision for an association board whose regular notice period is 15 days and whose `urgencyPolicy.minimumNoticeFloorHours` is 48
 - WHEN the secretary schedules an `extraordinary` meeting 3 days out and sends the convocation
@@ -51,6 +57,8 @@ The system SHALL support scheduling an emergency meeting for an urgent decision 
 - AND the meeting still enforces its domain's quorum rules when opened
 
 #### Scenario: Notice below the configured floor is rejected
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/ShortenedNoticeServiceTest.php (testANoticeBelowTheFloorIsRefused: the convocation is not sent, naming the 48-hour floor) (phpunit)
+
 
 - GIVEN a body whose `urgencyPolicy.minimumNoticeFloorHours` is 48
 - WHEN the secretary attempts to send an emergency convocation for a meeting starting in 12 hours
@@ -69,6 +77,7 @@ The system SHALL support an expedited written round for an urgent decision by re
 - AND the stage outcome derives from the round result exactly as for a regular written resolution
 
 #### Scenario: Deadline outside the configured bounds is rejected
+
 
 - GIVEN a body whose `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair attempts to open an expedited round with a 1-hour deadline
@@ -94,6 +103,7 @@ When a decision is declared urgent and the body's `urgencyPolicy.ratificationReq
 - AND the decision detail shows where and when ratification is scheduled
 
 #### Scenario: No regular meeting scheduled yet
+@e2e exclude the placement is server-side; proven by tests/Unit/Service/UrgentRatificationServiceTest.php (testWithoutARegularMeetingThePlacementIsPending: no meeting, no agenda item, placementPending true; testAPendingRatificationIsPlacedOnANewRegularMeeting: the item is placed when a regular meeting of the body is created) and tests/vitest/urgencyState.spec.js (reports a pending placement only while ratification is awaited) (phpunit, vitest)
 
 - GIVEN the ratifying body has no future `regular` meeting scheduled
 - WHEN the ratifying stage is appended
@@ -135,6 +145,7 @@ The system SHALL derive `awaitingRatification` on `Decision` declaratively (ADR-
 - AND activating it opens the decision list pre-filtered to `awaitingRatification=true`
 
 #### Scenario: Indicator clears on ratification
+@e2e exclude the indicator is derived data; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage: awaitingRatification is false once the decided ratifying stages equal the ratifying stages) and tests/vitest/urgencyState.spec.js (derives awaiting from the route when the field is absent: a decided ratifying stage gives false) (phpunit, vitest)
 
 - GIVEN an urgent decision whose ratifying stage becomes `decided` with `outcome=adopted`
 - WHEN the list and detail views are reloaded
@@ -166,6 +177,9 @@ The system SHALL record on an urgent decision the date it was first reported to 
 - AND the list line reads "Burgemeester · gemeld aan de raad op 6 okt"
 
 #### Scenario: The agenda item comes later
+
+@e2e exclude a listener rule with no screen of its own; proven by tests/Unit/Listener/RatificationPlacedReportListenerTest.php (testAnEarlierReportDateStays) (phpunit)
+
 - GIVEN a decision reported on 6 October
 - WHEN the ratification agenda item is placed on 15 October
 - THEN the report date stays 6 October
@@ -178,6 +192,9 @@ The system SHALL record on an urgent decision the date it was first reported to 
 - AND a later letter naming it leaves 8 October
 
 #### Scenario: A member without the role
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/UrgentReportServiceTest.php (testAMemberWithoutTheRoleIsRefused: 403, nothing saved) (phpunit)
+
 - GIVEN a council member who may not declare urgency
 - WHEN they call the report action
 - THEN the request is refused and nothing changes

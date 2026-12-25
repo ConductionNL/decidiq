@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCA\OpenRegister\Service\TaskService;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -124,7 +125,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-1.1
 	 */
-	#[\Override]
+	#[Override]
 	public function create(array $item): ?array {
 		try {
 			$ids = $this->resolveIds();
@@ -162,7 +163,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
-	#[\Override]
+	#[Override]
 	public function update(string $uid, array $changes): ?array {
 		try {
 			$located = $this->locate(uid: $uid);
@@ -202,7 +203,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
-	#[\Override]
+	#[Override]
 	public function delete(string $uid): bool {
 		try {
 			$located = $this->locate(uid: $uid);
@@ -230,7 +231,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-011-idempotent-archive-not-delete
 	 */
-	#[\Override]
+	#[Override]
 	public function findByField(string $field, string $value): ?array {
 		if ($value === '') {
 			return null;
@@ -238,14 +239,28 @@ class ActionItemWriter implements ActionItemWriterInterface {
 
 		$result = $this->taskService->getAllUserTasks(limit: 1000);
 		foreach (($result['results'] ?? []) as $task) {
-			$fields = ($task['fields'] ?? []);
-			if (is_array($fields) === true && (string)($fields[$field] ?? '') === $value) {
+			if ($this->holdsField(task: $task, field: $field, value: $value) === true) {
 				return $task;
 			}
 		}
 
 		return null;
 	}//end findByField()
+
+	/**
+	 * Whether a task carries the value in the named field.
+	 *
+	 * @param array<string, mixed> $task  One VTODO task.
+	 * @param string               $field The field name.
+	 * @param string               $value The value to match.
+	 *
+	 * @return bool True when the field equals the value.
+	 */
+	private function holdsField(array $task, string $field, string $value): bool {
+		$fields = ($task['fields'] ?? []);
+
+		return (is_array($fields) === true && (string)($fields[$field] ?? '') === $value);
+	}//end holdsField()
 
 	/**
 	 * Map an action-item payload onto TaskService::createTask `data`.

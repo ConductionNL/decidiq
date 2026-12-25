@@ -184,6 +184,40 @@ class ApprovalRouteCommandOnFlowTest extends TestCase {
 	}
 
 	/**
+	 * A step naming no person and no candidates accepts whoever records the action.
+	 *
+	 * @return void
+	 */
+	public function testAStepNamingNobodyAcceptsAnyActor(): void {
+		$service = $this->service();
+		$this->engine->method('runStepsFor')->willReturn([['run' => 'run-1', 'status' => 'active', 'task' => 't1']]);
+		$this->gateway->expects($this->once())->method('completeTask')->with('t1', 'approved', '', [], 'kees');
+
+		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'kees', 'action' => 'approved']);
+	}//end testAStepNamingNobodyAcceptsAnyActor()
+
+	/**
+	 * An action without a comment hands the task its advice text; a comment wins over it.
+	 *
+	 * @return void
+	 */
+	public function testTheAdviceStandsInForAMissingComment(): void {
+		$service = $this->service();
+		$this->engine->method('runStepsFor')->willReturn([['run' => 'run-1', 'status' => 'active', 'task' => 't1']]);
+		$comments = [];
+		$this->gateway->expects($this->exactly(2))->method('completeTask')->willReturnCallback(
+			static function (string $task, string $outcome, string $comment) use (&$comments): void {
+				$comments[] = $comment;
+			}
+		);
+
+		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'kees', 'action' => 'approved', 'advice' => 'Mits de bijlage wordt aangevuld']);
+		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'kees', 'action' => 'approved', 'comment' => 'Akkoord', 'advice' => 'Mits de bijlage wordt aangevuld']);
+
+		$this->assertSame(['Mits de bijlage wordt aangevuld', 'Akkoord'], $comments);
+	}//end testTheAdviceStandsInForAMissingComment()
+
+	/**
 	 * A verb the step's stage type does not offer, or an advice without text, is refused before OpenRegister is asked.
 	 *
 	 * @return void

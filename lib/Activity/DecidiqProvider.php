@@ -33,6 +33,7 @@ use OCP\Activity\IProvider;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use Override;
 
 /**
  * Parses Decidiq governance events for the Activity stream.
@@ -101,7 +102,7 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function parse($language, IEvent $event, ?IEvent $previousEvent = null) {
 		if ($event->getApp() !== AppIdentity::APP_ID
 			|| $event->getType() !== GovernanceSetting::TYPE_GOVERNANCE

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -48,17 +49,19 @@ use RuntimeException;
 use Stringable;
 use Throwable;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for the agenda notices of AgendaService.
- *
- * @covers \OCA\Decidiq\Service\AgendaService
- * @uses   \OCA\Decidiq\Service\AgendaRules
- * @uses   \OCA\Decidiq\Service\AgendaInvitation
- * @uses   \OCA\Decidiq\Service\AgendaNotices
- * @uses   \OCA\Decidiq\Exception\NotFoundException
- * @uses   \OCA\Decidiq\Service\DateValueParser
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaInvitation::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaNotices::class)]
+#[UsesClass(\OCA\Decidiq\Exception\NotFoundException::class)]
+#[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
+#[UsesClass(RegisterOptions::class)]
 class AgendaNoticesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/agenda-notices-golden.json';

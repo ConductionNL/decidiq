@@ -28,16 +28,17 @@ use OCA\Decidiq\Service\CaseSystemClient;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * The refusals and the failed-download line of the case document service.
- *
- * @covers \OCA\Decidiq\Service\CaseDocumentService
- * @uses   \OCA\Decidiq\Exception\CaseSystemException
  */
+#[CoversClass(\OCA\Decidiq\Service\CaseDocumentService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class CaseDocumentServiceCoverageTest extends TestCase {
 
 	private ObjectServiceInterface $objects;

@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\MeetingRoleGateInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingSeriesServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ProofPackageServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -39,6 +40,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * Controller for meeting lifecycle transitions.
@@ -70,6 +72,7 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-2.1
  */
 class MeetingController extends Controller {
+	use TranslatesText;
 	use GovernanceControllerTrait;
 
 	/**
@@ -98,17 +101,6 @@ class MeetingController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Apply a lifecycle transition to a meeting.
@@ -253,7 +245,7 @@ class MeetingController extends Controller {
 				['message' => $e->getMessage()],
 				Http::STATUS_NOT_FOUND
 			);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(
 				['message' => $e->getMessage()],
 				Http::STATUS_SERVICE_UNAVAILABLE

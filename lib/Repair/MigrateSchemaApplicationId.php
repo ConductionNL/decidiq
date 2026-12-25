@@ -55,6 +55,7 @@ use OCP\DB\Exception;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -105,7 +106,7 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 *  application-id migration. Pointing this at an existing spec would report
 	 *  conformance to a requirement that says nothing about it.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Move Decidiq schemas onto the decidiq application id';
 	}//end getName()
@@ -121,7 +122,7 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 *  application-id migration. Pointing this at an existing spec would report
 	 *  conformance to a requirement that says nothing about it.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$taken = $this->slugsUnderNewAppId();
 		if ($taken === null) {
@@ -135,33 +136,59 @@ class MigrateSchemaApplicationId implements IRepairStep {
 			return;
 		}
 
-		$moved = 0;
-		$refused = 0;
-		foreach ($candidates as $slug) {
-			if (in_array(strtolower($slug), $taken, true) === true) {
-				$refused++;
-				$this->logger->warning(
-					'MigrateSchemaApplicationId: schema slug already exists under the new application id; '
-					. 'refusing to create a duplicate (application, slug) pair. Merge them by hand.',
-					['slug' => $slug, 'old' => self::OLD_APP_ID, 'new' => self::NEW_APP_ID]
-				);
-				continue;
-			}
-
-			if ($this->repoint(slug: $slug) === true) {
-				$moved++;
-			}
-		}
+		$counts = $this->moveAll(candidates: $candidates, taken: $taken);
 
 		$output->info(
 			sprintf(
 				'MigrateSchemaApplicationId: %d schema(s) moved to %s, %d refused as duplicates.',
-				$moved,
+				$counts['moved'],
 				self::NEW_APP_ID,
-				$refused
+				$counts['refused']
 			)
 		);
 	}//end run()
+
+	/**
+	 * Repoint every candidate slug that is not already taken under the new id.
+	 *
+	 * @param array<int, string> $candidates Slugs still on the old application id.
+	 * @param array<int, string> $taken      Lower-cased slugs under the new id.
+	 *
+	 * @return array{moved: int, refused: int} How many moved and how many were refused.
+	 */
+	private function moveAll(array $candidates, array $taken): array {
+		$counts = ['moved' => 0, 'refused' => 0];
+		foreach ($candidates as $slug) {
+			if (in_array(strtolower($slug), $taken, true) === true) {
+				$counts['refused']++;
+				$this->refuseTaken(slug: $slug);
+				continue;
+			}
+
+			if ($this->repoint(slug: $slug) === true) {
+				$counts['moved']++;
+			}
+		}
+
+		return $counts;
+
+	}//end moveAll()
+
+	/**
+	 * Log that a slug is already taken under the new application id.
+	 *
+	 * @param string $slug The schema slug that stays on the old application id.
+	 *
+	 * @return void
+	 */
+	private function refuseTaken(string $slug): void {
+		$this->logger->warning(
+			'MigrateSchemaApplicationId: schema slug already exists under the new application id; '
+			. 'refusing to create a duplicate (application, slug) pair. Merge them by hand.',
+			['slug' => $slug, 'old' => self::OLD_APP_ID, 'new' => self::NEW_APP_ID]
+		);
+
+	}//end refuseTaken()
 
 	/**
 	 * Slugs already claimed under the NEW application id.

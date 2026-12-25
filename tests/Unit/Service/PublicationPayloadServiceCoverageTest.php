@@ -28,19 +28,23 @@ use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Service\DecisionPublicationFacts;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Incoming documents, unknown sources, remedy clauses, meeting types, attendance shapes and
  * agenda item lookups.
  *
- * @covers \OCA\Decidiq\Service\PublicationPayloadService
  *
  * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationPayloadService::class)]
+#[UsesClass(DecisionPublicationFacts::class)]
 class PublicationPayloadServiceCoverageTest extends TestCase {
 
 	/**

@@ -29,8 +29,10 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\DashboardWidgetServiceInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Per-user data resolution for the Nextcloud main dashboard widget.
@@ -72,7 +74,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 	 *
 	 * @return array{pendingVotes:int, nextMeeting:array<string,mixed>|null} Summary
 	 */
-	#[\Override]
+	#[Override]
 	public function getUserSummary(string $userId, int $now): array {
 		if ($userId === '') {
 			return ['pendingVotes' => 0, 'nextMeeting' => null];
@@ -80,7 +82,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: dashboard widget could not resolve ObjectService',
 				['exception' => $e->getMessage()]
@@ -213,21 +215,23 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 	public function resolveNextMeeting(object $objectService, array $participantIds, int $now): ?array {
 		$meetingIds = $this->resolveParticipatedMeetingIds(objectService: $objectService, participantIds: $participantIds);
 
-		$best = null;
-		$bestTime = null;
-		foreach ($this->fetch(objectService: $objectService, schema: 'meeting') as $meeting) {
+		$meetings = $this->fetch(objectService: $objectService, schema: 'meeting');
+		$upcoming = [];
+		foreach ($meetings as $index => $meeting) {
 			$timestamp = $this->upcomingMeetingTime(meeting: $meeting, meetingIds: $meetingIds, now: $now);
-			if ($timestamp === null) {
-				continue;
+			if ($timestamp !== null) {
+				$upcoming[$index] = $timestamp;
 			}
+		}
 
-			if ($bestTime === null || $timestamp < $bestTime) {
-				$bestTime = $timestamp;
-				$best = $meeting;
-			}
-		}//end foreach
+		if ($upcoming === []) {
+			return null;
+		}
 
-		return $best;
+		// A stable sort keeps the first of two meetings at the same time.
+		asort($upcoming);
+
+		return $meetings[array_key_first($upcoming)];
 	}//end resolveNextMeeting()
 
 	/**
@@ -243,22 +247,8 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 	 * @return int|null The meeting's unix timestamp, or null when it does not qualify
 	 */
 	private function upcomingMeetingTime(array $meeting, array $meetingIds, int $now): ?int {
-		if ((string)($meeting['lifecycle'] ?? '') !== 'scheduled') {
-			return null;
-		}
-
-		$scheduled = (string)($meeting['scheduledDate'] ?? '');
-		if ($scheduled === '') {
-			return null;
-		}
-
-		try {
-			$timestamp = (new DateTimeImmutable($scheduled))->getTimestamp();
-		} catch (\Throwable) {
-			return null;
-		}
-
-		if ($timestamp < $now) {
+		$timestamp = $this->scheduledTimestamp(meeting: $meeting);
+		if ($timestamp === null || $timestamp < $now) {
 			return null;
 		}
 
@@ -271,6 +261,30 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 
 		return $timestamp;
 	}//end upcomingMeetingTime()
+
+	/**
+	 * Timestamp of a scheduled meeting's date, or null when it is not scheduled or has no readable date.
+	 *
+	 * @param array<string, mixed> $meeting The meeting payload
+	 *
+	 * @return int|null The unix timestamp, or null
+	 */
+	private function scheduledTimestamp(array $meeting): ?int {
+		if ((string)($meeting['lifecycle'] ?? '') !== 'scheduled') {
+			return null;
+		}
+
+		$scheduled = (string)($meeting['scheduledDate'] ?? '');
+		if ($scheduled === '') {
+			return null;
+		}
+
+		try {
+			return (new DateTimeImmutable($scheduled))->getTimestamp();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end scheduledTimestamp()
 
 	/**
 	 * Participant record ids linked to the current Nextcloud user.
@@ -349,7 +363,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 					'schema' => $schema,
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: dashboard widget findAll failed',
 				['schema' => $schema, 'exception' => $e->getMessage()]

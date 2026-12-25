@@ -27,6 +27,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * One entry per linked object: `{ date, kind, title, objectId }`, oldest first,
@@ -202,13 +203,23 @@ class ThemeTimelineBuilder {
 			return null;
 		}
 
-		$sourceType = 'decision';
-		if ($kind !== 'decision') {
-			$sourceType = 'agenda';
+		return $this->publishedPayload(sourceType: self::sourceTypeOf(kind: $kind), sourceId: $objectId);
+	}//end publicationOf()
+
+	/**
+	 * The source type a published record of this entry kind hangs on.
+	 *
+	 * @param string $kind The entry kind.
+	 *
+	 * @return string
+	 */
+	private static function sourceTypeOf(string $kind): string {
+		if ($kind === 'decision') {
+			return 'decision';
 		}
 
-		return $this->publishedPayload(sourceType: $sourceType, sourceId: $objectId);
-	}//end publicationOf()
+		return 'agenda';
+	}//end sourceTypeOf()
 
 	/**
 	 * The payload of a published record for a source, or null when it has none.
@@ -219,29 +230,73 @@ class ThemeTimelineBuilder {
 	 * @return string|null The payload id.
 	 */
 	private function publishedPayload(string $sourceType, string $sourceId): ?string {
-		try {
-			$this->objectService->setRegister(self::REGISTER);
-			$this->objectService->setSchema('publication-record');
-			$records = $this->objectService->findAll(
-				config: ['filters' => ['sourceObject' => $sourceId, 'sourceType' => $sourceType, 'status' => 'published']],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Decidiq theme timeline: publication records could not be read', ['exception' => $e->getMessage()]);
+		$records = $this->publishedRecords(sourceType: $sourceType, sourceId: $sourceId);
+		if ($records === null) {
 			return null;
 		}
 
 		foreach ($records as $record) {
-			$data = self::dataOf(entity: $record);
-			$payload = (string)($data['payloadObject'] ?? '');
-			if (($data['status'] ?? null) === 'published' && ($data['sourceObject'] ?? null) === $sourceId && $payload !== '') {
+			$payload = self::payloadOf(entity: $record, sourceId: $sourceId);
+			if ($payload !== '') {
 				return $payload;
 			}
 		}
 
 		return null;
 	}//end publishedPayload()
+
+	/**
+	 * The payload id of a record that is published for the source, or '' when it is not.
+	 *
+	 * @param mixed  $entity   The published record.
+	 * @param string $sourceId The source object.
+	 *
+	 * @return string The payload id, or an empty string.
+	 */
+	private static function payloadOf(mixed $entity, string $sourceId): string {
+		$data    = self::dataOf(entity: $entity);
+		$payload = (string)($data['payloadObject'] ?? '');
+		if ($payload !== '' && self::isPublishedFor(data: $data, sourceId: $sourceId) === true) {
+			return $payload;
+		}
+
+		return '';
+	}//end payloadOf()
+
+	/**
+	 * Whether the record data is published and names the source.
+	 *
+	 * @param array<string, mixed> $data     The record's data.
+	 * @param string               $sourceId The source object's id.
+	 *
+	 * @return bool
+	 */
+	private static function isPublishedFor(array $data, string $sourceId): bool {
+		return ($data['status'] ?? null) === 'published' && ($data['sourceObject'] ?? null) === $sourceId;
+	}//end isPublishedFor()
+
+	/**
+	 * The publication records of a source that are marked published, or null when they cannot be read.
+	 *
+	 * @param string $sourceType The source object's type.
+	 * @param string $sourceId   The source object's id.
+	 *
+	 * @return iterable<mixed>|null
+	 */
+	private function publishedRecords(string $sourceType, string $sourceId): ?iterable {
+		try {
+			$this->objectService->setRegister(self::REGISTER);
+			$this->objectService->setSchema('publication-record');
+			return $this->objectService->findAll(
+				config: ['filters' => ['sourceObject' => $sourceId, 'sourceType' => $sourceType, 'status' => 'published']],
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq theme timeline: publication records could not be read', ['exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end publishedRecords()
 
 	/**
 	 * A linked object's data, or null when it cannot be read.
@@ -259,7 +314,7 @@ class ThemeTimelineBuilder {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq theme timeline: a linked object could not be read',
 				['schema' => $schema, 'id' => $id, 'exception' => $e->getMessage()]
@@ -311,24 +366,40 @@ class ThemeTimelineBuilder {
 			return [];
 		}
 
-		if (isset($value['id']) === true) {
-			$value = [$value];
+		return self::idsOfList(items: $value);
+	}//end idsOf()
+
+	/**
+	 * The distinct non-empty ids in a list of links, or in one id-bearing object.
+	 *
+	 * @param array<mixed> $items The list, or a single object carrying an `id`.
+	 *
+	 * @return list<string> The ids.
+	 */
+	private static function idsOfList(array $items): array {
+		if (isset($items['id']) === true) {
+			$items = [$items];
 		}
 
-		$ids = [];
-		foreach ($value as $item) {
-			$id = $item;
-			if (is_array($item) === true) {
-				$id = ($item['id'] ?? $item['uuid'] ?? null);
-			}
-
-			if (is_string($id) === true && $id !== '') {
-				$ids[] = $id;
-			}
-		}
+		$ids = array_filter(array_map(self::candidateId(...), $items), static fn (mixed $id): bool => is_string($id) === true && $id !== '');
 
 		return array_values(array_unique($ids));
-	}//end idsOf()
+	}//end idsOfList()
+
+	/**
+	 * The id one list item names: the item itself, or an object's `id` (else `uuid`).
+	 *
+	 * @param mixed $item The list item.
+	 *
+	 * @return mixed The candidate id, not yet checked.
+	 */
+	private static function candidateId(mixed $item): mixed {
+		if (is_array($item) === true) {
+			return ($item['id'] ?? $item['uuid'] ?? null);
+		}
+
+		return $item;
+	}//end candidateId()
 
 	/**
 	 * An entity's or array's data.

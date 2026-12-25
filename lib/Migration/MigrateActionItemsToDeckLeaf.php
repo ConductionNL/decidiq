@@ -35,6 +35,7 @@ namespace OCA\Decidiq\Migration;
 
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Retired no-op: legacy task/delegation → VTODO migration is a per-user follow-up.
@@ -49,7 +50,7 @@ class MigrateActionItemsToDeckLeaf implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Migrate legacy Decidiq Task/Delegation objects to Deck-leaf VTODO action items (run occ decidiq:migrate-action-items)';
 	}//end getName()
@@ -65,7 +66,7 @@ class MigrateActionItemsToDeckLeaf implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info(
 			'Decidiq action-item migration skipped: action items are a read-only VTODO '

@@ -46,16 +46,25 @@ the valid next states from the current state. The state SHALL be persisted as
 - **THEN** the server returns HTTP 422 with a descriptive error message and the meeting remains `closed`
 
 #### Scenario: Pause an open meeting
+
+@e2e exclude server-side state machine step; proven by tests/Unit/Service/MeetingPauseResumeAdjournTest.php (testPauseAnOpenMeeting, testPauseResumeAndAdjournAreRefusedFromTheWrongState) (phpunit)
+
 - **GIVEN** a meeting in `opened` state
 - **WHEN** the chair sends `POST /api/meetings/{id}/lifecycle` with `{"action": "pause"}`
 - **THEN** the meeting transitions to `paused`
 
 #### Scenario: Resume a paused meeting
+
+@e2e exclude server-side state machine step; proven by tests/Unit/Service/MeetingPauseResumeAdjournTest.php (testResumeAPausedMeeting) (phpunit)
+
 - **GIVEN** a meeting in `paused` state
 - **WHEN** the chair sends `POST /api/meetings/{id}/lifecycle` with `{"action": "resume"}`
 - **THEN** the meeting transitions to `opened`
 
 #### Scenario: Adjourn a meeting
+
+@e2e exclude server-side state machine step; proven by tests/Unit/Service/MeetingPauseResumeAdjournTest.php (testAdjournAMeeting: from opened and from paused) (phpunit)
+
 - **GIVEN** a meeting in `opened` or `paused` state
 - **WHEN** the chair sends `POST /api/meetings/{id}/lifecycle` with `{"action": "adjourn"}`
 - **THEN** the meeting transitions to `adjourned`
@@ -78,6 +87,9 @@ transition attempts SHALL return HTTP 403. Role authorization SHALL be checked o
 backend using `AuthorizationService` — never validated on the frontend alone.
 
 #### Scenario: Non-chair attempts to open meeting
+
+@e2e exclude server-side refusal of the stage endpoint; proven by tests/Unit/Controller/MeetingControllerLifecycleTest.php (testNonChairAttemptsToOpenMeeting: 403, the service is never asked to move the meeting) (phpunit)
+
 - **GIVEN** a meeting in `scheduled` state and an authenticated user with role `member`
 - **WHEN** the user sends `POST /api/meetings/{id}/lifecycle` with `{"action": "open"}`
 - **THEN** the server returns HTTP 403 and the meeting remains `scheduled`
@@ -99,6 +111,9 @@ configured on the GovernanceBody. If quorum is not met, the `open` action SHALL 
 rejected with HTTP 422 and a human-readable message stating the shortfall.
 
 #### Scenario: Open meeting with sufficient quorum
+
+@e2e exclude a server-side lifecycle rule with no screen of its own; proven by tests/Unit/Service/MeetingServiceTest.php (testOpenWithQuorumPresentOpensTheMeeting: quorum required and the guard allows it, the meeting is saved as opened) and tests/Unit/Lifecycle/MeetingTransitionGuardTest.php (testOpenAllowedWhenQuorumMet: open is allowed when the meeting's quorumWith is true) (phpunit)
+
 - **GIVEN** a meeting with `quorumRequired = 10` and 12 attendance records with status `present` or `late`
 - **WHEN** the chair sends `POST /api/meetings/{id}/lifecycle` with `{"action": "open"}`
 - **THEN** the meeting transitions to `opened`
