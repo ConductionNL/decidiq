@@ -477,53 +477,97 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 			);
 
 			foreach (self::SOURCES as $mapping) {
-				$typeId = $this->types->find(
+				$isApplied = $this->applyToType(
 					objectService: $objectService,
-					name: $mapping['typeName'],
-					body: $body
-				);
-				if ($typeId === '') {
-					continue;
-				}
-
-				$patch = $this->configurationPatch(
+					output: $output,
 					config: $config,
-					withThreshold: ($mapping['typeName'] === self::SOURCES['interpellatieverzoek']['typeName'])
+					target: ['body' => $body, 'typeName' => $mapping['typeName']]
 				);
-				if ($patch === []) {
-					continue;
-				}
-
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::TYPE_SCHEMA);
-					// 🔴 A PATCH IS STILL VALIDATED AS A WHOLE OBJECT.
-					// `agenda-item-type` declares `name` required, and sending
-					// the patch alone made OpenRegister refuse the update with
-					// "The required property (name) is missing" — reported
-					// through $output->warning(), which does not fail an
-					// upgrade. The name is the one this run just looked the
-					// type up by, so carrying it changes nothing but the
-					// completeness of the payload.
-					$objectService->saveObject(
-						object: $patch + ['name' => $mapping['typeName']],
-						options: new ObjectSaveOptions(
-							target: new ObjectFindTarget(register: self::REGISTER, schema: self::TYPE_SCHEMA),
-							uuid: $typeId
-						)
-					);
+				if ($isApplied === true) {
 					$applied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to apply a question-hour configuration: ' . $e->getMessage());
 				}
-			}//end foreach
-		}//end foreach
+			}
+		}
 
 		if ($applied > 0) {
 			$output->info('Decidiq question-hour configuration applied to ' . $applied . ' agenda-item types.');
 		}
 
 	}//end applyConfigurations()
+
+	/**
+	 * Apply one configuration to the agenda-item type of one source, when that type exists and the patch is not empty.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param IOutput              $output        Migration output, for the warning on a failed save.
+	 * @param array<string, mixed> $config        The question-hour configuration.
+	 * @param array{body: string, typeName: string} $target The governance body and the name of the agenda-item type.
+	 *
+	 * @return bool Whether the type was patched.
+	 */
+	private function applyToType(object $objectService, IOutput $output, array $config, array $target): bool {
+		$typeId = $this->types->find(
+			objectService: $objectService,
+			name: $target['typeName'],
+			body: $target['body']
+		);
+		if ($typeId === '') {
+			return false;
+		}
+
+		$patch = $this->configurationPatch(
+			config: $config,
+			withThreshold: ($target['typeName'] === self::SOURCES['interpellatieverzoek']['typeName'])
+		);
+		if ($patch === []) {
+			return false;
+		}
+
+		return $this->saveTypePatch(
+			objectService: $objectService,
+			output: $output,
+			typeId: $typeId,
+			object: $patch + ['name' => $target['typeName']]
+		);
+
+	}//end applyToType()
+
+	/**
+	 * Save the configuration patch onto one agenda-item type; a failed save is a warning, not an error.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param IOutput              $output        Migration output, for the warning on a failed save.
+	 * @param string               $typeId        The UUID of the agenda-item type.
+	 * @param array<string, mixed> $object        The patch, with the type's name.
+	 *
+	 * @return bool Whether the save succeeded.
+	 */
+	private function saveTypePatch(object $objectService, IOutput $output, string $typeId, array $object): bool {
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TYPE_SCHEMA);
+			// 🔴 A PATCH IS STILL VALIDATED AS A WHOLE OBJECT.
+			// `agenda-item-type` declares `name` required, and sending
+			// the patch alone made OpenRegister refuse the update with
+			// "The required property (name) is missing" — reported
+			// through $output->warning(), which does not fail an
+			// upgrade. The caller carries the name it looked the type
+			// up by, so the payload changes only in completeness.
+			$objectService->saveObject(
+				object: $object,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: self::REGISTER, schema: self::TYPE_SCHEMA),
+					uuid: $typeId
+				)
+			);
+		} catch (Throwable $e) {
+			$output->warning('Failed to apply a question-hour configuration: ' . $e->getMessage());
+			return false;
+		}
+
+		return true;
+
+	}//end saveTypePatch()
 
 	/**
 	 * The type fields one legacy configuration contributes.
