@@ -109,23 +109,14 @@ class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 				continue;
 			}
 
-			try {
-				$objectService->setRegister(self::REGISTER);
-				$objectService->setSchema(self::TARGET_SCHEMA);
-				$objectService->saveObject(
-					object: $this->mapStatement(body: $bodyRef, source: $source),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
-				);
-				$existingBodies[$bodyRef . '|' . $year] = true;
-				$migrated++;
-			} catch (Throwable $e) {
+			$isSaved = $this->saveStatement(objectService: $objectService, output: $output, body: $bodyRef, source: $source);
+			if ($isSaved === false) {
 				$skipped++;
-				$output->warning('Failed to migrate a kascommissie verklaring: ' . $e->getMessage());
-				$this->logger->warning(
-					'Decidiq: AuditStatement migration failed for one row',
-					['error' => $e->getMessage(), 'governanceBody' => $bodyRef]
-				);
-			}//end try
+				continue;
+			}
+
+			$existingBodies[$bodyRef . '|' . $year] = true;
+			$migrated++;
 		}//end foreach
 
 		$output->info(
@@ -133,6 +124,37 @@ class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Save one audit statement for a kascommissie verklaring; a failed save is a warning, not an error.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param IOutput              $output        Migration output, for the warning on a failed save.
+	 * @param string               $body          The governance body reference.
+	 * @param array<string, mixed> $source        The legacy verklaring.
+	 *
+	 * @return bool Whether the statement was saved.
+	 */
+	private function saveStatement(object $objectService, IOutput $output, string $body, array $source): bool {
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TARGET_SCHEMA);
+			$objectService->saveObject(
+				object: $this->mapStatement(body: $body, source: $source),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+			);
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a kascommissie verklaring: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: AuditStatement migration failed for one row',
+				['error' => $e->getMessage(), 'governanceBody' => $body]
+			);
+			return false;
+		}
+
+		return true;
+
+	}//end saveStatement()
 
 	/**
 	 * A source row's identity: its resolved body and financial year, or null
