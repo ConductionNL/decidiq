@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Sēde ir atcelta.",
         "Absolute majority (more than half of all members)": "Absolūtais vairākums (vairāk nekā puse no visiem locekļiem)",
         "Eligible voters": "Balsstiesīgie locekļi",
-        "Members who could vote when the round opened.": "Locekļi, kuri varēja balsot, kad kārta tika atvērta."
+        "Members who could vote when the round opened.": "Locekļi, kuri varēja balsot, kad kārta tika atvērta.",
+        "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

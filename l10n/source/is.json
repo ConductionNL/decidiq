@@ -5531,7 +5531,8 @@
         "The meeting is cancelled.": "Fundinum hefur verið aflýst.",
         "Absolute majority (more than half of all members)": "Hreinn meirihluti (meira en helmingur allra félaga)",
         "Eligible voters": "Atkvæðisbærir félagar",
-        "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst."
+        "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst.",
+        "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál."
     },
     "plurals": null
 }

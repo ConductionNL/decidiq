@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Az ülést lemondták.",
         "Absolute majority (more than half of all members)": "Abszolút többség (az összes tag több mint fele)",
         "Eligible voters": "Szavazásra jogosultak",
-        "Members who could vote when the round opened.": "Tagok, akik szavazhattak a forduló megnyitásakor."
+        "Members who could vote when the round opened.": "Tagok, akik szavazhattak a forduló megnyitásakor.",
+        "There is already an open voting round for this item.": "Erről a napirendi pontról már folyik nyitott szavazási forduló."
     },
     "nplurals=2; plural=(n != 1);"
 )

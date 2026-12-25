@@ -5448,7 +5448,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Mötet är inställt.",
         "Absolute majority (more than half of all members)": "Absolut majoritet (mer än hälften av alla medlemmar)",
         "Eligible voters": "Röstberättigade",
-        "Members who could vote when the round opened.": "Medlemmar som kunde rösta när omgången öppnades."
+        "Members who could vote when the round opened.": "Medlemmar som kunde rösta när omgången öppnades.",
+        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten."
     },
     "nplurals=2; plural=(n != 1);"
 )

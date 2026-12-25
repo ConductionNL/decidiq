@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Posiedzenie zostało odwołane.",
         "Absolute majority (more than half of all members)": "Większość bezwzględna (ponad połowa wszystkich członków)",
         "Eligible voters": "Uprawnieni do głosowania",
-        "Members who could vote when the round opened.": "Członkowie, którzy mogli głosować w chwili otwarcia rundy."
+        "Members who could vote when the round opened.": "Członkowie, którzy mogli głosować w chwili otwarcia rundy.",
+        "There is already an open voting round for this item.": "Dla tego punktu trwa już otwarte głosowanie."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )
