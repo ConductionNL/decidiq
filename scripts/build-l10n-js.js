@@ -294,15 +294,13 @@ function syncFile(rel, rendered, keys, run) {
 }
 
 /**
- * Bring l10n/<locale>.json (server slice) and l10n/<locale>.js (browser) in
- * line with the source catalogue, or under --check only record them as stale.
+ * Bring the server slice l10n/<locale>.json in line with the source catalogue.
  *
  * @param {string} locale - the locale name
+ * @param {{translations: object}} doc - the source catalogue
  * @param {{id: string, check: boolean, stale: string[], literals: Set<string>}} run - the app id, the mode, the stale list and the server tree's literals
  */
-function syncLocale(locale, run) {
-	const source = readCatalogue(locale)
-	const doc = { ...source, pluralForm: source.pluralForm || pluralFormFor(locale) }
+function syncServerSlice(locale, doc, run) {
 	// Per locale, from that locale's own keys: a catalogue can carry a key
 	// English lacks, and PHP translates it all the same.
 	const backendKeys = new Set(
@@ -315,7 +313,16 @@ function syncLocale(locale, run) {
 		Object.keys(kept).length,
 		run,
 	)
+}
 
+/**
+ * The browser catalogue of a locale: the source's own entries plus the library's.
+ *
+ * @param {string} locale - the locale name
+ * @param {{translations: object}} doc - the source catalogue
+ * @return {object} The catalogue the browser is served.
+ */
+function servedCatalogue(locale, doc) {
 	// The library's strings ride in the app's own catalogue, so Nextcloud
 	// serves only the reader's language and nothing is bundled. The app wins
 	// on a shared key, also where its entry is an identity one that
@@ -324,10 +331,24 @@ function syncLocale(locale, run) {
 	for (const key of Object.keys(doc.translations)) {
 		delete library[key]
 	}
-	const served = {
+	return {
 		...doc,
 		translations: { ...library, ...browserEntries(locale, doc.translations) },
 	}
+}
+
+/**
+ * Bring l10n/<locale>.json (server slice) and l10n/<locale>.js (browser) in
+ * line with the source catalogue, or under --check only record them as stale.
+ *
+ * @param {string} locale - the locale name
+ * @param {{id: string, check: boolean, stale: string[], literals: Set<string>}} run - the app id, the mode, the stale list and the server tree's literals
+ */
+function syncLocale(locale, run) {
+	const source = readCatalogue(locale)
+	const doc = { ...source, pluralForm: source.pluralForm || pluralFormFor(locale) }
+	syncServerSlice(locale, doc, run)
+	const served = servedCatalogue(locale, doc)
 	syncFile(
 		`l10n/${locale}.js`,
 		renderJs(run.id, served),
