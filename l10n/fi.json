@@ -697,7 +697,8 @@
         "Transcript": "Litterointi",
         "Oral question": "Suullinen kysymys",
         "Technical question": "Tekninen kysymys",
-        "Video call: %s": "Videopuhelu: %s"
+        "Video call: %s": "Videopuhelu: %s",
+        "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

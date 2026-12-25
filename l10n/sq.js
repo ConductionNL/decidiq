@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Mbledhja është anuluar.",
         "Absolute majority (more than half of all members)": "Shumicë absolute (më shumë se gjysma e të gjithë anëtarëve)",
         "Eligible voters": "Anëtarë me të drejtë vote",
-        "Members who could vote when the round opened.": "Anëtarë që mund të votonin kur u hap raundi."
+        "Members who could vote when the round opened.": "Anëtarë që mund të votonin kur u hap raundi.",
+        "There is already an open voting round for this item.": "Për këtë pikë ka tashmë një raund votimi të hapur."
     },
     "nplurals=2; plural=(n != 1);"
 )

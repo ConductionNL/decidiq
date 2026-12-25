@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Kokous on peruttu.",
         "Absolute majority (more than half of all members)": "Ehdoton enemmistö (yli puolet kaikista jäsenistä)",
         "Eligible voters": "Äänioikeutetut",
-        "Members who could vote when the round opened.": "Jäsenet, jotka saattoivat äänestää kierroksen avautuessa."
+        "Members who could vote when the round opened.": "Jäsenet, jotka saattoivat äänestää kierroksen avautuessa.",
+        "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros."
     },
     "nplurals=2; plural=(n != 1);"
 )

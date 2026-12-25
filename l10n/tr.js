@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Toplantı iptal edildi.",
         "Absolute majority (more than half of all members)": "Salt çoğunluk (tüm üyelerin yarısından fazlası)",
         "Eligible voters": "Oy kullanma hakkı olan üyeler",
-        "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler."
+        "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler.",
+        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var."
     },
     "nplurals=1; plural=0;"
 )

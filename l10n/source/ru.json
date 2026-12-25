@@ -5557,7 +5557,8 @@
         "The meeting is cancelled.": "Заседание отменено.",
         "Absolute majority (more than half of all members)": "Абсолютное большинство (более половины всех членов)",
         "Eligible voters": "Члены с правом голоса",
-        "Members who could vote when the round opened.": "Члены, которые могли голосовать на момент открытия раунда."
+        "Members who could vote when the round opened.": "Члены, которые могли голосовать на момент открытия раунда.",
+        "There is already an open voting round for this item.": "По этому вопросу уже идёт открытое голосование."
     },
     "plurals": null
 }

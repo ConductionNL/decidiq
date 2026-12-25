@@ -5557,7 +5557,8 @@
         "The meeting is cancelled.": "Sjednica je otkazana.",
         "Absolute majority (more than half of all members)": "Apsolutna većina (više od polovice svih članova)",
         "Eligible voters": "Članovi s pravom glasa",
-        "Members who could vote when the round opened.": "Članovi koji su mogli glasati kada je krug otvoren."
+        "Members who could vote when the round opened.": "Članovi koji su mogli glasati kada je krug otvoren.",
+        "There is already an open voting round for this item.": "Za ovu točku već postoji otvoren krug glasovanja."
     },
     "plurals": null
 }

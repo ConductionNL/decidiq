@@ -5583,7 +5583,8 @@
         "The meeting is cancelled.": "Il-laqgħa ġiet ikkanċellata.",
         "Absolute majority (more than half of all members)": "Maġġoranza assoluta (aktar minn nofs il-membri kollha)",
         "Eligible voters": "Membri intitolati jivvutaw",
-        "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd."
+        "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd.",
+        "There is already an open voting round for this item.": "Diġà hemm rawnd ta' votazzjoni miftuħ għal din il-partita."
     },
     "plurals": null
 }
