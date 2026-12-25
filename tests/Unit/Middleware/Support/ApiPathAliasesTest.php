@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Decidiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Decidiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteFolding::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteOverlap::class)]
 class ApiPathAliasesTest extends TestCase {
 
 	/**
