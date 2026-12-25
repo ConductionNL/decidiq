@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -48,6 +49,8 @@ use Throwable;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ReactionIntakeService implements ReactionIntakeServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Maximum reaction body length in bytes (server-side payload cap).
@@ -75,18 +78,6 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -199,12 +190,11 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * The reaction's id is derived from the source key, so importing the same
 	 * response again finds it and creates nothing.
 	 *
-	 * @param string      $consultationId The consultation UUID.
-	 * @param string      $body           The response text.
-	 * @param string      $sourceKey      A key unique to the response, e.g. `forms:<formId>:<submissionId>`.
-	 * @param string|null $submitter      The Nextcloud UID of a named respondent; null, empty or an
-	 *                                    `anon-` id for an anonymous one (then stored pseudonymously).
-	 * @param int         $submittedAt    When the response was given, epoch seconds (0: now).
+	 * @param string               $consultationId The consultation UUID.
+	 * @param string               $body           The response text.
+	 * @param array<string, mixed> $origin         Where it came from: `sourceKey` (unique to the response, e.g. `forms:<formId>:<submissionId>`),
+	 *                                             `submitter` (the Nextcloud UID of a named respondent; null, empty or an `anon-` id for an
+	 *                                             anonymous one, then stored pseudonymously) and `submittedAt` (epoch seconds, 0: now).
 	 *
 	 * @return array<string, mixed>|null The created reaction, or null when it was imported before.
 	 *
@@ -213,7 +203,8 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
 	 */
-	public function importReaction(string $consultationId, string $body, string $sourceKey, ?string $submitter, int $submittedAt): ?array {
+	public function importReaction(string $consultationId, string $body, array $origin): ?array {
+		['sourceKey' => $sourceKey, 'submitter' => $submitter, 'submittedAt' => $submittedAt] = $origin;
 		$body = $this->validBody(body: $body);
 
 		$objectService = $this->objectService();
@@ -409,43 +400,77 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function incrementConsultationSubmissionCount(array $reaction, mixed $objectService): void {
-		$relations = $reaction['relations'] ?? [];
-		$consultationId = null;
-		foreach ((array)$relations as $rel) {
-			if (is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true) {
-				$consultationId = (string)$rel['id'];
-				break;
-			}
-		}
-
+		$consultationId = $this->consultationIdOf(reaction: $reaction);
 		if ($consultationId === null) {
 			return;
 		}
 
 		try {
-			$consultationEntity = $objectService->find(
-				id: $consultationId,
-				options: (new RegisterOptions())->find(schema: 'public-consultation')
-			);
-			if ($consultationEntity === null) {
-				return;
-			}
-
-			$consultation = $consultationEntity->jsonSerialize();
-			$consultation['submissionCount'] = ((int)($consultation['submissionCount'] ?? 0)) + 1;
-			$objectService->saveObject(
-				object: $consultation,
-				options: (new RegisterOptions())->save(schema: 'public-consultation'),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->bumpSubmissionCount(consultationId: $consultationId, objectService: $objectService);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ReactionIntakeService: could not increment consultation submissionCount: ' . $e->getMessage()
 			);
-		}//end try
+		}
 
 	}//end incrementConsultationSubmissionCount()
+
+	/**
+	 * Resolve the public-consultation id from a reaction's relations.
+	 *
+	 * @param array<string,mixed> $reaction The reaction.
+	 *
+	 * @return string|null The consultation id, or null when none is related.
+	 */
+	private function consultationIdOf(array $reaction): ?string {
+		foreach ((array)($reaction['relations'] ?? []) as $rel) {
+			if (self::isConsultationRelation(rel: $rel) === true) {
+				return (string)$rel['id'];
+			}
+		}
+
+		return null;
+
+	}//end consultationIdOf()
+
+	/**
+	 * Whether a relation entry points at a public consultation.
+	 *
+	 * @param mixed $rel One relation entry.
+	 *
+	 * @return bool
+	 */
+	private static function isConsultationRelation(mixed $rel): bool {
+		return is_array($rel) === true && (($rel['schema'] ?? '') === 'public-consultation') && isset($rel['id']) === true;
+	}//end isConsultationRelation()
+
+	/**
+	 * Add one to a consultation's submissionCount and save it.
+	 *
+	 * @param string $consultationId The consultation id.
+	 * @param mixed  $objectService  The OR object service.
+	 *
+	 * @return void
+	 */
+	private function bumpSubmissionCount(string $consultationId, mixed $objectService): void {
+		$consultationEntity = $objectService->find(
+			id: $consultationId,
+			options: (new RegisterOptions())->find(schema: 'public-consultation')
+		);
+		if ($consultationEntity === null) {
+			return;
+		}
+
+		$consultation = $consultationEntity->jsonSerialize();
+		$consultation['submissionCount'] = ((int)($consultation['submissionCount'] ?? 0)) + 1;
+		$objectService->saveObject(
+			object: $consultation,
+			options: (new RegisterOptions())->save(schema: 'public-consultation'),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+	}//end bumpSubmissionCount()
 
 	/**
 	 * Reject a pending reaction (staff action).

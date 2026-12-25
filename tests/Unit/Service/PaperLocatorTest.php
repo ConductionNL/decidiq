@@ -29,15 +29,15 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Locating a paper file on a meeting or agenda item: reachability, ownership and the meeting.
- *
- * @covers \OCA\Decidiq\Service\PaperLocator
  */
+#[CoversClass(\OCA\Decidiq\Service\PaperLocator::class)]
 class PaperLocatorTest extends TestCase {
 
 	/**

@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\UrgencyPolicyValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An urgency policy that cannot be honoured is refused, naming the fault.
- *
- * @covers \OCA\Decidiq\Service\UrgencyPolicyValidator
  */
+#[CoversClass(\OCA\Decidiq\Service\UrgencyPolicyValidator::class)]
 class UrgencyPolicyValidatorTest extends TestCase {
 
 	/**
@@ -112,5 +112,14 @@ class UrgencyPolicyValidatorTest extends TestCase {
 	public function testANonObjectPolicyIsRefused(): void {
 		self::assertSame(['urgencyPolicy must be an object.'], self::faults('chair'));
 		self::assertSame(['urgencyPolicy must be an object.'], self::faults(['chair']));
+	}
+
+	public function testBoundsAreWholeHoursFromZeroUp(): void {
+		$fault = 'urgencyPolicy.responseDeadlineHours must be {min, max} in whole hours, 0 or more.';
+		self::assertSame([], self::faults(self::policy(['responseDeadlineHours' => ['min' => 0, 'max' => 0]])), 'zero is a whole hour count');
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => ['min' => 1, 'max' => '72']])));
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => ['min' => -1, 'max' => 72]])));
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => ['min' => 1, 'max' => -2]])));
+		self::assertSame([$fault], self::faults(self::policy(['responseDeadlineHours' => 'soon'])));
 	}
 }

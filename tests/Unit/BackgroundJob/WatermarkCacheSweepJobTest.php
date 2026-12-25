@@ -28,15 +28,15 @@ use OCA\Decidiq\BackgroundJob\WatermarkCacheSweepJob;
 use OCA\Decidiq\Service\WatermarkCache;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDateTimeZone;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sweep keeps the instance's today, not UTC's.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Decidiq\BackgroundJob\WatermarkCacheSweepJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\WatermarkCacheSweepJob::class)]
 class WatermarkCacheSweepJobTest extends TestCase {
 
 	/**

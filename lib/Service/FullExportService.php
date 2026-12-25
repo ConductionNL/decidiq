@@ -238,33 +238,58 @@ class FullExportService implements FullExportServiceInterface {
 		$objects = [];
 		$offset  = 0;
 		do {
-			$page = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => 'decidiq', 'schema' => $slug],
-					'limit' => self::PAGE_SIZE,
-					'offset' => $offset,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-			$rows = ($page['results'] ?? $page);
-			foreach ($rows as $row) {
-				$data = $row;
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$data = $row->jsonSerialize();
-				}
-
-				if (is_array($data) === true) {
-					$objects[] = $data;
-				}
-			}
-
-			$offset  += self::PAGE_SIZE;
-			$pageFull = (count($rows) === self::PAGE_SIZE);
-		} while ($pageFull === true);
+			$rows    = $this->readPage(slug: $slug, offset: $offset);
+			$objects = array_merge($objects, $this->pageData(rows: $rows));
+			$offset += self::PAGE_SIZE;
+			$full    = count($rows) === self::PAGE_SIZE;
+		} while ($full === true);
 
 		return $objects;
 	}//end readAll()
+
+	/**
+	 * The rows of one page as arrays, leaving out what is neither an array nor serialisable.
+	 *
+	 * @param array<mixed> $rows The page's rows.
+	 *
+	 * @return list<array<string,mixed>> The data.
+	 */
+	private function pageData(array $rows): array {
+		$data = [];
+		foreach ($rows as $row) {
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				$data[] = $row;
+			}
+		}
+
+		return $data;
+	}//end pageData()
+
+	/**
+	 * One page of a schema's objects, in system context.
+	 *
+	 * @param string $slug   The schema slug.
+	 * @param int    $offset The page's first row.
+	 *
+	 * @return array<mixed> The rows OpenRegister returned.
+	 */
+	private function readPage(string $slug, int $offset): array {
+		$page = $this->objectService->findAll(
+			config: [
+				'filters' => ['register' => 'decidiq', 'schema' => $slug],
+				'limit' => self::PAGE_SIZE,
+				'offset' => $offset,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return (array)($page['results'] ?? $page);
+	}//end readPage()
 
 	/**
 	 * The properties of a schema that point at another object.
@@ -282,20 +307,35 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			$target = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
-			$format = ($definition['format'] ?? ($definition['items']['format'] ?? null));
-			if (is_string($target) === true && $target !== '') {
-				$relations[(string)$property] = basename($target);
-				continue;
-			}
-
-			if ($format === 'uuid') {
-				$relations[(string)$property] = 'object';
+			$target = $this->relationTarget(definition: $definition);
+			if ($target !== null) {
+				$relations[(string)$property] = $target;
 			}
 		}
 
 		return $relations;
 	}//end relationsOf()
+
+	/**
+	 * The schema a property definition points at: its basename, 'object' for a bare uuid, null for neither.
+	 *
+	 * @param array<string,mixed> $definition The property definition.
+	 *
+	 * @return string|null
+	 */
+	private function relationTarget(array $definition): ?string {
+		$target = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
+		$format = ($definition['format'] ?? ($definition['items']['format'] ?? null));
+		if (is_string($target) === true && $target !== '') {
+			return basename($target);
+		}
+
+		if ($format === 'uuid') {
+			return 'object';
+		}
+
+		return null;
+	}//end relationTarget()
 
 	/**
 	 * Add the files of each object to the archive under files/<schema>/<id>/.
@@ -323,16 +363,32 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			try {
-				foreach ((array)$fileService->getFiles($objectId) as $node) {
-					$entry = 'files/' . $slug . '/' . $objectId . '/' . basename((string)$node->getName());
-					$zip->addFromString($entry, (string)$node->getContent());
-					$manifest['files']++;
-				}
-			} catch (Throwable $e) {
-				$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
-				$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
-			}
+			$this->addObjectFiles(
+				bundle: ['zip' => $zip, 'fileService' => $fileService, 'slug' => $slug, 'objectId' => $objectId],
+				manifest: $manifest
+			);
 		}
 	}//end addFiles()
+
+	/**
+	 * Add the files of one object to the archive; a failure is logged and listed as missing.
+	 *
+	 * @param array<string,mixed> $bundle   The `zip` (ZipArchive), OpenRegister's `fileService`, the schema `slug` and the `objectId`.
+	 * @param array<string,mixed> $manifest The manifest, counts updated in place.
+	 *
+	 * @return void
+	 */
+	private function addObjectFiles(array $bundle, array &$manifest): void {
+		['zip' => $zip, 'fileService' => $fileService, 'slug' => $slug, 'objectId' => $objectId] = $bundle;
+		try {
+			foreach ((array)$fileService->getFiles($objectId) as $node) {
+				$entry = 'files/' . $slug . '/' . $objectId . '/' . basename((string)$node->getName());
+				$zip->addFromString($entry, (string)$node->getContent());
+				$manifest['files']++;
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
+			$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
+		}
+	}//end addObjectFiles()
 }//end class

@@ -30,14 +30,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * index(), suspend() and revoke() refuse a caller without a session.
  */
 #[CoversClass(ProxyVoteController::class)]
-#[UsesClass(GovernanceControllerTrait::class)]
+#[UsesTrait(GovernanceControllerTrait::class)]
 final class ProxyVoteControllerUnauthenticatedTest extends TestCase {
 
 	/**

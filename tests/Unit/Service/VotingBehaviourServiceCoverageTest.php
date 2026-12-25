@@ -17,11 +17,10 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\VotingBehaviourService;
 use OCA\Decidiq\Tests\Unit\Support\FakeSlugResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\VotingBehaviourService
- */
+#[CoversClass(\OCA\Decidiq\Service\VotingBehaviourService::class)]
 class VotingBehaviourServiceCoverageTest extends TestCase {
 
 	/**

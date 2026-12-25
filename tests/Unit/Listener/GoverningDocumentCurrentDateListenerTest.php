@@ -29,17 +29,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
-/**
- * @covers \OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Decidiq\Listener\EntityPayloadReader
- */
+#[CoversClass(\OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class GoverningDocumentCurrentDateListenerTest extends TestCase {
 
 	/**

@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRelease;
 use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentSuccession;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,10 @@ use RuntimeException;
 /**
  * The daily job runs the release and reports what is overdue.
  *
- * @covers \OCA\Decidiq\BackgroundJob\GoverningDocumentReleaseJob
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\GoverningDocumentReleaseJob::class)]
 class GoverningDocumentReleaseJobTest extends TestCase {
 
 	private GoverningDocumentRelease&MockObject $release;
@@ -68,9 +69,9 @@ class GoverningDocumentReleaseJobTest extends TestCase {
 		parent::setUp();
 		$this->release = $this->createMock(GoverningDocumentRelease::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
-		$this->succession = $this->createMock(originalClassName: GoverningDocumentSuccession::class);
+		$this->succession = $this->createMock(type: GoverningDocumentSuccession::class);
 		$this->succession->method('settle')->willReturn(['replaced' => 0, 'failed' => 0]);
-		$this->time = $this->createMock(originalClassName: ITimeFactory::class);
+		$this->time = $this->createMock(type: ITimeFactory::class);
 	}//end setUp()
 
 	/**
@@ -135,7 +136,7 @@ class GoverningDocumentReleaseJobTest extends TestCase {
 	 */
 	public function testItSettlesTheVersionsForTheClocksDay(): void {
 		$this->time->method('getTime')->willReturn((int)(new DateTimeImmutable('2027-03-01T02:00:00Z'))->format('U'));
-		$this->succession = $this->createMock(originalClassName: GoverningDocumentSuccession::class);
+		$this->succession = $this->createMock(type: GoverningDocumentSuccession::class);
 		$this->succession->expects(self::once())->method('settle')
 			->with(self::callback(callback: static fn (DateTimeImmutable $today): bool => $today->format('Y-m-d') === '2027-03-01'))
 			->willReturn(['replaced' => 2, 'failed' => 0]);
@@ -154,7 +155,7 @@ class GoverningDocumentReleaseJobTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 	 */
 	public function testAFailingSuccessionDoesNotHoldUpTheRelease(): void {
-		$this->succession = $this->createMock(originalClassName: GoverningDocumentSuccession::class);
+		$this->succession = $this->createMock(type: GoverningDocumentSuccession::class);
 		$this->succession->method('settle')->willThrowException(new RuntimeException('register unreadable'));
 		$this->release->expects(self::once())->method('sweep')->willReturn(['released' => [], 'overdue' => [], 'failed' => []]);
 		$this->logger->expects(self::once())->method('error')->with(self::stringContains(string: 'succession failed'));

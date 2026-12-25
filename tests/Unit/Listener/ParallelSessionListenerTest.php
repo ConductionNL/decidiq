@@ -103,7 +103,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * @return IDateTimeZone
 	 */
 	private function zone(string $name): IDateTimeZone {
-		$zone = $this->createMock(originalClassName: IDateTimeZone::class);
+		$zone = $this->createMock(type: IDateTimeZone::class);
 		$zone->method('getTimeZone')->willReturn(new \DateTimeZone(timezone: $name));
 		return $zone;
 

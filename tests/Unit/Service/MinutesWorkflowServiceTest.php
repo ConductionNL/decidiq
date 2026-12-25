@@ -81,9 +81,9 @@ class MinutesWorkflowServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->extractionService = $this->createMock(originalClassName: ActionItemExtractionService::class);
-		$this->minutesService = $this->createMock(originalClassName: MinutesService::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->extractionService = $this->createMock(type: ActionItemExtractionService::class);
+		$this->minutesService = $this->createMock(type: MinutesService::class);
 
 		$this->service = new MinutesWorkflowService(
 			objectService: $this->objectService,

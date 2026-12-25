@@ -31,19 +31,21 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\Repair\FillMeetingArchivalDossier
- * @covers \OCA\Decidiq\Service\Records\MeetingDossierLink
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
- * @uses   \OCA\Decidiq\Service\Records\MeetingDossierBackfill
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
  */
+#[CoversClass(\OCA\Decidiq\Repair\FillMeetingArchivalDossier::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\MeetingDossierLink::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\MeetingDossierBackfill::class)]
 class FillMeetingArchivalDossierTest extends TestCase {
 
 	/**
@@ -90,7 +92,7 @@ class FillMeetingArchivalDossierTest extends TestCase {
 	 * @return ObjectServiceInterface
 	 */
 	private function objectService(bool $saveFails = false): ObjectServiceInterface {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				$data = ($this->store[(string)$options?->schema][(string)$id] ?? null);
@@ -151,7 +153,7 @@ class FillMeetingArchivalDossierTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function outputSaying(string $line): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')->with($line);
 		return $output;
 	}//end outputSaying()
@@ -235,10 +237,10 @@ class FillMeetingArchivalDossierTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableDossiersLinkNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('register missing'));
 		$objects->expects($this->never())->method('saveObject');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('Decidiq: MeetingDossierBackfill found no dossiers', ['exception' => 'register missing']);
 
 		$link = new MeetingDossierLink(objectService: $objects, logger: new NullLogger());
@@ -258,7 +260,7 @@ class FillMeetingArchivalDossierTest extends TestCase {
 			'd-locked' => ['title' => 'Vast', 'meeting' => 'm-locked'],
 		];
 		$this->store['meeting'] = ['m-locked' => ['title' => 'Vergrendeld']];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Decidiq: a meeting could not be linked to its archival dossier',
 			['meeting' => 'm-locked', 'dossier' => 'd-locked', 'error' => 'locked']
@@ -274,7 +276,7 @@ class FillMeetingArchivalDossierTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLinkNeedsBothIds(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('find');
 		$link = new MeetingDossierLink(objectService: $objects, logger: new NullLogger());
 

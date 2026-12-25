@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\WorkflowService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for WorkflowService.
- *
- * @covers \OCA\Decidiq\Service\WorkflowService
  */
+#[CoversClass(\OCA\Decidiq\Service\WorkflowService::class)]
 class WorkflowServiceCoverageTest extends TestCase {
 
 	/**

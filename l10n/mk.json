@@ -698,7 +698,8 @@
         "Transcript": "Транскрипт",
         "Oral question": "Усно прашање",
         "Technical question": "Техничко прашање",
-        "Video call: %s": "Видеоповик: %s"
+        "Video call: %s": "Видеоповик: %s",
+        "There is already an open voting round for this item.": "За оваа точка веќе има отворен круг на гласање."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

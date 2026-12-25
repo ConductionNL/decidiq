@@ -28,15 +28,16 @@ use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Regular publish passes null; a confirmed shortened notice passes its reason; a refusal is 422.
- *
- * @covers \OCA\Decidiq\Controller\AgendaController
- * @uses   \OCA\Decidiq\Service\AccessibilityConsent
  */
+#[CoversClass(\OCA\Decidiq\Controller\AgendaController::class)]
+#[UsesClass(\OCA\Decidiq\Service\AccessibilityConsent::class)]
 class AgendaPublishShortenedNoticeTest extends TestCase {
 
 	/**

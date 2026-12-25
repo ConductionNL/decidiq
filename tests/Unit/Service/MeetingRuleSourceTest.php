@@ -24,19 +24,20 @@ use OCA\Decidiq\Service\MeetingRuleSource;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for MeetingRuleSource.
- *
- * @covers \OCA\Decidiq\Service\MeetingRuleSource
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\BodyQuorum
- * @uses   \OCA\Decidiq\Service\SubstitutionResolver
- * @uses   \OCA\Decidiq\Service\MeetingScopedRecords
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingRuleSource::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyQuorum::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubstitutionResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
 class MeetingRuleSourceTest extends TestCase {
 
 	/**
@@ -156,6 +157,30 @@ class MeetingRuleSourceTest extends TestCase {
 		$this->assertSame('body-1', $this->source()->bodyIdOf('m1'));
 		$this->assertNull($this->source()->bodyIdOf('m1'));
 	}//end testBodyIdOf()
+
+	/**
+	 * A round's electorate is its presets, else the body's current members;
+	 * an unreadable body counts nobody (REQ-MSM-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function testEligibleVoters(): void {
+		$this->participants->expects($this->exactly(2))
+			->method('resolveMeetingParticipants')
+			->willReturnOnConsecutiveCalls(
+				[['id' => 'p1'], ['id' => 'p2', 'leftAt' => null], ['id' => 'p3', 'leftAt' => '2026-01-01T00:00:00+00:00'], 'not-a-row'],
+				$this->throwException(new RuntimeException('x'))
+			);
+
+		$absolute = ['rules' => ['voteThreshold' => 'absolute-majority'], 'presets' => ['eligible' => [], 'excluded' => []]];
+
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', ['rules' => ['voteThreshold' => 'simple-majority'], 'presets' => ['eligible' => ['a']]]));
+		$this->assertSame(3, $this->source()->eligibleVoters('m1', ['presets' => ['eligible' => ['a', 'b', 'c']]] + $absolute));
+		$this->assertSame(2, $this->source()->eligibleVoters('m1', $absolute));
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', $absolute));
+	}//end testEligibleVoters()
 
 	/**
 	 * A meeting type stored as an object reference is followed to its threshold.

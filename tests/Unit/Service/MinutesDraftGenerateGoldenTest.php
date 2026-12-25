@@ -35,6 +35,7 @@ use OCA\Decidiq\Service\MinutesDraftComposer;
 use OCA\Decidiq\Service\MinutesDraftService;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -47,14 +48,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for MinutesDraftService::generate().
- *
- * @covers \OCA\Decidiq\Service\MinutesDraftService
- * @covers \OCA\Decidiq\Service\MinutesDraftComposer
- * @uses   \OCA\Decidiq\Service\MinutesDraftRun
- * @uses   \OCA\Decidiq\Service\MinutesOutcomes
- * @uses   \OCA\Decidiq\Service\DraftProvenance
- * @uses   \OCA\Decidiq\Exception\MissingObjectException
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesDraftService::class)]
+#[CoversClass(\OCA\Decidiq\Service\MinutesDraftComposer::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesDraftRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesOutcomes::class)]
+#[UsesClass(\OCA\Decidiq\Service\DraftProvenance::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
 #[UsesClass(RegisterOptions::class)]
 class MinutesDraftGenerateGoldenTest extends TestCase {
 

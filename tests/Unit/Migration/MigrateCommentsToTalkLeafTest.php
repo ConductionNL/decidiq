@@ -89,11 +89,11 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateCommentsToTalkLeaf(
 			settingsService: $this->settingsService,
@@ -247,6 +247,42 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 		self::assertContains(needle: 'comment-99', haystack: $objectService->deleted);
 
 	}//end testRunArchivesCommentWhenTalkAbsent()
+
+	/**
+	 * The closing summary counts a fresh comment as migrated and an
+	 * already-migrated one as skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 */
+	public function testRunSummaryCountsMigratedAndSkippedComments(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(false);
+
+		$objectService = $this->makeRecordingObjectService(
+			legacyComments: [
+				['id' => 'comment-1', 'text' => 'Fresh.', 'target' => 'decidesk:motion:motion-1'],
+				['id' => 'comment-2', 'text' => 'Done.', 'target' => 'decidesk:motion:motion-1', '_migratedToTalkLeaf' => true],
+			]
+		);
+		$this->container->method('get')->willReturn($objectService);
+
+		$infos = [];
+		$this->output->method('info')->willReturnCallback(
+			function (string $message) use (&$infos): void {
+				$infos[] = $message;
+			}
+		);
+
+		$this->migration->run(output: $this->output);
+
+		self::assertContains(
+			needle: 'Decidiq Comment migration complete: 1 migrated, 1 skipped.',
+			haystack: $infos
+		);
+
+	}//end testRunSummaryCountsMigratedAndSkippedComments()
 
 	/**
 	 * When OR ObjectService cannot be resolved, the migration exits cleanly.

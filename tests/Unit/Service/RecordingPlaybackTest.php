@@ -193,6 +193,20 @@ class RecordingPlaybackTest extends TestCase {
 	}//end testTheRecordingPlaysFromTheRequestedByte()
 
 	/**
+	 * A closed range is served as exactly those bytes, nothing past its end.
+	 *
+	 * @return void
+	 */
+	public function testAClosedRangePlaysOnlyThoseBytes(): void {
+		$response = $this->player(rangeHeader: 'bytes=2-5')->play(transcriptId: 't-1');
+
+		$this->assertSame(Http::STATUS_PARTIAL_CONTENT, $response->getStatus());
+		$this->assertSame('bytes 2-5/10', $this->headersOf($response)['Content-Range']);
+		$body = (new \ReflectionProperty(StreamResponse::class, 'filePath'))->getValue($response);
+		$this->assertSame('2345', stream_get_contents($body));
+	}//end testAClosedRangePlaysOnlyThoseBytes()
+
+	/**
 	 * Without a range the whole recording is served, saying ranges work; a
 	 * range past the end is 416.
 	 *

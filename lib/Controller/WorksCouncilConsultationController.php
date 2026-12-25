@@ -30,6 +30,7 @@ use OCA\Decidiq\Exception\ConsultationResponseRefusedException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\ConsultationResponseDocumentService;
 use OCA\Decidiq\Service\GovernanceScopeGuard;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -45,6 +46,8 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md#requirement-req-wcc-005-formal-response-document-and-decision-linkage
  */
 class WorksCouncilConsultationController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -66,17 +69,6 @@ class WorksCouncilConsultationController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * POST /api/works-council-consultations/{id}/response-document: write the response document.

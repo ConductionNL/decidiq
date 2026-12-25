@@ -158,26 +158,14 @@ class McpMeetingGate {
 			return ['error' => $argumentError];
 		}
 
-		$uuid = (string)$meetingUuid;
-		try {
-			$meeting = $this->loadMeeting(meetingUuid: $uuid);
-		} catch (DoesNotExistException) {
-			// OpenRegister's find() throws for an unknown id instead of returning null.
-			$meeting = null;
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq MCP: meeting lookup failed',
-				['meetingUuid' => $uuid, 'exception' => $e->getMessage()]
-			);
-			return [
-				'error' => $this->formatter->error(
-					code: 'internal_error',
-					message: 'Failed to load the meeting. See server log for details.'
-				),
-			];
-		}//end try
+		$uuid   = (string)$meetingUuid;
+		$lookup = $this->meetingOrError(meetingUuid: $uuid);
+		if (isset($lookup['error']) === true) {
+			return $lookup;
+		}
 
-		$userId = $this->currentUserId();
+		$meeting = $lookup['meeting'];
+		$userId  = $this->currentUserId();
 		if ($meeting === null) {
 			return ['error' => $this->unknownMeetingError(requirement: $requirement, userId: $userId)];
 		}
@@ -186,13 +174,31 @@ class McpMeetingGate {
 			return ['error' => $this->denialError(requirement: $requirement)];
 		}
 
-		return [
-			'meeting' => $meeting,
-			'userId' => $userId,
-			'uuid' => $uuid,
-		];
+		return ['meeting' => $meeting, 'userId' => $userId, 'uuid' => $uuid];
 
 	}//end authorise()
+
+	/**
+	 * The meeting (null when it does not exist), or the error a failed lookup answers with.
+	 *
+	 * @param string $meetingUuid The meeting UUID
+	 *
+	 * @return array{meeting?: array<string, mixed>|null, error?: array<string, mixed>} The meeting, or the error.
+	 */
+	private function meetingOrError(string $meetingUuid): array {
+		try {
+			return ['meeting' => $this->loadMeeting(meetingUuid: $meetingUuid)];
+		} catch (DoesNotExistException) {
+			// OpenRegister's find() throws for an unknown id instead of returning null.
+			return ['meeting' => null];
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq MCP: meeting lookup failed',
+				['meetingUuid' => $meetingUuid, 'exception' => $e->getMessage()]
+			);
+			return ['error' => $this->formatter->error(code: 'internal_error', message: 'Failed to load the meeting. See server log for details.')];
+		}
+	}//end meetingOrError()
 
 	/**
 	 * Fetch a meeting object from OpenRegister.

@@ -29,6 +29,8 @@ use OCA\Decidiq\Service\FilinqSigningRequest;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,10 +38,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Edge cases of the signing service.
- *
- * @covers \OCA\Decidiq\Service\EIDASSignatureService
- * @uses   \OCA\Decidiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Decidiq\Service\EIDASSignatureService::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 class EIDASSignatureServiceCoverageTest extends TestCase {
 
 	/**

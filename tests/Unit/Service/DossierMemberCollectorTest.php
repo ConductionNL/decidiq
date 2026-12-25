@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\DossierMemberCollector;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The gaps of a meeting that has neither minutes nor a close.
- *
- * @covers \OCA\Decidiq\Service\DossierMemberCollector
  */
+#[CoversClass(\OCA\Decidiq\Service\DossierMemberCollector::class)]
 class DossierMemberCollectorTest extends TestCase {
 
 	/**

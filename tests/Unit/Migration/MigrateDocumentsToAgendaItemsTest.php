@@ -70,10 +70,10 @@ class MigrateDocumentsToAgendaItemsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container       = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->output          = $this->createMock(originalClassName: IOutput::class);
-		$logger                = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container       = $this->createMock(type: ContainerInterface::class);
+		$this->output          = $this->createMock(type: IOutput::class);
+		$logger                = $this->createMock(type: LoggerInterface::class);
 
 		$this->migration = new MigrateDocumentsToAgendaItems(
 			settingsService: $this->settingsService,
@@ -208,7 +208,7 @@ class MigrateDocumentsToAgendaItemsTest extends TestCase {
 		);
 
 		self::assertCount(expectedCount: 1, haystack: $copied);
-		self::assertGreaterThan(expected: 250, actual: mb_strlen($question));
+		self::assertGreaterThan(minimum: 250, actual: mb_strlen($question));
 		self::assertSame(expected: mb_substr($question, 0, 250), actual: $copied[0]['title']);
 		self::assertSame(expected: $question, actual: $copied[0]['typeFields']['question']);
 
