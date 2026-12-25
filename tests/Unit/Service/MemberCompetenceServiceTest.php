@@ -40,17 +40,17 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Decidiq\Service\MemberCompetenceService
- * @covers \OCA\Decidiq\Service\CompetenceConfirmationGuard
- * @uses   \OCA\Decidiq\Service\GovernanceScopeGuard
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
- */
+#[CoversClass(\OCA\Decidiq\Service\MemberCompetenceService::class)]
+#[CoversClass(\OCA\Decidiq\Service\CompetenceConfirmationGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\GovernanceScopeGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 class MemberCompetenceServiceTest extends TestCase {
 
 	private const BOARD = '6a1c0000-0000-4000-8000-000000000001';
@@ -364,6 +364,23 @@ class MemberCompetenceServiceTest extends TestCase {
 	}//end testTheSameLevelKeepsTheConfirmation()
 
 	/**
+	 * A save that names no level keeps the level held, and with it the confirmation.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutALevelKeepsTheHeldLevel(): void {
+		$this->store['member-competence'][self::MARKS_WATER] += ['confirmedBy' => 'janneke', 'confirmedAt' => '2026-09-01T10:00:00+00:00'];
+		$this->uid = 'mark';
+
+		$this->service()->record(data: ['note' => 'Only the note changes'], id: self::MARKS_WATER);
+
+		[, $object] = $this->lastSave();
+		self::assertSame('expert', $object['level']);
+		self::assertSame('janneke', $object['confirmedBy']);
+		self::assertSame('Only the note changes', $object['note']);
+	}//end testASaveWithoutALevelKeepsTheHeldLevel()
+
+	/**
 	 * A member records their own competence, unconfirmed; another member
 	 * cannot record one for them; a signatory can.
 	 *
@@ -467,6 +484,12 @@ class MemberCompetenceServiceTest extends TestCase {
 		$service->saveCompetence(data: ['governanceBody' => self::BOARD, 'name' => 'Legal', 'description' => 'Corporate law', 'order' => 3], id: null);
 		[, $object] = $this->lastSave();
 		self::assertSame(['governanceBody' => self::BOARD, 'name' => 'Legal', 'description' => 'Corporate law', 'order' => 3], $object);
+
+		// Numeric strings from a form are stored as integers.
+		$service->saveCompetence(data: ['governanceBody' => self::BOARD, 'name' => 'Legal', 'requiredHolders' => '2', 'order' => '4'], id: null);
+		[, $object] = $this->lastSave();
+		self::assertSame(2, $object['requiredHolders']);
+		self::assertSame(4, $object['order']);
 
 		$this->expectException(MissingObjectException::class);
 		$service->saveCompetence(data: ['governanceBody' => '6a1c0000-0000-4000-8000-000000000098', 'name' => 'Legal'], id: null);

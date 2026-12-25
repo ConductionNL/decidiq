@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use Exception;
 use Throwable;
 
 /**
@@ -238,7 +239,7 @@ final class AllocationInForce {
 	 *
 	 * @return bool
 	 *
-	 * @throws \Exception When the date cannot be read.
+	 * @throws Exception When the date cannot be read.
 	 */
 	private function startedBy(string $from, string $day): bool {
 		return $from === '' || (new DateTimeImmutable($from))->format('Y-m-d') <= $day;
@@ -252,7 +253,7 @@ final class AllocationInForce {
 	 *
 	 * @return bool
 	 *
-	 * @throws \Exception When the date cannot be read.
+	 * @throws Exception When the date cannot be read.
 	 */
 	private function runsUntil(string $to, string $day): bool {
 		return $to === '' || (new DateTimeImmutable($to))->format('Y-m-d') >= $day;

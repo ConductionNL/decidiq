@@ -26,11 +26,11 @@ use OCA\Decidiq\Service\AuditLogService;
 use OCA\Decidiq\Service\MeetingSeriesService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for the recurring meeting series generation engine.
@@ -203,6 +203,34 @@ class MeetingSeriesServiceTest extends TestCase {
 		$this->assertCount(52, $result['dates']);
 
 	}//end testExpansionCapsAtFiftyTwoInstances()
+
+	/**
+	 * REQ-MSR-001-S3: the cap is not silent, the truncation is logged as a warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#requirement-req-msr-001-create-a-recurring-meeting-series
+	 */
+	public function testExpansionPastTheCapLogsAWarning(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('truncated at 52 instances'), $this->arrayHasKey('until'));
+		$service = new MeetingSeriesService(
+			$this->createMock(ContainerInterface::class),
+			$logger,
+			$this->createMock(AuditLogService::class)
+		);
+
+		$result = $service->expandPattern(
+			'2026-01-05T09:00:00+01:00',
+			['frequency' => 'weekly', 'interval' => 1, 'until' => '2028-12-31']
+		);
+
+		$this->assertCount(52, $result['dates']);
+		$this->assertSame('2026-12-28T09:00:00+01:00', $result['dates'][51]);
+
+	}//end testExpansionPastTheCapLogsAWarning()
 
 	/**
 	 * Monthly on the 31st skips months without a 31st instead of rolling over.

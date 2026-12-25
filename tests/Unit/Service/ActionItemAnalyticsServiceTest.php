@@ -72,9 +72,7 @@ class ActionItemAnalyticsServiceTest extends TestCase {
 	 * @return object
 	 */
 	private function makeEntity(array $data): object {
-		$entity = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['jsonSerialize'])
-			->getMock();
+		$entity = $this->createMock(\JsonSerializable::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end makeEntity()

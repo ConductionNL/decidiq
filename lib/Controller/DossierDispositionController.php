@@ -33,9 +33,8 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DestructionCertificateRendererInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierCategoryInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierDispositionInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -50,6 +49,9 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 class DossierDispositionController extends Controller {
+	use TranslatesText;
+	use MissingObjectPassThrough;
+	use HttpStatuses;
 	use GovernanceControllerTrait;
 
 	/**
@@ -76,17 +78,6 @@ class DossierDispositionController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Where the dossier goes and whether OpenRegister can take it there now.
@@ -198,32 +189,75 @@ class DossierDispositionController extends Controller {
 		}
 
 		try {
-			$status = Http::STATUS_OK;
-			if ($created === true) {
-				$status = Http::STATUS_CREATED;
-			}
-
-			return new JSONResponse(['dossier' => $action()], $status);
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (DossierRefusedException $e) {
-			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
-			if ($e->isConflict() === true) {
-				$status = Http::STATUS_CONFLICT;
-			}
-
-			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'refused' => $e->getGaps()], $status);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
+			return new JSONResponse(['dossier' => $action()], $this->successStatus(created: $created));
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $e]);
-			return new JSONResponse(
-				['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->failure(error: $e);
 		}
 	}//end respond()
+
+	/**
+	 * The status of a successful action: 201 for a new dossier, 200 otherwise.
+	 *
+	 * @param bool $created Whether the action created the dossier
+	 *
+	 * @return int
+	 */
+	private function successStatus(bool $created): int {
+		if ($created === true) {
+			return self::STATUS_CREATED;
+		}
+
+		return self::STATUS_OK;
+
+	}//end successStatus()
+
+	/**
+	 * The answer to an action that threw: 403, 404 and a refusal keep their
+	 * meaning, anything else is logged and answers 500.
+	 *
+	 * @param Throwable $error What the action threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function failure(Throwable $error): JSONResponse {
+		if ($error instanceof AccessDeniedException) {
+			return new JSONResponse(['message' => $error->getMessage()], self::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof MissingObjectException) {
+			return new JSONResponse(['message' => $error->getMessage()], self::STATUS_NOT_FOUND);
+		}
+
+		if ($error instanceof DossierRefusedException) {
+			return $this->refusal(refusal: $error);
+		}
+
+		$this->passMissingObject(e: $error);
+		$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $error]);
+		return new JSONResponse(
+			['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
+			self::STATUS_INTERNAL_SERVER_ERROR
+		);
+
+	}//end failure()
+
+	/**
+	 * The answer to a refused disposition: 409 for a conflict with state, 422 otherwise.
+	 *
+	 * @param DossierRefusedException $refusal The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusal(DossierRefusedException $refusal): JSONResponse {
+		$status = self::STATUS_UNPROCESSABLE_ENTITY;
+		if ($refusal->isConflict() === true) {
+			$status = self::STATUS_CONFLICT;
+		}
+
+		return new JSONResponse(
+			['message' => $refusal->getMessage(), 'reason' => $refusal->getReason(), 'refused' => $refusal->getGaps()],
+			$status
+		);
+
+	}//end refusal()
 }//end class

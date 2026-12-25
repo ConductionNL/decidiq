@@ -46,6 +46,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\Files\File;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -57,20 +58,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The council meeting of 12 March, one item linked to case Z-2026-00412.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-005-the-meeting-file-goes-back-to-the-case-system-after-approval
- *
- * @uses \OCA\Decidiq\Service\CaseSystemClient
- * @uses \OCA\Decidiq\Service\CaseExchangeRecords
- * @uses \OCA\Decidiq\Service\CaseDocumentService
- * @uses \OCA\Decidiq\Service\DecisionListService
- * @uses \OCA\Decidiq\Service\MeetingFileService
- * @uses \OCA\Decidiq\Service\CaseSystemExchangeService
- * @uses \OCA\Decidiq\Service\SigningAnswer
- * @uses \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Support\FilinqPdf
- * @uses \OCA\Decidiq\Support\OpenRegisterFiles
- * @uses \OCA\Decidiq\Support\FleetAppId
- * @uses \OCA\Decidiq\Exception\CaseSystemException
  */
+#[UsesClass(\OCA\Decidiq\Service\CaseSystemClient::class)]
+#[UsesClass(\OCA\Decidiq\Service\CaseExchangeRecords::class)]
+#[UsesClass(\OCA\Decidiq\Service\CaseDocumentService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionListService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingFileService::class)]
+#[UsesClass(\OCA\Decidiq\Service\CaseSystemExchangeService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Support\FilinqPdf::class)]
+#[UsesClass(\OCA\Decidiq\Support\OpenRegisterFiles::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class CaseSystemExchangeTest extends TestCase {
 
 	private const CASE_ITEM = 'https://zaken.example.org/api/v1/zaken/00000000-0000-0000-0000-000000000412';
@@ -544,6 +544,7 @@ class CaseSystemExchangeTest extends TestCase {
 		}
 
 		$this->assertSame('Z-2026-00500', $records[1]['targetLabel']);
+		$this->assertSame($this->itemLinked, $records[0]['agendaItem'] ?? null);
 		$this->assertSame([], $this->world->invalid);
 	}//end testTheGriffierSendsTheFileAfterTheCouncilMeeting()
 

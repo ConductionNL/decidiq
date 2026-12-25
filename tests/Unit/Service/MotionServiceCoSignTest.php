@@ -220,8 +220,8 @@ class MotionServiceCoSignTest extends TestCase {
 
 		$notified = [];
 		$this->notifier->expects($this->exactly(2))->method('notify')->willReturnCallback(
-			static function (string $userId, string $motionId, string $subject, array $parameters, string $failureLog) use (&$notified): void {
-				$notified[] = [$userId, $motionId, $subject, $parameters, $failureLog];
+			static function (string $userId, string $motionId, array $message) use (&$notified): void {
+				$notified[] = [$userId, $motionId, $message['subject'], $message['parameters'], $message['failureLog']];
 			}
 		);
 
@@ -286,9 +286,11 @@ class MotionServiceCoSignTest extends TestCase {
 		$this->notifier->expects($this->once())->method('notify')->with(
 			'42',
 			'motion-uuid',
-			'co_sign_request',
-			['motionTitle' => 'Motie', 'motionId' => 'motion-uuid'],
-			'Decidiq: Could not send co-sign notification to 42: '
+			[
+				'subject'    => 'co_sign_request',
+				'parameters' => ['motionTitle' => 'Motie', 'motionId' => 'motion-uuid'],
+				'failureLog' => 'Decidiq: Could not send co-sign notification to 42: ',
+			]
 		);
 
 		$service->requestCoSignature('motion-uuid', ['p-uid']);

@@ -160,12 +160,12 @@ class ActionItemAnalyticsServiceIntegrationTest extends TestCase {
 
 		self::assertIsArray(actual: $result, message: 'getSummary() must return an array.');
 		self::assertGreaterThanOrEqual(
-			expected: 1,
+			minimum: 1,
 			actual: $result['totalOpen'],
 			message: 'totalOpen must be >= 1 when at least one open action-item exists.'
 		);
 		self::assertGreaterThanOrEqual(
-			expected: 1,
+			minimum: 1,
 			actual: $result['totalOverdue'],
 			message: 'totalOverdue must be >= 1 when at least one overdue action-item exists.'
 		);

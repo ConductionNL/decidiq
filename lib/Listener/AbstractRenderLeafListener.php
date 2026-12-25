@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Integration\LeafRendering;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Throwable;
@@ -91,7 +92,7 @@ abstract class AbstractRenderLeafListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterLeafProvidersEvent === false) {
 			return;

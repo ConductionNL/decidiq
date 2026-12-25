@@ -31,10 +31,13 @@ use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationEventRecorder;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,13 +46,13 @@ use Psr\Log\LoggerInterface;
  * PublicationService::publish() consults the gate with the papers it makes
  * public before it writes anything, and keeps an override on the record.
  *
- * @covers \OCA\Decidiq\Service\PublicationService
- * @uses   \OCA\Decidiq\Service\PublicationRepository
- * @uses   \OCA\Decidiq\Service\PublicationRun
- * @uses   \OCA\Decidiq\Exception\AccessibilityGateException
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRepository::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationRun::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessibilityGateException::class)]
 class PublicationAccessibilityGateTest extends TestCase {
 
 	/**
@@ -75,23 +78,23 @@ class PublicationAccessibilityGateTest extends TestCase {
 	 * @return PublicationService
 	 */
 	private function service(bool $withGate=true, array $papers=[['agendaItem' => 'item-1', 'file' => 11], ['agendaItem' => 'item-2', 'file' => 12]]): PublicationService {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options=new ObjectSaveOptions()): object {
 				$schema        = $options->target->schema;
 				$uuid          = $options->uuid;
 				$this->saved[] = [(string)$schema, $object];
-				$entity        = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity        = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn(['id' => ($uuid ?? 'saved-' . count($this->saved))] + $object);
 				return $entity;
 			}
 		);
 		$objectService->method('find')->willReturn(null);
 
-		$eligibility = $this->createMock(originalClassName: PublicationEligibilityService::class);
+		$eligibility = $this->createMock(type: PublicationEligibilityService::class);
 		$eligibility->method('assertEligible')->willReturn(['id' => 'meeting-1', 'title' => 'Raad 14 oktober', 'governanceBody' => 'body-1']);
 
-		$payload = $this->createMock(originalClassName: PublicationPayloadService::class);
+		$payload = $this->createMock(type: PublicationPayloadService::class);
 		$payload->method('build')->willReturn(
 			[
 				'oriType' => 'Vergadering',
@@ -100,10 +103,10 @@ class PublicationAccessibilityGateTest extends TestCase {
 			]
 		);
 
-		$config = $this->createMock(originalClassName: PublicationConfigService::class);
+		$config = $this->createMock(type: PublicationConfigService::class);
 		$config->method('getForBody')->willReturn(['catalog' => '']);
 
-		$this->gate = $this->createMock(originalClassName: DocumentPublicationGate::class);
+		$this->gate = $this->createMock(type: DocumentPublicationGate::class);
 
 		$gate = null;
 		if ($withGate === true) {
@@ -111,15 +114,14 @@ class PublicationAccessibilityGateTest extends TestCase {
 		}
 
 		return new PublicationService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(type: IAppManager::class),
 			eligibility: $eligibility,
 			payloadService: $payload,
 			configService: $config,
-			catalogPublisher: $this->createMock(originalClassName: OpenCatalogiPublisher::class),
-			auditLogService: $this->createMock(originalClassName: AuditLogService::class),
-			objectService: $objectService,
-			eventRecorder: $this->createMock(originalClassName: PublicationEventRecorder::class),
+			catalogPublisher: $this->createMock(type: OpenCatalogiPublisher::class),
+			auditLogService: $this->createMock(type: AuditLogService::class),
+			repository: new PublicationRepository(logger: $this->createMock(type: LoggerInterface::class), objectService: $objectService),
+			eventRecorder: $this->createMock(type: PublicationEventRecorder::class),
 			documentGate: $gate
 		);
 	}//end service()

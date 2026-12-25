@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VotingResultCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scenarios of REQ-WRS-003 and REQ-WRS-004, and their edges.
- *
- * @covers \OCA\Decidiq\Service\VotingResultCalculator
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingResultCalculator::class)]
 class WrittenRoundResultTest extends TestCase {
 
 	/**

@@ -177,6 +177,34 @@ class DecidiqSearchProviderTest extends TestCase {
 	}//end testMapsRowsAcrossSchemas()
 
 	/**
+	 * Scenario "Cross-entity results returned" (global-search): a query matching
+	 * a meeting and a decision returns both, each labelled with its type.
+	 *
+	 * @spec openspec/specs/global-search/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCrossEntityResultsAreLabelledByType(): void {
+		$provider = $this->makeProvider(
+			rowsBySchema: [
+				'decision' => [['id' => 'd-1', 'title' => 'Motie Duurzame Energie', 'lifecycle' => 'voting']],
+				'meeting' => [['id' => 'm-1', 'title' => 'Raad Duurzame Energie', 'lifecycle' => 'scheduled']],
+			]
+		);
+
+		$entries = $provider->search($this->createMock(IUser::class), $this->query('duurzame'))->jsonSerialize()['entries'];
+		$byTitle = [];
+		foreach ($entries as $entry) {
+			$entry = (is_array($entry) === true) ? $entry : $entry->jsonSerialize();
+			$byTitle[$entry['title']] = $entry['subline'];
+		}
+
+		self::assertCount(2, $byTitle);
+		self::assertStringStartsWith('Decision', $byTitle['Motie Duurzame Energie']);
+		self::assertStringStartsWith('Meeting', $byTitle['Raad Duurzame Energie']);
+	}//end testCrossEntityResultsAreLabelledByType()
+
+	/**
 	 * A broken register fails soft with an empty result.
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md

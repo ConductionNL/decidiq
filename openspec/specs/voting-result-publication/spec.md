@@ -31,6 +31,7 @@ The app SHALL allow users with role `chair` or `secretary` to publish VotingRoun
 - **GIVEN** a closed VotingRound with `result: "adopted"`
 - **WHEN** the secretary clicks "Publiceren naar ORI"
 - **THEN** `OriPublicationService.publish()` sends a `POST` request to the configured ORI endpoint with the VotingRound result as JSON-LD, and the VotingRound status badge updates to "Gepubliceerd"
+@e2e exclude the publication call; proven by tests/Unit/Service/OriPublicationServiceTest.php (testARoundIsPostedAsJsonLdAndStamped: POST to the configured endpoint as application/ld+json VoteAction with the result, then oriPublishedAt stamped on the round, which the badge reads) (phpunit)
 
 #### Scenario: ORI endpoint is unreachable — retry queued
 - **GIVEN** the ORI endpoint returns a network error or `5xx`
@@ -53,6 +54,8 @@ The app SHALL automatically create a structured Nextcloud Files folder for a Mot
 - **THEN** `FileService.createFolder()` creates a folder at `motions/{motion-slug}/` linked to the Motion via `_files` AND a `stemresultaat.json` file is written with the VotingRound result summary
 
 #### Scenario: Rejected motion does not get a folder
+
+@e2e exclude a server-side close; proven by tests/Unit/Service/VotingRoundCloserTest.php (testRejectedMotionGetsNoDossierFolder: createFolder is never called) (phpunit)
 - **GIVEN** a VotingRound that closes with `result: "rejected"`
 - **WHEN** `VotingService::closeVotingRound()` records the result
 - **THEN** no folder is created for the Motion

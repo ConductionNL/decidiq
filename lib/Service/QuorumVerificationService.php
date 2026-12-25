@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless service that walks a meeting's attendance map and the active
@@ -121,11 +122,7 @@ class QuorumVerificationService {
 			return [];
 		}
 
-		$members = $this->buildMemberRows(
-			rows: $context['members'],
-			boardId: $context['boardId'],
-			attendanceMap: $this->buildAttendanceMap(meetingData: $context['meeting'])
-		);
+		$members = $this->buildMemberRows(context: $context);
 
 		$total = count($members);
 
@@ -173,7 +170,7 @@ class QuorumVerificationService {
 					]
 				),
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to build attendance report',
 				['meetingId' => $meetingId, 'exception' => $e->getMessage()]
@@ -211,45 +208,91 @@ class QuorumVerificationService {
 	/**
 	 * Project the board's membership rows onto the attendance report shape.
 	 *
-	 * @param mixed $rows Membership rows as returned by findAll()
-	 * @param string $boardId Board uuid the meeting belongs to
-	 * @param array<string, string> $attendanceMap Board-member uuid => attendance mode
+	 * @param array<string, mixed> $context Keys: members (rows as findAll() returns them), boardId (the meeting's board uuid), meeting (the meeting).
 	 *
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.4
 	 *
 	 * @return array<int, array{boardMemberKoppeling: string, status: string}>
 	 */
-	private function buildMemberRows(mixed $rows, string $boardId, array $attendanceMap): array {
-		$members = [];
-		foreach ((array)$rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = (array)$row->jsonSerialize();
-			}
-
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			// Honour the boardKoppeling filter client-side in case the underlying
-			// findAll() implementation ignores the filters config (older stubs).
-			if ($boardId !== '' && isset($row['boardIntegration']) === true && (string)$row['boardIntegration'] !== $boardId) {
-				continue;
-			}
-
-			$memberId = (string)($row['id'] ?? $row['uuid'] ?? '');
-			$status = ($attendanceMap[$memberId] ?? 'absent');
-			if (in_array($status, self::PARTICIPANT_TYPES, true) === false) {
-				$status = 'absent';
-			}
-
-			$members[] = [
-				'boardMemberKoppeling' => $memberId,
-				'status' => $status,
-			];
-		}//end foreach
+	private function buildMemberRows(array $context): array {
+		$attendance = $this->buildAttendanceMap(meetingData: $context['meeting']);
+		$members    = [];
+		foreach (self::boardRows(rows: $context['members'], boardId: (string)$context['boardId']) as $row) {
+			$members[] = self::memberRow(row: $row, attendance: $attendance);
+		}
 
 		return $members;
 	}//end buildMemberRows()
+
+	/**
+	 * The membership rows, as arrays, that belong to the board.
+	 *
+	 * @param mixed  $rows    Membership rows as returned by findAll()
+	 * @param string $boardId Board uuid the meeting belongs to
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function boardRows(mixed $rows, string $boardId): array {
+		$board = [];
+		foreach ((array)$rows as $row) {
+			$row = self::rowData(row: $row);
+			if (is_array($row) === false || self::isOtherBoard(row: $row, boardId: $boardId) === true) {
+				continue;
+			}
+
+			$board[] = $row;
+		}
+
+		return $board;
+	}//end boardRows()
+
+	/**
+	 * A stored row as its data: an entity is serialised, anything else is kept.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return mixed
+	 */
+	private static function rowData(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array)$row->jsonSerialize();
+		}
+
+		return $row;
+	}//end rowData()
+
+	/**
+	 * Whether a row names another board.
+	 *
+	 * Honours the boardKoppeling filter client-side in case the underlying
+	 * findAll() implementation ignores the filters config (older stubs).
+	 *
+	 * @param array<string, mixed> $row     The membership row.
+	 * @param string               $boardId Board uuid the meeting belongs to
+	 *
+	 * @return bool
+	 */
+	private static function isOtherBoard(array $row, string $boardId): bool {
+		return $boardId !== '' && isset($row['boardIntegration']) === true && (string)$row['boardIntegration'] !== $boardId;
+	}//end isOtherBoard()
+
+	/**
+	 * One member's attendance row; an unknown or unlisted mode reads as absent.
+	 *
+	 * @param array<string, mixed>  $row        The membership row.
+	 * @param array<string, string> $attendance Board-member uuid => attendance mode
+	 *
+	 * @return array{boardMemberKoppeling: string, status: string}
+	 */
+	private static function memberRow(array $row, array $attendance): array {
+		$memberId = (string)($row['id'] ?? $row['uuid'] ?? '');
+		$status   = ($attendance[$memberId] ?? 'absent');
+		if (in_array($status, self::PARTICIPANT_TYPES, true) === false) {
+			$status = 'absent';
+		}
+
+		return ['boardMemberKoppeling' => $memberId, 'status' => $status];
+	}//end memberRow()
 
 	/**
 	 * Resolve the integer quorum threshold for the meeting.
@@ -282,18 +325,12 @@ class QuorumVerificationService {
 			return 0;
 		}
 
-		switch ($rule) {
-			case 'qualified-majority-two-thirds':
-				return (int)ceil(($total * 2) / 3);
-			case 'qualified-majority-three-quarters':
-				return (int)ceil(($total * 3) / 4);
-			case 'unanimous':
-				return $total;
-			case 'simple-majority':
-			default:
-				return (int)ceil(($total + 1) / 2);
-		}
-
+		return match ($rule) {
+			'qualified-majority-two-thirds'     => (int)ceil(($total * 2) / 3),
+			'qualified-majority-three-quarters' => (int)ceil(($total * 3) / 4),
+			'unanimous'                         => $total,
+			default                             => (int)ceil(($total + 1) / 2),
+		};
 	}//end thresholdForRule()
 
 	/**

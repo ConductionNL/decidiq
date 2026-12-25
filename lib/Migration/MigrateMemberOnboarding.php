@@ -23,13 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -37,7 +34,7 @@ use Throwable;
  *
  * @spec openspec/specs/member-onboarding-in-plain-words/spec.md
  */
-class MigrateMemberOnboarding implements IRepairStep {
+class MigrateMemberOnboarding extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -126,63 +123,17 @@ class MigrateMemberOnboarding implements IRepairStep {
 	];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq member joining and leaving records onto schemas named in plain words';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/member-onboarding-in-plain-words/spec.md#requirement-existing-records-are-carried-across
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 
 	/**
 	 * Copy each schema across.
@@ -194,7 +145,8 @@ class MigrateMemberOnboarding implements IRepairStep {
 	 *
 	 * @spec openspec/specs/member-onboarding-in-plain-words/spec.md#requirement-existing-records-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$copied = 0;
 
 		foreach (self::RENAMES as $source => $target) {
@@ -273,7 +225,7 @@ class MigrateMemberOnboarding implements IRepairStep {
 		$payload = [];
 
 		foreach ($row as $key => $value) {
-			if (in_array($key, ['id', 'uuid', '@self'], true) === true) {
+			if ($this->isSkipped(key: $key, value: $value) === true) {
 				continue;
 			}
 
@@ -287,22 +239,45 @@ class MigrateMemberOnboarding implements IRepairStep {
 				continue;
 			}
 
-			if ($value === null || $value === '') {
-				continue;
-			}
-
 			$payload[(self::RENAMED_FIELDS[$key] ?? $key)] = $value;
 		}
 
 		$payload[self::ORIGIN_KEY] = $origin;
 
+		return $this->withRenamedSteps(payload: $payload);
+
+	}//end mapRow()
+
+	/**
+	 * Whether one source property is left out of the copy: system keys and empty values.
+	 *
+	 * @param string $key   The source property name.
+	 * @param mixed  $value The value as the source holds it.
+	 *
+	 * @return bool True when the property is not copied.
+	 */
+	private function isSkipped(string $key, mixed $value): bool {
+		return in_array($key, ['id', 'uuid', '@self'], true) === true
+			|| $value === null
+			|| $value === '';
+
+	}//end isSkipped()
+
+	/**
+	 * Put the payload's steps on the vocabulary the target schema declares.
+	 *
+	 * @param array<string,mixed> $payload The payload as mapped.
+	 *
+	 * @return array<string,mixed> The payload, with renamed step types.
+	 */
+	private function withRenamedSteps(array $payload): array {
 		if (isset($payload['steps']) === true && is_array($payload['steps']) === true) {
 			$payload['steps'] = $this->renameStepTypes(steps: $payload['steps']);
 		}
 
 		return $payload;
 
-	}//end mapRow()
+	}//end withRenamedSteps()
 
 	/**
 	 * Whether one source key holds a reference this migration resolves itself.

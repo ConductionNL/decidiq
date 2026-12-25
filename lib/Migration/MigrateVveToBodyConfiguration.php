@@ -25,13 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -39,7 +36,7 @@ use Throwable;
  *
  * @spec openspec/specs/generic-body-configuration/spec.md
  */
-class MigrateVveToBodyConfiguration implements IRepairStep {
+class MigrateVveToBodyConfiguration extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -64,67 +61,17 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 	private const TARGET_SCHEMA = 'body-governance-configuration';
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq VvE configurations onto the generic body configuration';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`, so
-	 * every failure here is logged and reported, never raised. That is also why
-	 * this migration must be verifiable WITHOUT running it — see the
-	 * setSchema-slug guard in RegisterJsonTest, which exists because exactly this
-	 * shape hid a slug typo for the life of another repair step.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/generic-body-configuration/spec.md#requirement-existing-configurations-are-carried-across
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 
 	/**
 	 * Copy every legacy configuration, inside the caller's system scope.
@@ -136,7 +83,8 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 	 *
 	 * @spec openspec/specs/generic-body-configuration/spec.md#requirement-existing-configurations-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$migrated = 0;
 		$skipped  = 0;
 
@@ -177,22 +125,16 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 			}
 
 			try {
-				$objectService->setRegister(self::REGISTER);
-				$objectService->setSchema(self::TARGET_SCHEMA);
-				$objectService->saveObject(
-					object: $this->mapConfiguration(body: $bodyRef, source: $source),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+				$this->saveConfiguration(
+					objectService: $objectService,
+					configuration: $this->mapConfiguration(body: $bodyRef, source: $source)
 				);
 				$existingBodies[$bodyRef] = true;
 				$migrated++;
 			} catch (Throwable $e) {
 				$skipped++;
-				$output->warning('Failed to migrate a VveConfiguration: ' . $e->getMessage());
-				$this->logger->warning(
-					'Decidiq: BodyGovernanceConfiguration migration failed for one row',
-					['error' => $e->getMessage(), 'governanceBody' => $bodyRef]
-				);
-			}//end try
+				$this->reportFailure(output: $output, failure: ['error' => $e->getMessage(), 'governanceBody' => $bodyRef]);
+			}
 		}//end foreach
 
 		$output->info(
@@ -200,6 +142,40 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Save one generic body configuration.
+	 *
+	 * @param object               $objectService The OR ObjectService.
+	 * @param array<string, mixed> $configuration The configuration to save.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When OpenRegister refuses the save.
+	 */
+	private function saveConfiguration(object $objectService, array $configuration): void {
+		$objectService->setRegister(self::REGISTER);
+		$objectService->setSchema(self::TARGET_SCHEMA);
+		$objectService->saveObject(
+			object: $configuration,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+		);
+
+	}//end saveConfiguration()
+
+	/**
+	 * Report a row that could not be migrated, to the repair output and the log.
+	 *
+	 * @param IOutput                                       $output  Progress reporting.
+	 * @param array{error: string, governanceBody: string} $failure The error and the body it was for.
+	 *
+	 * @return void
+	 */
+	private function reportFailure(IOutput $output, array $failure): void {
+		$output->warning('Failed to migrate a VveConfiguration: ' . $failure['error']);
+		$this->logger->warning('Decidiq: BodyGovernanceConfiguration migration failed for one row', $failure);
+
+	}//end reportFailure()
 
 	/**
 	 * Governance bodies that already have a generic configuration.
@@ -271,15 +247,7 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 	private function mapConfiguration(string $body, array $source): array {
 		$payload = ['governanceBody' => $body];
 
-		$deed = trim((string)($source['deedOfDivisionDocument'] ?? ''));
-		if ($deed !== '') {
-			$payload['constitutiveDocument'] = $deed;
-		}
-
-		$version = trim((string)($source['modelReglementVersion'] ?? ''));
-		if ($version !== '') {
-			$payload['regulationVersion'] = $version;
-		}
+		$payload += $this->textFields(source: $source);
 
 		$denominator = ($source['fractionDenominator'] ?? null);
 		if (is_numeric($denominator) === true) {
@@ -288,32 +256,58 @@ class MigrateVveToBodyConfiguration implements IRepairStep {
 
 		$overrides = ($source['majorityOverrides'] ?? null);
 		if (is_array($overrides) === true && $overrides !== []) {
-			$payload['majorityOverrides'] = array_map(
-				static function (mixed $entry): mixed {
-					if (is_array($entry) === false) {
-						return $entry;
-					}
-
-					// `decisionCategory` was the VvE enum; `templateCategory` is
-					// the generic key. unified-decision-templates already added
-					// the latter alongside, so a row may carry either.
-					if (isset($entry['templateCategory']) === false && isset($entry['decisionCategory']) === true) {
-						$entry['templateCategory'] = $entry['decisionCategory'];
-					}
-
-					unset($entry['decisionCategory']);
-
-					// A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR. The legacy
-					// rows carry `quorumFraction: null`, and saveObject() rejects
-					// it with "should be type 'string' but is 'null'" rather than
-					// treating it as unset. Measured on a live instance.
-					return array_filter($entry, static fn (mixed $v): bool => $v !== null);
-				},
-				$overrides
-			);
+			$payload['majorityOverrides'] = array_map($this->mapOverride(...), $overrides);
 		}
 
 		return $payload;
 
 	}//end mapConfiguration()
+
+	/**
+	 * Map one majority override onto the generic vocabulary.
+	 *
+	 * `decisionCategory` was the VvE enum; `templateCategory` is the generic key.
+	 * unified-decision-templates already added the latter alongside, so a row may
+	 * carry either.
+	 *
+	 * A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR. The legacy rows carry
+	 * `quorumFraction: null`, and saveObject() rejects it with "should be type
+	 * 'string' but is 'null'" rather than treating it as unset. Measured on a live
+	 * instance.
+	 *
+	 * @param mixed $entry One override as the legacy row holds it.
+	 *
+	 * @return mixed The override, on the generic vocabulary and without nulls.
+	 */
+	private function mapOverride(mixed $entry): mixed {
+		if (is_array($entry) === false) {
+			return $entry;
+		}
+
+		if (isset($entry['templateCategory']) === false && isset($entry['decisionCategory']) === true) {
+			$entry['templateCategory'] = $entry['decisionCategory'];
+		}
+
+		unset($entry['decisionCategory']);
+
+		return array_filter($entry, static fn (mixed $v): bool => $v !== null);
+
+	}//end mapOverride()
+
+	/**
+	 * The two text facts that survive the rename, left out when blank.
+	 *
+	 * @param array<string,mixed> $source The legacy row.
+	 *
+	 * @return array<string,string> The non-blank text properties, on the generic keys.
+	 */
+	private function textFields(array $source): array {
+		$fields = [
+			'constitutiveDocument' => trim((string)($source['deedOfDivisionDocument'] ?? '')),
+			'regulationVersion'    => trim((string)($source['modelReglementVersion'] ?? '')),
+		];
+
+		return array_filter($fields, static fn (string $text): bool => $text !== '');
+
+	}//end textFields()
 }//end class

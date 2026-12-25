@@ -28,7 +28,6 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\EngagementServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -46,6 +45,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md
  */
 class RoomSystemMessageService {
+	use ReadsRoomSystemObjects;
 
 	public const SCHEMA = 'room-system-message';
 
@@ -349,37 +349,6 @@ class RoomSystemMessageService {
 	}//end record()
 
 	/**
-	 * One object as an array with its `id`, or null when it does not exist.
-	 *
-	 * @param string $id     The object UUID.
-	 * @param string $schema The schema slug.
-	 *
-	 * @return array<string, mixed>|null The object.
-	 */
-	private function find(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		try {
-			$entity = $this->objects->find(
-				id: $id,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return ['id' => (string)$entity->getUuid()] + (array)$entity->getObject();
-	}//end find()
-
-	/**
 	 * The objects of a schema matching the filters, as arrays with their `id`.
 	 *
 	 * @param string               $schema  The schema slug.
@@ -388,12 +357,6 @@ class RoomSystemMessageService {
 	 * @return list<array<string, mixed>> The objects.
 	 */
 	private function rows(string $schema, array $filters): array {
-		$found = $this->objects->findAll(
-			config: ['filters' => (['register' => self::REGISTER, 'schema' => $schema] + $filters), 'limit' => 50],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		return (new ObjectRows())->rowsOf(found: $found);
+		return $this->rowsLimited(filters: (['schema' => $schema] + $filters), limit: 50);
 	}//end rows()
 }//end class

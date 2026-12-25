@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\FullExportRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * The run holds the archive it writes to and a manifest stamped with its start.
- *
- * @covers \OCA\Decidiq\Service\FullExportRun
  */
+#[CoversClass(\OCA\Decidiq\Service\FullExportRun::class)]
 class FullExportRunTest extends TestCase {
 
 	/**

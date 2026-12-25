@@ -24,14 +24,15 @@ use DateTimeImmutable;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The snapshot of who must answer a written round.
- *
- * @covers \OCA\Decidiq\Service\WrittenElectorateResolver
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
  */
+#[CoversClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
 class WrittenElectorateResolverTest extends TestCase {
 
 	/**
@@ -143,4 +144,22 @@ class WrittenElectorateResolverTest extends TestCase {
 		$this->assertFalse(WrittenElectorateResolver::isEntitled(membership: ['role' => 'member', 'endDate' => '2026-03-08'], day: $day));
 		$this->assertFalse(WrittenElectorateResolver::isEntitled(membership: ['role' => 'member', 'startDate' => '2026-03-10'], day: $day));
 	}//end testIsEntitled()
+
+	/**
+	 * Scenario "Membership active-window validity": a membership without an
+	 * end date is active on the meeting date, as is one ending later; one that
+	 * ended before the meeting date is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-pmb-011-membership-schema-orgmembership-relationship
+	 */
+	public function testAMembershipWithoutAnEndDateIsActiveOnTheMeetingDate(): void {
+		$meetingDate = new DateTimeImmutable('2026-04-23T19:30:00+02:00');
+
+		$this->assertTrue(WrittenElectorateResolver::isEntitled(membership: ['role' => 'member', 'startDate' => '2022-03-30', 'endDate' => null], day: $meetingDate));
+		$this->assertTrue(WrittenElectorateResolver::isEntitled(membership: ['role' => 'member', 'startDate' => '2022-03-30'], day: $meetingDate));
+		$this->assertTrue(WrittenElectorateResolver::isEntitled(membership: ['role' => 'member', 'startDate' => '2022-03-30', 'endDate' => '2030-03-27'], day: $meetingDate));
+		$this->assertFalse(WrittenElectorateResolver::isEntitled(membership: ['role' => 'member', 'startDate' => '2022-03-30', 'endDate' => '2026-03-01'], day: $meetingDate));
+	}//end testAMembershipWithoutAnEndDateIsActiveOnTheMeetingDate()
 }//end class

@@ -39,6 +39,16 @@ use Closure;
 class RegisterFragmentMerger {
 
 	/**
+	 * Where the base descriptor lives.
+	 */
+	public const BASE_PATH = (__DIR__ . '/../../Settings/decidesk_register.json');
+
+	/**
+	 * Where the ADR-037 fragments live.
+	 */
+	public const FRAGMENT_DIR = (__DIR__ . '/../../Settings/register.d');
+
+	/**
 	 * Name and content hash of every fragment merged in this run.
 	 *
 	 * @var string
@@ -75,6 +85,30 @@ class RegisterFragmentMerger {
 
 		return [$configData, $this->signature];
 	}//end mergeDirectory()
+
+	/**
+	 * The descriptor this app ships, base plus every fragment, merged.
+	 *
+	 * Dependency-free on purpose: reading the shipped JSON needs no container,
+	 * no logger and no OpenRegister. SettingsService::shippedRegisterDescriptor()
+	 * delegates here, so there is one merge, not two.
+	 *
+	 * @return array<string,mixed> The merged configuration.
+	 *
+	 * @throws \JsonException When the base descriptor does not parse.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
+	 */
+	public function shippedDescriptor(): array {
+		$base = json_decode(
+			(string)file_get_contents(self::BASE_PATH),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		);
+
+		return $this->mergeDirectory(configData: $base, fragmentDir: self::FRAGMENT_DIR)[0];
+	}//end shippedDescriptor()
 
 	/**
 	 * The fragment files of a directory, sorted; none when it is not a directory.

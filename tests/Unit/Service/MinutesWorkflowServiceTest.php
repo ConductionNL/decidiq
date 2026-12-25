@@ -81,9 +81,9 @@ class MinutesWorkflowServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->extractionService = $this->createMock(originalClassName: ActionItemExtractionService::class);
-		$this->minutesService = $this->createMock(originalClassName: MinutesService::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->extractionService = $this->createMock(type: ActionItemExtractionService::class);
+		$this->minutesService = $this->createMock(type: MinutesService::class);
 
 		$this->service = new MinutesWorkflowService(
 			objectService: $this->objectService,
@@ -249,4 +249,26 @@ class MinutesWorkflowServiceTest extends TestCase {
 		self::assertSame(2, $result['notified']);
 
 	}//end testSubmitForApprovalPersistsReviewAndNotifies()
+
+	/**
+	 * The extraction preview on submitted minutes lists the candidates and
+	 * writes nothing: no action item, no save of the minutes.
+	 *
+	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-aia-001-automatic-actionitem-extraction-from-approved-minutes
+	 *
+	 * @return void
+	 */
+	public function testExtractionPreviewOnSubmittedMinutesWritesNothing(): void {
+		$this->objectService->method('find')->willReturn(
+			$this->makeEntity(['id' => 'minutes-002', 'lifecycle' => 'review', 'content' => "Actie: griffier publiceert besluit\nActie: wethouder belt terug"])
+		);
+		$candidates = [['title' => 'griffier publiceert besluit'], ['title' => 'wethouder belt terug']];
+		$this->extractionService->method('extractFromContent')->willReturn($candidates);
+
+		$this->objectService->expects($this->never())->method('saveObject');
+		$this->extractionService->expects($this->never())->method('saveExtracted');
+
+		self::assertSame($candidates, $this->service->extractActionItems(minutesId: 'minutes-002'));
+
+	}//end testExtractionPreviewOnSubmittedMinutesWritesNothing()
 }//end class

@@ -28,20 +28,20 @@ use OCA\Decidiq\Exception\GuestInvitationRefusedException;
 use OCA\Decidiq\Exception\OnboardingStepRefusedException;
 use OCA\Decidiq\Exception\PaperSummaryRefusedException;
 use OCA\Decidiq\Exception\SubstitutionRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each refusal answers with its own default status unless told otherwise.
- *
- * @covers \OCA\Decidiq\Exception\BroadcastRefusedException
- * @covers \OCA\Decidiq\Exception\CaseSystemException
- * @covers \OCA\Decidiq\Exception\ExportBundleException
- * @covers \OCA\Decidiq\Exception\GuestInvitationRefusedException
- * @covers \OCA\Decidiq\Exception\OnboardingStepRefusedException
- * @covers \OCA\Decidiq\Exception\PaperSummaryRefusedException
- * @covers \OCA\Decidiq\Exception\SubstitutionRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Exception\BroadcastRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ExportBundleException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\GuestInvitationRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\OnboardingStepRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\PaperSummaryRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Exception\SubstitutionRefusedException::class)]
 class StatusRefusalExceptionsTest extends TestCase {
 
 	/**

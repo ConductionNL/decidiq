@@ -22,18 +22,21 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Decidiq\Service\MinutesDraftService
- * @uses   \OCA\Decidiq\Service\MinutesDraftComposer
- * @uses   \OCA\Decidiq\Service\DraftProvenance
- * @uses   \OCA\Decidiq\Service\MinutesDraftRun
- * @uses   \OCA\Decidiq\Service\MinutesOutcomes
- */
+#[CoversClass(\OCA\Decidiq\Service\MinutesDraftService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesDraftComposer::class)]
+#[UsesClass(\OCA\Decidiq\Service\DraftProvenance::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesDraftRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesOutcomes::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(RegisterOptions::class)]
 class MinutesDraftServiceCoverageTest extends TestCase {
 
 	/**

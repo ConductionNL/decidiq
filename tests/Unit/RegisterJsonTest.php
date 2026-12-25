@@ -38,15 +38,16 @@ namespace OCA\Decidiq\Tests\Unit;
 
 use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Service\DecisionTypeRegistry;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for decidesk_register.json schema definitions.
  *
- * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
  *
  * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
  */
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class RegisterJsonTest extends TestCase {
 
 	/**
@@ -690,7 +691,7 @@ class RegisterJsonTest extends TestCase {
 		foreach ($coreSchemaSlugs as $slug) {
 			$seeds = ($seedObjects[$slug] ?? []);
 			self::assertGreaterThanOrEqual(
-				expected: 3,
+				minimum: 3,
 				actual: count($seeds),
 				message: "Schema '{$slug}' must have at least 3 seed objects"
 			);
@@ -767,7 +768,7 @@ class RegisterJsonTest extends TestCase {
 		$seeds = $this->everyShippedObject(slug: 'decision', name: 'Decision');
 		self::assertNotEmpty(actual: $seeds, message: 'The example sets must seed decision objects');
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: count(array_filter($seeds, static fn (array $s): bool => $s['source'] === 'generated set')),
 			message: 'The sweep must reach the GENERATED set too — that is where three of the six contradictions were'
 		);
@@ -834,12 +835,12 @@ class RegisterJsonTest extends TestCase {
 		}//end foreach
 
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $terminalSeen,
 			message: 'The seeds must include at least one terminal decision'
 		);
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $inFlightSeen,
 			message: 'The seeds must include at least one IN-FLIGHT decision — that is the case this change unblocks, '
 				. 'and without one the register would never exercise it'
@@ -910,12 +911,12 @@ class RegisterJsonTest extends TestCase {
 		}//end foreach
 
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $decidedSeen,
 			message: 'The seeds must include at least one DECIDED stage'
 		);
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $openSeen,
 			message: 'The seeds must include at least one stage still open — a route where every step is '
 				. 'already answered demonstrates nothing about a route in progress'
@@ -1188,7 +1189,7 @@ class RegisterJsonTest extends TestCase {
 		// Keyed by schema slug under the seedData map — the location the importer reads.
 		$seeds = ($this->profileSeeds()['engagement-record'] ?? []);
 		self::assertGreaterThanOrEqual(
-			expected: 3,
+			minimum: 3,
 			actual: count($seeds),
 			message: 'EngagementRecord must have at least 3 seed objects'
 		);

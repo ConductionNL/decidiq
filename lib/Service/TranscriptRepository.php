@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FileService;
+use Override;
 use RuntimeException;
 
 /**
@@ -91,7 +92,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function fetchTranscript(string $transcriptId): array {
 		return $this->fetchObject(
 			id: $transcriptId,
@@ -213,20 +214,36 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 			)
 		);
 
+		return $this->savedAsArray(saved: $saved, fallback: $transcript);
+	}//end saveTranscript()
+
+	/**
+	 * What saveObject returned, as an array: itself, its serialised form or its object.
+	 *
+	 * @param mixed               $saved    What saveObject returned.
+	 * @param array<string,mixed> $fallback What to return when it holds nothing usable.
+	 *
+	 * @return array<string,mixed> The persisted object.
+	 */
+	private function savedAsArray(mixed $saved, array $fallback): array {
 		if (is_array($saved) === true) {
 			return $saved;
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+		if (is_object($saved) === false) {
+			return $fallback;
+		}
+
+		if (method_exists($saved, 'jsonSerialize') === true) {
 			return (array)$saved->jsonSerialize();
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'getObject') === true) {
+		if (method_exists($saved, 'getObject') === true) {
 			return (array)$saved->getObject();
 		}
 
-		return $transcript;
-	}//end saveTranscript()
+		return $fallback;
+	}//end savedAsArray()
 
 	/**
 	 * Write the transcript/recording retention policy onto a governance body.
@@ -322,7 +339,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveSourceNode(string $path): \OCP\Files\File {
 		if ($path === '') {
 			throw new RuntimeException('Transcript has no source file path.');

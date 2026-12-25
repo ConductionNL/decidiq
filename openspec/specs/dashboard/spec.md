@@ -447,6 +447,7 @@ In the simple structure the dashboard MUST show, from the top: a greeting, an at
 - **THEN** the attention card MUST NOT show
 
 #### Scenario: No widget is dropped
+@e2e exclude A build of the manifest, not a screen; proven by tests/vitest/simpleListAndDashboard.spec.js (keeps every widget the full dashboard has, as it was; lays every old card out once; puts no two cards on one cell, and every card on a widget that exists) (vitest)
 - **GIVEN** the widgets and the layout of the full dashboard
 - **WHEN** the simple dashboard is built
 - **THEN** every widget MUST be there unchanged
@@ -513,6 +514,7 @@ In the simple structure the proposals list and the decisions list MUST show five
 A decision SHALL carry `decidingBody`, a reference to a governance body. When a decision is saved with a meeting and no deciding body, the app SHALL set it to the meeting's governance body. A body set by hand SHALL not be overwritten. Existing decisions with a meeting SHALL be filled once by a repair step.
 
 #### Scenario: A decision taken in a council meeting
+@e2e exclude A save listener, not a screen; proven by tests/Unit/Listener/DecisionDecidingBodyListenerTest.php (testADecisionTakenInACouncilMeetingNamesTheCouncil: a decision created with the council meeting of 14 October gets decidingBody body-council) (phpunit)
 - GIVEN the griffier records a decision from the Decisions widget of the council meeting of 14 October
 - WHEN the decision is saved
 - THEN its deciding body is the municipal council
@@ -531,6 +533,7 @@ The Decisions report SHALL offer a period picker with this year, last year, this
 The Decisions report SHALL offer a picker listing the installation's governance bodies, and every figure SHALL count only the chosen body's decisions when one is picked. A By body chart SHALL show the count per deciding body.
 
 #### Scenario: Only the college
+@e2e exclude The cut is the request each tile and chart sends; proven by tests/vitest/decisionsReportCut.spec.js (counts only the picked body's decisions: the adopted tile and recent list filter on decidingBody; cuts the outcome, type and stage donuts through the grouped aggregation with filter[decidingBody] set to the college) (vitest)
 - GIVEN decisions of the council and of the college
 - WHEN the griffier picks the college
 - THEN every tile and chart counts the college's decisions only

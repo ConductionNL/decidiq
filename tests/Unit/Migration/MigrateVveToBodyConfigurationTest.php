@@ -49,10 +49,10 @@ class MigrateVveToBodyConfigurationTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateVveToBodyConfiguration(
 			$this->settingsService,
@@ -283,6 +283,8 @@ class MigrateVveToBodyConfigurationTest extends TestCase {
 		$this->migration->run(output: $this->output);
 
 		self::assertSame(expected: 0, actual: $service->deleteCalls);
+		// The configuration is written to its own schema; the source row is never saved over.
+		self::assertSame(expected: ['body-governance-configuration'], actual: $service->savedSchemas);
 
 	}//end testRunNeverDeletesASourceRow()
 
@@ -353,6 +355,13 @@ class MigrateVveToBodyConfigurationTest extends TestCase {
 			 * @var integer
 			 */
 			public int $deleteCalls = 0;
+
+			/**
+			 * The schema of every save, in order.
+			 *
+			 * @var string[]
+			 */
+			public array $savedSchemas = [];
 
 			/**
 			 * Currently selected schema.
@@ -465,6 +474,7 @@ class MigrateVveToBodyConfigurationTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$this->saved[] = $object;
+				$this->savedSchemas[] = $schema;
 
 				return $object;
 

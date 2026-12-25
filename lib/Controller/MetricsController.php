@@ -44,6 +44,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TextPlainResponse;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Admin-only Prometheus metrics endpoint — drives the AppHost engine.
@@ -118,7 +119,7 @@ class MetricsController extends Controller {
 			$manifest = $manifestLoader->load(appId: $this->appName);
 			$body = (string)$engine->render(manifest: $manifest);
 			$status = Http::STATUS_OK;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$body = '# metrics unavailable: the OpenRegister AppHost observability engine is not installed' . "\n";
 			$status = Http::STATUS_SERVICE_UNAVAILABLE;
 		}//end try

@@ -29,16 +29,18 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Decidiq\Service\OriPublicationService
- */
+#[CoversClass(\OCA\Decidiq\Service\OriPublicationService::class)]
+#[UsesClass(RegisterOptions::class)]
 class OriPublicationServiceTest extends TestCase {
 
 	/**

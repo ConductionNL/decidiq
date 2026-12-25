@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
@@ -57,6 +58,8 @@ use Throwable;
  *   not access to one object's own data.
  */
 class VoteCastGuard {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The rejection used for both the secret and the open one-proxy-per-round check.
@@ -92,37 +95,6 @@ class VoteCastGuard {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
-	 * Check a ballot against its round's voting method and answer the value
-	 * to store: `ranked` for a full ranking on a ranked-choice round, the
-	 * value as cast on any other round (REQ-PRF-002).
-	 *
-	 * @param array<string,mixed> $round The open round.
-	 * @param string $value The value cast.
-	 * @param array<int, mixed>|null $ranking The ranking cast, or null.
-	 *
-	 * @return string The value to store.
-	 *
-	 * @throws \InvalidArgumentException When the ballot does not fit the round.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
-	 */
-	public function ballotValue(array $round, string $value, ?array $ranking): string {
-		return (new RankedBallotRules())->ballotValue(round: $round, value: $value, ranking: $ranking);
-	}//end ballotValue()
-
-	/**
 	 * Load a voting round and assert it is currently accepting votes.
 	 *
 	 * @param string $votingRoundId The voting round UUID
@@ -135,15 +107,26 @@ class VoteCastGuard {
 	 */
 	public function loadOpenRound(string $votingRoundId): array {
 		$roundEntity = $this->objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
-		$round = null;
-		if ($roundEntity !== null) {
-			$round = $roundEntity->jsonSerialize();
-		}
-
-		if ($round === null) {
+		if ($roundEntity === null) {
 			throw new RuntimeException('Voting round not found.');
 		}
 
+		$round = $roundEntity->jsonSerialize();
+		$this->assertCastable(round: $round);
+
+		return $round;
+	}//end loadOpenRound()
+
+	/**
+	 * Refuse a round that is closed, not yet opened or written.
+	 *
+	 * @param array<string,mixed> $round The voting round
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the round cannot take a meeting cast.
+	 */
+	private function assertCastable(array $round): void {
 		// Closing stamps closedAt with the current second, so a cast in that same
 		// second is already late: the round is closed from its closedAt on.
 		if (($round['closedAt'] ?? null) !== null && strtotime($round['closedAt']) <= time()) {
@@ -159,9 +142,7 @@ class VoteCastGuard {
 		if (($round['procedure'] ?? 'in-meeting') === 'written') {
 			throw new RuntimeException('A written round is answered by the members it was put to, not as a meeting participant');
 		}
-
-		return $round;
-	}//end loadOpenRound()
+	}//end assertCastable()
 
 	/**
 	 * Verify the participant belongs to the meeting that owns the round (#300).
@@ -251,35 +232,61 @@ class VoteCastGuard {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function assertNotAlreadyRegistered(string $votingRoundId, string $delegatorId, bool $isSecret): void {
-		if ($isSecret === true) {
-			$existing = $this->votesInRound(
-				votingRoundId: $votingRoundId,
-				extraFilters: [
-					'delegatorToken' => $this->tokens->delegatorToken(
-						delegatorId: $delegatorId,
-						votingRoundId: $votingRoundId
-					),
-				]
-			);
-
-			if (empty($existing) === false) {
-				throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
-			}
-
-			return;
+		$registered = match ($isSecret) {
+			true => $this->secretProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId),
+			false => $this->openProxyRegistered(votingRoundId: $votingRoundId, delegatorId: $delegatorId),
+		};
+		if ($registered === true) {
+			throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
 		}
 
+	}//end assertNotAlreadyRegistered()
+
+	/**
+	 * Whether a secret-ballot proxy vote for this delegator token exists in the round.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 * @param string $delegatorId The claimed delegator UUID
+	 *
+	 * @return bool True when a vote with the delegator token exists.
+	 */
+	private function secretProxyRegistered(string $votingRoundId, string $delegatorId): bool {
+		$existing = $this->votesInRound(
+			votingRoundId: $votingRoundId,
+			extraFilters: [
+				'delegatorToken' => $this->tokens->delegatorToken(
+					delegatorId: $delegatorId,
+					votingRoundId: $votingRoundId
+				),
+			]
+		);
+
+		return empty($existing) === false;
+
+	}//end secretProxyRegistered()
+
+	/**
+	 * Whether an open-ballot proxy vote naming this delegator exists in the round.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 * @param string $delegatorId The claimed delegator UUID
+	 *
+	 * @return bool True when a proxy vote carries this delegator relation.
+	 */
+	private function openProxyRegistered(string $votingRoundId, string $delegatorId): bool {
 		$existingProxies = $this->votesInRound(votingRoundId: $votingRoundId, extraFilters: ['isProxy' => true]);
 		foreach ($existingProxies as $proxyVoteEntity) {
 			$proxyVote = $proxyVoteEntity->jsonSerialize();
 			foreach (($proxyVote['relations'] ?? []) as $rel) {
 				if ($this->isDelegatorRelation(relation: $rel, delegatorId: $delegatorId) === true) {
-					throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
+					return true;
 				}
 			}
 		}
 
-	}//end assertNotAlreadyRegistered()
+		return false;
+
+	}//end openProxyRegistered()
 
 	/**
 	 * Whether the round carries a Proxy note granting this delegation.
@@ -354,13 +361,11 @@ class VoteCastGuard {
 				return false;
 			}
 
-			if ($prefService->hasActiveDelegationTo(delegatorId: $delegatorId, delegateId: $participantId) === true) {
-				return true;
-			}
-
-			if ($callerUid !== null && $callerUid !== '') {
-				return $prefService->hasActiveDelegationTo(delegatorId: $delegatorId, delegateId: $callerUid);
-			}
+			return $this->delegatedTo(
+				prefService: $prefService,
+				delegatorId: $delegatorId,
+				delegateIds: [$participantId, $callerUid]
+			);
 		} catch (Throwable $e) {
 			// Both outcomes deny the vote; this only selects the error text.
 			$this->logger->debug('Decidiq: delegation consult failed', ['error' => $e->getMessage()]);
@@ -368,6 +373,30 @@ class VoteCastGuard {
 
 		return false;
 	}//end hasAbsenceDelegation()
+
+	/**
+	 * Whether the delegator has an active delegation to any of the given delegate ids.
+	 *
+	 * @param NotificationPreferenceServiceInterface $prefService The preference service
+	 * @param string $delegatorId The claimed delegator
+	 * @param array<int, string|null> $delegateIds Candidate delegate ids (null or empty are skipped)
+	 *
+	 * @return bool True when one candidate holds an active delegation.
+	 */
+	private function delegatedTo(NotificationPreferenceServiceInterface $prefService, string $delegatorId, array $delegateIds): bool {
+		foreach ($delegateIds as $delegateId) {
+			if ($delegateId === null || $delegateId === '') {
+				continue;
+			}
+
+			if ($prefService->hasActiveDelegationTo(delegatorId: $delegatorId, delegateId: $delegateId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end delegatedTo()
 
 	/**
 	 * Fetch the votes of one round, scoped to that round exactly.

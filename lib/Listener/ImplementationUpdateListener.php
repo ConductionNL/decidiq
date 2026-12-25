@@ -40,7 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Guards and projects implementation updates.
@@ -92,7 +94,7 @@ class ImplementationUpdateListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-followup-implementation-progress/specs/decision-management/spec.md#requirement-req-fup-002-the-decision-shows-its-current-implementation-status
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->guard(event: $event);
@@ -122,7 +124,7 @@ class ImplementationUpdateListener implements IEventListener {
 
 		try {
 			$decision = $this->decision(decisionId: trim((string)($row['decision'] ?? '')));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the decision of an implementation update could not be read', ['exception' => $e->getMessage()]);
 			$event->setErrors(['message' => 'The update was not saved: its decision could not be read. Try again in a moment.']);
 			$event->stopPropagation();
@@ -158,39 +160,51 @@ class ImplementationUpdateListener implements IEventListener {
 				return;
 			}
 
-			$decisionId = trim((string)($row['decision'] ?? ''));
-			$reportedOn = substr(trim((string)($row['reportedOn'] ?? '')), 0, 10);
-			$status     = trim((string)($row['status'] ?? ''));
-			$decision   = $this->decision(decisionId: $decisionId);
-			if ($decision === null || $reportedOn === '' || $status === '') {
-				return;
-			}
-
-			$current = substr(trim((string)($decision['implementationStatusDate'] ?? '')), 0, 10);
-			if ($current !== '' && strcmp($reportedOn, $current) < 0) {
-				return;
-			}
-
-			$decision['implementationStatus']     = $status;
-			$decision['implementationStatusDate'] = $reportedOn;
-			// The two status fields are readOnly to clients; OpenRegister lets a trusted
-			// system operation stamp them, and refuses this save otherwise
-			// ("Cannot modify readOnly properties").
-			$this->objectService->runAsSystem(
-				fn () => $this->objectService->saveObject(
-					object: $decision,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-						uuid: $decisionId
-					),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
-		} catch (\Throwable $e) {
+			$this->stampStatus(row: $row);
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the implementation status of a decision could not be updated', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end project()
+
+	/**
+	 * Write the update's status onto its decision unless a newer one is already there.
+	 *
+	 * @param array<string, mixed> $row The update row.
+	 *
+	 * @return void
+	 */
+	private function stampStatus(array $row): void {
+		$decisionId = trim((string)($row['decision'] ?? ''));
+		$reportedOn = substr(trim((string)($row['reportedOn'] ?? '')), 0, 10);
+		$status     = trim((string)($row['status'] ?? ''));
+		$decision   = $this->decision(decisionId: $decisionId);
+		if ($decision === null || $reportedOn === '' || $status === '') {
+			return;
+		}
+
+		$current = substr(trim((string)($decision['implementationStatusDate'] ?? '')), 0, 10);
+		if ($current !== '' && strcmp($reportedOn, $current) < 0) {
+			return;
+		}
+
+		$decision['implementationStatus']     = $status;
+		$decision['implementationStatusDate'] = $reportedOn;
+		// The two status fields are readOnly to clients; OpenRegister lets a trusted
+		// system operation stamp them, and refuses this save otherwise
+		// ("Cannot modify readOnly properties").
+		$this->objectService->runAsSystem(
+			fn () => $this->objectService->saveObject(
+				object: $decision,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+					uuid: $decisionId
+				),
+				_rbac: false,
+				_multitenancy: false
+			)
+		);
+
+	}//end stampStatus()
 
 	/**
 	 * Whether a decision has been taken and adopted.

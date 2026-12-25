@@ -25,9 +25,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\EngagementServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -36,6 +38,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Controller for capturing and querying engagement records.
@@ -43,6 +46,8 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.2
  */
 class EngagementController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -70,17 +75,6 @@ class EngagementController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Resolve the OpenRegister participant UUID for the given Nextcloud UID.
 	 *
 	 * Returns null when no participant record is linked to this user.
@@ -100,7 +94,7 @@ class EngagementController extends Controller {
 				$participant = $participantEntity->jsonSerialize();
 				return ($participant['uuid'] ?? $participant['id'] ?? null);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Non-fatal — service may be unavailable.
 		}
 
@@ -136,43 +130,85 @@ class EngagementController extends Controller {
 			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$meeting = (string)$this->request->getParam('meeting', '');
-		$participant = (string)$this->request->getParam('participant', '');
-		$eventType = (string)$this->request->getParam('eventType', '');
+		$fields = $this->captureFields();
+		$refusal = $this->captureRefusal(callerUid: $user->getUID(), fields: $fields);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
-		if ($meeting === '' || $participant === '' || $eventType === '') {
+		return $this->recordEngagement(fields: $fields);
+
+	}//end capture()
+
+	/**
+	 * The meeting, participant and event type a capture request names.
+	 *
+	 * @return array{meeting: string, participant: string, eventType: string} The fields, '' when absent.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.2
+	 */
+	private function captureFields(): array {
+		return [
+			'meeting'     => (string)$this->request->getParam('meeting', ''),
+			'participant' => (string)$this->request->getParam('participant', ''),
+			'eventType'   => (string)$this->request->getParam('eventType', ''),
+		];
+	}//end captureFields()
+
+	/**
+	 * Why a capture may not be recorded, or null when it may: a 422 when a
+	 * field is missing, else (OWASP A01) the 403 for a caller recording
+	 * engagement for someone else without oversight of the meeting. Admins and
+	 * the meeting's chair/secretary may record for any participant; everyone
+	 * else only for their own participant record.
+	 *
+	 * @param string                                                         $callerUid Nextcloud UID of the caller
+	 * @param array{meeting: string, participant: string, eventType: string} $fields    The capture fields
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.2
+	 * @spec openspec/specs/meeting-efficiency/spec.md
+	 */
+	private function captureRefusal(string $callerUid, array $fields): ?JSONResponse {
+		if (in_array('', $fields, true) === true) {
 			return new JSONResponse(
 				['message' => 'Missing required fields: meeting, participant, eventType.'],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
-		// OWASP A01 — verify participant identity matches the authenticated session.
-		// Admins, and the meeting's chair/secretary, may record engagement for any
-		// participant; everyone else may only record for their own participant record.
-		$callerUid = $user->getUID();
-		if ($this->hasMeetingOversight(callerUid: $callerUid, meetingId: $meeting) === false) {
-			$denied = $this->denyForeignParticipant(callerUid: $callerUid, participant: $participant);
-			if ($denied !== null) {
-				return $denied;
-			}
+		if ($this->hasMeetingOversight(callerUid: $callerUid, meetingId: $fields['meeting']) === true) {
+			return null;
 		}
 
+		return $this->denyForeignParticipant(callerUid: $callerUid, participant: $fields['participant']);
+	}//end captureRefusal()
+
+	/**
+	 * Record the engagement event; an invalid one answers 422.
+	 *
+	 * @param array{meeting: string, participant: string, eventType: string} $fields The capture fields
+	 *
+	 * @return JSONResponse The stored record, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.2
+	 */
+	private function recordEngagement(array $fields): JSONResponse {
 		$eventData = (array)($this->request->getParam('eventData') ?? []);
 
 		try {
 			$record = $this->engagementService->captureEngagement(
-				meetingId: $meeting,
-				participant: $participant,
-				eventType: $eventType,
+				meetingId: $fields['meeting'],
+				participant: $fields['participant'],
+				eventType: $fields['eventType'],
 				eventData: $eventData
 			);
 			return new JSONResponse($record);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
-
-	}//end capture()
+	}//end recordEngagement()
 
 	/**
 	 * Decide whether the caller holds oversight over a meeting's engagement data.

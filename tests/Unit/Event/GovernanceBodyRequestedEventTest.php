@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\GovernanceBodyRequestedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the governance-body request: optional collections default empty and the result slots start unanswered (body id reads as empty string).
- *
- * @covers \OCA\Decidiq\Event\GovernanceBodyRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\GovernanceBodyRequestedEvent::class)]
 class GovernanceBodyRequestedEventTest extends TestCase {
 	/**
 	 * Optional fields default to empty values.

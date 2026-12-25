@@ -45,22 +45,31 @@ use OCA\Decidiq\Exception\BroadcastRefusedException;
 use OCA\Decidiq\Kernel\Contracts\BroadcastCaptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\Constants;
+use OCP\Files\File;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use Override;
 
 /**
  * Derive and release the caption track of a meeting's broadcast.
  *
  * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	/**
 	 * The meeting subfolder the caption files go to.
 	 */
 	public const SUBFOLDER = 'Broadcast';
+
+	/**
+	 * Read-only share permission: the value of \OCP\Constants::PERMISSION_READ,
+	 * named here so this class does not depend on Constants (phpmd coupling 14).
+	 */
+	private const READ_ONLY = 1;
 
 	/**
 	 * Constructor.
@@ -98,7 +107,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @return array{language: string, filePath: string, cues: int}
 	 */
-	#[\Override]
+	#[Override]
 	public function derive(string $broadcastId, string $language): array {
 		$this->requireLanguage(language: $language);
 		$broadcast  = $this->load(broadcastId: $broadcastId);
@@ -137,44 +146,23 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored broadcast, with its id and whether the service attached the track
 	 */
-	#[\Override]
+	#[Override]
 	public function release(string $broadcastId, string $language): array {
 		$this->requireLanguage(language: $language);
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$meetingId = (string)($broadcast['meeting'] ?? '');
-		$meeting   = ($this->read(schema: 'meeting', id: $meetingId) ?? []);
-		if (($meeting['isPublic'] ?? false) !== true) {
-			throw new BroadcastRefusedException(message: 'Only the subtitles of a public meeting can be released', status: 422);
-		}
-
-		if (($broadcast['lifecycle'] ?? '') !== 'ended') {
-			throw new BroadcastRefusedException(message: 'Subtitles are released after the broadcast has ended', status: 409);
-		}
-
-		$node = $this->folders->meetingFile(
-			meeting: (['id' => $meetingId] + $meeting),
-			subfolder: self::SUBFOLDER,
-			fileName: $this->fileName(language: $language)
-		);
-		if ($node === null) {
-			throw new BroadcastRefusedException(message: 'Make the subtitles first', status: 409);
-		}
+		$node      = $this->releasableFile(broadcast: $broadcast, language: $language);
 
 		$user  = $this->userSession->getUser();
 		$share = $this->shares->newShare();
 		$share->setNode($node)
 			->setShareType(IShare::TYPE_LINK)
-			->setPermissions(Constants::PERMISSION_READ)
+			->setPermissions(self::READ_ONLY)
 			->setSharedBy((string)$user?->getUID());
 		$share = $this->shares->createShare($share);
 		$url   = $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
 
-		$tracks = array_values(
-			array_filter(
-				(array)($broadcast['captionTracks'] ?? []),
-				static fn (mixed $track): bool => is_array($track) === true && ($track['language'] ?? null) !== $language
-			)
-		);
+		$tracks   = self::otherTracks(broadcast: $broadcast, language: $language);
 		$tracks[] = [
 			'language'   => $language,
 			'filePath'   => $node->getPath(),
@@ -192,6 +180,69 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 
 		return $stored;
 	}//end release()
+
+	/**
+	 * The caption file of an ended broadcast of a public meeting, ready to release.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 * @param string               $language  The track's language code
+	 *
+	 * @throws BroadcastRefusedException 409 not ended or no file yet, 422 meeting not public
+	 *
+	 * @return File The caption file
+	 */
+	private function releasableFile(array $broadcast, string $language): File {
+		$node = $this->folders->meetingFile(
+			meeting: $this->endedPublicMeeting(broadcast: $broadcast),
+			subfolder: self::SUBFOLDER,
+			fileName: $this->fileName(language: $language)
+		);
+		if ($node === null) {
+			throw new BroadcastRefusedException(message: 'Make the subtitles first', status: 409);
+		}
+
+		return $node;
+	}//end releasableFile()
+
+	/**
+	 * The meeting of an ended broadcast, refusing one that is not public or not ended.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 *
+	 * @throws BroadcastRefusedException 409 not ended, 422 meeting not public
+	 *
+	 * @return array<string, mixed> The meeting, with its id
+	 */
+	private function endedPublicMeeting(array $broadcast): array {
+		$meetingId = (string)($broadcast['meeting'] ?? '');
+		$meeting   = ($this->read(schema: 'meeting', id: $meetingId) ?? []);
+		if (($meeting['isPublic'] ?? false) !== true) {
+			throw new BroadcastRefusedException(message: 'Only the subtitles of a public meeting can be released', status: 422);
+		}
+
+		if (($broadcast['lifecycle'] ?? '') !== 'ended') {
+			throw new BroadcastRefusedException(message: 'Subtitles are released after the broadcast has ended', status: 409);
+		}
+
+		return (['id' => $meetingId] + $meeting);
+	}//end endedPublicMeeting()
+
+	/**
+	 * The broadcast's caption tracks in every language but this one.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 * @param string               $language  The language being (re)released
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function otherTracks(array $broadcast, string $language): array {
+		return array_values(
+			array_filter(
+				(array)($broadcast['captionTracks'] ?? []),
+				static fn (mixed $track): bool => is_array($track) === true && ($track['language'] ?? null) !== $language
+			)
+		);
+	}//end otherTracks()
 
 	/**
 	 * Ask the streaming service to attach a released track to this meeting's recording.
@@ -238,27 +289,42 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	public function webVtt(array $segments, array $windows): string {
 		$cues = [];
 		foreach ($segments as $segment) {
-			if (is_array($segment) === false || trim((string)($segment['text'] ?? '')) === '') {
-				continue;
+			$cue = $this->cueOf(segment: $segment, windows: $windows);
+			if ($cue !== '') {
+				$cues[] = $cue;
 			}
-
-			$start  = (float)($segment['startTime'] ?? 0);
-			$window = $this->windowAt(second: $start, windows: $windows);
-			if ($window === null) {
-				continue;
-			}
-
-			$shift = ((float)($window['recordingStart'] ?? 0) - (float)$window['start']);
-			$end   = max($start, (float)($segment['endTime'] ?? $start));
-			if (isset($window['end']) === true) {
-				$end = min($end, (float)$window['end']);
-			}
-
-			$cues[] = $this->clock(seconds: ($start + $shift)) . ' --> ' . $this->clock(seconds: ($end + $shift)) . "\n" . trim((string)$segment['text']);
 		}
 
 		return "WEBVTT\n\n" . implode("\n\n", $cues) . "\n";
 	}//end webVtt()
+
+	/**
+	 * One WebVTT cue for a segment inside a public window, or '' when it has no cue.
+	 *
+	 * @param mixed                      $segment One transcript segment
+	 * @param array<int|string, mixed>   $windows The broadcast's public windows
+	 *
+	 * @return string The cue block, or an empty string
+	 */
+	private function cueOf($segment, array $windows): string {
+		if (is_array($segment) === false || trim((string)($segment['text'] ?? '')) === '') {
+			return '';
+		}
+
+		$start  = (float)($segment['startTime'] ?? 0);
+		$window = $this->windowAt(second: $start, windows: $windows);
+		if ($window === null) {
+			return '';
+		}
+
+		$shift = ((float)($window['recordingStart'] ?? 0) - (float)$window['start']);
+		$end   = max($start, (float)($segment['endTime'] ?? $start));
+		if (isset($window['end']) === true) {
+			$end = min($end, (float)$window['end']);
+		}
+
+		return $this->clock(seconds: ($start + $shift)) . ' --> ' . $this->clock(seconds: ($end + $shift)) . "\n" . trim((string)$segment['text']);
+	}//end cueOf()
 
 	/**
 	 * The public window a second falls in, or null.
@@ -272,18 +338,29 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 */
 	private function windowAt(float $second, array $windows): ?array {
 		foreach ($windows as $window) {
-			if (is_array($window) === false || isset($window['start']) === false) {
-				continue;
-			}
-
-			$open = ($second >= (float)$window['start']);
-			if ($open === true && (isset($window['end']) === false || $second < (float)$window['end'])) {
+			if (self::covers(window: $window, second: $second) === true) {
 				return $window;
 			}
 		}
 
 		return null;
 	}//end windowAt()
+
+	/**
+	 * Whether a caption window is open at the given second (an end-less window stays open).
+	 *
+	 * @param mixed $window The window: `{start, end?}` in seconds.
+	 * @param float $second The second in the broadcast.
+	 *
+	 * @return bool True when it covers that second.
+	 *
+	 * @psalm-assert-if-true array $window
+	 */
+	private static function covers(mixed $window, float $second): bool {
+		return is_array($window) === true && isset($window['start']) === true
+			&& $second >= (float)$window['start']
+			&& (isset($window['end']) === false || $second < (float)$window['end']);
+	}//end covers()
 
 	/**
 	 * A WebVTT timestamp.

@@ -24,13 +24,12 @@ namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 use OCA\Decidiq\BackgroundJob\PublicationDigestJob;
 use OCA\Decidiq\Service\PublicationDigestService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\BackgroundJob\PublicationDigestJob
- */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\PublicationDigestJob::class)]
 final class PublicationDigestJobTest extends TestCase {
 
 	/**

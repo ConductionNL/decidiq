@@ -161,7 +161,7 @@ class VotingPermissionsTest extends TestCase {
 				container: $container,
 				logger: new NullLogger(),
 				objectService: $this->createMock(ObjectServiceInterface::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				appConfig: $this->createMock(type: IAppConfig::class),
 			),
 			errors: new VotingErrorResponder(logger: new NullLogger()),
 			written: $this->createMock(\OCA\Decidiq\Kernel\Contracts\WrittenRoundServiceInterface::class),

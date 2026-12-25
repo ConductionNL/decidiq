@@ -24,21 +24,26 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Over the statuten chain of the design: v1 sealed 1990-05-01 and replaced, v2 in effect from 2022-01-01.
- *
- * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
  */
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
+#[CoversClass(GoverningDocumentProjection::class)]
+#[CoversClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceTest extends TestCase {
 
 	private const DOC = 'statuten-vng';
@@ -113,7 +118,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 * @return string|null
 	 */
 	private static function resolved(array $versions, string $date): ?string {
-		return (GoverningDocumentConsolidationService::resolveInForce($versions, $date)['id'] ?? null);
+		return ((new GoverningDocumentRules())->resolveInForce($versions, $date)['id'] ?? null);
 	}//end resolved()
 
 	public function testAHistoricalDateResolvesTheVersionThenInForce(): void {
@@ -374,9 +379,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		];
 	}//end frozenFieldEdits()
 
-	/**
-	 * @dataProvider frozenFieldEdits
-	 */
+	#[DataProvider('frozenFieldEdits')]
 	public function testAFrozenFieldOfASealedVersionCannotChange(string $field, mixed $value): void {
 		$sealed = self::statutenChain()[1] + ['deedDate' => '2021-12-15', 'notary' => 'mr. A. de Wit'];
 
@@ -409,18 +412,19 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 * @param array<string, mixed>             $document The document.
 	 * @param array<int, array<string, mixed>> $versions Its versions.
 	 * @param array<int, array{0: string, 1: bool, 2: bool}> $finds Every find: [schema, files, rbac].
+	 * @param array<string, mixed>             $body     The governing body's fields.
 	 *
 	 * @return GoverningDocumentConsolidationService
 	 */
-	private function publicService(array $document, array $versions, array &$finds = []): GoverningDocumentConsolidationService {
+	private function publicService(array $document, array $versions, array &$finds = [], array $body = ['name' => 'Vereniging van Nederlandse Gemeenten']): GoverningDocumentConsolidationService {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn(['results' => $versions]);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($document, $versions, &$finds): ?ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($document, $versions, &$finds, $body): ?ObjectEntity {
 				$schema = $options?->schema;
 				$finds[] = [(string)$schema, $options?->files ?? false, $_rbac];
 				if ($schema === 'governance-body') {
-					return $this->document(['id' => $id, 'name' => 'Vereniging van Nederlandse Gemeenten']);
+					return $this->document(['id' => $id] + $body);
 				}
 
 				if ($schema === 'governing-document-versie') {
@@ -480,6 +484,18 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		self::assertContains(['governing-document-versie', true, false], $finds, 'the files are read from the version in force');
 	}//end testThePublicViewHoldsOnlyThePublicFieldsOfTheVersionInForce()
 
+	/**
+	 * A governing body without a name is named by its title.
+	 *
+	 * @return void
+	 */
+	public function testThePublicViewNamesAnUnnamedBodyByItsTitle(): void {
+		$finds = [];
+		$view  = $this->publicService(self::publicStatuten(), self::statutenChain(), $finds, ['title' => 'VNG'])->publicView(self::DOC, new DateTimeImmutable('2025-03-01'));
+
+		self::assertSame('VNG', $view['governingBody']);
+	}//end testThePublicViewNamesAnUnnamedBodyByItsTitle()
+
 	public function testAnInternalDocumentHasNoPublicView(): void {
 		$versions = self::statutenChain();
 
@@ -528,9 +544,10 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	}//end testCitingDecisionsListsOnlyDecisionsCitingThisDocument()
 
 	public function testADecisionWithoutCitationsCitesNothing(): void {
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['id' => 'd'], self::DOC));
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['citesGoverningDocuments' => 'statuten-vng'], self::DOC));
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['citesGoverningDocuments' => [['document' => self::DOC]]], ''));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['id' => 'd'], self::DOC));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => 'statuten-vng'], self::DOC));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => [['document' => self::DOC]]], ''));
+		self::assertSame([['document' => self::DOC]], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => ['not a citation', ['document' => self::DOC]]], self::DOC));
 	}//end testADecisionWithoutCitationsCitesNothing()
 
 	public function testAVersionPutInEffectWritesItsDateOntoItsDocument(): void {

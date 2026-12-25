@@ -32,14 +32,14 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 use OCA\Decidiq\Service\AnyOfFieldsGuard;
 use OCA\Decidiq\Service\OndermandaatGuardService;
 use OCA\Decidiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\SettingsService::shippedRegisterDescriptor
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Service\AnyOfFieldsGuard
- * @uses   \OCA\Decidiq\Service\SettingsService
- */
+#[CoversMethod(\OCA\Decidiq\Service\SettingsService::class, 'shippedRegisterDescriptor')]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\AnyOfFieldsGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
 class AuthorityDelegationRegisterTest extends TestCase {
 
 	/**
@@ -324,7 +324,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked);
+		$this->assertGreaterThan(minimum: 0, actual: $checked);
 	}//end testEveryDeclaredActionCarriesTheNameAndDescriptionOpenRegisterReads()
 
 	/**
@@ -349,7 +349,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 				message: $name
 			);
 			$this->assertSame(expected: ['validTo'], actual: $trigger['dedupeFields'], message: $name);
-			$this->assertLessThanOrEqual(expected: 86400, actual: $trigger['intervalSec'], message: $name . ' is evaluated at least daily');
+			$this->assertLessThanOrEqual(maximum: 86400, actual: $trigger['intervalSec'], message: $name . ' is evaluated at least daily');
 			foreach (['nl', 'en'] as $locale) {
 				$this->assertStringContainsString(needle: '{{validTo}}', haystack: $rules[$name]['subject'][$locale], message: $name . ' ' . $locale);
 			}

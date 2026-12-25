@@ -21,11 +21,12 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * Carries the message the caller sees and the HTTP status that goes with it.
  */
-class SpeakingRequestRefusedException extends \RuntimeException {
+class SpeakingRequestRefusedException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

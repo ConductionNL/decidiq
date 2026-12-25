@@ -23,12 +23,11 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\VotingRoundProjection;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\VotingRoundProjection
- */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundProjection::class)]
 class VotingRoundProjectionTest extends TestCase {
 
 	/**
@@ -145,6 +144,38 @@ class VotingRoundProjectionTest extends TestCase {
 		self::assertNull($projection->publicState('tie')['preselectedOption']);
 		self::assertNull($projection->publicState('none')['preselectedOption']);
 	}//end testOnlyAStrictLeaderIsPreselected()
+
+	/**
+	 * Scenario "Preselection does not reveal individual vote identity"
+	 * (live-voting-projection): with Voor 18 a new vote changes only the counts
+	 * and the preselection; no participant name, uid or single vote is sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
+	 */
+	public function testThePreselectionRevealsNoVoterIdentity(): void {
+		$round = [
+			'lifecycle' => 'published',
+			'votesFor' => 18,
+			'votesAgainst' => 5,
+			'votesAbstain' => 2,
+			'votes' => [['participant' => 'p-anna', 'userId' => 'anna.devries', 'name' => 'Anna de Vries', 'value' => 'for']],
+			'participants' => ['anna.devries', 'bert.jansen'],
+		];
+		$before = $this->projection(['voting-round/r-9' => $round])->publicState('r-9');
+		$round['votesAgainst'] = 6;
+		$round['votes'][] = ['participant' => 'p-bert', 'userId' => 'bert.jansen', 'name' => 'Bert Jansen', 'value' => 'against'];
+		$after = $this->projection(['voting-round/r-9' => $round])->publicState('r-9');
+
+		$allowed = ['motionTitle', 'votingMethod', 'isOpen', 'votesFor', 'votesAgainst', 'votesAbstain', 'preselectedOption', 'openedAt'];
+		self::assertSame($allowed, array_keys($after));
+		self::assertSame(['votesAgainst' => 6], array_diff_assoc($after, $before), 'only the aggregate count changed');
+		self::assertSame('for', $after['preselectedOption']);
+		foreach (['anna', 'bert', 'p-anna', 'Jansen'] as $identity) {
+			self::assertStringNotContainsStringIgnoringCase($identity, (string)json_encode($after));
+		}
+	}//end testThePreselectionRevealsNoVoterIdentity()
 
 	/**
 	 * A motion relation without an id, or a motion that is gone, gives an empty title.

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunSignalService;
 use OCA\OpenRegister\Service\Flow\RunSignal;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -84,7 +85,7 @@ class FlowDecisionConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof DecisionConcludedEvent) === false) {
 			return;
@@ -148,26 +149,46 @@ class FlowDecisionConcludedListener implements IEventListener {
 	 * @return string|null The node id, or null when the run is not waiting on it
 	 */
 	private function nodeAwaiting(FlowRun $run, string $decisionRef): ?string {
-		if ($run->getStatus() !== FlowRun::STATUS_SUSPENDED) {
-			return null;
-		}
-
-		$slots = (($run->getContext() ?? [])[FlowResumeState::CONTEXT_KEY] ?? []);
-		if (is_array($slots) === false) {
-			return null;
-		}
-
-		foreach ($slots as $nodeId => $slot) {
-			if (is_string($nodeId) === true
-				&& is_array($slot) === true
-				&& trim((string)($slot['decisionRef'] ?? '')) === $decisionRef
-			) {
+		foreach (self::suspendedSlots(run: $run) as $nodeId => $slot) {
+			if (is_string($nodeId) === true && self::slotAwaits(slot: $slot, decisionRef: $decisionRef) === true) {
 				return $nodeId;
 			}
 		}
 
 		return null;
 	}//end nodeAwaiting()
+
+	/**
+	 * The resume slots of a suspended run, or [] for a run that is not suspended.
+	 *
+	 * @param FlowRun $run The flow run.
+	 *
+	 * @return array<mixed> The slots keyed by node id.
+	 */
+	private static function suspendedSlots(FlowRun $run): array {
+		if ($run->getStatus() !== FlowRun::STATUS_SUSPENDED) {
+			return [];
+		}
+
+		$slots = (($run->getContext() ?? [])[FlowResumeState::CONTEXT_KEY] ?? []);
+		if (is_array($slots) === false) {
+			return [];
+		}
+
+		return $slots;
+	}//end suspendedSlots()
+
+	/**
+	 * Whether a resume slot waits on this decision.
+	 *
+	 * @param mixed  $slot        The resume slot.
+	 * @param string $decisionRef The decision reference.
+	 *
+	 * @return bool True when it does.
+	 */
+	private static function slotAwaits(mixed $slot, string $decisionRef): bool {
+		return is_array($slot) === true && trim((string)($slot['decisionRef'] ?? '')) === $decisionRef;
+	}//end slotAwaits()
 
 	/**
 	 * Signal the run, addressed to the node that asked.

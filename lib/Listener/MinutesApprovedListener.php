@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -84,7 +85,7 @@ class MinutesApprovedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$minutes = $this->approvedOrSigned(event: $event);
 		if ($minutes === null) {
@@ -113,24 +114,56 @@ class MinutesApprovedListener implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function approvedOrSigned(object $event): ?array {
-		if (($event instanceof ObjectUpdatedEvent) === false || $event->getNewObject() === null) {
+		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return null;
 		}
 
-		$entity  = $event->getNewObject();
-		$minutes = $entity->getObject();
-		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_MINUTES, row: $minutes) === false) {
-			return null;
-		}
-
-		$lifecycle = (string)($minutes['lifecycle'] ?? '');
-		$before    = (string)(($event->getOldObject()?->getObject() ?? [])['lifecycle'] ?? '');
-		if ($lifecycle === $before || in_array($lifecycle, ['approved', 'signed'], true) === false || (string)($minutes['meeting'] ?? '') === '') {
+		$minutes = $this->minutesRow(event: $event);
+		if ($minutes === null || $this->becameFinal(event: $event, minutes: $minutes) === false) {
 			return null;
 		}
 
 		return $minutes;
 	}//end approvedOrSigned()
+
+	/**
+	 * The minutes row an update event carries, or null for another schema.
+	 *
+	 * @param ObjectUpdatedEvent $event The update event
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function minutesRow(ObjectUpdatedEvent $event): ?array {
+		$entity = $event->getNewObject();
+		if ($entity === null) {
+			return null;
+		}
+
+		$minutes = $entity->getObject();
+		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_MINUTES, row: $minutes) === false) {
+			return null;
+		}
+
+		return $minutes;
+	}//end minutesRow()
+
+	/**
+	 * Whether the update moved the minutes into approved or signed with a meeting.
+	 *
+	 * @param ObjectUpdatedEvent  $event   The update event
+	 * @param array<string,mixed> $minutes The new minutes row
+	 *
+	 * @return bool
+	 */
+	private function becameFinal(ObjectUpdatedEvent $event, array $minutes): bool {
+		$lifecycle = (string)($minutes['lifecycle'] ?? '');
+		$before    = (string)(($event->getOldObject()?->getObject() ?? [])['lifecycle'] ?? '');
+		if ($lifecycle === $before || in_array($lifecycle, ['approved', 'signed'], true) === false) {
+			return false;
+		}
+
+		return (string)($minutes['meeting'] ?? '') !== '';
+	}//end becameFinal()
 
 	/**
 	 * Queue the meeting file for the case system, logging a refusal.

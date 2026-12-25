@@ -45,6 +45,8 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\TaskTypes\TextToTextTranslate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -54,13 +56,13 @@ use RuntimeException;
 
 /**
  * Unit tests for ConnectionReportService.
- *
- * @covers \OCA\Decidiq\Service\ConnectionReportService
- * @uses   \OCA\Decidiq\Service\LogEIDASSignatureService
- * @uses   \OCA\Decidiq\Service\NextcloudTranslationAdapter
- * @uses   \OCA\Decidiq\Service\EIDASSignatureService
- * @uses   \OCA\Decidiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Decidiq\Service\ConnectionReportService::class)]
+#[UsesClass(\OCA\Decidiq\Service\LogEIDASSignatureService::class)]
+#[UsesClass(\OCA\Decidiq\Service\NextcloudTranslationAdapter::class)]
+#[UsesClass(\OCA\Decidiq\Service\EIDASSignatureService::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
 class ConnectionReportServiceTest extends TestCase {
 
 	/**
@@ -90,8 +92,8 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(type: IEventDispatcher::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->sent = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -108,7 +110,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $bindings): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($bindings): object {
 				if (isset($bindings[$id]) === false) {
@@ -128,12 +130,12 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return array<string, object>
 	 */
 	private function fallbackBindings(): array {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return [
 			IEIDASSignatureService::class => new LogEIDASSignatureService(
 				logger: $logger,
-				auditLogService: $this->createMock(originalClassName: AuditLogService::class),
+				auditLogService: $this->createMock(type: AuditLogService::class),
 			),
 			ITranslationAdapter::class => new NextcloudTranslationAdapter(
 				container: $this->container(bindings: []),
@@ -151,7 +153,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return IAppManager
 	 */
 	private function appManager(bool $talk): IAppManager {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturnCallback(static fn (string $app): bool => ($app === 'spreed' && $talk === true));
 
 		return $appManager;
@@ -165,10 +167,10 @@ class ConnectionReportServiceTest extends TestCase {
 	private function delegatingSigner(): EIDASSignatureService {
 		return new EIDASSignatureService(
 			container: $this->container(bindings: []),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			auditLogService: $this->createMock(originalClassName: AuditLogService::class),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			auditLogService: $this->createMock(type: AuditLogService::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
+			dispatcher: $this->createMock(type: IEventDispatcher::class),
 		);
 	}//end delegatingSigner()
 
@@ -254,7 +256,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSigningServiceIsConfiguredByName(): void {
-		$other = $this->createMock(originalClassName: IEIDASSignatureService::class);
+		$other = $this->createMock(type: IEIDASSignatureService::class);
 		$service = $this->service(bindings: [IEIDASSignatureService::class => $other]);
 
 		[$status, $message] = $service->observeSigning();
@@ -269,12 +271,12 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNextcloudAdapterWithATranslateProviderIsConfigured(): void {
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('getAvailableTaskTypeIds')->willReturn([TextToTextTranslate::ID]);
 
 		$adapter = new NextcloudTranslationAdapter(
 			container: $this->container(bindings: [IManager::class => $manager]),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		[$status, $message] = $this->service(bindings: [ITranslationAdapter::class => $adapter])->observeTranslation();
@@ -289,7 +291,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherTranslationAdapterIsConfiguredByName(): void {
-		$other = $this->createMock(originalClassName: ITranslationAdapter::class);
+		$other = $this->createMock(type: ITranslationAdapter::class);
 
 		[$status, $message] = $this->service(bindings: [ITranslationAdapter::class => $other])->observeTranslation();
 
@@ -344,7 +346,7 @@ class ConnectionReportServiceTest extends TestCase {
 		$this->logger->expects($this->never())->method('warning');
 		$this->logger->expects($this->never())->method('error');
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$service = new class($container, $this->dispatcher, $this->logger) extends ConnectionReportService {
@@ -403,7 +405,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->exactly(count: 4))->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));

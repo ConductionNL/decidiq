@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCP\IL10N;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,10 +38,10 @@ use UnexpectedValueException;
 
 /**
  * Descriptors, config validation, the missing slot and subject, the title fallback and the heartbeat floor.
- *
- * @covers \OCA\Decidiq\Flow\DecidiqCommitteeStepNode
- * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
  */
+#[CoversClass(\OCA\Decidiq\Flow\DecidiqCommitteeStepNode::class)]
+#[UsesClass(\OCA\Decidiq\Service\CommitteeMeetingAgenda::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class DecidiqCommitteeStepNodeCoverageTest extends TestCase {
 
 	private const CONFIG = ['committeeBody' => 'body-ruimte', 'title' => 'Commissie Ruimte', 'outcomeKey' => 'step_2_1'];

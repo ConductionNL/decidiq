@@ -23,14 +23,15 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\ApprovalAbsences;
 use OCA\Decidiq\Service\ApprovalFlowRoute;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ApprovalFlowRoute.
- *
- * @covers \OCA\Decidiq\Service\ApprovalFlowRoute
- * @uses   \OCA\Decidiq\Service\ApprovalNomination
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalFlowRoute::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalNomination::class)]
 class ApprovalFlowRouteCoverageTest extends TestCase {
 
 	/**

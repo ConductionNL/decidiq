@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Exception;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -68,44 +69,56 @@ class ActionItemExtractionService {
 	 */
 	public function extractFromContent(string $content, array $knownParticipants = []): array {
 		$candidates = [];
-		$lines = explode("\n", $content);
-
-		foreach ($lines as $line) {
-			$line = trim($line);
-
-			if (empty($line) === true) {
-				continue;
-			}
-
-			// Pattern 1: Marker at start (Actie:, AI:, Taak:, Actiepunt:).
-			if (preg_match('/^(Actie|AI|Taak|Actiepunt|Action|Task):\s*(.+)$/i', $line, $matches) === 1) {
-				$title = trim($matches[2]);
-				$assignee = $this->extractAssigneeFromLine(line: $line, knownParticipants: $knownParticipants);
-
+		foreach (explode("\n", $content) as $line) {
+			$title = $this->actionTitleOf(line: trim($line));
+			if ($title !== null) {
 				$candidates[] = [
-					'title' => $title,
-					'suggestedAssignee' => $assignee,
+					'title'             => $title,
+					'suggestedAssignee' => $this->extractAssigneeFromLine(line: trim($line), knownParticipants: $knownParticipants),
 				];
-				continue;
 			}
-
-			// Pattern 2: Dutch action phrases.
-			if (preg_match('/(wordt verzocht|zal worden|is toegezegd|dient te|moet)/i', $line) === 1) {
-				// Extract a reasonable title from the line.
-				$title = $this->extractTitleFromPhrase(line: $line);
-				if (empty($title) === false) {
-					$assignee = $this->extractAssigneeFromLine(line: $line, knownParticipants: $knownParticipants);
-
-					$candidates[] = [
-						'title' => $title,
-						'suggestedAssignee' => $assignee,
-					];
-				}
-			}
-		}//end foreach
+		}
 
 		return $candidates;
 	}//end extractFromContent()
+
+	/**
+	 * The action title a line carries, or null when the line is no action item.
+	 *
+	 * A line is an action item when it starts with a marker (Actie:, AI:, Taak:, Actiepunt:, Action:,
+	 * Task:) or holds a Dutch action phrase from which a title can be taken.
+	 *
+	 * @param string $line The trimmed line.
+	 *
+	 * @return string|null The title.
+	 */
+	private function actionTitleOf(string $line): ?string {
+		if (preg_match('/^(Actie|AI|Taak|Actiepunt|Action|Task):\s*(.+)$/i', $line, $matches) === 1) {
+			return trim($matches[2]);
+		}
+
+		return $this->phraseTitleOf(line: $line);
+	}//end actionTitleOf()
+
+	/**
+	 * The title taken from a line holding a Dutch action phrase, or null.
+	 *
+	 * @param string $line The trimmed line.
+	 *
+	 * @return string|null The title.
+	 */
+	private function phraseTitleOf(string $line): ?string {
+		if (preg_match('/(wordt verzocht|zal worden|is toegezegd|dient te|moet)/i', $line) !== 1) {
+			return null;
+		}
+
+		$title = $this->extractTitleFromPhrase(line: $line);
+		if (empty($title) === true) {
+			return null;
+		}
+
+		return $title;
+	}//end phraseTitleOf()
 
 	/**
 	 * Save extracted action items after user confirmation.
@@ -129,32 +142,47 @@ class ActionItemExtractionService {
 			$savedCount = 0;
 
 			foreach ($confirmed as $candidate) {
-				$actionItem = $this->buildActionItem(minutesId: $minutesId, candidate: $candidate);
-				if ($actionItem === null) {
-					continue;
-				}
-
-				try {
-					$created = $writer->create(item: $actionItem);
-					if ($created === null) {
-						$this->logger->warning('Failed to save ActionItem VTODO for minutes ' . $minutesId);
-						continue;
-					}
-
+				if ($this->saveCandidate(writer: $writer, minutesId: $minutesId, candidate: $candidate) === true) {
 					$savedCount++;
-				} catch (\Exception $e) {
-					$this->logger->warning('Failed to save ActionItem: ' . $e->getMessage());
 				}
-			}//end foreach
+			}
 
 			$this->logger->info("Saved $savedCount extracted action items for minutes $minutesId");
 
 			return $savedCount;
-		} catch (\Exception $e) {
+		} catch (Exception $e) {
 			$this->logger->error('ActionItemExtractionService::saveExtracted failed: ' . $e->getMessage());
 			return 0;
 		}//end try
 	}//end saveExtracted()
+
+	/**
+	 * Save one confirmed candidate through the writer.
+	 *
+	 * @param object $writer    The ActionItemWriter
+	 * @param string $minutesId The Minutes ID the item links back to
+	 * @param array  $candidate Confirmed candidate: { title, assignee?, dueDate? }
+	 *
+	 * @return bool True when an ActionItem was created
+	 */
+	private function saveCandidate($writer, string $minutesId, array $candidate): bool {
+		$actionItem = $this->buildActionItem(minutesId: $minutesId, candidate: $candidate);
+		if ($actionItem === null) {
+			return false;
+		}
+
+		try {
+			if ($writer->create(item: $actionItem) === null) {
+				$this->logger->warning('Failed to save ActionItem VTODO for minutes ' . $minutesId);
+				return false;
+			}
+
+			return true;
+		} catch (Exception $e) {
+			$this->logger->warning('Failed to save ActionItem: ' . $e->getMessage());
+			return false;
+		}
+	}//end saveCandidate()
 
 	/**
 	 * Build the ActionItem payload for one confirmed candidate.
@@ -188,8 +216,19 @@ class ActionItemExtractionService {
 			$actionItem['assignee'] = $candidate['assignee'];
 		}
 
+		return array_merge($actionItem, $this->dueDateOf(candidate: $candidate));
+	}//end buildActionItem()
+
+	/**
+	 * The dueDate field of a candidate, only when it is an ISO-8601 string.
+	 *
+	 * @param array $candidate Confirmed candidate: { title, assignee?, dueDate? }
+	 *
+	 * @return array ['dueDate' => value], or [] when absent or rejected
+	 */
+	private function dueDateOf(array $candidate): array {
 		if (empty($candidate['dueDate']) === true) {
-			return $actionItem;
+			return [];
 		}
 
 		$isoDatePattern = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?Z?)?$/';
@@ -198,13 +237,11 @@ class ActionItemExtractionService {
 				'ActionItemExtractionService: rejected non-ISO-8601 dueDate',
 				['dueDate' => $candidate['dueDate']]
 			);
-			return $actionItem;
+			return [];
 		}
 
-		$actionItem['dueDate'] = $candidate['dueDate'];
-
-		return $actionItem;
-	}//end buildActionItem()
+		return ['dueDate' => $candidate['dueDate']];
+	}//end dueDateOf()
 
 	/**
 	 * Extract a suggested assignee name from the line text.

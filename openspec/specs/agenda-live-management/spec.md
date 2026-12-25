@@ -104,6 +104,8 @@ The live meeting view SHALL indicate which AgendaItem is currently active (being
 The chair or secretary SHALL be able to mark agenda items as formalities, and the live screen SHALL adopt all formalities in one step, recording the outcome on each item.
 
 #### Scenario: The chair adopts the formalities
+
+
 - GIVEN items 3, 4 and 7 are marked as formalities
 - WHEN the chair presses Adopt formalities on the live screen
 - THEN each of the three shows adopted without debate with the time
@@ -156,6 +158,8 @@ The `AgendaItem` schema SHALL declare a `phase` property, an enum of `voorstel`,
 - AND the agenda list can filter items on that phase
 
 #### Scenario: An item from before the upgrade keeps its phase
+
+@e2e exclude a repair step, not a page; proven by tests/Unit/Repair/MoveAgendaItemStatusToPhaseTest.php (testAPhaseInStatusIsMovedToPhase: status besluitvorming becomes phase besluitvorming) (phpunit)
 
 - GIVEN an agenda item with the undeclared `status` value `besluitvorming`
 - WHEN the upgrade runs

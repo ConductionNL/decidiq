@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
@@ -41,6 +42,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Authentication + chair/secretary authorization for the agenda endpoints.
@@ -61,6 +63,8 @@ use OCP\IUserSession;
  *   express.
  */
 class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
+	use TranslatesText;
+
 	/**
 	 * Construct the AgendaAuthorizationGuard.
 	 *
@@ -82,24 +86,13 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	}//end __construct()
 
 	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Verify a user is authenticated.
 	 *
 	 * @return JSONResponse|null Null if authenticated, 401 JSONResponse if not.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
-	#[\Override]
+	#[Override]
 	public function requireUser(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
@@ -117,25 +110,14 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
-	#[\Override]
+	#[Override]
 	public function requireChairOrAdmin(string $meetingId): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$userId = $user->getUID();
-
-		if ($this->groupManager->isAdmin($userId) === true) {
-			return null;
-		}
-
-		if ($this->participantResolver->hasRole(
-			meetingId: $meetingId,
-			nextcloudUid: $userId,
-			roles: ['chair', 'secretary'],
-		) === true
-		) {
+		if ($this->mayRunMeeting(userId: $user->getUID(), meetingId: $meetingId) === true) {
 			return null;
 		}
 
@@ -145,6 +127,26 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		);
 
 	}//end requireChairOrAdmin()
+
+	/**
+	 * Whether the user is an administrator or holds the chair or secretary role of the meeting.
+	 *
+	 * @param string $userId    The Nextcloud user id.
+	 * @param string $meetingId UUID of the meeting.
+	 *
+	 * @return bool True when the user may run the meeting.
+	 */
+	private function mayRunMeeting(string $userId, string $meetingId): bool {
+		if ($this->groupManager->isAdmin($userId) === true) {
+			return true;
+		}
+
+		return $this->participantResolver->hasRole(
+			meetingId: $meetingId,
+			nextcloudUid: $userId,
+			roles: ['chair', 'secretary'],
+		) === true;
+	}//end mayRunMeeting()
 
 	/**
 	 * Resolve an agenda item's meeting and authorise the caller against it.
@@ -159,7 +161,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
-	#[\Override]
+	#[Override]
 	public function requireChairOrAdminForAgendaItem(string $agendaItemId): ?JSONResponse {
 		// Resolve the meeting for authorization; 404 if item does not exist.
 		$item = $this->objectService->find($agendaItemId);
@@ -189,7 +191,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 */
 	private function meetingOf(ObjectEntityInterface $item): string {
 		$ref = ($item->getObject()['meeting'] ?? null);
-		if (($ref === null || $ref === '') && $item instanceof \JsonSerializable) {
+		if (($ref === null || $ref === '')) {
 			$ref = ($item->jsonSerialize()['@self']['relations']['meeting'] ?? null);
 		}
 

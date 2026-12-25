@@ -103,6 +103,8 @@ The system SHALL expose the voting weight from the Membership record for each at
 The meeting's Participants widget SHALL record for each participant whether they were present, absent, excused or represented, per meeting, without changing other meetings' records.
 
 #### Scenario: The clerk records apologies
+
+
 - GIVEN council member Anna sent apologies for the meeting of 14 October
 - WHEN the clerk marks her as excused on that meeting
 - THEN the meeting shows Anna as excused and her attendance on 7 October is unchanged
@@ -120,6 +122,7 @@ The live meeting page SHALL show a "Seats" panel listing the meeting's seats wit
 - AND the Seats panel shows Mrs De Wit in seat 3, "substitute for Mr Bos"
 
 #### Scenario: A member without a presiding role
+@e2e exclude a server refusal plus a panel condition; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testAMemberWithoutAPresidingRoleIsRefused: a start by a member answers 403) and tests/vitest/meetingSeats.spec.js (the live meeting page: the swap actions sit under v-if canSubstitute, which the server's seats answer sets) (phpunit, vitest)
 
 - GIVEN `member1` is a member in the same meeting
 - WHEN `member1` opens the live meeting page
@@ -132,6 +135,8 @@ While a substitution is active in a meeting, the system SHALL refuse votes from 
 
 #### Scenario: The substitute votes, the member who left cannot
 
+@e2e exclude a service contract; proven by tests/Unit/Service/SubstitutionResolverTest.php (testTheSubstituteCastsAndTheMemberWhoLeftCannot and testTheCastingPathRefusesTheMemberWhoLeft: the substitute may cast, Mr Bos is refused 'held by your substitute' before anything is written) (phpunit)
+
 - GIVEN the active substitution from REQ-MSW-001
 - WHEN the chair opens a round on a motion in the meeting
 - THEN Mrs De Wit sees the vote buttons and her vote is stored
@@ -139,11 +144,15 @@ While a substitution is active in a meeting, the system SHALL refuse votes from 
 
 #### Scenario: The quorum does not drop when a seat is filled
 
+@e2e exclude a quorum rule with no screen of its own; proven by tests/Unit/Service/SubstitutionResolverTest.php (testTheQuorumCountsAFilledSeatOnce) (phpunit)
+
 - GIVEN a meeting with quorum 3 and three members present, one of whom is substituted out
 - WHEN the chair opens a round
 - THEN the quorum check passes, because the substituted seat is counted through its substitute
 
 #### Scenario: A voting group follows the swap
+
+@e2e exclude the server-side electorate of a round; proven by tests/Unit/Service/SubstitutionResolverTest.php (testAVotingGroupFollowsTheSwap) (phpunit)
 
 - GIVEN a voting group preset "Commissie audit" that lists Mr Bos
 - WHEN the chair opens a round with that preset during the substitution
@@ -155,12 +164,16 @@ The system SHALL refuse to start or end a substitution while a voting round of t
 
 #### Scenario: Not during a vote
 
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testNotDuringAVote: 409 while a round is open, nothing saved) (phpunit)
+
 - GIVEN an open voting round in the meeting
 - WHEN `griffier1` tries to swap Mrs Kaya for a substitute
 - THEN the server answers 409 and says a vote is in progress
 - AND no substitution is created
 
 #### Scenario: The chair is not swapped
+
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/MandateSubstitutionServiceTest.php (testTheSeatPlanRefusals: swapping the chair answers 400, only members can be substituted) (phpunit)
 
 - GIVEN the chair of the meeting
 - WHEN `griffier1` tries to swap the chair for a substitute

@@ -33,10 +33,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use RuntimeException;
 
@@ -46,6 +45,8 @@ use RuntimeException;
  * @spec openspec/specs/voting-system/spec.md
  */
 class VotingRoundResults {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * Pure, rule-aware result computation.
@@ -106,18 +107,6 @@ class VotingRoundResults {
 		$this->normaliser = new SavedObjectNormaliser();
 
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Compute the rule-aware voting result for a set of counts.
@@ -259,15 +248,12 @@ class VotingRoundResults {
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
 	 */
 	private function rankedTally(array $round, string $votingRoundId): array {
-		$ballots = [];
+		$votes = [];
 		foreach ($this->ballotsInRound(votingRoundId: $votingRoundId) as $voteEntity) {
-			$vote = $voteEntity->jsonSerialize();
-			if (($vote['value'] ?? '') === RankedBallotRules::VALUE && is_array($vote['ranking'] ?? null) === true) {
-				$ballots[] = $vote['ranking'];
-			}
+			$votes[] = $voteEntity->jsonSerialize();
 		}
 
-		$outcome = (new BordaCount())->count(options: (array)($round['options'] ?? []), ballots: $ballots);
+		$outcome = (new RankedBallotRules())->countRankings(round: $round, votes: $votes);
 
 		$round['votesFor'] = 0;
 		$round['votesAgainst'] = 0;
@@ -277,7 +263,7 @@ class VotingRoundResults {
 		$round['winningOption'] = $outcome['winningOption'];
 		$this->objectService()->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -336,7 +322,7 @@ class VotingRoundResults {
 
 		$saved = $this->objectService()->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -440,7 +426,7 @@ class VotingRoundResults {
 
 		$this->objectService()->saveObject(
 			object: $this->withOutcome(round: $round, counts: $counts, computed: $computed),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -537,7 +523,7 @@ class VotingRoundResults {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function loadRound(string $votingRoundId): ?array {
-		$entity = $this->objectService()->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$entity = $this->objectService()->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
 		if ($entity === null) {
 			return null;
 		}

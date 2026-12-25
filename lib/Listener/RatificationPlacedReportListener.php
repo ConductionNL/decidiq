@@ -36,13 +36,12 @@ namespace OCA\Decidiq\Listener;
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Decidiq\Service\RatifyingBodyReport;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -93,34 +92,64 @@ class RatificationPlacedReportListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+	 * @listener-placement inline correctness — the report date is an invariant of the procedure and is
+	 *   read the moment the item is placed, so it is set in the same request; one bounded write per placed
+	 *   item.
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false && $event instanceof ObjectUpdatedEvent === false) {
 			return;
 		}
 
-		$entity = $event->getObject();
-		if ($entity === null) {
-			return;
-		}
-
-		$item = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_AGENDA_ITEM, row: $item) === false) {
+		$item = $this->agendaItemOf(event: $event);
+		if ($item === null) {
 			return;
 		}
 
 		foreach ($this->reportedDecisions(item: $item) as $decisionId) {
-			try {
-				$this->stamp(decisionId: $decisionId);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Decidiq: the report date of an urgent decision was not set when an agenda item reported it',
-					['decision' => $decisionId, 'exception' => $e->getMessage()]
-				);
-			}
+			$this->stampLogged(decisionId: $decisionId);
 		}
 	}//end handle()
+
+	/**
+	 * The agenda item row the event is about, or null when it is another schema.
+	 *
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The created or updated event.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function agendaItemOf(ObjectCreatedEvent|ObjectUpdatedEvent $event): ?array {
+		$entity = $event->getObject();
+		if ($entity === null) {
+			return null;
+		}
+
+		$item = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		if ($this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: self::SCHEMA_AGENDA_ITEM, row: $item) === false) {
+			return null;
+		}
+
+		return $item;
+	}//end agendaItemOf()
+
+	/**
+	 * Stamp one decision's report date; a failure is logged, never thrown.
+	 *
+	 * @param string $decisionId The decision id.
+	 *
+	 * @return void
+	 */
+	private function stampLogged(string $decisionId): void {
+		try {
+			$this->stamp(decisionId: $decisionId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: the report date of an urgent decision was not set when an agenda item reported it',
+				['decision' => $decisionId, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end stampLogged()
 
 	/**
 	 * The decisions an agenda item reports to the ratifying body.
@@ -167,7 +196,7 @@ class RatificationPlacedReportListener implements IEventListener {
 	private function stamp(string $decisionId): void {
 		$entity = $this->objectService->find(
 			id: $decisionId,
-			options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'),
+			options: (new RegisterOptions())->find(schema: 'decision'),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -185,7 +214,7 @@ class RatificationPlacedReportListener implements IEventListener {
 			decisionId: $decisionId,
 			save: fn (): mixed => $this->objectService->saveObject(
 				object: $stamped,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'), uuid: $decisionId),
+				options: (new RegisterOptions())->save(schema: 'decision', uuid: $decisionId),
 				_rbac: false,
 				_multitenancy: false
 			)

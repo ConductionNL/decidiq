@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -65,7 +66,7 @@ class OndermandaatGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -105,12 +106,24 @@ class OndermandaatGuardListener implements IEventListener {
 			return null;
 		}
 
+		return self::withUuid(row: $row, entity: $entity);
+	}//end rowOf()
+
+	/**
+	 * The row with the entity's uuid as `id` when the row has none.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param object               $entity The entity.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function withUuid(array $row, object $entity): array {
 		if (isset($row['id']) === false && method_exists($entity, 'getUuid') === true && is_string($entity->getUuid()) === true) {
 			$row['id'] = $entity->getUuid();
 		}
 
 		return $row;
-	}//end rowOf()
+	}//end withUuid()
 
 	/**
 	 * Refuse the save when the ondermandaat chain is not allowed or cannot be checked.

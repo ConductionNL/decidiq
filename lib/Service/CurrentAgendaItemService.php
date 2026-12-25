@@ -29,11 +29,13 @@ namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IL10N;
+use Override;
 
 /**
  * The live meeting's current agenda item.
@@ -41,6 +43,8 @@ use OCP\IL10N;
  * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
  */
 class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -56,17 +60,6 @@ class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Save the agenda item the chair is dealing with now on the meeting.
 	 *
 	 * @param string $meetingId UUID of the Meeting
@@ -78,7 +71,7 @@ class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 	 *
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
 	 */
-	#[\Override]
+	#[Override]
 	public function setCurrentItem(string $meetingId, string $itemId): void {
 		$entity = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		$item = [];

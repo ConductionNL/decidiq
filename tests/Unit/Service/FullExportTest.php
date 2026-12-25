@@ -40,26 +40,30 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use OCA\Decidiq\Service\FullExportStore;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The administrator exports every record per schema and the meeting files in
  * one ZIP with a manifest, and is told where to download it.
  *
- * @covers \OCA\Decidiq\Service\FullExportService
- * @covers \OCA\Decidiq\BackgroundJob\FullExportJob
- * @covers \OCA\Decidiq\Controller\FullExportController
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses \OCA\Decidiq\Service\FullExportRun
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
  */
+#[CoversClass(\OCA\Decidiq\Service\FullExportService::class)]
+#[CoversClass(\OCA\Decidiq\BackgroundJob\FullExportJob::class)]
+#[CoversClass(\OCA\Decidiq\Controller\FullExportController::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\FullExportRun::class)]
+#[CoversClass(FullExportStore::class)]
 class FullExportTest extends TestCase {
 
 	/**
@@ -278,6 +282,7 @@ class FullExportTest extends TestCase {
 		self::assertSame(501, $bySlug['meeting']['count']);
 		self::assertSame('meeting.json', $bySlug['meeting']['file']);
 		self::assertSame('governance-body', $bySlug['meeting']['relations']['governanceBody']);
+		self::assertSame('object', $bySlug['accessibility-scan-report']['relations']['sourceObject']);
 		self::assertSame(1, $manifest['files']);
 		self::assertSame([['schema' => 'vote', 'reason' => 'schema vote is not in the register']], $manifest['skipped']);
 	}//end testTheManifestDescribesSchemasRelationsAndGaps()

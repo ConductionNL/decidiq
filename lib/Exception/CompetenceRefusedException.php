@@ -27,10 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use InvalidArgumentException;
+
 /**
  * A competence write refused for its content.
  *
  * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  */
-class CompetenceRefusedException extends \InvalidArgumentException {
+class CompetenceRefusedException extends InvalidArgumentException {
 }//end class

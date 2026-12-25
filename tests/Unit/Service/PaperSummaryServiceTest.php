@@ -50,20 +50,22 @@ use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
 use OCP\TaskProcessing\TaskTypes\TextToTextSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Decidiq\Service\PaperSummaryService
- * @covers \OCA\Decidiq\Controller\PaperSummaryController
- * @uses   \OCA\Decidiq\Service\PaperSummaryAccess
- * @uses   \OCA\Decidiq\Service\PaperText
- * @uses   \OCA\Decidiq\Exception\PaperSummaryRefusedException
- * @uses   \OCA\Decidiq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Decidiq\Middleware\Support\StandardProtocolPaths
- */
+#[CoversClass(\OCA\Decidiq\Service\PaperSummaryService::class)]
+#[CoversClass(\OCA\Decidiq\Controller\PaperSummaryController::class)]
+#[UsesClass(\OCA\Decidiq\Service\PaperSummaryAccess::class)]
+#[UsesClass(\OCA\Decidiq\Service\PaperText::class)]
+#[UsesClass(\OCA\Decidiq\Exception\PaperSummaryRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteFolding::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteOverlap::class)]
 class PaperSummaryServiceTest extends TestCase {
 
 	private const ITEM = 'begroting-2026-bespreking';
@@ -312,6 +314,7 @@ class PaperSummaryServiceTest extends TestCase {
 		$this->assertSame('comparison', $object['kind']);
 		$this->assertSame(self::OTHER_PAPER, $object['comparedFileId']);
 		$this->assertSame('Kadernota 2026.docx', $object['comparedTitle']);
+		$this->assertSame('requested', $object['status'], 'the comparison appears as requested');
 	}//end testTwoPapersAreCompared()
 
 	/**

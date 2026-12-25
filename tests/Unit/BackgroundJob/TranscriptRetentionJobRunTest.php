@@ -26,6 +26,7 @@ use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,9 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The daily run, and the cases where retention leaves a transcript alone or
  * degrades gracefully: missing relations, unapproved minutes, bad policy
  * values, failed deletes and a failed audit append.
- *
- * @covers \OCA\Decidiq\BackgroundJob\TranscriptRetentionJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\TranscriptRetentionJob::class)]
 class TranscriptRetentionJobRunTest extends TestCase {
 
 	/**
@@ -181,17 +181,17 @@ class TranscriptRetentionJobRunTest extends TestCase {
 	 * @return void
 	 */
 	private function wireContainer(): void {
-		$fileService = $this->getMockBuilder(\stdClass::class)->addMethods(['createFolder'])->getMock();
+		$fileService = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 		$fileService->method('createFolder')->willReturnCallback(
 			function (string $dir) {
-				$folder = $this->getMockBuilder(\stdClass::class)->addMethods(['get'])->getMock();
+				$folder = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 				$folder->method('get')->willReturnCallback(
 					function (string $name) use ($dir) {
 						if (in_array($dir . '/' . $name, $this->failingPaths, true) === true) {
 							throw new RuntimeException('not found');
 						}
 
-						$node = $this->getMockBuilder(\stdClass::class)->addMethods(['delete'])->getMock();
+						$node = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 						$node->method('delete')->willReturnCallback(
 							function () use ($name): void {
 								$this->deleted[] = $name;
@@ -204,7 +204,7 @@ class TranscriptRetentionJobRunTest extends TestCase {
 			}
 		);
 
-		$audit = $this->getMockBuilder(\stdClass::class)->addMethods(['append'])->getMock();
+		$audit = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 		$audit->method('append')->willReturnCallback(
 			function (...$args): array {
 				if ($this->auditFails === true) {

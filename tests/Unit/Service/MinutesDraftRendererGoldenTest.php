@@ -32,13 +32,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\MinutesDraftRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for the draft minutes text.
- *
- * @covers \OCA\Decidiq\Service\MinutesDraftRenderer
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesDraftRenderer::class)]
 class MinutesDraftRendererGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/minutes-draft-renderer-golden.json';

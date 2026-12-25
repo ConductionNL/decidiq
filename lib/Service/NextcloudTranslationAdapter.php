@@ -33,8 +33,10 @@ use OCA\Decidiq\AppInfo\Application;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToTextTranslate;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Translation adapter backed by Nextcloud TaskProcessing.
@@ -77,7 +79,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 
 		try {
 			return in_array(self::TASK_TYPE, $manager->getAvailableTaskTypeIds(), true);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: the TaskProcessing task types could not be read',
 				['error' => $e->getMessage()]
@@ -97,7 +99,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function translate(string $text, string $sourceLocale, string $targetLocale): array {
 		if ($sourceLocale === $targetLocale) {
 			return self::answer(success: true, text: $text, provider: 'noop', message: 'Source and target locales are equal.');
@@ -138,7 +140,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 
 		try {
 			$result = $manager->runTask(new Task(self::TASK_TYPE, $input, Application::APP_ID, null));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: TaskProcessing translation failed', ['exception' => $e->getMessage()]);
 			return self::answer(success: false, text: $text, provider: $provider, message: 'Translation failed: ' . $e->getMessage());
 		}
@@ -198,7 +200,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	private function manager(): ?IManager {
 		try {
 			$manager = $this->container->get(IManager::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: TaskProcessing manager unavailable',
 				['error' => $e->getMessage()]
@@ -223,7 +225,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	private function providerId(IManager $manager): string {
 		try {
 			return $manager->getPreferredProvider(self::TASK_TYPE)->getId();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return 'taskprocessing';
 		}
 	}//end providerId()

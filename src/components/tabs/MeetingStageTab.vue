@@ -105,6 +105,7 @@ export default {
 				resume: this.t('decidiq', 'Resume meeting'),
 				adjourn: this.t('decidiq', 'Adjourn meeting'),
 				close: this.t('decidiq', 'Close meeting'),
+				cancel: this.t('decidiq', 'Cancel meeting'),
 			}
 			return labels[action] || action
 		},

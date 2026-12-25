@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -86,7 +87,7 @@ class MoveAgendaItemStatusToPhase implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md#requirement-req-liv-010-the-agenda-item-declares-its-phase
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Move the agenda item phase from status to phase';
 	}//end getName()
@@ -100,7 +101,7 @@ class MoveAgendaItemStatusToPhase implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md#requirement-req-liv-010-the-agenda-item-declares-its-phase
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$moved = 0;
 		$failed = 0;
@@ -188,21 +189,42 @@ class MoveAgendaItemStatusToPhase implements IRepairStep {
 	 * @return string|null The phase
 	 */
 	private function phaseToMove(?array $item): ?string {
-		if ($item === null) {
+		if ($item === null || self::awaitsPhase(item: $item) === false) {
 			return null;
 		}
 
-		$id = ($item['id'] ?? ($item['@self']['id'] ?? ($item['uuid'] ?? null)));
-		$current = ($item['phase'] ?? null);
 		$status = ($item['status'] ?? null);
-		if ($id === null || $id === '' || ($current !== null && $current !== '')) {
-			return null;
-		}
-
-		if (is_string($status) === false || in_array($status, AgendaRules::PHASES, true) === false) {
+		if (self::isPhase(status: $status) === false) {
 			return null;
 		}
 
 		return $status;
 	}//end phaseToMove()
+
+	/**
+	 * Whether a `status` value is one of the declared phases.
+	 *
+	 * @param mixed $status The value.
+	 *
+	 * @return bool True for a phase
+	 *
+	 * @psalm-assert-if-true string $status
+	 */
+	private static function isPhase(mixed $status): bool {
+		return is_string($status) === true && in_array($status, AgendaRules::PHASES, true) === true;
+	}//end isPhase()
+
+	/**
+	 * Whether the item has an id and no `phase` yet.
+	 *
+	 * @param array<string, mixed> $item The item
+	 *
+	 * @return bool True when a phase may be written
+	 */
+	private static function awaitsPhase(array $item): bool {
+		$id      = ($item['id'] ?? ($item['@self']['id'] ?? ($item['uuid'] ?? null)));
+		$current = ($item['phase'] ?? null);
+
+		return $id !== null && $id !== '' && ($current === null || $current === '');
+	}//end awaitsPhase()
 }//end class

@@ -20,11 +20,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\DelegationRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\DelegationRequest
- */
+#[CoversClass(\OCA\Decidiq\Service\DelegationRequest::class)]
 class DelegationRequestTest extends TestCase {
 
 	/**
@@ -39,13 +39,13 @@ class DelegationRequestTest extends TestCase {
 			'only a start date' => [null, '2026-01-01', null, false, false],
 			'only an end date' => [null, null, '2026-02-01', false, false],
 			'zero delegate is not empty' => [0, null, null, false, false],
+			'list delegate does not clear' => [['bob'], null, null, false, false],
+			'empty list delegate does not clear' => [[], null, null, false, false],
 		];
 
 	}//end requests()
 
-	/**
-	 * @dataProvider requests
-	 */
+	#[DataProvider('requests')]
 	public function testAbsentAndClearing(mixed $delegate, mixed $from, mixed $until, bool $absent, bool $clears): void {
 		$request = new DelegationRequest(delegate: $delegate, from: $from, until: $until);
 

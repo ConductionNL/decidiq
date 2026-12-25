@@ -34,7 +34,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * close(), publish() and report() without a session, and with a failing service.
  */
 #[CoversClass(BoardEvaluationController::class)]
-#[UsesClass(GovernanceControllerTrait::class)]
+#[UsesTrait(GovernanceControllerTrait::class)]
 final class BoardEvaluationControllerRefusalTest extends TestCase {
 
 	/**

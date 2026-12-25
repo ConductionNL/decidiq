@@ -21,13 +21,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\PlannedAgendaReportRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Decidiq\Service\PlannedAgendaReportRenderer
  *
  * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-004-the-filtered-list-downloads-as-a-formatted-report
  */
+#[CoversClass(\OCA\Decidiq\Service\PlannedAgendaReportRenderer::class)]
 class PlannedAgendaReportRendererTest extends TestCase {
 
 	/**

@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\PdfStructureInspector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Builds PDFs with the PdfStructureInspectorTest helpers.
- *
- * @covers \OCA\Decidiq\Service\PdfStructureInspector
  */
+#[CoversClass(\OCA\Decidiq\Service\PdfStructureInspector::class)]
 class PdfStructureInspectorCoverageTest extends TestCase {
 
 	/**
@@ -56,6 +56,27 @@ class PdfStructureInspectorCoverageTest extends TestCase {
 		self::assertSame(expected: 'nl-NL', actual: $facts['language']);
 		self::assertSame(expected: 7, actual: $facts['textCharacters']);
 	}//end testHexTitleAndTextAreRead()
+
+	/**
+	 * Padding inside a literal text string is not counted as text.
+	 *
+	 * @return void
+	 */
+	public function testPaddingInALiteralStringIsNotCounted(): void {
+		$bytes = PdfStructureInspectorTest::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+				'<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>',
+				PdfStructureInspectorTest::stream(content: 'BT (   Raad   ) Tj ET'),
+			],
+			''
+		);
+
+		$facts = (new PdfStructureInspector())->inspect(bytes: $bytes);
+
+		self::assertSame(expected: 4, actual: $facts['textCharacters']);
+	}//end testPaddingInALiteralStringIsNotCounted()
 
 	/**
 	 * A plain hex title of odd length is padded; an empty literal title falls

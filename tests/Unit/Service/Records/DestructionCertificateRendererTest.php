@@ -47,6 +47,7 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -54,18 +55,20 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for rendering OpenRegister's verklaring van vernietiging.
- *
- * @covers \OCA\Decidiq\Service\Records\DestructionCertificateRenderer
- * @covers \OCA\Decidiq\Service\Records\OpenRegisterArchive
- * @covers \OCA\Decidiq\Service\Records\ArchivistGuard
- * @uses   \OCA\Decidiq\Support\FilinqPdf
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Exception\DossierRefusedException
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\DestructionCertificateRenderer::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\OpenRegisterArchive::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\ArchivistGuard::class)]
+#[UsesClass(\OCA\Decidiq\Support\FilinqPdf::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
+#[UsesClass(RegisterOptions::class)]
 class DestructionCertificateRendererTest extends TestCase {
 
 	private const DOSSIER = '7a1f0a10-0000-4000-8000-0000000000d1';
@@ -314,6 +317,7 @@ class DestructionCertificateRendererTest extends TestCase {
 		self::assertStringContainsString('2026-10-01T10:00:00+02:00', $content);
 		self::assertStringContainsString('minutes', $content);
 		self::assertMatchesRegularExpression('/skippedHolds\W+1/', $content, 'the record kept back under a legal hold is in view');
+		self::assertStringContainsString("- **immutable**: true\n", $content);
 
 		$kept = $dossier['destructionCertificate'];
 		self::assertSame(self::CERT, $kept['certificate']);

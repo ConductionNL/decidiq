@@ -25,12 +25,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionStagesInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -38,6 +38,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * Thin controller for motion lifecycle and co-signature API endpoints.
@@ -45,6 +46,19 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.2
  */
 class MotionController extends Controller {
+	use HttpStatuses;
+
+	/**
+	 * Who may act per guard: the participant roles, then the 403 messages for
+	 * the per-meeting denial and for the global fallback.
+	 *
+	 * @var array<string, array{0: list<string>, 1: string, 2: string}>
+	 */
+	private const ROLE_GUARDS = [
+		'chairOrSecretary' => [['chair', 'secretary'], 'Chair or secretary role required for this meeting', 'Chair or secretary role required'],
+		'chair'            => [['chair'], 'Chair role required for this meeting', 'Chair role required'],
+	];
+
 	/**
 	 * Constructor for MotionController.
 	 *
@@ -87,61 +101,34 @@ class MotionController extends Controller {
 	}//end translate()
 
 	/**
-	 * Require the current user to hold the chair/secretary role on THIS motion's meeting.
+	 * Require the current user to hold the guard's role on THIS motion's meeting.
 	 *
 	 * When $motionId is provided, resolves the linked meeting and checks via
-	 * ParticipantResolver::hasRole() that the caller holds a 'chair' or 'secretary'
-	 * Participant role in that specific meeting's governance body — preventing
-	 * cross-body privilege escalation in multi-council deployments.
+	 * ParticipantResolver::hasRole() that the caller holds one of the guard's
+	 * Participant roles in that specific meeting's governance body, preventing
+	 * cross-body privilege escalation in multi-council deployments. Setting the
+	 * amendment voting order is the chair's prerogative (motion-amendment spec),
+	 * so for the `chair` guard the secretary does not suffice.
 	 *
-	 * Falls back to the global chair_group / admin check only when $motionId is null
-	 * (backward-compatible for callers that cannot easily resolve a meeting).
+	 * Falls back to the global chair_group / admin check only when the meeting
+	 * cannot be resolved (or no motion id was given). Fail closed: any failure
+	 * yields a 401/403.
 	 *
-	 * Returns a 403 JSONResponse when the check fails, null on success.
-	 *
+	 * @param string      $guard    `chairOrSecretary` or `chair` (a key of ROLE_GUARDS).
 	 * @param string|null $motionId UUID of the motion to scope the role check (optional)
-	 *
-	 * @return JSONResponse|null
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.2
-	 */
-	private function requireChairOrSecretary(?string $motionId = null): ?JSONResponse {
-		return $this->requireMeetingRole(
-			motionId: $motionId,
-			roles: ['chair', 'secretary'],
-			scopedMessage: 'Chair or secretary role required for this meeting',
-			globalMessage: 'Chair or secretary role required'
-		);
-
-	}//end requireChairOrSecretary()
-
-	/**
-	 * Require the current user to hold the CHAIR role (not secretary) on THIS motion's meeting.
-	 *
-	 * Setting the amendment voting order is the chair's prerogative
-	 * (motion-amendment spec), so the secretary does not suffice. Per-meeting
-	 * check via ParticipantResolver::hasRole(); when the meeting cannot be
-	 * resolved, falls back to the global chair_group/admin check. Fail closed:
-	 * any failure yields a 401/403.
-	 *
-	 * @param string|null $motionId UUID of the motion to scope the role check (optional)
-	 *
-	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return JSONResponse|null A 403/401 response on failure, null when authorized
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	private function requireChair(?string $motionId = null): ?JSONResponse {
-		return $this->requireMeetingRole(
-			motionId: $motionId,
-			roles: ['chair'],
-			scopedMessage: 'Chair role required for this meeting',
-			globalMessage: 'Chair role required'
-		);
+	private function requireRole(string $guard, ?string $motionId = null): ?JSONResponse {
+		[$roles, $scopedMessage, $globalMessage] = self::ROLE_GUARDS[$guard];
 
-	}//end requireChair()
+		return $this->requireMeetingRole(motionId: $motionId, roles: $roles, scopedMessage: $scopedMessage, globalMessage: $globalMessage);
+	}//end requireRole()
 
 	/**
-	 * Shared per-meeting role guard behind requireChair() / requireChairOrSecretary().
+	 * Shared per-meeting role guard behind requireRole().
 	 *
 	 * Resolves the meeting linked to the motion and verifies the caller holds
 	 * one of $roles in that meeting's governance body, preventing cross-body
@@ -161,36 +148,60 @@ class MotionController extends Controller {
 	private function requireMeetingRole(?string $motionId, array $roles, string $scopedMessage, string $globalMessage): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$uid = $user->getUID();
-		$meetingId = null;
-		if ($motionId !== null) {
-			$meetingId = $this->motionService->resolveMeetingId(motionId: $motionId);
-		}
+		$meetingId = $this->meetingOf(motionId: $motionId);
 
 		// Per-meeting role check when the motion resolves to a meeting.
 		if ($meetingId !== null) {
-			$authorized = $this->participantResolver->hasRole(
-				meetingId: $meetingId,
-				nextcloudUid: $uid,
-				roles: $roles
-			);
-			if ($authorized === true) {
-				return null;
-			}
-
-			return new JSONResponse(['message' => $scopedMessage], Http::STATUS_FORBIDDEN);
+			return $this->scopedRoleRefusal(meetingId: $meetingId, uid: $uid, roles: $roles, message: $scopedMessage);
 		}
 
 		// Fallback: global chair_group or system-admin check (no meeting context available).
 		if ($this->hasGlobalChairAuthority(uid: $uid) === false) {
-			return new JSONResponse(['message' => $globalMessage], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $globalMessage], self::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end requireMeetingRole()
+
+	/**
+	 * The meeting a motion belongs to, or null when it has none or no id is given.
+	 *
+	 * @param string|null $motionId The motion's id.
+	 *
+	 * @return string|null The meeting id, or null.
+	 */
+	private function meetingOf(?string $motionId): ?string {
+		if ($motionId === null) {
+			return null;
+		}
+
+		return $this->motionService->resolveMeetingId(motionId: $motionId);
+
+	}//end meetingOf()
+
+	/**
+	 * Refuse a user who holds none of the roles on the meeting; null when they do.
+	 *
+	 * @param string        $meetingId The meeting's id.
+	 * @param string        $uid       The user's Nextcloud UID.
+	 * @param array<string> $roles     The roles that may act.
+	 * @param string        $message   The refusal message.
+	 *
+	 * @return JSONResponse|null The refusal, or null when authorised.
+	 */
+	private function scopedRoleRefusal(string $meetingId, string $uid, array $roles, string $message): ?JSONResponse {
+		$authorized = $this->participantResolver->hasRole(meetingId: $meetingId, nextcloudUid: $uid, roles: $roles);
+		if ($authorized === true) {
+			return null;
+		}
+
+		return new JSONResponse(['message' => $message], self::STATUS_FORBIDDEN);
+
+	}//end scopedRoleRefusal()
 
 	/**
 	 * Global chair authority: chair_group membership, or system admin when unset.
@@ -262,7 +273,7 @@ class MotionController extends Controller {
 	public function transition(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$newState = ($params['newState'] ?? '');
-		$guard = $this->requireChairOrSecretary(motionId: $id);
+		$guard = $this->requireRole(guard: 'chairOrSecretary', motionId: $id);
 		if ($guard !== null && $this->isOwnWithdrawal(motionId: $id, newState: $newState) === false) {
 			return $guard;
 		}
@@ -284,10 +295,10 @@ class MotionController extends Controller {
 				outcome: $outcome
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end transition()
@@ -333,12 +344,12 @@ class MotionController extends Controller {
 	public function transitions(string $id): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$answer = $this->motionStages->forCaller(motionId: $id, uid: $user->getUID());
 		if ($answer === null) {
-			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], self::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($answer);
@@ -360,7 +371,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function coSignRequest(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary(motionId: $id);
+		$guard = $this->requireRole(guard: 'chairOrSecretary', motionId: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -369,14 +380,14 @@ class MotionController extends Controller {
 		$participantIds = ($params['participantIds'] ?? []);
 
 		if (empty($participantIds) === true) {
-			return new JSONResponse(['message' => 'participantIds is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'participantIds is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		try {
 			$this->motionService->requestCoSignature(motionId: $id, participantIds: $participantIds);
 			return new JSONResponse(['success' => true]);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end coSignRequest()
@@ -400,26 +411,26 @@ class MotionController extends Controller {
 		// Always derive identity from the authenticated session — never trust client-supplied displayName.
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$uid = $user->getUID();
 		$displayName = $user->getDisplayName();
 
 		if (trim($displayName) === '') {
-			return new JSONResponse(['message' => 'displayName is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'displayName is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		// Verify that this user was explicitly invited to co-sign (OWASP A01 — Broken Access Control).
 		if ($this->motionService->isPendingCoSigner(motionId: $id, nextcloudUid: $uid) === false) {
-			return new JSONResponse(['message' => $this->l10n->t('You were not invited to co-sign this motion.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->l10n->t('You were not invited to co-sign this motion.')], self::STATUS_FORBIDDEN);
 		}
 
 		try {
 			$this->motionService->addCoSigner(motionId: $id, coSignerName: $displayName);
 			return new JSONResponse(['success' => true]);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end coSignConfirm()
@@ -440,7 +451,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function budgetImpact(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary(motionId: $id);
+		$guard = $this->requireRole(guard: 'chairOrSecretary', motionId: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -458,8 +469,8 @@ class MotionController extends Controller {
 				rationale: $rationale
 			);
 			return new JSONResponse(['success' => true]);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end budgetImpact()
@@ -484,7 +495,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function amendmentTransition(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary();
+		$guard = $this->requireRole(guard: 'chairOrSecretary');
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -503,10 +514,10 @@ class MotionController extends Controller {
 				outcome: $outcome
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end amendmentTransition()
@@ -527,7 +538,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function forward(string $id): JSONResponse {
-		$guard = $this->requireChairOrSecretary();
+		$guard = $this->requireRole(guard: 'chairOrSecretary');
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -538,7 +549,7 @@ class MotionController extends Controller {
 		$actorId = ($this->userSession->getUser()?->getUID() ?? '');
 
 		if ($targetBodyId === '' || $justification === '' || $actorId === '') {
-			return new JSONResponse(['message' => 'targetBodyId, justification, and authentication required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'targetBodyId, justification, and authentication required'], self::STATUS_BAD_REQUEST);
 		}
 
 		try {
@@ -549,8 +560,8 @@ class MotionController extends Controller {
 				justification: $justification,
 			);
 			return new JSONResponse($forwardedMotion);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		}
 
 	}//end forward()
@@ -576,7 +587,7 @@ class MotionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function amendmentOrder(string $id): JSONResponse {
-		$guard = $this->requireChair(motionId: $id);
+		$guard = $this->requireRole(guard: 'chair', motionId: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -585,7 +596,7 @@ class MotionController extends Controller {
 		$orderedAmendmentIds = ($params['orderedAmendmentIds'] ?? []);
 
 		if (is_array($orderedAmendmentIds) === false || $orderedAmendmentIds === []) {
-			return new JSONResponse(['message' => 'orderedAmendmentIds (non-empty array) is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'orderedAmendmentIds (non-empty array) is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		$orderedAmendmentIds = array_values(array_map('strval', $orderedAmendmentIds));
@@ -598,10 +609,10 @@ class MotionController extends Controller {
 				actorId: $actorId
 			);
 			return new JSONResponse(['success' => true, 'amendments' => $updated]);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end amendmentOrder()

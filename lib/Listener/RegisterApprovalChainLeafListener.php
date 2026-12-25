@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Integration\LeafAvailability;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafIdentity;
 use OCA\OpenRegister\Service\Integration\LeafRendering;
+use Override;
 
 /**
  * Contributes the `decidiq-approval-chain` render leaf to OpenRegister's
@@ -113,7 +114,7 @@ class RegisterApprovalChainLeafListener extends AbstractRenderLeafListener {
 	 *
 	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
-	#[\Override]
+	#[Override]
 	protected function descriptor(array $optional): LeafDescriptor {
 		// The optional half is UNPACKED FIRST into the rendering value object,
 		// and every agreed field stays a written-out named argument, for two

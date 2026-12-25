@@ -79,18 +79,14 @@ class BoardBookDelivery {
 		$failures = [];
 		$done = [$sharedBy => true];
 		foreach ($participants as $participant) {
-			if (trim((string)($participant['leftAt'] ?? '')) !== '') {
-				continue;
-			}
-
 			$uid = trim((string)($participant['nextcloudUserId'] ?? ''));
-			$name = $this->nameOf(participant: $participant, uid: $uid);
-			if ($uid === '' || $this->users->userExists($uid) === false) {
-				$failures[] = $name . ' (no Nextcloud account)';
+			if ($this->isSkipped(participant: $participant, uid: $uid, done: $done) === true) {
 				continue;
 			}
 
-			if (isset($done[$uid]) === true) {
+			$name = $this->nameOf(participant: $participant, uid: $uid);
+			if ($this->lacksAccount(uid: $uid) === true) {
+				$failures[] = $name . ' (no Nextcloud account)';
 				continue;
 			}
 
@@ -103,6 +99,34 @@ class BoardBookDelivery {
 
 		return $failures;
 	}//end deliver()
+
+	/**
+	 * Whether a participant is left out: they left the meeting, or already got the pack.
+	 *
+	 * @param array<string, mixed> $participant The participant.
+	 * @param string               $uid         Their account.
+	 * @param array<string, bool>  $done        The accounts already served.
+	 *
+	 * @return bool
+	 */
+	private function isSkipped(array $participant, string $uid, array $done): bool {
+		if (trim((string)($participant['leftAt'] ?? '')) !== '') {
+			return true;
+		}
+
+		return $uid !== '' && isset($done[$uid]) === true;
+	}//end isSkipped()
+
+	/**
+	 * Whether an account id is empty or unknown.
+	 *
+	 * @param string $uid The account.
+	 *
+	 * @return bool
+	 */
+	private function lacksAccount(string $uid): bool {
+		return $uid === '' || $this->users->userExists($uid) === false;
+	}//end lacksAccount()
 
 	/**
 	 * Create one read-only user share; the reason it failed, or null.

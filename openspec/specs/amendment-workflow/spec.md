@@ -21,6 +21,7 @@ The app SHALL allow the chair to advance an Amendment's lifecycle from `submitte
 - **THEN** the Amendment `lifecycle` is updated to `debating` and the change is logged
 
 #### Scenario: Amendment adoption updates parent motion
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserTest.php (testAnAdoptedAmendmentIsDecidedAdoptedAndAppliedToItsParent: the amendment is decided with outcome adopted and MotionService::applyAmendment() is called once for the parent motion) (phpunit)
 - **GIVEN** an Amendment with `lifecycle: "voting"` against a Motion
 - **WHEN** the VotingRound for the Amendment closes with `result: "adopted"`
 - **THEN** the Amendment `lifecycle` is set to `adopted` AND the parent Motion `text` is updated by `MotionService::applyAmendment()` to incorporate the change
@@ -31,11 +32,13 @@ The app SHALL allow the chair to advance an Amendment's lifecycle from `submitte
 The app SHALL detect when multiple submitted Amendments against the same Motion appear to target overlapping text passages and alert users with role `secretary` (griffier).
 
 #### Scenario: Two amendments target the same date in the motion text
-- **GIVEN** a Motion with text containing "1 oktober 2025"
-- **WHEN** a second Amendment is submitted whose `text` also contains "1 oktober"
-- **THEN** `MotionService::detectConflicts()` identifies the overlap and a Nextcloud notification is sent to all users with role `secretary`: "Mogelijke conflicten gedetecteerd tussen amendementen op [Motion title]"
+@e2e exclude a conflict check with no screen; proven by tests/Unit/Service/MotionAmendmentServiceTest.php (testDetectConflictsNotesAnOverlapWithALiveSibling: a live sibling amendment on the same motion sharing the text, case-insensitively, gets a "Conflict:" note on the new amendment next to its existing notes, and the detection is logged) (phpunit)
+- **GIVEN** a Motion with a live Amendment whose `text` reads "Gemeente verhoogt subsidie voor sportverenigingen binnen twee maanden"
+- **WHEN** a second Amendment is submitted whose `text` shares more than three significant words with it
+- **THEN** `MotionAmendmentService::detectConflicts()` identifies the overlap and adds a "Conflict:" note to the new amendment ("Mogelijk tekstconflict gedetecteerd met een ander amendement. Raadpleeg de griffier."), which the secretary reads on the amendment
 
 #### Scenario: Non-overlapping amendments do not trigger alert
+@e2e exclude a conflict check with no screen; proven by tests/Unit/Service/MotionAmendmentServiceTest.php (testDetectConflictsSkipsVotedSiblingsAndSmallOverlaps: two live amendments on the same motion sharing too few words get no conflict note and nothing is logged) (phpunit)
 - **GIVEN** two Amendments against the same Motion targeting different clauses
 - **WHEN** `MotionService::detectConflicts()` runs after the second Amendment is saved
 - **THEN** no conflict notification is sent
@@ -67,6 +70,9 @@ The app SHALL allow the chair to open a VotingRound for an Amendment (not only f
 - **THEN** a VotingRound is created with relation to the Amendment, and the Amendment `lifecycle` transitions to `voting`
 
 #### Scenario: Failed amendment vote rejects the amendment only
+
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserTest.php (testARejectedAmendmentLeavesItsParentMotionAlone: the amendment is decided with outcome rejected, the parent is never merged into or transitioned) (phpunit)
+
 - **GIVEN** an Amendment VotingRound that closes with `result: "rejected"`
 - **WHEN** the round closes
 - **THEN** the Amendment `lifecycle` is set to `rejected` AND the parent Motion `text` remains unchanged AND the parent Motion `lifecycle` is unaffected

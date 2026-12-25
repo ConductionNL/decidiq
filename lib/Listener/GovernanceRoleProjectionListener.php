@@ -36,7 +36,9 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Reconciles a body's OR RBAC scopes on Participant/Membership writes.
@@ -91,41 +93,64 @@ class GovernanceRoleProjectionListener implements IEventListener {
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-a-body-scope-group-exists-only-while-it-has-members-req-rbac-009
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false
-			&& ($event instanceof ObjectUpdatedEvent) === false
-			&& ($event instanceof ObjectDeletedEvent) === false
-		) {
+		if (self::isObjectWrite(event: $event) === false) {
 			return;
 		}
 
 		try {
-			$entity = $event->getObject();
-			if ($entity === null) {
-				return;
-			}
-
-			$row = $this->extractRow(entity: $entity);
-			$slug = $this->schemaResolver->schemaSlug(entity: $entity, row: $row);
-			if ($slug === self::SCHEMA_BODY && $event instanceof ObjectDeletedEvent) {
-				$this->projector->removeBody(bodyId: $this->schemaResolver->readValue(entity: $entity, getter: 'getUuid'));
-				return;
-			}
-
-			if (in_array($slug, self::ROSTER_SCHEMAS, true) === false) {
-				return;
-			}
-
-			$this->projector->reconcileFromMemberRow($row);
-		} catch (\Throwable $e) {
+			$this->project(event: $event);
+		} catch (Throwable $e) {
 			// Fail soft: scope projection must never break the object write path.
 			$this->logger->warning(
 				'Decidiq: governance role projection listener failed',
 				['exception' => $e->getMessage()]
 			);
-		}//end try
+		}
 	}//end handle()
+
+	/**
+	 * Whether the event is an OpenRegister object create, update or delete.
+	 *
+	 * @param Event $event The dispatched event
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent $event
+	 * @psalm-assert-if-true ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent $event
+	 */
+	private static function isObjectWrite(Event $event): bool {
+		return ($event instanceof ObjectCreatedEvent)
+			|| ($event instanceof ObjectUpdatedEvent)
+			|| ($event instanceof ObjectDeletedEvent);
+	}//end isObjectWrite()
+
+	/**
+	 * Project one written object onto the scopes: a deleted body loses its
+	 * scope, a roster row is reconciled, anything else is left alone.
+	 *
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent $event The object write
+	 *
+	 * @return void
+	 */
+	private function project(ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent $event): void {
+		$entity = $event->getObject();
+		if ($entity === null) {
+			return;
+		}
+
+		$row = $this->extractRow(entity: $entity);
+		$slug = $this->schemaResolver->schemaSlug(entity: $entity, row: $row);
+		if ($slug === self::SCHEMA_BODY && $event instanceof ObjectDeletedEvent) {
+			$this->projector->removeBody(bodyId: $this->schemaResolver->readValue(entity: $entity, getter: 'getUuid'));
+			return;
+		}
+
+		if (in_array($slug, self::ROSTER_SCHEMAS, true) === true) {
+			$this->projector->reconcileFromMemberRow($row);
+		}
+	}//end project()
 
 	/**
 	 * Extract the serialised payload row from an OR object entity.

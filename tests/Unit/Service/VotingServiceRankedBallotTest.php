@@ -403,6 +403,39 @@ class VotingServiceRankedBallotTest extends TestCase {
 	}//end testARankedRoundOpensWithItsOptions()
 
 	/**
+	 * The chair opens a ranked-choice round for a board election, adding three
+	 * members as options by picking their Person records: the round stores
+	 * three options with distinct keys, each with its person reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/preferential-ballot/spec.md
+	 */
+	public function testARankedRoundForABoardElectionStoresEachCandidatesPerson(): void {
+		$service    = $this->buildService(self::store());
+		$candidates = [
+			['key' => 'van-der-meer', 'label' => 'Van der Meer', 'person' => 'person-1'],
+			['key' => 'hoekstra', 'label' => 'Hoekstra', 'person' => 'person-2'],
+			['key' => 'de-vries', 'label' => 'De Vries', 'person' => 'person-3'],
+		];
+
+		$this->openRoundOn($service, motionId: 'motion-1',
+			meetingId: 'meeting-1',
+			votingMethod: 'ranked-choice',
+			isSecret: false,
+			closedAt: null,
+			roundRules: new VotingRoundRules(tieBreakRule: 'rejected', options: $candidates)
+		);
+
+		$round = $this->lastSaved(schema: 'voting-round');
+		self::assertNotNull($round);
+		self::assertSame('ranked-choice', $round['votingMethod']);
+		self::assertCount(3, $round['options']);
+		self::assertCount(3, array_unique(array_column($round['options'], 'key')));
+		self::assertSame(['person-1', 'person-2', 'person-3'], array_column($round['options'], 'person'));
+	}//end testARankedRoundForABoardElectionStoresEachCandidatesPerson()
+
+	/**
 	 * One option, twenty-one, duplicate keys, options on another method and
 	 * chair-decides on a ranked round are refused, and nothing is written.
 	 *

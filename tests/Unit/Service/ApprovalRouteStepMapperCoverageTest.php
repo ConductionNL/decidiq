@@ -23,16 +23,18 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalRouteStepMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ApprovalRouteStepMapper.
  *
- * @covers \OCA\Decidiq\Service\ApprovalRouteStepMapper
- * @uses   \OCA\Decidiq\Service\ApprovalNomination
  *
  * @spec openspec/specs/parafering-route-runtime/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteStepMapper::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalNomination::class)]
 class ApprovalRouteStepMapperCoverageTest extends TestCase {
 
 	/**

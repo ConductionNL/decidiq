@@ -34,6 +34,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\MeetingRoleGateInterface;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Resolves the chair/secretary authorization decision for a meeting.
@@ -77,7 +78,7 @@ class MeetingRoleGate implements MeetingRoleGateInterface {
 	 *
 	 * @return bool True when the actor may perform chair/secretary actions
 	 */
-	#[\Override]
+	#[Override]
 	public function isChairOrSecretary(string $meetingId, string $userId): bool {
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return true;
@@ -106,7 +107,7 @@ class MeetingRoleGate implements MeetingRoleGateInterface {
 	 *
 	 * @spec openspec/specs/agenda-management/spec.md#requirement-req-amp-001-the-meeting-page-asks-the-server-for-the-callers-meeting-roles
 	 */
-	#[\Override]
+	#[Override]
 	public function rolesOf(string $meetingId, string $userId): array {
 		return [
 			'chair'     => $this->participantResolver->hasRole(

@@ -26,6 +26,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,13 +36,13 @@ use RuntimeException;
 /**
  * Tests for the reverse proxy base URL (REQ-PROXY-001) and CORS origin (REQ-PROXY-002).
  *
- * @covers \OCA\Decidiq\Service\PublicBaseUrl
- * @covers \OCA\Decidiq\Controller\CorsJsonController
- * @covers \OCA\Decidiq\Controller\HealthController
  *
  * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
  * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
+#[CoversClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[CoversClass(\OCA\Decidiq\Controller\HealthController::class)]
 class PublicBaseUrlTest extends TestCase {
 
 	/**
@@ -72,7 +73,7 @@ class PublicBaseUrlTest extends TestCase {
 	 */
 	#[DataProvider('resolveCases')]
 	public function testResolve(string $override, string $cliUrl, string $expected): void {
-		self::assertSame($expected, PublicBaseUrl::resolve(override: $override, cliUrl: $cliUrl));
+		self::assertSame($expected, (new PublicBaseUrl())->resolve(override: $override, cliUrl: $cliUrl));
 	}//end testResolve()
 
 	/**
@@ -86,6 +87,9 @@ class PublicBaseUrlTest extends TestCase {
 			'host lower-cased'     => ['HTTPS://Raad.Gemeente.NL', 'https://raad.gemeente.nl'],
 			'default port dropped' => ['https://raad.gemeente.nl:443/x', 'https://raad.gemeente.nl'],
 			'other port kept'      => ['http://raad.gemeente.nl:8080/x', 'http://raad.gemeente.nl:8080'],
+			'http default dropped' => ['http://raad.gemeente.nl:80/x', 'http://raad.gemeente.nl'],
+			'https keeps 80'       => ['https://raad.gemeente.nl:80/x', 'https://raad.gemeente.nl:80'],
+			'other scheme refused' => ['ftp://raad.gemeente.nl/x', ''],
 			'empty'                => ['', ''],
 			'relative'             => ['/intranet', ''],
 		];
@@ -101,7 +105,7 @@ class PublicBaseUrlTest extends TestCase {
 	 */
 	#[DataProvider('originCases')]
 	public function testOriginOf(string $url, string $expected): void {
-		self::assertSame($expected, PublicBaseUrl::originOf(url: $url));
+		self::assertSame($expected, (new PublicBaseUrl())->originOf(url: $url));
 	}//end testOriginOf()
 
 	/**
@@ -109,6 +113,8 @@ class PublicBaseUrlTest extends TestCase {
 	 * the admin override replaces overwrite.cli.url in both.
 	 *
 	 * @return void
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-api-urls-use-configured-base-url
+	 * @spec openspec/specs/p4-integration/spec.md#scenario-cors-origin-uses-overridden-domain
 	 */
 	public function testHealthAndCorsFollowTheConfiguredBaseUrl(): void {
 		$request = $this->createMock(IRequest::class);

@@ -30,6 +30,8 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,12 +39,11 @@ use Psr\Log\LoggerInterface;
 /**
  * The page reads the rules of the real merged register and stores a mapping
  * only for groups that exist, then re-imports.
- *
- * @covers \OCA\Decidiq\Controller\RoleRightsController
- * @uses   \OCA\Decidiq\Service\RoleGroupMapping
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Controller\RoleRightsController::class)]
+#[UsesClass(\OCA\Decidiq\Service\RoleGroupMapping::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 class RoleRightsControllerTest extends TestCase {
 
 	/** @var array<string,string> */

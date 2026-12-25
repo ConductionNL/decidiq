@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -71,25 +72,44 @@ class DecisionCompetenceGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-004-competence-is-enforced-at-the-write-path-not-merely-declared
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
 		}
 
-		$entity = null;
-		if ($event instanceof ObjectCreatingEvent) {
-			$entity = $event->getObject();
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-		}
-
+		$entity = self::entityOf(event: $event);
 		if (is_object($entity) === false || $this->isAnotherSchema(entity: $entity) === true) {
 			return;
 		}
 
+		$this->check(event: $event, entity: $entity);
+	}//end handle()
+
+	/**
+	 * The object a before-save event saves: the new state of an update.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The before-save event.
+	 *
+	 * @return mixed
+	 */
+	private static function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): mixed {
+		if ($event instanceof ObjectUpdatingEvent) {
+			return $event->getNewObject();
+		}
+
+		return $event->getObject();
+	}//end entityOf()
+
+	/**
+	 * Refuse the save when the guard refuses the decision or cannot be asked.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The before-save event.
+	 * @param object                                  $entity The decision being saved.
+	 *
+	 * @return void
+	 */
+	private function check(ObjectCreatingEvent|ObjectUpdatingEvent $event, object $entity): void {
 		try {
 			$this->guard->assertCompetent(decision: (new EntityPayloadReader())->payloadOf(entity: $entity));
 		} catch (DecisionCompetenceRefusedException $e) {
@@ -98,7 +118,7 @@ class DecisionCompetenceGuardListener implements IEventListener {
 			$this->logger->warning(message: 'Decidiq: decision competence could not be checked', context: ['error' => $e->getMessage()]);
 			$this->refuse(event: $event, message: 'The decision was not saved: who may take it could not be checked. Try again in a moment.');
 		}
-	}//end handle()
+	}//end check()
 
 	/**
 	 * Stop a save, telling the person why.

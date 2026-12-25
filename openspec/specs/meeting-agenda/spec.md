@@ -49,6 +49,7 @@ The system SHALL return all agenda items for a given meeting, sorted by orderNum
 The system SHALL allow authorized users to reorder agenda items by updating their orderNumber values. When an item is moved, all affected items SHALL have their orderNumber updated to maintain a contiguous sequence.
 
 #### Scenario: REQ-MTA-003-S1 — Move item from position 3 to position 1
+@e2e exclude a service write, not a page; proven by tests/Unit/Service/AgendaServiceTest.php (testMovingTheThirdItemToTheFrontRenumbersTheOthers: C moves to the front of A, B, C, D and all four get orderNumber 1..4) (phpunit)
 - **GIVEN** a meeting has items A(1), B(2), C(3), D(4)
 - **WHEN** the user moves item C to position 1
 - **THEN** the items are reordered to C(1), A(2), B(3), D(4)
@@ -86,6 +87,9 @@ The system SHALL support the following agenda item types: `procedural`, `discuss
 - **THEN** the item is created successfully
 
 #### Scenario: REQ-MTA-006-S2 — Invalid item type rejected
+
+@e2e exclude a schema validation refusal, no screen; proven by tests/Unit/Settings/AgendaItemTypeRegisterTest.php (testAnUndeclaredItemTypeIsRefused: itemType voting is not one of the merged agenda-item enum values) (phpunit)
+
 - **GIVEN** the user creates an agenda item with itemType "voting"
 - **WHEN** the request is processed
 - **THEN** the system returns HTTP 400 with a validation error
