@@ -169,10 +169,12 @@ class VotingRoundOpener {
 		// fanned out to each participant's active absence delegate.
 		$this->notifier->announce(
 			round: $result,
-			motionId: $request->motionId,
-			meetingId: $request->meetingId,
-			closedAt: $request->closedAt(),
-			subjectType: $request->rules()->subjectType
+			subject: [
+				'motionId'    => $request->motionId,
+				'meetingId'   => $request->meetingId,
+				'closedAt'    => $request->closedAt(),
+				'subjectType' => $request->rules()->subjectType,
+			]
 		);
 
 		return $result;
@@ -218,9 +220,11 @@ class VotingRoundOpener {
 
 		return $this->preflight->resolveRules(
 			governanceBodyId: $bodyId,
-			voteThreshold: ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
-			abstentionHandling: $roundRules->abstentionHandling,
-			tieBreakRule: $roundRules->tieBreakRule,
+			given: [
+				'voteThreshold'      => ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
+				'abstentionHandling' => $roundRules->abstentionHandling,
+				'tieBreakRule'       => $roundRules->tieBreakRule,
+			],
 			subjectType: $roundRules->subjectType
 		);
 	}//end resolveRoundRules()

@@ -100,9 +100,7 @@ class FormResponseImportService implements FormResponseImportServiceInterface {
 			$reaction = $this->intake->importReaction(
 				consultationId: $consultationId,
 				body: $response['body'],
-				sourceKey: $sourceKey,
-				submitter: $response['userId'],
-				submittedAt: $response['timestamp']
+				origin: ['sourceKey' => $sourceKey, 'submitter' => $response['userId'], 'submittedAt' => $response['timestamp']]
 			);
 		} catch (InvalidArgumentException $e) {
 			$this->logger->info('Decidiq: a form response was not imported as a reaction', ['source' => $sourceKey, 'reason' => $e->getMessage()]);
