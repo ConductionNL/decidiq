@@ -36,15 +36,15 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ConfidentialReaders.
- *
- * @covers \OCA\Decidiq\Service\ConfidentialReaders
- * @covers \OCA\Decidiq\Exception\ConfidentialReaderRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\ConfidentialReaders::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ConfidentialReaderRefusedException::class)]
 class ConfidentialReadersTest extends TestCase {
 
 	/**

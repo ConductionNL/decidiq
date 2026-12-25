@@ -40,32 +40,38 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Controller\OriObjects;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A vote is public when its round is closed and not secret, its decision is
  * published, it has a value and its body publishes voting records. The
  * collection and the item endpoint apply the same rule.
  *
- * @covers \OCA\Decidiq\Controller\OriController
- * @uses   \OCA\Decidiq\Controller\CorsJsonController
- * @covers \OCA\Decidiq\Service\OriVotePublicationRule
- * @covers \OCA\Decidiq\Service\OriPersonPublicationRule
- * @covers \OCA\Decidiq\Service\OriSerializer
- * @covers \OCA\Decidiq\Service\VotingRecordService
- * @covers \OCA\Decidiq\Service\VoteContextReader
- * @covers \OCA\Decidiq\Service\PersonParticipantLookup
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Service\RoleGroupMapping
- * @uses   \OCA\Decidiq\Service\OriObjectsById
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
  */
+#[CoversClass(\OCA\Decidiq\Controller\OriController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[CoversClass(\OCA\Decidiq\Service\OriVotePublicationRule::class)]
+#[CoversClass(\OCA\Decidiq\Service\OriPersonPublicationRule::class)]
+#[CoversClass(\OCA\Decidiq\Service\OriSerializer::class)]
+#[CoversClass(\OCA\Decidiq\Service\VotingRecordService::class)]
+#[CoversClass(\OCA\Decidiq\Service\VoteContextReader::class)]
+#[CoversClass(\OCA\Decidiq\Service\PersonParticipantLookup::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\RoleGroupMapping::class)]
+#[UsesClass(\OCA\Decidiq\Service\OriObjectsById::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
+#[CoversClass(OriObjects::class)]
 class OriVotePublicationTest extends TestCase {
 
 	/**
@@ -391,9 +397,8 @@ class OriVotePublicationTest extends TestCase {
 	 * @param array<string, mixed> $fields The fields that break the rule
 	 *
 	 * @return void
-	 *
-	 * @dataProvider brokenConditionProvider
 	 */
+	#[DataProvider('brokenConditionProvider')]
 	public function testABrokenConditionWithholdsTheVote(string $schema, string $id, array $fields): void {
 		$this->patch(schema: $schema, id: $id, fields: $fields);
 

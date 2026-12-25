@@ -34,7 +34,9 @@ use OCP\Search\IProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Unified-search provider over the Decidiq OpenRegister objects.
@@ -103,7 +105,7 @@ class DecidiqSearchProvider implements IProvider {
 	 *
 	 * @return string
 	 */
-	#[\Override]
+	#[Override]
 	public function getId(): string {
 		return AppIdentity::APP_ID;
 	}//end getId()
@@ -115,7 +117,7 @@ class DecidiqSearchProvider implements IProvider {
 	 *
 	 * @return string
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l10n->t('Decidiq governance');
 	}//end getName()
@@ -134,7 +136,7 @@ class DecidiqSearchProvider implements IProvider {
 	 * the OCP\Search\IProvider::getOrder() signature; ordering depends only on the
 	 * route name, so the parameter cannot be removed.
 	 */
-	#[\Override]
+	#[Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		if (str_starts_with($route, AppIdentity::APP_ID . '.') === true) {
 			return -1;
@@ -169,7 +171,7 @@ class DecidiqSearchProvider implements IProvider {
 	 * breaking the interface contract — it is not hidden coupling that a seam
 	 * could remove. Verified against nextcloud lib/public/Search/SearchResult.php.
 	 */
-	#[\Override]
+	#[Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$term = trim($query->getTerm());
 		if ($term === '') {
@@ -192,23 +194,9 @@ class DecidiqSearchProvider implements IProvider {
 					]
 				);
 
-				foreach ($rows as $entity) {
-					$row = $entity;
-					if (is_object($entity) === true) {
-						$row = (array)$entity->jsonSerialize();
-					}
-
-					if (is_array($row) === false) {
-						continue;
-					}
-
-					$entry = $this->buildEntry(row: $row, schema: $schema, segment: $segment);
-					if ($entry !== null) {
-						$entries[] = $entry;
-					}
-				}
+				$entries = array_merge($entries, $this->entriesOf(rows: $rows, target: ['schema' => $schema, 'segment' => $segment]));
 			}//end foreach
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail soft: a broken register must not take down unified search.
 			$this->logger->error(
 				'Decidiq: unified search failed',
@@ -218,6 +206,34 @@ class DecidiqSearchProvider implements IProvider {
 
 		return SearchResult::complete($this->getName(), $entries);
 	}//end search()
+
+	/**
+	 * The search entries for one schema's rows; rows that are neither an
+	 * entity nor an array, or that build no entry, are left out.
+	 *
+	 * @param iterable<mixed>                       $rows   What findAll returned.
+	 * @param array{schema: string, segment: string} $target The schema and its route segment.
+	 *
+	 * @return list<SearchResultEntry>
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function entriesOf(iterable $rows, array $target): array {
+		$entries = [];
+		foreach ($rows as $row) {
+			if (is_object($row) === true) {
+				$row = (array)$row->jsonSerialize();
+			}
+
+			if (is_array($row) === false) {
+				continue;
+			}
+
+			$entries[] = $this->buildEntry(row: $row, schema: $target['schema'], segment: $target['segment']);
+		}
+
+		return array_values(array_filter($entries, static fn (mixed $entry): bool => $entry !== null));
+	}//end entriesOf()
 
 	/**
 	 * Build one search result entry from an OpenRegister object row.
@@ -237,22 +253,10 @@ class DecidiqSearchProvider implements IProvider {
 			return null;
 		}
 
-		$sublineParts = [$this->schemaLabel(schema: $schema)];
-		$status = (string)($row['lifecycle'] ?? ($row['status'] ?? ($row['outcome'] ?? '')));
-		if ($status !== '') {
-			$sublineParts[] = $status;
-		}
-
-		// The date part only (Y-m-d) of the schema's own date, when it has one.
-		$date = (string)($row[self::SUBLINE_DATE[$schema] ?? ''] ?? '');
-		if ($date !== '') {
-			$sublineParts[] = substr($date, 0, 10);
-		}
-
 		return new SearchResultEntry(
 			$this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg'),
 			$title,
-			implode(' · ', $sublineParts),
+			$this->subline(row: $row, schema: $schema),
 			// The app router is a history router (src/main.js createWebHistory),
 			// so the detail page is a path, not a `#/` hash it would ignore.
 			rtrim($this->urlGenerator->linkToRoute('decidiq.dashboard.page'), '/') . '/' . $segment . '/' . rawurlencode($uuid),
@@ -261,6 +265,55 @@ class DecidiqSearchProvider implements IProvider {
 		);
 
 	}//end buildEntry()
+
+	/**
+	 * The result's subline: the schema's label, then the row's status and date when it has them.
+	 *
+	 * @param array<string, mixed> $row    Object payload
+	 * @param string               $schema Schema slug the row came from
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return string
+	 */
+	private function subline(array $row, string $schema): string {
+		$parts = array_filter(
+			[self::statusOf(row: $row), self::dateOf(row: $row, schema: $schema)],
+			static fn (string $part): bool => $part !== ''
+		);
+
+		return implode(' · ', [$this->schemaLabel(schema: $schema), ...$parts]);
+
+	}//end subline()
+
+	/**
+	 * The row's lifecycle, status or outcome, whichever it carries first.
+	 *
+	 * @param array<string, mixed> $row Object payload
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return string
+	 */
+	private static function statusOf(array $row): string {
+		return (string)($row['lifecycle'] ?? ($row['status'] ?? ($row['outcome'] ?? '')));
+
+	}//end statusOf()
+
+	/**
+	 * The date part only (Y-m-d) of the schema's own date, when it has one.
+	 *
+	 * @param array<string, mixed> $row    Object payload
+	 * @param string               $schema Schema slug the row came from
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return string
+	 */
+	private static function dateOf(array $row, string $schema): string {
+		return substr((string)($row[self::SUBLINE_DATE[$schema] ?? ''] ?? ''), 0, 10);
+
+	}//end dateOf()
 
 	/**
 	 * Translated label for a schema slug, rendered in the result subline.

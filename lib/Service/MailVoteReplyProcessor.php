@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Notification\IManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -101,7 +102,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	#[\Override]
+	#[Override]
 	public function processRound(object $objectService, array $round, string $roundId): void {
 		$entries = ($round['_mail'] ?? []);
 		if (empty($entries) === true) {
@@ -149,7 +150,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	#[\Override]
+	#[Override]
 	public function parseVoteKeyword(string $body): ?string {
 		$lines = explode("\n", $body);
 		foreach ($lines as $line) {
@@ -183,12 +184,8 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
 	private function processEntry(object $objectService, array $entry, array $round, string $roundId): ?array {
-		$participantId = ($entry['participantId'] ?? null);
-		if ((bool)($entry['processed'] ?? false) === true || $participantId === null) {
-			return null;
-		}
-
-		if ($this->isAuthentic(entry: $entry, roundId: $roundId, participantId: $participantId) === false) {
+		$participantId = $this->authenticParticipantId(entry: $entry, roundId: $roundId);
+		if ($participantId === '') {
 			return null;
 		}
 
@@ -206,6 +203,38 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 			return $this->rejectSecretBallot(entry: $entry, participantId: $participantId, roundId: $roundId);
 		}
 
+		return $this->answer(entry: $entry, participant: $participant, participantId: $participantId, roundId: $roundId);
+
+	}//end processEntry()
+
+	/**
+	 * The participant of a pending mail entry whose reply is authentic, or '' otherwise.
+	 *
+	 * @param array<string,mixed> $entry   The _mail entry
+	 * @param string              $roundId The VotingRound UUID
+	 *
+	 * @return string
+	 */
+	private function authenticParticipantId(array $entry, string $roundId): string {
+		$participantId = $this->pendingParticipantId(entry: $entry);
+		if ($participantId === '' || $this->isAuthentic(entry: $entry, roundId: $roundId, participantId: $participantId) === false) {
+			return '';
+		}
+
+		return $participantId;
+	}//end authenticParticipantId()
+
+	/**
+	 * Answer a mail reply of a participant: cast the vote it names, or tell them it was not understood.
+	 *
+	 * @param array<string,mixed> $entry       The _mail entry
+	 * @param array<string,mixed> $participant   The participant object
+	 * @param string              $participantId The participant UUID
+	 * @param string              $roundId       The VotingRound UUID
+	 *
+	 * @return array<string,mixed>|null The mutated entry, or null when it is unchanged
+	 */
+	private function answer(array $entry, array $participant, string $participantId, string $roundId): ?array {
 		$notifyUid = $this->resolveNotifyUid(participant: $participant, participantId: $participantId);
 		$keyword = $this->parseVoteKeyword(body: (string)($entry['replyBody'] ?? ''));
 
@@ -215,13 +244,27 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 
 		return $this->castVote(
 			entry: $entry,
-			keyword: $keyword,
-			participantId: $participantId,
-			roundId: $roundId,
-			notifyUid: $notifyUid
+			vote: ['keyword' => $keyword, 'participantId' => $participantId, 'roundId' => $roundId, 'notifyUid' => $notifyUid]
 		);
 
-	}//end processEntry()
+	}//end answer()
+
+	/**
+	 * The participant of a mail entry that still awaits processing, or ''
+	 * when it was processed already or names no participant.
+	 *
+	 * @param array<string,mixed> $entry The _mail entry
+	 *
+	 * @return string
+	 */
+	private function pendingParticipantId(array $entry): string {
+		$participantId = ($entry['participantId'] ?? null);
+		if ((bool)($entry['processed'] ?? false) === true || $participantId === null) {
+			return '';
+		}
+
+		return $participantId;
+	}//end pendingParticipantId()
 
 	/**
 	 * Reject any _mail entry that lacks a valid HMAC signature.
@@ -320,22 +363,14 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 * Cast the vote a recognised reply asked for.
 	 *
 	 * @param array<string,mixed> $entry The _mail entry
-	 * @param string $keyword The canonical vote value
-	 * @param string $participantId The participant UUID
-	 * @param string $roundId The VotingRound UUID
-	 * @param string|null $notifyUid The Nextcloud UID to confirm to, when resolvable
+	 * @param array<string,mixed> $vote  The `keyword` (vote value), `participantId`, `roundId` and `notifyUid` (or null)
 	 *
 	 * @return array<string,mixed>|null The entry marked processed, or null when the cast failed
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	private function castVote(
-		array $entry,
-		string $keyword,
-		string $participantId,
-		string $roundId,
-		?string $notifyUid,
-	): ?array {
+	private function castVote(array $entry, array $vote): ?array {
+		['keyword' => $keyword, 'participantId' => $participantId, 'roundId' => $roundId, 'notifyUid' => $notifyUid] = $vote;
 		try {
 			$this->votingService->castVote(
 				cast: new VoteCast(votingRoundId: $roundId, participantId: $participantId, value: $keyword)
@@ -347,13 +382,11 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 
 		$this->notify(
 			notifyUid: $notifyUid,
-			subject: 'email_vote_confirmed',
-			parameters: [
-				'value' => $keyword,
-				'votingRoundId' => $roundId,
-			],
-			failureMessage: 'Decidiq: vote confirmation notification failed',
-			roundId: $roundId
+			notice: [
+				'subject'        => 'email_vote_confirmed',
+				'parameters'     => ['value' => $keyword, 'votingRoundId' => $roundId],
+				'failureMessage' => 'Decidiq: vote confirmation notification failed',
+			]
 		);
 
 		$entry['processed'] = true;
@@ -382,10 +415,11 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 
 			$this->notify(
 				notifyUid: $notifyUid,
-				subject: 'email_vote_abandoned',
-				parameters: ['votingRoundId' => $roundId],
-				failureMessage: 'Decidiq: abandoned vote notification failed',
-				roundId: $roundId
+				notice: [
+					'subject'        => 'email_vote_abandoned',
+					'parameters'     => ['votingRoundId' => $roundId],
+					'failureMessage' => 'Decidiq: abandoned vote notification failed',
+				]
 			);
 
 			return $entry;
@@ -395,13 +429,11 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 
 		$this->notify(
 			notifyUid: $notifyUid,
-			subject: 'email_vote_reprompt',
-			parameters: [
-				'votingRoundId' => $roundId,
-				'attempt' => $retries,
-			],
-			failureMessage: 'Decidiq: reprompt notification failed',
-			roundId: $roundId
+			notice: [
+				'subject'        => 'email_vote_reprompt',
+				'parameters'     => ['votingRoundId' => $roundId, 'attempt' => $retries],
+				'failureMessage' => 'Decidiq: reprompt notification failed',
+			]
 		);
 
 		return $entry;
@@ -431,6 +463,18 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 			return null;
 		}
 
+		return $this->uidByEmail(email: (string)$email, participantId: $participantId);
+	}//end resolveNotifyUid()
+
+	/**
+	 * The Nextcloud UID of the one user with this email address; null when none or several match, or the lookup fails.
+	 *
+	 * @param string $email         The participant's email address.
+	 * @param string $participantId The participant, for the log line.
+	 *
+	 * @return string|null
+	 */
+	private function uidByEmail(string $email, string $participantId): ?string {
 		try {
 			$userManager = $this->container->get(\OCP\IUserManager::class);
 			$users = $userManager->getByEmail($email);
@@ -445,31 +489,25 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 		}
 
 		return null;
-	}//end resolveNotifyUid()
+	}//end uidByEmail()
 
 	/**
 	 * Send one voting-round notification, swallowing delivery failures.
 	 *
-	 * @param string|null $notifyUid The Nextcloud UID, or null to skip
-	 * @param string $subject The notification subject key
-	 * @param array<string,mixed> $parameters The subject parameters
-	 * @param string $failureMessage The log message used when delivery fails
-	 * @param string $roundId The VotingRound UUID
+	 * @param string|null          $notifyUid The Nextcloud UID, or null to skip
+	 * @param array<string,mixed>  $notice    The `subject` key, its `parameters` (with `votingRoundId`) and the `failureMessage`
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	private function notify(
-		?string $notifyUid,
-		string $subject,
-		array $parameters,
-		string $failureMessage,
-		string $roundId,
-	): void {
+	private function notify(?string $notifyUid, array $notice): void {
 		if ($notifyUid === null) {
 			return;
 		}
+
+		['subject' => $subject, 'parameters' => $parameters, 'failureMessage' => $failureMessage] = $notice;
+		$roundId = $parameters['votingRoundId'];
 
 		try {
 			// OpenRegister's NotificationService has no generic createNotification();

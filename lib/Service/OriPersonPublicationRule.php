@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\OriPersonPublicationRuleInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Override;
 
 /**
  * The publication rule for ORI `persons`.
@@ -78,7 +79,7 @@ class OriPersonPublicationRule implements OriPersonPublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-007-the-public-ori-api-names-public-role-holders-only
 	 */
-	#[\Override]
+	#[Override]
 	public function persons(): array {
 		$public = $this->publicPersonIds();
 		$items = [];
@@ -100,7 +101,7 @@ class OriPersonPublicationRule implements OriPersonPublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-007-the-public-ori-api-names-public-role-holders-only
 	 */
-	#[\Override]
+	#[Override]
 	public function person(string $personId): ?array {
 		$person = $this->context->object(schema: 'person', id: $personId);
 		if ($person === null || isset($this->publicPersonIds()[$personId]) === false) {
@@ -118,21 +119,32 @@ class OriPersonPublicationRule implements OriPersonPublicationRuleInterface {
 	private function publicPersonIds(): array {
 		$ids = [];
 		foreach ($this->all(schema: 'membership') as $membership) {
-			$personId = ($membership['person'] ?? null);
-			$bodyId = ($membership['governanceBody'] ?? null);
-			if (is_string($personId) === false || is_string($bodyId) === false
-				|| in_array(($membership['role'] ?? null), self::PUBLIC_ROLES, true) === false
-			) {
-				continue;
-			}
-
-			if (($this->context->object(schema: 'governance-body', id: $bodyId)['publishVotingRecords'] ?? false) === true) {
-				$ids[$personId] = true;
+			if ($this->publishesVotingRecords(membership: $membership) === true) {
+				$ids[(string)$membership['person']] = true;
 			}
 		}
 
 		return $ids;
 	}//end publicPersonIds()
+
+	/**
+	 * Whether a membership is of a public role in a body that publishes its voting records.
+	 *
+	 * @param array<string, mixed> $membership The membership.
+	 *
+	 * @return bool
+	 */
+	private function publishesVotingRecords(array $membership): bool {
+		$personId = ($membership['person'] ?? null);
+		$bodyId   = ($membership['governanceBody'] ?? null);
+		if (is_string($personId) === false || is_string($bodyId) === false
+			|| in_array(($membership['role'] ?? null), self::PUBLIC_ROLES, true) === false
+		) {
+			return false;
+		}
+
+		return ($this->context->object(schema: 'governance-body', id: $bodyId)['publishVotingRecords'] ?? false) === true;
+	}//end publishesVotingRecords()
 
 	/**
 	 * The allow-listed fields of a person.

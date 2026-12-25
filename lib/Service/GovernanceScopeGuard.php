@@ -50,7 +50,9 @@ use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IGroupManager;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Consumes the OR-projected per-body governance scopes to authorize signatory
@@ -124,7 +126,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-005-fail-closed-authorization-is-preserved-end-to-end
 	 */
-	#[\Override]
+	#[Override]
 	public function isInBodyScope(string $userId, string $bodyId, string $scope): bool {
 		if ($userId === '' || $bodyId === '') {
 			return false;
@@ -146,7 +148,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-002-signatory-authorization-is-an-openregister-rbac-rule-not-an-app-local-service
 	 */
-	#[\Override]
+	#[Override]
 	public function canInitiateSigning(string $userId, string $minutesId): bool {
 		return $this->isSignatoryForMinutes(userId: $userId, minutesId: $minutesId);
 	}//end canInitiateSigning()
@@ -172,7 +174,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-002-signatory-authorization-is-an-openregister-rbac-rule-not-an-app-local-service
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-sig-101-only-a-body-signatory-may-finalize-signed-minutes
 	 */
-	#[\Override]
+	#[Override]
 	public function isSignatoryForMinutes(string $userId, string $minutesId): bool {
 		if ($userId === '' || $minutesId === '') {
 			return false;
@@ -185,7 +187,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 			}
 
 			return $this->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: self::SCOPE_SIGNATORY);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'GovernanceScopeGuard::isSignatoryForMinutes failed; denying',
 				['exception' => $e->getMessage(), 'minutesId' => $minutesId, 'userId' => $userId]
@@ -209,34 +211,24 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
-	#[\Override]
+	#[Override]
 	public function isSignatoryForSubject(string $userId, string $schema, string $subjectId): bool {
 		if ($schema === 'minutes') {
 			return $this->isSignatoryForMinutes(userId: $userId, minutesId: $subjectId);
 		}
 
-		if ($userId === '' || $subjectId === '' || in_array($schema, ['meeting', 'decision'], true) === false) {
+		if ($userId === '') {
 			return false;
 		}
 
 		try {
-			$meetingId = $this->meetingOf(schema: $schema, subjectId: $subjectId);
-			if ($meetingId === null) {
-				return false;
-			}
-
-			$meeting = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-			if ($meeting === null) {
-				return false;
-			}
-
-			$bodyId = $this->extractRelation(record: $meeting->jsonSerialize(), key: 'GovernanceBody');
+			$bodyId = $this->bodyOfSubject(schema: $schema, subjectId: $subjectId);
 			if ($bodyId === null) {
 				return false;
 			}
 
 			return $this->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: self::SCOPE_SIGNATORY);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'GovernanceScopeGuard::isSignatoryForSubject failed; denying',
 				['exception' => $e->getMessage(), 'schema' => $schema, 'subjectId' => $subjectId, 'userId' => $userId]
@@ -244,6 +236,49 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 			return false;
 		}//end try
 	}//end isSignatoryForSubject()
+
+	/**
+	 * The governing body a meeting or decision belongs to, through its meeting; null when a hop does not resolve.
+	 *
+	 * @param string $schema    meeting or decision
+	 * @param string $subjectId UUID of the record
+	 *
+	 * @return string|null The body id.
+	 */
+	private function bodyOfSubject(string $schema, string $subjectId): ?string {
+		if ($subjectId === '' || in_array($schema, ['meeting', 'decision'], true) === false) {
+			return null;
+		}
+
+		$meeting = $this->meetingRecordOf(schema: $schema, subjectId: $subjectId);
+		if ($meeting === null) {
+			return null;
+		}
+
+		return $this->extractRelation(record: $meeting, key: 'GovernanceBody');
+	}//end bodyOfSubject()
+
+	/**
+	 * The meeting record of a meeting or decision, or null.
+	 *
+	 * @param string $schema    meeting or decision
+	 * @param string $subjectId UUID of the record
+	 *
+	 * @return array<string, mixed>|null The meeting.
+	 */
+	private function meetingRecordOf(string $schema, string $subjectId): ?array {
+		$meetingId = $this->meetingOf(schema: $schema, subjectId: $subjectId);
+		if ($meetingId === null) {
+			return null;
+		}
+
+		$meeting = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+		if ($meeting === null) {
+			return null;
+		}
+
+		return $meeting->jsonSerialize();
+	}//end meetingRecordOf()
 
 	/**
 	 * The meeting a meeting or decision record belongs to: a meeting is its
@@ -305,6 +340,26 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 * @return string|null
 	 */
 	private function extractRelation(array $record, string $key): ?string {
+		foreach (self::relationCandidates(record: $record, key: $key) as $value) {
+			$reference = $this->referenceOf(value: $value);
+			if ($reference !== '') {
+				return $reference;
+			}
+		}
+
+		return null;
+	}//end extractRelation()
+
+	/**
+	 * The values that may name a relation: the `relations` map entry first,
+	 * then a direct lcfirst property (e.g. 'governanceBody').
+	 *
+	 * @param array<string, mixed> $record The serialised object
+	 * @param string               $key    Relation key (e.g. 'Meeting')
+	 *
+	 * @return list<mixed> The candidate values, in the order to try them.
+	 */
+	private static function relationCandidates(array $record, string $key): array {
 		$candidates = [];
 
 		$relations = ($record['relations'] ?? []);
@@ -312,22 +367,31 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 			$candidates[] = $relations[$key];
 		}
 
-		// Also accept a direct lcfirst property (e.g. 'governanceBody').
 		$direct = lcfirst($key);
 		if (isset($record[$direct]) === true) {
 			$candidates[] = $record[$direct];
 		}
 
-		foreach ($candidates as $value) {
-			if (is_array($value) === true) {
-				$value = ($value['id'] ?? ($value[0] ?? null));
-			}
+		return $candidates;
+	}//end relationCandidates()
 
-			if (is_string($value) === true && $value !== '') {
-				return $value;
-			}
+	/**
+	 * A relation value as a reference: a string as is, a list or object by
+	 * its id or first entry, anything else as ''.
+	 *
+	 * @param mixed $value The relation value
+	 *
+	 * @return string
+	 */
+	private function referenceOf(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? ($value[0] ?? null));
 		}
 
-		return null;
-	}//end extractRelation()
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return $value;
+	}//end referenceOf()
 }//end class

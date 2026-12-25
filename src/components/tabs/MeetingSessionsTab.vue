@@ -119,14 +119,13 @@ import {
 	siblingsOf,
 } from '../../utils/meetingSessions.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'MeetingSessionsTab',
 	components: { NcButton, NcLoadingIcon, NcTextField },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -150,16 +149,6 @@ export default {
 		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		siblings() {
 			return this.meeting ? siblingsOf(this.meeting, this.sessions) : []
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

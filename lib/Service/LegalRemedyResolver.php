@@ -63,6 +63,7 @@ namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\LegalRemedyResolverInterface;
+use Override;
 
 /**
  * Resolves a decision type's remedy declaration onto a decision.
@@ -99,7 +100,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
-	#[\Override]
+	#[Override]
 	public function assertPublishable(array $type): void {
 		$remedies = ($type['legalRemedies'] ?? null);
 
@@ -142,6 +143,20 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 			return;
 		}
 
+		$this->assertTermAndBody(remedy: $remedy, kind: $kind);
+	}//end assertRemedyIsUsable()
+
+	/**
+	 * Refuse a remedy without a usable term in days or without the body it is lodged with.
+	 *
+	 * @param array<mixed> $remedy The declared remedy.
+	 * @param string       $kind   Its kind.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the term or the body is missing.
+	 */
+	private function assertTermAndBody(array $remedy, string $kind): void {
 		$term = ($remedy['termDays'] ?? null);
 		if (is_numeric($term) === false || (int)$term < 1) {
 			throw new InvalidArgumentException(
@@ -154,7 +169,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 				sprintf('The %s remedy needs the body it is lodged with.', $kind)
 			);
 		}
-	}//end assertRemedyIsUsable()
+	}//end assertTermAndBody()
 
 	/**
 	 * The clause to stamp on a decision of this type, at the moment it is taken.
@@ -203,7 +218,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
-	#[\Override]
+	#[Override]
 	public function stamp(array $decision, array $type): array {
 		if (is_array($decision['legalRemedyClause'] ?? null) === true && $decision['legalRemedyClause'] !== []) {
 			return $decision;

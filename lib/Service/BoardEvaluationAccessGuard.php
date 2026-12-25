@@ -55,6 +55,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Per-object authorisation for the board self-evaluation action endpoints.
@@ -106,24 +107,14 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-006-one-mode-adaptive-entity-across-governance-domains
 	 */
-	#[\Override]
+	#[Override]
 	public function requireChairOrSecretary(string $evaluationId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {
 			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->groupManager->isAdmin($userId) === true) {
-			return null;
-		}
-
-		$evaluation = $this->findEvaluation(evaluationId: $evaluationId);
-		if ($evaluation === null) {
-			// Not this guard's 404 to raise — let the action answer.
-			return null;
-		}
-
-		if ($this->isChairOrSecretary(evaluation: $evaluation, userId: $userId) === true) {
+		if ($this->groupManager->isAdmin($userId) === true || $this->mayAct(evaluationId: $evaluationId, userId: $userId) === true) {
 			return null;
 		}
 
@@ -132,6 +123,23 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 			Http::STATUS_FORBIDDEN
 		);
 	}//end requireChairOrSecretary()
+
+	/**
+	 * Whether the user is chair or secretary of the evaluation's body; an unknown evaluation is the action's 404 to raise, so it passes.
+	 *
+	 * @param string $evaluationId The evaluation id.
+	 * @param string $userId The user id.
+	 *
+	 * @return bool
+	 */
+	private function mayAct(string $evaluationId, string $userId): bool {
+		$evaluation = $this->findEvaluation(evaluationId: $evaluationId);
+		if ($evaluation === null) {
+			return true;
+		}
+
+		return $this->isChairOrSecretary(evaluation: $evaluation, userId: $userId) === true;
+	}//end mayAct()
 
 	/**
 	 * Require membership of the evaluating body (any role), its chair or
@@ -154,33 +162,14 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
-	#[\Override]
+	#[Override]
 	public function requireBodyMember(string $evaluationId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {
 			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->groupManager->isAdmin($userId) === true) {
-			return null;
-		}
-
-		$evaluation = $this->findEvaluation(evaluationId: $evaluationId);
-		if ($evaluation === null) {
-			return null;
-		}
-
-		if ($this->isChairOrSecretary(evaluation: $evaluation, userId: $userId) === true) {
-			return null;
-		}
-
-		$governanceBodyId = $this->governanceBodyIdOf(evaluation: $evaluation);
-		if ($governanceBodyId !== ''
-			&& $this->participants->forNextcloudUserInBody(
-				nextcloudUid: $userId,
-				governanceBodyId: $governanceBodyId
-			) !== null
-		) {
+		if ($this->mayReadEvaluation(evaluationId: $evaluationId, userId: $userId) === true) {
 			return null;
 		}
 
@@ -189,6 +178,44 @@ class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface 
 			Http::STATUS_FORBIDDEN
 		);
 	}//end requireBodyMember()
+
+	/**
+	 * Whether a signed-in user may read an evaluation: an admin, its chair or
+	 * secretary, or a member of its body. An unknown evaluation is not
+	 * refused here (the read itself answers 404).
+	 *
+	 * @param string $evaluationId UUID of the BoardEvaluation
+	 * @param string $userId       The signed-in user
+	 *
+	 * @return bool
+	 */
+	private function mayReadEvaluation(string $evaluationId, string $userId): bool {
+		if ($this->groupManager->isAdmin($userId) === true) {
+			return true;
+		}
+
+		$evaluation = $this->findEvaluation(evaluationId: $evaluationId);
+		if ($evaluation === null || $this->isChairOrSecretary(evaluation: $evaluation, userId: $userId) === true) {
+			return true;
+		}
+
+		return $this->isMemberOfEvaluatingBody(evaluation: $evaluation, userId: $userId);
+	}//end mayReadEvaluation()
+
+	/**
+	 * Whether the user holds a participant record in the evaluation's body.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation
+	 * @param string               $userId     The signed-in user
+	 *
+	 * @return bool
+	 */
+	private function isMemberOfEvaluatingBody(array $evaluation, string $userId): bool {
+		$governanceBodyId = $this->governanceBodyIdOf(evaluation: $evaluation);
+
+		return $governanceBodyId !== ''
+			&& $this->participants->forNextcloudUserInBody(nextcloudUid: $userId, governanceBodyId: $governanceBodyId) !== null;
+	}//end isMemberOfEvaluatingBody()
 
 	/**
 	 * Whether the caller is the evaluation's denormalised chair or secretary.

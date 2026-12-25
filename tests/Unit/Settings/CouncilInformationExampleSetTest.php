@@ -27,11 +27,10 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class CouncilInformationExampleSetTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';

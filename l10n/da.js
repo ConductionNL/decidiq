@@ -5449,7 +5449,12 @@ OC.L10N.register(
         "Unit": "Enhed",
         "Public base URL": "Offentlig basis-URL",
         "Leave empty to use the address set in Nextcloud.": "Lad feltet stå tomt for at bruge adressen, der er angivet i Nextcloud.",
-        "Video call: %s": "Videoopkald: %s"
+        "Video call: %s": "Videoopkald: %s",
+        "Cancel meeting": "Aflys mødet",
+        "The meeting is cancelled.": "Mødet er aflyst.",
+        "Absolute majority (more than half of all members)": "Absolut flertal (mere end halvdelen af alle medlemmer)",
+        "Eligible voters": "Stemmeberettigede",
+        "Members who could vote when the round opened.": "Medlemmer, der kunne stemme, da runden blev åbnet."
     },
     "nplurals=2; plural=(n != 1);"
 )

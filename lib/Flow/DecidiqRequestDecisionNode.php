@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCP\IL10N;
-use OCP\WorkflowEngine\IManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -61,6 +61,8 @@ use UnexpectedValueException;
  * @spec openspec/specs/flow-request-decision/spec.md
  */
 class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
+	use HeartbeatFlowNode;
+
 
 	/**
 	 * The catalogue id. Fixed: dossiq's repair step rewrites flows onto it.
@@ -123,25 +125,13 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	}//end __construct()
 
 	/**
-	 * This node's catalogue id.
-	 *
-	 * @return string The namespaced node id
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
-	 */
-	#[\Override]
-	public function getId(): string {
-		return self::NODE_ID;
-	}//end getId()
-
-	/**
 	 * The node's display name.
 	 *
 	 * @return string The translated name
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Request a decision');
 	}//end getDisplayName()
@@ -153,7 +143,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Ask Decidiq to decide about this item, and pause the flow until it has.');
 	}//end getDescription()
@@ -165,36 +155,10 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function getIcon(): string {
 		return 'gavel';
 	}//end getIcon()
-
-	/**
-	 * Where this node may be offered.
-	 *
-	 * @param int $scope The Nextcloud workflow scope
-	 *
-	 * @return bool True when available in this scope
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
-	 */
-	#[\Override]
-	public function isAvailableForScope(int $scope): bool {
-		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
-	}//end isAvailableForScope()
-
-	/**
-	 * Every config key this node reads.
-	 *
-	 * @return array<int, string> The accepted top-level config keys
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
-	 */
-	#[\Override]
-	public function configKeys(): array {
-		return self::CONFIG_KEYS;
-	}//end configKeys()
 
 	/**
 	 * Refuse a decision request with no question.
@@ -207,7 +171,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['question'] ?? '')) === '') {
 			throw new UnexpectedValueException(
@@ -230,7 +194,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
-	#[\Override]
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$items   = $call->items;
 		$config  = $call->config;
@@ -251,7 +215,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw $this->suspension(config: $config);
 		}
 
-		return $this->onReEntry(items: $items, config: $config, context: $context, resume: $resume, ref: $ref);
+		return $this->onReEntry(call: $call, resume: $resume, ref: $ref);
 	}//end execute()
 
 	/**
@@ -261,11 +225,9 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * WITHDRAWN, GONE and REFUSED fail, because no number of heartbeats changes
 	 * any of them.
 	 *
-	 * @param array $items The input items
-	 * @param array $config The step configuration
-	 * @param array $context Run-level metadata
+	 * @param FlowNodeCall        $call   The node call: input items, step configuration and run-level metadata
 	 * @param FlowNodeResumeState $resume This node's resume slot
-	 * @param string $ref The decision this node raised
+	 * @param string              $ref    The decision this node raised
 	 *
 	 * @return array The items, each carrying the outcome
 	 *
@@ -274,7 +236,10 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
-	private function onReEntry(array $items, array $config, array $context, FlowNodeResumeState $resume, string $ref): array {
+	private function onReEntry(FlowNodeCall $call, FlowNodeResumeState $resume, string $ref): array {
+		$items   = $call->items;
+		$config  = $call->config;
+		$context = $call->context;
 		$actor = $this->actorFor(context: $context, resume: $resume);
 		if ($actor === '') {
 			$this->logger->warning(
@@ -438,40 +403,8 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			$key = self::DEFAULT_SIGNAL_KEY;
 		}
 
-		$out = [];
-		foreach ($items as $item) {
-			if (is_array($item) === true) {
-				$json = (array)($item['json'] ?? []);
-				$json[$key] = $outcome;
-				$item['json'] = $json;
-			}
-
-			$out[] = $item;
-		}
-
-		return $out;
+		return self::withOutcome(items: $items, key: $key, outcome: $outcome);
 	}//end placeOutcome()
-
-	/**
-	 * The suspension this node parks on, naming what it waits for.
-	 *
-	 * @param array $config The step configuration
-	 *
-	 * @return FlowSuspension The suspension to throw
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
-	 */
-	private function suspension(array $config): FlowSuspension {
-		$minutes = (int)($config['heartbeatMinutes'] ?? self::DEFAULT_HEARTBEAT_MINUTES);
-		if ($minutes < self::MIN_HEARTBEAT_MINUTES) {
-			$minutes = self::MIN_HEARTBEAT_MINUTES;
-		}
-
-		return new FlowSuspension(
-			resumeAt: (new DateTime())->modify('+' . $minutes . ' minutes'),
-			reason: sprintf('waiting for a decision: %s', trim((string)($config['question'] ?? '')))
-		);
-	}//end suspension()
 
 	/**
 	 * Raise the decision once, and remember which one it is.
@@ -642,24 +575,70 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 */
 	private function subjectOf(array $items): array {
-		$first = ($items[0] ?? null);
-		$json = [];
-		if (is_array($first) === true) {
-			$json = (array)($first['json'] ?? []);
-		}
-
-		$self = ($json['@self'] ?? []);
-		if (is_array($self) === false) {
-			$self = [];
-		}
+		$json = self::itemJson(items: $items);
+		$self = self::selfOf(json: $json);
 
 		return [
 			'subjectRegister' => $this->nameOf(value: ($self['register'] ?? '')),
 			'subjectSchema' => $this->nameOf(value: ($self['schema'] ?? '')),
-			'subjectId' => $this->firstString(candidates: [($self['id'] ?? null), ($json['id'] ?? null), ($json['uuid'] ?? null)]),
-			'subjectLabel' => $this->firstString(candidates: [($json['title'] ?? null), ($json['name'] ?? null), ($self['name'] ?? null)]),
+			'subjectId' => $this->firstString(
+				candidates: [...self::valuesOf(from: $self, keys: ['id']), ...self::valuesOf(from: $json, keys: ['id', 'uuid'])]
+			),
+			'subjectLabel' => $this->firstString(
+				candidates: [...self::valuesOf(from: $json, keys: ['title', 'name']), ...self::valuesOf(from: $self, keys: ['name'])]
+			),
 		];
 	}//end subjectOf()
+
+	/**
+	 * The object the first input item carries; empty when there is none.
+	 *
+	 * @param array $items The input items
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function itemJson(array $items): array {
+		$first = ($items[0] ?? null);
+		if (is_array($first) === false) {
+			return [];
+		}
+
+		return (array)($first['json'] ?? []);
+	}//end itemJson()
+
+	/**
+	 * The object's `@self` metadata; empty when it has none.
+	 *
+	 * @param array<string, mixed> $json The object
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function selfOf(array $json): array {
+		$self = ($json['@self'] ?? []);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		return $self;
+	}//end selfOf()
+
+	/**
+	 * The values of the keys, in order, null where a key is unset.
+	 *
+	 * @param array<string, mixed> $from The array to read
+	 * @param list<string>         $keys The keys
+	 *
+	 * @return list<mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function valuesOf(array $from, array $keys): array {
+		return array_map(static fn (string $key): mixed => ($from[$key] ?? null), $keys);
+	}//end valuesOf()
 
 	/**
 	 * A register or schema reference as a string, expanded or not.
@@ -692,4 +671,19 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 
 		return '';
 	}//end firstString()
+
+	/**
+	 * What the paused run waits for, for the suspension's reason.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return string The reason.
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
+	 */
+	#[Override]
+	protected function waitingFor(array $config): string {
+		return sprintf('waiting for a decision: %s', trim((string)($config['question'] ?? '')));
+
+	}//end waitingFor()
 }//end class

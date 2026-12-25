@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -71,7 +72,7 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ApprovalRouteRequestedEvent === false) {
 			return;
@@ -182,61 +183,121 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
 	private function handleAdhoc(ApprovalRouteRequestedEvent $event): void {
-		$routeName = $event->getName();
-		if ($routeName === '') {
-			$routeName = 'Review';
-		}
-
 		if ($this->flows === null) {
 			// The stage engine that held a route from named people without
 			// OpenRegister's flows was retired (retire-the-stage-approval-engine 9.1).
 			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
 		}
 
-		$named  = array_map('strval', $event->getActors());
+		$steps = self::endorsementSteps(named: $event->getActors());
+		$this->sendAdhoc(event: $event, steps: $steps);
+		$this->markAdhocHeld(event: $event, stageCount: count($steps));
+
+	}//end handleAdhoc()
+
+	/**
+	 * Send the subject along the route from named people, unless such a run is still open on it.
+	 *
+	 * One run per travel, as holdRoute() does for a template route: a
+	 * subject whose route from named people is still open starts nothing.
+	 *
+	 * @param ApprovalRouteRequestedEvent      $event The request.
+	 * @param list<array<string, mixed>>       $steps One endorsement step per named person.
+	 *
+	 * @return void
+	 */
+	private function sendAdhoc(ApprovalRouteRequestedEvent $event, array $steps): void {
+		if ($this->hasOpenRun(subject: $event->getSubject()) === true) {
+			return;
+		}
+
+		$this->flows?->send(
+			route: ['name' => self::adhocRouteName(event: $event), 'origin' => 'adhoc', 'steps' => $steps],
+			request: [
+				'subject'       => $event->getSubject(),
+				'subjectSchema' => $event->getSubjectSchema(),
+				'nominations'   => [],
+				'requester'     => '',
+				'deadline'      => $event->getDeadline(),
+			]
+		);
+
+	}//end sendAdhoc()
+
+	/**
+	 * The ad-hoc route's name: the one asked for, else `Review`.
+	 *
+	 * @param ApprovalRouteRequestedEvent $event The request.
+	 *
+	 * @return string The route name.
+	 */
+	private static function adhocRouteName(ApprovalRouteRequestedEvent $event): string {
+		$routeName = $event->getName();
+		if ($routeName === '') {
+			return 'Review';
+		}
+
+		return $routeName;
+
+	}//end adhocRouteName()
+
+	/**
+	 * Answer the request as held, and log it.
+	 *
+	 * No route id, because there is no route row. Carrying the producer's
+	 * own reference back would read as an id this app can be asked about,
+	 * and it cannot.
+	 *
+	 * @param ApprovalRouteRequestedEvent $event      The request.
+	 * @param integer                     $stageCount The number of endorsement steps.
+	 *
+	 * @return void
+	 */
+	private function markAdhocHeld(ApprovalRouteRequestedEvent $event, int $stageCount): void {
+		$event->setRouteId('');
+		$event->setCreated(true);
+		$event->setStageCount($stageCount);
+		$event->setHandled(true);
+
+		$this->logger->info(
+			'Decidiq: held an ad-hoc approval route from named people',
+			['sourceApp' => $event->getSourceApp(), 'externalReference' => $event->getExternalReference(), 'stageCount' => $stageCount]
+		);
+
+	}//end markAdhocHeld()
+
+	/**
+	 * One endorsement step per distinct, non-empty named person, in order.
+	 *
+	 * @param array<int, mixed> $named The people the producer named.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function endorsementSteps(array $named): array {
+		$named  = array_map('strval', $named);
 		$actors = array_values(array_unique(array_filter($named, static fn (string $actor): bool => trim($actor) !== '')));
 		$steps  = [];
 		foreach ($actors as $index => $actor) {
 			$steps[] = ['order' => ($index + 1), 'stageType' => 'endorsement', 'actorType' => 'person', 'actor' => $actor];
 		}
 
-		// One run per travel, as holdRoute() does for a template route: a
-		// subject whose route from named people is still open starts nothing.
+		return $steps;
+	}//end endorsementSteps()
+
+	/**
+	 * Whether a subject already has an active step of a run.
+	 *
+	 * @param string $subject The subject id.
+	 *
+	 * @return bool
+	 */
+	private function hasOpenRun(string $subject): bool {
 		$open = array_filter(
-			$this->engine->runStepsFor(subject: $event->getSubject()),
+			$this->engine->runStepsFor(subject: $subject),
 			static fn (array $step): bool => ($step['status'] ?? '') === 'active'
 		);
-		if ($open === []) {
-			$this->flows->send(
-				route: ['name' => $routeName, 'origin' => 'adhoc', 'steps' => $steps],
-				request: [
-					'subject'       => $event->getSubject(),
-					'subjectSchema' => $event->getSubjectSchema(),
-					'nominations'   => [],
-					'requester'     => '',
-					'deadline'      => $event->getDeadline(),
-				]
-			);
-		}
 
-		$stages = $steps;
-		// No route id, because there is no route row. Carrying the producer's
-		// own reference back would read as an id this app can be asked about,
-		// and it cannot.
-		$event->setRouteId('');
-		$event->setCreated(true);
-		$event->setStageCount(count($stages));
-		$event->setHandled(true);
-
-		$this->logger->info(
-			'Decidiq: held an ad-hoc approval route from named people',
-			[
-				'sourceApp' => $event->getSourceApp(),
-				'externalReference' => $event->getExternalReference(),
-				'stageCount' => count($stages),
-			]
-		);
-
-	}//end handleAdhoc()
+		return $open !== [];
+	}//end hasOpenRun()
 
 }//end class

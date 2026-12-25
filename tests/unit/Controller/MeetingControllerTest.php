@@ -122,17 +122,17 @@ class MeetingControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->meetingService = $this->createMock(originalClassName: MeetingService::class);
-		$this->seriesService = $this->createMock(originalClassName: MeetingSeriesService::class);
-		$this->packageService = $this->createMock(originalClassName: MeetingPackageService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->participantResolver = $this->createMock(originalClassName: ParticipantResolver::class);
-		$this->proofPackageService = $this->createMock(originalClassName: ProofPackageService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->meetingService = $this->createMock(type: MeetingService::class);
+		$this->seriesService = $this->createMock(type: MeetingSeriesService::class);
+		$this->packageService = $this->createMock(type: MeetingPackageService::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
+		$this->participantResolver = $this->createMock(type: ParticipantResolver::class);
+		$this->proofPackageService = $this->createMock(type: ProofPackageService::class);
 
 		// Default: authenticated user present.
-		$mockUser = $this->createMock(originalClassName: IUser::class);
+		$mockUser = $this->createMock(type: IUser::class);
 		$mockUser->method('getUID')->willReturn('testuser');
 		$mockUser->method('getDisplayName')->willReturn('Test User');
 		$this->userSession->method('getUser')->willReturn($mockUser);
@@ -265,7 +265,7 @@ class MeetingControllerTest extends TestCase {
 	 */
 	public function testLifecycleReturnsUnauthorizedWhenNotAuthenticated(): void {
 		// Override the default mock to return null (unauthenticated).
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$controller = new MeetingController(
@@ -378,7 +378,7 @@ class MeetingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testProofPackageReturnsUnauthorizedWhenNotAuthenticated(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$controller = new MeetingController(
@@ -497,7 +497,7 @@ class MeetingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateSeriesReturnsUnauthorizedWhenNotAuthenticated(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$controller = new MeetingController(
@@ -605,7 +605,7 @@ class MeetingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAssemblePackageReturnsUnauthorizedWhenNotAuthenticated(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$controller = new MeetingController(
@@ -648,7 +648,7 @@ class MeetingControllerTest extends TestCase {
 			->getMock();
 		$resolver->method('resolveMeetingParticipants')->willReturn($participants);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
 
 		return new MeetingController(
@@ -741,7 +741,7 @@ class MeetingControllerTest extends TestCase {
 	 * @spec openspec/specs/agenda-management/spec.md#requirement-req-amp-001-the-meeting-page-asks-the-server-for-the-callers-meeting-roles
 	 */
 	public function testMyRolesReturnsUnauthorizedWhenNotAuthenticated(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$controller = $this->controllerWithParticipants(
@@ -837,7 +837,7 @@ class MeetingControllerTest extends TestCase {
 	 * @spec openspec/specs/meeting-workflow/spec.md#requirement-req-msb-001-the-chair-moves-a-meeting-through-its-stages
 	 */
 	public function testTransitionsReturnsUnauthorizedWhenNotAuthenticated(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(type: IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 		$this->meetingService->expects($this->never())->method('availableActionsFor');
 

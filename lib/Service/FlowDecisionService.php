@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\FlowDecisionServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -102,7 +103,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-003-the-step-fails-closed
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-007-the-step-names-the-body-that-decides
 	 */
-	#[\Override]
+	#[Override]
 	public function raise(
 		string $decisionType,
 		string $externalReference,
@@ -111,36 +112,10 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 		string $actorId,
 		string $governanceBody='',
 	): string {
-		// The object's label titles the decision, as it did for dossiq's
-		// delegation; an object with no label is titled by the question, which
-		// reads better in a decision list than "Decision requested by
-		// decidiq-flow".
-		$title = trim((string)($subject['subjectLabel'] ?? ''));
-		if ($title === '') {
-			$title = trim((string)($context['question'] ?? ''));
-		}
-
-		$decisionData = [
-			'decisionType' => $decisionType,
-			'sourceApp' => self::SOURCE_APP,
-			'subjectRegister' => (string)($subject['subjectRegister'] ?? ''),
-			'subjectSchema' => (string)($subject['subjectSchema'] ?? ''),
-			'subjectId' => (string)($subject['subjectId'] ?? ''),
-			'subjectLabel' => (string)($subject['subjectLabel'] ?? ''),
-			'externalReference' => $externalReference,
-			'title' => $title,
-			'context' => $context,
-		];
-
-		// The body's domain decides which transitions the decision may take.
-		// Without one the domain resolves to restricted and nothing can be
-		// decided, so a step that names none still fails closed, with the
-		// refusal naming the missing body (decision 30 Nov 2026).
-		$governanceBody = trim($governanceBody);
-		if ($governanceBody !== '') {
-			$decisionData['governanceBody'] = $governanceBody;
-		}
-
+		$decisionData = $this->decisionData(
+			decisionType: $decisionType,
+			ask: ['externalReference' => $externalReference, 'subject' => $subject, 'context' => $context, 'governanceBody' => trim($governanceBody)]
+		);
 		$result = $this->integrationService->createDecision($decisionData, $actorId);
 
 		$decisionId = trim((string)($result['decisionId'] ?? ''));
@@ -152,6 +127,75 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 
 		return $decisionId;
 	}//end raise()
+
+	/**
+	 * The decision to create for a raise.
+	 *
+	 * @param string               $decisionType The configured decision type slug
+	 * @param array<string, mixed> $ask          The caller's `externalReference`, the `subject` fields, the
+	 *                                           `context` and the deciding `governanceBody` (trimmed, '' for none)
+	 *
+	 * @return array<string, mixed> The decision data
+	 */
+	private function decisionData(string $decisionType, array $ask): array {
+		$decisionData = array_merge(
+			['decisionType' => $decisionType, 'sourceApp' => self::SOURCE_APP],
+			self::subjectFields(subject: $ask['subject']),
+			[
+				'externalReference' => $ask['externalReference'],
+				'title'             => self::titleOf(subject: $ask['subject'], context: $ask['context']),
+				'context'           => $ask['context'],
+			]
+		);
+
+		// The body's domain decides which transitions the decision may take.
+		// Without one the domain resolves to restricted and nothing can be
+		// decided, so a step that names none still fails closed, with the
+		// refusal naming the missing body (decision 30 Nov 2026).
+		if ($ask['governanceBody'] !== '') {
+			$decisionData['governanceBody'] = $ask['governanceBody'];
+		}
+
+		return $decisionData;
+	}//end decisionData()
+
+	/**
+	 * The subject fields a raised decision carries.
+	 *
+	 * @param array<string, string> $subject subjectRegister, subjectSchema, subjectId, subjectLabel
+	 *
+	 * @return array<string, string> The same four fields, as strings
+	 */
+	private static function subjectFields(array $subject): array {
+		return [
+			'subjectRegister' => (string)($subject['subjectRegister'] ?? ''),
+			'subjectSchema' => (string)($subject['subjectSchema'] ?? ''),
+			'subjectId' => (string)($subject['subjectId'] ?? ''),
+			'subjectLabel' => (string)($subject['subjectLabel'] ?? ''),
+		];
+	}//end subjectFields()
+
+	/**
+	 * The decision's title.
+	 *
+	 * The object's label titles the decision, as it did for dossiq's
+	 * delegation; an object with no label is titled by the question, which
+	 * reads better in a decision list than "Decision requested by
+	 * decidiq-flow".
+	 *
+	 * @param array<string, string> $subject The subject fields
+	 * @param array<string, mixed>  $context The ask itself (question, advisor)
+	 *
+	 * @return string The title
+	 */
+	private static function titleOf(array $subject, array $context): string {
+		$title = trim((string)($subject['subjectLabel'] ?? ''));
+		if ($title === '') {
+			$title = trim((string)($context['question'] ?? ''));
+		}
+
+		return $title;
+	}//end titleOf()
 
 	/**
 	 * Read what became of a decision, as the identity it is scoped to.
@@ -173,7 +217,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
-	#[\Override]
+	#[Override]
 	public function readState(string $decisionId, string $actorId): array {
 		$decisionId = trim($decisionId);
 		$actorId = trim($actorId);
@@ -181,36 +225,64 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 			return $this->answer(state: self::STATE_UNREADABLE);
 		}
 
+		$read = $this->guardedRead(decisionId: $decisionId, actorId: $actorId);
+		if (array_key_exists('answer', $read) === true) {
+			return $read['answer'];
+		}
+
+		if ($read['envelope'] === null) {
+			return $this->answer(state: self::STATE_GONE);
+		}
+
+		return $this->stateFromEnvelope(envelope: $read['envelope'], decisionId: $decisionId);
+	}//end readState()
+
+	/**
+	 * Read the outcome envelope the actor may read, or the answer when they may not or it fails.
+	 *
+	 * @param string $decisionId The decision UUID, trimmed.
+	 * @param string $actorId    The acting user id, trimmed.
+	 *
+	 * @return array{answer?: array<string, mixed>, envelope?: array<string, mixed>|null}
+	 */
+	private function guardedRead(string $decisionId, string $actorId): array {
 		try {
-			$access = $this->authorizationGuard->resolveOutcomeReadAccess(
-				decisionId: $decisionId,
-				callerUid: $actorId
-			);
-
-			if ($access === DecisionIntegrationAuthorizationGuard::READ_UNRESOLVED) {
-				return $this->answer(state: self::STATE_UNREADABLE);
+			$refusal = $this->accessRefusal(decisionId: $decisionId, actorId: $actorId);
+			if ($refusal !== null) {
+				return ['answer' => $refusal];
 			}
 
-			if ($access !== DecisionIntegrationAuthorizationGuard::READ_ALLOWED) {
-				return $this->answer(state: self::STATE_REFUSED);
-			}
-
-			$envelope = $this->integrationService->getOutcomeEnvelope(decisionId: $decisionId);
+			return ['envelope' => $this->integrationService->getOutcomeEnvelope(decisionId: $decisionId)];
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: could not read a flow decision',
 				['decisionId' => $decisionId, 'actor' => $actorId, 'exception' => $e->getMessage()]
 			);
 
-			return $this->answer(state: self::STATE_UNREADABLE);
+			return ['answer' => $this->answer(state: self::STATE_UNREADABLE)];
 		}//end try
+	}//end guardedRead()
 
-		if ($envelope === null) {
-			return $this->answer(state: self::STATE_GONE);
+	/**
+	 * The answer when the actor may not read the decision's outcome; null when they may.
+	 *
+	 * @param string $decisionId The decision UUID.
+	 * @param string $actorId    The acting user id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function accessRefusal(string $decisionId, string $actorId): ?array {
+		$access = $this->authorizationGuard->resolveOutcomeReadAccess(decisionId: $decisionId, callerUid: $actorId);
+		if ($access === DecisionIntegrationAuthorizationGuard::READ_UNRESOLVED) {
+			return $this->answer(state: self::STATE_UNREADABLE);
 		}
 
-		return $this->stateFromEnvelope(envelope: $envelope, decisionId: $decisionId);
-	}//end readState()
+		if ($access !== DecisionIntegrationAuthorizationGuard::READ_ALLOWED) {
+			return $this->answer(state: self::STATE_REFUSED);
+		}
+
+		return null;
+	}//end accessRefusal()
 
 	/**
 	 * Map the envelope's derived status onto a state.
@@ -255,7 +327,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 */
-	#[\Override]
+	#[Override]
 	public function runReference(string $runUuid, string $nodeId): string {
 		return self::RUN_REFERENCE_PREFIX . trim($runUuid) . ':' . trim($nodeId);
 	}//end runReference()
@@ -272,7 +344,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
 	 */
-	#[\Override]
+	#[Override]
 	public function parseRunReference(string $reference): ?array {
 		$reference = trim($reference);
 		if (str_starts_with($reference, self::RUN_REFERENCE_PREFIX) === false) {

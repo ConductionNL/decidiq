@@ -35,6 +35,7 @@ use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -77,7 +78,7 @@ class DecisionAgendaClearanceGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-routes-send-proposal-along-route/specs/approval-routes/spec.md#scenario-not-on-the-agenda-before-approval
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -85,18 +86,7 @@ class DecisionAgendaClearanceGuard implements IEventListener {
 
 		$entity = $event->getNewObject();
 		$decision = array_merge((array)$entity->getObject(), $event->getModifiedData());
-		if (strtolower((string)($decision['_schemaSlug'] ?? self::SCHEMA_DECISION)) !== self::SCHEMA_DECISION) {
-			return;
-		}
-
-		$item = self::referenceId(value: ($decision['agendaItem'] ?? null));
-		$old = $event->getOldObject();
-		$before = null;
-		if ($old !== null) {
-			$before = self::referenceId(value: (((array)$old->getObject())['agendaItem'] ?? null));
-		}
-
-		if ($item === null || $item === $before) {
+		if ($this->isDecision(decision: $decision) === false || $this->newlyOnAgenda(event: $event, decision: $decision) === false) {
 			return;
 		}
 
@@ -106,6 +96,36 @@ class DecisionAgendaClearanceGuard implements IEventListener {
 			$event->stopPropagation();
 		}
 	}//end handle()
+
+	/**
+	 * Whether the row being saved is a decision.
+	 *
+	 * @param array<string, mixed> $decision The merged decision row.
+	 *
+	 * @return bool
+	 */
+	private function isDecision(array $decision): bool {
+		return strtolower((string)($decision['_schemaSlug'] ?? self::SCHEMA_DECISION)) === self::SCHEMA_DECISION;
+	}//end isDecision()
+
+	/**
+	 * Whether the save puts the decision on an agenda item it was not on before.
+	 *
+	 * @param ObjectUpdatingEvent  $event    The before-update event.
+	 * @param array<string, mixed> $decision The merged decision row.
+	 *
+	 * @return bool
+	 */
+	private function newlyOnAgenda(ObjectUpdatingEvent $event, array $decision): bool {
+		$item = self::referenceId(value: ($decision['agendaItem'] ?? null));
+		$old = $event->getOldObject();
+		$before = null;
+		if ($old !== null) {
+			$before = self::referenceId(value: (((array)$old->getObject())['agendaItem'] ?? null));
+		}
+
+		return $item !== null && $item !== $before;
+	}//end newlyOnAgenda()
 
 	/**
 	 * Why the decision may not go on the agenda yet, or null when it may.

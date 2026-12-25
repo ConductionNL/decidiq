@@ -42,6 +42,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -130,7 +131,7 @@ class AuthorityUseLog {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
+	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
@@ -152,7 +153,7 @@ class AuthorityUseLog {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
+	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
@@ -162,38 +163,74 @@ class AuthorityUseLog {
 			return [];
 		}
 
-		$inWindow = [];
-		foreach ($this->rows(filters: ['allocation' => $allocation]) as $row) {
-			if ($this->within(usedAt: (string)($row['usedAt'] ?? ''), from: $from, until: $until) === true) {
-				$inWindow[] = $row;
-			}
-		}
+		$window = ['from' => $from, 'until' => $until];
+		$inWindow = array_filter(
+			$this->rows(filters: ['allocation' => $allocation]),
+			fn (array $row): bool => $this->within(usedAt: (string)($row['usedAt'] ?? ''), window: $window)
+		);
 
-		return $inWindow;
+		return array_values($inWindow);
 	}//end usesUnder()
 
 	/**
 	 * Whether a use's moment lies inside the window; an unreadable moment does not.
 	 *
-	 * @param string                 $usedAt The use's moment.
+	 * @param string                                                          $usedAt The use's moment.
+	 * @param array{from: DateTimeImmutable|null, until: DateTimeImmutable|null} $window The first and last moment counted.
+	 *
+	 * @return bool
+	 */
+	private function within(string $usedAt, array $window): bool {
+		if ($window['from'] === null && $window['until'] === null) {
+			return true;
+		}
+
+		$moment = $this->momentOf(usedAt: $usedAt);
+		if ($moment === false) {
+			return false;
+		}
+
+		return $this->notBefore(moment: $moment, from: $window['from']) && $this->notAfter(moment: $moment, until: $window['until']);
+	}//end within()
+
+	/**
+	 * A use's moment, or false when it cannot be read.
+	 *
+	 * @param string $usedAt The use's moment.
+	 *
+	 * @return DateTimeImmutable|false
+	 */
+	private function momentOf(string $usedAt): DateTimeImmutable|false {
+		try {
+			return new DateTimeImmutable($usedAt);
+		} catch (Throwable) {
+			return false;
+		}
+	}//end momentOf()
+
+	/**
+	 * Whether a moment is not before the window's start; no start never excludes.
+	 *
+	 * @param DateTimeImmutable      $moment The use's moment.
 	 * @param DateTimeImmutable|null $from   The first moment counted.
+	 *
+	 * @return bool
+	 */
+	private function notBefore(DateTimeImmutable $moment, DateTimeImmutable|null $from): bool {
+		return $from === null || $moment >= $from;
+	}//end notBefore()
+
+	/**
+	 * Whether a moment is not after the window's end; no end never excludes.
+	 *
+	 * @param DateTimeImmutable      $moment The use's moment.
 	 * @param DateTimeImmutable|null $until  The last moment counted.
 	 *
 	 * @return bool
 	 */
-	private function within(string $usedAt, ?DateTimeImmutable $from, ?DateTimeImmutable $until): bool {
-		if ($from === null && $until === null) {
-			return true;
-		}
-
-		try {
-			$moment = new DateTimeImmutable($usedAt);
-		} catch (Throwable) {
-			return false;
-		}
-
-		return ($from === null || $moment >= $from) && ($until === null || $moment <= $until);
-	}//end within()
+	private function notAfter(DateTimeImmutable $moment, DateTimeImmutable|null $until): bool {
+		return $until === null || $moment <= $until;
+	}//end notAfter()
 
 	/**
 	 * The use rows matching the filters, oldest first, unscoped.

@@ -26,13 +26,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A refused paper summary request and its HTTP status.
  *
  * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-002-a-clerk-asks-for-a-summary-or-a-comparison-of-a-paper
  */
-class PaperSummaryRefusedException extends \RuntimeException {
+class PaperSummaryRefusedException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

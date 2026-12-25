@@ -31,7 +31,9 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\MultilingualReconcilerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Hourly TimedJob that drains the translation queue.
@@ -79,7 +81,7 @@ class TranslationQueueJob extends TimedJob {
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with
 	 * no argument, so the parameter cannot be removed.
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$this->logger->info('Decidiq: TranslationQueueJob started');
 
@@ -93,7 +95,7 @@ class TranslationQueueJob extends TimedJob {
 					$result['failed']
 				)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: TranslationQueueJob failed',
 				['exception' => $e->getMessage()]

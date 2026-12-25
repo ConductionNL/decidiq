@@ -26,16 +26,19 @@ use DateTime;
 use OCA\Decidiq\Service\CommitteeMeetingAgenda;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CommitteeMeetingAgenda.
  *
- * @covers \OCA\Decidiq\Service\CommitteeMeetingAgenda
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
+#[CoversClass(\OCA\Decidiq\Service\CommitteeMeetingAgenda::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class CommitteeMeetingAgendaTest extends TestCase {
 
 	/**

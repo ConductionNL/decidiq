@@ -33,18 +33,21 @@ The app SHALL allow any active Participant to cast a vote (for, against, or abst
 The app SHALL accept votes cast by replying to the voting notification email with "Voor", "Tegen", or "Onthouding" (case-insensitive, first non-empty line). The `MailReplyHandler` background job processes the reply and calls `VotingService::castVote()`.
 
 #### Scenario: Participant replies "Voor" to the voting notification email
+@e2e exclude a background job over a signed mail reply, not a page; proven by tests/Unit/Service/MailVoteReplyProcessorTest.php (testRecognisedReplyCastsTheVoteAndConfirms: the first line of the reply is read case-insensitively, castVote receives the round, the participant and the value, and the voter gets an email_vote_confirmed notification) (phpunit)
 - **GIVEN** an open VotingRound and a Participant who received the voting notification email
 - **WHEN** the Participant replies with "Voor" as the first line of the reply body
 - **THEN** `MailReplyHandler` recognises the keyword, calls `VotingService::castVote()` with `value: "for"`, and sends a confirmation email: "Uw stem 'Voor' is geregistreerd voor: [Motion title]"
 
 #### Scenario: Unrecognised email reply triggers re-prompt
+@e2e exclude a background job over a signed mail reply, not a page; proven by tests/Unit/Service/MailVoteReplyProcessorTest.php (testUnreadableReplyRepromptsVoterResolvedByEmail: an unreadable body registers no vote, counts the attempt and sends an email_vote_reprompt notification) (phpunit)
 - **GIVEN** a Participant replies with an unrecognised body (e.g., "Ik ben er nog niet uit")
 - **WHEN** `MailReplyHandler` processes the reply
 - **THEN** the vote is NOT registered AND a re-prompt email is sent: "Uw antwoord kon niet worden herkend. Antwoord met 'Voor', 'Tegen', of 'Onthouding'."
 
 #### Scenario: Third unrecognised reply disables email voting for that Participant
-- **GIVEN** a Participant has sent three unrecognised replies for the same VotingRound
-- **WHEN** the fourth reply is received
+@e2e exclude a background job over a signed mail reply, not a page; proven by tests/Unit/Service/MailVoteReplyProcessorTest.php (testThirdUnreadableReplyAbandons: the third unreadable reply marks the entry processed and abandoned and sends email_vote_abandoned, so no further replies from that participant are read) (phpunit)
+- **GIVEN** a Participant has sent two unrecognised replies for the same VotingRound
+- **WHEN** the third unrecognised reply is received
 - **THEN** `MailReplyHandler` sends a final email asking the Participant to vote via the UI and stops processing email replies from that Participant for that round
 
 ---
@@ -93,6 +96,8 @@ When a `VotingRound` resolves a `DecisionStage` of `method=vote`, the `Vote` obj
 
 #### Scenario: Casting votes resolves the linked stage
 
+@e2e exclude a close rule with no screen of its own; proven by tests/Unit/Service/VotingRoundCloserStageOutcomeTest.php (testResultMapsToTheStageOutcome: the stage outcome follows the round result, decided and stamped) (phpunit)
+
 - **GIVEN** a `method=vote` DecisionStage linked to an open VotingRound
 - **WHEN** participants cast their votes and the round closes with `result=adopted`
 - **THEN** the stage outcome derives to `adopted` from the round with no separate per-stage tally
@@ -140,12 +145,16 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 
 #### Scenario: A person outside the meeting
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testAWrongEntryRefusesTheWholeList: 400 naming the participant, nothing written) (phpunit)
+
 - GIVEN a list with three members of M and one participant of another meeting
 - WHEN `griffier1` posts it
 - THEN the response is 400 and names the one unknown participant
 - AND no vote was written for any of the four
 
 #### Scenario: A member's own vote is not overwritten
+
+@e2e exclude a server-side refusal (409) that writes nothing; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testAMembersOwnVoteIsNotOverwritten) (phpunit)
 
 - GIVEN Bakker cast a vote `for` from their own account before the round became a paper vote
 - WHEN `griffier1` posts a list that records Bakker as `against`
@@ -154,11 +163,15 @@ The endpoint SHALL validate the whole list before it writes anything. It SHALL r
 
 #### Scenario: No names on a secret ballot
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testOnlyAnOpenPublicRollCallTakesNames: a secret round refuses with 'A secret ballot cannot be recorded by name.') (phpunit)
+
 - GIVEN an open round with `isSecret: true`
 - WHEN anyone posts recorded votes to it
 - THEN the response is 400 and says a secret ballot cannot be recorded by name
 
 #### Scenario: Only the round's own chair or secretary
+
+@e2e exclude an API refusal (403) that writes nothing; proven by tests/Unit/Controller/NamedVotesControllerTest.php (testOnlyTheRoundsOwnChairOrSecretary) (phpunit)
 
 - GIVEN `member1` is a member of M without a presiding role
 - WHEN `member1` posts recorded votes to a round in M

@@ -26,13 +26,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A refused response-document generation and its HTTP status.
  *
  * @spec openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md#requirement-req-wcc-005-formal-response-document-and-decision-linkage
  */
-class ConsultationResponseRefusedException extends \RuntimeException {
+class ConsultationResponseRefusedException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

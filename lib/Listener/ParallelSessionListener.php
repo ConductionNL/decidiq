@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IDateTimeZone;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,6 +60,8 @@ use Throwable;
  * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-type SessionLink = array{ownId: string|null, parentId: string, parent: array<string, mixed>|null, meeting: array<string, mixed>}
  */
 class ParallelSessionListener implements IEventListener {
 
@@ -100,38 +103,66 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
 		}
 
 		try {
-			$entity = $this->eventObject(event: $event);
-
-			$meeting = (array)$entity?->getObject();
-			$parentId = $this->eveningOf(meeting: $meeting);
-			if ($parentId === null) {
-				return;
-			}
-
-			$ownId = $this->referenceId(value: ($entity?->getUuid() ?? ($meeting['id'] ?? null)));
-			$parent = $this->load(id: $parentId);
-			$refusal = $this->refusal(meeting: $meeting, ownId: $ownId, parentId: $parentId, parent: $parent);
-			if ($refusal !== null) {
-				$event->setErrors(['message' => $refusal]);
-				$event->stopPropagation();
-				return;
-			}
-
-			if ($event instanceof ObjectCreatingEvent && $parent !== null) {
-				$this->fillDefaults(event: $event, meeting: $meeting, parent: $parent);
-			}
+			$this->checkSession(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: parallel session check skipped', ['exception' => $e->getMessage()]);
-		}//end try
+		}
 
 	}//end handle()
+
+	/**
+	 * Refuse a session that does not fit its evening, else fill a new session's defaults from it.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The meeting being saved.
+	 *
+	 * @return void
+	 */
+	private function checkSession(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$entity   = $this->eventObject(event: $event);
+		$meeting  = (array)$entity?->getObject();
+		$parentId = $this->eveningOf(meeting: $meeting);
+		if ($parentId === null) {
+			return;
+		}
+
+		$link = [
+			'ownId' => $this->referenceId(value: ($entity?->getUuid() ?? ($meeting['id'] ?? null))),
+			'parentId' => $parentId,
+			'parent' => $this->load(id: $parentId),
+			'meeting' => $meeting,
+		];
+		$this->applyToSession(event: $event, link: $link);
+	}//end checkSession()
+
+	/**
+	 * Refuse the session when it does not fit its evening, else fill a new session's defaults.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The meeting being saved.
+	 * @param array<string, mixed>                    $link  The session's id, its evening's id, that evening and the meeting.
+	 *
+	 * @psalm-param SessionLink $link
+	 *
+	 * @return void
+	 */
+	private function applyToSession(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $link): void {
+		$refusal = $this->refusal(meeting: $link['meeting'], link: $link);
+		if ($refusal !== null) {
+			$event->setErrors(['message' => $refusal]);
+			$event->stopPropagation();
+			return;
+		}
+
+		if ($event instanceof ObjectCreatingEvent && $link['parent'] !== null) {
+			$this->fillDefaults(event: $event, meeting: $link['meeting'], parent: $link['parent']);
+		}
+	}//end applyToSession()
 
 	/**
 	 * The evening a meeting is a session of, or null for a meeting that is no
@@ -174,31 +205,48 @@ class ParallelSessionListener implements IEventListener {
 	/**
 	 * Why the session cannot be saved, or null when it can.
 	 *
-	 * @param array<string, mixed>      $meeting  The meeting as it will be saved
-	 * @param string|null               $ownId    Its uuid (null while it is created)
-	 * @param string                    $parentId The evening it points at
-	 * @param array<string, mixed>|null $parent   The evening, or null when missing
+	 * @param array<string, mixed> $meeting The meeting as it will be saved
+	 * @param array<string, mixed> $link    The session's id, its evening's id, that evening and the meeting.
+	 *
+	 * @psalm-param SessionLink $link
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
-	private function refusal(array $meeting, ?string $ownId, string $parentId, ?array $parent): ?string {
-		if ($ownId !== null && $ownId === $parentId) {
+	private function refusal(array $meeting, array $link): ?string {
+		if ($link['ownId'] !== null && $link['ownId'] === $link['parentId']) {
 			return self::OWN_PARENT_MESSAGE;
 		}
 
+		$parent = $link['parent'];
 		if ($parent === null) {
 			return self::MISSING_PARENT_MESSAGE;
 		}
 
+		return ($this->nestingRefusal(parent: $parent, ownId: $link['ownId']) ?? $this->outsideEvening(meeting: $meeting, parent: $parent));
+
+	}//end refusal()
+
+	/**
+	 * The message for a session whose evening is itself a session, or that has
+	 * sessions of its own; null otherwise.
+	 *
+	 * @param array<string, mixed> $parent The evening
+	 * @param string|null          $ownId  The session's uuid (null while it is created)
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 */
+	private function nestingRefusal(array $parent, ?string $ownId): ?string {
 		if ($this->referenceId(value: ($parent['parentMeeting'] ?? null)) !== null || $this->hasSessions(meetingId: $ownId) === true) {
 			return self::NESTED_MESSAGE;
 		}
 
-		return $this->outsideEvening(meeting: $meeting, parent: $parent);
+		return null;
 
-	}//end refusal()
+	}//end nestingRefusal()
 
 	/**
 	 * The message for a session that falls outside its evening, or null.
@@ -211,20 +259,46 @@ class ParallelSessionListener implements IEventListener {
 	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function outsideEvening(array $meeting, array $parent): ?string {
-		$opens = $this->moment(value: ($parent['scheduledDate'] ?? null));
-		$closes = $this->moment(value: ($parent['endDate'] ?? null));
-		$start = $this->moment(value: ($meeting['scheduledDate'] ?? null));
-		$end = $this->moment(value: ($meeting['endDate'] ?? null));
-		if ($opens === null || $start === null) {
+		$evening = ['opens' => $this->moment(value: ($parent['scheduledDate'] ?? null)), 'closes' => $this->moment(value: ($parent['endDate'] ?? null))];
+		$session = ['start' => $this->moment(value: ($meeting['scheduledDate'] ?? null)), 'end' => $this->moment(value: ($meeting['endDate'] ?? null))];
+		if ($evening['opens'] === null || $session['start'] === null) {
 			return null;
 		}
 
-		$outside = $start < $opens
-			|| ($closes !== null && ($start > $closes || ($end !== null && $end > $closes)));
-		if ($outside === false) {
+		if (self::isOutside(session: $session, evening: $evening) === false) {
 			return null;
 		}
 
+		return 'A session must take place within its evening, ' . $this->windowText(opens: $evening['opens'], closes: $evening['closes']) . '.';
+	}//end outsideEvening()
+
+	/**
+	 * Whether a session starts before its evening opens, or starts or ends after it closes.
+	 *
+	 * @param array{start:DateTimeImmutable,end:?DateTimeImmutable}   $session The session's start and end.
+	 * @param array{opens:DateTimeImmutable,closes:?DateTimeImmutable} $evening The evening's opening and closing.
+	 *
+	 * @return bool True when the session falls outside the evening
+	 */
+	private static function isOutside(array $session, array $evening): bool {
+		if ($session['start'] < $evening['opens']) {
+			return true;
+		}
+
+		$closes = $evening['closes'];
+
+		return $closes !== null && ($session['start'] > $closes || ($session['end'] !== null && $session['end'] > $closes));
+	}//end isOutside()
+
+	/**
+	 * The evening's date and times, in the reader's time zone.
+	 *
+	 * @param DateTimeImmutable      $opens  When the evening opens.
+	 * @param DateTimeImmutable|null $closes When it closes, if known.
+	 *
+	 * @return string For example "3 March 2027 from 19:00 to 23:00"
+	 */
+	private function windowText(DateTimeImmutable $opens, ?DateTimeImmutable $closes): string {
 		// OpenRegister stores date-times in UTC, so the evening's own offset is
 		// gone by the time it is read back; the reader's zone names its times.
 		$zone   = $this->timeZone->getTimeZone();
@@ -234,9 +308,8 @@ class ParallelSessionListener implements IEventListener {
 			$window .= ' to ' . $closes->setTimezone($zone)->format('H:i');
 		}
 
-		return 'A session must take place within its evening, ' . $window . '.';
-
-	}//end outsideEvening()
+		return $window;
+	}//end windowText()
 
 	/**
 	 * Give a new session the evening's values for the fields it was created without.

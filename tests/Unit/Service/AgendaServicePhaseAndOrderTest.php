@@ -33,18 +33,21 @@ use OCA\Decidiq\Service\PublicationEventRecorder;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the agenda phase and order paths.
- *
- * @covers \OCA\Decidiq\Service\AgendaService
- * @uses   \OCA\Decidiq\Service\AgendaRules
- * @uses   \OCA\Decidiq\Service\AgendaNotices
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaNotices::class)]
+#[UsesClass(RegisterOptions::class)]
 class AgendaServicePhaseAndOrderTest extends TestCase {
 
 	/**

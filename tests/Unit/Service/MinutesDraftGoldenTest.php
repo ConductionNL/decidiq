@@ -39,6 +39,8 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\Decidiq\Service\MinutesGenerationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -47,14 +49,13 @@ use Throwable;
 
 /**
  * Golden test for gathering a minutes draft.
- *
- * @covers \OCA\Decidiq\Service\MinutesGenerationService
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\MinutesRecordReader
- * @uses   \OCA\Decidiq\Exception\MissingRelationException
- * @uses \OCA\Decidiq\Service\MeetingScopedRecords
- * @uses \OCA\Decidiq\Service\ReferenceId
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesGenerationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesRecordReader::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingRelationException::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
 class MinutesDraftGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/minutes-draft-golden.json';

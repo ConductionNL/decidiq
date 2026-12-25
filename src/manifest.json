@@ -18,7 +18,7 @@
 					"configKey": "example_profile",
 					"loadAction": "load-example-set",
 					"required": false,
-					"body": "Pick the organisation this app runs for. You get a worked example of it: bodies, meetings, decisions and templates that fit. Pick several if you want to compare them. Each card has its own Load button. Installing the app plants nothing on its own. Choose \"None\" on a production install.",
+					"body": "Pick the organisation this app runs for. You get a worked example of it: bodies, meetings, decisions and templates that fit. Pick several if you want to compare them. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Installing the app plants nothing on its own. Choose \"None\" on a production install.",
 					"display": "cards",
 					"optionsSource": "profiles",
 					"multiple": true

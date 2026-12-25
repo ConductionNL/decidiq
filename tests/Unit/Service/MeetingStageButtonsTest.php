@@ -82,9 +82,9 @@ class MeetingStageButtonsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->workflowService = $this->createMock(originalClassName: WorkflowService::class);
-		$this->scopeGuard = $this->createMock(originalClassName: GovernanceScopeGuard::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->workflowService = $this->createMock(type: WorkflowService::class);
+		$this->scopeGuard = $this->createMock(type: GovernanceScopeGuard::class);
 
 	}//end setUp()
 
@@ -94,13 +94,13 @@ class MeetingStageButtonsTest extends TestCase {
 	 * @return MeetingService
 	 */
 	private function service(): MeetingService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new MeetingService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
 			logger: $logger,
 			workflowService: $this->workflowService,
-			transitionGuard: $this->createMock(originalClassName: MeetingTransitionGuard::class),
+			transitionGuard: $this->createMock(type: MeetingTransitionGuard::class),
 			meetingCostService: new MeetingCostService(logger: $logger, objectService: $this->objectService),
 			scopeGuard: $this->scopeGuard,
 			objectService: $this->objectService,
@@ -116,7 +116,7 @@ class MeetingStageButtonsTest extends TestCase {
 	 * @return ObjectEntity&MockObject
 	 */
 	private function entity(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('getObject')->willReturn($data);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
@@ -130,7 +130,7 @@ class MeetingStageButtonsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/meeting-workflow/spec.md#requirement-req-msb-001-the-chair-moves-a-meeting-through-its-stages
 	 */
-	public function testTheChairOfAScheduledMeetingMayOpenOrCloseIt(): void {
+	public function testTheChairOfAScheduledMeetingMayOpenCloseOrCancelIt(): void {
 		$this->objectService->method('find')->willReturn(
 			$this->entity(['lifecycle' => 'scheduled', 'domain' => 'legislative', 'governanceBody' => 'body-1'])
 		);
@@ -142,9 +142,9 @@ class MeetingStageButtonsTest extends TestCase {
 
 		$answer = $this->service()->availableActionsFor(meetingId: 'm-1', userId: 'chair-uid');
 
-		self::assertSame(['lifecycle' => 'scheduled', 'actions' => ['open', 'close']], $answer);
+		self::assertSame(['lifecycle' => 'scheduled', 'actions' => ['open', 'close', 'cancel']], $answer);
 
-	}//end testTheChairOfAScheduledMeetingMayOpenOrCloseIt()
+	}//end testTheChairOfAScheduledMeetingMayOpenCloseOrCancelIt()
 
 	/**
 	 * A chair-only step is left out for a caller outside the body's chair scope,
@@ -304,7 +304,7 @@ class MeetingStageButtonsTest extends TestCase {
 		$this->objectService->method('findAll')->willReturn($participants);
 
 		$cost = (new MeetingCostService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $this->objectService
 		))->calculateForMeeting(
 			meetingId: 'm-1',

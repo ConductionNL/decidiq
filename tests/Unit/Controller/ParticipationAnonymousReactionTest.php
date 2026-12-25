@@ -29,6 +29,7 @@ use OCA\Decidiq\Service\ParticipationStaffGuard;
 use OCA\Decidiq\Service\ReactionIntakeService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -178,10 +179,10 @@ class ParticipationAnonymousReactionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider malformedBodyMessages
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[DataProvider('malformedBodyMessages')]
 	public function testAnonymousReactionMalformedBodyIs400(string $serviceMessage): void {
 		$this->intakeService->method('submitReaction')
 			->willThrowException(new \InvalidArgumentException($serviceMessage));

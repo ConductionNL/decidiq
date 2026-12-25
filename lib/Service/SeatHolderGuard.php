@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
@@ -41,6 +42,8 @@ use RuntimeException;
  * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
  */
 final class SeatHolderGuard {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The roles that vote only while holding a member's seat.
@@ -70,18 +73,6 @@ final class SeatHolderGuard {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
 	 * Refuse a caster who gave their seat to a substitute, or a non-voting
 	 * participant who holds no seat.
 	 *
@@ -107,15 +98,28 @@ final class SeatHolderGuard {
 			);
 		}
 
-		$roles = [];
-		foreach ($this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId) as $row) {
-			$roles[$substitutions->idOf(row: $row)] = (string)($row['role'] ?? '');
-		}
-
+		$roles = $this->rolesOf(meetingId: $meetingId, substitutions: $substitutions);
 		if (in_array(($roles[$participantId] ?? ''), self::NON_VOTING_ROLES, true) === true
 			&& in_array($participantId, $substitutions->activeSubstitutes(meetingId: $meetingId), true) === false
 		) {
 			throw new RuntimeException($this->translate(text: 'This participant has no voting right in this meeting.'));
 		}
 	}//end assertHoldsSeat()
+
+	/**
+	 * The role of every participant of the meeting, by participant id.
+	 *
+	 * @param string               $meetingId     The meeting.
+	 * @param SubstitutionResolver $substitutions The resolver that names a participant row's id.
+	 *
+	 * @return array<string, string> The roles.
+	 */
+	private function rolesOf(string $meetingId, SubstitutionResolver $substitutions): array {
+		$roles = [];
+		foreach ($this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId) as $row) {
+			$roles[$substitutions->idOf(row: $row)] = (string)($row['role'] ?? '');
+		}
+
+		return $roles;
+	}//end rolesOf()
 }//end class

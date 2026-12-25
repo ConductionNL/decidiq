@@ -24,16 +24,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\BackgroundJob;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Support\FleetAppId;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -93,7 +91,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			return;
@@ -153,7 +151,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 	 * @return array<string, mixed>
 	 */
 	private function attempt(object $converter, File $source, int $fileId): array {
-		$now   = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$now   = (new DateTimeImmutable())->format(DATE_ATOM);
 		$entry = ['sourceFileId' => $fileId, 'sourceName' => $source->getName()];
 		try {
 			$result = $converter->convertToPdfReporting($source);
@@ -218,7 +216,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 		try {
 			$object = $this->objectService->find(
 				id: $objectId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
+				options: (new RegisterOptions())->find(schema: $schema),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -226,19 +224,11 @@ class ConvertPaperToPdfJob extends QueuedJob {
 				return;
 			}
 
-			$data       = $object->getObject();
-			$renditions = [];
-			foreach ((array)($data['paperRenditions'] ?? []) as $existing) {
-				if (is_array($existing) === true && (int)($existing['sourceFileId'] ?? 0) !== $entry['sourceFileId']) {
-					$renditions[] = $existing;
-				}
-			}
-
-			$renditions[]            = $entry;
-			$data['paperRenditions'] = $renditions;
+			$data                    = $object->getObject();
+			$data['paperRenditions'] = $this->renditionsWith(existing: (array)($data['paperRenditions'] ?? []), entry: $entry);
 			$this->objectService->saveObject(
 				object: $data,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $schema), uuid: $objectId),
+				options: (new RegisterOptions())->save(schema: $schema, uuid: $objectId),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -246,4 +236,24 @@ class ConvertPaperToPdfJob extends QueuedJob {
 			$this->logger->warning('Decidiq: the PDF of an Office paper could not be recorded', ['objectId' => $objectId, 'error' => $e->getMessage()]);
 		}//end try
 	}//end record()
+
+	/**
+	 * The renditions list with the entry added, replacing an earlier entry for the same source file.
+	 *
+	 * @param array<int, mixed>    $existing The renditions already on the object.
+	 * @param array<string, mixed> $entry    The rendition entry.
+	 *
+	 * @return array<int, mixed> The new renditions list.
+	 */
+	private function renditionsWith(array $existing, array $entry): array {
+		$renditions = [];
+		foreach ($existing as $rendition) {
+			if (is_array($rendition) === true && (int)($rendition['sourceFileId'] ?? 0) !== $entry['sourceFileId']) {
+				$renditions[] = $rendition;
+			}
+		}
+
+		$renditions[] = $entry;
+		return $renditions;
+	}//end renditionsWith()
 }//end class

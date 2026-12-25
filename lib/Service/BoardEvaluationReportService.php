@@ -38,8 +38,10 @@ use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\FileService;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Generates + persists the board-evaluation report document.
@@ -75,7 +77,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
-	#[\Override]
+	#[Override]
 	public function generate(string $evaluationId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
@@ -89,35 +91,75 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 
 		$title = sprintf('Board evaluation %s', (string)($evaluation['cycleLabel'] ?? $evaluationId));
 
-		// Assume the markdown fallback; the Docudesk branch below clears the note.
-		$note = 'Docudesk is not available on this instance — a markdown document was produced instead of a PDF.';
-		$docudesk = false;
-		$path = null;
+		return $this->storeReport(
+			report: ['evaluation' => $evaluation, 'bodyName' => $bodyName, 'title' => $title, 'markdown' => $markdown]
+		);
+	}//end generate()
 
-		$pdfBytes = $this->tryDocudeskPdf(markdown: $markdown, title: $title);
-		if ($pdfBytes !== null) {
-			$path = $this->writeFile(bodyName: $bodyName, evaluation: $evaluation, fileName: $title . '.pdf', content: $pdfBytes);
-			$docudesk = true;
-			$note = null;
+	/**
+	 * Store the report as a Docudesk PDF, falling back to the markdown.
+	 *
+	 * @param array{evaluation: array<string, mixed>, bodyName: string, title: string, markdown: string} $report The evaluation,
+	 *        its body's display name, the report title and its markdown body
+	 *
+	 * @return array{path: string, format: string, docudesk: bool, note?: string}
+	 *
+	 * @throws RuntimeException When Files is unavailable (503).
+	 */
+	private function storeReport(array $report): array {
+		$pdfBytes = $this->tryDocudeskPdf(markdown: $report['markdown'], title: $report['title']);
+		$docudesk = ($pdfBytes !== null);
+		$path     = null;
+		if ($docudesk === true) {
+			$path = $this->writeReport(report: $report, file: ['ext' => '.pdf', 'content' => $pdfBytes]);
 		}
 
 		$format = 'pdf';
 		if ($path === null) {
-			$path = $this->writeFile(bodyName: $bodyName, evaluation: $evaluation, fileName: $title . '.md', content: $markdown);
+			$path   = $this->writeReport(report: $report, file: ['ext' => '.md', 'content' => $report['markdown']]);
 			$format = 'markdown';
 		}
 
-		if ($path === null) {
+		return $this->reportResult(stored: ['path' => $path, 'format' => $format, 'docudesk' => $docudesk]);
+	}//end storeReport()
+
+	/**
+	 * Write one rendering of the report into the body's folder.
+	 *
+	 * @param array{evaluation: array<string, mixed>, bodyName: string, title: string, markdown: string} $report The report
+	 * @param array{ext: string, content: string}                                                       $file   The file extension and content
+	 *
+	 * @return string|null The stored path, or null when Files is unavailable
+	 */
+	private function writeReport(array $report, array $file): ?string {
+		return $this->writeFile(
+			bodyName: $report['bodyName'],
+			evaluation: $report['evaluation'],
+			fileName: $report['title'] . $file['ext'],
+			content: $file['content']
+		);
+	}//end writeReport()
+
+	/**
+	 * The generate() answer: refuse a report nobody could store, note a markdown fallback.
+	 *
+	 * @param array{path: string|null, format: string, docudesk: bool} $stored Where and how the report was stored
+	 *
+	 * @return array{path: string, format: string, docudesk: bool, note?: string}
+	 *
+	 * @throws RuntimeException When Files is unavailable (503).
+	 */
+	private function reportResult(array $stored): array {
+		if ($stored['path'] === null) {
 			throw new RuntimeException('The evaluation report could not be stored because Files is unavailable.', 503);
 		}
 
-		$result = ['path' => $path, 'format' => $format, 'docudesk' => $docudesk];
-		if ($note !== null) {
-			$result['note'] = $note;
+		if ($stored['docudesk'] === false) {
+			$stored['note'] = 'Docudesk is not available on this instance — a markdown document was produced instead of a PDF.';
 		}
 
-		return $result;
-	}//end generate()
+		return $stored;
+	}//end reportResult()
 
 	/**
 	 * Render the report body. Honours REQ-EVAL-004's threshold suppression:
@@ -132,39 +174,20 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
 	private function renderMarkdown(array $evaluation, string $bodyName): string {
-		$cycleLabel = (string)($evaluation['cycleLabel'] ?? '');
 		$summary = $this->decodeSummary(evaluation: $evaluation);
-
-		$bodyDisplayName = 'Governance body';
-		if ($bodyName !== '') {
-			$bodyDisplayName = $bodyName;
-		}
-
-		$lines = [];
-		$lines[] = '# Board evaluation report — ' . $bodyDisplayName . ' (' . $cycleLabel . ')';
-		$lines[] = '';
-		$lines[] = sprintf(
-			'Respondents: %d of %d invited.',
-			(int)($summary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0)),
-			(int)($summary['invitedMemberCount'] ?? ($evaluation['invitedMemberCount'] ?? 0))
-		);
-		$lines[] = '';
+		$lines   = [
+			self::titleLine(evaluation: $evaluation, bodyName: $bodyName),
+			'',
+			self::respondentsLine(evaluation: $evaluation, summary: $summary),
+			'',
+		];
 
 		if (empty($summary) === true) {
 			$lines[] = '_No score summary has been materialised yet — close the cycle to generate scores._';
 			return implode("\n", $lines);
 		}
 
-		$overall = $summary['overallScore'] ?? null;
-		$overallLine = '_Not available (no Likert answers recorded)._';
-		if ($overall !== null) {
-			$overallLine = (string)$overall;
-		}
-
-		$lines[] = '## Overall board-effectiveness score';
-		$lines[] = $overallLine;
-		$lines[] = '';
-
+		$lines = array_merge($lines, self::overallLines(summary: $summary));
 		if (($summary['suppressed'] ?? false) === true) {
 			$lines[] = '_Per-dimension and free-text breakdowns are suppressed: respondent count is below the '
 				. 'minimum threshold, protecting anonymity on a small body._';
@@ -173,6 +196,56 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 
 		return implode("\n", array_merge($lines, $this->renderBreakdown(summary: $summary)));
 	}//end renderMarkdown()
+
+	/**
+	 * The report's title line: the body (or a generic name) and the cycle.
+	 *
+	 * @param array<string, mixed> $evaluation The BoardEvaluation payload
+	 * @param string               $bodyName   Display name of the owning GovernanceBody
+	 *
+	 * @return string The title line
+	 */
+	private static function titleLine(array $evaluation, string $bodyName): string {
+		$bodyDisplayName = 'Governance body';
+		if ($bodyName !== '') {
+			$bodyDisplayName = $bodyName;
+		}
+
+		return '# Board evaluation report — ' . $bodyDisplayName . ' (' . (string)($evaluation['cycleLabel'] ?? '') . ')';
+	}//end titleLine()
+
+	/**
+	 * How many invited members responded, from the summary or else the evaluation's own counts.
+	 *
+	 * @param array<string, mixed> $evaluation The BoardEvaluation payload
+	 * @param array<string, mixed> $summary    The decoded score summary
+	 *
+	 * @return string The respondents line
+	 */
+	private static function respondentsLine(array $evaluation, array $summary): string {
+		return sprintf(
+			'Respondents: %d of %d invited.',
+			(int)($summary['respondentCount'] ?? ($evaluation['respondedCount'] ?? 0)),
+			(int)($summary['invitedMemberCount'] ?? ($evaluation['invitedMemberCount'] ?? 0))
+		);
+	}//end respondentsLine()
+
+	/**
+	 * The overall board-effectiveness score section.
+	 *
+	 * @param array<string, mixed> $summary The decoded score summary
+	 *
+	 * @return list<string> The section's lines
+	 */
+	private static function overallLines(array $summary): array {
+		$overall     = $summary['overallScore'] ?? null;
+		$overallLine = '_Not available (no Likert answers recorded)._';
+		if ($overall !== null) {
+			$overallLine = (string)$overall;
+		}
+
+		return ['## Overall board-effectiveness score', $overallLine, ''];
+	}//end overallLines()
 
 	/**
 	 * Decode the materialised `scoreSummary` JSON blob into an array.
@@ -330,7 +403,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 			(new MeetingFileTree())->putFile(folderNode: $folderNode, name: $safeName, content: $content);
 
 			return $path . '/' . $safeName;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: board evaluation report write failed',
 				['fileName' => $fileName, 'error' => $e->getMessage()]

@@ -26,14 +26,15 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VotingRoundRequest;
 use OCA\Decidiq\Service\VotingRoundRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for VotingRoundRequest.
- *
- * @covers \OCA\Decidiq\Service\VotingRoundRequest
- * @uses   \OCA\Decidiq\Service\VotingRoundRules
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundRequest::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRules::class)]
 class VotingRoundRequestTest extends TestCase {
 
 	/**

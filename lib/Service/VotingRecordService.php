@@ -29,10 +29,12 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\VotingRecordServiceInterface;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use Override;
 
 /**
  * Reads a person's voting record.
@@ -40,6 +42,8 @@ use OCP\IL10N;
  * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
  */
 class VotingRecordService implements VotingRecordServiceInterface {
+	use TranslatesParameterisedText;
+
 
 	private const REGISTER = 'decidiq';
 
@@ -60,18 +64,6 @@ class VotingRecordService implements VotingRecordServiceInterface {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * The person, read with the caller's own rights.
@@ -104,7 +96,7 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 *
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
-	#[\Override]
+	#[Override]
 	public function requireReadablePerson(string $personId): void {
 		if ($this->findPerson(personId: $personId) === null) {
 			throw new DoesNotExistException($this->translate(text: 'Person not found.'));
@@ -120,7 +112,7 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 *
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
-	#[\Override]
+	#[Override]
 	public function forPerson(string $personId): array {
 		$person = $this->context->object(schema: 'person', id: $personId);
 		if ($person === null) {
@@ -154,35 +146,78 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function row(string $personId, string $participant, string $voteId, array $vote): ?array {
-		$choice = ($vote['value'] ?? null);
-		if ($this->context->memberOf(vote: $vote) !== $participant || is_string($choice) === false || $choice === '') {
+		$choice = $this->recordedChoice(participant: $participant, vote: $vote);
+		if ($choice === '') {
 			return null;
 		}
 
 		$round = $this->context->roundOf(vote: $vote);
-		if ($round === null || ($round[1]['isSecret'] ?? false) !== false || empty($round[1]['closedAt']) === true) {
+		if ($round === null || $this->isClosedOpenRound(round: $round[1]) === false) {
 			return null;
 		}
 
 		$date = ($vote['castAt'] ?? $round[1]['closedAt']);
-		$decision = $this->context->decisionOf(roundId: $round[0], round: $round[1]);
-		$body = null;
-		$decisionRow = null;
-		if ($decision !== null) {
-			$body = $this->context->bodyOfRound(roundId: $round[0], round: $round[1], decision: $decision[1]);
-			$decisionRow = ['id' => $decision[0], 'title' => (string)($decision[1]['title'] ?? '')];
-		}
+		$link = $this->decisionLink(round: $round);
 
 		return [
 			'vote' => $voteId,
 			'date' => $date,
-			'decision' => $decisionRow,
+			'decision' => $link['decision'],
 			'choice' => $choice,
 			'result' => ($round[1]['result'] ?? null),
-			'party' => $this->partyAt(personId: $personId, participant: $participant, bodyId: $body, date: (string)$date),
-			'body' => $body,
+			'party' => $this->partyAt(personId: $personId, participant: $participant, bodyId: $link['body'], date: (string)$date),
+			'body' => $link['body'],
 		];
 	}//end row()
+
+	/**
+	 * The choice a ballot of this participant records, or '' when the ballot
+	 * is someone else's or holds no choice.
+	 *
+	 * @param string               $participant The participant id
+	 * @param array<string, mixed> $vote        The ballot
+	 *
+	 * @return string
+	 */
+	private function recordedChoice(string $participant, array $vote): string {
+		$choice = ($vote['value'] ?? null);
+		if ($this->context->memberOf(vote: $vote) !== $participant || is_string($choice) === false) {
+			return '';
+		}
+
+		return $choice;
+	}//end recordedChoice()
+
+	/**
+	 * Whether a round is a closed vote that was not secret (a round without
+	 * the flag counts as open).
+	 *
+	 * @param array<string, mixed> $round The voting round
+	 *
+	 * @return bool
+	 */
+	private function isClosedOpenRound(array $round): bool {
+		return ($round['isSecret'] ?? false) === false && empty($round['closedAt']) === false;
+	}//end isClosedOpenRound()
+
+	/**
+	 * The decision row and the body of a round, both null without a decision.
+	 *
+	 * @param array{0: string, 1: array<string, mixed>} $round The round id and the round
+	 *
+	 * @return array{decision: array{id: string, title: string}|null, body: string|null}
+	 */
+	private function decisionLink(array $round): array {
+		$decision = $this->context->decisionOf(roundId: $round[0], round: $round[1]);
+		if ($decision === null) {
+			return ['decision' => null, 'body' => null];
+		}
+
+		return [
+			'decision' => ['id' => $decision[0], 'title' => (string)($decision[1]['title'] ?? '')],
+			'body' => $this->context->bodyOfRound(roundId: $round[0], round: $round[1], decision: $decision[1]),
+		];
+	}//end decisionLink()
 
 	/**
 	 * The ballots that name a participant, in either stored shape, by vote id.
@@ -236,27 +271,56 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 */
 	public function partyAt(string $personId, string $participant, ?string $bodyId, string $date): ?string {
 		if ($bodyId !== null) {
-			$memberships = $this->objectService->findAll(
-				config: ['filters' => ['register' => self::REGISTER, 'schema' => 'membership', 'person' => $personId, 'governanceBody' => $bodyId]],
-				_rbac: false,
-				_multitenancy: false
-			);
-			foreach ($memberships as $entity) {
-				$membership = $entity->jsonSerialize();
-				$party = trim((string)($membership['party'] ?? ''));
-				if ($party !== '' && self::activeOn(membership: $membership, date: $date) === true) {
-					return $party;
-				}
+			$held = $this->partyInBody(personId: $personId, bodyId: $bodyId, date: $date);
+			if ($held !== null) {
+				return $held;
 			}
 		}
 
+		return $this->participantParty(participant: $participant);
+	}//end partyAt()
+
+	/**
+	 * The party a participant record names, or null when it names none.
+	 *
+	 * @param string $participant The participant id
+	 *
+	 * @return string|null
+	 */
+	private function participantParty(string $participant): ?string {
 		$party = trim((string)($this->context->object(schema: 'participant', id: $participant)['party'] ?? ''));
 		if ($party === '') {
 			return null;
 		}
 
 		return $party;
-	}//end partyAt()
+	}//end participantParty()
+
+	/**
+	 * The party a person's membership of a body names on a date, or null.
+	 *
+	 * @param string $personId Person id
+	 * @param string $bodyId   Governance body id
+	 * @param string $date     The date the membership must be active on
+	 *
+	 * @return string|null
+	 */
+	private function partyInBody(string $personId, string $bodyId, string $date): ?string {
+		$memberships = $this->objectService->findAll(
+			config: ['filters' => ['register' => self::REGISTER, 'schema' => 'membership', 'person' => $personId, 'governanceBody' => $bodyId]],
+			_rbac: false,
+			_multitenancy: false
+		);
+		foreach ($memberships as $entity) {
+			$membership = $entity->jsonSerialize();
+			$party = trim((string)($membership['party'] ?? ''));
+			if ($party !== '' && self::activeOn(membership: $membership, date: $date) === true) {
+				return $party;
+			}
+		}
+
+		return null;
+	}//end partyInBody()
 
 	/**
 	 * Whether a membership ran on a date (ISO strings compare by their date part).

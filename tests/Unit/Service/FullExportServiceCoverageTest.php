@@ -31,21 +31,24 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use OCA\Decidiq\Service\FullExportStore;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge paths of the full export.
- *
- * @covers \OCA\Decidiq\Service\FullExportService
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Service\FullExportRun
  */
+#[CoversClass(\OCA\Decidiq\Service\FullExportService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\FullExportRun::class)]
+#[CoversClass(FullExportStore::class)]
 class FullExportServiceCoverageTest extends TestCase {
 
 	/**
@@ -263,6 +266,39 @@ class FullExportServiceCoverageTest extends TestCase {
 
 		self::assertNull($service->latest());
 	}//end testLatestCreatesTheFolderAndIgnoresOtherFiles()
+
+	/**
+	 * Of several exports, the one whose name sorts last is the latest, wherever it is listed.
+	 *
+	 * @return void
+	 */
+	public function testLatestIsTheExportWhoseNameSortsLast(): void {
+		$files = [];
+		foreach (['decidiq-export-20261014-201500.zip', 'decidiq-export-20261015-080000.zip', 'decidiq-export-20261013-120000.zip'] as $name) {
+			$file = $this->createMock(ISimpleFile::class);
+			$file->method('getName')->willReturn($name);
+			$file->method('getSize')->willReturn(1234);
+			$file->method('getMTime')->willReturn(1790000000);
+			$files[] = $file;
+		}
+
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->method('getDirectoryListing')->willReturn($files);
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+
+		$service = $this->service(
+			$this->createMock(ObjectServiceInterface::class),
+			$this->createMock(ContainerInterface::class),
+			$appData,
+			$this->createMock(ITempManager::class)
+		);
+
+		$latest = $service->latest();
+
+		self::assertSame('decidiq-export-20261015-080000.zip', $latest['name']);
+		self::assertSame(1234, $latest['size']);
+	}//end testLatestIsTheExportWhoseNameSortsLast()
 
 	/**
 	 * An export name opens the file from the exports folder.

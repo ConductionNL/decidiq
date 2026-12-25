@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\Contracts\VoteBreakdownServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Override;
 
 /**
  * A round's result per member and per faction.
@@ -68,7 +69,7 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 	 *
 	 * @spec openspec/specs/motion-and-voting/spec.md#requirement-req-vrf-001-results-per-faction-and-per-member
 	 */
-	#[\Override]
+	#[Override]
 	public function canReadRound(string $roundId): bool {
 		return $this->objectService->find(id: $roundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round')) !== null;
 	}//end canReadRound()
@@ -83,7 +84,7 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 	 *
 	 * @spec openspec/specs/motion-and-voting/spec.md#requirement-req-vrf-001-results-per-faction-and-per-member
 	 */
-	#[\Override]
+	#[Override]
 	public function forRound(string $roundId): ?array {
 		$roundEntity = $this->objectService->find(id: $roundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
 		if ($roundEntity === null) {
@@ -91,17 +92,59 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 		}
 
 		$round = $roundEntity->jsonSerialize();
-		$totals = [
-			'for' => (int)($round['votesFor'] ?? 0),
-			'against' => (int)($round['votesAgainst'] ?? 0),
-			'abstain' => (int)($round['votesAbstain'] ?? 0),
-		];
-
+		$totals = $this->totalsOf(round: $round);
 		if (($round['isSecret'] ?? false) === true) {
 			return ['secret' => true, 'totals' => $totals, 'members' => [], 'factions' => []];
 		}
 
-		$ballots = $this->relationFilter->matching(
+		$members = $this->memberRows(roundId: $roundId);
+
+		return ['secret' => false, 'totals' => $totals, 'members' => $members, 'factions' => $this->factionRows(members: $members)];
+	}//end forRound()
+
+	/**
+	 * The round's stored vote totals.
+	 *
+	 * @param array<string, mixed> $round The voting round
+	 *
+	 * @return array{for: int, against: int, abstain: int}
+	 */
+	private function totalsOf(array $round): array {
+		return [
+			'for' => (int)($round['votesFor'] ?? 0),
+			'against' => (int)($round['votesAgainst'] ?? 0),
+			'abstain' => (int)($round['votesAbstain'] ?? 0),
+		];
+	}//end totalsOf()
+
+	/**
+	 * One row per ballot of the round that names a member.
+	 *
+	 * @param string $roundId UUID of the voting round
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function memberRows(string $roundId): array {
+		$members = [];
+		foreach ($this->ballotsOf(roundId: $roundId) as $ballot) {
+			$member = $this->memberRow(ballot: $ballot->jsonSerialize());
+			if ($member !== null) {
+				$members[] = $member;
+			}
+		}
+
+		return $members;
+	}//end memberRows()
+
+	/**
+	 * The ballots cast in a round.
+	 *
+	 * @param string $roundId UUID of the voting round
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function ballotsOf(string $roundId): array {
+		return $this->relationFilter->matching(
 			entities: $this->objectService->findAll(
 				config: ['filters' => (['register' => 'decidiq', 'schema' => 'vote'] + $this->relationFilter->filterFor(targetId: $roundId))],
 				_rbac: false,
@@ -110,17 +153,7 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 			schema: 'voting-round',
 			targetId: $roundId
 		);
-
-		$members = [];
-		foreach ($ballots as $ballot) {
-			$member = $this->memberRow(ballot: $ballot->jsonSerialize());
-			if ($member !== null) {
-				$members[] = $member;
-			}
-		}
-
-		return ['secret' => false, 'totals' => $totals, 'members' => $members, 'factions' => $this->factionRows(members: $members)];
-	}//end forRound()
+	}//end ballotsOf()
 
 	/**
 	 * One member's line: who the vote counts for, their faction, the value
@@ -138,32 +171,77 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 			return null;
 		}
 
-		$member = $this->person(participantId: $memberId);
-		$row = [
-			'participant' => $memberId,
+		return $this->rowFor(ballot: $ballot, who: ['member' => $memberId, 'castBy' => $castBy]);
+	}//end memberRow()
+
+	/**
+	 * The breakdown row of a ballot for the member it counts for.
+	 *
+	 * @param array<string, mixed>                      $ballot The ballot
+	 * @param array{member: string, castBy: string|null} $who    The member and who cast it
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowFor(array $ballot, array $who): array {
+		$member = $this->person(participantId: $who['member']);
+
+		return [
+			'participant' => $who['member'],
 			'name' => $member['name'],
 			'faction' => $member['faction'],
 			'value' => $this->valueOf(ballot: $ballot),
 			'weight' => (int)($ballot['weight'] ?? 1),
-			'castBy' => null,
-			'castAt' => null,
-			'ranking' => null,
+			'castBy' => $this->castByName(who: $who),
+			'castAt' => $this->castAtOf(ballot: $ballot),
+			'ranking' => $this->rankingOf(ballot: $ballot),
 		];
+	}//end rowFor()
 
+	/**
+	 * The name of a proxy who cast the ballot for the member, or null when the
+	 * member cast it.
+	 *
+	 * @param array{member: string, castBy: string|null} $who The member and who cast it
+	 *
+	 * @return string|null
+	 */
+	private function castByName(array $who): ?string {
+		if ($who['castBy'] !== null && $who['castBy'] !== $who['member']) {
+			return $this->person(participantId: $who['castBy'])['name'];
+		}
+
+		return null;
+	}//end castByName()
+
+	/**
+	 * When the ballot was cast, or null.
+	 *
+	 * @param array<string, mixed> $ballot The ballot
+	 *
+	 * @return string|null
+	 */
+	private function castAtOf(array $ballot): ?string {
 		if (is_string($ballot['castAt'] ?? null) === true) {
-			$row['castAt'] = $ballot['castAt'];
+			return $ballot['castAt'];
 		}
 
+		return null;
+	}//end castAtOf()
+
+	/**
+	 * The ballot's ranking (ranked-choice), or null.
+	 *
+	 * @param array<string, mixed> $ballot The ballot
+	 *
+	 * @return list<mixed>|null
+	 */
+	private function rankingOf(array $ballot): ?array {
 		if (is_array($ballot['ranking'] ?? null) === true) {
-			$row['ranking'] = array_values($ballot['ranking']);
+			return array_values($ballot['ranking']);
 		}
 
-		if ($castBy !== null && $castBy !== $memberId) {
-			$row['castBy'] = $this->person(participantId: $castBy)['name'];
-		}
-
-		return $row;
-	}//end memberRow()
+		return null;
+	}//end rankingOf()
 
 	/**
 	 * The participant ids a ballot names: the voter, and the member a proxy
@@ -198,24 +276,37 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 	private function relationEntries(array $ballot): array {
 		$entries = [];
 		foreach ([($ballot['relations'] ?? []), ($ballot['@self']['relations'] ?? [])] as $relations) {
-			if (is_array($relations) === false) {
-				continue;
-			}
-
-			foreach ($relations as $key => $value) {
-				if (is_array($value) === true) {
-					$entries[] = $value;
-					continue;
-				}
-
-				if (is_string($key) === true && preg_match('/^relations\.(\d+)\.(\w+)$/', $key, $match) === 1) {
-					$entries['flat' . $match[1]][$match[2]] = $value;
-				}
+			if (is_array($relations) === true) {
+				$entries = self::withRelationEntries(entries: $entries, relations: $relations);
 			}
 		}
 
 		return $entries;
 	}//end relationEntries()
+
+	/**
+	 * The entries with one relations list added: a structured entry as it is,
+	 * a flattened `relations.N.field` key folded into entry `flatN`.
+	 *
+	 * @param array<int|string, array<string, mixed>> $entries   The entries so far
+	 * @param array<int|string, mixed>                $relations One relations list
+	 *
+	 * @return array<int|string, array<string, mixed>>
+	 */
+	private static function withRelationEntries(array $entries, array $relations): array {
+		foreach ($relations as $key => $value) {
+			if (is_array($value) === true) {
+				$entries[] = $value;
+				continue;
+			}
+
+			if (is_string($key) === true && preg_match('/^relations\.(\d+)\.(\w+)$/', $key, $match) === 1) {
+				$entries['flat' . $match[1]][$match[2]] = $value;
+			}
+		}
+
+		return $entries;
+	}//end withRelationEntries()
 
 	/**
 	 * The name and faction of a participant, read once per request.

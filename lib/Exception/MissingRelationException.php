@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use RuntimeException;
+
 /**
  * Thrown when a required object relation cannot be resolved.
  *
@@ -31,5 +33,5 @@ namespace OCA\Decidiq\Exception;
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
  */
-class MissingRelationException extends \RuntimeException {
+class MissingRelationException extends RuntimeException {
 }//end class

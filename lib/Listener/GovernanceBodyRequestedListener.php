@@ -34,6 +34,7 @@ use OCA\Decidiq\Kernel\Contracts\GovernanceBodyCommandServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -69,7 +70,7 @@ class GovernanceBodyRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof GovernanceBodyRequestedEvent === false) {
 			return;

@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Read-only context lookups for the guarded decision lifecycle.
@@ -199,21 +200,11 @@ class DecisionContextResolver {
 			return self::UNRESOLVED_DOMAIN;
 		}
 
-		try {
-			$entity = $objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
-		} catch (DoesNotExistException) {
+		$body = $this->governanceBody(objectService: $objectService, bodyId: $bodyId);
+		if ($body === null) {
 			return self::UNRESOLVED_DOMAIN;
 		}
 
-		if ($entity === null) {
-			$this->logger->warning(
-				'Decidiq DecisionLifecycleService: governance body not readable, applying restricted policy',
-				['governanceBodyId' => $bodyId]
-			);
-			return self::UNRESOLVED_DOMAIN;
-		}
-
-		$body   = (array)$entity->jsonSerialize();
 		$domain = $this->firstNonEmptyString(candidates: [($body['domain'] ?? null)]);
 		if ($domain !== null) {
 			return $domain;
@@ -223,6 +214,32 @@ class DecisionContextResolver {
 		return ($this->templateDomain(objectService: $objectService, decision: $decision) ?? self::UNRESOLVED_DOMAIN);
 
 	}//end resolveDomain()
+
+	/**
+	 * The governance body's data, or null (with a warning) when it cannot be read.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService
+	 * @param string $bodyId        UUID of the governance body
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function governanceBody(object $objectService, string $bodyId): ?array {
+		try {
+			$entity = $objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
+		} catch (DoesNotExistException) {
+			return null;
+		}
+
+		if ($entity === null) {
+			$this->logger->warning(
+				'Decidiq DecisionLifecycleService: governance body not readable, applying restricted policy',
+				['governanceBodyId' => $bodyId]
+			);
+			return null;
+		}
+
+		return (array)$entity->jsonSerialize();
+	}//end governanceBody()
 
 	/**
 	 * The lifecycle domain the decision's template names in its `context`
@@ -243,9 +260,27 @@ class DecisionContextResolver {
 			return null;
 		}
 
+		$template = self::readTemplate(objectService: $objectService, templateId: $templateId);
+		if ($template === null) {
+			return null;
+		}
+
+		return self::knownDomain(domain: ($template['context'] ?? null));
+	}//end templateDomain()
+
+	/**
+	 * The decision template as the caller may read it, or null when it is
+	 * missing or unreadable.
+	 *
+	 * @param object $objectService OpenRegister ObjectService instance
+	 * @param string $templateId    The template's id
+	 *
+	 * @return array<string, mixed>|null The serialised template.
+	 */
+	private static function readTemplate(object $objectService, string $templateId): ?array {
 		try {
 			$template = $objectService->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision-template'));
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -253,14 +288,23 @@ class DecisionContextResolver {
 			return null;
 		}
 
-		$domain = ((array)$template->jsonSerialize())['context'] ?? null;
+		return (array)$template->jsonSerialize();
+	}//end readTemplate()
+
+	/**
+	 * The template's context when it is a lifecycle domain the guard knows.
+	 *
+	 * @param mixed $domain The template's `context` value
+	 *
+	 * @return string|null The domain, or null for any other value.
+	 */
+	private static function knownDomain(mixed $domain): ?string {
 		if (is_string($domain) === false || in_array($domain, self::TEMPLATE_DOMAINS, true) === false) {
 			return null;
 		}
 
 		return $domain;
-
-	}//end templateDomain()
+	}//end knownDomain()
 
 	/**
 	 * The sentence for a transition the domain policy refuses on this decision.
@@ -331,6 +375,26 @@ class DecisionContextResolver {
 			return null;
 		}
 
+		$chairData = $this->chairParticipant(objectService: $objectService, chairId: $chairId);
+		if ($chairData === null) {
+			return null;
+		}
+
+		return $this->firstNonEmptyString(
+			candidates: [($chairData['nextcloudUserId'] ?? ($chairData['owner'] ?? null))]
+		);
+
+	}//end resolveChairUserId()
+
+	/**
+	 * The chair participant's data, or null (with a warning) when it cannot be read.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService
+	 * @param string $chairId       UUID of the chair participant
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function chairParticipant(object $objectService, string $chairId): ?array {
 		try {
 			$chairParticipant = $objectService->find(
 				id: $chairId,
@@ -348,13 +412,8 @@ class DecisionContextResolver {
 			return null;
 		}
 
-		$chairData = (array)$chairParticipant->jsonSerialize();
-
-		return $this->firstNonEmptyString(
-			candidates: [($chairData['nextcloudUserId'] ?? ($chairData['owner'] ?? null))]
-		);
-
-	}//end resolveChairUserId()
+		return (array)$chairParticipant->jsonSerialize();
+	}//end chairParticipant()
 
 	/**
 	 * Return the first candidate that is a non-empty string, or null.

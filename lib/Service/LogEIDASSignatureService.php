@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -73,7 +74,7 @@ class LogEIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{success: bool, requestId: ?string, signingUrl: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function initializeSigningRequest(string $minutesId, array $signatories, string $subjectType = 'minutes'): array {
 		$this->logger->warning(
 			'Decidiq: dormant eIDAS adapter received initializeSigningRequest',
@@ -112,7 +113,7 @@ class LogEIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{status: string, document: ?string, fileName: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function fetchSigningResult(string $requestId): array {
 		return [
 			'status' => 'pending',
@@ -132,7 +133,7 @@ class LogEIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{valid: bool, certificateThumbprint: ?string, timestamp: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function verifySignature(string $requestId, string $signature): array {
 		$this->logger->warning(
 			'Decidiq: dormant eIDAS adapter received verifySignature',
@@ -158,7 +159,7 @@ class LogEIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{success: bool, pdfArchiveReference: ?string, hashSha256: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function finalizeMinutes(string $minutesId, array $signatureList): array {
 		$this->logger->warning(
 			'Decidiq: dormant eIDAS adapter received finalizeMinutes',
@@ -194,7 +195,7 @@ class LogEIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{valid: bool, issuer: ?string, trustListLevel: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function validateCertificateChain(string $certThumbprint): array {
 		$this->logger->warning(
 			'Decidiq: dormant eIDAS adapter received validateCertificateChain',

@@ -25,6 +25,8 @@ The system SHALL define a `Nevenfunctie` schema in the decidesk register via `li
 
 #### Scenario: Register fragment is additive
 
+@e2e exclude a property of the register files, not a screen; proven by tests/Unit/Settings/InterestsAndIntegrityFragmentTest.php (testTheFragmentAddsTheThreeSchemasAndTouchesNoBaseSchema: fragment 62 declares exactly Nevenfunctie, Geschenk and Integriteitsbeleid, none of which the base register declares by name or slug) (phpunit)
+
 - GIVEN a decidiq installation upgrading to this change
 - WHEN the register configuration is loaded
 - THEN the Nevenfunctie, Geschenk, and Integriteitsbeleid schemas are registered from fragment `62-interests-and-integrity.json`
@@ -71,6 +73,9 @@ The system SHALL define an `Integriteitsbeleid` schema (slug `integriteitsbeleid
 - AND the declaration is never published unless staff explicitly transition it to `openbaar`
 
 #### Scenario: Admin sets a stricter gift threshold
+
+@e2e exclude a save-time stamp with no screen of its own; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testTheBodysConfiguredThresholdApplies: a body configured at EUR 25 puts a EUR 30 gift above, EUR 24.99 below)
+
 
 - GIVEN an Integriteitsbeleid object for the gemeenteraad with geschenkDrempelbedrag 25
 - WHEN a geschenk with estimated value EUR 30 is registered for a member of that body
@@ -167,11 +172,17 @@ The annual review prompt SHALL be declared exclusively via the canonical `x-open
 
 #### Scenario: Stale declaration triggers a rappel
 
+@e2e exclude a scheduled declarative notification with no screen; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testTheAnnualReviewReminderHasItsTwelveMonthCutoff: the nevenfunctieJaarlijkseReview trigger reaches a non-ended disclosure reviewed, or declared and never reviewed, more than 12 months ago)
+
+
 - GIVEN an `openbaar` Nevenfunctie last reviewed 13 months ago
 - WHEN the scheduled notification trigger evaluates
 - THEN the holder receives a Nextcloud notification prompting review of their declarations
 
 #### Scenario: Reviewed and ended declarations stay quiet
+
+@e2e exclude a scheduled declarative notification with no screen; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testTheAnnualReviewReminderHasItsTwelveMonthCutoff: the trigger filter needs reviewedAt older than P12M and a lifecycle of reported, public or internal, so a recent review or an ended one never matches)
+
 
 - GIVEN one Nevenfunctie reviewed 2 months ago and one in lifecycle `beëindigd`
 - WHEN the scheduled trigger evaluates

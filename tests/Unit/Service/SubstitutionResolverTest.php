@@ -43,37 +43,44 @@ use OCA\Decidiq\Service\VotingRoundRequest;
 use OCA\Decidiq\Service\VotingRoundRules;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Service\VoteCastParts;
+use OCA\Decidiq\Service\VotingRoundWriter;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Mr Bos (seat 3) left the audit committee; Mrs De Wit holds his seat.
- *
- * @covers \OCA\Decidiq\Service\SubstitutionResolver
- * @covers \OCA\Decidiq\Service\SeatHolderGuard
- * @covers \OCA\Decidiq\Service\MeetingRuleSource
- * @covers \OCA\Decidiq\Service\VoteCastingService
- * @covers \OCA\Decidiq\Service\VotingRoundOpener
- * @uses   \OCA\Decidiq\Service\BodyQuorum
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\VoteCastGuard
- * @uses   \OCA\Decidiq\Service\VoteCast
- * @uses   \OCA\Decidiq\Service\VotingRoundPreflight
- * @uses   \OCA\Decidiq\Service\VotingRoundRequest
- * @uses   \OCA\Decidiq\Service\VotingRoundResolution
- * @uses   \OCA\Decidiq\Service\AmendmentOrderService
- * @uses   \OCA\Decidiq\Service\RankedBallotRules
- * @uses   \OCA\Decidiq\Service\SavedObjectNormaliser
- * @uses   \OCA\Decidiq\Service\VotingOpenedNotifier
- * @uses   \OCA\Decidiq\Service\VotingRoundRules
- * @uses   \OCA\Decidiq\Service\VoteBallotFactory
- * @uses   \OCA\Decidiq\Service\VoterTokenSecret
- * @uses \OCA\Decidiq\Service\MeetingScopedRecords
- * @uses \OCA\Decidiq\Service\ReferenceId
- * @uses   \OCA\Decidiq\Service\VotingGroupResolver
  */
+#[CoversClass(\OCA\Decidiq\Service\SubstitutionResolver::class)]
+#[CoversClass(\OCA\Decidiq\Service\SeatHolderGuard::class)]
+#[CoversClass(\OCA\Decidiq\Service\MeetingRuleSource::class)]
+#[CoversClass(\OCA\Decidiq\Service\VoteCastingService::class)]
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundOpener::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyQuorum::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCastGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCast::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundPreflight::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRequest::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundResolution::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentOrderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RankedBallotRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteBallotFactory::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoterTokenSecret::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingGroupResolver::class)]
+#[UsesClass(VoteCastParts::class)]
+#[UsesClass(VotingRoundWriter::class)]
+#[UsesClass(RegisterOptions::class)]
 class SubstitutionResolverTest extends TestCase {
 
 	private const MEETING = 'm-audit';

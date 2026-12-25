@@ -23,6 +23,7 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Kernel\Contracts;
+use RuntimeException;
 
 /**
  * Contract of GovernanceBodyQueryService.
@@ -53,7 +54,7 @@ interface GovernanceBodyQueryServiceInterface {
 	 *         `members`: list of {uid, name, role, external, label?, startDate?, endDate?}),
 	 *         or null when there is none for this consumer.
 	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
+	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
 	 */

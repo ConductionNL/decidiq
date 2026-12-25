@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * The papers side of publishing an agenda.
@@ -97,7 +98,7 @@ class AgendaPapers {
 	private function restrictionRows(): iterable {
 		try {
 			$rows = $this->readRestrictions();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new ConfidentialityUnreadableException(
 				message: 'The agenda was not published: the confidential items could not be checked. Try again in a moment.',
 				previous: $e
@@ -249,7 +250,7 @@ class AgendaPapers {
 			}
 
 			$fileService->unpublishFile((string)$ref['agendaItem'], (int)$ref['file']);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: a paper could not be taken offline', ['ref' => $ref, 'exception' => $e->getMessage()]);
 			return 1;
 		}
@@ -267,7 +268,7 @@ class AgendaPapers {
 	private function fileService(): ?object {
 		try {
 			$service = $this->container->get('OCA\OpenRegister\Service\FileService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: FileService unavailable, agenda published without papers', ['exception' => $e->getMessage()]);
 			return null;
 		}

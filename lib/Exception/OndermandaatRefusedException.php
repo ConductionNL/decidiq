@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use RuntimeException;
+
 /**
  * An ondermandaat refused for its parent chain.
  *
  * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
  */
-class OndermandaatRefusedException extends \RuntimeException {
+class OndermandaatRefusedException extends RuntimeException {
 }//end class

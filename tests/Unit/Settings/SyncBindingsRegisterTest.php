@@ -132,8 +132,8 @@ class SyncBindingsRegisterTest extends TestCase {
 	public function testTheExampleObjectsFitTheSchemas(): void {
 		$bindings = $this->seeds(slug: 'external-identifier');
 		$conflicts = $this->seeds(slug: 'sync-conflict');
-		self::assertGreaterThanOrEqual(expected: 2, actual: count($bindings));
-		self::assertGreaterThanOrEqual(expected: 2, actual: count($conflicts));
+		self::assertGreaterThanOrEqual(minimum: 2, actual: count($bindings));
+		self::assertGreaterThanOrEqual(minimum: 2, actual: count($conflicts));
 
 		$objects = json_decode((string)file_get_contents(self::SETTINGS . 'profiles/municipality.json'), true)['x-openregister']['seedData']['objects'];
 		$bindingSlugs = array_column($bindings, 'slug');

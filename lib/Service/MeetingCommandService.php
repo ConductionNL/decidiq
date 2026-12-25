@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\MeetingCommandServiceInterface;
+use Override;
 use RuntimeException;
 use Throwable;
 
@@ -130,7 +131,7 @@ class MeetingCommandService implements MeetingCommandServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-requested-event/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function upsert(array $subject, array $meeting): array {
 		$subject = self::subjectOf(subject: $subject);
 		$fields = self::fieldsOf(meeting: $meeting);
@@ -190,11 +191,7 @@ class MeetingCommandService implements MeetingCommandServiceInterface {
 			'scheduledDate' => self::dateOf(value: ($meeting['scheduledDate'] ?? '')),
 		];
 
-		foreach (self::ALLOWED_ATTRIBUTES as $key) {
-			if (array_key_exists($key, $meeting) === true && $meeting[$key] !== null && $meeting[$key] !== '') {
-				$fields[$key] = $meeting[$key];
-			}
-		}
+		$fields += self::carriedAttributes(meeting: $meeting);
 
 		self::assertListed(value: ($fields['meetingType'] ?? null), allowed: self::MEETING_TYPES, field: 'meetingType');
 		self::assertListed(value: ($fields['meetingMode'] ?? null), allowed: self::MEETING_MODES, field: 'meetingMode');
@@ -202,6 +199,25 @@ class MeetingCommandService implements MeetingCommandServiceInterface {
 		return $fields;
 
 	}//end fieldsOf()
+
+	/**
+	 * The allowed attributes of the command that carry a value.
+	 *
+	 * @param array<string, mixed> $meeting The commanded fields.
+	 *
+	 * @return array<string, mixed> The allowed attributes that are neither null nor empty.
+	 */
+	private static function carriedAttributes(array $meeting): array {
+		$carried = [];
+		foreach (self::ALLOWED_ATTRIBUTES as $key) {
+			if (array_key_exists($key, $meeting) === true && $meeting[$key] !== null && $meeting[$key] !== '') {
+				$carried[$key] = $meeting[$key];
+			}
+		}
+
+		return $carried;
+
+	}//end carriedAttributes()
 
 	/**
 	 * The start as an ISO-8601 moment, refused when it is no date.

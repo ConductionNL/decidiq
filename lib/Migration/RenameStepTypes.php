@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -114,7 +115,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
-	#[\Override]
+	#[Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -127,7 +128,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Rename the Decidiq swearing-in onboarding step to installation';
 
@@ -144,7 +145,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/plain-words-for-groups-and-the-installation-step/spec.md#requirement-stored-steps-follow-the-renamed-value
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->info('OpenRegister unavailable — nothing to migrate.');
@@ -213,20 +214,8 @@ class RenameStepTypes implements IRepairStep {
 				continue;
 			}
 
-			$changed = false;
-			foreach ($steps as $index => $step) {
-				if (is_array($step) === false) {
-					continue;
-				}
-
-				$type = (string)($step['stepType'] ?? '');
-				if (isset(self::RENAMES[$type]) === true) {
-					$steps[$index]['stepType'] = self::RENAMES[$type];
-					$changed                   = true;
-				}
-			}
-
-			if ($changed === false) {
+			$steps = $this->renamedSteps(steps: $steps);
+			if ($steps === null) {
 				continue;
 			}
 
@@ -257,4 +246,28 @@ class RenameStepTypes implements IRepairStep {
 		return $rewritten;
 
 	}//end rewriteSchema()
+
+	/**
+	 * The steps with every legacy step type renamed.
+	 *
+	 * @param array<mixed> $steps The step rows of one record.
+	 *
+	 * @return array<mixed>|null The renamed steps, or null when nothing changed.
+	 */
+	private function renamedSteps(array $steps): ?array {
+		$changed = false;
+		foreach ($steps as $index => $step) {
+			$type = (string)($step['stepType'] ?? '');
+			if (isset(self::RENAMES[$type]) === true) {
+				$steps[$index]['stepType'] = self::RENAMES[$type];
+				$changed                   = true;
+			}
+		}
+
+		if ($changed === false) {
+			return null;
+		}
+
+		return $steps;
+	}//end renamedSteps()
 }//end class

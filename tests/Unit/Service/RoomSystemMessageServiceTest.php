@@ -36,6 +36,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,16 +47,15 @@ use RuntimeException;
 /**
  * OpenRegister is an in-memory store behind its contract; the engagement and
  * voting services are the collaborators the change reuses, so their calls are asserted.
- *
- * @covers \OCA\Decidiq\Service\RoomSystemMessageService
- * @covers \OCA\Decidiq\Service\RoomSystemRefusal
- * @covers \OCA\Decidiq\Listener\RoomSystemMessageListener
- * @uses   \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses \OCA\Decidiq\Service\ListenerSchemaResolver
- * @uses \OCA\Decidiq\Service\ObjectRows
- * @uses \OCA\Decidiq\Service\VoteCast
  */
+#[CoversClass(\OCA\Decidiq\Service\RoomSystemMessageService::class)]
+#[CoversClass(\OCA\Decidiq\Service\RoomSystemRefusal::class)]
+#[CoversClass(\OCA\Decidiq\Listener\RoomSystemMessageListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRows::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCast::class)]
 final class RoomSystemMessageServiceTest extends TestCase {
 
 	/**
@@ -504,4 +505,26 @@ final class RoomSystemMessageServiceTest extends TestCase {
 
 		self::assertArrayNotHasKey('msg-1', ($this->store['room-system-message'] ?? []));
 	}//end testTheListenerLogsAMessageItCannotApply()
+
+	/**
+	 * The clerk links seat 27 to P. Jansen and applies the rejected message
+	 * again: the vote is cast for P. Jansen and the message reads applied
+	 * (room-system-link, "The clerk fixes an unlinked seat").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/room-system-link/spec.md
+	 */
+	public function testLinkingTheSeatLetsTheRejectedVoteApplyAgain(): void {
+		$this->votes->expects(self::once())->method('castVote')->willReturn(['id' => '']);
+
+		$first = $this->service()->apply($this->deskVote(id: 'm27', seat: '27'));
+		self::assertSame(['rejected', 'Seat 27 is not linked to a member'], [$first['status'], $first['rejectReason']]);
+
+		$this->store['participant']['p-jansen'] = ['displayName' => 'P. Jansen', 'roomSeat' => '27', 'governanceBody' => 'raad'];
+		$again = $this->service()->applyById('m27');
+
+		self::assertSame(['applied', null, 'p-jansen'], [$again['status'], $again['rejectReason'], $again['participant']]);
+		self::assertSame('applied', $this->store['room-system-message']['m27']['status']);
+	}//end testLinkingTheSeatLetsTheRejectedVoteApplyAgain()
 }//end class

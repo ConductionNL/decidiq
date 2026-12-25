@@ -15,6 +15,7 @@ The app SHALL NOT declare a second schema keyed on a fixed role enum for the sam
 
 - **WHEN** an organisation sets a term length for its chair
 - **THEN** it is recorded on the chair position, not on a separate rule
+@e2e exclude a register declaration with no screen; proven by tests/Unit/Settings/PlainWordsCycleAndTermRegisterTest.php (testTheTermLengthIsRecordedOnThePosition: termDurationMonths and maxConsecutiveTerms on position-type, no reference to termijn-regeling) (phpunit)
 
 ### Requirement: Term rules are carried across
 
@@ -28,11 +29,13 @@ A rule naming no body SHALL be skipped, because a position belonging to no body 
 
 - **WHEN** the repair step runs on an instance holding term rules
 - **THEN** each is a position type carrying the same term length and maximum
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateTermRulesToPositionTypesTest.php (testATermRuleBecomesANamedPosition: termDurationMonths 48 and maxConsecutivePeriods 2 become a position type with termDurationMonths 48 and maxConsecutiveTerms 2) (phpunit)
 
 #### Scenario: Running twice changes nothing
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional position type is created
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateTermRulesToPositionTypesTest.php (testASecondRunCopiesNothing) (phpunit)
 
 ### Requirement: The projection is not promoted to source data
 
@@ -42,10 +45,14 @@ Both were a projection whose generator was never written, and `position-hold` re
 
 #### Scenario: No position hold is invented
 
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateTermRulesToPositionTypesTest.php (testNoPositionHoldIsInventedFromTheProjection) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding seeded rooster rows
 - **THEN** no position hold is created from them
 
 #### Scenario: The old rows remain readable
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheRetiredSlugsStillHoldTheirRows with data set retire-the-unbuilt-rooster) (phpunit)
 
 - **WHEN** the change is applied
 - **THEN** every rooster row is still readable under its original schema

@@ -83,7 +83,11 @@ final class OnboardingControllerStepTest extends TestCase {
 		$this->request      = $this->createMock(IRequest::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->scopeGuard   = $this->createMock(GovernanceScopeGuardInterface::class);
-		$this->checklist    = $this->createMock(OnboardingChecklistService::class);
+		// bodyOf stays real: it only reads the record's body field.
+		$this->checklist = $this->getMockBuilder(OnboardingChecklistService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['record', 'completeStep'])
+			->getMock();
 
 	}//end setUp()
 

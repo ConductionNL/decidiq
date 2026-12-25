@@ -24,6 +24,7 @@ namespace OCA\Decidiq\Migration;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -80,7 +81,7 @@ class AgendaItemTypeResolver {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
-	#[\Override]
+	#[Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 

@@ -59,6 +59,7 @@ use OCA\OpenRegister\Service\Integration\LeafAvailability;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafIdentity;
 use OCA\OpenRegister\Service\Integration\LeafRendering;
+use Override;
 
 /**
  * Contributes the `decidesk-decisions` render leaf to OpenRegister's catalogue.
@@ -149,7 +150,7 @@ class RegisterDecisionsLeafListener extends AbstractRenderLeafListener {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
 	 */
-	#[\Override]
+	#[Override]
 	protected function descriptor(array $optional): LeafDescriptor {
 		// The optional half is UNPACKED FIRST into the rendering value object,
 		// and every agreed field stays a written-out named argument, for two

@@ -91,19 +91,35 @@ class AgendaAccessibilityCheck {
 
 		$documents = [];
 		foreach ($this->documentSources(meetingId: $publication['meetingId'], items: $publication['items']) as [$sourceId, $schema]) {
-			foreach ((array)$this->files->fileService()->getFiles($sourceId) as $node) {
-				$documents[] = [
-					'fileId' => (int)$node->getId(),
-					'fileName' => (string)$node->getName(),
-					'sourceObject' => $sourceId,
-					'sourceSchema' => $schema,
-					'governanceBody' => $body,
-				];
-			}
+			$documents = [...$documents, ...$this->documentsOf(sourceId: $sourceId, schema: $schema, body: $body)];
 		}
 
 		return $documents;
 	}//end agendaDocuments()
+
+	/**
+	 * The documents stored under one source object.
+	 *
+	 * @param mixed       $sourceId The source object id.
+	 * @param mixed       $schema   The source schema.
+	 * @param string|null $body     The governance body, when known.
+	 *
+	 * @return array<int, array<string, mixed>> One entry per file.
+	 */
+	private function documentsOf(mixed $sourceId, mixed $schema, ?string $body): array {
+		$documents = [];
+		foreach ((array)$this->files->fileService()->getFiles($sourceId) as $node) {
+			$documents[] = [
+				'fileId' => (int)$node->getId(),
+				'fileName' => (string)$node->getName(),
+				'sourceObject' => $sourceId,
+				'sourceSchema' => $schema,
+				'governanceBody' => $body,
+			];
+		}
+
+		return $documents;
+	}//end documentsOf()
 
 	/**
 	 * The meeting and each of its agenda items, as `[id, schema]` pairs whose files are published.

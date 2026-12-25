@@ -79,6 +79,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -128,7 +129,7 @@ class MigrateUserPreferences implements IRepairStep {
 	 *       oc_preferences rows between app-id namespaces and adds no behaviour
 	 *       of its own.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq per-user preferences from the decidesk app id';
 	}//end getName()
@@ -145,7 +146,7 @@ class MigrateUserPreferences implements IRepairStep {
 	 *       of its own. The preferences it preserves are specified where they
 	 *       are read — openspec/specs/user-settings/spec.md.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$counts = ['migrated' => 0, 'present' => 0];
 

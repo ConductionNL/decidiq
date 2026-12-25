@@ -37,7 +37,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Tells the official about an assigned question and the member about its answer.
@@ -84,7 +86,7 @@ class TechnicalQuestionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/motion-management/spec.md#requirement-req-mtq-001-technical-questions-go-to-an-official-with-a-deadline
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -107,8 +109,12 @@ class TechnicalQuestionListener implements IEventListener {
 			$question = trim((string)($fields['question'] ?? ($row['title'] ?? '')));
 
 			$this->tellAssignee(fields: $fields, oldFields: $oldFields, question: $question, link: $link);
-			$this->tellAsker(fields: $fields, oldFields: $oldFields, asker: (string)($entity->getOwner() ?? ''), question: $question, link: $link);
-		} catch (\Throwable $e) {
+			$this->tellAsker(
+			fields: $fields,
+			oldFields: $oldFields,
+			item: ['asker' => (string)($entity->getOwner() ?? ''), 'question' => $question, 'link' => $link]
+		);
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: technical question notice failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end handle()
@@ -143,13 +149,12 @@ class TechnicalQuestionListener implements IEventListener {
 	 *
 	 * @param array<string, mixed> $fields    The new type field values.
 	 * @param array<string, mixed> $oldFields The previous type field values.
-	 * @param string               $asker     The item's owner.
-	 * @param string               $question  The question text.
-	 * @param string               $link      The agenda item link.
+	 * @param array<string, string> $item      The agenda item's `asker` (its owner), `question` text and `link`.
 	 *
 	 * @return void
 	 */
-	private function tellAsker(array $fields, array $oldFields, string $asker, string $question, string $link): void {
+	private function tellAsker(array $fields, array $oldFields, array $item): void {
+		['asker' => $asker, 'question' => $question, 'link' => $link] = $item;
 		$answer = trim((string)($fields['answer'] ?? ''));
 		if ($answer === '' || $asker === '' || trim((string)($oldFields['answer'] ?? '')) !== '') {
 			return;

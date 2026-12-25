@@ -46,7 +46,9 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Invites a guest from outside to an ad hoc meeting.
@@ -103,7 +105,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 	 */
-	#[\Override]
+	#[Override]
 	public function requireOrganiserOf(string $meetingId, string $userId): array {
 		$meeting = $this->loadMeeting(meetingId: $meetingId);
 		if ($userId === '' || ($this->isOwner(meeting: $meeting, userId: $userId) === false && $this->isAdministrator(userId: $userId) === false)) {
@@ -127,10 +129,41 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 	 */
-	#[\Override]
+	#[Override]
 	public function invite(string $meetingId, string $name, string $email, string $userId): array {
 		$meeting = $this->requireOrganiserOf(meetingId: $meetingId, userId: $userId);
 
+		$email = $this->guestEmail(meeting: $meeting, email: $email);
+
+		$name = trim($name);
+		if ($name === '') {
+			$name = $email;
+		}
+
+		$link = $this->papersLink(meetingId: $meetingId);
+
+		$enrolled = $this->enrolGuest(meetingId: $meetingId, guest: ['name' => $name, 'email' => $email]);
+
+		$mailed = $this->sendInvitation(meeting: $meeting, meetingId: $meetingId, guest: ['email' => $email, 'name' => $name, 'link' => $link]);
+
+		return [
+			'participant' => $enrolled['participant'],
+			'attendance' => $enrolled['attendance'],
+			'mailed' => $mailed,
+		];
+	}//end invite()
+
+	/**
+	 * The guest's trimmed email, after refusing a body meeting or an invalid address.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 * @param string               $email   The email address as entered
+	 *
+	 * @return string The trimmed, valid email address
+	 *
+	 * @throws GuestInvitationRefusedException 422 for a body meeting or an invalid address
+	 */
+	private function guestEmail(array $meeting, string $email): string {
 		if (trim((string)($meeting['governanceBody'] ?? '')) !== '') {
 			throw new GuestInvitationRefusedException(
 				message: $this->l10n->t('Guests can only be invited to a meeting without a governing body.'),
@@ -143,15 +176,21 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			throw new GuestInvitationRefusedException(message: $this->l10n->t('Enter a valid email address.'), status: 422);
 		}
 
-		$name = trim($name);
-		if ($name === '') {
-			$name = $email;
-		}
+		return $email;
 
-		$link = $this->papersLink(meetingId: $meetingId);
+	}//end guestEmail()
 
+	/**
+	 * Store the guest as a participant and record their attendance of the meeting.
+	 *
+	 * @param string                             $meetingId The meeting UUID
+	 * @param array{name: string, email: string} $guest     The guest's name and email
+	 *
+	 * @return array{participant: string, attendance: string} The stored ids
+	 */
+	private function enrolGuest(string $meetingId, array $guest): array {
 		$participant = $this->objectService->saveObject(
-			object: ['displayName' => $name, 'role' => 'guest', 'email' => $email],
+			object: ['displayName' => $guest['name'], 'role' => 'guest', 'email' => $guest['email']],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participant'))
 		);
 		$participantId = $this->idOf(entity: $participant);
@@ -161,14 +200,12 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting-attendance'))
 		);
 
-		$mailed = $this->sendInvitation(meeting: $meeting, meetingId: $meetingId, email: $email, name: $name, link: $link);
-
 		return [
 			'participant' => $participantId,
 			'attendance' => $this->idOf(entity: $attendance),
-			'mailed' => $mailed,
 		];
-	}//end invite()
+
+	}//end enrolGuest()
 
 	/**
 	 * The invitation text: the meeting, when and where, the agenda and the link.
@@ -226,7 +263,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	private function loadMeeting(string $meetingId): array {
 		try {
 			$entity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$entity = null;
 		}
 
@@ -292,7 +329,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			if ($folder !== null) {
 				$link = $this->fileService->createShareLink($folder->getPath(), self::PUBLIC_LINK, self::READ_ONLY);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: sharing the meeting papers failed', ['meetingId' => $meetingId, 'error' => $e->getMessage()]);
 			$link = '';
 		}
@@ -313,13 +350,12 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @param array<string, mixed> $meeting   The meeting
 	 * @param string               $meetingId The meeting id
-	 * @param string               $email     The guest's email
-	 * @param string               $name      The guest's name
-	 * @param string               $link      The link to the papers
+	 * @param array<string, string> $guest    The guest's `email` and `name`, and the `link` to the papers
 	 *
 	 * @return bool Whether the mail was sent
 	 */
-	private function sendInvitation(array $meeting, string $meetingId, string $email, string $name, string $link): bool {
+	private function sendInvitation(array $meeting, string $meetingId, array $guest): bool {
+		['email' => $email, 'name' => $name, 'link' => $link] = $guest;
 		try {
 			$message = $this->mailer->createMessage();
 			$message->setTo([$email => $name]);
@@ -329,7 +365,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			);
 			$this->mailer->send($message);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: guest invitation mail failed', ['meetingId' => $meetingId, 'error' => $e->getMessage()]);
 			return false;
 		}
@@ -347,25 +383,51 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 			$rows = $this->objectService->findAll(
 				config: ['filters' => ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $meetingId], 'limit' => 200]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return [];
 		}
 
-		$items = [];
-		foreach (($rows['results'] ?? $rows) as $row) {
-			$item = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$item = (array)$row->jsonSerialize();
-			}
-
-			if (is_array($item) === true && trim((string)($item['title'] ?? '')) !== '' && ($item['parentItem'] ?? null) === null) {
-				$items[] = $item;
-			}
-		}
+		$items = array_values(array_filter(array_map(self::titledTopLevelItem(...), ($rows['results'] ?? $rows))));
 
 		usort($items, fn (array $a, array $b): int => ((int)($a['orderNumber'] ?? 0) <=> (int)($b['orderNumber'] ?? 0)));
 		return array_map(fn (array $item): string => (string)$item['title'], $items);
 	}//end agendaTitles()
+
+	/**
+	 * An agenda item row as an array when it has a title and no parent item, else null.
+	 *
+	 * @param mixed $row An entity or an array.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function titledTopLevelItem(mixed $row): ?array {
+		$item = self::rowData(row: $row);
+		if (is_array($item) === false || trim((string)($item['title'] ?? '')) === '') {
+			return null;
+		}
+
+		if (($item['parentItem'] ?? null) !== null) {
+			return null;
+		}
+
+		return $item;
+	}//end titledTopLevelItem()
+
+	/**
+	 * A row's data: an entity serialised to an array, anything else as given.
+	 *
+	 * @param mixed $row An entity or an array.
+	 *
+	 * @return mixed
+	 */
+	private static function rowData(mixed $row): mixed {
+		$serialisable = (is_object($row) === true && method_exists($row, 'jsonSerialize') === true);
+		if ($serialisable === false) {
+			return $row;
+		}
+
+		return (array)$row->jsonSerialize();
+	}//end rowData()
 
 	/**
 	 * A stored date-time in the reader's words, or '' when absent.
@@ -381,7 +443,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 
 		try {
 			return (string)$this->l10n->l('datetime', new DateTimeImmutable($value));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return $value;
 		}
 	}//end formatDate()

@@ -37,6 +37,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\MemberCompetenceServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Competence writes behind the guard.
@@ -85,7 +86,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
-	#[\Override]
+	#[Override]
 	public function saveCompetence(array $data, ?string $id): array {
 		$competence = [];
 		if ($id !== null) {
@@ -122,7 +123,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
-	#[\Override]
+	#[Override]
 	public function record(array $data, ?string $id): array {
 		$held = [];
 		if ($id !== null) {
@@ -133,11 +134,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 		[$bodyId, $holderUser] = $this->seat(held: $held);
 		$this->guard->requireRecorder(userId: $this->uid(), bodyId: $bodyId, holderUser: $holderUser);
 
-		$level = (string)($data['level'] ?? ($held['level'] ?? ''));
-		if (in_array($level, self::LEVELS, true) === false) {
-			throw new CompetenceRefusedException(message: 'The level is basic, experienced or expert.');
-		}
-
+		$level = $this->levelFor(data: $data, held: $held);
 		if (($held['level'] ?? $level) !== $level) {
 			unset($held['confirmedBy'], $held['confirmedAt']);
 		}
@@ -151,6 +148,25 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	}//end record()
 
 	/**
+	 * The level to record: the one asked for, else the one already held.
+	 *
+	 * @param array<string, mixed> $data The submitted data.
+	 * @param array<string, mixed> $held The competence as held now.
+	 *
+	 * @return string The level.
+	 *
+	 * @throws CompetenceRefusedException When the level is not one of the known levels.
+	 */
+	private function levelFor(array $data, array $held): string {
+		$level = (string)($data['level'] ?? ($held['level'] ?? ''));
+		if (in_array($level, self::LEVELS, true) === false) {
+			throw new CompetenceRefusedException(message: 'The level is basic, experienced or expert.');
+		}
+
+		return $level;
+	}//end levelFor()
+
+	/**
 	 * Confirm a member competence as the signed-in signatory.
 	 *
 	 * @param string $id The member competence
@@ -162,7 +178,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
-	#[\Override]
+	#[Override]
 	public function confirm(string $id): array {
 		$held = $this->existing(schema: 'member-competence', id: $id);
 		[$bodyId, $holderUser] = $this->seat(held: $held);
@@ -216,15 +232,8 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 			throw new CompetenceRefusedException(message: 'A competence needs a name.');
 		}
 
-		foreach (['requiredHolders', 'order'] as $field) {
-			if (isset($competence[$field]) === true && is_numeric($competence[$field]) === true) {
-				$competence[$field] = (int)$competence[$field];
-			}
-		}
-
-		if (isset($competence['requiredHolders']) === true && (is_int($competence['requiredHolders']) === false || $competence['requiredHolders'] < 1)) {
-			throw new CompetenceRefusedException(message: 'A competence needs at least one required holder.');
-		}
+		$competence = $this->withIntegerFields(competence: $competence);
+		$this->assertHolders(competence: $competence);
 
 		if (isset($competence['active']) === true) {
 			$competence['active'] = filter_var($competence['active'], FILTER_VALIDATE_BOOL);
@@ -232,6 +241,38 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 
 		return $competence;
 	}//end checkedCompetence()
+
+	/**
+	 * A competence with its numeric holder count and order as integers.
+	 *
+	 * @param array<string, mixed> $competence The competence to write
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withIntegerFields(array $competence): array {
+		foreach (['requiredHolders', 'order'] as $field) {
+			if (isset($competence[$field]) === true && is_numeric($competence[$field]) === true) {
+				$competence[$field] = (int)$competence[$field];
+			}
+		}
+
+		return $competence;
+	}//end withIntegerFields()
+
+	/**
+	 * Refuse a competence that states fewer than one required holder.
+	 *
+	 * @param array<string, mixed> $competence The competence to write
+	 *
+	 * @return void
+	 *
+	 * @throws CompetenceRefusedException When it states fewer than one required holder
+	 */
+	private function assertHolders(array $competence): void {
+		if (isset($competence['requiredHolders']) === true && (is_int($competence['requiredHolders']) === false || $competence['requiredHolders'] < 1)) {
+			throw new CompetenceRefusedException(message: 'A competence needs at least one required holder.');
+		}
+	}//end assertHolders()
 
 	/**
 	 * The signed-in account.

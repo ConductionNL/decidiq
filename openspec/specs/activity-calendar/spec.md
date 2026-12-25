@@ -48,6 +48,7 @@ the visible grid, with the chosen filters, and SHALL NOT fetch a fixed first
 page of all meetings.
 
 #### Scenario: A register with many meetings shows the right month
+@e2e exclude the request the calendar sends, not a page state; proven by tests/vitest/meetingCalendarLoad.spec.js (covers the six-week grid around April 2026 and nothing else; sends a scheduledDate range and no cap of 500 over all time; no longer loads 500 meetings of all time) (vitest)
 
 - GIVEN 600 meetings over three years, 12 of them in April
 - WHEN the clerk opens April
@@ -119,3 +120,4 @@ The `publicCalendar` collection SHALL declare `valueLabels` for `meetingType` an
 - GIVEN the same meeting
 - WHEN a reader without a Dutch catalogue opens the calendar
 - THEN the column reads "Regular meeting"
+- @e2e exclude declaration contract; covered by PHPUnit `PortalContributionProviderTest::testTheCouncilCalendarNamesTheMeetingTypeInTheReadersLanguage` (without a Dutch catalogue the regular meeting type reads "Regular meeting")

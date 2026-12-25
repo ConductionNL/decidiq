@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\BackgroundJob\ConvertPaperToPdfJob;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
@@ -34,6 +35,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\BackgroundJob\IJobList;
 use OCP\IL10N;
 use OCP\IRequest;
+use Throwable;
 
 /**
  * POST /api/papers/{schema}/{objectId}/{fileId}/convert queues a new
@@ -44,6 +46,8 @@ use OCP\IRequest;
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
  */
 class PaperConversionController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -65,17 +69,6 @@ class PaperConversionController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Queue a new conversion of one paper.
@@ -143,7 +136,7 @@ class PaperConversionController extends Controller {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return new JSONResponse(['message' => $this->translate(text: 'The papers of this page could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 

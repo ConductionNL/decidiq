@@ -34,13 +34,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
+use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
@@ -57,6 +54,8 @@ use Throwable;
  * @spec openspec/specs/voting-system/spec.md
  */
 class VotingRoundCloser {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Constructor for the VotingRoundCloser.
 	 *
@@ -82,18 +81,6 @@ class VotingRoundCloser {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Close a VotingRound, optionally anonymising vote values.
@@ -161,8 +148,8 @@ class VotingRoundCloser {
 			throw new RuntimeException("Casting vote refused: value must be 'for' or 'against'");
 		}
 
-		$objectService = $this->objectService();
-		$round = $this->findRound(votingRoundId: $votingRoundId);
+		$objectService = $this->objectService;
+		$round = $this->findObject(objectId: $votingRoundId, schema: 'voting-round');
 		if ($round === null) {
 			throw new RuntimeException('Voting round not found.');
 		}
@@ -174,7 +161,7 @@ class VotingRoundCloser {
 		$round['chairCastingVote'] = $chairCasting;
 		$objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -190,7 +177,7 @@ class VotingRoundCloser {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function markClosed(string $votingRoundId): ?array {
-		$round = $this->findRound(votingRoundId: $votingRoundId);
+		$round = $this->findObject(objectId: $votingRoundId, schema: 'voting-round');
 		if ($round === null) {
 			return null;
 		}
@@ -199,10 +186,10 @@ class VotingRoundCloser {
 		// not mean closed: closing early stamps the actual moment (#1379).
 		$closedAt = (string)($round['closedAt'] ?? '');
 		if ($closedAt === '' || strtotime($closedAt) > time()) {
-			$round['closedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-			$this->objectService()->saveObject(
+			$round['closedAt'] = date(DATE_ATOM);
+			$this->objectService->saveObject(
 				object: $round,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+				options: (new RegisterOptions())->save(schema: 'voting-round'),
 				_rbac: false
 			);
 		}
@@ -347,44 +334,18 @@ class VotingRoundCloser {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function resolveDecisionStage(array $round, string $result, string $votingRoundId): void {
-		$outcome = match ($result) {
-			'adopted' => 'adopted',
-			'rejected', 'tied' => 'rejected',
-			default => null,
-		};
-
-		$stageId = $this->stageIdOf(round: $round);
+		$outcome = self::stageOutcomeOf(result: $result);
+		$stageId = (new ObjectRef())->uuidOrNull(value: ($round['decisionStage'] ?? null));
 		if ($stageId === null || $outcome === null) {
 			return;
 		}
 
+		$ctx = ['votingRoundId' => $votingRoundId, 'stageId' => $stageId, 'outcome' => $outcome];
 		try {
-			$stage = $this->findObject(objectId: $stageId, schema: 'decision-stage');
-			if ($stage === null) {
-				return;
+			$stage = $this->activeStage(ctx: $ctx);
+			if ($stage !== null) {
+				$this->decideStage(stage: $stage, ctx: $ctx);
 			}
-
-			if ((string)($stage['status'] ?? '') !== 'active') {
-				$this->logger->info(
-					'Decidiq: round closed on a decision stage that is not active, outcome not recorded',
-					['votingRoundId' => $votingRoundId, 'stageId' => $stageId, 'status' => ($stage['status'] ?? null)]
-				);
-
-				return;
-			}
-
-			$stage['status'] = 'decided';
-			$stage['outcome'] = $outcome;
-			$stage['decidedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-			$this->objectService()->saveObject(
-				object: $stage,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision-stage'))
-			);
-
-			$this->logger->info(
-				'Decidiq: decision stage resolved by its voting round',
-				['votingRoundId' => $votingRoundId, 'stageId' => $stageId, 'outcome' => $outcome]
-			);
 		} catch (Throwable $e) {
 			// Fail soft, exactly as the subject transition does: the round is
 			// closed and its result is recorded, and losing the stage write must
@@ -398,30 +359,66 @@ class VotingRoundCloser {
 	}//end resolveDecisionStage()
 
 	/**
-	 * Pick the DecisionStage this round resolves, if it has one.
+	 * The outcome a round result gives its decision stage, or null for none.
 	 *
-	 * The link is the `decisionStage` property (a UUID, or the expanded object
-	 * when the round was read with the relation extended). A round that resolves
-	 * no stage returns null.
+	 * @param string $result The round's result.
 	 *
-	 * @param array<string,mixed> $round The voting round
-	 *
-	 * @return string|null The stage UUID, or null when the round resolves none.
-	 *
-	 * @spec openspec/specs/decision-methods/spec.md
+	 * @return string|null `adopted`, `rejected`, or null.
 	 */
-	private function stageIdOf(array $round): ?string {
-		$stage = ($round['decisionStage'] ?? null);
-		if (is_array($stage) === true) {
-			$stage = ($stage['id'] ?? ($stage['uuid'] ?? null));
+	private static function stageOutcomeOf(string $result): ?string {
+		return match ($result) {
+			'adopted' => 'adopted',
+			'rejected', 'tied' => 'rejected',
+			default => null,
+		};
+	}//end stageOutcomeOf()
+
+	/**
+	 * The round's decision stage when it is still active; null (logged) when it is not.
+	 *
+	 * @param array{votingRoundId: string, stageId: string, outcome: string} $ctx The round, the stage and the outcome.
+	 *
+	 * @return array<string, mixed>|null The stage.
+	 */
+	private function activeStage(array $ctx): ?array {
+		$stage = $this->findObject(objectId: $ctx['stageId'], schema: 'decision-stage');
+		if ($stage === null) {
+			return null;
 		}
 
-		if (is_string($stage) === false || $stage === '') {
+		if ((string)($stage['status'] ?? '') !== 'active') {
+			$this->logger->info(
+				'Decidiq: round closed on a decision stage that is not active, outcome not recorded',
+				['votingRoundId' => $ctx['votingRoundId'], 'stageId' => $ctx['stageId'], 'status' => ($stage['status'] ?? null)]
+			);
 			return null;
 		}
 
 		return $stage;
-	}//end stageIdOf()
+	}//end activeStage()
+
+	/**
+	 * Record the round's outcome on its decision stage.
+	 *
+	 * @param array<string, mixed>                                           $stage The active stage.
+	 * @param array{votingRoundId: string, stageId: string, outcome: string} $ctx   The round, the stage and the outcome.
+	 *
+	 * @return void
+	 */
+	private function decideStage(array $stage, array $ctx): void {
+		$stage['status']    = 'decided';
+		$stage['outcome']   = $ctx['outcome'];
+		$stage['decidedAt'] = date(DATE_ATOM);
+		$this->objectService->saveObject(
+			object: $stage,
+			options: (new RegisterOptions())->save(schema: 'decision-stage')
+		);
+
+		$this->logger->info(
+			'Decidiq: decision stage resolved by its voting round',
+			['votingRoundId' => $ctx['votingRoundId'], 'stageId' => $ctx['stageId'], 'outcome' => $ctx['outcome']]
+		);
+	}//end decideStage()
 
 	/**
 	 * Pick the motion or amendment the round decides on.
@@ -434,24 +431,46 @@ class VotingRoundCloser {
 	 */
 	private function subjectOf(array $round): ?array {
 		foreach (($round['relations'] ?? []) as $rel) {
-			$relSchema = ($rel['schema'] ?? '');
-			if ($relSchema !== 'motion' && $relSchema !== 'amendment') {
+			if (self::isSubjectRelation(rel: $rel) === false) {
 				continue;
 			}
 
-			$subjectId = ($rel['id'] ?? null);
-			if ($subjectId === null) {
-				return null;
-			}
-
-			return [
-				'type' => $relSchema,
-				'id' => (string)$subjectId,
-			];
+			return self::subjectFrom(rel: $rel);
 		}
 
 		return null;
 	}//end subjectOf()
+
+	/**
+	 * Whether a relation entry points at a motion or an amendment.
+	 *
+	 * @param mixed $rel One relation entry.
+	 *
+	 * @return bool
+	 */
+	private static function isSubjectRelation(mixed $rel): bool {
+		$relSchema = ($rel['schema'] ?? '');
+		return $relSchema === 'motion' || $relSchema === 'amendment';
+	}//end isSubjectRelation()
+
+	/**
+	 * The subject a motion or amendment relation names, or null when it names no id.
+	 *
+	 * @param mixed $rel A motion or amendment relation entry.
+	 *
+	 * @return array{type: string, id: string}|null
+	 */
+	private static function subjectFrom(mixed $rel): ?array {
+		$subjectId = ($rel['id'] ?? null);
+		if ($subjectId === null) {
+			return null;
+		}
+
+		return [
+			'type' => $rel['schema'],
+			'id' => (string)$subjectId,
+		];
+	}//end subjectFrom()
 
 	/**
 	 * Trigger ORI publication, attaching any failure to the round data.
@@ -497,7 +516,7 @@ class VotingRoundCloser {
 	 */
 	private function anonymiseVotes(string $votingRoundId): void {
 		try {
-			$objectService = $this->objectService();
+			$objectService = $this->objectService;
 			$objectService->setRegister('decidiq');
 			$objectService->setSchema('vote');
 			$voteEntities = $this->relationFilter->matching(
@@ -521,7 +540,7 @@ class VotingRoundCloser {
 				// catch below and a secret ballot kept its values.
 				$objectService->saveObject(
 					object: $vote,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'vote')),
+					options: (new RegisterOptions())->save(schema: 'vote'),
 					_rbac: false
 				);
 			}
@@ -598,19 +617,6 @@ class VotingRoundCloser {
 	}//end incorporateAdoptedAmendment()
 
 	/**
-	 * Load a voting round as an array.
-	 *
-	 * @param string $votingRoundId The voting round UUID
-	 *
-	 * @return array<string,mixed>|null The round, or null when absent.
-	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	private function findRound(string $votingRoundId): ?array {
-		return $this->findObject(objectId: $votingRoundId, schema: 'voting-round');
-	}//end findRound()
-
-	/**
 	 * Load any Decidiq object as an array.
 	 *
 	 * @param string $objectId The object UUID
@@ -621,7 +627,7 @@ class VotingRoundCloser {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function findObject(string $objectId, string $schema): ?array {
-		$entity = $this->objectService()->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+		$entity = $this->objectService->find(id: $objectId, options: (new RegisterOptions())->find(schema: $schema));
 		if ($entity === null) {
 			return null;
 		}
@@ -629,14 +635,4 @@ class VotingRoundCloser {
 		return $entity->jsonSerialize();
 	}//end findObject()
 
-	/**
-	 * Resolve OpenRegister ObjectService.
-	 *
-	 * @return object The OpenRegister ObjectService.
-	 *
-	 * @spec openspec/specs/voting-system/spec.md
-	 */
-	private function objectService(): object {
-		return $this->objectService;
-	}//end objectService()
 }//end class

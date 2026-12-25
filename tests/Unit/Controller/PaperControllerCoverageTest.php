@@ -14,7 +14,7 @@
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
-// SPDX-License-Identifier: EUPL-1.2.
+// SPDX-License-Identifier: EUPL-1.2
 
 declare(strict_types=1);
 
@@ -30,15 +30,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A guard refusal, a missing session user and an unreadable object.
- *
- * @covers \OCA\Decidiq\Controller\PaperController
  */
+#[CoversClass(\OCA\Decidiq\Controller\PaperController::class)]
 class PaperControllerCoverageTest extends TestCase {
 
 	/**

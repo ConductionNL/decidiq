@@ -14,6 +14,7 @@ It SHALL use a qualified slug, because schema slugs are global on a shared OpenR
 The app SHALL NOT declare a schema named in one country's word for something every organisation does.
 
 #### Scenario: A works council records a promise from the board
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsCommitmentConfidentialityRegisterTest.php (testAWorksCouncilRecordsAPromiseFromTheBoard: the promise fits governance-commitment and toezegging is inactive) (phpunit)
 
 - **WHEN** a director promises the works council a figure at a meeting
 - **THEN** it is a commitment, and no Dutch-named schema is involved
@@ -25,6 +26,7 @@ The app SHALL NOT declare a schema named in one country's word for something eve
 A reference on an ALREADY RETIRED schema need not be repointed.
 
 #### Scenario: A letter still resolves the commitment it settles
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsCommitmentConfidentialityRegisterTest.php (testALetterStillResolvesTheCommitmentItSettles: settledCommitment and originCommitment reference governance-commitment, a live schema) (phpunit)
 
 - **WHEN** a letter naming a settled commitment is read
 - **THEN** its reference resolves to a live schema
@@ -37,10 +39,13 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 #### Scenario: Rows survive the rename
 
+@e2e exclude a repair step, not a page; proven by tests/Unit/Migration/MigrateCommitmentsTest.php (testTheValuesSurviveAndReferencesAreResolved) (phpunit)
+
 - **WHEN** the repair step runs on an instance holding commitments
 - **THEN** each is readable under the new schema with the same values
 
 #### Scenario: Running twice changes nothing
+@e2e exclude a repair step with no screen; proven by tests/Unit/Migration/MigrateCommitmentsTest.php (testASecondRunCopiesNothing: a row already carried across, keyed on the declared migratedFromObject, is not copied again) (phpunit)
 
 - **WHEN** the repair step runs a second time
 - **THEN** no additional commitment is created
@@ -50,6 +55,8 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 `Toezegging` SHALL remain declared with `active: false` and `hardDelete: false`.
 
 #### Scenario: The old schema still holds its rows
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/SupersededSchemasKeptRegisterTest.php (testTheSupersededSchemasStillHoldTheirRows with data set commitment-in-plain-words: declared, inactive, never hard-deleted) (phpunit)
 
 - **WHEN** the change is applied
 - **THEN** every source row is still readable under its original schema

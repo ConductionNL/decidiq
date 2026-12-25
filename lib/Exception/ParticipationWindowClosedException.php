@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use RuntimeException;
+
 /**
  * A participation action outside its window. ParticipationResponder answers it
  * with HTTP 400, as the p3-citizen-participation scenarios require.
@@ -40,5 +42,5 @@ namespace OCA\Decidiq\Exception;
  *
  * @spec openspec/specs/p3-citizen-participation/spec.md
  */
-class ParticipationWindowClosedException extends \RuntimeException {
+class ParticipationWindowClosedException extends RuntimeException {
 }//end class

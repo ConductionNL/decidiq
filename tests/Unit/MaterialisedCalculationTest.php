@@ -34,13 +34,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Asserts every materialised calculation can actually be stored and read.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class MaterialisedCalculationTest extends TestCase {
 
 	/**
@@ -349,7 +349,7 @@ class MaterialisedCalculationTest extends TestCase {
 		}
 
 		$this->assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $checked,
 			message: 'no aggregate-reference target was checked; the sweep would assert nothing'
 		);

@@ -27,6 +27,7 @@ namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ProxyVoteServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,6 +44,7 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-2
  */
 class ProxyVoteController extends Controller {
+	use TranslatesText;
 	use GovernanceControllerTrait;
 
 	/**
@@ -63,17 +65,6 @@ class ProxyVoteController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve the caller's UID for the authorization guard: null when the
@@ -138,29 +129,47 @@ class ProxyVoteController extends Controller {
 			);
 		}
 
-		$callerUid = $this->resolveCallerUid();
-		if ($callerUid !== null
-			&& $this->proxyService->isAuthorizedToList(meetingId: $meetingId, callerUid: $callerUid) === false
-		) {
+		if ($this->mayList(meetingId: $meetingId) === false) {
 			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
-		$status = (string)$this->request->getParam('status', '');
-		$statusFilter = null;
-		if ($status !== '') {
-			$statusFilter = $status;
-		}
+		$result = $this->proxyService->forMeeting($meetingId, $this->statusFilter());
 
-		$result = $this->proxyService->forMeeting($meetingId, $statusFilter);
-
-		return new JSONResponse(
-			[
-				'results' => $result['proxies'],
-				'total' => $result['count'],
-			]
-		);
+		return new JSONResponse(['results' => $result['proxies'], 'total' => $result['count']]);
 
 	}//end index()
+
+	/**
+	 * Whether the caller may list the meeting's proxies; a caller without a uid is not checked here.
+	 *
+	 * @param string $meetingId The meeting UUID
+	 *
+	 * @return bool
+	 */
+	private function mayList(string $meetingId): bool {
+		$callerUid = $this->resolveCallerUid();
+		if ($callerUid === null) {
+			return true;
+		}
+
+		return $this->proxyService->isAuthorizedToList(meetingId: $meetingId, callerUid: $callerUid);
+
+	}//end mayList()
+
+	/**
+	 * The requested status filter, or null when none was asked for.
+	 *
+	 * @return string|null
+	 */
+	private function statusFilter(): ?string {
+		$status = (string)$this->request->getParam('status', '');
+		if ($status === '') {
+			return null;
+		}
+
+		return $status;
+
+	}//end statusFilter()
 
 	/**
 	 * Suspend a proxy.

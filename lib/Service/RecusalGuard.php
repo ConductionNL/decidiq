@@ -32,6 +32,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use RuntimeException;
+use Throwable;
 
 /**
  * Refuses a ballot from a member recused on the matter being voted on.
@@ -85,14 +86,28 @@ class RecusalGuard {
 
 		foreach ($this->memberKeys(participantId: $participantId) as $memberKey) {
 			foreach ($subjects as $subjectId) {
-				$conflict = $this->readConflict(memberKey: $memberKey, subjectId: $subjectId);
-				if ($conflict !== null && in_array(($conflict['actionTaken'] ?? ''), self::RECUSALS, true) === true) {
-					throw new RuntimeException($this->refusal(conflict: $conflict));
-				}
+				$this->assertSubjectNotRecused(memberKey: $memberKey, subjectId: $subjectId);
 			}
 		}
 
 	}//end assertNotRecused()
+
+	/**
+	 * Refuse when the member has a recusing declaration on the subject.
+	 *
+	 * @param string $memberKey The Membership or Participant id
+	 * @param string $subjectId The motion, amendment or agenda item id
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the member is recused.
+	 */
+	private function assertSubjectNotRecused(string $memberKey, string $subjectId): void {
+		$conflict = $this->readConflict(memberKey: $memberKey, subjectId: $subjectId);
+		if ($conflict !== null && in_array(($conflict['actionTaken'] ?? ''), self::RECUSALS, true) === true) {
+			throw new RuntimeException($this->refusal(conflict: $conflict));
+		}
+	}//end assertSubjectNotRecused()
 
 	/**
 	 * Read the member's active declaration on one subject. A read that fails
@@ -109,7 +124,7 @@ class RecusalGuard {
 	private function readConflict(string $memberKey, string $subjectId): ?array {
 		try {
 			return $this->conflicts->getActiveConflicts($memberKey, $subjectId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new RuntimeException(
 				'Your vote could not be checked against the declared conflicts of interest. Try again in a moment.',
 				0,
@@ -204,15 +219,27 @@ class RecusalGuard {
 			$subjects[] = $agendaItem;
 		}
 
-		if ($followParent === false) {
+		if ($followParent === true) {
+			$this->addParent(decision: $decision, subjects: $subjects);
+		}
+	}//end addDecision()
+
+	/**
+	 * Add the amendment's parent motion, once, when it has one.
+	 *
+	 * @param array<string, mixed> $decision The amendment
+	 * @param array<int, string>   $subjects The list to add to
+	 *
+	 * @return void
+	 */
+	private function addParent(array $decision, array &$subjects): void {
+		$parent = ($this->amendmentOrder->resolveParentMotionId(amendment: $decision) ?? '');
+		if ($parent === '' || in_array($parent, $subjects, true) === true) {
 			return;
 		}
 
-		$parent = ($this->amendmentOrder->resolveParentMotionId(amendment: $decision) ?? '');
-		if ($parent !== '' && in_array($parent, $subjects, true) === false) {
-			$this->addDecision(decisionId: $parent, subjects: $subjects, followParent: false);
-		}
-	}//end addDecision()
+		$this->addDecision(decisionId: $parent, subjects: $subjects, followParent: false);
+	}//end addParent()
 
 	/**
 	 * Load a decision as an array, or null when it does not exist.

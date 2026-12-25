@@ -38,6 +38,7 @@ The app SHALL visually preselect the currently leading vote option (Voor/Tegen/O
 - **THEN** all three tiles are rendered in neutral style with no preselection; a subtle "Gelijkstand" label appears below the counts
 
 #### Scenario: Preselection does not reveal individual vote identity
+@e2e exclude a payload contract of the public projection endpoint, not a page; proven by tests/Unit/Service/VotingRoundProjectionTest.php (testThePreselectionRevealsNoVoterIdentity: the state is an allow-list of aggregate fields, a new vote changes only its count, and no participant name, uid or single vote appears) (phpunit)
 - **GIVEN** a projection view with Voor: 18 and preselection active
 - **WHEN** a new vote is added changing the tally
 - **THEN** only aggregate counts and the new preselection state are updated — no Participant name, UID, or individual vote value is transmitted to or rendered on the projection view
@@ -48,11 +49,17 @@ The app SHALL visually preselect the currently leading vote option (Voor/Tegen/O
 The app SHALL provide a `GET /api/voting-rounds/{id}/public-state` endpoint annotated `#[PublicPage]` that returns aggregate vote counts and the preselection flag. It SHALL NOT return individual Vote objects, Participant identifiers, or `Vote.value` fields.
 
 #### Scenario: Public state endpoint returns correct payload
+
+@e2e exclude a public JSON endpoint, not the projector page; proven by tests/Unit/Controller/ProjectionControllerTest.php (testPublicStateReturns200WithAggregateState) (phpunit)
+
 - **GIVEN** a GET to `/api/voting-rounds/{id}/public-state`
 - **WHEN** the request is unauthenticated
 - **THEN** the response is 200 with body `{ "motionTitle": "...", "votingMethod": "for-against-abstain", "isOpen": true, "votesFor": 18, "votesAgainst": 5, "votesAbstain": 2, "preselectedOption": "for", "openedAt": "2025-04-15T14:20:00+02:00" }`
 
 #### Scenario: Public state endpoint returns 404 for unknown round
+
+@e2e exclude a public JSON endpoint, not the projector page; proven by tests/Unit/Controller/ProjectionControllerTest.php (testPublicStateReturns404WhenRoundNotFound) (phpunit)
+
 - **GIVEN** a GET to `/api/voting-rounds/nonexistent-id/public-state`
 - **WHEN** the request is made
 - **THEN** the response is 404 with `{ "message": "VotingRound not found" }`

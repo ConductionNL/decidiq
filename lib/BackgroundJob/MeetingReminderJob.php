@@ -29,7 +29,9 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\MeetingReminderServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Runs MeetingReminderService once an hour.
@@ -76,14 +78,14 @@ class MeetingReminderJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is mandated by the
 	 * TimedJob::run() signature; this job is registered in info.xml with no argument.
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$sent = $this->reminders->run(now: $this->time->getTime());
 			if ($sent > 0) {
 				$this->logger->info('Decidiq: meeting reminders sent', ['sent' => $sent]);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: meeting reminder job failed', ['exception' => $e->getMessage()]);
 		}
 

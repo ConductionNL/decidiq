@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCA\Decidiq\Settings\AdminSettings;
@@ -113,7 +114,7 @@ class DecisionTypesController extends Controller {
 
 		try {
 			$stored = $this->registry->setTypes(types: $types);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 

@@ -36,8 +36,9 @@ use OCA\Decidiq\Service\SigningConclusion;
 use OCA\Decidiq\Support\FleetAppId;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use Psr\Log\LoggerInterface;
 use Override;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Hands filinq's signing outcome for a request decidiq raised to SigningConclusion.
@@ -102,7 +103,7 @@ class SigningConcludedListener implements IEventListener {
 			if ($recorded === 'ignored') {
 				$this->logger->info('Decidiq: a filinq signing outcome matched no record out for signature', $conclusion);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// A failure here must never surface in filinq's signing flow.
 			$this->logger->error(
 				'Decidiq: recording a filinq signing outcome failed',

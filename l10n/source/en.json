@@ -5254,6 +5254,7 @@
         "Made by": "Made by",
         "Market scope": "Market scope",
         "Migrated from": "Migrated from",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.",
         "Moderation policy": "Moderation policy",
         "Nextcloud account": "Nextcloud account",
         "Oath date": "Oath date",
@@ -5525,7 +5526,12 @@
         "Object id": "Object id",
         "Schema": "Schema",
         "Slug of the register the related object lives in.": "Slug of the register the related object lives in.",
-        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under."
+        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under.",
+        "Cancel meeting": "Cancel meeting",
+        "The meeting is cancelled.": "The meeting is cancelled.",
+        "Absolute majority (more than half of all members)": "Absolute majority (more than half of all members)",
+        "Eligible voters": "Eligible voters",
+        "Members who could vote when the round opened.": "Members who could vote when the round opened."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
