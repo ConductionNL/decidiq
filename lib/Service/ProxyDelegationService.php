@@ -391,7 +391,14 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	private function tellHolders(array $holderIds, array $notice): void {
 		$objectService = $this->objectService();
 		foreach ($holderIds as $holderId) {
-			$holder = $objectService->find(id: $holderId, options: (new RegisterOptions())->find(schema: 'participant'));
+			// The round is already saved: a failed lookup is logged, never raised.
+			try {
+				$holder = $objectService->find(id: $holderId, options: (new RegisterOptions())->find(schema: 'participant'));
+			} catch (Throwable $e) {
+				$this->logger->warning('Decidiq: proxy holder lookup failed', ['holder' => $holderId, 'error' => $e->getMessage()]);
+				continue;
+			}
+
 			if ($holder !== null) {
 				$this->notifyDelegate(toParticipant: $holder->jsonSerialize(), notice: $notice);
 			}
@@ -478,7 +485,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	}//end isProxyFrom()
 
 	/**
-	 * Notify the delegate that a proxy was granted to them (fail-soft).
+	 * Tell a participant a proxy was granted to them or revoked (fail-soft).
 	 *
 	 * Resolves the Nextcloud UID from the participant object, falling back to an
 	 * email lookup when nextcloudUserId is not stored on the participant.

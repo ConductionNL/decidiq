@@ -414,9 +414,10 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 		// The round, then the two members who held the revoker's proxies (to tell them).
 		$found = [];
 		$this->objectService->expects($this->exactly(3))->method('find')
-			->willReturnCallback(static function (string $id) use ($round, &$found): ?ObjectEntity {
-				$found[] = $id;
-				return $id === 'round-uuid' ? $round : null;
+			->willReturnCallback(static function (mixed ...$args) use ($round, &$found): ?ObjectEntity {
+				// id, _extend, files, register, schema: the lookups' full arguments, not only the ids.
+				$found[] = array_slice(LegacyObjectArgs::positional(method: 'find', args: $args), 0, 5);
+				return $args[0] === 'round-uuid' ? $round : null;
 			});
 		$this->objectService->expects($this->once())->method('saveObject')
 			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
@@ -428,7 +429,14 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 
 		$this->makeService()->revokeProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid');
 
-		self::assertSame(['round-uuid', 'delegate-uuid', 'someone-else'], $found);
+		self::assertSame(
+			[
+				['round-uuid', [], false, 'decidiq', 'voting-round'],
+				['delegate-uuid', [], false, 'decidiq', 'participant'],
+				['someone-else', [], false, 'decidiq', 'participant'],
+			],
+			$found
+		);
 
 	}//end testRevokeRemovesOnlyTheRevokersProxies()
 
@@ -451,6 +459,33 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 		$this->makeService()->revokeProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid');
 
 	}//end testRevokeTellsTheHolderTheProxyWasRevoked()
+
+	/**
+	 * A holder lookup that fails after the round is saved is logged; the revoke still succeeds.
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#requirement-req-prx-003-proxy-delegation-is-revocable-before-the-votinground-opens
+	 *
+	 * @return void
+	 */
+	public function testAFailingHolderLookupIsLoggedNotThrown(): void {
+		$round = $this->entity(['id' => 'round-uuid', 'openedAt' => null, 'notes' => [$this->proxyNote('granter-uuid', 'delegate-uuid')]]);
+		$this->objectService->method('find')->willReturnCallback(
+			static function (mixed ...$args) use ($round): ?ObjectEntity {
+				if ($args[0] === 'round-uuid') {
+					return $round;
+				}
+
+				throw new \RuntimeException('participant store unavailable');
+			}
+		);
+		$this->objectService->expects($this->once())->method('saveObject');
+		$this->notificationManager->expects($this->never())->method('notify');
+		$this->logger->expects($this->once())->method('warning')
+			->with('Decidiq: proxy holder lookup failed', ['holder' => 'delegate-uuid', 'error' => 'participant store unavailable']);
+
+		$this->makeService()->revokeProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid');
+
+	}//end testAFailingHolderLookupIsLoggedNotThrown()
 
 	/**
 	 * A round without notes is saved back with an empty list.
