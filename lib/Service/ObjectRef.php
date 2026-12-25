@@ -53,6 +53,41 @@ final class ObjectRef {
 	}//end idOf()
 
 	/**
+	 * Read an object's id out of either shape OpenRegister returns (`id` or `@self.id`).
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The id, or null when absent.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	public function idOrNull(array $row): ?string {
+		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+		if ($id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end idOrNull()
+
+	/**
+	 * Normalise an OpenRegister result entry to a plain property array.
+	 *
+	 * @param mixed $value An array payload or an entity exposing jsonSerialize()
+	 *
+	 * @return array<string, mixed> The plain property map
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
+	 */
+	public function arrayOf(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return (array)$value->jsonSerialize();
+	}//end arrayOf()
+
+	/**
 	 * The id a reference holds, as a uuid string or an expanded object with
 	 * `id` or `uuid`, or null when it holds none. The value is not trimmed.
 	 *

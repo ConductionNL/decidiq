@@ -25,6 +25,8 @@ use OCA\Decidiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -33,12 +35,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Each source records one event with its body, meeting and a one-line summary, and the stored
  * payload validates against the merged publication-event schema.
  *
- * @covers \OCA\Decidiq\Service\PublicationEventRecorder
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-002-agendas-papers-decisions-and-minutes-are-recorded-as-events
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationEventRecorder::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class PublicationEventRecorderTest extends TestCase {
 
 	private const MEETING = '00000000-0000-4000-8000-000000000014';

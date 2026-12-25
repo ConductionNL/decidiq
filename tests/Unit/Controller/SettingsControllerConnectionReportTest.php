@@ -33,13 +33,13 @@ use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\SettingsService;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the connection reports a settings save sends.
- *
- * @covers \OCA\Decidiq\Controller\SettingsController
  */
+#[CoversClass(\OCA\Decidiq\Controller\SettingsController::class)]
 class SettingsControllerConnectionReportTest extends TestCase {
 
 	/**
@@ -57,17 +57,17 @@ class SettingsControllerConnectionReportTest extends TestCase {
 	 * @return SettingsController
 	 */
 	private function controller(?ConnectionReportService $reporter): SettingsController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn(self::ORI_SAVE);
 
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(type: SettingsService::class);
 		$settingsService->method('updateSettings')->willReturn(['ori_endpoint' => self::ORI_SAVE['ori_endpoint']]);
 
 		return new SettingsController(
 			request: $request,
 			settingsService: $settingsService,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			publicationConfig: $this->createMock(originalClassName: PublicationConfigService::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			publicationConfig: $this->createMock(type: PublicationConfigService::class),
 			connectionReports: $reporter,
 		);
 	}//end controller()
@@ -78,7 +78,7 @@ class SettingsControllerConnectionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveRefreshesWithThePayloadAndReportsBindings(): void {
-		$reporter = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reporter = $this->createMock(type: ConnectionReportService::class);
 		$reporter->expects($this->once())->method('refreshFromSave')->with(self::ORI_SAVE);
 		$reporter->expects($this->once())->method('reportBindings');
 
@@ -96,7 +96,7 @@ class SettingsControllerConnectionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutTheReporterAnswersTheSame(): void {
-		$withReporter = $this->controller(reporter: $this->createMock(originalClassName: ConnectionReportService::class))->update();
+		$withReporter = $this->controller(reporter: $this->createMock(type: ConnectionReportService::class))->update();
 		$withoutReporter = $this->controller(reporter: null)->update();
 
 		$this->assertSame(expected: $withReporter->getData(), actual: $withoutReporter->getData());

@@ -101,32 +101,24 @@ final class PathwaySteps {
 	/**
 	 * The full list with one step completed and every other step unchanged.
 	 *
-	 * @param list<array<string,mixed>> $steps       The steps.
-	 * @param int                       $index       The position of the step to complete.
-	 * @param string                    $completedBy Who completed it.
-	 * @param string                    $completedAt When, as an ISO-8601 date-time.
-	 * @param string                    $note        What was done.
-	 * @param string|null               $reference   What the step produced; null keeps the old value.
+	 * @param list<array<string,mixed>>                                                $steps      The steps.
+	 * @param int                                                                      $index      The position of the step to complete.
+	 * @param array{by:string,at:string,note:string,reference?:string|null}            $completion Who completed it, when (ISO-8601),
+	 *                                                                                             what was done, and what it produced
+	 *                                                                                             (null or absent keeps the old value).
 	 *
 	 * @return list<array<string,mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-004-structured-checklist-steps-with-per-step-status
 	 */
-	public function complete(
-		array $steps,
-		int $index,
-		string $completedBy,
-		string $completedAt,
-		string $note,
-		?string $reference=null
-	): array {
+	public function complete(array $steps, int $index, array $completion): array {
 		$step = $steps[$index];
 		$step['status']      = self::COMPLETED;
-		$step['completedBy'] = $completedBy;
-		$step['completedAt'] = $completedAt;
-		$step['note']        = $note;
-		if ($reference !== null) {
-			$step['reference'] = $reference;
+		$step['completedBy'] = $completion['by'];
+		$step['completedAt'] = $completion['at'];
+		$step['note']        = $completion['note'];
+		if (($completion['reference'] ?? null) !== null) {
+			$step['reference'] = $completion['reference'];
 		}
 
 		$steps[$index] = $step;

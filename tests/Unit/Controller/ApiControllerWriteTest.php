@@ -22,6 +22,7 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -203,9 +204,8 @@ class ApiControllerWriteTest extends TestCase {
 	 * @param string $resource A readable-but-not-writable resource.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readOnlyResources
 	 */
+	#[DataProvider('readOnlyResources')]
 	public function testItRefusesEveryOtherResource(string $resource): void {
 		$this->signIn();
 		$this->request->method('getParams')->willReturn(['name' => 'x']);

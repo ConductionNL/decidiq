@@ -87,15 +87,15 @@ class DecisionWithdrawFlowTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->auditLogService = $this->createMock(originalClassName: AuditLogService::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->auditLogService = $this->createMock(type: AuditLogService::class);
 
-		$templateService = $this->createMock(originalClassName: ProcessTemplateService::class);
+		$templateService = $this->createMock(type: ProcessTemplateService::class);
 		$templateService->method('resolvePolicyForBody')->willReturnCallback(
 			fn (): ?array => $this->policyOverride
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$transitionGuard = new DecisionTransitionGuard();
 
 		$lifecycleService = new DecisionLifecycleService(
@@ -103,8 +103,8 @@ class DecisionWithdrawFlowTest extends TestCase {
 			transitionGuard: $transitionGuard,
 			auditLogService: $this->auditLogService,
 			templateService: $templateService,
-			integrationService: $this->createMock(originalClassName: DecisionIntegrationService::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			integrationService: $this->createMock(type: DecisionIntegrationService::class),
+			eventDispatcher: $this->createMock(type: IEventDispatcher::class),
 			objectService: $this->objectService,
 		);
 
@@ -125,7 +125,7 @@ class DecisionWithdrawFlowTest extends TestCase {
 	 * @return ObjectEntity&MockObject
 	 */
 	private function entity(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()

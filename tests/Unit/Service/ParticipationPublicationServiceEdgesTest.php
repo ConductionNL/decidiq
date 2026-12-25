@@ -339,6 +339,29 @@ class ParticipationPublicationServiceEdgesTest extends TestCase {
 	}//end testInstalledOpenCatalogiWithoutATargetCatalogWarns()
 
 	/**
+	 * A failed predicate write and a catalog that could not be routed to are both told, the failure first.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPredicateWriteAndAMissingCatalogAreBothReported(): void {
+		$this->objectService->method('find')->willReturn($this->entity(['id' => 'pb-5']));
+		$this->objectService->method('saveObject')->willThrowException(new \RuntimeException('Save refused.'));
+		$this->budgetService->method('calculateAllocation')->willReturn([]);
+		$this->appManager->method('isEnabledForAnyone')->willReturn(true);
+		$this->appConfig->method('getValueString')->willReturn('');
+
+		$result = $this->makeService()->publishBudgetResults(budgetId: 'pb-5');
+
+		self::assertFalse($result['publishedPredicateSet']);
+		self::assertSame(
+			'The published predicate could not be persisted, so the object is NOT publicly readable: Save refused. '
+			. 'OpenCatalogi is installed but no target catalog is configured for this governance body; '
+			. 'the summary was not routed to a catalog.',
+			$result['warning']
+		);
+	}//end testAFailedPredicateWriteAndAMissingCatalogAreBothReported()
+
+	/**
 	 * A failing catalog write is logged and reported as not routed, the predicate still set.
 	 *
 	 * @return void
@@ -505,4 +528,21 @@ class ParticipationPublicationServiceEdgesTest extends TestCase {
 		$this->makeService()->publishEvaluationResults(evaluationId: 'be-1');
 
 	}//end testAnOpenEvaluationIsNotPublished()
-}//end class
+
+	/**
+	 * A governance body stored directly on the object is used; a blank or non-string one is not.
+	 *
+	 * @return void
+	 */
+	public function testFlatGovernanceBodyIsUsedOnlyWhenNonBlank(): void {
+		$method = new \ReflectionMethod(ParticipationPublicationService::class, 'resolveGovernanceBodyId');
+		$service = $this->makeService();
+
+		$this->assertSame(expected: 'gb-flat', actual: $method->invoke($service, ['governanceBody' => 'gb-flat']));
+		$this->assertNull(actual: $method->invoke($service, ['governanceBody' => '']));
+		$this->assertNull(actual: $method->invoke($service, ['governanceBody' => 42]));
+		$this->assertNull(actual: $method->invoke($service, []));
+
+	}//end testFlatGovernanceBodyIsUsedOnlyWhenNonBlank()
+
+}

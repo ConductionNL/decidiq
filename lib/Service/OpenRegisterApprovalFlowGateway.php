@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeInterface;
 use OCP\IUserSession;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -244,41 +243,41 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		$flowNames = [];
 		$rows      = [];
 		foreach ($this->service(name: self::TASK_MAPPER)->findByObjectUuid($subject) as $task) {
-			$run = (string)$task->getRunUuid();
-			if ($run === '') {
+			$run  = (string)$task->getRunUuid();
+			$flow = $this->approvalFlowNameOf(run: $run, flowNames: $flowNames);
+			if ($flow === '') {
 				continue;
 			}
 
-			if (array_key_exists($run, $flowNames) === false) {
-				$flowNames[$run] = $this->flowNameOfRun(run: $run);
-			}
-
-			if (str_starts_with($flowNames[$run], ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
-				continue;
-			}
-
-			$rows[] = [
-				'uuid'      => (string)$task->getUuid(),
-				'run'       => $run,
-				'flow'      => $flowNames[$run],
-				'node'      => (string)$task->getNodeId(),
-				'title'     => (string)$task->getTitle(),
-				'assignee'  => (string)$task->getAssignee(),
-				'dueAt'     => self::moment(value: $task->getDueAt()),
-				'terminal'  => ($task->getIsTerminal() === true),
-				'outcome'   => (string)$task->getOutcome(),
-				'decidedBy' => (string)$task->getCompletedBy(),
-				'decidedAt' => self::moment(value: $task->getCompletedAt()),
-				'comment'   => (string)$task->getComment(),
-				'lapsed'    => ((array)($task->getMetadata() ?? []))['timedOut'] ?? false,
-				'createdAt' => self::moment(value: $task->getCreated()),
-				'candidates' => array_values(array_map('strval', (array)($task->getCandidateUsers() ?? []))),
-				'outcomes'  => array_values(array_map('strval', (array)(((array)($task->getMetadata() ?? []))['outcomes'] ?? []))),
-			];
+			$rows[] = (new ApprovalTaskRow())->read(task: $task, run: $run, flow: $flow);
 		}//end foreach
 
 		return array_merge($rows, $this->waitingWithoutTask(subject: $subject, rows: $rows));
 	}//end routeTasksOn()
+
+	/**
+	 * The flow name of a run when it is an approval-route flow; '' for no run or another flow.
+	 *
+	 * @param string                $run       The run's uuid.
+	 * @param array<string, string> $flowNames The flow names read so far, by run (filled in here).
+	 *
+	 * @return string The flow name, or ''.
+	 */
+	private function approvalFlowNameOf(string $run, array &$flowNames): string {
+		if ($run === '') {
+			return '';
+		}
+
+		if (array_key_exists($run, $flowNames) === false) {
+			$flowNames[$run] = $this->flowNameOfRun(run: $run);
+		}
+
+		if (str_starts_with($flowNames[$run], ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+			return '';
+		}
+
+		return $flowNames[$run];
+	}//end approvalFlowNameOf()
 
 	/**
 	 * The `<run>|<node>` keys of the task rows that are still open.
@@ -336,45 +335,66 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		$openNodes = $this->openNodeKeys(rows: $rows);
 		$waiting   = [];
 		foreach ($this->service(name: self::RUN_MAPPER)->findActive(new $scopeClass(subject: $subject)) as $run) {
-			$runId = (string)$run->getUuid();
-			$flow  = $this->flowOfRun(flowId: (string)$run->getFlowId());
-			if ($flow === null || str_starts_with((string)$flow->getName(), ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
-				continue;
-			}
-
-			$labels = $this->nodeLabels(nodes: (array)($flow->getNodes() ?? []));
-			$resume = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
-			foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
-				$node = (string)$node;
-				if (preg_match('/^step-\d+-\d+$/', $node) !== 1 || isset($openNodes[$runId.'|'.$node]) === true) {
-					continue;
-				}
-
-				$waiting[] = [
-					'uuid'       => '',
-					'run'        => $runId,
-					'flow'       => (string)$flow->getName(),
-					'node'       => $node,
-					'title'      => ($labels[$node] ?? ''),
-					'assignee'   => '',
-					'dueAt'      => '',
-					'terminal'   => false,
-					'outcome'    => '',
-					'decidedBy'  => '',
-					'decidedAt'  => '',
-					'comment'    => '',
-					'lapsed'     => false,
-					'createdAt'  => '',
-					'candidates' => [],
-					'outcomes'   => [],
-					'waitingOn'  => 'committee',
-					'agendaItem' => (string)(((array)($resume[$node] ?? []))['agendaItem'] ?? ''),
-				];
-			}//end foreach
-		}//end foreach
+			$waiting = [...$waiting, ...$this->waitingStepsOfRun(run: $run, openNodes: $openNodes)];
+		}
 
 		return $waiting;
 	}//end waitingWithoutTask()
+
+	/**
+	 * The steps one approval run holds a token on without an open task.
+	 *
+	 * @param object             $run       The flow run.
+	 * @param array<string,bool> $openNodes The `run|node` keys that have an open task.
+	 *
+	 * @return list<array<string, mixed>> The waiting steps, as task rows.
+	 */
+	private function waitingStepsOfRun(object $run, array $openNodes): array {
+		$flow = $this->approvalFlowOf(run: $run);
+		if ($flow === null) {
+			return [];
+		}
+
+		$rows = new CommitteeStepRows();
+		$at   = $this->runAt(run: $run, flow: $flow);
+		return array_map(
+			fn (string $node): array => $rows->row(at: $at, node: $node),
+			$rows->untaskedSteps(run: $run, openNodes: $openNodes)
+		);
+	}//end waitingStepsOfRun()
+
+	/**
+	 * What every committee row of one run shares: its id, its flow's name, the node labels and the resume state.
+	 *
+	 * @param object $run  The flow run.
+	 * @param object $flow The run's approval-route flow.
+	 *
+	 * @return array<string, mixed> The shared fields.
+	 */
+	private function runAt(object $run, object $flow): array {
+		return [
+			'run'    => (string)$run->getUuid(),
+			'flow'   => (string)$flow->getName(),
+			'labels' => $this->nodeLabels(nodes: (array)($flow->getNodes() ?? [])),
+			'resume' => (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []),
+		];
+	}//end runAt()
+
+	/**
+	 * The run's flow when it is an approval-route flow, else null.
+	 *
+	 * @param object $run The flow run.
+	 *
+	 * @return object|null The flow.
+	 */
+	private function approvalFlowOf(object $run): ?object {
+		$flow = $this->flowOfRun(flowId: (string)$run->getFlowId());
+		if ($flow === null || str_starts_with((string)$flow->getName(), ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+			return null;
+		}
+
+		return $flow;
+	}//end approvalFlowOf()
 
 	/**
 	 * A run's flow entity, or null when it is gone.
@@ -479,21 +499,6 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			new $delegationClass(delegate: $delegate, mandate: $mandate)
 		);
 	}//end delegateTask()
-
-	/**
-	 * A task's moment as ISO 8601, or '' when it has none.
-	 *
-	 * @param mixed $value The getter's value.
-	 *
-	 * @return string The moment.
-	 */
-	private static function moment(mixed $value): string {
-		if ($value instanceof DateTimeInterface) {
-			return $value->format(DateTimeInterface::ATOM);
-		}
-
-		return '';
-	}//end moment()
 
 	/**
 	 * The name of the flow a run runs, or '' when the run or its flow is gone.

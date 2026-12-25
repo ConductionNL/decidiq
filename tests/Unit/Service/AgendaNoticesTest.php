@@ -25,14 +25,14 @@ use OCA\Decidiq\Service\AgendaNotices;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Delivery of agenda notices.
- *
- * @covers \OCA\Decidiq\Service\AgendaNotices
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaNotices::class)]
 class AgendaNoticesTest extends TestCase {
 
 	/**

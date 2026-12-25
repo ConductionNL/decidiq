@@ -23,15 +23,15 @@ namespace OCA\Decidiq\Tests\Unit\Service\Records;
 use OCA\Decidiq\Service\Records\MeetingDossierBackfill;
 use OCA\Decidiq\Service\Records\MeetingDossierLink;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Plain-array rows, junk rows, non-string meetings and an unreadable dossier schema.
- *
- * @covers \OCA\Decidiq\Service\Records\MeetingDossierBackfill
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\MeetingDossierBackfill::class)]
 class MeetingDossierBackfillRowsTest extends TestCase {
 
 	/**

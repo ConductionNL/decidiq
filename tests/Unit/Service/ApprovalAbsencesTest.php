@@ -16,13 +16,12 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\ApprovalAbsences;
 use OCA\Decidiq\Service\NotificationPreferenceService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\ApprovalAbsences
- */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalAbsences::class)]
 class ApprovalAbsencesTest extends TestCase {
 
 	/**

@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\SigningAnswer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SigningAnswer.
- *
- * @covers \OCA\Decidiq\Service\SigningAnswer
  */
+#[CoversClass(\OCA\Decidiq\Service\SigningAnswer::class)]
 class SigningAnswerTest extends TestCase {
 
 	/**

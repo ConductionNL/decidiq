@@ -50,6 +50,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -57,15 +58,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @uses \OCA\Decidiq\Exception\BroadcastRefusedException
- * @uses \OCA\Decidiq\Service\MeetingFolderService
- * @uses \OCA\Decidiq\Service\PublicationEligibilityService
- * @uses \OCA\Decidiq\Service\SigningAnswer
- * @uses \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Service\StreamingClient
- * @uses \OCA\Decidiq\Support\FleetAppId
- */
+#[UsesClass(\OCA\Decidiq\Exception\BroadcastRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingFolderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicationEligibilityService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Service\StreamingClient::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 final class BroadcastCaptionServiceTest extends TestCase {
 
 	/**
@@ -197,6 +196,22 @@ final class BroadcastCaptionServiceTest extends TestCase {
 		self::assertStringContainsString("01:29:58.000 --> 01:30:00.000\nLaatste woord.", $vtt);
 
 	}//end testACueStopsAtTheEndOfItsWindow()
+
+	/**
+	 * A segment that starts exactly at a window's end falls outside it.
+	 *
+	 * @return void
+	 */
+	public function testASegmentAtTheWindowEndIsNotCaptioned(): void {
+		$vtt = $this->service()->webVtt(
+			segments: [['startTime' => 99.0, 'endTime' => 99.5, 'text' => 'Binnen.'], ['startTime' => 100.0, 'endTime' => 102.0, 'text' => 'Na afloop.']],
+			windows: [['start' => 0, 'end' => 100, 'recordingStart' => 0]]
+		);
+
+		self::assertStringContainsString('Binnen.', $vtt);
+		self::assertStringNotContainsString('Na afloop.', $vtt);
+
+	}//end testASegmentAtTheWindowEndIsNotCaptioned()
 
 	/**
 	 * Segments without text and windows without a start are passed over.
@@ -707,4 +722,24 @@ final class BroadcastCaptionServiceTest extends TestCase {
 		);
 
 	}//end service()
-}//end class
+
+	/**
+	 * A window is closed at its end second and a window with no end stays open.
+	 *
+	 * @return void
+	 */
+	public function testAWindowClosesAtItsEndAndOneWithoutAnEndStaysOpen(): void {
+		$closed = $this->service()->webVtt(
+			segments: [['startTime' => 100.0, 'endTime' => 104.0, 'text' => 'Precies op het einde.']],
+			windows: [['start' => 0, 'end' => 100, 'recordingStart' => 0]]
+		);
+		$open = $this->service()->webVtt(
+			segments: [['startTime' => 9000.0, 'endTime' => 9004.0, 'text' => 'Nog open.']],
+			windows: [['start' => 0, 'recordingStart' => 0]]
+		);
+
+		self::assertStringNotContainsString('einde', $closed);
+		self::assertStringContainsString('Nog open.', $open);
+
+	}//end testAWindowClosesAtItsEndAndOneWithoutAnEndStaysOpen()
+}

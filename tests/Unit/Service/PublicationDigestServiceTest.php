@@ -38,6 +38,8 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -46,13 +48,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A fixed clock throughout: Wednesday 14 October 2026 in Amsterdam.
- *
- * @covers \OCA\Decidiq\Service\PublicationDigestService
- * @covers \OCA\Decidiq\Service\PublicationDigestComposer
- * @covers \OCA\Decidiq\Service\PublicationDigestSchedule
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestComposer::class)]
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestSchedule::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class PublicationDigestServiceTest extends TestCase {
 
 	private const BODY = '00000000-0000-4000-8000-0000000000aa';
@@ -447,6 +448,22 @@ final class PublicationDigestServiceTest extends TestCase {
 		$this->assertSame(0, $this->service(subscriptions: [$subscription], events: [self::event('agenda', '2026-10-13 09:00')])->run(now: self::at('2026-10-14 07:05')));
 		$this->assertSame([], $this->dispatched);
 	}//end testASubscriptionMadeForSomeoneElseSendsNothing()
+
+	/**
+	 * A foreign-owned member subscription never falls through to the resident path.
+	 *
+	 * @return void
+	 */
+	public function testAForeignOwnedMemberSubscriptionWithAResidentRefSendsNothing(): void {
+		$subscription = self::memberSubscription(
+			frequency: 'daily',
+			extra: ['@self' => ['owner' => 'mallory'], 'subscriberRef' => 'example-resident']
+		);
+		$events       = [self::event('agenda', '2026-10-13 09:00', ['isPublished' => true])];
+
+		$this->assertSame(0, $this->service(subscriptions: [$subscription], events: $events)->run(now: self::at('2026-10-14 07:05')));
+		$this->assertSame([], array_filter($this->saved, static fn(array $row): bool => $row[0] === 'notification'));
+	}//end testAForeignOwnedMemberSubscriptionWithAResidentRefSendsNothing()
 
 	/**
 	 * Validate an object against the merged register's schema, as OpenRegister would.

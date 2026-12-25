@@ -204,6 +204,25 @@ class CitizenAdviceServiceTest extends TestCase {
 	}//end testOpenIsRefusedWithAReason()
 
 	/**
+	 * A motion that names no method counts as simple, and one that says nothing about
+	 * citizen voting does not allow it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 */
+	public function testMissingFieldsDefaultToSimpleAndNotAllowed(): void {
+		$withoutMethod = array_diff_key($this->motion(), ['citizenVotingMethod' => true]);
+		$opened        = $this->service(motion: $withoutMethod)->open(motionId: 'm-1');
+		self::assertSame('open', $opened['citizenVotingStatus']);
+
+		$withoutAllowed = array_diff_key($this->motion(), ['citizenVotingAllowed' => true]);
+		$this->expectException(ParticipationValidationException::class);
+		$this->expectExceptionMessage('Citizen voting is not allowed on this motion');
+		$this->service(motion: $withoutAllowed)->open(motionId: 'm-1');
+	}//end testMissingFieldsDefaultToSimpleAndNotAllowed()
+
+	/**
 	 * A decision that is not a motion, or no object at all, is not found.
 	 *
 	 * @return void

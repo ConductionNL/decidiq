@@ -194,7 +194,7 @@ class CommitmentsRegisterTest extends TestCase {
 		$seeds = self::seededCommitments();
 		$today = (new DateTimeImmutable('today'))->format('Y-m-d');
 
-		self::assertGreaterThanOrEqual(expected: 3, actual: count($seeds));
+		self::assertGreaterThanOrEqual(minimum: 3, actual: count($seeds));
 		foreach ($seeds as $seed) {
 			$payload = array_diff_key($seed, ['@self' => true, 'slug' => true]);
 			$refused = MergedRegisterSchema::violations(slug: self::SLUG, payload: $payload);

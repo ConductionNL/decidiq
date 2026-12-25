@@ -25,15 +25,17 @@ use OCA\Decidiq\Service\PublicationService;
 use OCA\Decidiq\Service\PublicationStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Decidiq\Controller\PublicationController
- * @uses \OCA\Decidiq\Controller\PublicationSource
- * @uses   \OCA\Decidiq\Service\AccessibilityConsent
  *
  * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-004-staff-publish-a-public-meeting-to-the-residents-calendar
  */
+#[CoversClass(\OCA\Decidiq\Controller\PublicationController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\PublicationSource::class)]
+#[UsesClass(\OCA\Decidiq\Service\AccessibilityConsent::class)]
 class PublicationActivityTest extends TestCase {
 
 	/**

@@ -93,6 +93,8 @@ This is the difference between a stage and a trail. A `DecisionStage` holds wher
 - WHEN the action is recorded with `actorType: delegate`, `onBehalfOf` and `mandate`
 - THEN all three are stored on the action
 
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAMandatedDelegateSignsForThePersonTheStepWaitsOn: the delegate, the mandate and the person the step waits on travel with the completion) (phpunit)
+
 ### Requirement: REQ-AR-003 DecisionStage gains sign-off vocabulary
 
 The system SHALL extend `DecisionStage` additively: `stageType` gains `endorsement`; `outcome` gains `approved`, `endorsed`, `returned` and `skipped`; and a `mandatory` boolean (default `true`) is added.

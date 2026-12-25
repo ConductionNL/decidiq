@@ -55,7 +55,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 		bool $authenticated = true,
 		bool $isAdmin = false,
 	): ConflictOfInterestController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn($requestParams);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($requestParams): mixed {
@@ -63,16 +63,16 @@ class ConflictOfInterestControllerTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		if ($authenticated === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('alice');
 			$session->method('getUser')->willReturn($user);
 		} else {
 			$session->method('getUser')->willReturn(null);
 		}
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
 
 		return new ConflictOfInterestController(
@@ -89,7 +89,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclareRequiresMemberAndAgenda(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$controller = $this->makeController(service: $service, requestParams: ['membershipId' => 'm1']);
 
 		$this->assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $controller->declare()->getStatus());
@@ -102,7 +102,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclareSucceedsReturns201(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->expects($this->once())
 			->method('declare')
 			->with((new ConflictDeclaration(membershipId: 'm1', agendaItemId: 'a1', type: 'financial-interest', description: 'shares'))->assessed(severity: 'material', initialAction: 'no-action-needed'), 'alice')
@@ -137,7 +137,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclareRequiresMembershipIdWhenAgendaGiven(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('membershipForUser')->willReturn(null);
 		$service->expects($this->never())->method('declare');
 		$controller = $this->makeController(service: $service, requestParams: ['agendaItemId' => 'a1']);
@@ -160,7 +160,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclareFromThePageUsesTheCallersOwnMembership(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('membershipForUser')->with('alice')->willReturn('M-alice');
 		$service->expects($this->once())
 			->method('declare')
@@ -187,7 +187,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclareServiceFailureReturns422(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('declare')->willReturn(
 			[
 				'success' => false,
@@ -218,7 +218,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testForMemberReturnsConflict(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('isAuthorizedForMember')->willReturn(true);
 		$service->expects($this->once())
 			->method('getActiveConflicts')
@@ -240,7 +240,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testForMemberAnswers503WhenTheDeclarationsCannotBeRead(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('isAuthorizedForMember')->willReturn(true);
 		$service->method('getActiveConflicts')->willThrowException(new \RuntimeException('Conflict-of-interest declarations could not be read.'));
 
@@ -258,7 +258,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testForMemberRequiresAgendaItem(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->expects($this->never())->method('getActiveConflicts');
 		$controller = $this->makeController(service: $service);
 
@@ -278,7 +278,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordActionRequiresActionParam(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$controller = $this->makeController(service: $service);
 
 		$this->assertSame(
@@ -294,7 +294,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordActionSucceedsReturns200(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->expects($this->once())
 			->method('recordAction')
 			->with('d1', 'recused-from-vote', 'alice')
@@ -323,7 +323,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordActionNotFoundReturns404(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('recordAction')->willReturn(
 			[
 				'success' => false,
@@ -349,7 +349,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnonymousAccessRejected(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$controller = $this->makeController(service: $service, authenticated: false);
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $controller->declare()->getStatus());
@@ -367,7 +367,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclareMapsForbiddenMessageTo403(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('declare')->willReturn(
 			[
 				'success' => false,
@@ -399,7 +399,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclareForwardsNullCallerUidForAdmin(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->expects($this->once())
 			->method('declare')
 			->with((new ConflictDeclaration(membershipId: 'm1', agendaItemId: 'a1', type: 'financial-interest', description: 'shares'))->assessed(severity: 'material', initialAction: 'no-action-needed'), null)
@@ -433,7 +433,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testForMemberRejectsUnauthorizedCallerWith403(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->expects($this->once())
 			->method('isAuthorizedForMember')
 			->with('m1', 'a1', 'alice')
@@ -454,7 +454,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testForMemberSkipsGuardForAdmin(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->expects($this->never())->method('isAuthorizedForMember');
 		$service->expects($this->once())
 			->method('getActiveConflicts')
@@ -482,7 +482,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordActionMapsForbiddenMessageTo403(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->method('recordAction')->willReturn(
 			[
 				'success' => false,
@@ -508,7 +508,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordActionForwardsNullCallerUidForAdmin(): void {
-		$service = $this->createMock(originalClassName: ConflictOfInterestService::class);
+		$service = $this->createMock(type: ConflictOfInterestService::class);
 		$service->expects($this->once())
 			->method('recordAction')
 			->with('d1', 'recused-from-vote', null)

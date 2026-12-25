@@ -30,8 +30,6 @@ use RuntimeException;
 
 /**
  * The repair step that backfills the state of recorded approval actions.
- *
- * @covers \OCA\Decidiq\Migration\RepairApprovalActionStates
  */
 final class RepairApprovalActionStatesTest extends TestCase {
 

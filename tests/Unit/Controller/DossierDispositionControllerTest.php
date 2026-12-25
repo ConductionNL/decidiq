@@ -33,16 +33,17 @@ use OCA\Decidiq\Service\Records\DossierDisposition;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Status mapping of the disposition actions.
- *
- * @covers \OCA\Decidiq\Controller\DossierDispositionController
- * @uses   \OCA\Decidiq\Exception\DossierRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Controller\DossierDispositionController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
 class DossierDispositionControllerTest extends TestCase {
 
 	/**

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -44,14 +45,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * organisation's streaming service.
  *
  * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
- *
- * @uses \OCA\Decidiq\Service\StreamingClient
- * @uses \OCA\Decidiq\Service\BroadcastWindows
- * @uses \OCA\Decidiq\Service\SigningAnswer
- * @uses \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Exception\BroadcastRefusedException
- * @uses \OCA\Decidiq\Support\FleetAppId
  */
+#[UsesClass(\OCA\Decidiq\Service\StreamingClient::class)]
+#[UsesClass(\OCA\Decidiq\Service\BroadcastWindows::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Exception\BroadcastRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 final class MeetingBroadcastServiceTest extends TestCase {
 	/**
 	 * When the meeting opened.
@@ -385,6 +385,22 @@ final class MeetingBroadcastServiceTest extends TestCase {
 		$this->assertSame('Commissie Bestuur', $stored['title']);
 		$this->assertSame('Commissieavond 3 november', $stored['eveningTitle']);
 	}//end testASessionsBroadcastNamesItsEvening()
+
+	/**
+	 * An empty evening title or date is left out of the broadcast, not stored as ''.
+	 *
+	 * @return void
+	 */
+	public function testEmptyTextsAreLeftOut(): void {
+		$evening = $this->world->put(schema: 'meeting', data: ['title' => '', 'isPublic' => true]);
+		$session = $this->world->put(schema: 'meeting', data: ['title' => 'Commissie Bestuur', 'parentMeeting' => $evening, 'scheduledDate' => '', 'isPublic' => true]);
+
+		$stored = $this->broadcast(id: $this->service()->startTest(meetingId: $session)['id']);
+
+		$this->assertSame('Commissie Bestuur', $stored['title']);
+		$this->assertArrayNotHasKey('eveningTitle', $stored);
+		$this->assertArrayNotHasKey('scheduledDate', $stored);
+	}//end testEmptyTextsAreLeftOut()
 
 	/**
 	 * The clerk records what the test showed, and the broadcast is back in planned.
