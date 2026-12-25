@@ -5774,7 +5774,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "De vergadering is afgelast.",
         "Absolute majority (more than half of all members)": "Volstrekte meerderheid (meer dan de helft van alle leden)",
         "Eligible voters": "Stemgerechtigden",
-        "Members who could vote when the round opened.": "Leden die konden stemmen toen de stemronde openging."
+        "Members who could vote when the round opened.": "Leden die konden stemmen toen de stemronde openging.",
+        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
     },
     "nplurals=2; plural=(n != 1);"
 )

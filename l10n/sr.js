@@ -5448,7 +5448,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Седница је отказана.",
         "Absolute majority (more than half of all members)": "Апсолутна већина (више од половине свих чланова)",
         "Eligible voters": "Чланови са правом гласа",
-        "Members who could vote when the round opened.": "Чланови који су могли да гласају када је круг отворен."
+        "Members who could vote when the round opened.": "Чланови који су могли да гласају када је круг отворен.",
+        "There is already an open voting round for this item.": "За ову тачку већ постоји отворен круг гласања."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

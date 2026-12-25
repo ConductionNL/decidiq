@@ -1553,6 +1553,14 @@
       <code><![CDATA[isSettled]]></code>
     </UnusedMethod>
   </file>
+  <file src="lib/Service/OpenVotingRoundGuard.php">
+    <UnusedMethod>
+      <code><![CDATA[isOpen]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedMethod>
       <code><![CDATA[openTaskRow]]></code>
@@ -2548,6 +2556,7 @@
     <UnusedProperty>
       <code><![CDATA[$amendmentOrder]]></code>
       <code><![CDATA[$notifier]]></code>
+      <code><![CDATA[$openRounds]]></code>
       <code><![CDATA[$preflight]]></code>
       <code><![CDATA[$ruleSource]]></code>
       <code><![CDATA[$writer]]></code>

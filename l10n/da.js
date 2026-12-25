@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Mødet er aflyst.",
         "Absolute majority (more than half of all members)": "Absolut flertal (mere end halvdelen af alle medlemmer)",
         "Eligible voters": "Stemmeberettigede",
-        "Members who could vote when the round opened.": "Medlemmer, der kunne stemme, da runden blev åbnet."
+        "Members who could vote when the round opened.": "Medlemmer, der kunne stemme, da runden blev åbnet.",
+        "There is already an open voting round for this item.": "Der er allerede en åben afstemningsrunde for dette punkt."
     },
     "nplurals=2; plural=(n != 1);"
 )

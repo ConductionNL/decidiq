@@ -5525,7 +5525,8 @@
         "The meeting is cancelled.": "Седницата е откажана.",
         "Absolute majority (more than half of all members)": "Апсолутно мнозинство (повеќе од половина од сите членови)",
         "Eligible voters": "Членови со право на глас",
-        "Members who could vote when the round opened.": "Членови кои можеа да гласаат кога кругот беше отворен."
+        "Members who could vote when the round opened.": "Членови кои можеа да гласаат кога кругот беше отворен.",
+        "There is already an open voting round for this item.": "За оваа точка веќе има отворен круг на гласање."
     },
     "plurals": null
 }

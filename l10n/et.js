@@ -5454,7 +5454,8 @@ OC.L10N.register(
         "The meeting is cancelled.": "Koosolek on tühistatud.",
         "Absolute majority (more than half of all members)": "Absoluutne enamus (üle poole kõigist liikmetest)",
         "Eligible voters": "Hääleõiguslikud liikmed",
-        "Members who could vote when the round opened.": "Liikmed, kes said hääletada, kui voor avati."
+        "Members who could vote when the round opened.": "Liikmed, kes said hääletada, kui voor avati.",
+        "There is already an open voting round for this item.": "Selle punkti kohta on juba avatud hääletusvoor."
     },
     "nplurals=2; plural=(n != 1);"
 )

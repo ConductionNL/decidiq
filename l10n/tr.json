@@ -696,7 +696,8 @@
         "Transcript": "Döküm",
         "Oral question": "Sözlü soru",
         "Technical question": "Teknik soru",
-        "Video call: %s": "Görüntülü görüşme: %s"
+        "Video call: %s": "Görüntülü görüşme: %s",
+        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"
