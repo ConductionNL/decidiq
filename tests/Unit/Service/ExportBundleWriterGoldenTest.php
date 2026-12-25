@@ -119,7 +119,7 @@ class ExportBundleWriterGoldenTest extends TestCase {
 			try {
 				$returns = ['returns' => match ($case['call']) {
 					'zip'    => $writer->zip($this->folder(), 'Export.zip', $case['decisions']),
-					'pdf'    => $writer->mergedPdf($this->merger(), $this->folder(), 'Export.pdf', $case['decisions'], 'griffier'),
+					'pdf'    => $writer->mergedPdf($this->merger(), $this->folder(), $case['decisions'], ['name' => 'Export.pdf', 'uid' => 'griffier']),
 					'remove' => $writer->removePages('griffier', $case['pages']),
 				}];
 			} catch (Throwable $e) {

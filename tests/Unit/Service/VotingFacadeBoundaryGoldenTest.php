@@ -118,7 +118,11 @@ class VotingFacadeBoundaryGoldenTest extends TestCase {
 				);
 				$cast = new \ReflectionMethod($processor, 'castVote');
 				$entry = ['participantId' => 'p-mail', 'replyBody' => $keyword];
-				$result = $cast->invoke($processor, $entry, $keyword, 'p-mail', 'round-mail', $notifyUid);
+				$result = $cast->invoke(
+					$processor,
+					$entry,
+					['keyword' => $keyword, 'participantId' => 'p-mail', 'roundId' => 'round-mail', 'notifyUid' => $notifyUid]
+				);
 				$actual['mail ' . $keyword . ' ' . ($notifyUid ?? 'no-notify')] = ['returns' => $result, 'calls' => $this->log];
 			}
 		}

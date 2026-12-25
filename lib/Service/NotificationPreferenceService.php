@@ -528,29 +528,11 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		}
 
 		if ($method === 'email' || $method === 'both') {
-			$sent += $this->emailNotice(recipientId: $recipientId, notice: $notice);
+			$sent += $this->sendEmail(recipientId: $recipientId, notice: $notice);
 		}
 
 		return $sent;
 	}//end deliver()
-
-	/**
-	 * Email one notice to one recipient.
-	 *
-	 * @param string               $recipientId The recipient's person id
-	 * @param array<string, mixed> $notice      title, message, deepLink and attachments
-	 *
-	 * @return int Number of deliveries performed (0 or 1)
-	 */
-	private function emailNotice(string $recipientId, array $notice): int {
-		return $this->sendEmail(
-			recipientId: $recipientId,
-			title: $notice['title'],
-			message: $notice['message'],
-			deepLink: $notice['deepLink'],
-			attachments: $notice['attachments']
-		);
-	}//end emailNotice()
 
 	/**
 	 * The generic bell notice: the notifier shows its title, message and link.
@@ -589,17 +571,16 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	/**
 	 * Send one e-mail to the recipient's governance address (fail-soft).
 	 *
-	 * @param string $recipientId Recipient NC UID
-	 * @param string $title E-mail subject
-	 * @param string $message E-mail plain-text body
-	 * @param string $deepLink App-relative link, appended as an absolute URL when set
-	 * @param array<int, array<string, string>> $attachments Files to attach, each { data, filename, contentType }
+	 * @param string               $recipientId Recipient NC UID
+	 * @param array<string, mixed> $notice      title (subject), message (plain-text body), deepLink (appended as an absolute URL when set) and
+	 *                                          attachments (each { data, filename, contentType })
 	 *
 	 * @return int 1 on success, 0 on failure (or no address available)
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
-	private function sendEmail(string $recipientId, string $title, string $message, string $deepLink = '', array $attachments = []): int {
+	private function sendEmail(string $recipientId, array $notice): int {
+		['title' => $title, 'message' => $message, 'deepLink' => $deepLink, 'attachments' => $attachments] = $notice;
 		try {
 			$address = $this->getGovernanceEmail(personId: $recipientId);
 			if ($address === null) {

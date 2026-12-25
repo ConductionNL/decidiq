@@ -58,7 +58,7 @@ class MotionNotifierTest extends TestCase {
 		$logger->expects($this->never())->method('warning');
 
 		(new MotionNotifier(container: $container, logger: $logger))
-			->notify('alice', 'motion-1', 'motion_cosign_requested', ['title' => 'M'], 'failed: ');
+			->notify('alice', 'motion-1', ['subject' => 'motion_cosign_requested', 'parameters' => ['title' => 'M'], 'failureLog' => 'failed: ']);
 	}//end testNotifySendsTheMotionNotification()
 
 	/**
@@ -76,7 +76,7 @@ class MotionNotifierTest extends TestCase {
 			->with('Co-sign notification failed: no manager', ['exception' => $error]);
 
 		(new MotionNotifier(container: $container, logger: $logger))
-			->notify('alice', 'motion-1', 's', [], 'Co-sign notification failed: ');
+			->notify('alice', 'motion-1', ['subject' => 's', 'parameters' => [], 'failureLog' => 'Co-sign notification failed: ']);
 	}//end testNotifyFailureIsLogged()
 
 }//end class
