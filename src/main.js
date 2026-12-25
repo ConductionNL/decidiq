@@ -283,16 +283,15 @@ setActivePinia(pinia)
  * Run one boot step that must not stop the app from mounting: a failure is
  * logged and the app mounts without what the step would have given it.
  *
- * @param {string} name The step's name, for the log line.
  * @param {() => Promise<void>} step The step.
- * @param {string} effect What is missing when it fails.
+ * @param {string} failure The log line when it fails.
  */
-async function bootStep(name, step, effect) {
+async function bootStep(step, failure) {
 	try {
 		await step()
 	} catch (e) {
 		// eslint-disable-next-line no-console
-		console.error(`Boot: ${name}() failed${effect}`, e)
+		console.error(failure, e)
 	}
 }
 
@@ -340,7 +339,10 @@ function createDecidiqApp() {
 	// Boot must not depend on this resolving — the app still mounts so the user
 	// sees a usable shell; children that need registered types recover when
 	// initializeStores() retries via App.vue's lifecycle hook.
-	await bootStep('initializeStores', initializeStores, '; mounting anyway')
+	await bootStep(
+		initializeStores,
+		'Boot: initializeStores() failed; mounting anyway',
+	)
 
 	// The three register-detail catalog widgets (register-detail-optimisation)
 	// MUST resolve before mount: CnDetailPage looks widget types up
@@ -348,11 +350,11 @@ function createDecidiqApp() {
 	// helpers stay importable in isolation by Vitest
 	// (see tests/vitest/registerDetailWidgets.spec.js). Non-fatal: the three
 	// widgets simply won't render on their detail pages.
-	await bootStep('registerDetailWidgets', registerDetailWidgets, '')
+	await bootStep(registerDetailWidgets, 'Boot: registerDetailWidgets() failed')
 
 	// The report dashboards' own widgets (document-accessibility-check: the
 	// accessibility report's CSV export). Non-fatal: only that button is missing.
-	await bootStep('registerReportWidgets', registerReportWidgets, '')
+	await bootStep(registerReportWidgets, 'Boot: registerReportWidgets() failed')
 
 	const app = createDecidiqApp()
 	whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#content'))

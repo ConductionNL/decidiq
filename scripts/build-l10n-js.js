@@ -296,11 +296,10 @@ function syncFile(rel, rendered, keys, run) {
 /**
  * Bring the server slice l10n/<locale>.json in line with the source catalogue.
  *
- * @param {string} locale - the locale name
- * @param {{translations: object}} doc - the source catalogue
+ * @param {{locale: string, doc: {translations: object}}} source - the locale name and its source catalogue
  * @param {{id: string, check: boolean, stale: string[], literals: Set<string>}} run - the app id, the mode, the stale list and the server tree's literals
  */
-function syncServerSlice(locale, doc, run) {
+function syncServerSlice({ locale, doc }, run) {
 	// Per locale, from that locale's own keys: a catalogue can carry a key
 	// English lacks, and PHP translates it all the same.
 	const backendKeys = new Set(
@@ -347,7 +346,7 @@ function servedCatalogue(locale, doc) {
 function syncLocale(locale, run) {
 	const source = readCatalogue(locale)
 	const doc = { ...source, pluralForm: source.pluralForm || pluralFormFor(locale) }
-	syncServerSlice(locale, doc, run)
+	syncServerSlice({ locale, doc }, run)
 	const served = servedCatalogue(locale, doc)
 	syncFile(
 		`l10n/${locale}.js`,
