@@ -25,14 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -40,7 +36,7 @@ use Throwable;
  *
  * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md
  */
-class MigrateKascommissieToAuditStatement implements IRepairStep {
+class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -65,35 +61,6 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	private const TARGET_SCHEMA = 'audit-statement';
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
@@ -107,27 +74,6 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`, so
-	 * every failure here is logged and reported, never raised. That is also why
-	 * this migration must be verifiable WITHOUT running it — see the
-	 * setSchema-slug guard in RegisterJsonTest, which exists because exactly this
-	 * shape hid a slug typo for the life of another repair step.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
-	 */
-	#[Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
-
-	/**
 	 * Copy every legacy configuration, inside the caller's system scope.
 	 *
 	 * @param object  $objectService The OR ObjectService.
@@ -137,7 +83,8 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	 *
 	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$migrated = 0;
 		$skipped  = 0;
 
@@ -150,37 +97,13 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 		}
 
 		foreach ($sources as $source) {
-			// 🔴 RESOLVE BEFORE COMPARING, OR IDEMPOTENCY IS A LIE.
-			//
-			// A legacy row holds the body as a SLUG; the row this migration
-			// writes holds the resolved UUID. Comparing the source's slug against
-			// an index of UUIDs never matches, so a second run created a THIRD
-			// configuration for a body that already had one — measured on a live
-			// instance, and the exact defect this idempotency check exists to
-			// prevent. Both sides must speak the same identifier.
-			$bodyRef = $this->resolveBody(
-				objectService: $objectService,
-				reference: (string)($source['governanceBody'] ?? '')
-			);
-			if ($bodyRef === '') {
+			$identity = $this->identityOf(objectService: $objectService, source: $source);
+			if ($identity === null) {
 				$skipped++;
 				continue;
 			}
 
-			// IDENTITY IS (BODY, FINANCIAL YEAR), NOT THE SOURCE UUID. A body
-			// files one statement per year, so that pair is what makes two rows
-			// the same record; keying on the source uuid would let a re-seeded
-			// source produce a second statement for a year that already has one.
-			// Same defect class as the duplicated decision templates, and the
-			// same resolve-before-compare rule as the sibling body-configuration
-			// migration: the body is resolved to a uuid FIRST, because the legacy
-			// rows hold a slug while the rows this writes hold a uuid.
-			$year = trim((string)($source['financialYear'] ?? ''));
-			if ($year === '') {
-				$skipped++;
-				continue;
-			}
-
+			[$bodyRef, $year] = $identity;
 			if (($existingBodies[$bodyRef . '|' . $year] ?? false) === true) {
 				$skipped++;
 				continue;
@@ -210,6 +133,50 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * A source row's identity: its resolved body and financial year, or null
+	 * when either is missing.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $source        The legacy row.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 *
+	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 */
+	private function identityOf(object $objectService, array $source): ?array {
+		// 🔴 RESOLVE BEFORE COMPARING, OR IDEMPOTENCY IS A LIE.
+		//
+		// A legacy row holds the body as a SLUG; the row this migration
+		// writes holds the resolved UUID. Comparing the source's slug against
+		// an index of UUIDs never matches, so a second run created a THIRD
+		// configuration for a body that already had one — measured on a live
+		// instance, and the exact defect this idempotency check exists to
+		// prevent. Both sides must speak the same identifier.
+		$bodyRef = $this->resolveBody(
+			objectService: $objectService,
+			reference: (string)($source['governanceBody'] ?? '')
+		);
+		if ($bodyRef === '') {
+			return null;
+		}
+
+		// IDENTITY IS (BODY, FINANCIAL YEAR), NOT THE SOURCE UUID. A body
+		// files one statement per year, so that pair is what makes two rows
+		// the same record; keying on the source uuid would let a re-seeded
+		// source produce a second statement for a year that already has one.
+		// Same defect class as the duplicated decision templates, and the
+		// same resolve-before-compare rule as the sibling body-configuration
+		// migration: the body is resolved to a uuid FIRST, because the legacy
+		// rows hold a slug while the rows this writes hold a uuid.
+		$year = trim((string)($source['financialYear'] ?? ''));
+		if ($year === '') {
+			return null;
+		}
+
+		return [$bodyRef, $year];
+	}//end identityOf()
 
 	/**
 	 * Governance bodies that already have a generic configuration.

@@ -22,6 +22,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\OpenCatalogiPublisher;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,9 +30,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Decidiq\Service\OpenCatalogiPublisher
- */
+#[CoversClass(\OCA\Decidiq\Service\OpenCatalogiPublisher::class)]
 class OpenCatalogiPublisherTest extends TestCase {
 
 	/**
@@ -223,6 +222,14 @@ class OpenCatalogiPublisherTest extends TestCase {
 		self::assertSame('s-3', $this->publisher(true, $this->store($serialised(['@self' => ['id' => 's-3']])))->publish('c', 'p', []));
 		self::assertSame('', $this->publisher(true, $this->store($serialised(['id' => ''])))->publish('c', 'p', []));
 		self::assertSame('', $this->publisher(true, $this->store(['id' => 'an array is no publication']))->publish('c', 'p', []));
+		self::assertSame(
+			[
+				'Decidiq publication: OpenCatalogi publication has no derivable reference: ',
+				'Decidiq publication: OpenCatalogi publication has no derivable reference: ',
+			],
+			$this->logged,
+			'only the two publications without a reference warn'
+		);
 	}//end testTheReferenceFallsBackToTheSerialisedId()
 
 	/**

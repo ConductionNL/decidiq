@@ -49,10 +49,10 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container       = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger          = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output          = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container       = $this->createMock(type: ContainerInterface::class);
+		$this->logger          = $this->createMock(type: LoggerInterface::class);
+		$this->output          = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateQuestionsToAgendaItems(
 			$this->settingsService,
@@ -188,6 +188,33 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 		self::assertCount(expectedCount: 0, haystack: $service->savedFor('agenda-item'));
 
 	}//end testASecondRunCopiesNothing()
+
+	/**
+	 * The same source identifier twice in one run is copied once, and the summary counts what was left.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	public function testADuplicateIdentifierInOneRunIsCopiedOnce(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+
+		$service = $this->makeObjectService(
+			questions: [
+				['id' => 'mv-1', 'subject' => 'Eerste', 'governanceBody' => 'raad'],
+				['id' => 'mv-1', 'subject' => 'Dubbel', 'governanceBody' => 'raad'],
+				['subject' => 'Geen id', 'governanceBody' => 'raad'],
+			],
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->output->expects(self::once())->method('info')->with('Decidiq question migration complete: 1 migrated, 2 skipped.');
+
+		$this->migration->run(output: $this->output);
+
+		self::assertCount(expectedCount: 1, haystack: $service->savedFor('agenda-item'));
+
+	}//end testADuplicateIdentifierInOneRunIsCopiedOnce()
 
 	/**
 	 * Many questions from one body create one type, not one type each.

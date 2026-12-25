@@ -29,6 +29,7 @@ use OCA\Decidiq\Service\TranscriptionStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -259,10 +260,10 @@ class TranscriptionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider nonConsentingValues
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[DataProvider('nonConsentingValues')]
 	public function testAttachWithoutConsentIs422(mixed $consent): void {
 		$this->request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($consent): mixed {

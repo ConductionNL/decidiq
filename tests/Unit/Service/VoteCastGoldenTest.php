@@ -54,6 +54,7 @@ use OCA\Decidiq\Service\VotingService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -67,23 +68,22 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for casting a vote.
- *
- * @covers \OCA\Decidiq\Service\VotingService
- * @covers \OCA\Decidiq\Service\VoteCastingService
- * @covers \OCA\Decidiq\Service\VoteBallotFactory
- * @covers \OCA\Decidiq\Service\PaperVoteRecorder
- * @uses   \OCA\Decidiq\Service\VoteCastGuard
- * @uses   \OCA\Decidiq\Service\VoteCast
- * @uses   \OCA\Decidiq\Service\VoterTokenSecret
- * @uses   \OCA\Decidiq\Service\SeatHolderGuard
- * @uses   \OCA\Decidiq\Service\SubstitutionResolver
- * @uses   \OCA\Decidiq\Service\AmendmentOrderService
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
- * @uses   \OCA\Decidiq\Service\RankedBallotRules
- * @uses   \OCA\Decidiq\Service\BordaCount
- * @uses \OCA\Decidiq\Service\MeetingScopedRecords
- * @uses \OCA\Decidiq\Service\ReferenceId
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingService::class)]
+#[CoversClass(\OCA\Decidiq\Service\VoteCastingService::class)]
+#[CoversClass(\OCA\Decidiq\Service\VoteBallotFactory::class)]
+#[CoversClass(\OCA\Decidiq\Service\PaperVoteRecorder::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCastGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCast::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoterTokenSecret::class)]
+#[UsesClass(\OCA\Decidiq\Service\SeatHolderGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubstitutionResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentOrderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
+#[UsesClass(\OCA\Decidiq\Service\RankedBallotRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\BordaCount::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
 #[UsesClass(VoteCastParts::class)]
 #[UsesClass(RegisterOptions::class)]
 class VoteCastGoldenTest extends TestCase {

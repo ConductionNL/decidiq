@@ -150,22 +150,34 @@ class PortalCreateSchemaIdentifier {
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
 	private function schemaSlugFromEntity(object $entity): string {
-		if (method_exists($entity, 'getSchemaSlug') === true) {
-			$slug = $entity->getSchemaSlug();
-			if (is_string($slug) === true && $slug !== '') {
-				return strtolower($slug);
-			}
+		$slug = self::getterSlug(entity: $entity, getter: 'getSchemaSlug');
+		if ($slug !== '') {
+			return $slug;
 		}
 
-		if (method_exists($entity, 'getSchema') === true) {
-			$schema = $entity->getSchema();
-			if (is_string($schema) === true && $schema !== '') {
-				return strtolower($schema);
-			}
+		return self::getterSlug(entity: $entity, getter: 'getSchema');
+	}//end schemaSlugFromEntity()
+
+	/**
+	 * The lower-cased non-empty string a getter of the entity returns, or ''.
+	 *
+	 * @param object $entity The entity.
+	 * @param string $getter The getter, asked only when the entity has it.
+	 *
+	 * @return string The slug, or ''.
+	 */
+	private static function getterSlug(object $entity, string $getter): string {
+		if (method_exists($entity, $getter) === false) {
+			return '';
+		}
+
+		$value = $entity->{$getter}();
+		if (is_string($value) === true && $value !== '') {
+			return strtolower($value);
 		}
 
 		return '';
-	}//end schemaSlugFromEntity()
+	}//end getterSlug()
 
 	/**
 	 * Tier 2: identify whether a row is a `consultation-reaction`,

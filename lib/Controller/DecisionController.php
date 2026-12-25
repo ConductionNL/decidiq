@@ -27,6 +27,7 @@ use OCA\Decidiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Decidiq\Service\DecisionPublicationService;
 use OCA\Decidiq\Service\DecisionWithdrawFlow;
 use OCA\Decidiq\Settings\AdminSettings;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -48,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
  */
 class DecisionController extends Controller {
+	use TranslatesText;
 	use HttpStatuses;
 	use GovernanceControllerTrait;
 
@@ -85,17 +87,6 @@ class DecisionController extends Controller {
 		$this->publicationService = new DecisionPublicationService(container: $container, logger: $logger);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Apply a lifecycle transition to a decision.

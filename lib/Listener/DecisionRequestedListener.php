@@ -214,10 +214,24 @@ class DecisionRequestedListener implements IEventListener {
 			'externalReference' => $event->getExternalReference(),
 		];
 
+		$payload = $event->getPayload();
+
+		return array_merge($decisionData, $this->forwardedFields(payload: $payload), $this->governanceBodyOf(payload: $payload));
+	}//end buildDecisionData()
+
+	/**
+	 * The body fields, delegation context and decision record the request forwards.
+	 *
+	 * @param array<string, mixed> $payload The request payload
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function forwardedFields(array $payload): array {
+		$decisionData = [];
+
 		// Forward recognised body fields from the request payload (title/text/
 		// decisionDate/outcome); the service applies its own defaults for any
 		// absent value.
-		$payload = $event->getPayload();
 		foreach (self::BODY_FIELDS as $field) {
 			if (array_key_exists($field, $payload) === true) {
 				$decisionData[$field] = $payload[$field];
@@ -230,19 +244,28 @@ class DecisionRequestedListener implements IEventListener {
 		// `text` from it when no explicit text was supplied. Dropping the
 		// context here is what left flow-raised decisions without a `text`,
 		// schema-invalid from birth.
-		$context = ($payload['context'] ?? null);
-		if (is_array($context) === true) {
-			$decisionData['context'] = $context;
-		}
-
-		// A record of a decision already taken (dossiq's BRC sends the ZGW
+		//
+		// The record: a decision already taken (dossiq's BRC sends the ZGW
 		// besluit's fields here). The service keeps only the record fields it
 		// knows and writes the decision as taken.
-		$record = ($payload['record'] ?? null);
-		if (is_array($record) === true) {
-			$decisionData['record'] = $record;
+		foreach (['context', 'record'] as $key) {
+			if (is_array($payload[$key] ?? null) === true) {
+				$decisionData[$key] = $payload[$key];
+			}
 		}
 
+		return $decisionData;
+	}//end forwardedFields()
+
+	/**
+	 * The governance body the request names, trimmed; nothing when it names none.
+	 *
+	 * @param array<string, mixed> $payload The request payload
+	 *
+	 * @return array{governanceBody?: string}
+	 */
+	private function governanceBodyOf(array $payload): array {
+		$decisionData = [];
 		// The governance body the delegating app names (dossiq: the one its
 		// case type declares on the approval gate). Its domain decides which
 		// transitions the decision may take; without it the domain resolves
@@ -253,5 +276,5 @@ class DecisionRequestedListener implements IEventListener {
 		}
 
 		return $decisionData;
-	}//end buildDecisionData()
+	}//end governanceBodyOf()
 }//end class

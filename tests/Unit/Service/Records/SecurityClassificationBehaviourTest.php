@@ -25,13 +25,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Records;
 
 use OCA\Decidiq\Service\Records\SecurityClassification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for each label's normalisation, level, order and publishability.
- *
- * @covers \OCA\Decidiq\Service\Records\SecurityClassification
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
 class SecurityClassificationBehaviourTest extends TestCase {
 
 	/**
@@ -42,9 +43,8 @@ class SecurityClassificationBehaviourTest extends TestCase {
 	 * @param string      $expected The normalised label
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rawLabels
 	 */
+	#[DataProvider('rawLabels')]
 	public function testARawLabelIsNormalised(?string $raw, string $expected): void {
 		self::assertSame($expected, (new SecurityClassification())->normalise(label: $raw));
 	}//end testARawLabelIsNormalised()

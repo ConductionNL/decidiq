@@ -50,6 +50,8 @@ The system MUST provide a `GeheimhoudingGrond` OpenRegister object (Schema.org `
 
 #### Scenario: Seeded grounds carry both article labelings
 
+@e2e exclude seed data with no screen of its own; proven by tests/Unit/Settings/ConfidentialityRegisterTest.php (testTheExampleSetsSeedEveryState: every Gemeentewet ground carries citation art. 87-89 with its legacy label, Woo art. 5.1 grounds exist in both categories) (phpunit)
+
 - GIVEN a clean install with seeds imported
 - WHEN the ground list is opened in the impose dialog
 - THEN a Gemeentewet ground MUST show citation "Gemeentewet art. 87-89" together with its legacy label "voorheen art. 25/55/86"
@@ -169,6 +171,8 @@ Notifications MUST be declared exclusively via the canonical `x-openregister-not
 - THEN the griffie group MUST receive a notification with a Dutch and English subject naming the geheimhouding
 
 #### Scenario: Embargo-released notification follows the actual flip
+
+@e2e exclude a declarative notification rule with no screen; proven by tests/Unit/Settings/EmbargoReleaseNotificationRegisterTest.php (testTheReleaseNoticeFiresOnTheFlipAndOnlyThen: the digital-document schema fires embargoReleased only on an update where embargoActive equals false, to the readers of the paper and the members, with a Dutch and an English subject) (phpunit)
 
 - GIVEN an embargoed document whose `embargoUntil` passed
 - WHEN the release job flips `embargoActive` to false

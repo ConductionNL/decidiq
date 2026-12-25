@@ -14,6 +14,7 @@ Provides ranked-choice (Borda count) voting for elections, letting a chair open 
 The open dialog of the voting round panel SHALL offer "Ranked preference (Borda count)", stored as `votingMethod: ranked-choice`. When it is picked, the dialog SHALL show an option editor. The round SHALL store its options in `VotingRound.options`, each with a unique `key`, a `label` and an optional `person` reference. The server SHALL refuse a ranked round with fewer than two or more than twenty options or with duplicate keys, SHALL refuse `options` on any other method, and SHALL refuse the tie-break rule `chair-decides` on a ranked round. Options SHALL NOT change after the round opens.
 
 #### Scenario: Chair opens a ranked-choice round for a board election
+@e2e exclude the stored round, which the dialog only submits; proven by tests/Unit/Service/VotingServiceRankedBallotTest.php (testARankedRoundForABoardElectionStoresEachCandidatesPerson: three options with distinct keys, each keeping its person reference, votingMethod ranked-choice) (phpunit)
 
 - GIVEN `chair1` chairs the members' meeting of "Tennisvereniging De Lob" and motion "Election of the treasurer" is in lifecycle `deliberating`
 - WHEN `chair1` picks "Ranked preference (Borda count)", adds the members Van der Meer, Hoekstra and De Vries as options by picking their Person records, and opens the round

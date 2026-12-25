@@ -15,6 +15,7 @@ import {
 	computeBase,
 	effectiveRules,
 	ruleLabels,
+	thresholdBase,
 	TIE_BREAK_RULES,
 	VOTE_THRESHOLDS,
 } from '../../src/utils/votingRules.js'
@@ -23,6 +24,7 @@ describe('votingRules enums', () => {
 	it('mirror the backend enums exactly', () => {
 		expect(VOTE_THRESHOLDS).toEqual([
 			'simple-majority',
+			'absolute-majority',
 			'qualified-majority-two-thirds',
 			'qualified-majority-three-quarters',
 			'unanimous',
@@ -144,5 +146,28 @@ describe('ruleLabels', () => {
 				+ ABSTENTION_MODES.length
 				+ TIE_BREAK_RULES.length,
 		)
+	})
+})
+
+describe('thresholdBase', () => {
+	it('is the eligible voters under an absolute majority (REQ-MSM-003)', () => {
+		expect(
+			thresholdBase({
+				voteThreshold: 'absolute-majority',
+				eligibleVoters: 40,
+				votesFor: 18,
+				votesAgainst: 15,
+				votesAbstain: 7,
+			}),
+		).toBe(40)
+		expect(
+			thresholdBase({ voteThreshold: 'absolute-majority', votesFor: 3 }),
+		).toBe(0)
+	})
+
+	it('is computeBase under any other threshold', () => {
+		expect(
+			thresholdBase({ votesFor: 3, votesAgainst: 2, votesAbstain: 1 }),
+		).toBe(5)
 	})
 })

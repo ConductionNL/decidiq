@@ -26,8 +26,6 @@ use RuntimeException;
 
 /**
  * Running a migration body inside OpenRegister's system scope.
- *
- * @covers \OCA\Decidiq\Migration\SystemMigrationRunner
  */
 final class SystemMigrationRunnerTest extends TestCase {
 

@@ -27,17 +27,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
- * @covers \OCA\Decidiq\Listener\DocumentTypeFieldsGuardListener
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
  *
  * @spec openspec/specs/document-metadata-fields/spec.md#requirement-req-dmf-004-a-required-field-is-enforced-on-save
  */
+#[CoversClass(\OCA\Decidiq\Listener\DocumentTypeFieldsGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
 class DocumentTypeFieldsGuardListenerTest extends TestCase {
 
 	/**

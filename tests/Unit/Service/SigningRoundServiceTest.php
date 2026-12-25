@@ -142,7 +142,7 @@ class SigningRoundServiceTest extends TestCase {
 		// The transport double: it records what the round hands it and
 		// answers like a signing transport does (a status answer is read
 		// the way the shipped SigningAnswer reads one).
-		$signing = $this->createMock(originalClassName: IEIDASSignatureService::class);
+		$signing = $this->createMock(type: IEIDASSignatureService::class);
 		$signing->method('initializeSigningRequest')->willReturnCallback(
 			function (string $subjectId, array $signatories, string $subjectType = 'minutes'): array {
 				$this->calls[] = ['endpoint' => '/initiate', 'body' => ['subjectId' => $subjectId, 'signatories' => $signatories, 'subjectType' => $subjectType]];

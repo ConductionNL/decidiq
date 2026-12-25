@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Support\RegisterOptions;
@@ -43,14 +44,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The deviation is saved with the convocation; a refused one saves and sends nothing.
- *
- * @covers \OCA\Decidiq\Service\AgendaService
- * @uses   \OCA\Decidiq\Service\AgendaNotices
- * @uses   \OCA\Decidiq\Service\AgendaRules
- * @uses   \OCA\Decidiq\Service\AgendaInvitation
- * @uses   \OCA\Decidiq\Service\ShortenedNoticeService
- * @uses   \OCA\Decidiq\Service\DateValueParser
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaNotices::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaInvitation::class)]
+#[UsesClass(\OCA\Decidiq\Service\ShortenedNoticeService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
 #[UsesClass(RegisterOptions::class)]
 class AgendaShortenedNoticeTest extends TestCase {
 

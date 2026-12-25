@@ -35,6 +35,7 @@ use Exception;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MinutesAccessGuardInterface;
 use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -51,6 +52,8 @@ use OCP\IUserSession;
  * @spec openspec/specs/resolution-minutes/spec.md
  */
 class MinutesCorrectionController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor for MinutesCorrectionController.
 	 *
@@ -74,17 +77,6 @@ class MinutesCorrectionController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Submit a correction suggestion on a Minutes record.

@@ -94,7 +94,7 @@ class ExampleSetWooConceptDecisionTest extends TestCase {
 				message: $step
 			);
 			$this->assertGreaterThan(
-				expected: array_search('decision-woo-lindelaan-concept', $keys, true),
+				minimum: array_search('decision-woo-lindelaan-concept', $keys, true),
 				actual: array_search('stage-woo-lindelaan-'.$step, $keys, true)
 			);
 		}
@@ -146,7 +146,7 @@ class ExampleSetWooConceptDecisionTest extends TestCase {
 		$this->assertSame(expected: '{{cast:anouk.uid}}', actual: $byKey['person-anouk-bakker']['data']['nextcloudUserId']);
 		$keys = array_keys($byKey);
 		foreach (['person-pieter-jansen', 'person-anouk-bakker'] as $person) {
-			$this->assertLessThan(expected: array_search('stage-woo-lindelaan-opgesteld', $keys, true), actual: array_search($person, $keys, true));
+			$this->assertLessThan(maximum: array_search('stage-woo-lindelaan-opgesteld', $keys, true), actual: array_search($person, $keys, true));
 		}
 	}//end testThePeopleOnTheStagesAreTheCastsWooTeam()
 

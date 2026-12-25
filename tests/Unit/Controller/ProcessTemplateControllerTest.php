@@ -23,6 +23,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Controller\ProcessTemplateController;
 use OCA\Decidiq\Service\ProcessTemplateService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,10 +34,10 @@ use TypeError;
 /**
  * Tests for the process template admin endpoints.
  *
- * @covers \OCA\Decidiq\Controller\ProcessTemplateController
  *
  * @spec openspec/specs/process-configuration/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Controller\ProcessTemplateController::class)]
 class ProcessTemplateControllerTest extends TestCase {
 	private IRequest&MockObject $request;
 

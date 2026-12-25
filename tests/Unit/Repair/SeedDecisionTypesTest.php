@@ -27,6 +27,8 @@ use OCA\Decidiq\Repair\SeedDecisionTypes;
 use OCA\Decidiq\Service\DecisionTypeRegistry;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -34,11 +36,11 @@ use PHPUnit\Framework\TestCase;
  * The seed writes the shipped vocabulary once and then never touches the
  * stored row again, so admin edits survive every upgrade.
  *
- * @covers \OCA\Decidiq\Repair\SeedDecisionTypes
- * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Repair\SeedDecisionTypes::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class SeedDecisionTypesTest extends TestCase {
 
 	/**

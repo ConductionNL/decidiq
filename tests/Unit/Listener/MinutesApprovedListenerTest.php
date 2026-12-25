@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,9 +43,8 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
  * sends the meeting file when an administrator turned that on.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-004-approving-the-minutes-produces-a-decision-list-document
- *
- * @uses \OCA\Decidiq\Service\ListenerSchemaResolver
  */
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class MinutesApprovedListenerTest extends TestCase {
 
 	private DecisionListService&MockObject $decisionList;
@@ -176,4 +176,17 @@ class MinutesApprovedListenerTest extends TestCase {
 
 		$this->assertContains(ObjectUpdatedEvent::class . ' ' . MinutesApprovedListener::class, $seen);
 	}//end testTheRegistrarSubscribesTheListener()
-}//end class
+
+	/**
+	 * Only approved and signed count: another state reached from approved renders nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherLifecycleStatesRenderNothing(): void {
+		$listener = $this->listener(switch: 'true');
+		$this->decisionList->expects($this->never())->method('render');
+		$this->exchange->expects($this->never())->method('requestSend');
+
+		$listener->handle(new ObjectUpdatedEvent($this->minutes(lifecycle: 'draft'), $this->minutes(lifecycle: 'approved')));
+	}//end testOtherLifecycleStatesRenderNothing()
+}

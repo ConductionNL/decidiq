@@ -148,27 +148,78 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 			return;
 		}
 
+		$objectService = $this->resolveObjectService(output: $output);
+		if ($objectService === null) {
+			return;
+		}
+
+		$talk = $this->resolveTalk(output: $output);
+		$legacyComments = $this->readLegacyComments(objectService: $objectService, output: $output);
+		if ($legacyComments === null) {
+			return;
+		}
+
+		$counts = $this->migrateEach(
+			legacyComments: $legacyComments,
+			pass: ['objectService' => $objectService, 'talk' => $talk, 'output' => $output]
+		);
+
+		$output->info(
+			'Decidiq Comment migration complete: ' . $counts['migrated'] . ' migrated, ' . $counts['skipped'] . ' skipped.'
+		);
+
+	}//end run()
+
+	/**
+	 * OpenRegister's ObjectService, or null (with a warning) when it cannot be resolved.
+	 *
+	 * @param IOutput $output Progress reporting.
+	 *
+	 * @return object|null The ObjectService.
+	 */
+	private function resolveObjectService(IOutput $output): ?object {
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
 		} catch (Throwable $e) {
 			$output->warning('Could not resolve OpenRegister ObjectService — skipping Comment migration.');
 			$this->logger->warning(
 				'Decidiq: Comment migration could not resolve ObjectService',
 				['error' => $e->getMessage()]
 			);
-			return;
+			return null;
 		}
 
-		$talkManager = $this->resolveTalkManager();
-		$talkChatManager = $this->resolveTalkChatManager();
+	}//end resolveObjectService()
 
-		if ($talkManager === null || $talkChatManager === null) {
+	/**
+	 * Talk's room manager and chat manager; says so when either is missing.
+	 *
+	 * @param IOutput $output Progress reporting.
+	 *
+	 * @return array{manager: object|null, chat: object|null} The two Talk services.
+	 */
+	private function resolveTalk(IOutput $output): array {
+		$talk = ['manager' => $this->resolveTalkManager(), 'chat' => $this->resolveTalkChatManager()];
+		if ($talk['manager'] === null || $talk['chat'] === null) {
 			$output->info(
 				'Talk app not available — Comment objects will be archived without Talk replay. '
 				. 'Install Talk and re-run if message import is required.'
 			);
 		}
 
+		return $talk;
+
+	}//end resolveTalk()
+
+	/**
+	 * Every legacy Comment object, or null when the legacy schema cannot be read.
+	 *
+	 * @param object  $objectService The OR ObjectService.
+	 * @param IOutput $output        Progress reporting.
+	 *
+	 * @return iterable<mixed>|null The legacy comments.
+	 */
+	private function readLegacyComments(object $objectService, IOutput $output): ?iterable {
 		try {
 			$objectService->setRegister(self::REGISTER);
 			$objectService->setSchema(self::LEGACY_SCHEMA);
@@ -176,88 +227,72 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 			// named-argument form (limit:) threw "Unknown named parameter" and
 			// was swallowed by the catch below, so the migration always reported
 			// "nothing to migrate". Register/schema context is set above.
-			$legacyComments = $objectService->findAll(['limit' => 1000]);
+			return $objectService->findAll(['limit' => 1000]);
 		} catch (Throwable $e) {
 			$output->info('No legacy Comment objects found — nothing to migrate.');
 			$this->logger->info(
 				'Decidiq: Comment migration found no legacy comment schema/objects',
 				['error' => $e->getMessage()]
 			);
-			return;
+			return null;
 		}
 
-		$migrated = 0;
-		$skipped = 0;
+	}//end readLegacyComments()
 
+	/**
+	 * Migrate every legacy comment and count the outcome.
+	 *
+	 * @param iterable<mixed>                                                        $legacyComments The legacy comments.
+	 * @param array{objectService: object, talk: array{manager: object|null, chat: object|null}, output: IOutput} $pass The pass's services.
+	 *
+	 * @return array{migrated: int, skipped: int} The counts.
+	 */
+	private function migrateEach(iterable $legacyComments, array $pass): array {
+		$counts = ['migrated' => 0, 'skipped' => 0];
 		foreach ($legacyComments as $entity) {
-			$result = $this->migrateOne(
-				objectService: $objectService,
-				talkManager: $talkManager,
-				talkChatManager: $talkChatManager,
-				entity: $entity,
-				output: $output,
-			);
+			$result = $this->migrateOne(pass: $pass, entity: $entity);
+			$outcome = 'skipped';
 			if ($result === true) {
-				$migrated++;
-				continue;
+				$outcome = 'migrated';
 			}
 
-			$skipped++;
+			$counts[$outcome]++;
 		}//end foreach
 
-		$output->info(
-			'Decidiq Comment migration complete: ' . $migrated . ' migrated, ' . $skipped . ' skipped.'
-		);
+		return $counts;
 
-	}//end run()
+	}//end migrateEach()
 
 	/**
 	 * Migrate a single legacy Comment entity.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param object|null $talkManager NC Talk Manager (null when Talk absent).
-	 * @param object|null $talkChatManager NC Talk ChatManager (null when Talk absent).
-	 * @param mixed $entity The legacy Comment entity from findAll().
-	 * @param IOutput $output Progress reporting.
+	 * @param array<string, mixed> $pass   The pass's `objectService`, `talk` (manager and chat, null when absent) and `output`.
+	 * @param mixed                $entity The legacy Comment entity from findAll().
 	 *
 	 * @return bool True when the object was migrated; false when skipped.
 	 *
 	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
-	private function migrateOne(
-		object $objectService,
-		?object $talkManager,
-		?object $talkChatManager,
-		mixed $entity,
-		IOutput $output,
-	): bool {
-		$comment = $this->toArray(entity: $entity);
+	private function migrateOne(array $pass, mixed $entity): bool {
+		$objectService = $pass['objectService'];
+		$talkManager   = $pass['talk']['manager'];
+		$talkChatManager = $pass['talk']['chat'];
+		$output        = $pass['output'];
+		$comment = $this->pendingComment(entity: $entity);
 		if ($comment === null) {
-			return false;
-		}
-
-		// Resume-safe: skip anything already migrated (task-2.4).
-		if (($comment[self::MIGRATION_MARKER] ?? false) === true) {
 			return false;
 		}
 
 		$uuid = (string)($comment['id'] ?? $comment['uuid'] ?? '');
 		$target = (string)($comment['target'] ?? '');
 
-		if ($uuid === '') {
-			return false;
-		}
-
 		try {
-			if ($talkManager !== null && $talkChatManager !== null && $target !== '') {
-				$this->replayIntoTalk(
-					talkManager: $talkManager,
-					talkChatManager: $talkChatManager,
-					comment: $comment,
-					target: $target,
-				);
-			}
+			$this->replayWhenTalkPresent(
+				talk: ['manager' => $talkManager, 'chat' => $talkChatManager],
+				comment: $comment,
+				target: $target,
+			);
 
 			$this->archiveLegacy(
 				objectService: $objectService,
@@ -280,6 +315,52 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 		}//end try
 
 	}//end migrateOne()
+
+	/**
+	 * The legacy comment as an array when it still has to be migrated, else null.
+	 *
+	 * Resume-safe: a comment already stamped with the marker, or without an id, is skipped (task-2.4).
+	 *
+	 * @param mixed $entity The legacy Comment entity from findAll().
+	 *
+	 * @return array<string,mixed>|null The comment, or null to skip it.
+	 */
+	private function pendingComment(mixed $entity): ?array {
+		$comment = $this->toArray(entity: $entity);
+		if ($comment === null || ($comment[self::MIGRATION_MARKER] ?? false) === true) {
+			return null;
+		}
+
+		if ((string)($comment['id'] ?? $comment['uuid'] ?? '') === '') {
+			return null;
+		}
+
+		return $comment;
+
+	}//end pendingComment()
+
+	/**
+	 * Replay the comment into Talk, only when both Talk services and a target exist.
+	 *
+	 * @param array{manager: object|null, chat: object|null} $talk    The two Talk services.
+	 * @param array<string,mixed>                            $comment The legacy Comment object.
+	 * @param string                                         $target  Target ref 'register:schema:uuid'.
+	 *
+	 * @return void
+	 */
+	private function replayWhenTalkPresent(array $talk, array $comment, string $target): void {
+		if ($talk['manager'] === null || $talk['chat'] === null || $target === '') {
+			return;
+		}
+
+		$this->replayIntoTalk(
+			talkManager: $talk['manager'],
+			talkChatManager: $talk['chat'],
+			comment: $comment,
+			target: $target,
+		);
+
+	}//end replayWhenTalkPresent()
 
 	/**
 	 * Replay a comment into the Talk conversation bound to the target artifact.

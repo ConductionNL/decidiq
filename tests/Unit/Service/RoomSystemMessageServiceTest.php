@@ -36,6 +36,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,16 +47,15 @@ use RuntimeException;
 /**
  * OpenRegister is an in-memory store behind its contract; the engagement and
  * voting services are the collaborators the change reuses, so their calls are asserted.
- *
- * @covers \OCA\Decidiq\Service\RoomSystemMessageService
- * @covers \OCA\Decidiq\Service\RoomSystemRefusal
- * @covers \OCA\Decidiq\Listener\RoomSystemMessageListener
- * @uses   \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses \OCA\Decidiq\Service\ListenerSchemaResolver
- * @uses \OCA\Decidiq\Service\ObjectRows
- * @uses \OCA\Decidiq\Service\VoteCast
  */
+#[CoversClass(\OCA\Decidiq\Service\RoomSystemMessageService::class)]
+#[CoversClass(\OCA\Decidiq\Service\RoomSystemRefusal::class)]
+#[CoversClass(\OCA\Decidiq\Listener\RoomSystemMessageListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRows::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCast::class)]
 final class RoomSystemMessageServiceTest extends TestCase {
 
 	/**

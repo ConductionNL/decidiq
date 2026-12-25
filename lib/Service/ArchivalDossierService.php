@@ -180,6 +180,22 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 		$dossier = $this->gathered(dossier: $dossier, meeting: $meeting);
 
 		$reason = trim((string)$overrideReason);
+		$this->assertCloseable(dossier: $dossier, reason: $reason);
+
+		return $this->write(dossier: $this->closedDossier(dossier: $dossier, reason: $reason), uuid: $dossierId);
+	}//end close()
+
+	/**
+	 * Refuse to close a dossier that has gaps unless a reason was given.
+	 *
+	 * @param array<string, mixed> $dossier The gathered dossier
+	 * @param string               $reason  The trimmed override reason, '' when none
+	 *
+	 * @return void
+	 *
+	 * @throws DossierRefusedException When the dossier has gaps and no reason was given
+	 */
+	private function assertCloseable(array $dossier, string $reason): void {
 		if ($dossier['gaps'] !== [] && $reason === '') {
 			throw new DossierRefusedException(
 				message: $this->l10n->t('The dossier cannot be closed yet: %1$s. Give a reason to close it anyway.', [$this->gapList(gaps: $dossier['gaps'])]),
@@ -187,7 +203,17 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 				gaps: $dossier['gaps']
 			);
 		}
+	}//end assertCloseable()
 
+	/**
+	 * The dossier as closed: lifecycle, moment and closer, the override reason when it has gaps, the TMLO status when the register keeps it.
+	 *
+	 * @param array<string, mixed> $dossier The gathered dossier
+	 * @param string               $reason  The trimmed override reason
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function closedDossier(array $dossier, string $reason): array {
 		$dossier['lifecycle'] = 'closed';
 		$dossier['closedAt'] = date(DATE_ATOM);
 		$dossier['closedBy'] = (string)$this->userSession->getUser()?->getUID();
@@ -203,8 +229,8 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 			$dossier['@self'] = ['tmlo' => ['archiefstatus' => 'semi_statisch']];
 		}
 
-		return $this->write(dossier: $dossier, uuid: $dossierId);
-	}//end close()
+		return $dossier;
+	}//end closedDossier()
 
 	/**
 	 * A dossier the caller may change, with its meeting, while it is forming.

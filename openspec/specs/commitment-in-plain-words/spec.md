@@ -26,6 +26,7 @@ The app SHALL NOT declare a schema named in one country's word for something eve
 A reference on an ALREADY RETIRED schema need not be repointed.
 
 #### Scenario: A letter still resolves the commitment it settles
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/PlainWordsCommitmentConfidentialityRegisterTest.php (testALetterStillResolvesTheCommitmentItSettles: settledCommitment and originCommitment reference governance-commitment, a live schema) (phpunit)
 
 - **WHEN** a letter naming a settled commitment is read
 - **THEN** its reference resolves to a live schema

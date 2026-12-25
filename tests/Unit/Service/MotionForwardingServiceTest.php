@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,9 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Forwarding a motion to another governance body.
- *
- * @covers \OCA\Decidiq\Service\MotionForwardingService
  */
+#[CoversClass(\OCA\Decidiq\Service\MotionForwardingService::class)]
 class MotionForwardingServiceTest extends TestCase {
 
 	/**
@@ -327,9 +327,11 @@ class MotionForwardingServiceTest extends TestCase {
 			->with(
 				'alice',
 				'forwarded-1',
-				'motion_forwarded_approval',
-				['title' => 'Motie groen', 'body' => 'body-2'],
-				'Decidiq: notification send failed: '
+				[
+					'subject'    => 'motion_forwarded_approval',
+					'parameters' => ['title' => 'Motie groen', 'body' => 'body-2'],
+					'failureLog' => 'Decidiq: notification send failed: ',
+				]
 			);
 
 		$this->service()->forward('motion-1', 'body-2', 'alice', 'reason');

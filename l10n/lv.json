@@ -698,7 +698,8 @@
         "Transcript": "Atšifrējums",
         "Oral question": "Mutisks jautājums",
         "Technical question": "Tehnisks jautājums",
-        "Video call: %s": "Videozvans: %s"
+        "Video call: %s": "Videozvans: %s",
+        "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

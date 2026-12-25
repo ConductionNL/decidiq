@@ -33,6 +33,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,12 +42,11 @@ use RuntimeException;
 
 /**
  * The competence endpoints.
- *
- * @covers \OCA\Decidiq\Controller\MemberCompetenceController
- * @uses   \OCA\Decidiq\Exception\AccessDeniedException
- * @uses   \OCA\Decidiq\Exception\MissingObjectException
- * @uses   \OCA\Decidiq\Exception\CompetenceRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Controller\MemberCompetenceController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessDeniedException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CompetenceRefusedException::class)]
 class MemberCompetenceControllerResponsesTest extends TestCase {
 
 	/**

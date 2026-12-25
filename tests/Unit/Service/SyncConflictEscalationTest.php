@@ -124,7 +124,7 @@ class SyncConflictEscalationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSendIsLoggedAndTheConflictStillMarked(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::exactly(count: 2))->method('warning');
 
 		self::assertSame(expected: 1, actual: $this->sweeper(failSends: true, logger: $logger)->sweep(now: new DateTimeImmutable(self::NOW)));
@@ -140,7 +140,7 @@ class SyncConflictEscalationTest extends TestCase {
 	 * @return SyncConflictEscalation
 	 */
 	private function sweeper(bool $failSends=false, ?LoggerInterface $logger=null): SyncConflictEscalation {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (): array {
 				$rows = [];
@@ -156,14 +156,14 @@ class SyncConflictEscalationTest extends TestCase {
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options): ObjectEntity {
 				$this->conflicts[(string)$options->uuid] = $object;
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($object);
 				$entity->method('getUuid')->willReturn($options->uuid);
 				return $entity;
 			}
 		);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('get')->willReturnCallback(
 			fn (string $groupId): ?IGroup => match ($groupId) {
 				'decidiq-secretariat' => $this->group(uids: ['clerk']),
@@ -172,7 +172,7 @@ class SyncConflictEscalationTest extends TestCase {
 			}
 		);
 
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('createNotification')->willReturnCallback(fn (): INotification => $this->notification());
 		$manager->method('notify')->willReturnCallback(
 			function (INotification $notification) use ($failSends): void {
@@ -188,7 +188,7 @@ class SyncConflictEscalationTest extends TestCase {
 			objectService: $objects,
 			groupManager: $groups,
 			notifications: $manager,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end sweeper()
 
@@ -202,12 +202,12 @@ class SyncConflictEscalationTest extends TestCase {
 	private function group(array $uids): IGroup {
 		$users = [];
 		foreach ($uids as $uid) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		return $group;
 	}//end group()
@@ -219,7 +219,7 @@ class SyncConflictEscalationTest extends TestCase {
 	 */
 	private function notification(): INotification {
 		$state = new \ArrayObject();
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		foreach (['setApp' => 'app', 'setUser' => 'user', 'setDateTime' => 'time'] as $setter => $key) {
 			$notification->method($setter)->willReturnCallback(
 				function (mixed $value) use ($state, $key, $notification): INotification {

@@ -127,6 +127,22 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 			return null;
 		}
 
+		$body = $this->meetingBody(meetingId: $meetingId);
+		if ($body === '') {
+			return null;
+		}
+
+		return $body;
+	}//end bodyOf()
+
+	/**
+	 * The governance body recorded on a meeting; '' when unreadable or unset.
+	 *
+	 * @param string $meetingId The meeting uuid.
+	 *
+	 * @return string
+	 */
+	private function meetingBody(string $meetingId): string {
 		try {
 			$meeting = $this->objectService->find(
 				id: $meetingId,
@@ -135,14 +151,9 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 				_multitenancy: false
 			);
 		} catch (Throwable) {
-			return null;
+			return '';
 		}
 
-		$body = (string)(((array)($meeting?->getObject() ?? []))['governanceBody'] ?? '');
-		if ($body === '') {
-			return null;
-		}
-
-		return $body;
-	}//end bodyOf()
+		return (string)(((array)($meeting?->getObject() ?? []))['governanceBody'] ?? '');
+	}//end meetingBody()
 }//end class

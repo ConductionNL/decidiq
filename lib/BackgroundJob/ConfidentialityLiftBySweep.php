@@ -167,48 +167,101 @@ class ConfidentialityLiftBySweep {
 	 * @return bool True when an item was placed.
 	 */
 	private function place(array $restriction, array $window): bool {
-		$liftBy = $window['until'];
-		$id      = $this->idOf(row: $restriction);
+		$meeting = $this->meetingFor(restriction: $restriction, window: $window);
+		if ($meeting === null) {
+			return false;
+		}
+
+		return $this->placeOn(restriction: $restriction, meeting: $meeting);
+	}//end place()
+
+	/**
+	 * The next meeting of the restriction's body inside the window, or null
+	 * (logged) when there is none yet.
+	 *
+	 * @param array<string, mixed>  $restriction The restriction row
+	 * @param array<string, string> $window      The lifting window
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function meetingFor(array $restriction, array $window): ?array {
 		$body    = $this->bodyOf(restriction: $restriction);
 		$meeting = $this->nextMeeting(body: $body, window: $window);
 		if ($meeting === null) {
 			$this->logger->info(
 				'Decidiq: no meeting to put the lifting of a confidentiality on yet',
-				['restriction' => $id, 'body' => $body, 'liftBy' => $liftBy]
+				['restriction' => $this->idOf(row: $restriction), 'body' => $body, 'liftBy' => $window['until']]
 			);
-			return false;
 		}
 
+		return $meeting;
+	}//end meetingFor()
+
+	/**
+	 * Put the lifting on the meeting's agenda and mark the restriction as
+	 * being prepared. A failure is logged and answered false.
+	 *
+	 * @param array<string, mixed> $restriction The restriction row
+	 * @param array<string, mixed> $meeting     The meeting row
+	 *
+	 * @return bool
+	 */
+	private function placeOn(array $restriction, array $meeting): bool {
 		$meetingId = $this->idOf(row: $meeting);
 		try {
-			$item = $this->objectService->saveObject(
-				object: [
-					'meeting'     => $meetingId,
-					'title'       => 'Opheffen geheimhouding ' . $this->subjectOf(restriction: $restriction),
-					'description' => trim((string)($restriction['liftingConditions'] ?? '')),
-					'itemType'    => 'decision',
-					'orderNumber' => $this->nextOrderNumber(meetingId: $meetingId),
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'agenda-item'))
-			);
-			$itemRow = $this->asRow(row: $item);
-			$this->objectService->saveObject(
-				object: array_merge($restriction, ['liftingAgendaItem' => $this->idOf(row: $itemRow), 'liftStatus' => self::STATUS_PREPARING]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: 'confidentiality-restriction'),
-					uuid: $id
-				)
-			);
+			$itemRow = $this->addLiftingItem(restriction: $restriction, meetingId: $meetingId);
+			$this->markPreparing(restriction: $restriction, itemId: $this->idOf(row: $itemRow));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: the lifting of a confidentiality could not be put on the agenda',
-				['restriction' => $id, 'meeting' => $meetingId, 'error' => $e->getMessage()]
+				['restriction' => $this->idOf(row: $restriction), 'meeting' => $meetingId, 'error' => $e->getMessage()]
 			);
 			return false;
 		}
 
 		return true;
-	}//end place()
+	}//end placeOn()
+
+	/**
+	 * Add the agenda item that lifts the restriction.
+	 *
+	 * @param array<string, mixed> $restriction The restriction row
+	 * @param string               $meetingId   UUID of the meeting
+	 *
+	 * @return array<string, mixed> The saved agenda item
+	 */
+	private function addLiftingItem(array $restriction, string $meetingId): array {
+		$item = $this->objectService->saveObject(
+			object: [
+				'meeting'     => $meetingId,
+				'title'       => 'Opheffen geheimhouding ' . $this->subjectOf(restriction: $restriction),
+				'description' => trim((string)($restriction['liftingConditions'] ?? '')),
+				'itemType'    => 'decision',
+				'orderNumber' => $this->nextOrderNumber(meetingId: $meetingId),
+			],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'agenda-item'))
+		);
+
+		return $this->asRow(row: $item);
+	}//end addLiftingItem()
+
+	/**
+	 * Link the restriction to its lifting item and mark it as being prepared.
+	 *
+	 * @param array<string, mixed> $restriction The restriction row
+	 * @param string               $itemId      UUID of the lifting agenda item
+	 *
+	 * @return void
+	 */
+	private function markPreparing(array $restriction, string $itemId): void {
+		$this->objectService->saveObject(
+			object: array_merge($restriction, ['liftingAgendaItem' => $itemId, 'liftStatus' => self::STATUS_PREPARING]),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::REGISTER, schema: 'confidentiality-restriction'),
+				uuid: $this->idOf(row: $restriction)
+			)
+		);
+	}//end markPreparing()
 
 	/**
 	 * Write a lift status on a restriction when it is not already that.

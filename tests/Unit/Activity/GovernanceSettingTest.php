@@ -25,14 +25,14 @@ namespace OCA\Decidiq\Tests\Unit\Activity;
 use OCA\Decidiq\Activity\GovernanceSetting;
 use OCP\Activity\ActivitySettings;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Behaviour of the per-user activity setting for governance events.
- *
- * @covers \OCA\Decidiq\Activity\GovernanceSetting
  */
+#[CoversClass(\OCA\Decidiq\Activity\GovernanceSetting::class)]
 class GovernanceSettingTest extends TestCase {
 	/**
 	 * Localisation mock.

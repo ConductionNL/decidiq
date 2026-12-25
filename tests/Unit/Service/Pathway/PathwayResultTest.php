@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Pathway;
 
 use OCA\Decidiq\Service\Pathway\PathwayResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PathwayResult.
  *
- * @covers \OCA\Decidiq\Service\Pathway\PathwayResult
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
  */
+#[CoversClass(\OCA\Decidiq\Service\Pathway\PathwayResult::class)]
 class PathwayResultTest extends TestCase {
 
 	/**

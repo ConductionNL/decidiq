@@ -27,18 +27,20 @@ use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An onboarding or offboarding does not complete with a mandatory step open, does not leave a final state, and carries its next due step.
  *
- * @covers \OCA\Decidiq\Listener\ChecklistSaveListener
- * @covers \OCA\Decidiq\Service\ChecklistProgress
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-003-declarative-traject-lifecycle
  */
+#[CoversClass(\OCA\Decidiq\Listener\ChecklistSaveListener::class)]
+#[CoversClass(\OCA\Decidiq\Service\ChecklistProgress::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class ChecklistSaveListenerTest extends TestCase {
 
 	/**
@@ -49,7 +51,7 @@ final class ChecklistSaveListenerTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $row): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('getObject')->willReturn($row);
 		return $entity;
 	}//end entity()

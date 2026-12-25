@@ -30,6 +30,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,14 +41,17 @@ use Psr\Log\LoggerInterface;
  * Tests for the unavailable-OpenRegister, failing-store and signing branches
  * of the decision hub integration service.
  *
- * @covers \OCA\Decidiq\Service\DecisionIntegrationService
- * @uses   \OCA\Decidiq\Service\DecisionTypeRegistry
- * @uses   \OCA\Decidiq\Service\DelegatedDecisionDefaults
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
  *
  * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\CallbackHost::class)]
+#[CoversClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
+#[UsesClass(\OCA\Decidiq\Service\DelegatedDecisionDefaults::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Service\TakenDecisionRecord::class)]
 class DecisionIntegrationServiceCoverageTest extends TestCase {
 
 	/**

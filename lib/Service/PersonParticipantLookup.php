@@ -95,21 +95,38 @@ class PersonParticipantLookup {
 				continue;
 			}
 
-			$people = $this->objectService->findAll(
-				config: ['filters' => ['register' => 'decidiq', 'schema' => 'person', $field => $value], 'limit' => 1],
-				_rbac: false,
-				_multitenancy: false
-			);
-			foreach ($people as $entity) {
-				$id = self::idOf(object: $entity->jsonSerialize());
-				if ($id !== null) {
-					return $id;
-				}
+			$id = $this->personIdWhere(field: $field, value: $value);
+			if ($id !== null) {
+				return $id;
 			}
 		}//end foreach
 
 		return null;
 	}//end personIdOf()
+
+	/**
+	 * The id of the first person whose field has this value.
+	 *
+	 * @param string $field The person field matched on.
+	 * @param string $value The value to match.
+	 *
+	 * @return string|null
+	 */
+	private function personIdWhere(string $field, string $value): ?string {
+		$people = $this->objectService->findAll(
+			config: ['filters' => ['register' => 'decidiq', 'schema' => 'person', $field => $value], 'limit' => 1],
+			_rbac: false,
+			_multitenancy: false
+		);
+		foreach ($people as $entity) {
+			$id = self::idOf(object: $entity->jsonSerialize());
+			if ($id !== null) {
+				return $id;
+			}
+		}
+
+		return null;
+	}//end personIdWhere()
 
 	/**
 	 * The ids of the participants whose field has this value.
