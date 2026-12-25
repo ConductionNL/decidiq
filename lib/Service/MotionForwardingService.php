@@ -115,11 +115,8 @@ class MotionForwardingService {
 		$created         = $this->saveForwarded(forwardedMotion: $forwardedMotion);
 
 		$sourceMotionData = $this->noteForwarding(
-			objectService: $this->objectService,
 			sourceMotionData: $sourceMotionData,
-			motionId: $motionId,
-			targetBodyId: $targetBodyId,
-			forwardedMotionId: ($created['id'] ?? $created['uuid'] ?? null)
+			forwarded: ['motionId' => $motionId, 'targetBodyId' => $targetBodyId, 'forwardedMotionId' => ($created['id'] ?? $created['uuid'] ?? null)]
 		);
 
 		$this->notifyIfApprovalRequired(
@@ -312,23 +309,18 @@ class MotionForwardingService {
 	/**
 	 * Append the "forwarded to" audit note to the source motion and persist it.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService
 	 * @param array<string,mixed> $sourceMotionData The source motion object
-	 * @param string $motionId The source motion UUID
-	 * @param string $targetBodyId The target governance body UUID
-	 * @param mixed $forwardedMotionId The UUID of the created copy
+	 * @param array<string,mixed> $forwarded         The source `motionId`, the `targetBodyId` and the `forwardedMotionId` of the created copy
 	 *
 	 * @return array<string,mixed> The source motion with the note appended.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-3
 	 */
-	private function noteForwarding(
-		object $objectService,
-		array $sourceMotionData,
-		string $motionId,
-		string $targetBodyId,
-		mixed $forwardedMotionId,
-	): array {
+	private function noteForwarding(array $sourceMotionData, array $forwarded): array {
+		$objectService     = $this->objectService;
+		$motionId          = $forwarded['motionId'];
+		$targetBodyId      = $forwarded['targetBodyId'];
+		$forwardedMotionId = $forwarded['forwardedMotionId'];
 		$sourceMotionData['notes'] = ($sourceMotionData['notes'] ?? []);
 		$sourceMotionData['notes'][] = [
 			'title' => 'Doorgestuurd naar',
@@ -375,12 +367,11 @@ class MotionForwardingService {
 		$this->container->get(MotionNotifier::class)->notify(
 			userId: $actorId,
 			motionId: $forwardedMotionId,
-			subject: 'motion_forwarded_approval',
-			parameters: [
-				'title' => $title,
-				'body' => $targetBodyId,
-			],
-			failureLog: 'Decidiq: notification send failed: '
+			message: [
+				'subject'    => 'motion_forwarded_approval',
+				'parameters' => ['title' => $title, 'body' => $targetBodyId],
+				'failureLog' => 'Decidiq: notification send failed: ',
+			]
 		);
 
 	}//end notifyApprovalRequired()

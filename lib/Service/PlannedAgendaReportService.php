@@ -129,10 +129,16 @@ class PlannedAgendaReportService {
 		$bytes  = $this->pdf->fromHtml(html: $html, title: $name, context: 'the long-term agenda report');
 
 		if ($bytes === null) {
-			return $this->save(folder: $folder, name: $name . '.html', content: $html, format: 'html', count: count($rows), note: self::HTML_NOTE);
+			return $this->save(
+				folder: $folder,
+				report: ['name' => $name . '.html', 'content' => $html, 'format' => 'html', 'count' => count($rows), 'note' => self::HTML_NOTE]
+			);
 		}
 
-		return $this->save(folder: $folder, name: $name . '.pdf', content: $bytes, format: 'pdf', count: count($rows), note: null);
+		return $this->save(
+			folder: $folder,
+			report: ['name' => $name . '.pdf', 'content' => $bytes, 'format' => 'pdf', 'count' => count($rows), 'note' => null]
+		);
 	}//end render()
 
 	/**
@@ -451,25 +457,21 @@ class PlannedAgendaReportService {
 	/**
 	 * Write the report, replacing one made earlier the same day.
 	 *
-	 * @param Folder      $folder  The reports folder.
-	 * @param string      $name    The file name.
-	 * @param string      $content The PDF bytes or the HTML.
-	 * @param string      $format  `pdf` or `html`.
-	 * @param int         $count   How many items it holds.
-	 * @param string|null $note    What the page should say, or null.
+	 * @param Folder $folder The reports folder.
+	 * @param array{name:string,content:string,format:string,count:int,note:string|null} $report The file, its content, format, item count, page note.
 	 *
 	 * @return array{format:string,name:string,path:string,fileId:int|null,count:int,note:string|null}
 	 */
-	private function save(Folder $folder, string $name, string $content, string $format, int $count, ?string $note): array {
-		$file = $this->reportFile(folder: $folder, name: $name, content: $content);
+	private function save(Folder $folder, array $report): array {
+		$file = $this->reportFile(folder: $folder, name: $report['name'], content: $report['content']);
 
 		return [
-			'format' => $format,
-			'name'   => $name,
-			'path'   => '/' . self::FOLDER . '/' . $name,
+			'format' => $report['format'],
+			'name'   => $report['name'],
+			'path'   => '/' . self::FOLDER . '/' . $report['name'],
 			'fileId' => $file->getId(),
-			'count'  => $count,
-			'note'   => $note,
+			'count'  => $report['count'],
+			'note'   => $report['note'],
 		];
 	}//end save()
 }//end class

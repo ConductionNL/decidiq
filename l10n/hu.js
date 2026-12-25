@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Videohívás: %s",
         "Cancel meeting": "Ülés lemondása",
         "The meeting is cancelled.": "Az ülést lemondták.",
-        "Who may forward a motion": "Ki továbbíthat indítványt"
+        "Who may forward a motion": "Ki továbbíthat indítványt",
+        "Absolute majority (more than half of all members)": "Abszolút többség (az összes tag több mint fele)",
+        "Eligible voters": "Szavazásra jogosultak",
+        "Members who could vote when the round opened.": "Tagok, akik szavazhattak a forduló megnyitásakor."
     },
     "nplurals=2; plural=(n != 1);"
 )

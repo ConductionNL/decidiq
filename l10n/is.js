@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Myndsímtal: %s",
         "Cancel meeting": "Aflýsa fundi",
         "The meeting is cancelled.": "Fundinum hefur verið aflýst.",
-        "Who may forward a motion": "Hver má áframsenda tillögu"
+        "Who may forward a motion": "Hver má áframsenda tillögu",
+        "Absolute majority (more than half of all members)": "Hreinn meirihluti (meira en helmingur allra félaga)",
+        "Eligible voters": "Atkvæðisbærir félagar",
+        "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst."
     },
     "nplurals=2; plural=(n != 1);"
 )

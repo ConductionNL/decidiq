@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Decidiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Decidiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteFolding::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteOverlap::class)]
 class VotingRecordControllerTest extends TestCase {
 
 	/**

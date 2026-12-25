@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Vaizdo skambutis: %s",
         "Cancel meeting": "Atšaukti posėdį",
         "The meeting is cancelled.": "Posėdis atšauktas.",
-        "Who may forward a motion": "Kas gali persiųsti pasiūlymą"
+        "Who may forward a motion": "Kas gali persiųsti pasiūlymą",
+        "Absolute majority (more than half of all members)": "Absoliuti dauguma (daugiau nei pusė visų narių)",
+        "Eligible voters": "Balsavimo teisę turintys nariai",
+        "Members who could vote when the round opened.": "Nariai, galėję balsuoti, kai turas buvo atidarytas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

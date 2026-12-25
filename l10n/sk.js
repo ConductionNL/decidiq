@@ -5446,7 +5446,10 @@ OC.L10N.register(
         "Video call: %s": "Videohovor: %s",
         "Cancel meeting": "Zrušiť zasadnutie",
         "The meeting is cancelled.": "Zasadnutie je zrušené.",
-        "Who may forward a motion": "Kto môže postúpiť návrh"
+        "Who may forward a motion": "Kto môže postúpiť návrh",
+        "Absolute majority (more than half of all members)": "Absolútna väčšina (viac ako polovica všetkých členov)",
+        "Eligible voters": "Členovia s hlasovacím právom",
+        "Members who could vote when the round opened.": "Členovia, ktorí mohli hlasovať pri otvorení kola."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

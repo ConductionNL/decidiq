@@ -110,12 +110,7 @@ class AppointmentMemberships {
 		}
 
 		try {
-			$appointment   = $this->appointmentOf(decision: $decision, decisionId: $decisionId);
-			$membershipIds = [];
-			foreach (array_values($candidates) as $index => $candidate) {
-				$position        = $this->positionAt(posts: (array)($decision['targetPosts'] ?? []), index: $index);
-				$membershipIds[] = $this->appoint(candidate: (array)$candidate, appointment: ($appointment + ['position' => $position]));
-			}
+			$membershipIds = $this->appointAll(decision: $decision, decisionId: $decisionId, candidates: $candidates);
 
 			// The appointed memberships go back onto the decision they came from.
 			$decisionTarget = new ObjectFindTarget(register: 'decidiq', schema: 'decision');
@@ -129,6 +124,26 @@ class AppointmentMemberships {
 		}//end try
 
 	}//end materialize()
+
+	/**
+	 * Appoint every candidate, in order, to the position at the same index.
+	 *
+	 * @param array<string, mixed> $decision   The enacted decision.
+	 * @param string               $decisionId Its UUID.
+	 * @param array<mixed>         $candidates The candidates.
+	 *
+	 * @return list<string> The membership ids.
+	 */
+	private function appointAll(array $decision, string $decisionId, array $candidates): array {
+		$appointment   = $this->appointmentOf(decision: $decision, decisionId: $decisionId);
+		$membershipIds = [];
+		foreach (array_values($candidates) as $index => $candidate) {
+			$position        = $this->positionAt(posts: (array)($decision['targetPosts'] ?? []), index: $index);
+			$membershipIds[] = $this->appoint(candidate: (array)$candidate, appointment: ($appointment + ['position' => $position]));
+		}
+
+		return $membershipIds;
+	}//end appointAll()
 
 	/**
 	 * What every appointed membership shares: role, body, start date and the deciding decision.

@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Videopuhelu: %s",
         "Cancel meeting": "Peru kokous",
         "The meeting is cancelled.": "Kokous on peruttu.",
-        "Who may forward a motion": "Kuka saa välittää aloitteen eteenpäin"
+        "Who may forward a motion": "Kuka saa välittää aloitteen eteenpäin",
+        "Absolute majority (more than half of all members)": "Ehdoton enemmistö (yli puolet kaikista jäsenistä)",
+        "Eligible voters": "Äänioikeutetut",
+        "Members who could vote when the round opened.": "Jäsenet, jotka saattoivat äänestää kierroksen avautuessa."
     },
     "nplurals=2; plural=(n != 1);"
 )

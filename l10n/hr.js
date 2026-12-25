@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Videopoziv: %s",
         "Cancel meeting": "Otkaži sjednicu",
         "The meeting is cancelled.": "Sjednica je otkazana.",
-        "Who may forward a motion": "Tko smije proslijediti prijedlog"
+        "Who may forward a motion": "Tko smije proslijediti prijedlog",
+        "Absolute majority (more than half of all members)": "Apsolutna većina (više od polovice svih članova)",
+        "Eligible voters": "Članovi s pravom glasa",
+        "Members who could vote when the round opened.": "Članovi koji su mogli glasati kada je krug otvoren."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

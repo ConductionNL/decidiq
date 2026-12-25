@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Videollamada: %s",
         "Cancel meeting": "Cancelar la reunión",
         "The meeting is cancelled.": "La reunión está cancelada.",
-        "Who may forward a motion": "Quién puede reenviar una moción"
+        "Who may forward a motion": "Quién puede reenviar una moción",
+        "Absolute majority (more than half of all members)": "Mayoría absoluta (más de la mitad de todos los miembros)",
+        "Eligible voters": "Miembros con derecho a voto",
+        "Members who could vote when the round opened.": "Miembros que podían votar cuando se abrió la ronda."
     },
     "nplurals=2; plural=(n != 1);"
 )

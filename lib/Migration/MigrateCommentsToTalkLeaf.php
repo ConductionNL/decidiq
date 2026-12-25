@@ -250,13 +250,7 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 	private function migrateEach(iterable $legacyComments, array $pass): array {
 		$counts = ['migrated' => 0, 'skipped' => 0];
 		foreach ($legacyComments as $entity) {
-			$result = $this->migrateOne(
-				objectService: $pass['objectService'],
-				talkManager: $pass['talk']['manager'],
-				talkChatManager: $pass['talk']['chat'],
-				entity: $entity,
-				output: $pass['output'],
-			);
+			$result = $this->migrateOne(pass: $pass, entity: $entity);
 			$outcome = 'skipped';
 			if ($result === true) {
 				$outcome = 'migrated';
@@ -272,24 +266,19 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 	/**
 	 * Migrate a single legacy Comment entity.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param object|null $talkManager NC Talk Manager (null when Talk absent).
-	 * @param object|null $talkChatManager NC Talk ChatManager (null when Talk absent).
-	 * @param mixed $entity The legacy Comment entity from findAll().
-	 * @param IOutput $output Progress reporting.
+	 * @param array<string, mixed> $pass   The pass's `objectService`, `talk` (manager and chat, null when absent) and `output`.
+	 * @param mixed                $entity The legacy Comment entity from findAll().
 	 *
 	 * @return bool True when the object was migrated; false when skipped.
 	 *
 	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
-	private function migrateOne(
-		object $objectService,
-		?object $talkManager,
-		?object $talkChatManager,
-		mixed $entity,
-		IOutput $output,
-	): bool {
+	private function migrateOne(array $pass, mixed $entity): bool {
+		$objectService = $pass['objectService'];
+		$talkManager   = $pass['talk']['manager'];
+		$talkChatManager = $pass['talk']['chat'];
+		$output        = $pass['output'];
 		$comment = $this->pendingComment(entity: $entity);
 		if ($comment === null) {
 			return false;

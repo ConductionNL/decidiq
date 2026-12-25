@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Videosamtale: %s",
         "Cancel meeting": "Avlys møtet",
         "The meeting is cancelled.": "Møtet er avlyst.",
-        "Who may forward a motion": "Hvem kan videresende et forslag"
+        "Who may forward a motion": "Hvem kan videresende et forslag",
+        "Absolute majority (more than half of all members)": "Absolutt flertall (mer enn halvparten av alle medlemmer)",
+        "Eligible voters": "Stemmeberettigede",
+        "Members who could vote when the round opened.": "Medlemmer som kunne stemme da runden ble åpnet."
     },
     "nplurals=2; plural=(n != 1);"
 )

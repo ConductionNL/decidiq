@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Görüntülü görüşme: %s",
         "Cancel meeting": "Toplantıyı iptal et",
         "The meeting is cancelled.": "Toplantı iptal edildi.",
-        "Who may forward a motion": "Önergeyi kimler iletebilir"
+        "Who may forward a motion": "Önergeyi kimler iletebilir",
+        "Absolute majority (more than half of all members)": "Salt çoğunluk (tüm üyelerin yarısından fazlası)",
+        "Eligible voters": "Oy kullanma hakkı olan üyeler",
+        "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler."
     },
     "nplurals=1; plural=0;"
 )

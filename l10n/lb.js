@@ -5446,7 +5446,10 @@ OC.L10N.register(
         "Video call: %s": "Videoappell: %s",
         "Cancel meeting": "Sëtzung ofsoen",
         "The meeting is cancelled.": "D'Sëtzung ass ofgesot.",
-        "Who may forward a motion": "Wien eng Motioun weiderleeden däerf"
+        "Who may forward a motion": "Wien eng Motioun weiderleeden däerf",
+        "Absolute majority (more than half of all members)": "Absolut Majoritéit (méi wéi d'Hallschent vun alle Memberen)",
+        "Eligible voters": "Stëmmberechtegt",
+        "Members who could vote when the round opened.": "Memberen, déi bei der Opmaach vun der Ronn ofstëmme konnten."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5452,7 +5452,10 @@ OC.L10N.register(
         "Video call: %s": "Videokõne: %s",
         "Cancel meeting": "Tühista koosolek",
         "The meeting is cancelled.": "Koosolek on tühistatud.",
-        "Who may forward a motion": "Kes võib ettepanekut edastada"
+        "Who may forward a motion": "Kes võib ettepanekut edastada",
+        "Absolute majority (more than half of all members)": "Absoluutne enamus (üle poole kõigist liikmetest)",
+        "Eligible voters": "Hääleõiguslikud liikmed",
+        "Members who could vote when the round opened.": "Liikmed, kes said hääletada, kui voor avati."
     },
     "nplurals=2; plural=(n != 1);"
 )
