@@ -81,8 +81,8 @@ final class RiskScoreEvaluator {
 	/**
 	 * Sum the points of every rule that matches the subject, keeping the matching rules as the basis.
 	 *
-	 * @param array<int, mixed>    $rules   The declared rules.
-	 * @param array<string, mixed> $subject The values the rules read.
+	 * @param array<int|string, mixed> $rules   The declared rules.
+	 * @param array<string, mixed>     $subject The values the rules read.
 	 *
 	 * @return array{0: float|int, 1: array<int, array{property: string, value: string, points: float|int}>} The score and basis.
 	 *
