@@ -46,7 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Decidiq\Listener\MotionAdviceGuard::class)]
 #[UsesClass(\OCA\Decidiq\Portal\PortalContributionProvider::class)]
 #[UsesClass(\OCA\Decidiq\Portal\PortalLabelTranslator::class)]
-#[UsesClass(PortalCreateSchemaIdentifier::class)]
+#[CoversClass(PortalCreateSchemaIdentifier::class)]
 #[UsesClass(PortalActions::class)]
 class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 

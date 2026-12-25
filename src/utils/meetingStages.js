@@ -20,6 +20,7 @@ export const STAGE_ACTIONS = [
 	'resume',
 	'adjourn',
 	'close',
+	'cancel',
 ]
 
 /**

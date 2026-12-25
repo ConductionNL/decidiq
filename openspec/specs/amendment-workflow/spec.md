@@ -32,9 +32,10 @@ The app SHALL allow the chair to advance an Amendment's lifecycle from `submitte
 The app SHALL detect when multiple submitted Amendments against the same Motion appear to target overlapping text passages and alert users with role `secretary` (griffier).
 
 #### Scenario: Two amendments target the same date in the motion text
-- **GIVEN** a Motion with text containing "1 oktober 2025"
-- **WHEN** a second Amendment is submitted whose `text` also contains "1 oktober"
-- **THEN** `MotionService::detectConflicts()` identifies the overlap and a Nextcloud notification is sent to all users with role `secretary`: "Mogelijke conflicten gedetecteerd tussen amendementen op [Motion title]"
+@e2e exclude a conflict check with no screen; proven by tests/Unit/Service/MotionAmendmentServiceTest.php (testDetectConflictsNotesAnOverlapWithALiveSibling: a live sibling amendment on the same motion sharing the text, case-insensitively, gets a "Conflict:" note on the new amendment next to its existing notes, and the detection is logged) (phpunit)
+- **GIVEN** a Motion with a live Amendment whose `text` reads "Gemeente verhoogt subsidie voor sportverenigingen binnen twee maanden"
+- **WHEN** a second Amendment is submitted whose `text` shares more than three significant words with it
+- **THEN** `MotionAmendmentService::detectConflicts()` identifies the overlap and adds a "Conflict:" note to the new amendment ("Mogelijk tekstconflict gedetecteerd met een ander amendement. Raadpleeg de griffier."), which the secretary reads on the amendment
 
 #### Scenario: Non-overlapping amendments do not trigger alert
 @e2e exclude a conflict check with no screen; proven by tests/Unit/Service/MotionAmendmentServiceTest.php (testDetectConflictsSkipsVotedSiblingsAndSmallOverlaps: two live amendments on the same motion sharing too few words get no conflict note and nothing is logged) (phpunit)

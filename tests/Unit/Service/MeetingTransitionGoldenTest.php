@@ -66,7 +66,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Golden test for the meeting lifecycle.
  */
 #[CoversClass(\OCA\Decidiq\Service\MeetingService::class)]
-#[UsesClass(MeetingBodyResolver::class)]
+#[CoversClass(MeetingBodyResolver::class)]
 #[UsesClass(MeetingEfficiencyPatch::class)]
 #[UsesClass(MeetingTransitionActivity::class)]
 #[UsesClass(RegisterOptions::class)]

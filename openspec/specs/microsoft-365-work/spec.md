@@ -74,6 +74,7 @@ integriq for an online meeting with the meeting's title, start and end and
 stores the answer. Without a linked source the button SHALL NOT be shown.
 
 #### Scenario: The clerk creates the Teams meeting
+@e2e exclude the call and what it stores, which the Planning widget only shows; proven by tests/Unit/Controller/TeamsMeetingControllerTest.php (testTheSecretaryCreatesTheTeamsMeeting: 201 with the join address, the secretary's name and the time, stored on the meeting, a second create refused with 409) (phpunit)
 
 - GIVEN a digital meeting on 16 April and a linked `microsoft-365` source
 - WHEN the secretary presses "Create a Teams meeting" on the meeting page
