@@ -67,25 +67,67 @@ final class MeetingLegacyFields {
 	 * @spec openspec/changes/meeting-legacy-fields-backfill/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-013-meetings-made-before-the-configurable-types-keep-their-kind-and-attendance
 	 */
 	public function patchFor(array $meeting, array $types): array {
-		$patch     = self::attendancePatch(meeting: $meeting);
-		$unmatched = null;
-		$legacy    = self::text(value: ($meeting['meetingType'] ?? ''));
-		if (self::text(value: ($meeting['type'] ?? '')) === '' && $legacy !== '') {
-			$typeId = self::typeFor(legacy: $legacy, candidates: ($types[self::text(value: ($meeting['governanceBody'] ?? ''))] ?? []));
-			$unmatched = $legacy;
-			if ($typeId !== null) {
-				$unmatched     = null;
-				$patch['type'] = $typeId;
-			}
+		$type = self::typePatch(meeting: $meeting, types: $types);
 
-			$deprecated = ($typeId === null);
-			if (($meeting['meetingTypeDeprecated'] ?? null) !== $deprecated) {
-				$patch['meetingTypeDeprecated'] = $deprecated;
-			}
+		return [
+			'patch'     => array_merge(self::attendancePatch(meeting: $meeting), $type['patch']),
+			'unmatched' => $type['unmatched'],
+		];
+	}//end patchFor()
+
+	/**
+	 * The type and marker to write for a meeting still on the legacy list.
+	 *
+	 * @param array<string, mixed>                                      $meeting The meeting.
+	 * @param array<string, array<int, array{id: string, name: string}>> $types   The MeetingTypes per body.
+	 *
+	 * @return array{patch: array<string, mixed>, unmatched: string|null}
+	 */
+	private static function typePatch(array $meeting, array $types): array {
+		$legacy = self::legacyOf(meeting: $meeting);
+		if ($legacy === '') {
+			return ['patch' => [], 'unmatched' => null];
 		}
 
-		return ['patch' => $patch, 'unmatched' => $unmatched];
-	}//end patchFor()
+		$typeId = self::typeFor(legacy: $legacy, candidates: ($types[self::text(value: ($meeting['governanceBody'] ?? ''))] ?? []));
+		if ($typeId === null) {
+			return ['patch' => self::withMarker(meeting: $meeting, patch: [], legacy: true), 'unmatched' => $legacy];
+		}
+
+		return ['patch' => self::withMarker(meeting: $meeting, patch: ['type' => $typeId], legacy: false), 'unmatched' => null];
+	}//end typePatch()
+
+	/**
+	 * The patch with the `meetingTypeDeprecated` marker, left out when it already holds that value.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 * @param array<string, mixed> $patch   The patch so far.
+	 * @param bool                 $legacy  Whether the meeting still relies on the legacy list.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withMarker(array $meeting, array $patch, bool $legacy): array {
+		if (($meeting['meetingTypeDeprecated'] ?? null) !== $legacy) {
+			$patch['meetingTypeDeprecated'] = $legacy;
+		}
+
+		return $patch;
+	}//end withMarker()
+
+	/**
+	 * The legacy meeting type of a meeting that has no type yet, '' otherwise.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return string
+	 */
+	private static function legacyOf(array $meeting): string {
+		if (self::text(value: ($meeting['type'] ?? '')) !== '') {
+			return '';
+		}
+
+		return self::text(value: ($meeting['meetingType'] ?? ''));
+	}//end legacyOf()
 
 	/**
 	 * The one MeetingType whose name is the legacy value or its label; null for none or several.
@@ -97,20 +139,29 @@ final class MeetingLegacyFields {
 	 */
 	private static function typeFor(string $legacy, array $candidates): ?string {
 		$wanted = [mb_strtolower($legacy), (self::LABELS[$legacy] ?? '')];
-		$found  = [];
-		foreach ($candidates as $candidate) {
-			$name = mb_strtolower(self::text(value: ($candidate['name'] ?? '')));
-			if ($name !== '' && in_array($name, $wanted, true) === true && self::text(value: ($candidate['id'] ?? '')) !== '') {
-				$found[] = $candidate['id'];
-			}
-		}
-
+		$found  = array_values(
+			array_filter($candidates, static fn (array $candidate): bool => self::named(candidate: $candidate, wanted: $wanted))
+		);
 		if (count($found) !== 1) {
 			return null;
 		}
 
-		return $found[0];
+		return $found[0]['id'];
 	}//end typeFor()
+
+	/**
+	 * Whether a MeetingType has an id and one of the wanted names.
+	 *
+	 * @param array<string, mixed> $candidate The MeetingType.
+	 * @param array<int, string>   $wanted    The lower-cased names.
+	 *
+	 * @return bool
+	 */
+	private static function named(array $candidate, array $wanted): bool {
+		$name = mb_strtolower(self::text(value: ($candidate['name'] ?? '')));
+
+		return $name !== '' && self::text(value: ($candidate['id'] ?? '')) !== '' && in_array($name, $wanted, true) === true;
+	}//end named()
 
 	/**
 	 * The attendance mode and location the deprecated fields fill, only where empty.

@@ -42,6 +42,13 @@ class MeetingLegacyFieldsBackfill {
 	private const PAGE = 500;
 
 	/**
+	 * The MeetingTypes per governance body id, read once per run.
+	 *
+	 * @var array<string, array<int, array{id: string, name: string}>>
+	 */
+	private array $types = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
@@ -65,14 +72,17 @@ class MeetingLegacyFieldsBackfill {
 	 * @spec openspec/changes/meeting-legacy-fields-backfill/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-013-meetings-made-before-the-configurable-types-keep-their-kind-and-attendance
 	 */
 	public function fill(): array {
-		$types  = $this->typesPerBody();
-		$result = ['typed' => 0, 'filled' => 0, 'unmatched' => []];
-		$offset = 0;
+		$this->types = $this->typesPerBody();
+		$result      = ['typed' => 0, 'filled' => 0, 'unmatched' => []];
+		$offset      = 0;
 		do {
 			$page = $this->rows(schema: 'meeting', offset: $offset);
 			$size = count($page);
 			foreach ($page as $meeting) {
-				$this->apply(meeting: $meeting, types: $types, result: $result);
+				$one = $this->apply(meeting: $meeting);
+				$result['typed']  += $one['typed'];
+				$result['filled'] += $one['filled'];
+				array_push($result['unmatched'], ...$one['unmatched']);
 			}
 
 			$offset += self::PAGE;
@@ -82,27 +92,46 @@ class MeetingLegacyFieldsBackfill {
 	}//end fill()
 
 	/**
-	 * Write one meeting's patch and count it.
+	 * Write one meeting's patch, and what it counts for.
 	 *
-	 * @param array<string, mixed>                                      $meeting The meeting, with its `id`.
-	 * @param array<string, array<int, array{id: string, name: string}>> $types   The MeetingTypes per body.
-	 * @param array{typed: int, filled: int, unmatched: array<int, string>} $result  The counts so far.
+	 * @param array<string, mixed> $meeting The meeting, with its `id`.
 	 *
-	 * @return void
+	 * @return array{typed: int, filled: int, unmatched: array<int, string>}
 	 */
-	private function apply(array $meeting, array $types, array &$result): void {
-		$outcome = $this->rules->patchFor(meeting: $meeting, types: $types);
+	private function apply(array $meeting): array {
+		$outcome   = $this->rules->patchFor(meeting: $meeting, types: $this->types);
+		$unmatched = [];
 		if ($outcome['unmatched'] !== null) {
-			$result['unmatched'][] = $meeting['id'].': '.$outcome['unmatched'];
+			$unmatched[] = $meeting['id'].': '.$outcome['unmatched'];
 		}
 
-		if ($outcome['patch'] === [] || $meeting['id'] === '' || $this->save(meeting: $meeting, patch: $outcome['patch']) === false) {
-			return;
+		$patch = $outcome['patch'];
+		if ($this->written(meeting: $meeting, patch: $patch) === false) {
+			$patch = [];
 		}
 
-		$result['typed']  += (int)isset($outcome['patch']['type']);
-		$result['filled'] += (int)(isset($outcome['patch']['meetingMode']) === true || isset($outcome['patch']['location']) === true);
+		return [
+			'typed'     => (int)isset($patch['type']),
+			'filled'    => (int)(isset($patch['meetingMode']) === true || isset($patch['location']) === true),
+			'unmatched' => $unmatched,
+		];
 	}//end apply()
+
+	/**
+	 * Save a meeting with its patch; false when there was nothing to save or the save failed.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 * @param array<string, mixed> $patch   The fields to write.
+	 *
+	 * @return bool
+	 */
+	private function written(array $meeting, array $patch): bool {
+		if ($patch === [] || $meeting['id'] === '') {
+			return false;
+		}
+
+		return $this->save(meeting: $meeting, patch: $patch);
+	}//end written()
 
 	/**
 	 * Save a meeting with its patch.
@@ -113,15 +142,10 @@ class MeetingLegacyFieldsBackfill {
 	 * @return bool Whether it was saved.
 	 */
 	private function save(array $meeting, array $patch): bool {
-		$object = array_merge($meeting, $patch);
-		unset($object['@self']);
+		$object  = array_diff_key(array_merge($meeting, $patch), ['@self' => true]);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'meeting'), uuid: $meeting['id']);
 		try {
-			$this->objectService->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'meeting'), uuid: $meeting['id']),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->objectService->saveObject(object: $object, options: $options, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: meeting legacy fields not saved', ['meeting' => $meeting['id'], 'exception' => $e->getMessage()]);
 			return false;
@@ -185,24 +209,51 @@ class MeetingLegacyFieldsBackfill {
 	 * @return array<string, mixed>
 	 */
 	private static function asArray(mixed $row): array {
-		$uuid = '';
-		if (is_object($row) === true && method_exists($row, 'getUuid') === true) {
-			$uuid = (string)$row->getUuid();
+		$data = self::dataOf(row: $row);
+		if ($data === null) {
+			return ['id' => ''];
 		}
 
+		$uuid       = self::uuidOf(row: $row);
+		if ($uuid === '') {
+			$uuid = (string)($data['id'] ?? ($data['@self']['id'] ?? ''));
+		}
+
+		$data['id'] = $uuid;
+		return $data;
+	}//end asArray()
+
+	/**
+	 * A found object's data as an array, null when it has none.
+	 *
+	 * @param mixed $row The found object.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function dataOf(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
 		}
 
 		if (is_array($row) === false) {
-			return ['id' => ''];
+			return null;
 		}
 
-		if ($uuid === '') {
-			$uuid = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
-		}
-
-		$row['id'] = $uuid;
 		return $row;
-	}//end asArray()
+	}//end dataOf()
+
+	/**
+	 * A found entity's uuid, '' for anything else.
+	 *
+	 * @param mixed $row The found object.
+	 *
+	 * @return string
+	 */
+	private static function uuidOf(mixed $row): string {
+		if (is_object($row) === true && method_exists($row, 'getUuid') === true) {
+			return (string)$row->getUuid();
+		}
+
+		return '';
+	}//end uuidOf()
 }//end class
