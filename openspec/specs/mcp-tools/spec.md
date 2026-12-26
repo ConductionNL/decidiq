@@ -302,6 +302,7 @@ a `sourcesTotalCount: <int>` key at the top level of the result so the LLM can m
 the truncation.
 
 #### Scenario: Every success response includes a sources array
+@e2e exclude a tool payload contract, not a page; proven by tests/Unit/Mcp/McpToolsGoldenTest.php (testEverySuccessCarriesItsSources: each of the five tools answers with success for some caller, and every success carries sources whose entries have a type, uuid, url and label) (phpunit)
 - **WHEN** any of the 5 tools returns a success payload
 - **THEN** the payload contains a `sources` key whose value is an array
 - **AND** every element of `sources` has non-empty `type`, `uuid`, `url`, and `label` keys
