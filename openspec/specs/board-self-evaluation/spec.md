@@ -74,12 +74,14 @@ score and SHALL suppress per-dimension and free-text breakdowns to prevent de-an
 inference.
 
 #### Scenario: Scores are computed on close
+@e2e exclude a server-side calculation on close, not a page state; proven by tests/unit/Service/BoardEvaluationScoreServiceTest.php (testPerDimensionMean, testOverallWeightedScore: the per-dimension Likert means and the overall score) and tests/Unit/Service/BoardEvaluationScoreServiceCoverageTest.php (testClosingSavesTheEvaluationClosedWithItsScores: closing saves the evaluation closed with scoreSummary on it) (phpunit)
 - **GIVEN** an open evaluation with responses across its dimensions
 - **WHEN** the cycle is closed
 - **THEN** a per-dimension mean and an overall effectiveness score are computed and materialised as
   `scoreSummary` on the `BoardEvaluation`.
 
 #### Scenario: Small-body breakdown is suppressed
+@e2e exclude a server-side rule on the stored summary, not a page state; proven by tests/unit/Service/BoardEvaluationScoreServiceTest.php (testThresholdSuppressionBelowBoundary: below the threshold only the overall score is materialised, no per-dimension scores or themes) and tests/Unit/Service/BoardEvaluationReportServiceTest.php (testSuppressedSummaryOmitsBreakdown: the report stops after the overall score) (phpunit)
 - **GIVEN** a closed evaluation whose respondent count is below the minimum threshold
 - **WHEN** the results are viewed
 - **THEN** only the aggregate overall score is shown
