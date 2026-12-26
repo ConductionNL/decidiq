@@ -65,3 +65,5 @@ The system SHALL offer an index and detail page for `position-hold`, ordered by 
 
 - **WHEN** a clerk opens the position holders page
 - **THEN** holders are listed with the soonest ending term first
+
+@e2e exclude manifest configuration; proven by tests/vitest/positionHoldersSortedByEndDate.spec.js (the PositionHolds index sorts position-hold by endDate ascending) (vitest)
