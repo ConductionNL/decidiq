@@ -71,6 +71,7 @@ No page route SHALL be spelled in Dutch, whether or not the schema beneath it wa
 `/wor-trajecten` and `/audit-statementen` sit on schemas already named in plain words; only their routes and page ids were left behind.
 
 #### Scenario: A reader opens the works-council list
+@e2e exclude a route declared in the manifest, not a rendered page; proven by tests/Unit/Frontend/WorksCouncilRouteTest.php (testTheWorksCouncilListRouteReadsInEnglish: the page route reads /works-council-consultations and no page route is spelled wor-trajecten) (phpunit)
 
 - **WHEN** the works-council consultation list is opened
 - **THEN** its route reads `/works-council-consultations`
