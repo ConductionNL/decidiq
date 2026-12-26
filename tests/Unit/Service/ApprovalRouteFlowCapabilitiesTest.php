@@ -15,11 +15,12 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
- */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteFlowCapabilities::class)]
 class ApprovalRouteFlowCapabilitiesTest extends TestCase {
 
 	public function testGivenFeaturesAreReportedAsIs(): void {
@@ -44,10 +45,9 @@ class ApprovalRouteFlowCapabilitiesTest extends TestCase {
 	/**
 	 * Run in its own process so this task entity, not the shared stub, is the
 	 * one OpenRegister answers with: every vocabulary entry maps to a feature.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testEveryCatalogueEntryIsReported(): void {
 		eval('namespace OCA\OpenRegister\Db; class Task { public const OUTCOME_BEHAVIOURS = ["hold", "outcome"]; public const ROUTING_STRATEGIES = ["rule"]; }');
 		$capabilities = new ApprovalRouteFlowCapabilities();
@@ -66,10 +66,9 @@ class ApprovalRouteFlowCapabilitiesTest extends TestCase {
 	/**
 	 * A task entity without the vocabulary, or with one that is not a list,
 	 * offers nothing from it.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testMissingOrMalformedVocabularyOffersNothing(): void {
 		eval('namespace OCA\OpenRegister\Db; class Task { public const ROUTING_STRATEGIES = "rule"; }');
 		$capabilities = new ApprovalRouteFlowCapabilities();

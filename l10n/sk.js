@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Dátumové pole pre obdobie",
+        "None: the widget does not follow the period": "Žiadne: widget nesleduje obdobie",
+        "Report a bug": "Nahlásiť chybu",
+        "Copy": "Kopírovať",
+        "The administrator has not set a start date field.": "Správca nenastavil pole s dátumom nástupu.",
+        "Starts {weekday}": "Nastupuje {weekday}",
+        "People by filter": "Ľudia podľa filtra",
+        "New colleagues": "Noví kolegovia",
+        "Started in the last (days, 1–90)": "Nastúpili za posledných (dní, 1–90)",
+        "Starts within (days, 0–30)": "Nastúpia počas nasledujúcich (dní, 0–30)",
+        "Must be between {min} and {max}": "Musí byť medzi {min} a {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Predvolená hodnota príznaku verejnosti pre NOVÉ zasadnutia tohto orgánu (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' zverejní zasadnutie vytvorené bez hodnoty isPublic, 'staff' alebo chýbajúca hodnota ho ponechá viditeľné len pre zamestnancov. Hodnota, ktorú zamestnanci zadajú pri zasadnutí, má vždy prednosť; existujúce zasadnutia sa nemenia.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koľko konaní tohto bodu je stále naplánovaných alebo odložených. Vypočíta ho OpenRegister z x-openregister-aggregate-refs a x-openregister-calculations pri uložení témy; PlannedAgendaTopicRefreshListener tému znova uloží, keď sa zmení niektoré z jej konaní.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koľko konaní uvádza tento bod ako svoju tému. Vypočíta ho OpenRegister z x-openregister-aggregate-refs a x-openregister-calculations pri uložení témy; PlannedAgendaTopicRefreshListener tému znova uloží, keď sa zmení niektoré z jej konaní.",
@@ -5443,7 +5455,14 @@ OC.L10N.register(
         "Unit": "Jednotka",
         "Public base URL": "Verejná základná adresa URL",
         "Leave empty to use the address set in Nextcloud.": "Nechajte prázdne, ak chcete použiť adresu nastavenú v Nextcloude.",
-        "Video call: %s": "Videohovor: %s"
+        "Video call: %s": "Videohovor: %s",
+        "Cancel meeting": "Zrušiť zasadnutie",
+        "The meeting is cancelled.": "Zasadnutie je zrušené.",
+        "Absolute majority (more than half of all members)": "Absolútna väčšina (viac ako polovica všetkých členov)",
+        "Eligible voters": "Členovia s hlasovacím právom",
+        "Members who could vote when the round opened.": "Členovia, ktorí mohli hlasovať pri otvorení kola.",
+        "A proxy you held to vote for another member was revoked": "Splnomocnenie hlasovať za iného člena, ktoré ste mali, bolo odvolané",
+        "There is already an open voting round for this item.": "Pre tento bod už prebieha otvorené hlasovanie."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -79,9 +79,9 @@ class MigrationRunGuardTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settings  = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->output    = $this->createMock(originalClassName: IOutput::class);
+		$this->settings  = $this->createMock(type: SettingsService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->output    = $this->createMock(type: IOutput::class);
 
 	}//end setUp()
 
@@ -197,13 +197,13 @@ class MigrationRunGuardTest extends TestCase {
 	 * @return IRepairStep The migration.
 	 */
 	private function migration(string $class): IRepairStep {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		if ($class === MigrateQuestionsToAgendaItems::class || $class === MigrateDocumentsToAgendaItems::class) {
 			return new $class(
 				settingsService: $this->settings,
 				container: $this->container,
 				logger: $logger,
-				types: $this->createMock(originalClassName: AgendaItemTypeResolver::class)
+				types: $this->createMock(type: AgendaItemTypeResolver::class)
 			);
 		}
 

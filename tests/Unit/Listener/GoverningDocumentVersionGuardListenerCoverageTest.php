@@ -27,17 +27,18 @@ use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * An event without an object, and a check that fails unexpectedly.
- *
- * @covers \OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener
- * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class GoverningDocumentVersionGuardListenerCoverageTest extends TestCase {
 
 	/**

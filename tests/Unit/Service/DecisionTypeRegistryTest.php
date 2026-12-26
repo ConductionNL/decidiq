@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Service\DecisionTypeRegistry;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -33,10 +34,10 @@ use PHPUnit\Framework\TestCase;
  * app-config list wins, the shipped seed only bridges the unseeded window,
  * and malformed entries never widen the vocabulary.
  *
- * @covers \OCA\Decidiq\Service\DecisionTypeRegistry
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class DecisionTypeRegistryTest extends TestCase {
 
 	/**

@@ -50,7 +50,7 @@ class FilinqSigningRequestTest extends TestCase {
 	 * @return FilinqSigningRequest
 	 */
 	private function makeRequest(array $objects, MeetingFolderService $folders): FilinqSigningRequest {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id, ?ObjectFindOptions $options = null, mixed ...$_rest) use ($objects): ?ObjectEntity {
 				$schema = $options?->schema;
@@ -77,7 +77,7 @@ class FilinqSigningRequestTest extends TestCase {
 	 * @return File
 	 */
 	private function file(int $fileId, string $name): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn($fileId);
 		$file->method('getName')->willReturn($name);
 		return $file;
@@ -90,7 +90,7 @@ class FilinqSigningRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testMinutesPayloadUsesFilinqFields(): void {
-		$folders = $this->createMock(originalClassName: MeetingFolderService::class);
+		$folders = $this->createMock(type: MeetingFolderService::class);
 		$folders->expects($this->once())->method('fileAt')
 			->with('Decidesk/Board/2026-10-01 Meeting/Minutes/Notulen v2.pdf')
 			->willReturn($this->file(fileId: 812, name: 'Notulen v2.pdf'));
@@ -136,7 +136,7 @@ class FilinqSigningRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testMinutesWithoutPdfThrow(): void {
-		$folders = $this->createMock(originalClassName: MeetingFolderService::class);
+		$folders = $this->createMock(type: MeetingFolderService::class);
 		$folders->expects($this->never())->method('fileAt');
 
 		$request = $this->makeRequest(
@@ -156,7 +156,7 @@ class FilinqSigningRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecisionListUsesTheMeetingsDecisionListPdf(): void {
-		$folders = $this->createMock(originalClassName: MeetingFolderService::class);
+		$folders = $this->createMock(type: MeetingFolderService::class);
 		$folders->expects($this->once())->method('meetingFile')
 			->with(['id' => 'meet-1', 'title' => 'Board'], 'Minutes', 'Besluitenlijst.pdf')
 			->willReturn($this->file(fileId: 77, name: 'Besluitenlijst.pdf'));

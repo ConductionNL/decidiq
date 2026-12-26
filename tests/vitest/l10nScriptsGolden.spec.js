@@ -152,6 +152,12 @@ function runCase(spec) {
 			})
 		}
 		writeFiles(root, spec.files)
+		// build-l10n-js.js also merges the library's strings; an empty
+		// stand-in keeps this record independent of the library version.
+		writeFiles(root, {
+			'node_modules/@conduction/nextcloud-vue/scripts/library-l10n-entries.js':
+				'module.exports = { libraryEntries: () => ({}) }\n',
+		})
 		const run = spawnSync(
 			process.execPath,
 			[path.join(root, 'scripts', spec.script), ...(spec.args || [])],

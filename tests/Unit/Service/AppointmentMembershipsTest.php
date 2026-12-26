@@ -24,18 +24,18 @@ use OCA\Decidiq\Service\AppointmentMemberships;
 use OCA\Decidiq\Service\DecisionContextResolver;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Materialising memberships is fail-soft.
- *
- * @covers \OCA\Decidiq\Service\AppointmentMemberships
- *
- * @uses \OCA\Decidiq\Service\AppointmentPositionHolds
- * @uses \OCA\Decidiq\Service\DecisionContextResolver
  */
+#[CoversClass(\OCA\Decidiq\Service\AppointmentMemberships::class)]
+#[UsesClass(\OCA\Decidiq\Service\AppointmentPositionHolds::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
 class AppointmentMembershipsTest extends TestCase {
 
 	/**
@@ -44,11 +44,11 @@ class AppointmentMembershipsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSaveIsLoggedNotThrown(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('saveObject')->with(
 			['role' => 'wethouder', 'startDate' => '2026-12-01', 'governanceBody' => 'body-college', 'person' => 'p-1']
 		)->willThrowException(new \RuntimeException('validation failed'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Decidiq: decision enacted but appointment Membership materialization failed',
 			['id' => 'dec-1', 'exception' => 'validation failed']
@@ -73,7 +73,7 @@ class AppointmentMembershipsTest extends TestCase {
 	 */
 	public function testEveryCandidateGetsAMembershipPairedWithAPositionAndTheIdsGoBackOnTheDecision(): void {
 		$saved = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options) use (&$saved): ObjectEntityInterface {
 				$saved[] = [$options->target->schema, $options->uuid, $object];
@@ -85,7 +85,7 @@ class AppointmentMembershipsTest extends TestCase {
 				return $entity;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$memberships = new AppointmentMemberships(objectService: $objects, logger: $logger, contextResolver: new DecisionContextResolver(logger: $logger));
@@ -124,9 +124,9 @@ class AppointmentMembershipsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADecisionWithMembershipsAlreadyIsNotMaterialisedTwice(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('saveObject');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$memberships = new AppointmentMemberships(objectService: $objects, logger: $logger, contextResolver: new DecisionContextResolver(logger: $logger));
 		$memberships->materialize(
@@ -141,9 +141,9 @@ class AppointmentMembershipsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADecisionWithoutCandidatesWritesNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('saveObject');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$memberships = new AppointmentMemberships(objectService: $objects, logger: $logger, contextResolver: new DecisionContextResolver(logger: $logger));
 		$memberships->materialize(decision: ['candidates' => []], decisionId: 'dec-1');

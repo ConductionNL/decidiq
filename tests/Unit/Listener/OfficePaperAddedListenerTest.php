@@ -34,6 +34,7 @@ use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -41,18 +42,18 @@ use OCA\Decidiq\Listener\PaperFolderOwner;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Decidiq\Listener\OfficePaperAddedListener
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
- * @uses   \OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar
- * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar
- * @uses   \OCA\Decidiq\Support\FleetAppId
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
  */
-#[UsesClass(PaperFolderOwner::class)]
+#[CoversClass(\OCA\Decidiq\Listener\OfficePaperAddedListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FilesEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[CoversClass(PaperFolderOwner::class)]
 class OfficePaperAddedListenerTest extends TestCase {
 
 	/**

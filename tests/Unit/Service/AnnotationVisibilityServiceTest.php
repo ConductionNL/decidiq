@@ -33,13 +33,13 @@ use OCA\Decidiq\Service\AnnotationVisibilityService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\AnnotationVisibilityService
- * @uses   \OCA\Decidiq\Exception\AccessDeniedException
- * @uses   \OCA\Decidiq\Exception\AnnotationRefusedException
- */
+#[CoversClass(\OCA\Decidiq\Service\AnnotationVisibilityService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessDeniedException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AnnotationRefusedException::class)]
 class AnnotationVisibilityServiceTest extends TestCase {
 
 	private const MEETING = 'meeting-1';

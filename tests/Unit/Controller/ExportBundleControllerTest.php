@@ -25,17 +25,19 @@ use OCA\Decidiq\Exception\ExportBundleException;
 use OCA\Decidiq\Service\ExportBundleService;
 use OCA\Decidiq\Service\ExportRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\Controller\ExportBundleController
- * @uses   \OCA\Decidiq\Exception\ExportBundleException
- * @uses \OCA\Decidiq\Service\ExportRequest
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-001-motions-export-as-one-pdf-with-their-attachments
  */
+#[CoversClass(\OCA\Decidiq\Controller\ExportBundleController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ExportBundleException::class)]
+#[UsesClass(\OCA\Decidiq\Service\ExportRequest::class)]
 class ExportBundleControllerTest extends TestCase {
 
 	/**

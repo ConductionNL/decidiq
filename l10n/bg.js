@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Поле за дата за периода",
+        "None: the widget does not follow the period": "Няма: джаджата не следва периода",
+        "Report a bug": "Докладване на грешка",
+        "Copy": "Копиране",
+        "The administrator has not set a start date field.": "Администраторът не е задал поле за начална дата.",
+        "Starts {weekday}": "Започва {weekday}",
+        "People by filter": "Хора по филтър",
+        "New colleagues": "Нови колеги",
+        "Started in the last (days, 1–90)": "Започнали през последните (дни, 1–90)",
+        "Starts within (days, 0–30)": "Започват през следващите (дни, 0–30)",
+        "Must be between {min} and {max}": "Трябва да е между {min} и {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Стойност по подразбиране на флага за публичност на НОВИТЕ заседания на този орган (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' прави публично заседание, създадено без стойност за isPublic, а 'staff' или липсата на стойност го оставя видимо само за служителите. Стойност, въведена от служителите в заседанието, винаги има предимство; съществуващите заседания не се променят.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колко от процедурите по тази точка все още са планирани или отложени. Изчислява се от OpenRegister от x-openregister-aggregate-refs и x-openregister-calculations при запазване на темата; PlannedAgendaTopicRefreshListener запазва темата отново, когато някоя от процедурите ѝ се промени.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колко процедури посочват тази точка като своя тема. Изчислява се от OpenRegister от x-openregister-aggregate-refs и x-openregister-calculations при запазване на темата; PlannedAgendaTopicRefreshListener запазва темата отново, когато някоя от процедурите ѝ се промени.",
@@ -5449,7 +5461,14 @@ OC.L10N.register(
         "Unit": "Единица",
         "Public base URL": "Публичен базов URL адрес",
         "Leave empty to use the address set in Nextcloud.": "Оставете празно, за да се използва адресът, зададен в Nextcloud.",
-        "Video call: %s": "Видеообаждане: %s"
+        "Video call: %s": "Видеообаждане: %s",
+        "Cancel meeting": "Отмяна на заседанието",
+        "The meeting is cancelled.": "Заседанието е отменено.",
+        "Absolute majority (more than half of all members)": "Абсолютно мнозинство (повече от половината от всички членове)",
+        "Eligible voters": "Членове с право на глас",
+        "Members who could vote when the round opened.": "Членове, които можеха да гласуват при отварянето на гласуването.",
+        "A proxy you held to vote for another member was revoked": "Пълномощното, което имахте да гласувате за друг член, е оттеглено",
+        "There is already an open voting round for this item.": "За този въпрос вече има открит кръг на гласуване."
     },
     "nplurals=2; plural=(n != 1);"
 )

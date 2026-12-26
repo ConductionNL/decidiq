@@ -21,15 +21,16 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use JsonSerializable;
 use OCA\Decidiq\Service\RowListNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for reducing a list of rows to arrays.
  *
- * @covers \OCA\Decidiq\Service\RowListNormaliser
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-backend-service-access
  */
+#[CoversClass(\OCA\Decidiq\Service\RowListNormaliser::class)]
 class RowListNormaliserTest extends TestCase {
 	public function testKeepsArraysAndSerializesObjectsDroppingTheRest(): void {
 		$entity = new class implements JsonSerializable {

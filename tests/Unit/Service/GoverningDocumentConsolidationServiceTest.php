@@ -32,18 +32,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Over the statuten chain of the design: v1 sealed 1990-05-01 and replaced, v2 in effect from 2022-01-01.
- *
- * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
  */
-#[UsesClass(GoverningDocumentProjection::class)]
-#[UsesClass(GoverningDocumentRules::class)]
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
+#[CoversClass(GoverningDocumentProjection::class)]
+#[CoversClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceTest extends TestCase {
 
 	private const DOC = 'statuten-vng';
@@ -379,9 +379,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		];
 	}//end frozenFieldEdits()
 
-	/**
-	 * @dataProvider frozenFieldEdits
-	 */
+	#[DataProvider('frozenFieldEdits')]
 	public function testAFrozenFieldOfASealedVersionCannotChange(string $field, mixed $value): void {
 		$sealed = self::statutenChain()[1] + ['deedDate' => '2021-12-15', 'notary' => 'mr. A. de Wit'];
 

@@ -111,6 +111,9 @@ configured on the GovernanceBody. If quorum is not met, the `open` action SHALL 
 rejected with HTTP 422 and a human-readable message stating the shortfall.
 
 #### Scenario: Open meeting with sufficient quorum
+
+@e2e exclude a server-side lifecycle rule with no screen of its own; proven by tests/Unit/Service/MeetingServiceTest.php (testOpenWithQuorumPresentOpensTheMeeting: quorum required and the guard allows it, the meeting is saved as opened) and tests/Unit/Lifecycle/MeetingTransitionGuardTest.php (testOpenAllowedWhenQuorumMet: open is allowed when the meeting's quorumWith is true) (phpunit)
+
 - **GIVEN** a meeting with `quorumRequired = 10` and 12 attendance records with status `present` or `late`
 - **WHEN** the chair sends `POST /api/meetings/{id}/lifecycle` with `{"action": "open"}`
 - **THEN** the meeting transitions to `opened`

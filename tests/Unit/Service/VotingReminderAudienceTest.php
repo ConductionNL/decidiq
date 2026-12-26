@@ -25,6 +25,8 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VotingReminderAudience;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,10 +34,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Members minus voters, with every lookup that can fail degrading to "nobody".
- *
- * @covers \OCA\Decidiq\Service\VotingReminderAudience
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingReminderAudience::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
 class VotingReminderAudienceTest extends TestCase {
 
 	private const ROUND = 'round-1';

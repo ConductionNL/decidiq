@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\ObjectRelationFilter;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,10 +37,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A cycle that cannot be closed answers why and changes nothing.
- *
- * @covers \OCA\Decidiq\Service\BoardEvaluationScoreService
  */
+#[CoversClass(\OCA\Decidiq\Service\BoardEvaluationScoreService::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
 class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objects;
@@ -54,9 +55,9 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects   = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->objects   = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 	}//end setUp()
 
 	/**
@@ -122,7 +123,7 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 		$this->objects->method('find')->willReturn($this->entity(data: ['lifecycle' => 'closed']));
 		$this->objects->expects($this->never())->method('findAll');
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->with('Only an open evaluation can be closed.')->willReturn('Alleen een open evaluatie kan worden gesloten.');
 
 		self::assertSame(
@@ -141,7 +142,7 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureWhileClosingIsLoggedAndAnswered(): void {
-		$filter = $this->createMock(originalClassName: ObjectRelationFilter::class);
+		$filter = $this->createMock(type: ObjectRelationFilter::class);
 		$filter->method('filterFor')->willReturn([]);
 		$this->container->method('get')->willReturn($filter);
 		$this->objects->method('find')->willReturn($this->entity(data: ['lifecycle' => 'open']));
@@ -181,7 +182,7 @@ class BoardEvaluationScoreServiceCoverageTest extends TestCase {
 	 */
 	public function testClosingSavesTheEvaluationClosedWithItsScores(): void {
 		$responses = [$this->entity(data: ['answers' => []]), $this->entity(data: ['answers' => []])];
-		$filter = $this->createMock(originalClassName: ObjectRelationFilter::class);
+		$filter = $this->createMock(type: ObjectRelationFilter::class);
 		$filter->method('filterFor')->willReturn(['relations.0.id' => 'eval-1']);
 		$filter->expects($this->once())->method('matching')
 			->with($responses, 'board-evaluation', 'eval-1')

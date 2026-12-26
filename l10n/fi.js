@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Jakson päivämääräkenttä",
+        "None: the widget does not follow the period": "Ei mitään: pienoisohjelma ei seuraa jaksoa",
+        "Report a bug": "Ilmoita virheestä",
+        "Copy": "Kopioi",
+        "The administrator has not set a start date field.": "Ylläpitäjä ei ole määrittänyt aloituspäivän kenttää.",
+        "Starts {weekday}": "Aloittaa {weekday}",
+        "People by filter": "Henkilöt suodattimen mukaan",
+        "New colleagues": "Uudet kollegat",
+        "Started in the last (days, 1–90)": "Aloittaneet viimeisten (päivää, 1–90) aikana",
+        "Starts within (days, 0–30)": "Aloittavat seuraavien (päivää, 0–30) aikana",
+        "Must be between {min} and {max}": "On oltava välillä {min}–{max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Tämän toimielimen UUSIEN kokousten julkisuuslipun oletusarvo (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' tekee ilman isPublic-arvoa luodusta kokouksesta julkisen, 'staff' tai arvon puuttuminen jättää sen vain henkilöstön nähtäväksi. Arvo, jonka henkilöstö syöttää kokoukselle, on aina etusijalla; olemassa olevia kokouksia ei muuteta.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kuinka monta tämän kohdan käsittelyä on vielä suunniteltu tai lykätty. OpenRegister laskee sen arvoista x-openregister-aggregate-refs ja x-openregister-calculations, kun aihe tallennetaan; PlannedAgendaTopicRefreshListener tallentaa aiheen uudelleen, kun jokin sen käsittelyistä muuttuu.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kuinka monta käsittelyä nimeää tämän kohdan aiheekseen. OpenRegister laskee sen arvoista x-openregister-aggregate-refs ja x-openregister-calculations, kun aihe tallennetaan; PlannedAgendaTopicRefreshListener tallentaa aiheen uudelleen, kun jokin sen käsittelyistä muuttuu.",
@@ -5449,7 +5461,14 @@ OC.L10N.register(
         "Unit": "Yksikkö",
         "Public base URL": "Julkinen perus-URL",
         "Leave empty to use the address set in Nextcloud.": "Jätä tyhjäksi, niin käytetään Nextcloudissa asetettua osoitetta.",
-        "Video call: %s": "Videopuhelu: %s"
+        "Video call: %s": "Videopuhelu: %s",
+        "Cancel meeting": "Peru kokous",
+        "The meeting is cancelled.": "Kokous on peruttu.",
+        "Absolute majority (more than half of all members)": "Ehdoton enemmistö (yli puolet kaikista jäsenistä)",
+        "Eligible voters": "Äänioikeutetut",
+        "Members who could vote when the round opened.": "Jäsenet, jotka saattoivat äänestää kierroksen avautuessa.",
+        "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu",
+        "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros."
     },
     "nplurals=2; plural=(n != 1);"
 )

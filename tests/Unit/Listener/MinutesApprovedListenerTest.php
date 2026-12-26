@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,9 +43,8 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
  * sends the meeting file when an administrator turned that on.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-004-approving-the-minutes-produces-a-decision-list-document
- *
- * @uses \OCA\Decidiq\Service\ListenerSchemaResolver
  */
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class MinutesApprovedListenerTest extends TestCase {
 
 	private DecisionListService&MockObject $decisionList;

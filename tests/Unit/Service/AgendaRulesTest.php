@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\AgendaRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Agenda rules edge cases.
- *
- * @covers \OCA\Decidiq\Service\AgendaRules
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaRules::class)]
 class AgendaRulesTest extends TestCase {
 
 	/**

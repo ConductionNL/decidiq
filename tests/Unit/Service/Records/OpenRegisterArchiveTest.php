@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Records;
 
 use OCA\Decidiq\Service\Records\OpenRegisterArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Tests for the OpenRegister archival facade when OpenRegister cannot help.
- *
- * @covers \OCA\Decidiq\Service\Records\OpenRegisterArchive
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\OpenRegisterArchive::class)]
 class OpenRegisterArchiveTest extends TestCase {
 
 	private const TRANSFER_LISTS = 'OCA\OpenRegister\Service\Edepot\TransferListService';

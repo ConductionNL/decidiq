@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Campo de data para o período",
+        "None: the widget does not follow the period": "Nenhum: o widget não segue o período",
+        "Report a bug": "Reportar um erro",
+        "Copy": "Copiar",
+        "The administrator has not set a start date field.": "O administrador não definiu um campo de data de entrada.",
+        "Starts {weekday}": "Começa {weekday}",
+        "People by filter": "Pessoas por filtro",
+        "New colleagues": "Novos colegas",
+        "Started in the last (days, 1–90)": "Começaram nos últimos (dias, 1–90)",
+        "Starts within (days, 0–30)": "Começam nos próximos (dias, 0–30)",
+        "Must be between {min} and {max}": "Deve estar entre {min} e {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valor predefinido do indicador público das NOVAS reuniões deste órgão (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' torna pública uma reunião criada sem valor isPublic; 'staff' ou a ausência de valor deixa-a visível apenas ao pessoal. Um valor que o pessoal introduza na reunião prevalece sempre; as reuniões existentes não são alteradas.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quantos dos percursos deste ponto ainda estão planeados ou adiados. Materializado pelo OpenRegister a partir de x-openregister-aggregate-refs e x-openregister-calculations quando o tema é guardado; o PlannedAgendaTopicRefreshListener volta a guardar o tema quando um dos seus percursos muda.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quantos percursos indicam este ponto como o seu tema. Materializado pelo OpenRegister a partir de x-openregister-aggregate-refs e x-openregister-calculations quando o tema é guardado; o PlannedAgendaTopicRefreshListener volta a guardar o tema quando um dos seus percursos muda.",
@@ -5449,7 +5461,14 @@ OC.L10N.register(
         "Unit": "Unidade",
         "Public base URL": "URL base pública",
         "Leave empty to use the address set in Nextcloud.": "Deixe vazio para usar o endereço definido no Nextcloud.",
-        "Video call: %s": "Videochamada: %s"
+        "Video call: %s": "Videochamada: %s",
+        "Cancel meeting": "Cancelar a reunião",
+        "The meeting is cancelled.": "A reunião foi cancelada.",
+        "Absolute majority (more than half of all members)": "Maioria absoluta (mais de metade de todos os membros)",
+        "Eligible voters": "Membros com direito de voto",
+        "Members who could vote when the round opened.": "Membros que podiam votar quando a ronda abriu.",
+        "A proxy you held to vote for another member was revoked": "A procuração que tinha para votar por outro membro foi revogada",
+        "There is already an open voting round for this item.": "Já existe uma ronda de votação aberta para este ponto."
     },
     "nplurals=2; plural=(n != 1);"
 )

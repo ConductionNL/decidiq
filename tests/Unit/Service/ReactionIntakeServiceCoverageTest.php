@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Missing objects are refused; counting a reaction never breaks moderation.
- *
- * @covers \OCA\Decidiq\Service\ReactionIntakeService
- *
- * @uses \OCA\Decidiq\Service\SavedObjectNormaliser
  */
+#[CoversClass(\OCA\Decidiq\Service\ReactionIntakeService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
 #[UsesClass(RegisterOptions::class)]
 class ReactionIntakeServiceCoverageTest extends TestCase {
 
@@ -61,10 +60,10 @@ class ReactionIntakeServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects   = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->lifecycle = $this->createMock(originalClassName: ParticipationLifecycleService::class);
+		$this->objects   = $this->createMock(type: ObjectServiceInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
+		$this->lifecycle = $this->createMock(type: ParticipationLifecycleService::class);
 
 		$this->service = new ReactionIntakeService(
 			logger: $this->logger,
@@ -82,7 +81,7 @@ class ReactionIntakeServiceCoverageTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $data): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()
@@ -146,9 +145,9 @@ class ReactionIntakeServiceCoverageTest extends TestCase {
 		$this->objects->method('saveObject')->willReturnCallback(fn (array $object): ObjectEntity => $this->entity(data: $object));
 
 		$before   = time();
-		$reaction = $this->service->importReaction(consultationId: 'c-1', body: 'Goed plan', sourceKey: 'forms:1:2', submitter: null, submittedAt: 0);
+		$reaction = $this->service->importReaction(consultationId: 'c-1', body: 'Goed plan', origin: ['sourceKey' => 'forms:1:2', 'submitter' => null, 'submittedAt' => 0]);
 
-		self::assertGreaterThanOrEqual(expected: $before, actual: strtotime($reaction['submittedAt']));
+		self::assertGreaterThanOrEqual(minimum: $before, actual: strtotime($reaction['submittedAt']));
 		self::assertSame(
 			expected: 'anon-' . hash_hmac('sha256', 'c-1:import:forms:1:2', (string)$stored),
 			actual: $reaction['submitterId']

@@ -13,9 +13,12 @@ Allows an active participant to delegate their voting right (volmacht) for a spe
 The app SHALL allow an active Participant to delegate their voting right (volmacht) for a specific VotingRound to another active Participant in the same GovernanceBody. The delegation SHALL be stored as an OpenRegister relation `delegator` from Vote → Participant (proxy giver) and the Vote SHALL have `isProxy: true`.
 
 #### Scenario: Participant grants proxy before round opens
+
+@e2e exclude a service write and a notification with no screen of their own; proven by tests/Unit/Service/ProxyDelegationServiceEdgesTest.php (testAGrantBeforeTheRoundOpensIsStoredOnTheRoundAndTellsTheDelegate: one Proxy note from A to B for that round is added beside the round's other notes, and B's account gets the proxy_granted notification for that round) (phpunit)
+
 - **GIVEN** a VotingRound that has not yet opened
-- **WHEN** Participant A uses "Volmacht verlenen" and selects Participant B
-- **THEN** an OpenRegister relation `proxy` is stored from Participant A → Participant B for the VotingRound, and Participant B sees a notification "U heeft een volmacht ontvangen van [A] voor stemronde [title]"
+- **WHEN** Participant A uses "Grant proxy" (Volmacht verlenen) and names Participant B
+- **THEN** a `Proxy` note from Participant A to Participant B for the VotingRound is stored on the round, and Participant B receives a notification "You received a proxy to vote for another member" (nl: "U hebt een volmacht gekregen om voor een ander lid te stemmen") that points at that round
 
 #### Scenario: Proxy vote is cast by the delegate
 - **GIVEN** a VotingRound where Participant B holds a proxy from Participant A
@@ -38,9 +41,12 @@ The app SHALL enforce that a Participant can hold a maximum of one proxy delegat
 The app SHALL allow the delegating Participant to revoke their proxy delegation before the VotingRound is opened by the chair. After the round opens, revocation is no longer possible.
 
 #### Scenario: Participant revokes proxy before round opens
+
+@e2e exclude a service step with a notice, no screen of its own; proven by tests/Unit/Service/ProxyDelegationServiceEdgesTest.php (testRevokeRemovesOnlyTheRevokersProxies, testRevokeTellsTheHolderTheProxyWasRevoked) (phpunit)
+
 - **GIVEN** Participant A has delegated to Participant B and the VotingRound has not yet opened (`openedAt` is null)
 - **WHEN** Participant A clicks "Volmacht intrekken"
-- **THEN** the proxy relation is removed, Participant B receives a notification "De volmacht van [A] is ingetrokken", and Participant B's vote count no longer includes A's proxy
+- **THEN** the proxy relation is removed, Participant B receives the notification "A proxy you held to vote for another member was revoked" (nl: "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken"), and Participant B's vote count no longer includes A's proxy
 
 #### Scenario: Revocation blocked after round opens
 
@@ -72,9 +78,11 @@ The app SHALL prevent delegation to or from users who are not active Participant
 
 #### Scenario: Observer cannot receive a proxy
 
+@e2e exclude a service refusal with no screen of its own; proven by tests/Unit/Service/ProxyDelegationServiceTest.php (testGrantProxyRejectsObserverRole: the grant is refused naming the observer role and nothing is saved) (phpunit)
+
 - **GIVEN** a Participant with role `observer` in a GovernanceBody
 - **WHEN** another Participant tries to delegate a proxy to the observer
-- **THEN** the observer does NOT appear in the proxy recipient selector and an error is returned if attempted via the API: "Waarnemers en gasten kunnen geen volmacht ontvangen"
+- **THEN** the grant is refused with "A participant with the role 'observer' cannot receive a proxy." (nl: "Een deelnemer met de rol 'observer' kan geen volmacht ontvangen.") and no proxy is stored
 
 #### Scenario: Guest cannot grant a proxy
 - **GIVEN** a user with role `guest`

@@ -31,6 +31,7 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,13 +43,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge paths of the full export.
- *
- * @covers \OCA\Decidiq\Service\FullExportService
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Service\FullExportRun
  */
-#[UsesClass(FullExportStore::class)]
+#[CoversClass(\OCA\Decidiq\Service\FullExportService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\FullExportRun::class)]
+#[CoversClass(FullExportStore::class)]
 class FullExportServiceCoverageTest extends TestCase {
 
 	/**

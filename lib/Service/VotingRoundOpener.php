@@ -66,6 +66,13 @@ class VotingRoundOpener {
 	private readonly VotingRoundWriter $writer;
 
 	/**
+	 * Refuses a second open round on the same subject.
+	 *
+	 * @var OpenVotingRoundGuard
+	 */
+	private readonly OpenVotingRoundGuard $openRounds;
+
+	/**
 	 * Constructor for VotingRoundOpener.
 	 *
 	 * @param MotionService $motionService The motion service for lifecycle transitions
@@ -96,11 +103,9 @@ class VotingRoundOpener {
 		// no longer exists. Constructing VotingRoundOpener therefore raised
 		// "Undefined variable: $container" at REQUEST time, which is why
 		// opening a round answered 500.
-		$this->amendmentOrder = new AmendmentOrderService(
-			motionService: $motionService,
-			objectService: $objectService
-		);
+		$this->amendmentOrder = new AmendmentOrderService(motionService: $motionService, objectService: $objectService);
 
+		$this->openRounds = new OpenVotingRoundGuard(objectService: $objectService, l10n: $l10n);
 		$this->ruleSource = new MeetingRuleSource(objectService: $objectService, participantResolver: $participantResolver);
 		$this->writer = new VotingRoundWriter(
 			objectService: $objectService,
@@ -169,10 +174,12 @@ class VotingRoundOpener {
 		// fanned out to each participant's active absence delegate.
 		$this->notifier->announce(
 			round: $result,
-			motionId: $request->motionId,
-			meetingId: $request->meetingId,
-			closedAt: $request->closedAt(),
-			subjectType: $request->rules()->subjectType
+			subject: [
+				'motionId'    => $request->motionId,
+				'meetingId'   => $request->meetingId,
+				'closedAt'    => $request->closedAt(),
+				'subjectType' => $request->rules()->subjectType,
+			]
 		);
 
 		return $result;
@@ -196,6 +203,7 @@ class VotingRoundOpener {
 		// The body may limit the methods its meetings use; checked before anything is written.
 		$this->preflight->assertMethodAllowed(governanceBodyId: $bodyId, votingMethod: $request->votingMethod);
 		$quorumWith = $this->quorumOrRefuse(meetingId: $request->meetingId);
+		$this->openRounds->assertNoOpenRound(subjectId: $request->motionId, subjectType: $request->rules()->subjectType);
 		$this->assertRevoteOnce(request: $request);
 
 		// Checked before anything is written, so a refusal leaves no round.
@@ -218,9 +226,11 @@ class VotingRoundOpener {
 
 		return $this->preflight->resolveRules(
 			governanceBodyId: $bodyId,
-			voteThreshold: ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
-			abstentionHandling: $roundRules->abstentionHandling,
-			tieBreakRule: $roundRules->tieBreakRule,
+			given: [
+				'voteThreshold'      => ($roundRules->voteThreshold ?? $this->ruleSource->meetingTypeThreshold(meetingId: $request->meetingId)),
+				'abstentionHandling' => $roundRules->abstentionHandling,
+				'tieBreakRule'       => $roundRules->tieBreakRule,
+			],
 			subjectType: $roundRules->subjectType
 		);
 	}//end resolveRoundRules()
@@ -273,17 +283,10 @@ class VotingRoundOpener {
 		$meetingId = $request->meetingId;
 		$group = $this->writer->groupParticipants(request: $request, governanceBodyId: $request->rules()->governanceBodyId);
 		$presetIds = $this->presetIdsFor(request: $request, group: $group);
+		$resolution['presets'] = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$resolution['eligibleVoters'] = $this->ruleSource->eligibleVoters(meetingId: $meetingId, resolution: $resolution);
 
-		return $this->writer->save(
-			resolution: [
-				'rules' => $resolution['rules'],
-				'quorumWith' => $resolution['quorumWith'],
-				'presets' => $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds),
-				'options' => $resolution['options'],
-			],
-			request: $request,
-			excludedGroupMembers: ($group['excluded'] ?? [])
-		);
+		return $this->writer->save(resolution: $resolution, request: $request, excludedGroupMembers: ($group['excluded'] ?? []));
 	}//end saveRound()
 
 	/**

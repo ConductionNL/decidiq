@@ -38,6 +38,8 @@ use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -46,19 +48,19 @@ use Psr\Log\NullLogger;
  * A PDF added to a meeting or agenda item folder queues one scan, unless
  * scan-on-upload is off.
  *
- * @covers \OCA\Decidiq\Listener\DocumentScanOnUploadListener
- * @covers \OCA\Decidiq\Service\PaperFolderOwner
- * @uses   \OCA\Decidiq\Listener\OfficePaperAddedListener
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
- * @uses   \OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
- * @uses   \OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar
- * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar
- * @uses   \OCA\Decidiq\Support\FleetAppId
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#scenario-scan-on-upload-queues-a-background-scan
  */
+#[CoversClass(\OCA\Decidiq\Listener\DocumentScanOnUploadListener::class)]
+#[CoversClass(\OCA\Decidiq\Service\PaperFolderOwner::class)]
+#[UsesClass(\OCA\Decidiq\Listener\OfficePaperAddedListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FilesEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 class DocumentScanOnUploadListenerTest extends TestCase {
 
 	/**
@@ -92,9 +94,9 @@ class DocumentScanOnUploadListenerTest extends TestCase {
 	 * @return File
 	 */
 	private function file(string $name, string $folder, string $mimeType='application/octet-stream'): File {
-		$parent = $this->createMock(originalClassName: Folder::class);
+		$parent = $this->createMock(type: Folder::class);
 		$parent->method('getName')->willReturn($folder);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getId')->willReturn(4711);
 		$file->method('getMimetype')->willReturn($mimeType);
@@ -115,28 +117,28 @@ class DocumentScanOnUploadListenerTest extends TestCase {
 			self::MEETING => ['meeting', ['id' => self::MEETING, 'governanceBody' => 'body-raad']],
 			'9d3f5e4c-af60-4b8c-9d9e-2a3b4c5d6e7f' => ['decision', ['id' => 'decision']],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id) use ($objects): ?ObjectEntity {
 				if (isset($objects[$id]) === false) {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('getSchema')->willReturn($objects[$id][0]);
 				$entity->method('getObject')->willReturn($objects[$id][1]);
 				return $entity;
 			}
 		);
 
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (mixed $job, mixed $argument=null): void {
 				$this->queued[] = [$job, $argument];
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($stored): string {
 				if ($key === DocumentScanOnUploadListener::CONFIG_KEY) {
@@ -147,7 +149,7 @@ class DocumentScanOnUploadListenerTest extends TestCase {
 			}
 		);
 
-		$resolver = new ListenerSchemaResolver(container: $this->createMock(originalClassName: ContainerInterface::class), logger: new NullLogger());
+		$resolver = new ListenerSchemaResolver(container: $this->createMock(type: ContainerInterface::class), logger: new NullLogger());
 		$owners   = new PaperFolderOwner(objectService: $objectService, schemaResolver: $resolver, logger: new NullLogger());
 
 		return new DocumentScanOnUploadListener(owners: $owners, jobList: $jobList, appConfig: $appConfig);
@@ -205,7 +207,7 @@ class DocumentScanOnUploadListenerTest extends TestCase {
 		$listener->handle(event: new NodeCreatedEvent($this->file(name: 'a.pdf', folder: 'Documents')));
 		$listener->handle(event: new NodeCreatedEvent($this->file(name: 'a.pdf', folder: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d')));
 		$listener->handle(event: new NodeCreatedEvent($this->file(name: 'a.pdf', folder: '9d3f5e4c-af60-4b8c-9d9e-2a3b4c5d6e7f')));
-		$listener->handle(event: new NodeCreatedEvent($this->createMock(originalClassName: Folder::class)));
+		$listener->handle(event: new NodeCreatedEvent($this->createMock(type: Folder::class)));
 		$listener->handle(event: new Event());
 
 		self::assertSame(expected: [], actual: $this->queued);
@@ -218,7 +220,7 @@ class DocumentScanOnUploadListenerTest extends TestCase {
 	 */
 	public function testTheRegistrarRegistersTheListener(): void {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];

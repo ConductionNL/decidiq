@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Πεδίο ημερομηνίας για την περίοδο",
+        "None: the widget does not follow the period": "Κανένα: το γραφικό στοιχείο δεν ακολουθεί την περίοδο",
+        "Report a bug": "Αναφορά σφάλματος",
+        "Copy": "Αντιγραφή",
+        "The administrator has not set a start date field.": "Ο διαχειριστής δεν έχει ορίσει πεδίο ημερομηνίας έναρξης.",
+        "Starts {weekday}": "Ξεκινά {weekday}",
+        "People by filter": "Άτομα κατά φίλτρο",
+        "New colleagues": "Νέοι συνάδελφοι",
+        "Started in the last (days, 1–90)": "Ξεκίνησαν τις τελευταίες (ημέρες, 1–90)",
+        "Starts within (days, 0–30)": "Ξεκινούν τις επόμενες (ημέρες, 0–30)",
+        "Must be between {min} and {max}": "Πρέπει να είναι μεταξύ {min} και {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Προεπιλογή της σημαίας δημοσιότητας για τις ΝΕΕΣ συνεδριάσεις αυτού του οργάνου (p3-citizen-participation, 'Governance body sets default publication policy'): το 'public' κάνει δημόσια μια συνεδρίαση που δημιουργήθηκε χωρίς τιμή isPublic, ενώ το 'staff' ή η απουσία τιμής την αφήνει ορατή μόνο στο προσωπικό. Μια τιμή που εισάγει το προσωπικό στη συνεδρίαση υπερισχύει πάντα· οι υπάρχουσες συνεδριάσεις δεν αλλάζουν.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Πόσες από τις διαδικασίες αυτού του σημείου είναι ακόμη προγραμματισμένες ή αναβληθείσες. Υπολογίζεται από το OpenRegister από τα x-openregister-aggregate-refs και x-openregister-calculations κατά την αποθήκευση του θέματος· το PlannedAgendaTopicRefreshListener αποθηκεύει ξανά το θέμα όταν αλλάζει μία από τις διαδικασίες του.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Πόσες διαδικασίες ορίζουν αυτό το σημείο ως θέμα τους. Υπολογίζεται από το OpenRegister από τα x-openregister-aggregate-refs και x-openregister-calculations κατά την αποθήκευση του θέματος· το PlannedAgendaTopicRefreshListener αποθηκεύει ξανά το θέμα όταν αλλάζει μία από τις διαδικασίες του.",
@@ -5449,7 +5461,14 @@ OC.L10N.register(
         "Unit": "Μονάδα",
         "Public base URL": "Δημόσια βασική διεύθυνση URL",
         "Leave empty to use the address set in Nextcloud.": "Αφήστε το κενό για να χρησιμοποιηθεί η διεύθυνση που έχει οριστεί στο Nextcloud.",
-        "Video call: %s": "Βιντεοκλήση: %s"
+        "Video call: %s": "Βιντεοκλήση: %s",
+        "Cancel meeting": "Ακύρωση συνεδρίασης",
+        "The meeting is cancelled.": "Η συνεδρίαση ακυρώθηκε.",
+        "Absolute majority (more than half of all members)": "Απόλυτη πλειοψηφία (περισσότερα από τα μισά από όλα τα μέλη)",
+        "Eligible voters": "Μέλη με δικαίωμα ψήφου",
+        "Members who could vote when the round opened.": "Μέλη που μπορούσαν να ψηφίσουν όταν άνοιξε ο γύρος.",
+        "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος",
+        "There is already an open voting round for this item.": "Υπάρχει ήδη ανοιχτός γύρος ψηφοφορίας για αυτό το θέμα."
     },
     "nplurals=2; plural=(n != 1);"
 )

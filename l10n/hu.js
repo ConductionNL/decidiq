@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Dátummező az időszakhoz",
+        "None: the widget does not follow the period": "Nincs: a widget nem követi az időszakot",
+        "Report a bug": "Hiba bejelentése",
+        "Copy": "Másolás",
+        "The administrator has not set a start date field.": "A rendszergazda nem állított be kezdési dátum mezőt.",
+        "Starts {weekday}": "Kezd: {weekday}",
+        "People by filter": "Személyek szűrő szerint",
+        "New colleagues": "Új kollégák",
+        "Started in the last (days, 1–90)": "Az elmúlt (nap, 1–90) során kezdtek",
+        "Starts within (days, 0–30)": "A következő (nap, 0–30) során kezdenek",
+        "Must be between {min} and {max}": "{min} és {max} között kell lennie",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "A testület ÚJ üléseinek nyilvánossági jelzője alapértéke (p3-citizen-participation, 'Governance body sets default publication policy'): a 'public' nyilvánossá teszi az isPublic érték nélkül létrehozott ülést, a 'staff' vagy az érték hiánya csak a munkatársak számára látható marad. A munkatársak által az ülésen megadott érték mindig elsőbbséget élvez; a meglévő üléseket nem módosítja.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Ennek a napirendi pontnak hány eljárása van még tervezett vagy elhalasztott állapotban. Az OpenRegister számítja ki az x-openregister-aggregate-refs és x-openregister-calculations alapján a téma mentésekor; a PlannedAgendaTopicRefreshListener újra elmenti a témát, ha valamelyik eljárása megváltozik.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hány eljárás nevezi meg ezt a napirendi pontot témájaként. Az OpenRegister számítja ki az x-openregister-aggregate-refs és x-openregister-calculations alapján a téma mentésekor; a PlannedAgendaTopicRefreshListener újra elmenti a témát, ha valamelyik eljárása megváltozik.",
@@ -5449,7 +5461,14 @@ OC.L10N.register(
         "Unit": "Mértékegység",
         "Public base URL": "Nyilvános alap-URL",
         "Leave empty to use the address set in Nextcloud.": "Hagyja üresen a Nextcloudban beállított cím használatához.",
-        "Video call: %s": "Videohívás: %s"
+        "Video call: %s": "Videohívás: %s",
+        "Cancel meeting": "Ülés lemondása",
+        "The meeting is cancelled.": "Az ülést lemondták.",
+        "Absolute majority (more than half of all members)": "Abszolút többség (az összes tag több mint fele)",
+        "Eligible voters": "Szavazásra jogosultak",
+        "Members who could vote when the round opened.": "Tagok, akik szavazhattak a forduló megnyitásakor.",
+        "A proxy you held to vote for another member was revoked": "Visszavonták a meghatalmazást, amellyel egy másik tag nevében szavazhatott",
+        "There is already an open voting round for this item.": "Erről a napirendi pontról már folyik nyitott szavazási forduló."
     },
     "nplurals=2; plural=(n != 1);"
 )

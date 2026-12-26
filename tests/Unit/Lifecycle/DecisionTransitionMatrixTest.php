@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Lifecycle;
 
 use OCA\Decidiq\Lifecycle\DecisionTransitionGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,10 +43,10 @@ use PHPUnit\Framework\TestCase;
  * own endpoint), so its edges are pinned against
  * DecisionTransitionGuard::WITHDRAWABLE_STATES instead.
  *
- * @covers \OCA\Decidiq\Lifecycle\DecisionTransitionGuard
  *
  * @spec openspec/specs/decision-management/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Lifecycle\DecisionTransitionGuard::class)]
 class DecisionTransitionMatrixTest extends TestCase {
 
 	/**
@@ -118,10 +120,10 @@ class DecisionTransitionMatrixTest extends TestCase {
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
 	 *
-	 * @dataProvider registerProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('registerProvider')]
 	public function testEveryGuardEdgeIsDeclaredInTheSchemaLifecycle(string $file, string $schemaKey): void {
 		$lifecycle = $this->loadLifecycle(file: $file, schemaKey: $schemaKey);
 
@@ -156,10 +158,10 @@ class DecisionTransitionMatrixTest extends TestCase {
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
 	 *
-	 * @dataProvider registerProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('registerProvider')]
 	public function testSchemaStatesMatchGuardStatesPlusWithdrawn(string $file, string $schemaKey): void {
 		$lifecycle = $this->loadLifecycle(file: $file, schemaKey: $schemaKey);
 
@@ -182,10 +184,10 @@ class DecisionTransitionMatrixTest extends TestCase {
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
 	 *
-	 * @dataProvider registerProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('registerProvider')]
 	public function testEveryNonWithdrawSchemaEdgeHasAGuardAction(string $file, string $schemaKey): void {
 		$lifecycle = $this->loadLifecycle(file: $file, schemaKey: $schemaKey);
 
@@ -224,10 +226,10 @@ class DecisionTransitionMatrixTest extends TestCase {
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
 	 *
-	 * @dataProvider registerProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('registerProvider')]
 	public function testWithdrawableStatesMatchTheSchemaWithdrawEdges(string $file, string $schemaKey): void {
 		$lifecycle = $this->loadLifecycle(file: $file, schemaKey: $schemaKey);
 

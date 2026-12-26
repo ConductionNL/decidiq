@@ -89,18 +89,7 @@ class MeetingDefaultsListener implements IEventListener {
 		}
 
 		try {
-			$meeting = (array)$event->getObject()->getObject();
-			if (strtolower((string)($meeting['_schemaSlug'] ?? 'meeting')) !== 'meeting') {
-				return;
-			}
-
-			$type  = $this->load(id: $this->referenceId(value: ($meeting['type'] ?? null)), schema: 'meeting-type');
-			$patch = [];
-			if ($type !== null) {
-				$patch = $this->defaultsFor(meeting: $meeting, type: $type);
-			}
-
-			$patch = array_merge($patch, $this->bodyPublishingDefault(meeting: array_merge($meeting, $patch)));
+			$patch = $this->patchFor(meeting: (array)$event->getObject()->getObject());
 			if ($patch !== []) {
 				$event->setModifiedData(array_merge($event->getModifiedData(), $patch));
 			}
@@ -109,6 +98,29 @@ class MeetingDefaultsListener implements IEventListener {
 		}
 
 	}//end handle()
+
+	/**
+	 * The fields to set on a meeting about to be created, empty for another schema.
+	 *
+	 * @param array<string, mixed> $meeting The meeting as it will be saved
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
+	 */
+	private function patchFor(array $meeting): array {
+		if (strtolower((string)($meeting['_schemaSlug'] ?? 'meeting')) !== 'meeting') {
+			return [];
+		}
+
+		$type  = $this->load(id: $this->referenceId(value: ($meeting['type'] ?? null)), schema: 'meeting-type');
+		$patch = [];
+		if ($type !== null) {
+			$patch = $this->defaultsFor(meeting: $meeting, type: $type);
+		}
+
+		return array_merge($patch, $this->bodyPublishingDefault(meeting: array_merge($meeting, $patch)));
+	}//end patchFor()
 
 	/**
 	 * The fields to fill, from the type and then the body.

@@ -25,13 +25,13 @@ use OCA\Decidiq\Service\AuthorityUseLog;
 use OCA\Decidiq\Service\DelegatedAuthorityCheck;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AuthorityUseLog.
- *
- * @covers \OCA\Decidiq\Service\AuthorityUseLog
  */
+#[CoversClass(\OCA\Decidiq\Service\AuthorityUseLog::class)]
 class AuthorityUseLogCoverageTest extends TestCase {
 
 	/**

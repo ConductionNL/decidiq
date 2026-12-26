@@ -688,7 +688,9 @@
         "Transcript": "Transskription",
         "Oral question": "Mundtligt spørgsmål",
         "Technical question": "Teknisk spørgsmål",
-        "Video call: %s": "Videoopkald: %s"
+        "Video call: %s": "Videoopkald: %s",
+        "A proxy you held to vote for another member was revoked": "En fuldmagt, du havde til at stemme for et andet medlem, er trukket tilbage",
+        "There is already an open voting round for this item.": "Der er allerede en åben afstemningsrunde for dette punkt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

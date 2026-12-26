@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Polje datuma za razdoblje",
+        "None: the widget does not follow the period": "Nijedno: widget ne prati razdoblje",
+        "Report a bug": "Prijavi grešku",
+        "Copy": "Kopiraj",
+        "The administrator has not set a start date field.": "Administrator nije postavio polje za datum početka rada.",
+        "Starts {weekday}": "Počinje {weekday}",
+        "People by filter": "Osobe prema filtru",
+        "New colleagues": "Novi kolege",
+        "Started in the last (days, 1–90)": "Počeli u zadnjih (dana, 1–90)",
+        "Starts within (days, 0–30)": "Počinju u sljedećih (dana, 0–30)",
+        "Must be between {min} and {max}": "Mora biti između {min} i {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Zadana vrijednost oznake javnosti za NOVE sastanke ovog tijela (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' čini javnim sastanak izrađen bez vrijednosti isPublic, 'staff' ili izostanak vrijednosti ostavlja ga vidljivim samo djelatnicima. Vrijednost koju djelatnici unesu na sastanku uvijek ima prednost; postojeći sastanci se ne mijenjaju.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koliko je postupaka ove točke još planirano ili odgođeno. OpenRegister ga izračunava iz x-openregister-aggregate-refs i x-openregister-calculations pri spremanju teme; PlannedAgendaTopicRefreshListener ponovno sprema temu kad se promijeni neki od njezinih postupaka.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Koliko postupaka navodi ovu točku kao svoju temu. OpenRegister ga izračunava iz x-openregister-aggregate-refs i x-openregister-calculations pri spremanju teme; PlannedAgendaTopicRefreshListener ponovno sprema temu kad se promijeni neki od njezinih postupaka.",
@@ -5449,7 +5461,14 @@ OC.L10N.register(
         "Unit": "Jedinica",
         "Public base URL": "Javni osnovni URL",
         "Leave empty to use the address set in Nextcloud.": "Ostavite prazno za korištenje adrese postavljene u Nextcloudu.",
-        "Video call: %s": "Videopoziv: %s"
+        "Video call: %s": "Videopoziv: %s",
+        "Cancel meeting": "Otkaži sjednicu",
+        "The meeting is cancelled.": "Sjednica je otkazana.",
+        "Absolute majority (more than half of all members)": "Apsolutna većina (više od polovice svih članova)",
+        "Eligible voters": "Članovi s pravom glasa",
+        "Members who could vote when the round opened.": "Članovi koji su mogli glasati kada je krug otvoren.",
+        "A proxy you held to vote for another member was revoked": "Punomoć koju ste imali za glasovanje umjesto drugog člana je povučena",
+        "There is already an open voting round for this item.": "Za ovu točku već postoji otvoren krug glasovanja."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

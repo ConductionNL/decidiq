@@ -77,7 +77,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		bool $failKeys = false,
 		array $sensitiveSource = [],
 	): MigrateAppConfigKeys {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 
 		$appConfig->method('getKeys')->willReturnCallback(
 			static function (string $app) use ($old, $failKeys): array {
@@ -129,7 +129,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 
 		return new MigrateAppConfigKeys(
 			$appConfig,
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end step()
@@ -149,7 +149,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			sensitive: $sensitive,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertSame('abc123', $written[self::NEW . '/voter_token_secret'] ?? null);
 		self::assertSame('30', $written[self::NEW . '/retention_days'] ?? null);
@@ -184,7 +184,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			sensitive: $sensitive,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertArrayNotHasKey(self::NEW . '/enabled', $written);
 		self::assertArrayNotHasKey(self::NEW . '/installed_version', $written);
@@ -208,7 +208,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			sensitive: $sensitive,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertArrayNotHasKey(self::NEW . '/retention_days', $written);
 
@@ -233,7 +233,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			sensitiveSource: ['voter_token_secret' => true],
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertTrue($sensitive[self::NEW . '/voter_token_secret'] ?? false);
 		self::assertFalse($sensitive[self::NEW . '/retention_days'] ?? true);
@@ -262,7 +262,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			failReads: ['broken_key'],
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertSame('30', $written[self::NEW . '/retention_days'] ?? null);
 		self::assertArrayNotHasKey(self::NEW . '/broken_key', $written);
@@ -285,7 +285,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			failKeys: true,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertSame([], $written);
 
@@ -300,7 +300,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableSensitivityFlagCopiesAsSensitive(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['voter_token_secret']);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($app === self::OLD ? 'abc123' : $default)
@@ -311,7 +311,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			->with(self::NEW, 'voter_token_secret', 'abc123', false, true)
 			->willReturn(true);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -320,7 +320,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 				['key' => 'voter_token_secret', 'exception' => 'flag unreadable']
 			);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with(
@@ -339,8 +339,8 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 */
 	public function testGetName(): void {
 		$step = new MigrateAppConfigKeys(
-			$this->createMock(originalClassName: IAppConfig::class),
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(type: IAppConfig::class),
+			$this->createMock(type: LoggerInterface::class)
 		);
 
 		self::assertSame(

@@ -26,6 +26,8 @@ use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,11 +35,11 @@ use RuntimeException;
 /**
  * A version in effect moves to replaced once a later version of its document holds.
  *
- * @covers \OCA\Decidiq\Service\GoverningDocument\GoverningDocumentSuccession
- * @uses   \OCA\Decidiq\Service\SystemObjectRows
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  */
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocument\GoverningDocumentSuccession::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectRows::class)]
 class GoverningDocumentSuccessionTest extends TestCase {
 
 	/**
@@ -109,7 +111,7 @@ class GoverningDocumentSuccessionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunPatchesOnlyTheState(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(
 				self::callback(
@@ -126,7 +128,7 @@ class GoverningDocumentSuccessionTest extends TestCase {
 				]
 			);
 		$patches = [];
-		$entity  = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity  = $this->createMock(type: ObjectEntityInterface::class);
 		$objects->method('patchObject')->willReturnCallback(
 			static function (ObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true) use (&$patches, $entity): ObjectEntityInterface {
 				$patches[] = [$patch->objectId, $patch->data, $patch->target->schema, $_rbac, $_multitenancy];
@@ -134,7 +136,7 @@ class GoverningDocumentSuccessionTest extends TestCase {
 			}
 		);
 
-		$result = (new GoverningDocumentSuccession(objectService: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class)))
+		$result = (new GoverningDocumentSuccession(objectService: $objects, logger: $this->createMock(type: LoggerInterface::class)))
 			->settle(today: new DateTimeImmutable('2026-11-27'));
 
 		self::assertSame(expected: ['replaced' => 1, 'failed' => 0], actual: $result);
@@ -150,7 +152,7 @@ class GoverningDocumentSuccessionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedPatchIsCountedAndLogged(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn(
 			[
 				self::version(id: 'v1', document: 'doc-1', effective: '2020-01-01'),
@@ -158,7 +160,7 @@ class GoverningDocumentSuccessionTest extends TestCase {
 			]
 		);
 		$objects->method('patchObject')->willThrowException(new RuntimeException('refused'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('error');
 
 		$result = (new GoverningDocumentSuccession(objectService: $objects, logger: $logger))->settle(today: new DateTimeImmutable('2026-11-27'));

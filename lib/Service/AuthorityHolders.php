@@ -188,7 +188,7 @@ class AuthorityHolders {
 	 */
 	private function withHolder(array $answer, array $row, array $query, AllocationInForce $rules): array {
 		$act = $query['act'];
-		if ($act === '' || $this->holds(row: $row, act: $act, amount: $query['amount'], moment: $query['moment'], rules: $rules) === false) {
+		if ($act === '' || $this->holds(row: $row, query: $query, rules: $rules) === false) {
 			return $answer;
 		}
 
@@ -198,18 +198,16 @@ class AuthorityHolders {
 	/**
 	 * Whether a row covers the act within its ceiling and is in force.
 	 *
-	 * @param array<string, mixed> $row    The delegation.
-	 * @param string               $act    The act key.
-	 * @param float|null           $amount The amount in euro.
-	 * @param DateTimeImmutable    $moment The moment.
-	 * @param AllocationInForce    $rules  The row rules.
+	 * @param array<string, mixed>                                              $row   The delegation.
+	 * @param array{act: string, amount: float|null, moment: DateTimeImmutable} $query The act key, the amount in euro and the moment.
+	 * @param AllocationInForce                                                 $rules The row rules.
 	 *
 	 * @return bool
 	 */
-	private function holds(array $row, string $act, ?float $amount, DateTimeImmutable $moment, AllocationInForce $rules): bool {
-		return $rules->coversAct(row: $row, act: $act) === true
-			&& $rules->withinCeiling(row: $row, amount: $amount) === true
-			&& $rules->inForce(row: $row, moment: $moment) === true;
+	private function holds(array $row, array $query, AllocationInForce $rules): bool {
+		return $rules->coversAct(row: $row, act: $query['act']) === true
+			&& $rules->withinCeiling(row: $row, amount: $query['amount']) === true
+			&& $rules->inForce(row: $row, moment: $query['moment']) === true;
 	}//end holds()
 
 	/**

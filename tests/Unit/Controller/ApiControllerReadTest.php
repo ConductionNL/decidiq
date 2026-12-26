@@ -26,6 +26,8 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,13 +42,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * `GET /api/v1/{resource}` and `GET /api/v1/{resource}/{id}`: unknown
  * resources, unauthenticated callers, pagination validation, the ADR-005
  * decisionType narrowing, and the 500 envelope on a failing ObjectService.
- *
- * @covers \OCA\Decidiq\Controller\ApiController
- * @uses   \OCA\Decidiq\Controller\CorsJsonController
- * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  */
-#[UsesClass(ApiObjects::class)]
+#[CoversClass(\OCA\Decidiq\Controller\ApiController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]
+#[UsesClass(\OCA\Decidiq\Service\PublicBaseUrl::class)]
+#[CoversClass(ApiObjects::class)]
 #[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Controller\ApiDateRange::class)]
 class ApiControllerReadTest extends TestCase {
 
 	/**
@@ -264,9 +266,8 @@ class ApiControllerReadTest extends TestCase {
 	 * @param mixed $limit The _limit param.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidPagination
 	 */
+	#[DataProvider('invalidPagination')]
 	public function testIndexInvalidPaginationIs400(mixed $page, mixed $limit): void {
 		$this->signIn();
 		$this->paginate(page: $page, limit: $limit);
@@ -431,9 +432,8 @@ class ApiControllerReadTest extends TestCase {
 	 * @param string               $param    The parameter named in the error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedFilters
 	 */
+	#[DataProvider('malformedFilters')]
 	public function testIndexMalformedFilterIs400(string $resource, array $query, string $param): void {
 		$this->signIn();
 		$this->query($query);

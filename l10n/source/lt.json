@@ -5552,7 +5552,14 @@
         "Unit": "Vienetas",
         "Public base URL": "Viešasis bazinis URL",
         "Leave empty to use the address set in Nextcloud.": "Palikite tuščią, kad būtų naudojamas „Nextcloud“ nustatytas adresas.",
-        "Video call: %s": "Vaizdo skambutis: %s"
+        "Video call: %s": "Vaizdo skambutis: %s",
+        "Cancel meeting": "Atšaukti posėdį",
+        "The meeting is cancelled.": "Posėdis atšauktas.",
+        "Absolute majority (more than half of all members)": "Absoliuti dauguma (daugiau nei pusė visų narių)",
+        "Eligible voters": "Balsavimo teisę turintys nariai",
+        "Members who could vote when the round opened.": "Nariai, galėję balsuoti, kai turas buvo atidarytas.",
+        "A proxy you held to vote for another member was revoked": "Jūsų turėtas įgaliojimas balsuoti už kitą narį atšauktas",
+        "There is already an open voting round for this item.": "Šiuo klausimu jau vyksta atviras balsavimo turas."
     },
     "plurals": null
 }

@@ -28,6 +28,7 @@ use OCA\Decidiq\Service\ParticipationLifecycleService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,12 +37,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Missing records, wrong states, ranking ties and the ways a proposal names its round.
- *
- * @covers \OCA\Decidiq\Service\BudgetVotingService
- * @uses   \OCA\Decidiq\Service\SavedObjectNormaliser
- * @uses   \OCA\Decidiq\Exception\ParticipationValidationException
- * @uses   \OCA\Decidiq\Service\ProposalTallyWriteScope
  */
+#[CoversClass(\OCA\Decidiq\Service\BudgetVotingService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ParticipationValidationException::class)]
+#[UsesClass(\OCA\Decidiq\Service\ProposalTallyWriteScope::class)]
 #[UsesClass(RegisterOptions::class)]
 class BudgetVotingServiceCoverageTest extends TestCase {
 

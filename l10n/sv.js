@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Datumfält för perioden",
+        "None: the widget does not follow the period": "Inget: widgeten följer inte perioden",
+        "Report a bug": "Rapportera ett fel",
+        "Copy": "Kopiera",
+        "The administrator has not set a start date field.": "Administratören har inte angett något fält för startdatum.",
+        "Starts {weekday}": "Börjar {weekday}",
+        "People by filter": "Personer efter filter",
+        "New colleagues": "Nya kollegor",
+        "Started in the last (days, 1–90)": "Började under de senaste (dagar, 1–90)",
+        "Starts within (days, 0–30)": "Börjar under de kommande (dagar, 0–30)",
+        "Must be between {min} and {max}": "Måste vara mellan {min} och {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Standardvärde för offentlig-flaggan på NYA möten i det här organet (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' gör ett möte som skapats utan isPublic-värde offentligt, 'staff' eller inget värde gör att det bara är synligt för personal. Ett värde som personal anger på mötet gäller alltid; befintliga möten ändras inte.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hur många av den här punktens spår som fortfarande är planerade eller uppskjutna. Beräknas av OpenRegister utifrån x-openregister-aggregate-refs och x-openregister-calculations när ämnet sparas; PlannedAgendaTopicRefreshListener sparar ämnet igen när ett av dess spår ändras.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hur många spår som anger den här punkten som sitt ämne. Beräknas av OpenRegister utifrån x-openregister-aggregate-refs och x-openregister-calculations när ämnet sparas; PlannedAgendaTopicRefreshListener sparar ämnet igen när ett av dess spår ändras.",
@@ -5443,7 +5455,14 @@ OC.L10N.register(
         "Unit": "Enhet",
         "Public base URL": "Offentlig bas-URL",
         "Leave empty to use the address set in Nextcloud.": "Lämna tomt för att använda adressen som är inställd i Nextcloud.",
-        "Video call: %s": "Videosamtal: %s"
+        "Video call: %s": "Videosamtal: %s",
+        "Cancel meeting": "Ställ in mötet",
+        "The meeting is cancelled.": "Mötet är inställt.",
+        "Absolute majority (more than half of all members)": "Absolut majoritet (mer än hälften av alla medlemmar)",
+        "Eligible voters": "Röstberättigade",
+        "Members who could vote when the round opened.": "Medlemmar som kunde rösta när omgången öppnades.",
+        "A proxy you held to vote for another member was revoked": "En fullmakt du hade att rösta för en annan medlem har återkallats",
+        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -18,13 +18,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
 use OCA\Decidiq\Service\WrittenRoundStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\WrittenElectorateResolver
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
- */
+#[CoversClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
 class WrittenElectorateResolverCoverageTest extends TestCase {
 
 	public function testMembersWithoutAReadablePersonAreUnreachableUnderTheBestNameAvailable(): void {

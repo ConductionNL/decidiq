@@ -28,6 +28,7 @@ use OCA\Decidiq\Service\ConfidentialityRestrictions;
 use OCA\Decidiq\Service\DecisionPublicationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,10 +38,10 @@ use RuntimeException;
 /**
  * Tests for DecisionPublicationService.
  *
- * @covers \OCA\Decidiq\Service\DecisionPublicationService
  *
  * @spec openspec/specs/public-publication/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\DecisionPublicationService::class)]
 class DecisionPublicationServiceCoverageTest extends TestCase {
 
 	/**
@@ -176,6 +177,40 @@ class DecisionPublicationServiceCoverageTest extends TestCase {
 		$this->assertSame('Decision "d404" not found.', $result['data']['message']);
 		$this->assertSame([], $store->saved);
 	}//end testUnknownDecisionIsNotFound()
+
+	/**
+	 * Publishing an adopted, unpublished decision stamps it public with the time and records who did it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p2-minutes-and-decisions/spec.md
+	 */
+	public function testAnAdoptedDecisionIsStampedPublicWithItsTime(): void {
+		$decision = $this->decision();
+		$store    = $this->objectService(
+			function (string $id, string $schema) use ($decision) {
+				if ($schema === 'decision-template') {
+					return null;
+				}
+
+				return $this->entity($decision);
+			},
+			fn (array $object) => $this->entity($object)
+		);
+		$this->logger->expects($this->once())
+			->method('info')
+			->with('Decidiq: Decision published', ['id' => 'd1', 'publishedBy' => 'alice']);
+
+		$before = new \DateTimeImmutable('-1 minute');
+		$result = $this->service($store)->publish(decisionId: 'd1', actorUid: 'alice');
+
+		$this->assertSame(Http::STATUS_OK, $result['status']);
+		$this->assertCount(1, $store->saved);
+		$this->assertSame('public', $store->saved[0]['isPublished']);
+		$this->assertGreaterThanOrEqual($before, new \DateTimeImmutable($store->saved[0]['publishedAt']));
+		$this->assertSame('public', $result['data']['isPublished']);
+		$this->assertSame($store->saved[0]['publishedAt'], $result['data']['publishedAt']);
+	}//end testAnAdoptedDecisionIsStampedPublicWithItsTime()
 
 	/**
 	 * An unreadable type is logged, the schema is restored, and publication goes ahead without a clause.

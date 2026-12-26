@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +39,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Report rendering, the PDF/markdown fallback and the Files write path.
- *
- * @covers \OCA\Decidiq\Service\BoardEvaluationReportService
- * @uses   \OCA\Decidiq\Service\MeetingFileTree
  */
+#[CoversClass(\OCA\Decidiq\Service\BoardEvaluationReportService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingFileTree::class)]
 class BoardEvaluationReportServiceTest extends TestCase {
 
 	/**
