@@ -100,6 +100,7 @@ The app SHALL send a member at most one agenda change notice per meeting within 
 decidiq SHALL send a notice when a meeting is scheduled and a reminder before it starts, each only to members who left that switch on.
 
 #### Scenario: Pieter is reminded
+@e2e exclude a background job's sends, not a page state; proven by tests/Unit/Service/MeetingReminderServiceTest.php (testPieterIsReminded: 24 hours before, Pieter gets one meeting reminder linking the meeting, Anna who switched it off gets none, and a second run sends nothing) (phpunit)
 
 
 - GIVEN Pieter left Meeting reminder on and a council meeting starts tomorrow at 19:00
@@ -111,6 +112,7 @@ decidiq SHALL send a notice when a meeting is scheduled and a reminder before it
 decidiq SHALL remind the members of a body once, 48 hours before a meeting's submission deadline.
 
 #### Scenario: The deadline reminder
+@e2e exclude a background job's sends, not a page state; proven by tests/Unit/Service/MeetingReminderServiceTest.php (testTheDeadlineReminder: once, inside 48 hours of the deadline, naming the deadline and the meeting) (phpunit)
 - GIVEN the submission deadline for motions is Friday 12:00
 - WHEN the reminder job runs on Wednesday after 12:00
 - THEN members get one reminder naming the deadline and the meeting
