@@ -374,19 +374,8 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 		$origin        = $row['origin'];
 		$fallbackOrder = ($row['index'] + 1);
 
-		$subject = trim((string)($source['subject'] ?? ''));
-		if ($subject === '') {
-			$subject = trim((string)($source['questionNumber'] ?? $source['requestNumber'] ?? ''));
-		}
-
-		// `title` is required by the schema, so a row that named neither a
-		// subject nor a number still has to save rather than be dropped.
-		if ($subject === '') {
-			$subject = 'Untitled';
-		}
-
 		$payload = [
-			'title' => $subject,
+			'title' => $this->subjectOf(source: $source),
 			// Every question is put to the body and discussed; the coarse enum
 			// carries no more meaning than that, and the configurable type
 			// carries the rest.
@@ -418,6 +407,28 @@ class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 		return $payload;
 
 	}//end mapItem()
+
+	/**
+	 * The agenda item title a source question carries.
+	 *
+	 * @param array<string, mixed> $source The source question row.
+	 *
+	 * @return string Its subject, else its question or request number, else `Untitled`.
+	 */
+	private function subjectOf(array $source): string {
+		$subject = trim((string)($source['subject'] ?? ''));
+		if ($subject === '') {
+			$subject = trim((string)($source['questionNumber'] ?? $source['requestNumber'] ?? ''));
+		}
+
+		// `title` is required by the schema, so a row that named neither a
+		// subject nor a number still has to save rather than be dropped.
+		if ($subject === '') {
+			return 'Untitled';
+		}
+
+		return $subject;
+	}//end subjectOf()
 
 	/**
 	 * The values a migrated item carries under `typeFields`.
