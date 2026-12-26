@@ -133,7 +133,7 @@ class ApprovalRouteRequestedEvent extends Event {
 	 *
 	 * @return array<int, string> The people, in order
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
 	public function getActors(): array {
 		return $this->actors;
@@ -145,7 +145,7 @@ class ApprovalRouteRequestedEvent extends Event {
 	 *
 	 * @return string The deadline as an ISO-8601 instant, or an empty string
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
 	 */
 	public function getDeadline(): string {
 		return $this->deadline;

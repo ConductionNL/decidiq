@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The rename of ancillary positions and gifts, and the fold of the integrity policy.
  *
- * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md
+ * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md
  */
 class MigrateIntegrityDisclosuresTest extends TestCase {
 
@@ -88,7 +88,7 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
 	public function testAnAncillaryPositionIsCarriedAcross(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -133,7 +133,7 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
 	public function testADeclaredGiftIsCarriedAcross(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -175,7 +175,7 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
 	 */
 	public function testAPolicyFoldsIntoTheExistingConfiguration(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -219,7 +219,7 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
 	 */
 	public function testAPolicyWithoutAConfigurationCreatesOne(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -247,7 +247,7 @@ class MigrateIntegrityDisclosuresTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

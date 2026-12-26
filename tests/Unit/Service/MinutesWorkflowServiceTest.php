@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
  * endpoint should report, and that a successful submission actually persists the
  * review transition AND notifies the approvers.
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
  */
 class MinutesWorkflowServiceTest extends TestCase {
 
@@ -109,7 +109,7 @@ class MinutesWorkflowServiceTest extends TestCase {
 	/**
 	 * An unknown Minutes record is a MissingObjectException, not an empty result.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -125,7 +125,7 @@ class MinutesWorkflowServiceTest extends TestCase {
 	/**
 	 * Extraction runs against the stored minutes content.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -148,7 +148,7 @@ class MinutesWorkflowServiceTest extends TestCase {
 	/**
 	 * Published minutes refuse new action items with a 400-shaped exception.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -169,7 +169,7 @@ class MinutesWorkflowServiceTest extends TestCase {
 	/**
 	 * Draft minutes accept confirmed action items.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -195,7 +195,7 @@ class MinutesWorkflowServiceTest extends TestCase {
 	/**
 	 * Non-draft minutes cannot be submitted for approval (409).
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -217,7 +217,7 @@ class MinutesWorkflowServiceTest extends TestCase {
 	/**
 	 * Submitting draft minutes persists the review transition AND notifies approvers.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */

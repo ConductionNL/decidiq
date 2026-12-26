@@ -47,7 +47,7 @@ final class StepDownSchedule {
 	 * @param array<string, mixed> $body   The governance body.
 	 * @param DateTimeImmutable    $now    Today.
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return int|null Epoch seconds, or null for no upper bound.
 	 */
@@ -69,7 +69,7 @@ final class StepDownSchedule {
 	 * @param array<string, mixed>      $hold         The position hold.
 	 * @param array<string, mixed>|null $positionType Its position type.
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
 	 *
 	 * @return string yes, no or last-term.
 	 */
@@ -122,7 +122,7 @@ final class StepDownSchedule {
 	 * @param int|null                                               $until  Last moment included, null for none.
 	 * @param DateTimeImmutable                                      $now    Today.
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return array<int, array<string, mixed>> The lines.
 	 */
@@ -158,7 +158,7 @@ final class StepDownSchedule {
 	 * @param array<string, mixed>                                   $hold    The position hold.
 	 * @param array<string, array<int|string, array<string, mixed>>> $lookups Memberships, persons and position types by id.
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -184,7 +184,7 @@ final class StepDownSchedule {
 	 * @param array<int, array<string, mixed>>   $lines  The lines.
 	 * @param array{from: int, until: int|null} $window First and last moment included; until null for none.
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -207,7 +207,7 @@ final class StepDownSchedule {
 	 * @param int|null                          $time   Epoch seconds, or null.
 	 * @param array{from: int, until: int|null} $window First and last moment included; until null for none.
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return bool
 	 */

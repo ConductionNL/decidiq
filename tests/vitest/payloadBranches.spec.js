@@ -6,7 +6,7 @@
  * payload builder and the export filter reader, pinned before they were
  * split into named helpers.
  *
- * @spec openspec/changes/bodies-shared-body-participations/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
+ * @spec openspec/changes/archive/2026-10-09-bodies-shared-body-participations/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-002-a-selection-or-a-filtered-set-exports-as-a-zip-of-its-documents
  */
 import { describe, expect, it, vi } from 'vitest'

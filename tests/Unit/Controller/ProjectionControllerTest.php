@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for ProjectionController.
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
  */
 class ProjectionControllerTest extends TestCase {
 
@@ -76,7 +76,7 @@ class ProjectionControllerTest extends TestCase {
 	/**
 	 * publicState() returns 404 when the VotingRound does not exist.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -98,7 +98,7 @@ class ProjectionControllerTest extends TestCase {
 	/**
 	 * publicState() returns 200 with aggregate state for an existing round.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
 	 *
 	 * @return void
 	 */

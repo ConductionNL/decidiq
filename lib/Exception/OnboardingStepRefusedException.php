@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * A checklist step refused, carrying the HTTP status to answer with.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 class OnboardingStepRefusedException extends RuntimeException {
 
@@ -41,7 +41,7 @@ class OnboardingStepRefusedException extends RuntimeException {
 	 * @param string $message The reason, shown to the secretary.
 	 * @param int    $status  The HTTP status to answer with.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function __construct(string $message, private readonly int $status=409) {
 		parent::__construct(message: $message);
@@ -52,7 +52,7 @@ class OnboardingStepRefusedException extends RuntimeException {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function getStatus(): int {
 		return $this->status;

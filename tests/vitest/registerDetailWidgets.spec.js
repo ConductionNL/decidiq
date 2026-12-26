@@ -24,7 +24,7 @@
  * REQ-GDR-009 (version ordering), REQ-DMR-008 (ancestor/child chain,
  * cycle-safety), REQ-EMB-010 (three-stage timeline, overdue detection).
  *
- * @spec openspec/changes/register-detail-optimisation/tasks.md
+ * @spec openspec/changes/archive/2026-08-19-register-detail-optimisation/tasks.md
  */
 
 import { describe, expect, it } from 'vitest'

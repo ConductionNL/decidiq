@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+ * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * outcome status derivation, idempotent create-decision, and SSRF guard.
  *
  *
- * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+ * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
  */
 #[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 #[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
@@ -169,7 +169,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * lifecycle=decided + outcome=adopted → status=approved.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -197,7 +197,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * lifecycle=enacted + outcome=adopted → status=approved.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -223,7 +223,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * lifecycle=decided + outcome=rejected → status=rejected.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -249,7 +249,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * lifecycle=withdrawn → status=withdrawn regardless of outcome.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -274,7 +274,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * lifecycle=draft → status=pending.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -300,7 +300,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * Decision not found → getOutcomeEnvelope returns null.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -326,7 +326,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 * When a Decision with the same (sourceApp, subjectId) tuple already exists,
 	 * createDecision returns the existing id with created=false (REQ-DCDH-002).
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -355,7 +355,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * When no matching Decision exists, createDecision saves and returns created=true.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -448,7 +448,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * A record of a taken decision is written with its fields, as decided.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -579,7 +579,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * A record without its decision date is refused and nothing is saved.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -607,7 +607,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 * Unknown record keys never reach the saved decision, and cannot overwrite
 	 * the lifecycle, the type or the provenance.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -884,7 +884,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * An unrecognised decisionType is rejected with success=false.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -1127,7 +1127,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * A plain HTTP callback URL is rejected (SSRF guard — scheme must be https).
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -1146,7 +1146,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * A loopback callback URL is rejected (SSRF guard — private host).
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -1165,7 +1165,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * A private-IP callback URL is rejected (SSRF guard — RFC-1918 range).
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -1184,7 +1184,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * A valid HTTPS public callback URL is accepted when the Decision exists.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -1209,7 +1209,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * Subscribing stores the callback URL on the decision it names.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */
@@ -1237,7 +1237,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * Subscribe returns not_found when the Decision does not exist.
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
 	 *
 	 * @return void
 	 */

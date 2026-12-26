@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
+ * @spec openspec/changes/archive/2026-10-07-flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use stdClass;
  * out of it by the id a flow document names.
  *
  *
- * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
+ * @spec openspec/changes/archive/2026-10-07-flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
  */
 #[CoversClass(\OCA\Decidiq\Flow\DecidiqFlowNodeListener::class)]
 #[UsesClass(\OCA\Decidiq\Flow\DecidiqRequestDecisionNode::class)]

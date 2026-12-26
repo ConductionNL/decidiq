@@ -45,7 +45,7 @@ interface BroadcastCaptionServiceInterface {
 	 * @param string $broadcastId The broadcast
 	 * @param string $language    The track's language code
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @throws BroadcastRefusedException 404 unknown broadcast, 409 no finished transcript, 422 not aligned or a bad language, 500 not written
 	 *
@@ -59,7 +59,7 @@ interface BroadcastCaptionServiceInterface {
 	 * @param string $broadcastId The broadcast
 	 * @param string $language    The track's language code
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 *
 	 * @throws BroadcastRefusedException 404 unknown broadcast, 409 not ended or no file yet, 422 meeting not public
 	 *

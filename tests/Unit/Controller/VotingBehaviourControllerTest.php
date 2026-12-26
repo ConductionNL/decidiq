@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for VotingBehaviourController.
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 class VotingBehaviourControllerTest extends TestCase {
 
@@ -145,7 +145,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	/**
 	 * getStats() returns 401 when user is not authenticated.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -179,7 +179,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	 * The participant UUID resolves to a different Nextcloud user, so $isOwnStats=false,
 	 * and the caller is not an admin.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -205,7 +205,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	 *
 	 * The participant UUID resolves to the calling user (own stats path).
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -230,7 +230,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	 * The participant UUID must resolve via ObjectService to a participant whose
 	 * nextcloudUserId matches the calling user's NC UID; only then is $isOwnStats=true.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -287,7 +287,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	 *
 	 * Even when the participant UUID resolves to a different NC user, admin bypasses the check.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -341,7 +341,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	 *
 	 * If the participant object doesn't exist, $isOwnStats stays false → non-admin gets 403.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -369,7 +369,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	 * the real endpoint answered 500 — the mock was describing a contract the
 	 * collaborator does not have. This one asserts the real shape.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -394,7 +394,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	/**
 	 * An unknown governance body is 404 rather than an uncaught 500.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -419,7 +419,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	 * into a tidy 403/404 and hide it from monitoring, which is the failure
 	 * mode #425 was repairing elsewhere in this codebase.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return void
 	 */

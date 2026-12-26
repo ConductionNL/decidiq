@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Psr\Container\ContainerInterface;
  * Tests for lifecycle transitions, server-side deadline guards, and the legacy
  * enum migration.
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 class ParticipationLifecycleServiceTest extends TestCase {
 
@@ -86,7 +86,7 @@ class ParticipationLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testLegacyEnumMigration(): void {
 		self::assertSame('results-published', $this->service->normaliseConsultationStatus('summarised'));
@@ -100,7 +100,7 @@ class ParticipationLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testConsultationDraftToOpen(): void {
 		$future = (new \DateTimeImmutable('+7 days'))->format(\DateTimeInterface::ATOM);
@@ -117,7 +117,7 @@ class ParticipationLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testConsultationIllegalTransitionRejected(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'c1', 'status' => 'draft']));
@@ -131,7 +131,7 @@ class ParticipationLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testConsultationOpenWithPastDeadlineRejected(): void {
 		$past = (new \DateTimeImmutable('-1 day'))->format(\DateTimeInterface::ATOM);
@@ -146,7 +146,7 @@ class ParticipationLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testClosedToResultsPublished(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'c1', 'status' => 'closed']));
@@ -163,7 +163,7 @@ class ParticipationLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testConsultationAcceptsSubmissionsDeadlineOverStatus(): void {
 		$future = (new \DateTimeImmutable('+1 day'))->format(\DateTimeInterface::ATOM);
@@ -181,7 +181,7 @@ class ParticipationLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testBudgetTransitionAndVoteWindow(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'b1', 'status' => 'draft']));

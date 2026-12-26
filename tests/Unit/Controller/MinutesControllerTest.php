@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Controller
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -48,7 +48,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for MinutesController.
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
  */
 class MinutesControllerTest extends TestCase {
 
@@ -221,7 +221,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateDraft returns a 200 JSON response with a preview field.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -246,7 +246,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateDraft with invalid minutesId returns 404.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -268,7 +268,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateDraft when the linked Meeting is missing returns 422.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -289,7 +289,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateDraft when OpenRegister is unavailable returns 503.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -311,7 +311,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateDraft by a non-admin returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -339,7 +339,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateDraft for an unauthenticated request returns 401.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -377,7 +377,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * transition() with a non-admin user attempting a restricted state returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -406,7 +406,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * transition() by an admin succeeds and returns the updated minutes.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -435,7 +435,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * transition() with an invalid state returns 422.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -457,7 +457,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * transition() when OpenRegister is unavailable returns 503.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -480,7 +480,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * transition() when minutes not found returns 404.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -502,7 +502,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateALVDraft by an unauthenticated request returns 401.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
 	 *
 	 * @return void
 	 */
@@ -538,7 +538,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateALVDraft by a non-admin returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
 	 *
 	 * @return void
 	 */
@@ -562,7 +562,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * generateALVDraft by an admin returns the preview.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
 	 *
 	 * @return void
 	 */
@@ -584,7 +584,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * distributeALVMinutes by an unauthenticated request returns 401.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
 	 *
 	 * @return void
 	 */
@@ -620,7 +620,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * distributeALVMinutes by a non-admin returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
 	 *
 	 * @return void
 	 */
@@ -657,7 +657,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * extractActionItems by a non-admin returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -679,7 +679,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * extractActionItems by an admin when Minutes not found returns 404.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -699,7 +699,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * extractActionItems by an admin succeeds and returns candidates.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -722,7 +722,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * saveExtractedActionItems by a non-admin returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 *
 	 * @return void
 	 */
@@ -744,7 +744,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * submitForApproval by a non-admin returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -766,7 +766,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * submitForApproval by an admin when lifecycle is not draft returns 409.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -789,7 +789,7 @@ class MinutesControllerTest extends TestCase {
 	/**
 	 * submitForApproval by an admin with draft Minutes succeeds.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */

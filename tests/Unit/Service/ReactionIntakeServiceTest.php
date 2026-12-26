@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * Tests the intake matrix (auth/anon x policy), payload cap, anon gate,
  * pseudonymous submitterId (no PII), and moderation approve/reject counting.
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 class ReactionIntakeServiceTest extends TestCase {
 
@@ -117,7 +117,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testAuthenticatedPreModerationPending(): void {
 		$this->objectService->method('find')->willReturn($this->entity($this->openConsultation()));
@@ -167,7 +167,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testAuthenticatedPostModerationAutoApproved(): void {
 		// find() is called for the consultation (intake) then again for the count increment.
@@ -184,7 +184,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testAnonymousRejectedWhenNotEnabled(): void {
 		$this->objectService->method('find')->willReturn($this->entity($this->openConsultation(['anonymousReactionsAllowed' => false])));
@@ -199,7 +199,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testAnonymousAlwaysPendingPseudonymous(): void {
 		$this->objectService->method('find')->willReturn(
@@ -219,7 +219,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testOversizedPayloadRejected(): void {
 		$this->expectException(\InvalidArgumentException::class);
@@ -236,7 +236,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testSubmissionAfterDeadlineRejected(): void {
 		$past = (new \DateTimeImmutable('-1 hour'))->format(\DateTimeInterface::ATOM);
@@ -251,7 +251,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testApproveIncrementsSubmissionCount(): void {
 		$reaction = [
@@ -296,7 +296,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testRejectRequiresReasonAndRetains(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'r1', 'moderationStatus' => 'pending']));
@@ -313,7 +313,7 @@ class ReactionIntakeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testRejectWithoutReasonRefused(): void {
 		$this->expectException(\InvalidArgumentException::class);

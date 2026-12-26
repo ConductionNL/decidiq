@@ -429,8 +429,19 @@ class RosterTurnoverService {
 			$config['ids'] = $ids;
 		}
 
+		return $this->plainRows(found: $this->objectService->findAll($config));
+	}//end rows()
+
+	/**
+	 * The rows of an object service answer as plain arrays, leaving out those that cannot be read as one.
+	 *
+	 * @param iterable<mixed> $found What the object service returned.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function plainRows(iterable $found): array {
 		$rows = [];
-		foreach ($this->objectService->findAll($config) as $row) {
+		foreach ($found as $row) {
 			$plain = $this->asPlainRow(row: $row);
 			if ($plain !== null) {
 				$rows[] = $plain;
@@ -438,7 +449,7 @@ class RosterTurnoverService {
 		}
 
 		return $rows;
-	}//end rows()
+	}//end plainRows()
 
 	/**
 	 * One result row as a plain array, or null when it cannot be read as one.

@@ -362,7 +362,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * declare() maps a Forbidden: service message to 403, not the generic 422
 	 * (IDOR guard: a non-owner, non-chair/secretary caller is refused).
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
 	 *
 	 * @return void
 	 */
@@ -428,7 +428,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * non-owner, non-chair/secretary caller cannot read another member's
 	 * conflict declarations).
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
 	 *
 	 * @return void
 	 */
@@ -477,7 +477,7 @@ class ConflictOfInterestControllerTest extends TestCase {
 	 * 422 or the "not found" 404 (IDOR guard: a non-chair/secretary caller —
 	 * including the declaring member themselves — is refused).
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
 	 *
 	 * @return void
 	 */

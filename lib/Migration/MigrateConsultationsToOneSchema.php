@@ -32,7 +32,7 @@ use Throwable;
 /**
  * Copies advice requests, view rounds and member polls onto one schema.
  *
- * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md
+ * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md
  */
 class MigrateConsultationsToOneSchema extends SystemRepairStep {
 	use ReadsLegacyRows;
@@ -217,7 +217,7 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	#[Override]
 	protected function migrateAll(object $objectService, IOutput $output): void {
@@ -238,7 +238,7 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 	 *
 	 * @return array<string,string> Source identifier to new consultation identifier.
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	private function copyAsks(object $objectService, IOutput $output): array {
 		$existing = $this->originIndex(objectService: $objectService, schema: self::TARGET);
@@ -295,7 +295,7 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 	 *
 	 * @return int How many answers were copied.
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	private function copyAnswers(object $objectService, IOutput $output, array $asks): int {
 		$existing = $this->originIndex(objectService: $objectService, schema: self::RESPONSE_TARGET);
@@ -308,38 +308,11 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 					continue;
 				}
 
-				$parent = $this->parentFor(
-					objectService: $objectService,
-					source: $source,
-					mapping: $mapping,
-					asks: $asks
-				);
-				if ($parent === '') {
-					continue;
-				}
-
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::RESPONSE_TARGET);
-					$objectService->saveObject(
-						object: $this->coerceToTarget(
-							objectService: $objectService,
-							properties: $this->declaredProperties(slug: self::RESPONSE_TARGET),
-							// `consultation` is the id of the ask this run just copied.
-							alreadyResolved: ['consultation'],
-							payload: $this->mapAnswer(
-								source: $source,
-								mapping: $mapping,
-								origin: $origin,
-								consultation: $parent
-							),
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::RESPONSE_TARGET))
-					);
+				$parent = $this->parentFor(objectService: $objectService, source: $source, mapping: $mapping, asks: $asks);
+				$answer = ['source' => $source, 'mapping' => $mapping, 'origin' => $origin, 'consultation' => $parent];
+				if ($parent !== '' && $this->saveAnswer(objectService: $objectService, output: $output, answer: $answer) === true) {
 					$existing[$origin] = $parent;
 					$copied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to migrate a consultation response: ' . $e->getMessage());
 				}
 			}//end foreach
 		}//end foreach
@@ -347,6 +320,45 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 		return $copied;
 
 	}//end copyAnswers()
+
+	/**
+	 * Save one answer, bound to its consultation; a failure is reported, not thrown.
+	 *
+	 * @param object               $objectService The OR ObjectService.
+	 * @param IOutput              $output        Progress reporting.
+	 * @param array<string,mixed>  $answer        The `source` row, its `mapping`, its `origin` and the new `consultation` id.
+	 *
+	 * @return bool Whether the answer was saved.
+	 *
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 */
+	private function saveAnswer(object $objectService, IOutput $output, array $answer): bool {
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::RESPONSE_TARGET);
+			$objectService->saveObject(
+				object: $this->coerceToTarget(
+					objectService: $objectService,
+					properties: $this->declaredProperties(slug: self::RESPONSE_TARGET),
+					// `consultation` is the id of the ask this run just copied.
+					alreadyResolved: ['consultation'],
+					payload: $this->mapAnswer(
+						source: $answer['source'],
+						mapping: $answer['mapping'],
+						origin: $answer['origin'],
+						consultation: $answer['consultation']
+					),
+				),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::RESPONSE_TARGET))
+			);
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a consultation response: ' . $e->getMessage());
+			return false;
+		}
+
+		return true;
+
+	}//end saveAnswer()
 
 	/**
 	 * The new consultation identifier an answer belongs to.

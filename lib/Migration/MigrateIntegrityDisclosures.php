@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Renames two disclosure schemas and folds a third into the body configuration.
  *
- * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md
+ * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md
  */
 class MigrateIntegrityDisclosures implements IRepairStep {
 	use ReadsLegacyRows;
@@ -139,7 +139,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
@@ -178,7 +178,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @return int How many rows were copied.
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
 	private function copyRenamed(object $objectService, IOutput $output): int {
 		$copied = 0;
@@ -234,7 +234,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @return int How many policies were folded.
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
 	 */
 	private function foldPolicies(object $objectService, IOutput $output): int {
 		$configurations = $this->configurationsByBody(objectService: $objectService);

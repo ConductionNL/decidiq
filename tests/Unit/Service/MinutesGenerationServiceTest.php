@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * OpenRegister. All tests mock the injected OpenRegister object-service
  * contract (ADR-083/084).
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
  */
 class MinutesGenerationServiceTest extends TestCase {
 
@@ -94,7 +94,7 @@ class MinutesGenerationServiceTest extends TestCase {
 	/**
 	 * Happy path: generates a Dutch template with meeting title and agenda items.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -158,7 +158,7 @@ class MinutesGenerationServiceTest extends TestCase {
 	/**
 	 * Meeting with no agenda items returns a minimal valid template.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -206,7 +206,7 @@ class MinutesGenerationServiceTest extends TestCase {
 	/**
 	 * Minutes not found throws InvalidArgumentException.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */
@@ -223,7 +223,7 @@ class MinutesGenerationServiceTest extends TestCase {
 	/**
 	 * No linked meeting throws RuntimeException.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-9
 	 *
 	 * @return void
 	 */

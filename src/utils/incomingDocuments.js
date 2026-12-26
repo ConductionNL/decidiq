@@ -8,7 +8,7 @@
  * type stored before that flag existed, one of the two seeded kinds. These
  * helpers only arrange what was read; the server owns the objects.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
  */
 
 /**
@@ -26,7 +26,7 @@ export const INCOMING_TYPE_SLUGS = [
  * @param {string|object|null|undefined} value The stored reference.
  * @return {string|null} The id, or null.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
  */
 export function referenceId(value) {
 	const id = value && typeof value === 'object' ? (value.id ?? value.uuid) : value
@@ -39,7 +39,7 @@ export function referenceId(value) {
  * @param {object|null|undefined} type The agenda item type.
  * @return {boolean} True for an incoming document type.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
  */
 export function isIncomingType(type) {
 	if (!type || typeof type !== 'object') return false
@@ -54,7 +54,7 @@ export function isIncomingType(type) {
  * @param {Array<object>} types The agenda item types.
  * @return {Map<string, object>} Incoming types keyed by id.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
  */
 export function incomingTypes(types) {
 	const byId = new Map()
@@ -72,7 +72,7 @@ export function incomingTypes(types) {
  * @param {Map<string, object>} types Incoming types keyed by id.
  * @return {Array<object>} The incoming document items.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
  */
 export function incomingItems(items, types) {
 	return (Array.isArray(items) ? items : []).filter(
@@ -87,7 +87,7 @@ export function incomingItems(items, types) {
  * @param {Map<string, object>} types Incoming types keyed by id.
  * @return {Array<object>} Incoming document items without a meeting.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
  */
 export function waitingItems(items, types) {
 	return incomingItems(items, types).filter(
@@ -102,7 +102,7 @@ export function waitingItems(items, types) {
  * @param {Map<string, object>} types Incoming types keyed by id.
  * @return {Array<object>} Rows with id, typeLabel, title and lifecycle.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
  */
 export function incomingRows(items, types) {
 	return items.map((item) => ({
@@ -124,7 +124,7 @@ export function incomingRows(items, types) {
  * @param {Array<object>} meetingItems The meeting's current agenda items.
  * @return {object} The agenda item payload.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
  */
 export function putOnAgendaPayload(item, meetingId, meetingItems) {
 	const fields = Object.fromEntries(

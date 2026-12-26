@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the InitializeSettings repair step.
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
  */
 class InitializeSettingsTest extends TestCase {
 
@@ -97,7 +97,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testGetNameReturnsDescription(): void {
 		self::assertStringContainsString(
@@ -112,7 +112,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testRunSkipsWhenOpenRegisterUnavailable(): void {
 		$this->settingsService->expects($this->once())
@@ -134,7 +134,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testRunImportsWhenOpenRegisterAvailable(): void {
 		$this->settingsService->expects($this->once())
@@ -163,7 +163,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testRunHandlesExceptionGracefully(): void {
 		$this->settingsService->expects($this->once())

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * projection. It is kept as a registered step so existing oc_jobs rows reap
  * cleanly, and to avoid breaking the repair-step registry.
  *
- * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
  */
 class MigrateActionItemsToDeckLeafTest extends TestCase {
 
@@ -69,7 +69,7 @@ class MigrateActionItemsToDeckLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
 	public function testGetNameReturnsDescription(): void {
 		$name = $this->migration->getName();
@@ -83,7 +83,7 @@ class MigrateActionItemsToDeckLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
 	public function testRunSkipsWhenOpenRegisterUnavailable(): void {
 		// The retired step ignores OpenRegister availability entirely.
@@ -97,7 +97,7 @@ class MigrateActionItemsToDeckLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
 	public function testRunNoOpWhenLegacySchemasAbsent(): void {
 		$this->output->expects($this->atLeastOnce())->method('info');
@@ -110,7 +110,7 @@ class MigrateActionItemsToDeckLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
 	public function testRunSkipsAlreadyMigratedTask(): void {
 		$this->output->expects($this->atLeastOnce())->method('info');
@@ -124,7 +124,7 @@ class MigrateActionItemsToDeckLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
 	public function testRunProjectsAndArchivesTask(): void {
 		$this->output->expects($this->atLeastOnce())->method('info');
@@ -138,7 +138,7 @@ class MigrateActionItemsToDeckLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
 	public function testRunReplaysReclaimedDelegationOntoActionItem(): void {
 		$this->output->expects($this->atLeastOnce())->method('info');
@@ -152,7 +152,7 @@ class MigrateActionItemsToDeckLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
 	 */
 	public function testRunExitsGracefullyWhenObjectServiceUnavailable(): void {
 		$this->output->expects($this->atLeastOnce())->method('info');

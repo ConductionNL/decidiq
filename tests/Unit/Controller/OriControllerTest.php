@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * `@type` from the payload `oriType` and carry only the allow-list, PII-free
  * fields the payload schema constructs.
  *
- * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+ * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
  */
 class OriControllerTest extends TestCase {
 
@@ -145,7 +145,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testLivePublicationAppearsOnFeed(): void {
 		$past = (new \DateTimeImmutable('-1 day'))->format(\DateTimeInterface::ATOM);
@@ -197,7 +197,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testFutureDatedPublicationIsHidden(): void {
 		$future = (new \DateTimeImmutable('+10 days'))->format(\DateTimeInterface::ATOM);
@@ -229,7 +229,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testDepublishedPublicationIsHidden(): void {
 		$past = (new \DateTimeImmutable('-10 days'))->format(\DateTimeInterface::ATOM);
@@ -261,7 +261,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testFutureDepublicationStaysVisible(): void {
 		$past = (new \DateTimeImmutable('-2 days'))->format(\DateTimeInterface::ATOM);
@@ -299,7 +299,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testNeverPublishedPayloadIsHidden(): void {
 		$this->objectService->method('findAll')->willReturn(
@@ -325,7 +325,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testShowFutureDatedPayloadIs404(): void {
 		$future = (new \DateTimeImmutable('+3 days'))->format(\DateTimeInterface::ATOM);
@@ -373,7 +373,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testShowIs404WhenFindThrowsDoesNotExist(): void {
 		$this->objectService->method('find')->willThrowException(
@@ -393,7 +393,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
 	 */
 	public function testShowLivePayloadReturnsEntity(): void {
 		$past = (new \DateTimeImmutable('-1 day'))->format(\DateTimeInterface::ATOM);
@@ -424,7 +424,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
 	 */
 	public function testUnknownResourceIs404(): void {
 		$response = $this->controller->index(resource: 'nonexistent');
@@ -461,7 +461,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
 	public function testPreflightReturnsCorsHeaders(): void {
 		$response = $this->controller->preflight(resource: 'publications');
@@ -482,7 +482,7 @@ class OriControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
 	public function testPreflightItemReturnsCorsHeaders(): void {
 		$response = $this->controller->preflightItem(resource: 'publications', id: 'pub-1');
