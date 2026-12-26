@@ -238,8 +238,28 @@ class RoomSystemMessageService {
 			throw new RoomSystemRefusal(message: 'The vote names no voting round or no vote.', participant: $participant);
 		}
 
+		$this->assertOpenRound(roundId: $roundId, participant: $participant);
+
+		$vote = $this->votes->castVote(cast: new VoteCast(votingRoundId: $roundId, participantId: $participant, value: $value));
+		$voteId = (string)($vote['id'] ?? ($vote['@self']['id'] ?? ''));
+		if ($voteId !== '') {
+			$this->markCastInPerson(voteId: $voteId, vote: $vote);
+		}
+	}//end castDeskVote()
+
+	/**
+	 * Refuse a round that cannot be read or that is a secret ballot.
+	 *
+	 * @param string $roundId     The voting round.
+	 * @param string $participant The member.
+	 *
+	 * @return void
+	 *
+	 * @throws RoomSystemRefusal For an unreadable or secret round.
+	 */
+	private function assertOpenRound(string $roundId, string $participant): void {
 		// A round that cannot be read is refused, never cast: the secret check
-		// below must not be skipped because the lookup failed.
+		// must not be skipped because the lookup failed.
 		$round = $this->find(id: $roundId, schema: 'voting-round');
 		if ($round === null) {
 			throw new RoomSystemRefusal(message: 'The voting round could not be found', participant: $participant);
@@ -248,13 +268,17 @@ class RoomSystemMessageService {
 		if ((bool)($round['isSecret'] ?? false) === true) {
 			throw new RoomSystemRefusal(message: 'A secret ballot cannot be read from the desk units', participant: $participant);
 		}
+	}//end assertOpenRound()
 
-		$vote = $this->votes->castVote(cast: new VoteCast(votingRoundId: $roundId, participantId: $participant, value: $value));
-		$voteId = (string)($vote['id'] ?? ($vote['@self']['id'] ?? ''));
-		if ($voteId === '') {
-			return;
-		}
-
+	/**
+	 * Mark a stored ballot as cast in person through the room system.
+	 *
+	 * @param string               $voteId The vote id.
+	 * @param array<string, mixed> $vote   The vote as cast.
+	 *
+	 * @return void
+	 */
+	private function markCastInPerson(string $voteId, array $vote): void {
 		$stored = ($this->find(id: $voteId, schema: 'vote') ?? $vote);
 		unset($stored['id'], $stored['@self']);
 		$this->objects->saveObject(
@@ -263,7 +287,7 @@ class RoomSystemMessageService {
 			_rbac: false,
 			_multitenancy: false
 		);
-	}//end castDeskVote()
+	}//end markCastInPerson()
 
 	/**
 	 * Refuse a message whose external id was already applied in this meeting.
