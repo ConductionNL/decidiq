@@ -55,11 +55,13 @@ response content so non-responders can be chased without linking identity to ans
 content SHALL NOT store a member relation.
 
 #### Scenario: A response cannot be traced to its author
+@e2e exclude a property of the stored record, not a page state; proven by tests/Unit/Service/BoardEvaluationAnonymityTest.php (testTheStoredResponseCarriesNoMemberIdentity: the saved response holds the answers and a 64-character keyed token, no member id, and two members get different tokens) (phpunit)
 - **GIVEN** a member who has submitted an evaluation response
 - **WHEN** an administrator inspects the stored `EvaluationResponse` content
 - **THEN** no member identity is recoverable from the response content.
 
 #### Scenario: Completion is tracked without de-anonymising
+@e2e exclude a server-side roster rule, not a page state; proven by tests/Unit/Service/BoardEvaluationAnonymityTest.php (testCompletionIsCountedApartFromTheAnswers: with 7 invited and a fourth response the count is 4, the 3 others are the non-responders, and the roster is saved apart from the answers) (phpunit)
 - **GIVEN** an open evaluation with 7 invited members and 4 responses
 - **WHEN** the organiser views progress
 - **THEN** `respondedCount` is 4 and the 3 non-responders can be reminded
