@@ -79,10 +79,7 @@ class MeetingLegacyFieldsBackfill {
 			$page = $this->rows(schema: 'meeting', offset: $offset);
 			$size = count($page);
 			foreach ($page as $meeting) {
-				$one = $this->apply(meeting: $meeting);
-				$result['typed']  += $one['typed'];
-				$result['filled'] += $one['filled'];
-				array_push($result['unmatched'], ...$one['unmatched']);
+				$result = self::added(result: $result, one: $this->apply(meeting: $meeting));
 			}
 
 			$offset += self::PAGE;
@@ -92,6 +89,22 @@ class MeetingLegacyFieldsBackfill {
 	}//end fill()
 
 	/**
+	 * The counts so far with one meeting's counts added.
+	 *
+	 * @param array{typed: int, filled: int, unmatched: array<int, string>} $result The counts so far.
+	 * @param array{typed: int, filled: int, unmatched: array<int, string>} $one    One meeting's counts.
+	 *
+	 * @return array{typed: int, filled: int, unmatched: array<int, string>}
+	 */
+	private static function added(array $result, array $one): array {
+		return [
+			'typed'     => ($result['typed'] + $one['typed']),
+			'filled'    => ($result['filled'] + $one['filled']),
+			'unmatched' => array_merge($result['unmatched'], $one['unmatched']),
+		];
+	}//end added()
+
+	/**
 	 * Write one meeting's patch, and what it counts for.
 	 *
 	 * @param array<string, mixed> $meeting The meeting, with its `id`.
@@ -99,13 +112,8 @@ class MeetingLegacyFieldsBackfill {
 	 * @return array{typed: int, filled: int, unmatched: array<int, string>}
 	 */
 	private function apply(array $meeting): array {
-		$outcome   = $this->rules->patchFor(meeting: $meeting, types: $this->types);
-		$unmatched = [];
-		if ($outcome['unmatched'] !== null) {
-			$unmatched[] = $meeting['id'].': '.$outcome['unmatched'];
-		}
-
-		$patch = $outcome['patch'];
+		$outcome = $this->rules->patchFor(meeting: $meeting, types: $this->types);
+		$patch   = $outcome['patch'];
 		if ($this->written(meeting: $meeting, patch: $patch) === false) {
 			$patch = [];
 		}
@@ -113,7 +121,7 @@ class MeetingLegacyFieldsBackfill {
 		return [
 			'typed'     => (int)isset($patch['type']),
 			'filled'    => (int)(isset($patch['meetingMode']) === true || isset($patch['location']) === true),
-			'unmatched' => $unmatched,
+			'unmatched' => array_map(static fn (string $value): string => $meeting['id'].': '.$value, array_filter([$outcome['unmatched']])),
 		];
 	}//end apply()
 
@@ -185,75 +193,35 @@ class MeetingLegacyFieldsBackfill {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(string $schema, int $offset): array {
-		$config = ['filters' => ['register' => self::REGISTER, 'schema' => $schema], 'limit' => self::PAGE, 'offset' => $offset];
 		try {
-			$found = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
+			$found = $this->objectService->findAll(
+				config: ['filters' => ['register' => self::REGISTER, 'schema' => $schema], 'limit' => self::PAGE, 'offset' => $offset],
+				_rbac: false,
+				_multitenancy: false
+			);
 		} catch (Throwable $e) {
 			$this->logger->info('Decidiq: MeetingLegacyFieldsBackfill read no '.$schema, ['exception' => $e->getMessage()]);
 			return [];
 		}
 
-		$rows = [];
-		foreach (($found['results'] ?? $found) as $row) {
-			$rows[] = self::asArray(row: $row);
-		}
-
-		return $rows;
+		return array_map(static fn (mixed $row): array => self::asArray(row: $row), array_values((array)($found['results'] ?? $found)));
 	}//end rows()
 
 	/**
-	 * A found object as an array with its `id`.
+	 * A found object as an array with its `id`: an entity is serialised the
+	 * way it serialises itself, and its id read from `@self` when present.
 	 *
 	 * @param mixed $row The found object.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private static function asArray(mixed $row): array {
-		$data = self::dataOf(row: $row);
-		if ($data === null) {
+		$data = json_decode((string)json_encode($row), true);
+		if (is_array($data) === false) {
 			return ['id' => ''];
 		}
 
-		$uuid       = self::uuidOf(row: $row);
-		if ($uuid === '') {
-			$uuid = (string)($data['id'] ?? ($data['@self']['id'] ?? ''));
-		}
-
-		$data['id'] = $uuid;
+		$data['id'] = (string)($data['@self']['id'] ?? ($data['id'] ?? ''));
 		return $data;
 	}//end asArray()
-
-	/**
-	 * A found object's data as an array, null when it has none.
-	 *
-	 * @param mixed $row The found object.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private static function dataOf(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		return $row;
-	}//end dataOf()
-
-	/**
-	 * A found entity's uuid, '' for anything else.
-	 *
-	 * @param mixed $row The found object.
-	 *
-	 * @return string
-	 */
-	private static function uuidOf(mixed $row): string {
-		if (is_object($row) === true && method_exists($row, 'getUuid') === true) {
-			return (string)$row->getUuid();
-		}
-
-		return '';
-	}//end uuidOf()
 }//end class

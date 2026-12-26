@@ -91,22 +91,23 @@ final class MeetingLegacyFields {
 
 		$typeId = self::typeFor(legacy: $legacy, candidates: ($types[self::text(value: ($meeting['governanceBody'] ?? ''))] ?? []));
 		if ($typeId === null) {
-			return ['patch' => self::withMarker(meeting: $meeting, patch: [], legacy: true), 'unmatched' => $legacy];
+			return ['patch' => self::withMarker(meeting: $meeting, patch: []), 'unmatched' => $legacy];
 		}
 
-		return ['patch' => self::withMarker(meeting: $meeting, patch: ['type' => $typeId], legacy: false), 'unmatched' => null];
+		return ['patch' => self::withMarker(meeting: $meeting, patch: ['type' => $typeId]), 'unmatched' => null];
 	}//end typePatch()
 
 	/**
-	 * The patch with the `meetingTypeDeprecated` marker, left out when it already holds that value.
+	 * The patch with the `meetingTypeDeprecated` marker: true while the patch
+	 * names no type. Left out when the meeting already holds that value.
 	 *
 	 * @param array<string, mixed> $meeting The meeting.
 	 * @param array<string, mixed> $patch   The patch so far.
-	 * @param bool                 $legacy  Whether the meeting still relies on the legacy list.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function withMarker(array $meeting, array $patch, bool $legacy): array {
+	private static function withMarker(array $meeting, array $patch): array {
+		$legacy = (isset($patch['type']) === false);
 		if (($meeting['meetingTypeDeprecated'] ?? null) !== $legacy) {
 			$patch['meetingTypeDeprecated'] = $legacy;
 		}
