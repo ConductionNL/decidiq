@@ -5464,6 +5464,7 @@ OC.L10N.register(
         "Video call: %s": "Sejħa bil-vidjo: %s",
         "Cancel meeting": "Ikkanċella l-laqgħa",
         "The meeting is cancelled.": "Il-laqgħa ġiet ikkanċellata.",
+        "Who may forward a motion": "Min jista' jgħaddi mozzjoni",
         "Absolute majority (more than half of all members)": "Maġġoranza assoluta (aktar minn nofs il-membri kollha)",
         "Eligible voters": "Membri intitolati jivvutaw",
         "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd.",

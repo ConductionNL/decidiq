@@ -5464,6 +5464,7 @@ OC.L10N.register(
         "Video call: %s": "Видеозвонок: %s",
         "Cancel meeting": "Отменить заседание",
         "The meeting is cancelled.": "Заседание отменено.",
+        "Who may forward a motion": "Кто может пересылать предложение",
         "Absolute majority (more than half of all members)": "Абсолютное большинство (более половины всех членов)",
         "Eligible voters": "Члены с правом голоса",
         "Members who could vote when the round opened.": "Члены, которые могли голосовать на момент открытия раунда.",

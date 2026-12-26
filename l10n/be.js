@@ -5458,6 +5458,7 @@ OC.L10N.register(
         "Video call: %s": "Відэазванок: %s",
         "Cancel meeting": "Адмяніць пасяджэнне",
         "The meeting is cancelled.": "Пасяджэнне адменена.",
+        "Who may forward a motion": "Хто можа перасылаць прапанову",
         "Absolute majority (more than half of all members)": "Абсалютная большасць (больш за палову ўсіх членаў)",
         "Eligible voters": "Членаў з правам голасу",
         "Members who could vote when the round opened.": "Члены, якія маглі галасаваць, калі раўнд адкрыўся.",

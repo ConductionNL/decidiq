@@ -290,6 +290,27 @@ class SettingsServiceTest extends TestCase {
 	}//end testForwardingApprovalIsOffByDefaultAndCanBeTurnedOn()
 
 	/**
+	 * Only chair and secretary may forward until an administrator widens it,
+	 * and the roles are a setting the admin page can write (REQ-MFC-001).
+	 *
+	 * @return void
+	 */
+	public function testForwardingRolesDefaultToChairAndSecretaryAndCanBeWritten(): void {
+		$this->appConfig->expects($this->once())
+			->method('setValueString')
+			->with('decidiq', 'motion_forwarding_roles', '["chair","secretary","member"]');
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appManager->method('isEnabledForAnyone')->willReturn(true);
+
+		$settings = $this->service->getSettings();
+		self::assertSame(expected: '["chair","secretary"]', actual: $settings['motion_forwarding_roles']);
+
+		$this->service->updateSettings(['motion_forwarding_roles' => '["chair","secretary","member"]']);
+
+	}//end testForwardingRolesDefaultToChairAndSecretaryAndCanBeWritten()
+
+	/**
 	 * Test that loadConfiguration returns failure when OpenRegister is not available.
 	 *
 	 * @return void

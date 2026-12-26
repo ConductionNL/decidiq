@@ -5458,6 +5458,7 @@ OC.L10N.register(
         "Video call: %s": "Видеоповик: %s",
         "Cancel meeting": "Откажи седница",
         "The meeting is cancelled.": "Седницата е откажана.",
+        "Who may forward a motion": "Кој може да препрати предлог",
         "Absolute majority (more than half of all members)": "Апсолутно мнозинство (повеќе од половина од сите членови)",
         "Eligible voters": "Членови со право на глас",
         "Members who could vote when the round opened.": "Членови кои можеа да гласаат кога кругот беше отворен.",

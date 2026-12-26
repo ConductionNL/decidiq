@@ -5434,6 +5434,7 @@ OC.L10N.register(
         "Video call: %s": "Clom video: %s",
         "Cancel meeting": "Annullar la radunanza",
         "The meeting is cancelled.": "La radunanza è annullada.",
+        "Who may forward a motion": "Tgi che dastga transmetter ina moziun",
         "Absolute majority (more than half of all members)": "Maioritad absoluta (dapli che la mesadad da tut ils commembers)",
         "Eligible voters": "Commembers cun dretg da votar",
         "Members who could vote when the round opened.": "Commembers che pudevan votar cura che la runda è vegnida averta.",

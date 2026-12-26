@@ -5464,6 +5464,7 @@ OC.L10N.register(
         "Video call: %s": "Videochamada: %s",
         "Cancel meeting": "Cancelar a reunião",
         "The meeting is cancelled.": "A reunião foi cancelada.",
+        "Who may forward a motion": "Quem pode reencaminhar uma moção",
         "Absolute majority (more than half of all members)": "Maioria absoluta (mais de metade de todos os membros)",
         "Eligible voters": "Membros com direito de voto",
         "Members who could vote when the round opened.": "Membros que podiam votar quando a ronda abriu.",

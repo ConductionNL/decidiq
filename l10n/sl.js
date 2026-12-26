@@ -5458,6 +5458,7 @@ OC.L10N.register(
         "Video call: %s": "Videoklic: %s",
         "Cancel meeting": "Prekliči sejo",
         "The meeting is cancelled.": "Seja je preklicana.",
+        "Who may forward a motion": "Kdo lahko posreduje predlog",
         "Absolute majority (more than half of all members)": "Absolutna večina (več kot polovica vseh članov)",
         "Eligible voters": "Člani z volilno pravico",
         "Members who could vote when the round opened.": "Člani, ki so lahko glasovali ob odprtju kroga.",

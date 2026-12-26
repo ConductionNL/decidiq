@@ -5464,6 +5464,7 @@ OC.L10N.register(
         "Video call: %s": "Apel video: %s",
         "Cancel meeting": "Anulează ședința",
         "The meeting is cancelled.": "Ședința este anulată.",
+        "Who may forward a motion": "Cine poate transmite o moțiune",
         "Absolute majority (more than half of all members)": "Majoritate absolută (mai mult de jumătate din toți membrii)",
         "Eligible voters": "Membri cu drept de vot",
         "Members who could vote when the round opened.": "Membrii care puteau vota la deschiderea rundei.",

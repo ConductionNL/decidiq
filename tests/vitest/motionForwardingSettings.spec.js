@@ -11,7 +11,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import {
+	FORWARDING_ROLE_CHOICES,
 	forwardingPayload,
+	forwardingRoles,
+	forwardingRolesPayload,
 	forwardingSetting,
 } from '../../src/utils/motionForwarding.js'
 
@@ -42,6 +45,41 @@ describe('the Forward motions setting', () => {
 		expect(read('lib', 'Service', 'SettingsService.php')).toContain(
 			"'motion_forwarding_requires_approval',",
 		)
+	})
+
+	it('lets chair and secretary forward until the roles say otherwise', () => {
+		expect(forwardingRoles({})).toEqual(['chair', 'secretary'])
+		for (const stored of [
+			'',
+			'["chair"',
+			'"member"',
+			'[]',
+			'["everyone"]',
+			'{"role":"member"}',
+		]) {
+			expect(forwardingRoles({ motion_forwarding_roles: stored })).toEqual([
+				'chair',
+				'secretary',
+			])
+		}
+		expect(
+			forwardingRoles({
+				motion_forwarding_roles: '["member","everyone","chair","member"]',
+			}),
+		).toEqual(['member', 'chair'])
+	})
+
+	it('writes the roles as the JSON array the server reads', () => {
+		expect(forwardingRolesPayload(['chair', 'secretary', 'member'])).toEqual({
+			motion_forwarding_roles: '["chair","secretary","member"]',
+		})
+		expect(FORWARDING_ROLE_CHOICES).toEqual(['chair', 'secretary', 'member'])
+		expect(read('lib', 'Service', 'SettingsService.php')).toContain(
+			"'motion_forwarding_roles',",
+		)
+		expect(
+			read('src', 'views', 'settings', 'MotionForwardingSettings.vue'),
+		).toContain('motion-forwarding-settings-roles')
 	})
 
 	it('is a section of the admin page, after the organisation settings', () => {

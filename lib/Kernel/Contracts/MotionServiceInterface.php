@@ -56,6 +56,16 @@ interface MotionServiceInterface {
 	public function addCoSigner(string $motionId, string $coSignerName): void;
 
 	/**
+	 * The membership roles that may forward a motion (`motion_forwarding_roles`).
+	 *
+	 * @return list<string> The roles, in the order stored; chair and secretary
+	 *                      when the setting names no known role.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+	 */
+	public function forwardingRoles(): array;
+
+	/**
 	 * Forward a motion to a target governance body with optional approval workflow.
 	 *
 	 * Checks the actor's role against the motion_forwarding_roles config. Creates a new

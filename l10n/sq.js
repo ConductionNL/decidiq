@@ -5464,6 +5464,7 @@ OC.L10N.register(
         "Video call: %s": "Thirrje video: %s",
         "Cancel meeting": "Anulo mbledhjen",
         "The meeting is cancelled.": "Mbledhja është anuluar.",
+        "Who may forward a motion": "Kush mund ta përcjellë një mocion",
         "Absolute majority (more than half of all members)": "Shumicë absolute (më shumë se gjysma e të gjithë anëtarëve)",
         "Eligible voters": "Anëtarë me të drejtë vote",
         "Members who could vote when the round opened.": "Anëtarë që mund të votonin kur u hap raundi.",

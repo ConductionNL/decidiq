@@ -173,6 +173,21 @@ class MotionControllerBehaviourTest extends TestCase {
 	}//end grantGlobalAdmin()
 
 	/**
+	 * The roles the motion service allows to forward, and global chair
+	 * authority (admin, no chair_group), the fallback when the motion resolves
+	 * to no meeting.
+	 *
+	 * @param list<string> $roles The roles that may forward.
+	 *
+	 * @return void
+	 */
+	private function withForwardingRoles(array $roles): void {
+		$this->motionService->method('forwardingRoles')->willReturn($roles);
+		$this->grantGlobalAdmin();
+
+	}//end withForwardingRoles()
+
+	/**
 	 * Stub the request parameters.
 	 *
 	 * @param array<string, mixed> $params The parameters.
@@ -638,7 +653,7 @@ class MotionControllerBehaviourTest extends TestCase {
 	 */
 	public function testForwardMissingFieldsIs400(): void {
 		$this->signIn();
-		$this->grantGlobalAdmin();
+		$this->withForwardingRoles(roles: ['chair', 'secretary']);
 		$this->withParams(['targetBodyId' => 'body-2']);
 		$this->motionService->expects($this->never())->method('forwardMotion');
 
@@ -659,7 +674,7 @@ class MotionControllerBehaviourTest extends TestCase {
 	 */
 	public function testForwardReturnsForwardedMotion(): void {
 		$this->signIn();
-		$this->grantGlobalAdmin();
+		$this->withForwardingRoles(roles: ['chair', 'secretary']);
 		$this->withParams(['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
 		$forwarded = ['id' => 'm-2', 'governanceBody' => 'body-2'];
 		$this->motionService->expects($this->once())
@@ -681,7 +696,7 @@ class MotionControllerBehaviourTest extends TestCase {
 	 */
 	public function testForwardRuntimeIs400(): void {
 		$this->signIn();
-		$this->grantGlobalAdmin();
+		$this->withForwardingRoles(roles: ['chair', 'secretary']);
 		$this->withParams(['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
 		$this->motionService->method('forwardMotion')
 			->willThrowException(new \RuntimeException('Target body not found'));
@@ -692,6 +707,53 @@ class MotionControllerBehaviourTest extends TestCase {
 		self::assertSame(['message' => 'Target body not found'], $response->getData());
 
 	}//end testForwardRuntimeIs400()
+
+	/**
+	 * forward() refuses a member when only chair and secretary may forward,
+	 * checked on the motion's own meeting (REQ-MFC-003).
+	 *
+	 * @return void
+	 */
+	public function testForwardRefusesARoleTheAdminDidNotAllow(): void {
+		$this->signIn();
+		$this->withForwardingRoles(roles: ['chair', 'secretary']);
+		$this->withParams(params: ['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
+		$this->motionService->method('resolveMeetingId')->with(motionId: 'm-1')->willReturn('meet-1');
+		$this->participantResolver->expects($this->once())
+			->method('hasRole')
+			->with(meetingId: 'meet-1', nextcloudUid: 'chair1', roles: ['chair', 'secretary'])
+			->willReturn(false);
+		$this->motionService->expects($this->never())->method('forwardMotion');
+
+		$response = $this->controller->forward('m-1');
+
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		self::assertSame(expected: ['message' => 'Access denied'], actual: $response->getData());
+
+	}//end testForwardRefusesARoleTheAdminDidNotAllow()
+
+	/**
+	 * forward() lets a member forward once the admin allows members, checking
+	 * the allowed roles on the motion's meeting.
+	 *
+	 * @return void
+	 */
+	public function testForwardAllowsTheRolesTheAdminStored(): void {
+		$this->signIn();
+		$this->withForwardingRoles(roles: ['chair', 'secretary', 'member']);
+		$this->withParams(params: ['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
+		$this->motionService->method('resolveMeetingId')->with(motionId: 'm-1')->willReturn('meet-1');
+		$this->participantResolver->expects($this->once())
+			->method('hasRole')
+			->with(meetingId: 'meet-1', nextcloudUid: 'chair1', roles: ['chair', 'secretary', 'member'])
+			->willReturn(true);
+		$this->motionService->expects($this->once())->method('forwardMotion')->willReturn(['id' => 'm-2']);
+
+		$response = $this->controller->forward('m-1');
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+
+	}//end testForwardAllowsTheRolesTheAdminStored()
 
 	/**
 	 * amendmentOrder() refuses a secretary: only the chair role suffices.

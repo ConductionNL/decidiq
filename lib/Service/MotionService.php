@@ -331,6 +331,19 @@ class MotionService implements MotionServiceInterface {
 	}//end applyAmendment()
 
 	/**
+	 * The membership roles that may forward a motion (`motion_forwarding_roles`).
+	 *
+	 * @return list<string> The roles; chair and secretary when the setting names no known role.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+	 */
+	#[Override]
+	public function forwardingRoles(): array {
+		return $this->forwarding->allowedRoles();
+
+	}//end forwardingRoles()
+
+	/**
 	 * Forward a motion to a target governance body with optional approval workflow.
 	 *
 	 * Checks the actor's role against the motion_forwarding_roles config. Creates a new

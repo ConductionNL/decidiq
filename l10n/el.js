@@ -5464,6 +5464,7 @@ OC.L10N.register(
         "Video call: %s": "Βιντεοκλήση: %s",
         "Cancel meeting": "Ακύρωση συνεδρίασης",
         "The meeting is cancelled.": "Η συνεδρίαση ακυρώθηκε.",
+        "Who may forward a motion": "Ποιος μπορεί να διαβιβάσει μια πρόταση",
         "Absolute majority (more than half of all members)": "Απόλυτη πλειοψηφία (περισσότερα από τα μισά από όλα τα μέλη)",
         "Eligible voters": "Μέλη με δικαίωμα ψήφου",
         "Members who could vote when the round opened.": "Μέλη που μπορούσαν να ψηφίσουν όταν άνοιξε ο γύρος.",

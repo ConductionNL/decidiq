@@ -5464,6 +5464,7 @@ OC.L10N.register(
         "Video call: %s": "Rozmowa wideo: %s",
         "Cancel meeting": "Odwołaj posiedzenie",
         "The meeting is cancelled.": "Posiedzenie zostało odwołane.",
+        "Who may forward a motion": "Kto może przekazać wniosek",
         "Absolute majority (more than half of all members)": "Większość bezwzględna (ponad połowa wszystkich członków)",
         "Eligible voters": "Uprawnieni do głosowania",
         "Members who could vote when the round opened.": "Członkowie, którzy mogli głosować w chwili otwarcia rundy.",
