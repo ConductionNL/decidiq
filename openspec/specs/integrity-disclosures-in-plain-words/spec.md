@@ -18,6 +18,8 @@ The app SHALL NOT declare a schema named in one country's word for a concept eve
 - **WHEN** a director declares a seat on another board
 - **THEN** it is an ancillary position, and no Dutch-named schema is involved
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/IntegrityDisclosuresRegisterTest.php (testTheAncillaryPositionCarriesItsFields: a seat on another board is an ancillary-position with person, organisation and role; testTheOldSchemasAreRetiredAndThePolicyFoldsIn: nevenfunctie, geschenk and integriteitsbeleid are inactive and never hard-deleted) (phpunit)
+
 ### Requirement: The integrity policy folds into the body configuration
 
 `BodyGovernanceConfiguration` SHALL carry the disclosure default, gift threshold, gift publicity and notification group the retired `Integriteitsbeleid` held.
