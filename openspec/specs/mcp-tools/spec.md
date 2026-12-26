@@ -388,6 +388,7 @@ A minimal interface stub SHALL be maintained at `tests/Stubs/Mcp/IMcpToolProvide
 for unit-test environments where the full openregister runtime is unavailable.
 
 #### Scenario: Provider resolves interface without composer entry
+@e2e exclude a property of composer.json and the test stubs, not of a page; proven by tests/Unit/Mcp/McpProviderResolutionTest.php (testTheInterfaceNeedsNoComposerEntryAndHasACiStub: composer requires no openregister package and the stub of the interface ships) (phpunit)
 - **WHEN** `composer.json` is inspected
 - **THEN** `require` does NOT need a `openregister/openregister` entry (runtime autoloader handles resolution)
 - **AND** `tests/Stubs/Mcp/IMcpToolProvider.php` exists as a fallback for CI environments
