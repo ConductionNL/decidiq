@@ -98,7 +98,7 @@ class UrgentRatificationService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
 	 */
 	public function appendRatification(object $objectService, array $decision, array $policy, ?string $bodyOverride=null): ?array {
-		if (($policy['ratificationRequired'] ?? true) === false) {
+		if ($this->ratificationRequired(policy: $policy) === false) {
 			return null;
 		}
 
@@ -109,18 +109,45 @@ class UrgentRatificationService {
 			return ['stage' => $stages['ratifying'], 'agendaItem' => null, 'meeting' => null];
 		}
 
-		$stage = $this->saveRatifyingStage(
+		return $this->appendNewStage(
 			objectService: $objectService,
+			decision: $decision,
 			placement: ['decision' => $decisionId, 'body' => $body, 'sequence' => ($stages['last'] + 1)]
 		);
+	}//end appendRatification()
 
-		$meeting = $this->nextRegularMeeting(objectService: $objectService, bodyId: $body);
+	/**
+	 * Save the ratifying stage and put it on the body's next regular meeting, when there is one.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $decision      The decision row.
+	 * @param array<string, mixed> $placement     The stage's `decision`, `body` and `sequence`.
+	 *
+	 * @return array{stage: array<string, mixed>, agendaItem: array<string, mixed>|null, meeting: array<string, mixed>|null}
+	 *
+	 * @throws RuntimeException When a write fails.
+	 */
+	private function appendNewStage(object $objectService, array $decision, array $placement): array {
+		$stage = $this->saveRatifyingStage(objectService: $objectService, placement: $placement);
+
+		$meeting = $this->nextRegularMeeting(objectService: $objectService, bodyId: $placement['body']);
 		if ($meeting === null) {
 			return ['stage' => $stage, 'agendaItem' => null, 'meeting' => null];
 		}
 
 		return $this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
-	}//end appendRatification()
+	}//end appendNewStage()
+
+	/**
+	 * Whether the body's urgency policy asks for a ratification stage (it does unless it says not).
+	 *
+	 * @param array<string, mixed> $policy The body's urgency policy.
+	 *
+	 * @return bool
+	 */
+	private function ratificationRequired(array $policy): bool {
+		return ($policy['ratificationRequired'] ?? true) !== false;
+	}//end ratificationRequired()
 
 	/**
 	 * The decision id and ratifying body a ratification is appended for.
@@ -225,21 +252,37 @@ class UrgentRatificationService {
 
 		$placed = 0;
 		foreach ($pending as $stage) {
-			if ($this->awaitsPlacement(stage: $stage) === false) {
-				continue;
+			if ($this->placeWhenPending(objectService: $objectService, stage: $stage, meeting: $meeting) === true) {
+				$placed++;
 			}
-
-			$decision = $this->decisionOfStage(objectService: $objectService, stage: $stage);
-			if ($decision === null) {
-				continue;
-			}
-
-			$this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
-			$placed++;
 		}
 
 		return $placed;
 	}//end placePending()
+
+	/**
+	 * Place a ratifying stage on the meeting when it still waits and its decision exists.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $stage         The decision stage.
+	 * @param array<string, mixed> $meeting       The meeting just created.
+	 *
+	 * @return bool Whether the stage was placed.
+	 */
+	private function placeWhenPending(object $objectService, array $stage, array $meeting): bool {
+		if ($this->awaitsPlacement(stage: $stage) === false) {
+			return false;
+		}
+
+		$decision = $this->decisionOfStage(objectService: $objectService, stage: $stage);
+		if ($decision === null) {
+			return false;
+		}
+
+		$this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
+
+		return true;
+	}//end placeWhenPending()
 
 	/**
 	 * Whether a ratifying stage still waits to be placed on a meeting.
@@ -293,13 +336,25 @@ class UrgentRatificationService {
 				continue;
 			}
 
-			if ($next === null || strtotime((string)$meeting['scheduledDate']) < strtotime((string)$next['scheduledDate'])) {
+			if ($this->startsBefore(meeting: $meeting, other: $next) === true) {
 				$next = $meeting;
 			}
 		}
 
 		return $next;
 	}//end nextRegularMeeting()
+
+	/**
+	 * Whether a meeting is scheduled before another, or there is no other yet.
+	 *
+	 * @param array<string, mixed>      $meeting The meeting.
+	 * @param array<string, mixed>|null $other   The earliest meeting so far, or null.
+	 *
+	 * @return bool
+	 */
+	private function startsBefore(array $meeting, ?array $other): bool {
+		return $other === null || strtotime((string)$meeting['scheduledDate']) < strtotime((string)$other['scheduledDate']);
+	}//end startsBefore()
 
 	/**
 	 * Whether a meeting can take a ratification: regular, in the future, not closed.

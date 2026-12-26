@@ -194,28 +194,42 @@ class AmendmentOrderService {
 			amendmentId: $amendmentId
 		);
 
-		foreach ($siblings as $sibling) {
-			if (in_array(($sibling['lifecycle'] ?? ''), self::DECIDED_STATES, true) === true) {
-				continue;
-			}
-
-			$nextId = (string)($sibling['id'] ?? $sibling['uuid'] ?? '');
-			if ($nextId === $amendmentId) {
-				return;
-			}
-
-			throw new RuntimeException(
-				sprintf(
-					"Amendment voting order violated: '%s' must be voted first (the chair-configured order is enforced, most far-reaching first)",
-					(string)($sibling['title'] ?? $nextId)
-				)
-			);
+		$next = $this->firstUndecided(siblings: $siblings);
+		if ($next === null) {
+			// All siblings decided yet this one undecided was not encountered —
+			// only possible when the requested amendment is itself already decided.
+			throw new RuntimeException('This amendment has already been decided.');
 		}
 
-		// All siblings decided yet this one undecided was not encountered —
-		// only possible when the requested amendment is itself already decided.
-		throw new RuntimeException('This amendment has already been decided.');
+		$nextId = (string)($next['id'] ?? $next['uuid'] ?? '');
+		if ($nextId === $amendmentId) {
+			return;
+		}
+
+		throw new RuntimeException(
+			sprintf(
+				"Amendment voting order violated: '%s' must be voted first (the chair-configured order is enforced, most far-reaching first)",
+				(string)($next['title'] ?? $nextId)
+			)
+		);
 	}//end assertAmendmentIsNext()
+
+	/**
+	 * The first sibling in the voting order that is not decided yet, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $siblings The amendments in voting order.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function firstUndecided(array $siblings): ?array {
+		foreach ($siblings as $sibling) {
+			if (in_array(($sibling['lifecycle'] ?? ''), self::DECIDED_STATES, true) === false) {
+				return $sibling;
+			}
+		}
+
+		return null;
+	}//end firstUndecided()
 
 	/**
 	 * The amendment's siblings in the configured voting order, with the
