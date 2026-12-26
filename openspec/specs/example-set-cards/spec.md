@@ -132,6 +132,8 @@ The app SHALL ship a ready example set for a municipality, an association, a com
 
 #### Scenario: An administrator starts an association
 
+@e2e exclude a server list and a seed descriptor, not a page; proven by tests/Unit/Service/SeedProfileServiceTest.php (testTheAssociationSetIsOfferedAndFillsTheAppWithBodiesMeetingsAndDecisions: the four sets are offered, the association descriptor carries bodies, meetings and decisions) (phpunit)
+
 - **WHEN** an administrator opens the example-set step of the setup wizard on a fresh installation
 - **THEN** sets for a municipality, an association, a company and a works council are offered
 - **AND** loading the association set fills the app with an association's bodies, meetings and decisions

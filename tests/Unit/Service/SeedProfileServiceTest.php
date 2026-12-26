@@ -35,6 +35,36 @@ class SeedProfileServiceTest extends TestCase {
 		);
 	}
 
+	public function testTheAssociationSetIsOfferedAndFillsTheAppWithBodiesMeetingsAndDecisions(): void {
+		$this->demoData->method('isAvailable')->willReturn(false);
+
+		$offered = array_column($this->service->listProfiles(), null, 'id');
+
+		// A fresh installation is offered a set for each kind of organisation.
+		$this->assertArrayHasKey('municipality', $offered);
+		$this->assertArrayHasKey('association', $offered);
+		$this->assertArrayHasKey('corporate', $offered);
+		$this->assertArrayHasKey('works-council', $offered);
+
+		// Loading the association set imports what its descriptor carries.
+		$descriptor = json_decode(
+			(string) file_get_contents(__DIR__ . '/../../../lib/Settings/profiles/association.json'),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		);
+		$objects = $descriptor['x-openregister']['seedData']['objects'];
+		foreach (['governance-body', 'meeting', 'decision'] as $schema) {
+			$this->assertNotEmpty($objects[$schema] ?? [], 'the association set has no ' . $schema . ' objects');
+		}
+
+		$this->assertGreaterThan(
+			minimum: count($objects['governance-body']),
+			actual: $offered['association']['objectCount'],
+			message: 'the offer counts every seed object, not only the bodies'
+		);
+	}
+
 	public function testEveryShippedSetIsOffered(): void {
 		$this->demoData->method('isAvailable')->willReturn(false);
 
