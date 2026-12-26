@@ -977,7 +977,10 @@
           "chair": {
             "title": "Chair",
             "type": "string",
-            "description": "UUID of the Participant who chairs this meeting. Resolved to the Participant record in MCP and minutes generation; the chair field on the Participant (role=chair) applies to the governance body broadly, while this field overrides the chair for this specific meeting.",
+            "format": "uuid",
+            "$ref": "participant",
+            "nullable": true,
+            "description": "The Participant who chairs this meeting, picked from the participants. Resolved to the Participant record in MCP and minutes generation; the chair field on the Participant (role=chair) applies to the governance body broadly, while this field overrides the chair for this specific meeting.",
             "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
           },
           "isPublic": {
