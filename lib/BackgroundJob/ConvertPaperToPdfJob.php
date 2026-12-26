@@ -116,7 +116,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 	 * @return void
 	 */
 	public function convert(int $fileId, string $objectId, string $schema): void {
-		if ($fileId <= 0 || $objectId === '' || in_array($schema, ['meeting', 'agenda-item'], true) === false) {
+		if ($this->isConvertible(fileId: $fileId, objectId: $objectId, schema: $schema) === false) {
 			return;
 		}
 
@@ -138,6 +138,19 @@ class ConvertPaperToPdfJob extends QueuedJob {
 		$entry = $this->attempt(converter: $converter, source: $source, fileId: $fileId);
 		$this->record(objectId: $objectId, schema: $schema, entry: $entry);
 	}//end convert()
+
+	/**
+	 * Whether the job names a file and an object of a schema that carries papers.
+	 *
+	 * @param int    $fileId   The Office paper's file id.
+	 * @param string $objectId The object the paper belongs to.
+	 * @param string $schema   The object's schema slug.
+	 *
+	 * @return bool
+	 */
+	private function isConvertible(int $fileId, string $objectId, string $schema): bool {
+		return $fileId > 0 && $objectId !== '' && in_array($schema, ['meeting', 'agenda-item'], true) === true;
+	}//end isConvertible()
 
 	/**
 	 * Ask filinq for the PDF and describe the outcome as a rendition entry.
