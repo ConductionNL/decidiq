@@ -16,10 +16,14 @@ for a required locale MUST fail the pipeline.
 - **WHEN** the CI pipeline runs
 - **THEN** the `test:l10n:parity` step fails and blocks the pipeline
 
+@e2e exclude A CI checker, not a screen; proven by tests/vitest/l10nParityChecker.spec.js (fails when a required locale misses a key of the English source: exit 1 naming the key) (vitest)
+
 #### Scenario: All required locales are at full parity
 - **GIVEN** every required locale has every English source key with a non-empty translation
 - **WHEN** the CI pipeline runs
 - **THEN** the `test:l10n:parity` step passes
+
+@e2e exclude A CI checker, not a screen; proven by tests/vitest/l10nParityChecker.spec.js (passes when the required locale translates every key, and for the shipped catalogues scoped to Dutch) (vitest)
 
 ### Requirement: REQ-LPCG-002 The initial required set is scoped to `nl`
 The initial rollout of this gate MUST scope `L10N_REQUIRED_LOCALES` to `nl` (the flagship /
@@ -31,6 +35,8 @@ the required set is explicit future work, not silently deferred.
 - **GIVEN** the CI workflow step for `test:l10n:parity`
 - **WHEN** it executes
 - **THEN** it sets `L10N_REQUIRED_LOCALES=nl`, not the script's full default locale set
+
+@e2e exclude A CI workflow setting, not a screen; proven by tests/vitest/l10nParityGate.spec.js (the npm script scopes the checker to nl, and ci.yml runs it as a frontend check leg) (vitest)
 
 ### Requirement: REQ-LPCG-003 `nl.json` MUST be at full parity with `en.json`
 `l10n/nl.json` MUST contain a non-empty, genuinely-Dutch (not English-copy) translation for every
