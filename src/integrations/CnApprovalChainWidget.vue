@@ -290,22 +290,22 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		cardTitle() {
 			return t('decidiq', 'Parafering')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		cardIcon() {
 			return Signature
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		hostObjectId() {
 			return String(this.objectId || this.integrationContext.objectId || '')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		hostSchema() {
 			return String(this.schema || this.integrationContext.schema || '')
 		},
@@ -318,13 +318,13 @@ export default {
 		/**
 		 * The step the route is on.
 		 *
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		current() {
 			return liveStage(this.stages)
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
 		overdue() {
 			return isOverdue(this.current)
 		},
@@ -336,7 +336,7 @@ export default {
 		 * Spec: openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 *
 		 * @return {boolean} True when it is this user's turn.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		mayAct() {
 			const user = getCurrentUser()
@@ -370,7 +370,7 @@ export default {
 			return t('decidiq', 'Mandate')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
 		startActors() {
 			return parseActors(this.startPeople)
 		},
@@ -404,17 +404,17 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
 		peopleLabel() {
 			return t('decidiq', 'People to ask, in order')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
 		peopleHelp() {
 			return t('decidiq', 'User names, separated by commas')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
 		deadlineLabel() {
 			return t('decidiq', 'Deadline')
 		},
@@ -432,12 +432,12 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008) */
 		startLabel() {
 			return t('decidiq', 'Start review')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		stepLabel() {
 			return t('decidiq', 'Step {step} of {total}', {
 				step: Number(this.current?.sequence || 0),
@@ -445,7 +445,7 @@ export default {
 			})
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		waitingOnLabel() {
 			const actor = String(this.current?.assignedPerson || '')
 			if (actor === '') {
@@ -454,7 +454,7 @@ export default {
 			return t('decidiq', 'Waiting on {actor}', { actor })
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
 		dueLabel() {
 			const dueAt = String(this.current?.dueAt || '')
 			if (dueAt === '') {
@@ -465,32 +465,32 @@ export default {
 			})
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009) */
 		overdueLabel() {
 			return t('decidiq', 'Term passed')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		emptyLabel() {
 			return t('decidiq', 'No sign-off route on this object yet.')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		concludedLabel() {
 			return t('decidiq', 'Every step of this route has been taken.')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		approveLabel() {
 			return t('decidiq', 'Approve')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		rejectLabel() {
 			return t('decidiq', 'Reject')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		reasonLabel() {
 			return t('decidiq', 'Reason, required to reject')
 		},
@@ -522,7 +522,7 @@ export default {
 		 * Read the route travelling the host object.
 		 *
 		 * @return {Promise<void>} Nothing.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		async load() {
 			if (!this.hostObjectId) {
@@ -555,7 +555,7 @@ export default {
 		 * @param {string} verb The action, `approved` or `rejected`.
 		 * @param {boolean} [forAssignee] Sign for the assignee under the chosen mandate.
 		 * @return {Promise<void>} Nothing.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		/**
 		 * Fill the reason from the picked template; the person may still edit it.
@@ -666,7 +666,7 @@ export default {
 		 * Start a review route on the host object from the named people.
 		 *
 		 * @return {Promise<void>} Nothing.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
 		 */
 		async startReview() {
 			if (

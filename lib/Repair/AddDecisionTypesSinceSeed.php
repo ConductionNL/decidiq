@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Override;
  * own promise says. An instance with no stored vocabulary is left to the seed,
  * which writes the full shipped list.
  *
- * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
  */
 class AddDecisionTypesSinceSeed implements IRepairStep {
 
@@ -74,7 +74,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
 	#[Override]
 	public function getName(): string {
@@ -88,7 +88,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
@@ -134,7 +134,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 *
 	 * @return bool True when the marker is set
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
 	private function wasAdded(string $type): bool {
 		return $this->appConfig->getValueString(Application::APP_ID, self::MARKER_PREFIX.$type, '') === '1';

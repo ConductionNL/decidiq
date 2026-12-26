@@ -50,7 +50,7 @@ interface MandateSubstitutionServiceInterface {
 	 *
 	 * @throws SubstitutionRefusedException 403 not presiding, 404 no such substitution in the meeting, 409 a vote is open or it has ended
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
 	 */
 	public function end(string $meetingId, string $substitutionId, string $userId): array;
 
@@ -63,7 +63,7 @@ interface MandateSubstitutionServiceInterface {
 	 *
 	 * @return array{participants: list<array<string, mixed>>, substitutions: list<array<string, mixed>>, canSubstitute: bool}
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 	 */
 	public function seats(string $meetingId, string $userId): array;
 
@@ -80,7 +80,7 @@ interface MandateSubstitutionServiceInterface {
 	 *
 	 * @throws SubstitutionRefusedException 403 not presiding, 409 a vote is open or a seat is taken, 400 the seat plan does not allow it
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
 	 */
 	public function start(string $meetingId, string $outgoingId, string $incomingId, string $reason, string $userId): array;
 }//end interface

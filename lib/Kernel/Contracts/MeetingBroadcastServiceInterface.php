@@ -44,7 +44,7 @@ interface MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @return string
 	 */
@@ -55,7 +55,7 @@ interface MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is not live, or the service refuses
 	 *
@@ -70,7 +70,7 @@ interface MeetingBroadcastServiceInterface {
 	 * @param string $result      `ok` or `problems`
 	 * @param string $note        What the clerk found
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is missing or not testing, or the result is unknown
 	 *
@@ -83,7 +83,7 @@ interface MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is not paused, or the service refuses
 	 *
@@ -98,7 +98,7 @@ interface MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast cannot start, the meeting is not public, or the service refuses
 	 *
@@ -112,7 +112,7 @@ interface MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the meeting is missing, the broadcast cannot test, or the service refuses
 	 *
@@ -125,7 +125,7 @@ interface MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return array{connected: bool, broadcast: array<string, mixed>|null}
 	 */
@@ -137,7 +137,7 @@ interface MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is not live or paused, or the service refuses
 	 *

@@ -84,7 +84,7 @@ class IntegrationLeafRegistrar {
 			listener: RegisterDecisionsLeafListener::class
 		);
 
-		// @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		// @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		$context->registerEventListener(
 			event: RegisterLeafProvidersEvent::class,
 			listener: RegisterApprovalChainLeafListener::class

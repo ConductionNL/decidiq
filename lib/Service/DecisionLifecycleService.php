@@ -552,7 +552,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @param array<string, mixed> $decision Decision object array
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
 	 *
 	 * @return string|null Rejection message, or null when the decision may be enacted
 	 */
@@ -576,7 +576,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 *
 	 * @param array<string, mixed> $decision Decision object array
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
 	 *
 	 * @return string|null Rejection message, or null when the posts can be paired
 	 */

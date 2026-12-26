@@ -9,7 +9,7 @@
  from what the widget loads (src/utils/boardComposition.js); every write
  goes through the guarded competence routes.
 
- @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+ @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
 -->
 <template>
 	<div class="body-composition" data-testid="body-composition-tab">
@@ -307,7 +307,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short */
 		matrix() {
 			return skillsMatrix(
 				this.memberships,
@@ -317,17 +317,17 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets */
 		figures() {
 			return compositionFigures(this.memberships, this.persons, new Date())
 		},
 
-		/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets */
 		targets() {
 			return targetResults(this.figures, this.diversityTargets)
 		},
 
-		/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets */
 		dimensions() {
 			return [
 				{ key: 'gender', label: this.t('decidiq', 'Gender') },
@@ -345,7 +345,7 @@ export default {
 		 * competences and the competences held on its current seats.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
 		 */
 		async refresh() {
 			if (!this.objectId) return
@@ -374,7 +374,7 @@ export default {
 		 *
 		 * @param {string} bodyId The governance body id
 		 * @return {Promise<{diversityTargets: Array, memberships: Array, competences: Array}>} The body's targets, memberships and competences, each a list.
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
 		 */
 		async loadBody(bodyId) {
 			const [body, memberships, competences] = await Promise.all([
@@ -403,7 +403,7 @@ export default {
 		 *
 		 * @param {Array<object>} seats The current memberships
 		 * @return {Promise<{persons: {[key: string]: object}, held: Array<object>}>} The people and competences.
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
 		 */
 		async loadSeats(seats) {
 			const personIds = [
@@ -437,7 +437,7 @@ export default {
 		 *
 		 * @param {string} id The member competence.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 		 */
 		async confirm(id) {
 			this.busy = true
@@ -459,7 +459,7 @@ export default {
 		/**
 		 * After a modal saved: close it and load again.
 		 *
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 		 */
 		onSaved() {
 			this.recordOpen = false
@@ -472,7 +472,7 @@ export default {
 		 *
 		 * @param {string} level basic, experienced or expert.
 		 * @return {string} The label.
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 		 */
 		levelLabel(level) {
 			return (
@@ -490,7 +490,7 @@ export default {
 		 * @param {string} dimension The figure key.
 		 * @param {string} value The value.
 		 * @return {string} The label.
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
 		 */
 		valueLabel(dimension, value) {
 			const labels = {
@@ -514,7 +514,7 @@ export default {
 		 *
 		 * @param {string} dimension gender, age-band, nationality or independence.
 		 * @return {string} The label.
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
 		 */
 		dimensionLabel(dimension) {
 			const key = dimension === 'age-band' ? 'ageBand' : dimension
@@ -526,7 +526,7 @@ export default {
 		 *
 		 * @param {number} share Between 0 and 1.
 		 * @return {string} Such as 33%.
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
 		 */
 		percent(share) {
 			return `${Math.round(Number(share) * 100)}%`
