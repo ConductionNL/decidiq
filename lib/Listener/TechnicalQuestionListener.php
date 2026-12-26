@@ -122,6 +122,8 @@ class TechnicalQuestionListener implements IEventListener {
 	 * @param Event $event The event to check.
 	 *
 	 * @return bool
+	 *
+	 * @psalm-assert-if-true ObjectCreatedEvent|ObjectUpdatedEvent $event
 	 */
 	private function isItemWrite(Event $event): bool {
 		return ($event instanceof ObjectCreatedEvent) || ($event instanceof ObjectUpdatedEvent);
