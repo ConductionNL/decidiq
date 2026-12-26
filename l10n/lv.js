@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Perioda datuma lauks",
+        "None: the widget does not follow the period": "Nav: logrīks neseko periodam",
+        "Report a bug": "Ziņot par kļūdu",
+        "Copy": "Kopēt",
+        "The administrator has not set a start date field.": "Administrators nav iestatījis sākuma datuma lauku.",
+        "Starts {weekday}": "Sāk {weekday}",
+        "People by filter": "Cilvēki pēc filtra",
+        "New colleagues": "Jaunie kolēģi",
+        "Started in the last (days, 1–90)": "Sākuši pēdējo (dienu, 1–90) laikā",
+        "Starts within (days, 0–30)": "Sāks nākamo (dienu, 0–30) laikā",
+        "Must be between {min} and {max}": "Jābūt no {min} līdz {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Šīs iestādes JAUNO sēžu publiskuma karodziņa noklusējuma vērtība (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' padara publisku sēdi, kas izveidota bez isPublic vērtības, 'staff' vai vērtības trūkums atstāj to redzamu tikai darbiniekiem. Vērtība, ko darbinieki ievada sēdē, vienmēr ir noteicošā; esošās sēdes netiek mainītas.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Cik šī punkta procedūru joprojām ir plānotas vai atliktas. OpenRegister to aprēķina no x-openregister-aggregate-refs un x-openregister-calculations, saglabājot tēmu; PlannedAgendaTopicRefreshListener tēmu saglabā atkārtoti, kad mainās kāda no tās procedūrām.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Cik procedūru norāda šo punktu kā savu tēmu. OpenRegister to aprēķina no x-openregister-aggregate-refs un x-openregister-calculations, saglabājot tēmu; PlannedAgendaTopicRefreshListener tēmu saglabā atkārtoti, kad mainās kāda no tās procedūrām.",
@@ -5454,7 +5466,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "Sēde ir atcelta.",
         "Absolute majority (more than half of all members)": "Absolūtais vairākums (vairāk nekā puse no visiem locekļiem)",
         "Eligible voters": "Balsstiesīgie locekļi",
-        "Members who could vote when the round opened.": "Locekļi, kuri varēja balsot, kad kārta tika atvērta."
+        "Members who could vote when the round opened.": "Locekļi, kuri varēja balsot, kad kārta tika atvērta.",
+        "A proxy you held to vote for another member was revoked": "Jums piešķirtā pilnvara balsot cita locekļa vietā ir atsaukta",
+        "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

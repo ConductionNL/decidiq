@@ -682,7 +682,9 @@
         "Transcript": "Transcription",
         "Oral question": "Question orale",
         "Technical question": "Question technique",
-        "Video call: %s": "Appel vidéo : %s"
+        "Video call: %s": "Appel vidéo : %s",
+        "A proxy you held to vote for another member was revoked": "La procuration que vous déteniez pour voter au nom d'un autre membre a été révoquée",
+        "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

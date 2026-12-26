@@ -698,7 +698,9 @@
         "Transcript": "Átirat",
         "Oral question": "Szóbeli kérdés",
         "Technical question": "Technikai kérdés",
-        "Video call: %s": "Videohívás: %s"
+        "Video call: %s": "Videohívás: %s",
+        "A proxy you held to vote for another member was revoked": "Visszavonták a meghatalmazást, amellyel egy másik tag nevében szavazhatott",
+        "There is already an open voting round for this item.": "Erről a napirendi pontról már folyik nyitott szavazási forduló."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

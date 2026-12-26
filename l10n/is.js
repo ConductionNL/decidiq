@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Dagsetningarreitur fyrir tímabilið",
+        "None: the widget does not follow the period": "Ekkert: græjan fylgir ekki tímabilinu",
+        "Report a bug": "Tilkynna villu",
+        "Copy": "Afrita",
+        "The administrator has not set a start date field.": "Stjórnandi hefur ekki skilgreint reit fyrir upphafsdag.",
+        "Starts {weekday}": "Byrjar {weekday}",
+        "People by filter": "Fólk eftir síu",
+        "New colleagues": "Nýir samstarfsmenn",
+        "Started in the last (days, 1–90)": "Byrjuðu á síðustu (dögum, 1–90)",
+        "Starts within (days, 0–30)": "Byrja á næstu (dögum, 0–30)",
+        "Must be between {min} and {max}": "Verður að vera á milli {min} og {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Sjálfgildi opinbera-merkisins fyrir NÝJA fundi þessarar stjórnar (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' gerir fund sem stofnaður er án isPublic-gildis opinberan, 'staff' eða ekkert gildi skilur hann eftir sýnilegan starfsfólki einu. Gildi sem starfsfólk skráir á fundinn gildir alltaf; núverandi fundum er ekki breytt.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hversu mörg ferli þessa liðar eru enn áætluð eða frestað. OpenRegister reiknar þetta út frá x-openregister-aggregate-refs og x-openregister-calculations þegar efnið er vistað; PlannedAgendaTopicRefreshListener vistar efnið aftur þegar eitt ferla þess breytist.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Hversu mörg ferli nefna þennan lið sem efni sitt. OpenRegister reiknar þetta út frá x-openregister-aggregate-refs og x-openregister-calculations þegar efnið er vistað; PlannedAgendaTopicRefreshListener vistar efnið aftur þegar eitt ferla þess breytist.",
@@ -5454,7 +5466,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "Fundinum hefur verið aflýst.",
         "Absolute majority (more than half of all members)": "Hreinn meirihluti (meira en helmingur allra félaga)",
         "Eligible voters": "Atkvæðisbærir félagar",
-        "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst."
+        "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst.",
+        "A proxy you held to vote for another member was revoked": "Umboð sem þú hafðir til að kjósa fyrir annan meðlim hefur verið afturkallað",
+        "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál."
     },
     "nplurals=2; plural=(n != 1);"
 )
