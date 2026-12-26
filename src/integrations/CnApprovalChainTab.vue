@@ -216,7 +216,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		hostObjectId() {
 			return String(this.objectId || this.integrationContext.objectId || '')
 		},
@@ -231,12 +231,12 @@ export default {
 			return String(this.register || this.integrationContext.register || '')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		emptyLabel() {
 			return t('decidiq', 'No sign-off route on this object yet.')
 		},
 
-		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
+		/** @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		emptyDescription() {
 			return t(
 				'decidiq',
@@ -258,7 +258,7 @@ export default {
 		 * Read the route travelling the host object.
 		 *
 		 * @return {Promise<void>} Nothing.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		async load() {
 			if (!this.hostObjectId) {
@@ -290,7 +290,7 @@ export default {
 		 *
 		 * @param {object} stage The stage.
 		 * @return {object[]} The actions.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		actionsFor(stage) {
 			return this.byStep[String(Number(stage.sequence || 0))] || []
@@ -305,7 +305,7 @@ export default {
 		 *
 		 * @param {object} action The action.
 		 * @return {string} The line.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		verbLabel(action) {
 			const verb = String(action.action || '')
@@ -320,7 +320,7 @@ export default {
 		 *
 		 * @param {object} stage The stage.
 		 * @return {string} The key.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		rowKey(stage) {
 			return objId(stage) || `step-${stage.sequence}`
@@ -331,7 +331,7 @@ export default {
 		 *
 		 * @param {object} stage The stage.
 		 * @return {string} The label.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		stepFallback(stage) {
 			return t('decidiq', 'Step {step}', { step: Number(stage.sequence || 0) })
@@ -353,7 +353,7 @@ export default {
 		 *
 		 * @param {object} stage The stage.
 		 * @return {string} The line.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		actorLabel(stage) {
 			const actor = String(stage.assignedPerson || stage.assignedBody || '')
@@ -368,7 +368,7 @@ export default {
 		 *
 		 * @param {object} stage The stage.
 		 * @return {string} The line.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		dueLabel(stage) {
 			const date = new Date(String(stage.dueAt)).toLocaleDateString()
@@ -387,7 +387,7 @@ export default {
 		 *
 		 * @param {object} action The action.
 		 * @return {string} The reason, or ''.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		reasonOf(action) {
 			return String(action.comment || action.advice || '')
@@ -398,7 +398,7 @@ export default {
 		 *
 		 * @param {object} stage The stage.
 		 * @return {string} The label.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		statusLabel(stage) {
 			const status = String(stage.status || '')
@@ -416,7 +416,7 @@ export default {
 		 *
 		 * @param {object} stage The stage.
 		 * @return {string} The variant.
-		 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+		 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 		 */
 		variantOf(stage) {
 			if (String(stage.status || '') === 'active') {

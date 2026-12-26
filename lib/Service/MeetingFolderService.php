@@ -175,7 +175,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 	 *
 	 * @return string The suffix, empty for a meeting that is no session.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-005-each-parallel-session-keeps-its-own-recording-and-subtitles
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-005-each-parallel-session-keeps-its-own-recording-and-subtitles
 	 */
 	private function sessionSuffix(array $meeting, string $uuid): string {
 		$parent = $meeting['parentMeeting'] ?? null;
@@ -242,7 +242,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 	 * @param string               $subfolder Subfolder name
 	 * @param string               $fileName  File name including extension
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 *
 	 * @return \OCP\Files\File|null The file, or null when it does not exist or Files is unavailable
 	 */

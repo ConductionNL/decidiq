@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -55,7 +55,7 @@ use Override;
 /**
  * Derive and release the caption track of a meeting's broadcast.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
  *
  * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
@@ -82,7 +82,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @param ITimeFactory           $time          The clock
 	 * @param StreamingClient        $streaming     The streaming service, asked to attach the track
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -101,7 +101,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @param string $broadcastId The broadcast
 	 * @param string $language    The track's language code
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @throws BroadcastRefusedException 404 unknown broadcast, 409 no finished transcript, 422 not aligned or a bad language, 500 not written
 	 *
@@ -140,7 +140,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @param string $broadcastId The broadcast
 	 * @param string $language    The track's language code
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 *
 	 * @throws BroadcastRefusedException 404 unknown broadcast, 409 not ended or no file yet, 422 meeting not public
 	 *
@@ -257,7 +257,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @param string                                $meetingId    The meeting whose recording it belongs to
 	 * @param string                                $recordingUrl That meeting's recording, empty when the service has not reported it
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-005-each-parallel-session-keeps-its-own-recording-and-subtitles
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-005-each-parallel-session-keeps-its-own-recording-and-subtitles
 	 *
 	 * @return bool Whether the service took it
 	 */
@@ -282,7 +282,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @param array<int|string, mixed> $segments The transcript's segments (`startTime`, `endTime`, `text`)
 	 * @param array<int|string, mixed> $windows  The broadcast's public windows (`start`, `end`, `recordingStart`)
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @return string
 	 */
@@ -332,7 +332,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @param float                    $second  Seconds from the meeting's opening
 	 * @param array<int|string, mixed> $windows The windows
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @return array<string, mixed>|null
 	 */
@@ -367,7 +367,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @param float $seconds Seconds
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @return string
 	 */
@@ -381,7 +381,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @param string $language The language code
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @return string
 	 */
@@ -394,7 +394,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @param string $language The language code
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @throws BroadcastRefusedException When it is not a code like `nl` or `nl-be`
 	 *
@@ -411,7 +411,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @throws BroadcastRefusedException When there is none
 	 *
@@ -439,7 +439,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 *
 	 * @throws BroadcastRefusedException When it does not exist
 	 *
@@ -460,7 +460,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @param string $schema The schema slug
 	 * @param string $id     The uuid
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 *
 	 * @return array<string, mixed>|null
 	 */
@@ -473,7 +473,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 *
 	 * @param array<string, mixed> $broadcast The broadcast, with its id
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 *
 	 * @return array<string, mixed> The stored broadcast, with its id
 	 */

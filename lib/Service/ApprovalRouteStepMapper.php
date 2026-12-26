@@ -391,7 +391,7 @@ class ApprovalRouteStepMapper {
 	 *
 	 * @return array<int, string> The people.
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
 	public function actorsOf(array $route): array {
 		$steps = ($route['steps'] ?? []);

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -57,7 +57,7 @@ use Throwable;
  *
  * Fails soft on infrastructure errors: a lookup that throws leaves the save alone.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  *
  * @implements IEventListener<Event>
  *
@@ -101,7 +101,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -172,7 +172,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function eveningOf(array $meeting): ?string {
 		if (strtolower((string)($meeting['_schemaSlug'] ?? 'meeting')) !== 'meeting') {
@@ -191,7 +191,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return object|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function eventObject(ObjectCreatingEvent|ObjectUpdatingEvent $event): ?object {
 		if ($event instanceof ObjectUpdatingEvent) {
@@ -212,7 +212,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function refusal(array $meeting, array $link): ?string {
 		if ($link['ownId'] !== null && $link['ownId'] === $link['parentId']) {
@@ -237,7 +237,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function nestingRefusal(array $parent, ?string $ownId): ?string {
 		if ($this->referenceId(value: ($parent['parentMeeting'] ?? null)) !== null || $this->hasSessions(meetingId: $ownId) === true) {
@@ -256,7 +256,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function outsideEvening(array $meeting, array $parent): ?string {
 		$evening = ['opens' => $this->moment(value: ($parent['scheduledDate'] ?? null)), 'closes' => $this->moment(value: ($parent['endDate'] ?? null))];
@@ -320,7 +320,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function fillDefaults(ObjectCreatingEvent $event, array $meeting, array $parent): void {
 		$patch = $this->inherited(meeting: $meeting, filled: $event->getModifiedData(), parent: $parent);
@@ -339,7 +339,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function inherited(array $meeting, array $filled, array $parent): array {
 		$patch = [];
@@ -362,7 +362,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function hasSessions(?string $meetingId): bool {
 		if ($meetingId === null) {
@@ -386,7 +386,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function load(string $id): ?array {
 		$entity = $this->objectService->find(
@@ -410,7 +410,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return DateTimeImmutable|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function moment(mixed $value): ?DateTimeImmutable {
 		return (new DateValueParser())->parse(value: $value);
@@ -423,7 +423,7 @@ class ParallelSessionListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 */
 	private function referenceId(mixed $value): ?string {
 		if (is_array($value) === true) {

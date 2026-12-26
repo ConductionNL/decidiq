@@ -51,7 +51,7 @@ interface MemberCompetenceServiceInterface {
 	 * @throws MissingObjectException When it or its membership does not exist
 	 * @throws AccessDeniedException  When the caller is the holder or not a signatory of the body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function confirm(string $id): array;
 
@@ -69,7 +69,7 @@ interface MemberCompetenceServiceInterface {
 	 * @throws AccessDeniedException      When the caller is neither the member nor a signatory of the body
 	 * @throws CompetenceRefusedException When the level is unknown or the competence belongs to another body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function record(array $data, ?string $id): array;
 
@@ -86,7 +86,7 @@ interface MemberCompetenceServiceInterface {
 	 * @throws AccessDeniedException      When the caller is not a signatory of the body
 	 * @throws CompetenceRefusedException When the name is empty or fewer than one holder is required
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
 	public function saveCompetence(array $data, ?string $id): array;
 }//end interface

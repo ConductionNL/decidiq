@@ -6,7 +6,7 @@
   a meeting; the parent saves the agenda item with that meeting on @submit
   (agenda-incoming-documents-list, age-13).
 
-  @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
+  @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
 -->
 <template>
 	<CnDialog
@@ -70,7 +70,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda */
+		/** @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda */
 		meetingOptions() {
 			return this.meetings.map((m) => ({
 				id: m.id,

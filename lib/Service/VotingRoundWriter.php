@@ -98,7 +98,7 @@ class VotingRoundWriter {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	private function withOptions(array $votingRound, array $options): array {
 		if ($options !== []) {
@@ -116,7 +116,7 @@ class VotingRoundWriter {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	private function withExcludedPresets(array $result, array $excluded): array {
 		if (count($excluded) > 0) {

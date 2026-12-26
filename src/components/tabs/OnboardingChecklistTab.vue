@@ -8,7 +8,7 @@
  and end-of-membership effects and moves the record's status; anyone else
  gets its refusal as a message.
 
- @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 -->
 <template>
 	<div class="decidiq-tab" data-testid="onboarding-checklist-tab">
@@ -88,7 +88,7 @@ export default {
 	name: 'OnboardingChecklistTab',
 	components: { NcButton },
 
-	/** @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist */
+	/** @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist */
 	mixins: [objectIdLoader],
 
 	props: {
@@ -115,12 +115,12 @@ export default {
 			return exportUrl('csv')
 		},
 
-		/** @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist */
 		kind() {
 			return kindOf(this.schema)
 		},
 
-		/** @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist */
 		rows() {
 			return this.kind ? checklistRows(this.kind, this.record) : []
 		},
@@ -130,7 +130,7 @@ export default {
 		/**
 		 * Read the record and show its steps.
 		 *
-		 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+		 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 		 */
 		async load() {
 			this.record = null
@@ -150,7 +150,7 @@ export default {
 		 *
 		 * @param {number} index The step's position
 		 * @param {string} status `completed` or `skipped`
-		 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#scenario-the-last-open-step-is-marked-done
+		 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#scenario-the-last-open-step-is-marked-done
 		 */
 		async mark(index, status) {
 			this.error = ''
@@ -176,7 +176,7 @@ export default {
 		 *
 		 * @param {string} status The status
 		 * @return {string}
-		 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+		 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 		 */
 		statusLabel(status) {
 			return this.t('decidiq', STATUS_LABELS[status] ?? STATUS_LABELS.open)

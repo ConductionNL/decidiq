@@ -223,7 +223,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function missingDecisionFields(array $body): array {
 		$missing = [];
@@ -244,7 +244,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function createDecisionAs(array $body, string $actorId): JSONResponse {
 		$result = $this->createdDecision(body: $body, actorId: $actorId);
@@ -270,7 +270,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function createdDecision(array $body, string $actorId): ?array {
 		try {
@@ -340,7 +340,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function outcomeResponse(string $id): JSONResponse {
 		try {
@@ -441,7 +441,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return array{decisionId: string, callbackUrl: string, actorId: string}|null
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function subscriptionRequest(string $id, string $actorId): ?array {
 		$callbackUrl = (string)($this->request->getParam('callbackUrl', ''));
@@ -459,7 +459,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function subscriptionResponse(array $request): JSONResponse {
 		$result = $this->registeredCallback(request: $request);
@@ -483,7 +483,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function registeredCallback(array $request): ?array {
 		try {
@@ -508,7 +508,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function subscriptionRefusalStatus(mixed $code): int {
 		if (is_string($code) === false || isset(self::SUBSCRIPTION_REFUSAL_STATUS[$code]) === false) {
@@ -523,7 +523,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function authenticationRequired(): JSONResponse {
 		return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
@@ -534,7 +534,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function forbidden(): JSONResponse {
 		return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], self::STATUS_FORBIDDEN);
@@ -545,7 +545,7 @@ class IntegrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function internalError(): JSONResponse {
 		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], self::STATUS_INTERNAL_SERVER_ERROR);

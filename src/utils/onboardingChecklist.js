@@ -11,7 +11,7 @@
  * and mirror the server's skip rule so the page does not offer a button the
  * server refuses.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 
 /** The record kind per schema slug, as the route names it. */
@@ -31,7 +31,7 @@ const FINISHED = ['completed', 'lapsed']
  *
  * @param {string} schema The page's schema slug
  * @return {string|null} `onboarding`, `offboarding` or null
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 export function kindOf(schema) {
 	return KINDS[schema] ?? null
@@ -44,7 +44,7 @@ export function kindOf(schema) {
  * @param {string} id The record id
  * @param {number} index The step's position
  * @return {string} The app-relative URL
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 export function stepPath(kind, id, index) {
 	return `/apps/decidiq/api/onboarding/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/steps/${Number(index)}`
@@ -57,7 +57,7 @@ export function stepPath(kind, id, index) {
  * @param {string} kind `onboarding` or `offboarding`
  * @param {object} step The step
  * @return {boolean}
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 export function isMandatory(kind, step) {
 	if (kind === 'offboarding' && step?.stepType === 'revoke-groups') return true
@@ -71,7 +71,7 @@ export function isMandatory(kind, step) {
  * @param {string} kind `onboarding` or `offboarding`
  * @param {object|null} record The record
  * @return {Array<{index: number, title: string, status: string, mandatory: boolean, canComplete: boolean, canSkip: boolean}>}
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 export function checklistRows(kind, record) {
 	const steps = Array.isArray(record?.steps) ? record.steps : []
