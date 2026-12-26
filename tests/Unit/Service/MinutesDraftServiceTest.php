@@ -10,7 +10,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for MinutesDraftService.
  *
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  */
 class MinutesDraftServiceTest extends TestCase {
 
@@ -77,7 +77,7 @@ class MinutesDraftServiceTest extends TestCase {
 	/**
 	 * Test that AI provider absence hides generation (manager missing from DI).
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -90,7 +90,7 @@ class MinutesDraftServiceTest extends TestCase {
 	/**
 	 * Test that generate() refuses (503) when no AI provider is available.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -108,7 +108,7 @@ class MinutesDraftServiceTest extends TestCase {
 	/**
 	 * Test per-agenda-item section assembly with provenance on every section.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -151,7 +151,7 @@ class MinutesDraftServiceTest extends TestCase {
 	/**
 	 * Test whole-meeting fallback when no timeline alignment exists.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -186,7 +186,7 @@ class MinutesDraftServiceTest extends TestCase {
 	/**
 	 * Test the cross-check links a matched decision and flags an unmatched one.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */

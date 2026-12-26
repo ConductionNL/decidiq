@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-email-links-to-email-leaf/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-06-10-migrate-email-links-to-email-leaf/tasks.md#task-4.1
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests the legacy-EmailLink migration repair step.
  *
- * @spec openspec/changes/migrate-email-links-to-email-leaf/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-06-10-migrate-email-links-to-email-leaf/tasks.md#task-4.1
  */
 class MigrateEmailLinksToRegistryTest extends TestCase {
 

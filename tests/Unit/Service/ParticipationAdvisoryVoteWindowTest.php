@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
+ * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -48,7 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *   - two fail-closed shapes REJECT and never reach the tally;
  *   - an open round still TALLIES.
  *
- * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
+ * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
  */
 class ParticipationAdvisoryVoteWindowTest extends TestCase {
 
@@ -141,7 +141,7 @@ class ParticipationAdvisoryVoteWindowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
 	 */
 	public function testVoteRefusedWhenTheProposalNamesNoRound(): void {
 		$this->stubFind(['id' => 'p-1', 'status' => 'validated'], null);
@@ -159,7 +159,7 @@ class ParticipationAdvisoryVoteWindowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
 	 */
 	public function testVoteRefusedWhenTheNamedRoundDoesNotResolve(): void {
 		$this->stubFind(
@@ -182,7 +182,7 @@ class ParticipationAdvisoryVoteWindowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
 	 */
 	public function testVoteRefusedAfterTheVotingDeadline(): void {
 		$past = (new \DateTimeImmutable('-1 day'))->format(\DateTimeInterface::ATOM);
@@ -205,7 +205,7 @@ class ParticipationAdvisoryVoteWindowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
 	 */
 	public function testVoteAcceptedWhileTheRoundIsOpen(): void {
 		$future = (new \DateTimeImmutable('+1 day'))->format(\DateTimeInterface::ATOM);

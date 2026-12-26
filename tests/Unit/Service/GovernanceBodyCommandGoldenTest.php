@@ -16,7 +16,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/governance-body-events/specs/governance-body-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-governance-body-events/specs/governance-body-events/spec.md
  */
 
 declare(strict_types=1);

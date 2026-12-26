@@ -9,7 +9,7 @@
  * real agenda-item schema accepts. This repo's vitest cannot mount a `.vue`
  * file, so the wiring is asserted against the sources.
  *
- * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+ * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
  */
 
 import { readFileSync } from 'node:fs'

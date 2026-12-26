@@ -479,7 +479,7 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
 	 */
 	public function testMotionAdviceWhileOpenAllowed(): void {
 		$listener = $this->buildListener(['m-1' => ['id' => 'm-1', 'decisionType' => 'motion', 'citizenVotingStatus' => 'open']]);
@@ -497,7 +497,7 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
 	 */
 	public function testMotionAdviceWhenNotOpenRejected(): void {
 		foreach (['closed', 'not-open', null] as $status) {
@@ -521,7 +521,7 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
 	 */
 	public function testSecondMotionAdviceBySameResidentRejected(): void {
 		$open = ['m-1' => ['id' => 'm-1', 'decisionType' => 'motion', 'citizenVotingStatus' => 'open']];
@@ -547,7 +547,7 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
 	 */
 	public function testMotionAdviceWithUnknownValueRejected(): void {
 		$listener = $this->buildListener(['m-1' => ['id' => 'm-1', 'decisionType' => 'motion', 'citizenVotingStatus' => 'open']]);

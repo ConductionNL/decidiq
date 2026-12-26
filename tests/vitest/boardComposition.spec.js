@@ -8,7 +8,7 @@
  * vitest cannot mount a `.vue` file, so the widget's wiring is asserted
  * against the sources.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
  */
 
 import { readFileSync } from 'node:fs'

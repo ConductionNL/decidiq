@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The copy from `vve-configuration` onto `body-governance-configuration`.
  *
- * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md
+ * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md
  */
 class MigrateKascommissieToAuditStatementTest extends TestCase {
 

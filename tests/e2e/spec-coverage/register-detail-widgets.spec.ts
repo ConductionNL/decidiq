@@ -18,7 +18,7 @@
  * ship `x-openregister.seedData` that already demonstrates each widget's
  * populated state. No fixtures are created, so no cleanup is needed.
  *
- * @e2e openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+ * @e2e openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
  * @e2e openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
  * @e2e openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
  * @e2e openspec/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
@@ -46,7 +46,7 @@ function objId(o: any): string {
 	return o?.id ?? o?.['@self']?.id ?? ''
 }
 
-// @e2e openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+// @e2e openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 //
 // 🔴 THIS MOVED SCHEMA, NOT SUBJECT. fold-regulations-into-governing-documents
 // retired `regeling`, which modelled the same thing as `governing-document` in

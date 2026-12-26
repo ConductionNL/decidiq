@@ -17,7 +17,7 @@
  * address, and evaluates the card's condition with the library's own
  * `readVisibleWhenValue` and `compareVisibleWhen` on a stubbed fetch.
  *
- * @spec openspec/changes/simple-list-and-dashboard/specs/dashboard/spec.md#requirement-req-sld-002-a-number-and-the-list-it-opens-ask-the-same-question
+ * @spec openspec/changes/archive/2026-10-07-simple-list-and-dashboard/specs/dashboard/spec.md#requirement-req-sld-002-a-number-and-the-list-it-opens-ask-the-same-question
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

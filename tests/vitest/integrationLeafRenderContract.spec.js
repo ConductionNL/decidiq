@@ -25,7 +25,7 @@
  * 🔑 IT FINDS THE LEAVES ITSELF. A new `src/integrations/register*Leaf.js` is
  * covered the day it lands, with nothing to remember to add here.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
  */
 
 import * as fs from 'fs'

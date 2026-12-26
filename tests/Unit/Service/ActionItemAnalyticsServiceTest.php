@@ -10,8 +10,8 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
+ * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for ActionItemAnalyticsService (getMyItems only after leaf migration).
  *
- * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
  */
 class ActionItemAnalyticsServiceTest extends TestCase {
 
@@ -43,7 +43,7 @@ class ActionItemAnalyticsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -85,7 +85,7 @@ class ActionItemAnalyticsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
 	 */
 	public function testGetMyItemsGroupsOverdueItemsCorrectly(): void {
 		$participantEntity = $this->makeEntity(['id' => 'participant-uuid-john', 'uuid' => 'participant-uuid-john']);
@@ -153,7 +153,7 @@ class ActionItemAnalyticsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1.5
 	 */
 	public function testGetMyItemsReturnsEmptyWhenNoParticipantFound(): void {
 		$mockObjectService = $this->createMock(ObjectServiceInterface::class);

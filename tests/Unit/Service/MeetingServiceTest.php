@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-meeting-management/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 /**
  * Tests for MeetingService lifecycle transitions.
  *
- * @spec openspec/changes/p2-meeting-management/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-3.1
  */
 class MeetingServiceTest extends TestCase {
 
@@ -286,7 +286,7 @@ class MeetingServiceTest extends TestCase {
 	 *
 	 * Covers the catch (DoesNotExistException) path in MeetingService::transition().
 	 *
-	 * @spec openspec/changes/p2-meeting-management/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */
@@ -411,7 +411,7 @@ class MeetingServiceTest extends TestCase {
 	/**
 	 * Test that a domain-restricted transition (pause in 'corporate') is blocked.
 	 *
-	 * @spec openspec/changes/p2-meeting-management-core-t1/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-2.2
 	 *
 	 * @return void
 	 */
@@ -452,7 +452,7 @@ class MeetingServiceTest extends TestCase {
 	/**
 	 * Test that a chair-only transition is blocked when the caller is not the chair.
 	 *
-	 * @spec openspec/changes/p2-meeting-management-core-t1/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-2.2
 	 *
 	 * @return void
 	 */
@@ -501,7 +501,7 @@ class MeetingServiceTest extends TestCase {
 	 * resolved (fail-closed): a chair-only transition on a meeting with no
 	 * resolvable GovernanceBody is denied regardless of caller.
 	 *
-	 * @spec openspec/changes/consume-or-rbac-authorization/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-005-fail-closed-authorization-is-preserved-end-to-end
+	 * @spec openspec/changes/archive/2026-07-07-consume-or-rbac-authorization/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-005-fail-closed-authorization-is-preserved-end-to-end
 	 *
 	 * @return void
 	 */
@@ -546,7 +546,7 @@ class MeetingServiceTest extends TestCase {
 	/**
 	 * Test that a chair-only transition succeeds when the caller IS the chair.
 	 *
-	 * @spec openspec/changes/p2-meeting-management-core-t1/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-2.2
 	 *
 	 * @return void
 	 */
@@ -594,7 +594,7 @@ class MeetingServiceTest extends TestCase {
 	/**
 	 * Test that opening a meeting with quorum not met is blocked.
 	 *
-	 * @spec openspec/changes/p2-meeting-management-core-t1/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-3.3
 	 *
 	 * @return void
 	 */

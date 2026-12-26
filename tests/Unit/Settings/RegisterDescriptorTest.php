@@ -339,7 +339,7 @@ class RegisterDescriptorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
+	 * @spec openspec/changes/archive/2026-11-17-decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
 	 */
 	public function testNoUpdatedTriggerUsesAnOperatorOpenRegisterCannotEvaluate(): void {
 		$unsupported = [];
@@ -362,7 +362,7 @@ class RegisterDescriptorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
+	 * @spec openspec/changes/archive/2026-11-17-decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
 	 */
 	public function testEachDecisionOutcomeIsAnnouncedByExactlyOneRule(): void {
 		$rules = (array)($this->descriptor['components']['schemas']['Decision']['x-openregister-notifications'] ?? []);
@@ -388,7 +388,7 @@ class RegisterDescriptorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
+	 * @spec openspec/changes/archive/2026-11-17-decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
 	 */
 	public function testEachOutcomeRuleDeliversToTheDecisionsCallback(): void {
 		$decision = (array)($this->descriptor['components']['schemas']['Decision'] ?? []);

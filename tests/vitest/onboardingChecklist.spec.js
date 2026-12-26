@@ -5,7 +5,7 @@
  * bodies-onboarding-checklist-walkthrough (matrix row bod-08): the secretary
  * marks the steps of an onboarding or offboarding on its page.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

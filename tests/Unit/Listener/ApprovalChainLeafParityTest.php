@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Both registration halves describe the SAME leaf.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
  */
 class ApprovalChainLeafParityTest extends TestCase {
 
@@ -146,7 +146,7 @@ class ApprovalChainLeafParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
 	public function testBothHalvesDeclareTheSameLeaf(): void {
 		$source = $this->jsSource();
@@ -190,7 +190,7 @@ class ApprovalChainLeafParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
 	public function testBothHalvesDeclareTheSameSurfaceSet(): void {
 		$source = $this->jsSource();
@@ -226,7 +226,7 @@ class ApprovalChainLeafParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
 	public function testTheMountModeRenderPairIsComplete(): void {
 		$source = $this->jsSource();
@@ -249,7 +249,7 @@ class ApprovalChainLeafParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
 	public function testBothHalvesAreWiredToSomethingThatRunsThem(): void {
 		$subscriptions = [];
@@ -290,7 +290,7 @@ class ApprovalChainLeafParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
 	public function testBothHalvesDeclareTheOwnScriptLoadStrategy(): void {
 		$source = $this->jsSource();

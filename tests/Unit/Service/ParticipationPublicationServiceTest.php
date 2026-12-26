@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * Tests the PII-free reaction digest, setting the RBAC published predicate
  * (publicationDate), and the OpenCatalogi-absent graceful degradation.
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 class ParticipationPublicationServiceTest extends TestCase {
 
@@ -129,7 +129,7 @@ class ParticipationPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testReactionDigestIsPiiFree(): void {
 		// Reactions carry the structured relations array ReactionIntakeService
@@ -165,7 +165,7 @@ class ParticipationPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testPublishConsultationDegradesWithoutOpenCatalogi(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'c1', 'title' => 'Visie', 'status' => 'closed']));
@@ -220,7 +220,7 @@ class ParticipationPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testPublishReactionRefusesNonApproved(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'r1', 'moderationStatus' => 'pending']));

@@ -6,7 +6,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for LiveDecisionService.
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
  */
 class LiveDecisionServiceTest extends TestCase {
 	private ContainerInterface|\PHPUnit\Framework\MockObject\MockObject $container;
@@ -39,7 +39,7 @@ class LiveDecisionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -80,7 +80,7 @@ class LiveDecisionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
 	 */
 	public function testRecordDecisionCreatesDecisionAndLinksToMeeting(): void {
 		$meetingEntity = $this->makeEntity([
@@ -158,7 +158,7 @@ class LiveDecisionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
 	 */
 	public function testRecordDecisionThrows409ForNonOpenedMeeting(): void {
 		$meetingEntity = $this->makeEntity([
