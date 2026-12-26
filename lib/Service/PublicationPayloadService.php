@@ -494,6 +494,17 @@ class PublicationPayloadService {
 			return [];
 		}
 
+		return $this->agendaItemsOfMeeting(meetingId: $meetingId);
+	}//end resolveAgendaItems()
+
+	/**
+	 * Read a meeting's agenda items from OpenRegister; none when the read fails.
+	 *
+	 * @param mixed $meetingId The meeting's id.
+	 *
+	 * @return array<int, array<string, mixed>> The agenda items.
+	 */
+	private function agendaItemsOfMeeting(mixed $meetingId): array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$entities = $objectService->findAll(
@@ -519,7 +530,7 @@ class PublicationPayloadService {
 		}
 
 		return $items;
-	}//end resolveAgendaItems()
+	}//end agendaItemsOfMeeting()
 
 	/**
 	 * Determine whether an agenda item is confidential and must be stripped.
