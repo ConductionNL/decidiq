@@ -171,6 +171,7 @@ The system MUST register a search provider via `OCP\Search\IProvider` (`IRegistr
 decidiq's unified search provider SHALL search minutes as well as decisions and meetings. A minutes hit SHALL show the minutes title, the word Minutes, its lifecycle and its approval date when it has one, and SHALL open the minutes page.
 
 #### Scenario: A member finds what was said
+@e2e exclude covered by tests/Unit/Search/DecidiqSearchProviderTest.php::testMinutesAreFoundAndOpenTheMinutesPage (the hit names the minutes with their approval date and opens the minutes page) and tests/Unit/Search/DecidiqSearchProviderBehaviourTest.php::testQueriesEverySchemaWithTheTrimmedTerm (the minutes schema is searched with the typed term) (phpunit)
 - GIVEN the minutes of the council meeting of 14 October mention "woningbouw Noord"
 - WHEN council member Pieter types "woningbouw" into Nextcloud's search bar
 - THEN the Decidiq governance section lists those minutes with their approval date, and clicking opens the minutes page
