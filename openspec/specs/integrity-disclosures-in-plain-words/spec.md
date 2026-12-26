@@ -14,6 +14,7 @@ Both SHALL use qualified slugs, because schema slugs are global on a shared Open
 The app SHALL NOT declare a schema named in one country's word for a concept every organisation has.
 
 #### Scenario: A company records a director's other board seat
+@e2e exclude covered by tests/Unit/Settings/IntegrityDisclosuresRegisterTest.php::testTheAncillaryPositionCarriesItsFields and ::testTheOldSchemasAreRetiredAndThePolicyFoldsIn (phpunit): the ancillary-position schema holds the declaration with its person, body, organisation and role, and the Dutch-named schemas are retired
 
 - **WHEN** a director declares a seat on another board
 - **THEN** it is an ancillary position, and no Dutch-named schema is involved

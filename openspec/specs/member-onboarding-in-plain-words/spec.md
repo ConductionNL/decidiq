@@ -71,6 +71,7 @@ No page route SHALL be spelled in Dutch, whether or not the schema beneath it wa
 `/wor-trajecten` and `/audit-statementen` sit on schemas already named in plain words; only their routes and page ids were left behind.
 
 #### Scenario: A reader opens the works-council list
+@e2e tests/e2e/works-council-consultation.spec.ts (the list at /works-council-consultations shows the new consultation's row)
 
 - **WHEN** the works-council consultation list is opened
 - **THEN** its route reads `/works-council-consultations`
