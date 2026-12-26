@@ -89,7 +89,7 @@ class ApprovalRouteController extends Controller {
 		$route = $this->request->getParam('route');
 		$subject = (string)$this->request->getParam('subject', '');
 		$subjectSchema = (string)$this->request->getParam('subjectSchema', '');
-		if (is_array($route) === false || $subject === '' || $subjectSchema === '') {
+		if ($this->isRouteRequest(route: $route, subject: $subject, subjectSchema: $subjectSchema) === false) {
 			return new JSONResponse(
 				['message' => 'route, subject and subjectSchema are required'],
 				Http::STATUS_BAD_REQUEST
@@ -97,30 +97,7 @@ class ApprovalRouteController extends Controller {
 		}
 
 		try {
-			// AUTHORISATION, before any write. Being signed in is not permission
-			// to start a sign-off route on someone else's object; this asks
-			// whether the caller can reach the subject at all, and OpenRegister's
-			// RBAC answers as the acting user.
-			$this->service->assertSubjectAccessible(
-				subject: $subject,
-				subjectSchema: $subjectSchema,
-				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
-			);
-
-			// Held or instantiated, depending on the route's origin. See
-			// stagesFor() for why an adhoc route writes no template row.
-			// A template route on a decision runs as a flow; the nominees and who
-			// named them come from the request and the session, never from the
-			// route body (REQ-DWP-009). Every send runs as a flow (sendsAsFlow()).
-			if ($this->sendsAsFlow() === true) {
-				$started = $this->flows->send(route: $route, request: $this->sendRequest(subject: $subject, subjectSchema: $subjectSchema));
-
-				return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
-			}
-
-			// The stage engine that held routes without OpenRegister's flows was
-			// retired (retire-the-stage-approval-engine 9.1).
-			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+			return $this->startRoute(route: $route, subject: $subject, subjectSchema: $subjectSchema);
 		} catch (Throwable $e) {
 			// The engine's refusals are the point of the engine, so the caller
 			// gets the reason rather than a generic failure.
@@ -132,6 +109,59 @@ class ApprovalRouteController extends Controller {
 		}
 
 	}//end instantiate()
+
+	/**
+	 * Whether the request names a route, its subject and the subject's schema.
+	 *
+	 * @param mixed  $route         The route as sent.
+	 * @param string $subject       The subject's id.
+	 * @param string $subjectSchema The subject's schema slug.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $route
+	 */
+	private function isRouteRequest(mixed $route, string $subject, string $subjectSchema): bool {
+		return is_array($route) === true && $subject !== '' && $subjectSchema !== '';
+	}//end isRouteRequest()
+
+	/**
+	 * Check the caller may reach the subject, then send the route as a flow.
+	 *
+	 * @param array<string, mixed> $route         The route as sent.
+	 * @param string               $subject       The subject's id.
+	 * @param string               $subjectSchema The subject's schema slug.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws Throwable When the caller may not reach the subject or the route cannot be sent.
+	 */
+	private function startRoute(array $route, string $subject, string $subjectSchema): JSONResponse {
+		// AUTHORISATION, before any write. Being signed in is not permission
+		// to start a sign-off route on someone else's object; this asks
+		// whether the caller can reach the subject at all, and OpenRegister's
+		// RBAC answers as the acting user.
+		$this->service->assertSubjectAccessible(
+			subject: $subject,
+			subjectSchema: $subjectSchema,
+			subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+		);
+
+		// Held or instantiated, depending on the route's origin. See
+		// stagesFor() for why an adhoc route writes no template row.
+		// A template route on a decision runs as a flow; the nominees and who
+		// named them come from the request and the session, never from the
+		// route body (REQ-DWP-009). Every send runs as a flow (sendsAsFlow()).
+		if ($this->sendsAsFlow() === true) {
+			$started = $this->flows->send(route: $route, request: $this->sendRequest(subject: $subject, subjectSchema: $subjectSchema));
+
+			return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
+		}
+
+		// The stage engine that held routes without OpenRegister's flows was
+		// retired (retire-the-stage-approval-engine 9.1).
+		throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+	}//end startRoute()
 
 	/**
 	 * The flow send request for a route on a subject: the nominees and who
