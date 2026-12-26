@@ -27,6 +27,7 @@ No generic replacement SHALL be declared for them: there is no organisation-neut
 An instance's existing rows SHALL be readable under their original slugs, so the app that takes this over can read them across rather than needing an export now.
 
 #### Scenario: An instance keeps its configuration
+@e2e exclude a property of the merged register and the shipped sets, not of a page; proven by tests/Unit/Settings/PublicationRegimeRetiredRegisterTest.php (testTheRetiredSchemasStayReadableUnderTheirOriginalSlugs: the three schemas are declared, inactive and never hard-deleted) (phpunit)
 
 - **WHEN** an instance that published to Woo is upgraded
 - **THEN** every mapping row is still readable under its original schema
@@ -38,6 +39,7 @@ No example set SHALL seed these schemas.
 An example set demonstrates how an organisation governs itself, which is not the same thing as how one country requires it to publish.
 
 #### Scenario: A fresh install plants none
+@e2e exclude a property of the merged register and the shipped sets, not of a page; proven by tests/Unit/Settings/PublicationRegimeRetiredRegisterTest.php (testNoExampleSetSeedsAPublicationMapping: no example set carries an object for any of the three) (phpunit)
 
 - **WHEN** any example set is loaded
 - **THEN** no publication-mapping row is created
