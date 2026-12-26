@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Champ da data per la perioda",
+        "None: the widget does not follow the period": "Nagin: il widget na suonda betg la perioda",
+        "Report a bug": "Annunziar in sbagl",
+        "Copy": "Copiar",
+        "The administrator has not set a start date field.": "L'administratur n'ha betg definì in champ per la data d'entrada.",
+        "Starts {weekday}": "Cumenza {weekday}",
+        "People by filter": "Persunas tenor filter",
+        "New colleagues": "Novs collegas",
+        "Started in the last (days, 1–90)": "Cumenzà en ils ultims (dis, 1–90)",
+        "Starts within (days, 0–30)": "Cumenzan en ils proxims (dis, 0–30)",
+        "Must be between {min} and {max}": "Sto esser tranter {min} e {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Valur predefinida da la bandiera publica da NOVAS radunanzas da quest organ (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' renda publica ina radunanza creada senza valur isPublic, 'staff' u nagina valur la lascha be visibla per il persunal. Ina valur che il persunal endatescha en la radunanza vala adina; las radunanzas existentas na vegnan betg midadas.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants dals decurs da quest punct èn anc planisads u spustads. OpenRegister calculescha quai or da x-openregister-aggregate-refs e x-openregister-calculations cura che il tema vegn memorisà; PlannedAgendaTopicRefreshListener memorisescha il tema danovamain cura ch'in da ses decurs sa mida.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Quants decurs numnan quest punct sco lur tema. OpenRegister calculescha quai or da x-openregister-aggregate-refs e x-openregister-calculations cura che il tema vegn memorisà; PlannedAgendaTopicRefreshListener memorisescha il tema danovamain cura ch'in da ses decurs sa mida.",
@@ -5424,7 +5436,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "La radunanza è annullada.",
         "Absolute majority (more than half of all members)": "Maioritad absoluta (dapli che la mesadad da tut ils commembers)",
         "Eligible voters": "Commembers cun dretg da votar",
-        "Members who could vote when the round opened.": "Commembers che pudevan votar cura che la runda è vegnida averta."
+        "Members who could vote when the round opened.": "Commembers che pudevan votar cura che la runda è vegnida averta.",
+        "A proxy you held to vote for another member was revoked": "Ina procura che Vus avevas per votar per in auter commember è vegnida revocada",
+        "There is already an open voting round for this item.": "Per quest punct datti gia ina runda da votaziun averta."
     },
     "nplurals=1; plural=0;"
 )

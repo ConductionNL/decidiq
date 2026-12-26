@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Perioodi kuupäevaväli",
+        "None: the widget does not follow the period": "Puudub: vidin ei järgi perioodi",
+        "Report a bug": "Teata veast",
+        "Copy": "Kopeeri",
+        "The administrator has not set a start date field.": "Administraator ei ole määranud alguskuupäeva välja.",
+        "Starts {weekday}": "Alustab {weekday}",
+        "People by filter": "Inimesed filtri järgi",
+        "New colleagues": "Uued kolleegid",
+        "Started in the last (days, 1–90)": "Alustanud viimase (päeva, 1–90) jooksul",
+        "Starts within (days, 0–30)": "Alustab järgmise (päeva, 0–30) jooksul",
+        "Must be between {min} and {max}": "Peab olema vahemikus {min} kuni {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "NÄITE selle organi UUTE koosolekute avalikkuse lipu vaikeväärtus (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' muudab ilma isPublic väärtuseta loodud koosoleku avalikuks, 'staff' või väärtuse puudumine jätab selle nähtavaks ainult töötajatele. Väärtus, mille töötajad koosolekul sisestavad, on alati ülimuslik; olemasolevaid koosolekuid ei muudeta.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Mitu selle punkti menetlust on veel planeeritud või edasi lükatud. OpenRegister arvutab selle välja x-openregister-aggregate-refs ja x-openregister-calculations põhjal teema salvestamisel; PlannedAgendaTopicRefreshListener salvestab teema uuesti, kui mõni selle menetlus muutub.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Mitu menetlust nimetab selle punkti oma teemaks. OpenRegister arvutab selle välja x-openregister-aggregate-refs ja x-openregister-calculations põhjal teema salvestamisel; PlannedAgendaTopicRefreshListener salvestab teema uuesti, kui mõni selle menetlus muutub.",
@@ -5454,7 +5466,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "Koosolek on tühistatud.",
         "Absolute majority (more than half of all members)": "Absoluutne enamus (üle poole kõigist liikmetest)",
         "Eligible voters": "Hääleõiguslikud liikmed",
-        "Members who could vote when the round opened.": "Liikmed, kes said hääletada, kui voor avati."
+        "Members who could vote when the round opened.": "Liikmed, kes said hääletada, kui voor avati.",
+        "A proxy you held to vote for another member was revoked": "Teile antud volitus hääletada teise liikme eest on tühistatud",
+        "There is already an open voting round for this item.": "Selle punkti kohta on juba avatud hääletusvoor."
     },
     "nplurals=2; plural=(n != 1);"
 )

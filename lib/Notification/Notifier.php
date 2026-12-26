@@ -76,6 +76,7 @@ class Notifier implements INotifier {
 		'co_sign_request'           => ['You are asked to co-sign the motion %s', 'motions/'],
 		'motion_forwarded_approval' => ['The motion %s was forwarded to you for approval', 'motions/'],
 		'proxy_granted'             => ['You received a proxy to vote for another member', ''],
+		'proxy_revoked'             => ['A proxy you held to vote for another member was revoked', ''],
 		'email_vote_confirmed'      => ['Your vote by email was recorded', ''],
 		'email_vote_abandoned'      => ['Your vote by email could not be read and was not counted', ''],
 		'email_vote_reprompt'       => ['Your vote by email could not be read, please reply again', ''],
