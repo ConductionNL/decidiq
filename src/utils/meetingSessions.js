@@ -6,7 +6,7 @@
  * meeting whose `parentMeeting` points at its evening; the server keeps the
  * shape (ParallelSessionListener), these helpers only arrange what was read.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
  */
 
 const EVENING_DATE =
@@ -21,7 +21,7 @@ const ABSENT_VALUES = new Set([undefined, null, ''])
  * @param {string|object|null|undefined} value The stored reference.
  * @return {string|null} The id, or null.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  */
 export function referenceId(value) {
 	const id = storedId(value)
@@ -35,7 +35,7 @@ export function referenceId(value) {
  * @param {string|object|null|undefined} value The stored reference.
  * @return {string|number|boolean|null|undefined} The stored id, not yet checked.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  */
 function storedId(value) {
 	return value && typeof value === 'object' ? (value.id ?? value.uuid) : value
@@ -47,7 +47,7 @@ function storedId(value) {
  * @param {Array<object>|null|undefined} value The value to read as a list.
  * @return {Array<object>} The list.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function asList(value) {
 	return Array.isArray(value) ? value : []
@@ -59,7 +59,7 @@ function asList(value) {
  * @param {object|null|undefined} session The session.
  * @return {number} The start, or NaN.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function parsedStart(session) {
 	return Date.parse(textOf(session?.scheduledDate))
@@ -71,7 +71,7 @@ function parsedStart(session) {
  * @param {object|null|undefined} session The session.
  * @return {string} The title, empty when it has none.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function titleOf(session) {
 	return textOf(session?.title)
@@ -83,7 +83,7 @@ function titleOf(session) {
  * @param {string|number|boolean|null|undefined} value The value.
  * @return {string} The text.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function textOf(value) {
 	return String(value ?? '')
@@ -96,7 +96,7 @@ function textOf(value) {
  * @param {{locale?: string, timeZone?: string}} format Locale and time zone (each defaults to the browser's).
  * @return {string} The time.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
  */
 function clockTime(start, format) {
 	return new Intl.DateTimeFormat(format.locale, {
@@ -113,7 +113,7 @@ function clockTime(start, format) {
  * @param {object} meeting The meeting.
  * @return {string|null} The evening's id, or null for a meeting that is no session.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  */
 export function parentOf(meeting) {
 	return referenceId(meeting?.parentMeeting)
@@ -127,7 +127,7 @@ export function parentOf(meeting) {
  * @param {object} b Another session.
  * @return {number} Sort order.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 export function bySessionStart(a, b) {
 	const byStart = sortableStart(a) - sortableStart(b)
@@ -142,7 +142,7 @@ export function bySessionStart(a, b) {
  * @param {object|null|undefined} session The session.
  * @return {number} The start in epoch ms, or Infinity.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function sortableStart(session) {
 	const start = parsedStart(session)
@@ -157,7 +157,7 @@ function sortableStart(session) {
  * @param {Array<object>} meetings The meetings read.
  * @return {Array<object>} Copies with a `sessions` array each.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
  */
 export function groupSessions(meetings) {
 	const list = asList(meetings)
@@ -186,7 +186,7 @@ export function groupSessions(meetings) {
  * @param {Set<string>} loaded Ids of the loaded meetings.
  * @return {string|null} The evening's id, or null.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
  */
 function loadedEvening(meeting, loaded) {
 	const parent = parentOf(meeting)
@@ -204,7 +204,7 @@ function loadedEvening(meeting, loaded) {
  * @param {string} [format.timeZone] Time zone for the time (defaults to the browser's).
  * @return {string} The label.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
  */
 export function sessionLabel(session, format = {}) {
 	const parts = []
@@ -226,7 +226,7 @@ export function sessionLabel(session, format = {}) {
  * @param {Array<object>} meetings The sessions read.
  * @return {Array<object>} The siblings, in the order they start.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 export function siblingsOf(meeting, meetings) {
 	const parent = parentOf(meeting)
@@ -250,7 +250,7 @@ export function siblingsOf(meeting, meetings) {
  * @param {string} [related.timeZone] Time zone for the time.
  * @return {Array<object>} Columns { id, title, room, chair, time, lifecycle, firstItems, live }.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 export function sessionColumns(sessions, related = {}) {
 	const context = {
@@ -272,7 +272,7 @@ export function sessionColumns(sessions, related = {}) {
  * @param {object} fallback The fallback.
  * @return {object} The value or the fallback.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function withDefault(value, fallback) {
 	return value === undefined ? fallback : value
@@ -285,7 +285,7 @@ function withDefault(value, fallback) {
  * @param {object} context The related records with the locale and time zone, as sessionColumns reads them.
  * @return {object} The column.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function sessionColumn(session, context) {
 	const start = parsedStart(session)
@@ -308,7 +308,7 @@ function sessionColumn(session, context) {
  * @param {object|null|undefined} chair The participant.
  * @return {string} The display name, else the name, else empty.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function chairName(chair) {
 	return textOf(chair?.displayName ?? chair?.name)
@@ -321,7 +321,7 @@ function chairName(chair) {
  * @param {Array<object>|null|undefined} items The session's agenda items.
  * @return {Array<object>} At most three items.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function firstItems(items) {
 	return [...(items ?? [])]
@@ -338,7 +338,7 @@ function firstItems(items) {
  * @param {object} entered What the secretariat entered: { title, room, time (HH:MM) }.
  * @return {object} The meeting to save.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 export function newSession(evening, entered) {
 	const session = { title: textOf(entered?.title).trim(), lifecycle: 'scheduled' }
@@ -361,7 +361,7 @@ export function newSession(evening, entered) {
  * @param {object} evening The evening.
  * @return {void}
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function copyInherited(session, evening) {
 	for (const field of INHERITED_FIELDS) {
@@ -380,7 +380,7 @@ function copyInherited(session, evening) {
  * @param {object|null|undefined} entered What the secretariat entered.
  * @return {string|null} The start, or null.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function sessionDate(evening, entered) {
 	const match = EVENING_DATE.exec(textOf(evening.scheduledDate))
@@ -397,7 +397,7 @@ function sessionDate(evening, entered) {
  * @param {object|null|undefined} entered What the secretariat entered.
  * @return {string|null} The time, or null.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function enteredTime(entered) {
 	return ENTERED_TIME.test(textOf(entered?.time)) ? entered.time : null
@@ -411,7 +411,7 @@ function enteredTime(entered) {
  * @param {string} field The field.
  * @return {string|boolean|null|undefined} The value.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 function inheritedValue(evening, field) {
 	return field === 'governanceBody' ? referenceId(evening[field]) : evening[field]

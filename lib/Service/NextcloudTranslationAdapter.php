@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Translation adapter backed by Nextcloud TaskProcessing.
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
  */
 class NextcloudTranslationAdapter implements ITranslationAdapter {
 
@@ -69,7 +69,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 *
 	 * @return bool True when the translate task type is available.
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 */
 	public function isAvailable(): bool {
 		$manager = $this->manager();
@@ -95,7 +95,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 * @param string $sourceLocale ISO 639-1 source locale
 	 * @param string $targetLocale ISO 639-1 target locale
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */
@@ -130,7 +130,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 * @param IManager             $manager The TaskProcessing manager
 	 * @param array<string, string> $input   The task input: text and the two languages
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */
@@ -159,7 +159,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 *
 	 * @param mixed $output The task output
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return string
 	 */
@@ -184,7 +184,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 * @param string $provider Which provider answered
 	 * @param string $message  What happened
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */

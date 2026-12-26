@@ -7,7 +7,7 @@
  secretary picks the substitute and enters why the member left; the route
  refuses anyone else, and refuses while a vote is open.
 
- @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+ @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 -->
 <template>
 	<CnDialog
@@ -91,7 +91,7 @@ export default {
 		 * Start the swap through the guarded route.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+		 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 		 */
 		async save() {
 			this.saving = true

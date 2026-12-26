@@ -9,7 +9,7 @@
  streaming service linked in integriq; without one the widget says so and
  shows no buttons. Anyone who is not staff of the meeting sees one line.
 
- @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 -->
 <template>
 	<div class="broadcast" data-testid="meeting-broadcast">
@@ -198,7 +198,7 @@ export default {
 
 	components: { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcTextArea },
 
-	/** @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service */
+	/** @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service */
 	mixins: [objectIdLoader],
 
 	data() {
@@ -215,32 +215,32 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service */
+		/** @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service */
 		actions() {
 			return actionsFor(this.broadcast, this.connected)
 		},
 
-		/** @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it */
+		/** @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it */
 		subtitles() {
 			return this.connected ? subtitleActions(this.broadcast) : []
 		},
 
-		/** @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it */
+		/** @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it */
 		tracks() {
 			return captionTracksOf(this.broadcast)
 		},
 
-		/** @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see */
+		/** @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see */
 		result() {
 			return testResultOf(this.broadcast)
 		},
 
-		/** @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service */
+		/** @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service */
 		captions() {
 			return captionsNotice(this.broadcast)
 		},
 
-		/** @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window */
+		/** @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window */
 		stateLabel() {
 			return {
 				planned: this.t('decidiq', 'The broadcast has not started.'),
@@ -260,7 +260,7 @@ export default {
 		/**
 		 * Read the connection and the meeting's broadcast.
 		 *
-		 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+		 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 		 */
 		async load() {
 			if (!this.objectId) return
@@ -289,7 +289,7 @@ export default {
 		 *
 		 * @param {string} action The action.
 		 * @return {string} The label.
-		 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+		 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 		 */
 		actionLabel(action) {
 			return (
@@ -311,7 +311,7 @@ export default {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string} The time.
-		 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+		 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 		 */
 		formatTime(value) {
 			const date = new Date(value)
@@ -322,7 +322,7 @@ export default {
 		 * Run one broadcast action and show the broadcast it returns.
 		 *
 		 * @param {string} action The action.
-		 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+		 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 		 */
 		async run(action) {
 			this.working = true
@@ -355,7 +355,7 @@ export default {
 		 * Make the subtitles, or release the reviewed ones (Dutch track).
 		 *
 		 * @param {string} action makeSubtitles or releaseSubtitles.
-		 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+		 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 		 */
 		async runSubtitles(action) {
 			this.working = true

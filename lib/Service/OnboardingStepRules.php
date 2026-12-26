@@ -13,7 +13,7 @@
  * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
- * @spec     openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec     openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ use OCA\Decidiq\Exception\OnboardingStepRefusedException;
 /**
  * Pure checks over MemberOnboarding and MemberOffboarding checklists.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 final class OnboardingStepRules {
 
@@ -49,7 +49,7 @@ final class OnboardingStepRules {
 	 *
 	 * @throws OnboardingStepRefusedException When the record is finished, the step is missing or no longer open.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function openStep(array $record, int $index): array {
 		if (in_array(($record['lifecycle'] ?? 'started'), self::TERMINAL, true) === true) {
@@ -75,7 +75,7 @@ final class OnboardingStepRules {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function stepTypeOf(array $step): string {
 		$type = ($step['stepType'] ?? '');
@@ -94,7 +94,7 @@ final class OnboardingStepRules {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function isMandatory(string $kind, array $step): bool {
 		if ($kind === 'offboarding' && ($step['stepType'] ?? '') === 'revoke-groups') {
@@ -112,7 +112,7 @@ final class OnboardingStepRules {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function noStepOpen(string $kind, array $steps): bool {
 		foreach ($steps as $step) {

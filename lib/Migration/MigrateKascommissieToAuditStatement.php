@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Copies KascommissieVerklaring rows onto the generic AuditStatement.
  *
- * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md
+ * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md
  */
 class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 	use ReadsLegacyRows;
@@ -81,7 +81,7 @@ class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
 	 */
 	#[Override]
 	protected function migrateAll(object $objectService, IOutput $output): void {
@@ -121,7 +121,7 @@ class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 	 *
 	 * @return bool True when the row was migrated, false when it was skipped.
 	 *
-	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
 	 */
 	private function migrateOne(object $objectService, IOutput $output, array &$existingBodies, array $source): bool {
 		$identity = $this->identityOf(objectService: $objectService, source: $source);
@@ -163,7 +163,7 @@ class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 	 *
 	 * @return array{0: string, 1: string}|null
 	 *
-	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
 	 */
 	private function identityOf(object $objectService, array $source): ?array {
 		// 🔴 RESOLVE BEFORE COMPARING, OR IDEMPOTENCY IS A LIE.

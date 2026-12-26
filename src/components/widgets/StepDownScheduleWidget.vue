@@ -13,8 +13,8 @@
  and position types, and nothing is stored (REQ-CTM-008). A custom widget
  because one object-list cannot union two schemas.
 
- @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
- @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
+ @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+ @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
 -->
 <template>
 	<div class="step-down" data-testid="step-down-schedule">
@@ -134,7 +134,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first */
 		windowOptions() {
 			const labels = {
 				'next-12-months': this.t('decidiq', 'Next 12 months'),
@@ -144,7 +144,7 @@ export default {
 			return STEP_DOWN_WINDOWS.map((id) => ({ id, label: labels[id] }))
 		},
 
-		/** @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first */
 		lines() {
 			const now = new Date()
 			return stepDownLines(
@@ -192,7 +192,7 @@ export default {
 		 * and the people behind them. Reads only.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 		 */
 		async refresh() {
 			if (!this.objectId) return
@@ -220,7 +220,7 @@ export default {
 		 *
 		 * @param {string} value One of REAPPOINTABLE.
 		 * @return {string}
-		 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
+		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
 		 */
 		reappointableLabel(value) {
 			if (value === REAPPOINTABLE.no) return this.t('decidiq', 'No')
@@ -235,7 +235,7 @@ export default {
 		 *
 		 * @param {?string} value An ISO date or date-time.
 		 * @return {string} The date, or '' when there is none.
-		 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 		 */
 		formatDate(value) {
 			return shortDate(value)

@@ -8,7 +8,7 @@
  * itself. Computed in the widget from what it loads, bounded by the body's
  * size; age bands are worked out on the day and never stored.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
  */
 
 import { isActiveMembership } from '../components/tabs/useRelationStore.js'
@@ -31,7 +31,7 @@ const TARGET_DIMENSIONS = {
  * @param {Array<object>} memberships The body's memberships.
  * @return {Array<object>} The current ones.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
  */
 export function currentSeats(memberships) {
 	return (memberships || []).filter(isActiveMembership)
@@ -43,7 +43,7 @@ export function currentSeats(memberships) {
  * @param {object} held A member competence.
  * @return {boolean} True when a signatory confirmed it.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  */
 export function isConfirmed(held) {
 	return Boolean(held?.confirmedBy && held?.confirmedAt)
@@ -55,7 +55,7 @@ export function isConfirmed(held) {
  * @param {Array<object>} competences The body's competences.
  * @return {Array<object>} The active ones, ordered.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
  */
 export function activeCompetences(competences) {
 	return (competences || [])
@@ -76,7 +76,7 @@ export function activeCompetences(competences) {
  * @param {Array<string>|null} seatIds The current seats; null counts every seat.
  * @return {Array<{id: string, name: string, holders: number, required: number, gap: boolean}>} The columns' footers.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
  */
 export function competenceGaps(competences, held, seatIds = null) {
 	return activeCompetences(competences).map((competence) => {
@@ -135,7 +135,7 @@ function seatName(seat, personsById) {
  * @param {Array<object>} held The member competences.
  * @return {{columns: Array<object>, rows: Array<object>, gaps: Array<object>}} The matrix.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short
  */
 export function skillsMatrix(memberships, personsById, competences, held) {
 	const columns = activeCompetences(competences)
@@ -176,7 +176,7 @@ export function skillsMatrix(memberships, personsById, competences, held) {
  * @param {Date} today The day to count on.
  * @return {string|null} under-40, 40-54, 55-69, 70-plus or null.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
  */
 export function ageBand(birthDate, today) {
 	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(birthDate || ''))
@@ -230,7 +230,7 @@ function bandOfAge(age) {
  * @param {Array<string|null>} values One value per current member, null when not recorded.
  * @return {{total: number, values: Array<{value: string, count: number, share: number}>, notRecorded: number}} The figure.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
  */
 function figure(values) {
 	const counts = countRecorded(values)
@@ -274,7 +274,7 @@ function countRecorded(values) {
  * @param {object} seat A membership.
  * @return {string|null} yes, no, or null when not recorded.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
  */
 function externalValue(seat) {
 	if (seat.external === true) return 'yes'
@@ -291,7 +291,7 @@ function externalValue(seat) {
  * @param {Date} today The day to band ages on.
  * @return {Object<string, object>} The figures by dimension.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
  */
 export function compositionFigures(memberships, personsById, today) {
 	const seats = currentSeats(memberships)
@@ -315,7 +315,7 @@ export function compositionFigures(memberships, personsById, today) {
  * @param {Array<{dimension: string, value: string, minimumShare: number}>} targets The body's targets.
  * @return {Array<object>} The targets with share and met.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-004-the-body-sees-its-composition-figures-against-its-own-targets
  */
 export function targetResults(figures, targets) {
 	return (targets || []).map((target) => {
