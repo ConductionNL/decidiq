@@ -7,7 +7,7 @@
   "feature_branch": "feature/3283/approval-request-message",
   "created": "2026-12-26",
   "tasks": [
-    {"id": 1, "title": "1. instantiate accepts an optional message and passes it on", "status": "todo"},
+    {"id": 1, "title": "1. instantiate accepts an optional message and passes it on", "status": "done"},
     {"id": 2, "title": "2. the flow run carries the message and its author", "status": "todo"},
     {"id": 3, "title": "3. the approver's step shows the message", "status": "todo"},
     {"id": 4, "title": "4. SendForApprovalDialog sends a message", "status": "todo"},
