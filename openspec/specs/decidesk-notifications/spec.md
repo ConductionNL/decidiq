@@ -50,6 +50,7 @@ With no named lifecycle transition actions on the schemas, status-change rules M
 The app SHALL register a Nextcloud notifier that prepares every notification sent with app `decidiq`: the agenda subjects `agenda_published`, `agenda_revised`, `agenda_revision_started` and `agenda_changed`, the motion subjects, `proxy_granted` and the generic `decidiq_message`. Each SHALL have a translated sentence and a link to the object it is about. The notifier SHALL refuse any other app and any unknown subject with `UnknownNotificationException`.
 
 #### Scenario: A member sees that the agenda changed
+@e2e exclude a notice chain across listener, service and notifier, not a page state; proven by tests/Unit/Listener/AgendaItemChangeListenerTest.php (testCreateAndDeleteReportTheMeeting: adding an item reports its meeting), tests/Unit/Service/AgendaServiceTest.php (testAgendaChangeOnAPublishedMeetingNotifiesAndRecordsAVersion: a published meeting's member gets agenda_changed) and tests/Unit/Notification/NotifierTest.php (testAgendaChangedNamesTheMeetingAndLinksToIt: the bell reads "The agenda of Raadsvergadering 14 oktober changed" and links to the meeting) (phpunit)
 - GIVEN the agenda of the council meeting of 14 October was published and council member Pieter takes part
 - WHEN the griffier adds the item Motie vreemd aan de orde
 - THEN Pieter's notification bell shows "The agenda of Raadsvergadering 14 oktober changed" and clicking it opens that meeting
