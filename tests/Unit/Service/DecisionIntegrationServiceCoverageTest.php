@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+ * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * of the decision hub integration service.
  *
  *
- * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
+ * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-5
  */
 #[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 #[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]

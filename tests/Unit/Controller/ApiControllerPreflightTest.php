@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * failure this asserts against: the endpoint answering 200 with an empty body
  * and no headers would look healthy to every probe that reads only the status.
  *
- * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
  */
 class ApiControllerPreflightTest extends TestCase {
 
@@ -113,7 +113,7 @@ class ApiControllerPreflightTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
 	public function testPreflightReturnsCorsHeaders(): void {
 		$this->config->method('getSystemValueString')->willReturn('https://raad.example');
@@ -138,7 +138,7 @@ class ApiControllerPreflightTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
 	public function testPreflightFallsBackToWildcardOrigin(): void {
 		$this->config->method('getSystemValueString')->willReturn('');
@@ -156,7 +156,7 @@ class ApiControllerPreflightTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
 	public function testPreflightItemReturnsCorsHeaders(): void {
 		$this->config->method('getSystemValueString')->willReturn('https://raad.example');
@@ -179,7 +179,7 @@ class ApiControllerPreflightTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
 	public function testBothPreflightsArePublicAndRateLimited(): void {
 		foreach (['preflight', 'preflightItem'] as $method) {

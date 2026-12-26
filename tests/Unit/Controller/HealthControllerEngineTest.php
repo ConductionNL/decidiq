@@ -34,7 +34,7 @@ use Psr\Container\ContainerInterface;
  * Tests for HealthController when the engine answers.
  *
  *
- * @spec openspec/changes/adopt-apphost/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.5
  */
 #[CoversClass(\OCA\Decidiq\Controller\HealthController::class)]
 #[UsesClass(\OCA\Decidiq\Controller\CorsJsonController::class)]

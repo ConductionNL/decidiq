@@ -21,7 +21,7 @@
  * `scripts/check-nav-ceiling.js` and the gates read `src/menu-layout.json`
  * only, so the no-loss rule for the simple file is held here and nowhere else.
  *
- * @spec openspec/changes/simple-structure-profile/specs/app-navigation/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-structure-profile/specs/app-navigation/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

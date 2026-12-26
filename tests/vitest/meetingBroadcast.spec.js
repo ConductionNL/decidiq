@@ -7,7 +7,7 @@
  * allows, shows no buttons without a connected streaming service, and reads
  * back the test result and the live captions answer.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'

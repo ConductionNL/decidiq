@@ -4,7 +4,7 @@
 /**
  * The step-down schedule and a member's term (bodies-term-of-office-and-step-down).
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

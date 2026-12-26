@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for VotingService.
  *
- * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
  */
 class VotingServiceTest extends TestCase {
 	use VotingFacadeCalls;
@@ -366,7 +366,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that checkQuorum returns true when active participants meet the quorum.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -391,7 +391,7 @@ class VotingServiceTest extends TestCase {
 	 * the `leftAt` filter makes this false, so the assertion pins that filter
 	 * rather than a head count that could never have reached the quorum.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -412,7 +412,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that openVotingRound throws when quorum is not met, and writes nothing.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -476,7 +476,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that castVote overwrites an existing vote (duplicate update).
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -511,7 +511,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that castVote enforces one-proxy-per-round rule.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -569,7 +569,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that tallyResults returns 'adopted' when votes for exceed votes against.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -601,7 +601,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that tallyResults returns 'rejected' when votes against exceed votes for.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -645,7 +645,7 @@ class VotingServiceTest extends TestCase {
 	 * class now runs, so the corrected expectation is finally executed.
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -671,7 +671,7 @@ class VotingServiceTest extends TestCase {
 	 * motion enters `decided` whether the vote carried or not, and the result
 	 * travels as the `outcome` argument.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return void

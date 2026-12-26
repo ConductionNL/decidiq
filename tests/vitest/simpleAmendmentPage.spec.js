@@ -11,8 +11,8 @@
  * library's own resolvers answer the questions about stages, visibility and
  * filters, so this file holds no second opinion on how they work.
  *
- * @spec openspec/changes/simple-amendment-page/specs/amendment-workflow/spec.md
- * @spec openspec/changes/simple-amendment-page/specs/app-navigation/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-amendment-page/specs/amendment-workflow/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-amendment-page/specs/app-navigation/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

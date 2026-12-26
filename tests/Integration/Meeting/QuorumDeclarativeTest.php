@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/quorum-schema-declaration/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-05-11-quorum-schema-declaration/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * skip with markTestSkipped. See design.md § Engine dependency for the full
  * decision tree.
  *
- * @spec openspec/changes/quorum-schema-declaration/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-05-11-quorum-schema-declaration/tasks.md#task-5
  */
 class QuorumDeclarativeTest extends TestCase {
 
@@ -95,7 +95,7 @@ class QuorumDeclarativeTest extends TestCase {
 	 * Expected: quorumMet === true, presentParticipantCount === 3,
 	 * quorumPercentage === 60.
 	 *
-	 * @spec openspec/changes/quorum-schema-declaration/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-05-11-quorum-schema-declaration/tasks.md#task-5
 	 *
 	 * @return void
 	 */
@@ -156,7 +156,7 @@ class QuorumDeclarativeTest extends TestCase {
 	 * Scenario: Meeting with quorumRequired = 3, 5 Participants, 2 present.
 	 * Expected: quorumMet === false, quorumPercentage === 40.
 	 *
-	 * @spec openspec/changes/quorum-schema-declaration/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-05-11-quorum-schema-declaration/tasks.md#task-5
 	 *
 	 * @return void
 	 */
@@ -212,7 +212,7 @@ class QuorumDeclarativeTest extends TestCase {
 	 * Scenario: Meeting with quorumRequired = null, 5 Participants, 0 present.
 	 * Expected: quorumMet === true (null branch of the quorumMet expression).
 	 *
-	 * @spec openspec/changes/quorum-schema-declaration/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-05-11-quorum-schema-declaration/tasks.md#task-5
 	 *
 	 * @return void
 	 */

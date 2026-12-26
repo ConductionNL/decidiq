@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 /**
  * Tests proposal submission/validation guards and greedy allocation.
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 class BudgetVotingServiceTest extends TestCase {
 
@@ -90,7 +90,7 @@ class BudgetVotingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testSubmitValidProposal(): void {
 		$future = (new \DateTimeImmutable('+1 day'))->format(\DateTimeInterface::ATOM);
@@ -110,7 +110,7 @@ class BudgetVotingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testOversizedProposalRejected(): void {
 		$future = (new \DateTimeImmutable('+1 day'))->format(\DateTimeInterface::ATOM);
@@ -160,7 +160,7 @@ class BudgetVotingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testProposalOutsideSubmissionPhaseRejected(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'b1', 'status' => 'voting', 'totalAmount' => 10000]));
@@ -175,7 +175,7 @@ class BudgetVotingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testValidateProposal(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'p1', 'status' => 'submitted']));
@@ -199,7 +199,7 @@ class BudgetVotingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testGreedyAllocation(): void {
 		$round = ['id' => 'b1', 'totalAmount' => 30000];

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 
 declare(strict_types=1);

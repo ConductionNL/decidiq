@@ -6,7 +6,7 @@
  * generated ones over every overlay part, with every result snapshotted
  * and the input page checked to be left alone.
  *
- * @spec openspec/changes/simple-structure-profile/specs/app-navigation/spec.md#requirement-req-ssp-005-a-profile-may-change-a-page-and-never-add-or-remove-one
+ * @spec openspec/changes/archive/2026-10-07-simple-structure-profile/specs/app-navigation/spec.md#requirement-req-ssp-005-a-profile-may-change-a-page-and-never-add-or-remove-one
  */
 
 import { describe, expect, it } from 'vitest'

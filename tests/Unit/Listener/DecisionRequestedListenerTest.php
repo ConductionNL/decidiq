@@ -106,7 +106,7 @@ class DecisionRequestedListenerTest extends TestCase {
 	/**
 	 * A record block in the payload reaches createDecision() as `record`.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -236,7 +236,7 @@ class DecisionRequestedListenerTest extends TestCase {
 	 * non-initial start; a request without a record is created outside it.
 	 * Observed live: every ZGW besluit dossiq's BRC raised answered 503.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -281,7 +281,7 @@ class DecisionRequestedListenerTest extends TestCase {
 	/**
 	 * A refused record create still ends the scope and leaves the event unhandled.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */

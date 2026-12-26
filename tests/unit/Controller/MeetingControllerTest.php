@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-meeting-management/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-3.2
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
  * Meeting CRUD is delegated to OpenRegister's object API; only the
  * guarded lifecycle transition endpoint lives in this controller.
  *
- * @spec openspec/changes/p2-meeting-management/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-3.2
  */
 class MeetingControllerTest extends TestCase {
 

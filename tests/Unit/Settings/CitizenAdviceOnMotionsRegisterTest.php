@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Register test for participation-citizen-advisory-vote-on-motions task 1.
  *
- * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+ * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
  */
 class CitizenAdviceOnMotionsRegisterTest extends TestCase {
 
@@ -33,7 +33,7 @@ class CitizenAdviceOnMotionsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	public function testTheDecisionCarriesTheAdvisoryVote(): void {
 		$properties = (MergedRegisterSchema::forSlug(slug: 'decision')['properties'] ?? []);
@@ -53,7 +53,7 @@ class CitizenAdviceOnMotionsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	public function testTheMunicipalitySetSeedsAClosedAdvisoryVote(): void {
 		$profile = json_decode(

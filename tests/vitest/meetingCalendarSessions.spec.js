@@ -8,7 +8,7 @@
  * cannot mount a `.vue` file, so the calendar's wiring is asserted against
  * the sources.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
  */
 
 import { readFileSync } from 'node:fs'

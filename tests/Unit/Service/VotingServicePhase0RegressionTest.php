@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Phase-0 regression tests for VotingService.
  *
- * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
  */
 class VotingServicePhase0RegressionTest extends TestCase {
 	use VotingFacadeCalls;

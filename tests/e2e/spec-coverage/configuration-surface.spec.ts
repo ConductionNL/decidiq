@@ -14,7 +14,7 @@
  * wrong renders an empty shell with no error, which is the failure mode this
  * whole programme keeps meeting.
  *
- * @e2e openspec/changes/configuration-surface/specs/configuration-surface/spec.md#requirement-every-configurable-type-has-a-surface
+ * @e2e openspec/changes/archive/2026-11-17-configuration-surface/specs/configuration-surface/spec.md#requirement-every-configurable-type-has-a-surface
  * @e2e configuration-surface::the-primary-menu-does-not-grow
  */
 
@@ -39,7 +39,7 @@ const SURFACES = [
 ]
 
 for (const surface of SURFACES) {
-	// @e2e openspec/changes/configuration-surface/specs/configuration-surface/spec.md#requirement-every-configurable-type-has-a-surface
+	// @e2e openspec/changes/archive/2026-11-17-configuration-surface/specs/configuration-surface/spec.md#requirement-every-configurable-type-has-a-surface
 	test(`configuration: /${surface.route} resolves and renders its own page`, async ({
 		page,
 	}) => {
@@ -70,7 +70,7 @@ for (const surface of SURFACES) {
 	})
 }
 
-// @e2e openspec/changes/configuration-surface/specs/configuration-surface/spec.md#requirement-every-configurable-type-has-a-surface
+// @e2e openspec/changes/archive/2026-11-17-configuration-surface/specs/configuration-surface/spec.md#requirement-every-configurable-type-has-a-surface
 test('configuration: an agenda item type created over the API appears on its page', async ({
 	page,
 	playwright,
@@ -124,7 +124,7 @@ test('configuration: an agenda item type created over the API appears on its pag
 	}
 })
 
-// @e2e openspec/changes/retire-the-unbuilt-rooster/specs
+// @e2e openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs
 test('configuration: a position holder seeded over the API appears on Position holders, whose term ends first on top', async ({
 	page,
 	playwright,

@@ -10,7 +10,7 @@
  * tests/Unit/Service/MandateSubstitutionServiceTest.php
  * (testAMemberWithoutAPresidingRoleIsRefused), as this suite signs in as admin.
  *
- * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md
+ * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md
  */
 
 import { expect, test } from '@playwright/test'

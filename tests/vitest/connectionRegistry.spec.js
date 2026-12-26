@@ -10,7 +10,7 @@
  * nothing, and neither logs a thing. So this spec reads the real fragment and
  * checks every name against the module that has to answer it.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-adm-conn-003-an-admin-reads-decidiqs-connections-on-an-integrations-page
+ * @spec openspec/changes/archive/2026-10-07-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-adm-conn-003-an-admin-reads-decidiqs-connections-on-an-integrations-page
  */
 
 import { BUILT_IN_FORMATTERS } from '@conduction/nextcloud-vue/src/utils/builtInFormatters.js'

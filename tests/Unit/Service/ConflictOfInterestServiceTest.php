@@ -577,7 +577,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * resolved via the Nextcloud UID -> Participant -> Person/Membership
 	 * crosswalk, comparing the resolved Membership against `membershipId`.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
 	 *
 	 * @return void
 	 */
@@ -602,7 +602,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * declare() allows a chair to record a declaration on behalf of another
 	 * member of the same GovernanceBody.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
 	 *
 	 * @return void
 	 */
@@ -627,7 +627,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * member nor chair/secretary of the relevant GovernanceBody (IDOR guard),
 	 * and writes nothing.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
 	 *
 	 * @return void
 	 */
@@ -672,7 +672,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	/**
 	 * isAuthorizedForMember() allows the caller to read their own declarations.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
 	 *
 	 * @return void
 	 */
@@ -695,7 +695,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * isAuthorizedForMember() allows a secretary to read another member's
 	 * declarations.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
 	 *
 	 * @return void
 	 */
@@ -719,7 +719,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * confirmed IDOR: any authenticated user could read any member's
 	 * declarations before this guard existed).
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-102-only-the-member-or-an-authorized-official-may-read-a-members-conflict-declarations
 	 *
 	 * @return void
 	 */
@@ -760,7 +760,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * recordAction() allows a chair/secretary of the relevant GovernanceBody
 	 * to record the action taken.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
 	 *
 	 * @return void
 	 */
@@ -789,7 +789,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * presiding-officer act, not something the declarant authorizes for
 	 * their own declaration.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
 	 *
 	 * @return void
 	 */
@@ -818,7 +818,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * recordAction() rejects an unrelated authenticated caller (IDOR guard),
 	 * leaving the row unchanged.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
 	 *
 	 * @return void
 	 */
@@ -865,7 +865,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 	 * chair of SOME meeting cannot be verified against an unresolvable
 	 * GovernanceBody, so the request must be refused rather than let through.
 	 *
-	 * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
+	 * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-103-only-a-chair-or-secretary-may-record-the-action-taken
 	 *
 	 * @return void
 	 */
