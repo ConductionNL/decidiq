@@ -63,6 +63,7 @@ The system MUST track speaking time per participant during discussions. The chai
 - AND the chair MUST be able to grant an extension or move to the next speaker
 
 #### Scenario: Manage speaker queue
+@e2e exclude the queue's ordering rules, not a page state; proven by tests/vitest/speakerQueue.spec.js (addSpeaker keeps request order, moveSpeaker lets the chair move a speaker up or down, startSpeaker marks the one current speaker) (vitest); the panel renders in tests/e2e/spec-coverage/meeting-efficiency.spec.ts
 
 - GIVEN a discussion in progress on an agenda item
 - WHEN 4 participants request to speak
