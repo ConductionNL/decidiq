@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Qasam tad-data għall-perjodu",
+        "None: the widget does not follow the period": "Xejn: il-widget ma jsegwix il-perjodu",
+        "Report a bug": "Irrapporta bug",
+        "Copy": "Ikkopja",
+        "The administrator has not set a start date field.": "L-amministratur ma ssettjax qasam għad-data tal-bidu.",
+        "Starts {weekday}": "Jibda {weekday}",
+        "People by filter": "Nies skont il-filtru",
+        "New colleagues": "Kollegi ġodda",
+        "Started in the last (days, 1–90)": "Bdew fl-aħħar (jiem, 1–90)",
+        "Starts within (days, 0–30)": "Jibdew fil-(jiem, 0–30) li ġejjin",
+        "Must be between {min} and {max}": "Għandu jkun bejn {min} u {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Il-valur awtomatiku tal-bandiera pubblika għal laqgħat ĠODDA ta' dan il-korp (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' jagħmel pubblika laqgħa maħluqa mingħajr valur isPublic, 'staff' jew nuqqas ta' valur iħalliha viżibbli biss għall-persunal. Valur li l-persunal jidħol fil-laqgħa dejjem jirbaħ; il-laqgħat eżistenti ma jinbidlux.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kemm mill-proċeduri ta' dan il-punt għadhom ippjanati jew posposti. Jiġi kkalkulat minn OpenRegister minn x-openregister-aggregate-refs u x-openregister-calculations meta s-suġġett jinħażen; PlannedAgendaTopicRefreshListener jerġa' jaħżen is-suġġett meta waħda mill-proċeduri tiegħu tinbidel.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Kemm proċeduri jsemmu dan il-punt bħala s-suġġett tagħhom. Jiġi kkalkulat minn OpenRegister minn x-openregister-aggregate-refs u x-openregister-calculations meta s-suġġett jinħażen; PlannedAgendaTopicRefreshListener jerġa' jaħżen is-suġġett meta waħda mill-proċeduri tiegħu tinbidel.",
@@ -5454,7 +5466,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "Il-laqgħa ġiet ikkanċellata.",
         "Absolute majority (more than half of all members)": "Maġġoranza assoluta (aktar minn nofs il-membri kollha)",
         "Eligible voters": "Membri intitolati jivvutaw",
-        "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd."
+        "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd.",
+        "A proxy you held to vote for another member was revoked": "Il-prokura li kellek biex tivvota għal membru ieħor ġiet irtirata",
+        "There is already an open voting round for this item.": "Diġà hemm rawnd ta' votazzjoni miftuħ għal din il-partita."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

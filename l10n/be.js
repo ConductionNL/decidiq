@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Поле даты для перыяду",
+        "None: the widget does not follow the period": "Няма: віджэт не ідзе за перыядам",
+        "Report a bug": "Паведаміць пра памылку",
+        "Copy": "Капіяваць",
+        "The administrator has not set a start date field.": "Адміністратар не задаў поле даты пачатку працы.",
+        "Starts {weekday}": "Пачынае {weekday}",
+        "People by filter": "Людзі па фільтры",
+        "New colleagues": "Новыя калегі",
+        "Started in the last (days, 1–90)": "Пачалі за апошнія (дзён, 1–90)",
+        "Starts within (days, 0–30)": "Пачнуць у бліжэйшыя (дзён, 0–30)",
+        "Must be between {min} and {max}": "Павінна быць ад {min} да {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Прадвызначанае значэнне сцяга публічнасці для НОВЫХ пасяджэнняў гэтага органа (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' робіць публічным пасяджэнне, створанае без значэння isPublic, а 'staff' або адсутнасць значэння пакідае яго бачным толькі супрацоўнікам. Значэнне, якое супрацоўнікі ўводзяць на пасяджэнні, заўсёды мае прыярытэт; існуючыя пасяджэнні не змяняюцца.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колькі працэдур гэтага пункта яшчэ запланавана або адкладзена. Вылічаецца OpenRegister з x-openregister-aggregate-refs і x-openregister-calculations пры захаванні тэмы; PlannedAgendaTopicRefreshListener паўторна захоўвае тэму, калі змяняецца адна з яе працэдур.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Колькі працэдур называюць гэты пункт сваёй тэмай. Вылічаецца OpenRegister з x-openregister-aggregate-refs і x-openregister-calculations пры захаванні тэмы; PlannedAgendaTopicRefreshListener паўторна захоўвае тэму, калі змяняецца адна з яе працэдур.",
@@ -5448,7 +5460,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "Пасяджэнне адменена.",
         "Absolute majority (more than half of all members)": "Абсалютная большасць (больш за палову ўсіх членаў)",
         "Eligible voters": "Членаў з правам голасу",
-        "Members who could vote when the round opened.": "Члены, якія маглі галасаваць, калі раўнд адкрыўся."
+        "Members who could vote when the round opened.": "Члены, якія маглі галасаваць, калі раўнд адкрыўся.",
+        "A proxy you held to vote for another member was revoked": "Даручэнне галасаваць за іншага ўдзельніка, якое ў вас было, адклікана",
+        "There is already an open voting round for this item.": "Па гэтым пытанні ўжо ідзе адкрытае галасаванне."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

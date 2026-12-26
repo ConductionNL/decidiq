@@ -1,6 +1,18 @@
 OC.L10N.register(
     "decidiq",
     {
+        "Date field for the period": "Réimse dáta don tréimhse",
+        "None: the widget does not follow the period": "Dada: ní leanann an giuirléid an tréimhse",
+        "Report a bug": "Tuairiscigh fabht",
+        "Copy": "Cóipeáil",
+        "The administrator has not set a start date field.": "Níor shocraigh an riarthóir réimse dáta tosaithe.",
+        "Starts {weekday}": "Tosaíonn {weekday}",
+        "People by filter": "Daoine de réir scagaire",
+        "New colleagues": "Comhghleacaithe nua",
+        "Started in the last (days, 1–90)": "Thosaigh le (laethanta, 1–90) anuas",
+        "Starts within (days, 0–30)": "Tosóidh sna (laethanta, 0–30) atá romhainn",
+        "Must be between {min} and {max}": "Caithfidh sé a bheith idir {min} agus {max}",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Réamhshocrú an bhrait phoiblí do chruinnithe NUA den chomhlacht seo (p3-citizen-participation, 'Governance body sets default publication policy'): déanann 'public' cruinniú a cruthaíodh gan luach isPublic a chur ar fáil don phobal, fágann 'staff' nó gan luach é le feiceáil ag an bhfoireann amháin. Is fearr i gcónaí luach a chuireann an fhoireann isteach ar an gcruinniú; ní athraítear cruinnithe atá ann cheana.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Cé mhéad de rianta an mhíre seo atá fós pleanáilte nó curtha siar. Ríomhann OpenRegister é ó x-openregister-aggregate-refs agus x-openregister-calculations nuair a shábháiltear an t-ábhar; sábhálann PlannedAgendaTopicRefreshListener an t-ábhar arís nuair a athraíonn ceann dá rianta.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Cé mhéad rian a ainmníonn an mhír seo mar a n-ábhar. Ríomhann OpenRegister é ó x-openregister-aggregate-refs agus x-openregister-calculations nuair a shábháiltear an t-ábhar; sábhálann PlannedAgendaTopicRefreshListener an t-ábhar arís nuair a athraíonn ceann dá rianta.",
@@ -5454,7 +5466,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "Tá an cruinniú cealaithe.",
         "Absolute majority (more than half of all members)": "Tromlach iomlán (níos mó ná leath de na comhaltaí go léir)",
         "Eligible voters": "Vótálaithe incháilithe",
-        "Members who could vote when the round opened.": "Comhaltaí a raibh cead vótála acu nuair a osclaíodh an babhta."
+        "Members who could vote when the round opened.": "Comhaltaí a raibh cead vótála acu nuair a osclaíodh an babhta.",
+        "A proxy you held to vote for another member was revoked": "Cúlghaireadh seachvótáil a bhí agat chun vótáil thar ceann comhalta eile",
+        "There is already an open voting round for this item.": "Tá babhta vótála oscailte don mhír seo cheana féin."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

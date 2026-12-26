@@ -1,6 +1,28 @@
 OC.L10N.register(
     "decidiq",
     {
+        "This feature needs another app": "Diese Funktion benötigt eine andere App",
+        "\"{page}\" needs the following app to be installed and enabled.": "\"{page}\" benötigt die folgende App, installiert und aktiviert.",
+        "This page needs the following app to be installed and enabled.": "Diese Seite benötigt die folgende App, installiert und aktiviert.",
+        "Required apps are missing": "Benötigte Apps fehlen",
+        "This app needs the following Nextcloud apps to be installed and enabled.": "Diese App benötigt die folgenden Nextcloud-Apps, installiert und aktiviert.",
+        "Install and enable": "Installieren und aktivieren",
+        "Enable": "Aktivieren",
+        "Ask your administrator to enable {name}": "Bitte deine Administration, {name} zu aktivieren",
+        "Export {format}": "{format} exportieren",
+        "The export runs in the background. You get a notification when it is ready.": "Der Export läuft im Hintergrund. Du erhältst eine Benachrichtigung, sobald er fertig ist.",
+        "Date field for the period": "Datumsfeld für den Zeitraum",
+        "None: the widget does not follow the period": "Keins: Das Widget folgt dem Zeitraum nicht",
+        "Report a bug": "Einen Fehler melden",
+        "Copy": "Kopieren",
+        "The administrator has not set a start date field.": "Die Administration hat kein Feld für das Eintrittsdatum festgelegt.",
+        "Starts {weekday}": "Beginnt am {weekday}",
+        "People by filter": "Personen nach Filter",
+        "New colleagues": "Neue Kolleginnen und Kollegen",
+        "Started in the last (days, 1–90)": "Begonnen in den letzten (Tage, 1–90)",
+        "Starts within (days, 0–30)": "Beginnt in den nächsten (Tage, 0–30)",
+        "Must be between {min} and {max}": "Muss zwischen {min} und {max} liegen",
+        "__nextcloud-vue-l10n__": "1",
         "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.": "Standardwert für das Öffentlich-Kennzeichen NEUER Sitzungen dieses Gremiums (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' macht eine ohne isPublic-Wert angelegte Sitzung öffentlich, 'staff' oder kein Wert lässt sie nur für Mitarbeitende sichtbar. Ein von Mitarbeitenden an der Sitzung eingetragener Wert hat immer Vorrang; bestehende Sitzungen werden nicht geändert.",
         "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Wie viele der Verfahren dieses Punkts noch geplant oder verschoben sind. Wird von OpenRegister aus x-openregister-aggregate-refs und x-openregister-calculations beim Speichern des Themas berechnet; PlannedAgendaTopicRefreshListener speichert das Thema erneut, wenn sich eines seiner Verfahren ändert.",
         "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes.": "Wie viele Verfahren diesen Punkt als ihr Thema nennen. Wird von OpenRegister aus x-openregister-aggregate-refs und x-openregister-calculations beim Speichern des Themas berechnet; PlannedAgendaTopicRefreshListener speichert das Thema erneut, wenn sich eines seiner Verfahren ändert.",
@@ -5454,7 +5476,9 @@ OC.L10N.register(
         "The meeting is cancelled.": "Die Sitzung ist abgesagt.",
         "Absolute majority (more than half of all members)": "Absolute Mehrheit (mehr als die Hälfte aller Mitglieder)",
         "Eligible voters": "Stimmberechtigte",
-        "Members who could vote when the round opened.": "Mitglieder, die bei Eröffnung der Runde abstimmen konnten."
+        "Members who could vote when the round opened.": "Mitglieder, die bei Eröffnung der Runde abstimmen konnten.",
+        "A proxy you held to vote for another member was revoked": "Eine Vollmacht, für ein anderes Mitglied abzustimmen, wurde Ihnen entzogen",
+        "There is already an open voting round for this item.": "Für diesen Punkt gibt es bereits eine offene Abstimmungsrunde."
     },
     "nplurals=2; plural=(n != 1);"
 )

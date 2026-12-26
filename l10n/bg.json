@@ -698,7 +698,9 @@
         "Transcript": "Препис",
         "Oral question": "Устен въпрос",
         "Technical question": "Технически въпрос",
-        "Video call: %s": "Видеообаждане: %s"
+        "Video call: %s": "Видеообаждане: %s",
+        "A proxy you held to vote for another member was revoked": "Пълномощното, което имахте да гласувате за друг член, е оттеглено",
+        "There is already an open voting round for this item.": "За този въпрос вече има открит кръг на гласуване."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
