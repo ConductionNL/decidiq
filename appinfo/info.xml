@@ -265,6 +265,15 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Decidiq\Repair\FillMeetingArchivalDossier</step>
             <!--
+                meeting-legacy-fields-backfill (REQ-CTM-013): meetings made before
+                the configurable types get the MeetingType of their own body whose
+                name matches the legacy meetingType, and an empty meetingMode and
+                location from eventAttendanceMode and virtualLocation. Reports
+                counts; an unmatched legacy value is named, never guessed.
+                Idempotent: only empty fields are written.
+            -->
+            <step>OCA\Decidiq\Repair\BackfillMeetingLegacyFields</step>
+            <!--
                 After InitializeSettings imports the register. The schema edit
                 changes the DECLARATION; every row already written still holds
                 the Dutch string, and a filter on the new value returns null
