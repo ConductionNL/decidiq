@@ -127,11 +127,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 
 		$toParticipant = $this->eligibleDelegate(objectService: $objectService, toParticipantId: $toParticipantId);
 
-		$this->recordProxy(
-			objectService: $objectService,
-			votingRoundId: $votingRoundId,
-			delegation: ['from' => $fromParticipantId, 'to' => $toParticipantId]
-		);
+		$delegation = ['from' => $fromParticipantId, 'to' => $toParticipantId];
+		$this->recordProxy(objectService: $objectService, votingRoundId: $votingRoundId, delegation: $delegation);
 
 		if ($toParticipant !== null) {
 			$notice = ['votingRoundId' => $votingRoundId, 'from' => $fromParticipantId, 'subject' => 'proxy_granted'];
