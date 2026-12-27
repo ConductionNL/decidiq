@@ -132,12 +132,16 @@ The system SHALL evaluate each registered Geschenk against the body's `geschenkD
 
 #### Scenario: Above-threshold gift is badged
 
+@e2e exclude the stamp is a save listener and the notification is OpenRegister's, neither with a screen of its own; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testAGiftIsStampedAgainstTheDefaultThreshold: a gift of 75 under the default threshold is stamped above; testTheGiftNotificationFiresOnlyAboveTheThreshold: the notification trigger fires on a created gift stamped above) (phpunit); that the list row shows the badge needs the list view on a provisioned instance
+
 - GIVEN a body with the default EUR 50 threshold
 - WHEN a Geschenk with geschatteWaarde 75 is registered
 - THEN the geschenken list shows a boven-drempel badge on that row
 - AND the integrity notification of REQ-INT-009 fires
 
 #### Scenario: Below-threshold gift stays quiet
+
+@e2e exclude the stamp is a save listener and the notification is OpenRegister's, neither with a screen of its own; proven by tests/Unit/Listener/DeclaredGiftThresholdListenerTest.php (testAGiftIsStampedAgainstTheDefaultThreshold: a gift of 15 is stamped below; testTheGiftNotificationFiresOnlyAboveTheThreshold: the trigger only matches a gift stamped above) (phpunit)
 
 - GIVEN the same body
 - WHEN a Geschenk with geschatteWaarde 15 and besluit `aanvaard` is registered
