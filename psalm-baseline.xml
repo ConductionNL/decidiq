@@ -313,6 +313,7 @@
       <code><![CDATA[assertAmendmentIsNext]]></code>
       <code><![CDATA[assertAmendmentsDecided]]></code>
       <code><![CDATA[compareOrder]]></code>
+      <code><![CDATA[firstUndecided]]></code>
       <code><![CDATA[orderRank]]></code>
       <code><![CDATA[orderedSiblings]]></code>
     </UnusedMethod>
@@ -568,6 +569,7 @@
     <UnusedMethod>
       <code><![CDATA[allocateOne]]></code>
       <code><![CDATA[assertRequestedAmount]]></code>
+      <code><![CDATA[assertVotingWindowOpen]]></code>
       <code><![CDATA[budgetIdFromRelations]]></code>
       <code><![CDATA[budgetIdOf]]></code>
       <code><![CDATA[compareProposals]]></code>
@@ -1767,6 +1769,7 @@
   </file>
   <file src="lib/Service/ParticipationResponder.php">
     <UnusedMethod>
+      <code><![CDATA[enveloped]]></code>
       <code><![CDATA[requireStaff]]></code>
       <code><![CDATA[respond]]></code>
       <code><![CDATA[statusForException]]></code>
@@ -2200,6 +2203,7 @@
       <code><![CDATA[openPathways]]></code>
       <code><![CDATA[personRows]]></code>
       <code><![CDATA[personsFor]]></code>
+      <code><![CDATA[plainRows]]></code>
       <code><![CDATA[rows]]></code>
     </UnusedMethod>
     <UnusedProperty>
