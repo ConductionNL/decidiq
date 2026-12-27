@@ -93,6 +93,10 @@
 			"source": "tree",
 			"from": "the literal sentences MotionService, MotionAmendmentService, MotionForwardingService and AmendmentOrderService throw (a message built at runtime has no catalogue entry and stays English)"
 		},
+		"lib/Controller/MotionForwardingController.php::forward::$e->getMessage()": {
+			"source": "tree",
+			"from": "the literal sentences MotionForwardingService throws (a message built at runtime has no catalogue entry and stays English)"
+		},
 		"lib/Support/TranslatesText.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal messages of every class that uses the trait, and for a controller also the literal sentences the services behind it throw (a message built at runtime has no catalogue entry and stays English)"

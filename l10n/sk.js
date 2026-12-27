@@ -5462,7 +5462,19 @@ OC.L10N.register(
         "Eligible voters": "Členovia s hlasovacím právom",
         "Members who could vote when the round opened.": "Členovia, ktorí mohli hlasovať pri otvorení kola.",
         "A proxy you held to vote for another member was revoked": "Splnomocnenie hlasovať za iného člena, ktoré ste mali, bolo odvolané",
-        "There is already an open voting round for this item.": "Pre tento bod už prebieha otvorené hlasovanie."
+        "There is already an open voting round for this item.": "Pre tento bod už prebieha otvorené hlasovanie.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Návrh „%1$s“ bol postúpený orgánu %2$s",
+        "Motion {object} was forwarded to %1$s": "Návrh {object} bol postúpený orgánu %1$s",
+        "Who may forward a motion": "Kto môže postúpiť návrh",
+        "Comes from": "Pochádza z",
+        "Forwarded to": "Postúpené",
+        "This motion has not been forwarded.": "Tento návrh nebol postúpený.",
+        "Forward motion": "Postúpiť návrh",
+        "Receiving body": "Prijímajúci orgán",
+        "Reason for forwarding": "Dôvod postúpenia",
+        "Forward": "Postúpiť",
+        "The motion could not be forwarded.": "Návrh sa nepodarilo postúpiť.",
+        "Forwarding": "Postúpenie"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

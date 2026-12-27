@@ -5468,7 +5468,19 @@ OC.L10N.register(
         "Eligible voters": "Äänioikeutetut",
         "Members who could vote when the round opened.": "Jäsenet, jotka saattoivat äänestää kierroksen avautuessa.",
         "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu",
-        "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros."
+        "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Aloite \"%1$s\" välitettiin elimelle %2$s",
+        "Motion {object} was forwarded to %1$s": "Aloite {object} välitettiin elimelle %1$s",
+        "Who may forward a motion": "Kuka saa välittää aloitteen",
+        "Comes from": "Lähde",
+        "Forwarded to": "Välitetty elimelle",
+        "This motion has not been forwarded.": "Tätä aloitetta ei ole välitetty.",
+        "Forward motion": "Välitä aloite",
+        "Receiving body": "Vastaanottava elin",
+        "Reason for forwarding": "Välittämisen syy",
+        "Forward": "Välitä",
+        "The motion could not be forwarded.": "Aloitetta ei voitu välittää.",
+        "Forwarding": "Välittäminen"
     },
     "nplurals=2; plural=(n != 1);"
 )

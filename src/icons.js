@@ -147,6 +147,7 @@ import ReceiptOutline from 'vue-material-design-icons/ReceiptOutline.vue'
 import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
 import SeatOutline from 'vue-material-design-icons/SeatOutline.vue'
 import SetMerge from 'vue-material-design-icons/SetMerge.vue'
+import ShareOutline from 'vue-material-design-icons/ShareOutline.vue'
 import ShieldAlertOutline from 'vue-material-design-icons/ShieldAlertOutline.vue'
 import ShieldCheckOutline from 'vue-material-design-icons/ShieldCheckOutline.vue'
 import ShieldKeyOutline from 'vue-material-design-icons/ShieldKeyOutline.vue'
@@ -308,6 +309,7 @@ export default {
 	ScaleBalance,
 	SeatOutline,
 	SetMerge,
+	ShareOutline,
 	ShieldAlertOutline,
 	ShieldCheckOutline,
 	ShieldKeyOutline,
