@@ -177,29 +177,7 @@ class PublicationPayloadService {
 	 * @return array<string,mixed>
 	 */
 	private function buildAgendaPayload(array $source, int $version): array {
-		$items      = $this->resolveAgendaItems(meeting: $source);
-		$restricted = $this->agendaPapers->restrictedItemIds();
-		$published  = [];
-		$paperRefs  = [];
-		foreach ($items as $item) {
-			$itemId = (string)($item['id'] ?? ($item['@self']['id'] ?? ''));
-			if ($this->isConfidentialItem(item: $item) === true || isset($restricted[$itemId]) === true) {
-				// Strip the confidential item and ALL of its document references.
-				continue;
-			}
-
-			$entry       = $this->publishedItem(item: $item, itemId: $itemId);
-			$paperRefs   = array_merge($paperRefs, $entry['refs']);
-			$published[] = $entry['item'];
-		}
-
-		// Preserve agenda order.
-		usort(
-			$published,
-			static function (array $a, array $b): int {
-				return ($a['order'] <=> $b['order']);
-			}
-		);
+		$published = $this->publishableItems(source: $source);
 
 		return [
 			'oriType' => 'Vergadering',
@@ -209,11 +187,50 @@ class PublicationPayloadService {
 			'bodyName' => $this->resolveBodyName(source: $source),
 			'meetingDate' => ($source['scheduledDate'] ?? null),
 			'meetingType' => (string)($source['meetingType'] ?? ''),
-			'agendaItems' => $published,
-			'_publishedPapers' => $paperRefs,
+			'agendaItems' => $published['items'],
+			'_publishedPapers' => $published['refs'],
 		];
 
 	}//end buildAgendaPayload()
+
+	/**
+	 * The meeting's agenda items that may be published, in agenda order, with their paper references.
+	 *
+	 * A confidential or restricted item is stripped together with ALL of its document references.
+	 *
+	 * @param array<string, mixed> $source The meeting
+	 *
+	 * @return array{items: array<int, array<string, mixed>>, refs: array<int, mixed>}
+	 */
+	private function publishableItems(array $source): array {
+		$restricted = $this->agendaPapers->restrictedItemIds();
+		$published  = [];
+		$paperRefs  = [];
+		foreach ($this->resolveAgendaItems(meeting: $source) as $item) {
+			$itemId = (string)($item['id'] ?? ($item['@self']['id'] ?? ''));
+			if ($this->isConfidentialItem(item: $item) === true || isset($restricted[$itemId]) === true) {
+				continue;
+			}
+
+			$entry       = $this->publishedItem(item: $item, itemId: $itemId);
+			$paperRefs   = array_merge($paperRefs, $entry['refs']);
+			$published[] = $entry['item'];
+		}
+
+		return ['items' => $this->inAgendaOrder(items: $published), 'refs' => $paperRefs];
+	}//end publishableItems()
+
+	/**
+	 * The published items in agenda order.
+	 *
+	 * @param array<int, array<string, mixed>> $items The published items
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function inAgendaOrder(array $items): array {
+		usort($items, static fn (array $a, array $b): int => ($a['order'] <=> $b['order']));
+		return $items;
+	}//end inAgendaOrder()
 
 	/**
 	 * One agenda item as the payload lists it, with the references of the papers it publishes.
