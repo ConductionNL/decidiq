@@ -30,6 +30,9 @@ The dashboard MUST use the `CnDashboardPage` component to render a configurable 
 
 #### Scenario: Default grid layout on first load
 
+@e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
+
+
 @e2e annotate REQ-dashboard-layout-default-grid
 
 - GIVEN the user has not customized their dashboard layout
@@ -63,6 +66,9 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 
 #### Scenario: Display active decisions count
 
+@e2e exclude the card is placed at column 0, row 0, three wide and two high and drawn by ActiveDecisionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the count of decisions whose outcome is null is the widget's own query, which no test runs
+
+
 @e2e annotate REQ-kpi-active-decisions
 
 - WHEN the user views the dashboard
@@ -71,6 +77,9 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 
 #### Scenario: Display upcoming meetings KPI
 
+@e2e exclude the card is placed at column 3, row 0, three wide and two high and drawn by UpcomingMeetingsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
+
 @e2e annotate REQ-kpi-upcoming-meetings
 
 - WHEN the user views the dashboard
@@ -78,12 +87,18 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 
 #### Scenario: Display pending votes KPI
 
+@e2e exclude the card is placed at column 6, row 0, three wide and two high and drawn by PendingVotesKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
+
 @e2e annotate REQ-kpi-pending-votes
 
 - WHEN the user views the dashboard
 - THEN the "Pending votes" KPI card (id: `pending-votes-kpi`, type: `custom`, slot: `PendingVotesKpiWidget`) MUST be rendered in the grid at gridX=6, gridY=0, gridWidth=3, gridHeight=2
 
 #### Scenario: Display overdue actions KPI
+
+@e2e exclude the card is placed at column 9, row 0, three wide and two high and drawn by OverdueActionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 @e2e annotate REQ-kpi-overdue-actions
 
@@ -99,6 +114,9 @@ The dashboard MUST include a widget showing decisions awaiting the current user'
 **Feature tier**: MVP
 
 #### Scenario: Show pending votes with urgency indicators
+
+@e2e exclude the list of rounds the user has not voted in is proven by tests/vitest/dashboard/widgetLogic.spec.js (pendingVotingRounds returns open rounds the participant has not voted in) (vitest); the title, body and time remaining and the under-24-hours mark are drawn by the widget, which the vitest environment cannot render
+
 
 - GIVEN the user has 3 decisions pending their vote
 - WHEN the dashboard loads
@@ -276,6 +294,9 @@ All dashboard widget components MUST respond to a dashboard-wide refresh signal 
 
 #### Scenario: Widget refreshes when dashboard refresh is triggered
 
+@e2e exclude proven by tests/vitest/dashboard/dashboardRefreshMixin.spec.js (calls load() on mount; calls load() when the refresh token changes; bumpDashboardRefresh increments the shared token) (vitest)
+
+
 - GIVEN a dashboard widget is rendered and displaying data
 - WHEN the user triggers a dashboard refresh (e.g., via a header refresh action)
 - THEN each widget MUST re-execute its `load()` method and update its displayed data
@@ -291,6 +312,9 @@ All user-visible strings in dashboard widget components MUST use `t('decidiq', '
 
 
 #### Scenario: All widget labels use i18n
+
+@e2e exclude proven by tests/vitest/dashboard/widgetI18n.spec.js (uses English source strings, none of them Dutch) (vitest)
+
 
 - GIVEN any dashboard widget component
 - WHEN inspecting the component template and script
@@ -400,6 +424,9 @@ The dashboard MUST include a `PendingVotesListWidget` component listing decision
 
 
 #### Scenario: List decisions pending the user's vote with urgency
+
+@e2e exclude the open rounds the user has not voted in are proven by tests/vitest/dashboard/widgetLogic.spec.js (isOpenVotingRound, pendingVotingRounds) (vitest); the deadline badge is drawn by the widget, which the vitest environment cannot render
+
 
 - GIVEN 2 voting-rounds are open and the user has not voted in either
 - AND one has a deadline within 24 hours
