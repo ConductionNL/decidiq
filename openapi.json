@@ -5690,7 +5690,7 @@
             "post": {
                 "operationId": "motion-forward",
                 "summary": "Forward a motion to a target governance body",
-                "description": "Forward a motion to a target governance body. POST /api/motions/{id}/forward Body: { \"targetBodyId\": \"...\", \"justification\": \"...\" }. Needs a signed-in Nextcloud user.",
+                "description": "Forward a motion to a target governance body. POST /api/motions/{id}/forward Body: { \"targetBodyId\": \"...\", \"justification\": \"...\" }. Needs a signed-in Nextcloud user whose role in the motion's governance body is one the motion_forwarding_roles setting allows.",
                 "tags": [
                     "motion"
                 ],
@@ -5717,8 +5717,8 @@
                     }
                 },
                 "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
+                    "201": {
+                        "description": "The motion was forwarded; the answer is the new motion in the target body.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"
@@ -5735,6 +5735,53 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/motions/{id}/forwarding": {
+            "get": {
+                "operationId": "motion-forwarding",
+                "summary": "Read where a motion was forwarded to and came from",
+                "description": "GET /api/motions/{id}/forwarding. Answers whether the caller may forward the motion (canForward), the bodies and motions it was forwarded to (forwardedTo), the motion it was forwarded from (forwardedFrom, or null) and, when the caller may forward, the governance bodies it can go to (targets). Needs a signed-in Nextcloud user who can read the motion.",
+                "tags": [
+                    "motion"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The motion UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The forwarding panel of the motion.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

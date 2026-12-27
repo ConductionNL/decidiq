@@ -964,7 +964,7 @@ class RegisterJsonTest extends TestCase {
 	 */
 	public function testRelationsAreConfigured(): void {
 		$expectedRelations = [
-			'Meeting' => ['governanceBody'],
+			'Meeting' => ['governanceBody', 'chair'],
 			'Participant' => ['governanceBody'],
 			'AgendaItem' => ['meeting'],
 			'VotingRound' => ['decisionStage'],

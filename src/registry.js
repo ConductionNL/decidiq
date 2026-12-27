@@ -326,6 +326,10 @@ const MotionSignersTab = lazyComponent(
 	() => import('./components/tabs/MotionSignersTab.vue'),
 	'MotionSignersTab',
 )
+const MotionForwardingTab = lazyComponent(
+	() => import('./components/tabs/MotionForwardingTab.vue'),
+	'MotionForwardingTab',
+)
 const MotionStageTab = lazyComponent(
 	() => import('./components/tabs/MotionStageTab.vue'),
 	'MotionStageTab',
@@ -768,6 +772,7 @@ export default {
 	MotionSignersTab: page(MotionSignersTab),
 	MotionConflictsTab: page(MotionConflictsTab),
 	// motions-stages-and-themes (mot-08): stage buttons on the motion page.
+	MotionForwardingTab: page(MotionForwardingTab),
 	MotionStageTab: page(MotionStageTab),
 	// followup-public-progress (fol-06): progress entries on a commitment.
 	CommitmentProgressTab: page(CommitmentProgressTab),

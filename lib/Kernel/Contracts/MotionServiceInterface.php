@@ -77,6 +77,19 @@ interface MotionServiceInterface {
 	public function forwardMotion(string $motionId, string $targetBodyId, string $actorId, string $justification): array;
 
 	/**
+	 * Where a motion was forwarded to and came from, and the bodies it can go to.
+	 *
+	 * @param string $motionId The motion's id.
+	 *
+	 * @return array<string, mixed> forwardedTo, forwardedFrom, bodyId and targets.
+	 *
+	 * @throws \RuntimeException When the motion cannot be read by the caller.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+	 */
+	public function forwardingOverview(string $motionId): array;
+
+	/**
 	 * Check whether a Nextcloud user was invited to co-sign a Motion.
 	 *
 	 * Returns true when the user's UID appears in the motion's pendingCoSignerUids list.

@@ -5468,7 +5468,19 @@ OC.L10N.register(
         "Eligible voters": "Atkvæðisbærir félagar",
         "Members who could vote when the round opened.": "Félagar sem gátu kosið þegar umferðin hófst.",
         "A proxy you held to vote for another member was revoked": "Umboð sem þú hafðir til að kjósa fyrir annan meðlim hefur verið afturkallað",
-        "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál."
+        "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Tillagan „%1$s“ var send áfram til %2$s",
+        "Motion {object} was forwarded to %1$s": "Tillagan {object} var send áfram til %1$s",
+        "Who may forward a motion": "Hver má senda tillögu áfram",
+        "Comes from": "Kemur frá",
+        "Forwarded to": "Sent áfram til",
+        "This motion has not been forwarded.": "Þessi tillaga hefur ekki verið send áfram.",
+        "Forward motion": "Senda tillögu áfram",
+        "Receiving body": "Móttökustofnun",
+        "Reason for forwarding": "Ástæða fyrir áframsendingu",
+        "Forward": "Senda áfram",
+        "The motion could not be forwarded.": "Ekki tókst að senda tillöguna áfram.",
+        "Forwarding": "Áframsending"
     },
     "nplurals=2; plural=(n != 1);"
 )

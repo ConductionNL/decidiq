@@ -83,9 +83,10 @@ class MotionForwardingService {
 	public function forward(string $motionId, string $targetBodyId, string $actorId, string $justification): array {
 		$appConfig = $this->container->get(IAppConfig::class);
 
-		// Simple check: the actor must exist (enforced in the backend only, never
-		// frontend-only). A full implementation would query governance body
-		// membership against motion_forwarding_roles.
+		// Who may forward is decided before this call, on the backend:
+		// MotionForwardingController::forward() checks the actor's role in the motion's
+		// governance body against `motion_forwarding_roles` (REQ-MFC-003).
+		// Here the actor only has to be a real account.
 		if ($this->userManager->get($actorId) === null) {
 			throw new RuntimeException('The person forwarding the motion was not found.');
 		}
@@ -103,15 +104,14 @@ class MotionForwardingService {
 			forwarded: ['motionId' => $motionId, 'targetBodyId' => $targetBodyId, 'forwardedMotionId' => ($created['id'] ?? $created['uuid'] ?? null)]
 		);
 
-		$this->notifyIfApprovalRequired(
-			appConfig: $appConfig,
-			notice: [
-				'actorId'           => $actorId,
-				'forwardedMotionId' => (string)($created['id'] ?? $created['uuid'] ?? ''),
-				'targetBodyId'      => $targetBodyId,
-				'title'             => (string)($sourceMotionData['title'] ?? ''),
-			]
-		);
+		$notice = [
+			'actorId'           => $actorId,
+			'forwardedMotionId' => (string)($created['id'] ?? $created['uuid'] ?? ''),
+			'targetBodyId'      => $targetBodyId,
+			'title'             => (string)($sourceMotionData['title'] ?? ''),
+		];
+		$this->notifyIfApprovalRequired(appConfig: $appConfig, notice: $notice);
+		(new MotionForwardedActivity(container: $this->container, objectService: $this->objectService))->publish(notice: $notice);
 
 		return $created;
 	}//end forward()
