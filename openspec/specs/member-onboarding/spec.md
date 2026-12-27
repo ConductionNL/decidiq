@@ -10,11 +10,17 @@ A member's onboarding or offboarding record holds a checklist that the secretary
 The secretary SHALL be able to mark each open step done or skipped on the record page, and the record SHALL move to completed once no step is open.
 
 #### Scenario: the last open step is marked done
+
+@e2e exclude the button press calls the step route and the resulting record state is asserted below the UI; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testTheLastOpenStepCompletesTheRecordThroughInExecution: the last open step leaves the record completed) (phpunit)
+
 - GIVEN secretary Anna opens the onboarding of Pieter with one open step
 - WHEN she presses Mark as done on it
 - THEN the step reads Done and the record status reads Completed
 
 #### Scenario: a plain member cannot tick steps
+
+@e2e exclude a refusal of the step route with no screen; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testAPlainMemberGets403AndTheStepIsUnchanged: 403 and nothing saved) (phpunit)
+
 - GIVEN member Kees opens the same record
 - WHEN he sends the step update
 - THEN the answer is 403 and the step is unchanged
@@ -24,11 +30,17 @@ The secretary SHALL be able to mark each open step done or skipped on the record
 Completing the installation step SHALL create the membership; completing the end step of an offboarding SHALL set the membership end date.
 
 #### Scenario: installation creates the membership
+
+@e2e exclude a server-side effect of a step with no screen of its own; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testTheInstallationCreatesTheMembershipFromTheInstallationDate: the membership starts on the installation date) (phpunit)
+
 - GIVEN an onboarding for Pieter in the council as member, installed on 1 October
 - WHEN the installation step is marked done
 - THEN the council's Members widget lists Pieter from 1 October
 
 #### Scenario: offboarding ends it
+
+@e2e exclude a server-side effect of a step with no screen of its own; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testTheEndStepEndDatesTheMembership: the membership gets the end date 2026-12-31) (phpunit)
+
 - GIVEN an offboarding for Pieter with end date 31 December
 - WHEN the end step is marked done
 - THEN his membership has end date 31 December
@@ -54,6 +66,9 @@ The system SHALL define an `OffboardingTraject` schema in the same fragment, ann
 - AND its checklist contains the membership end-date, group/scope revocation, personal-data note, and exit-confirmation steps
 
 #### Scenario: Personal-data step points at the annotations export, not a bespoke one
+
+@e2e exclude the link and the absent route are asserted on the checklist rows and the route file; proven by tests/vitest/onboardingChecklist.spec.js (the personal-data step of an offboarding points at the own-annotations export) (vitest)
+
 - GIVEN an OffboardingTraject's personal-data step
 - WHEN the griffie opens it
 - THEN it links to the member's own-annotations export capability (`document-annotations`)
@@ -85,6 +100,7 @@ The `steps` property on both schemas SHALL be an array of structured step object
 
 #### Scenario: Mandatory step cannot be skipped
 
+@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testRevokingGroupsIsNeverSkippableAndAMandatoryStepNeither: 409, nothing saved) (phpunit)
 
 - GIVEN a step with `verplicht: true`
 - WHEN a user attempts to set its status to `overgeslagen`
@@ -109,6 +125,9 @@ The `OnboardingTraject` schema SHALL record the oath as data, using field names 
 The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be executed by an explicit griffie action, never automatically. Account linkage SHALL reuse the Member Import matching semantics (`admin-settings`): match by email where possible, flag unmatched persons for manual linking or invitation. Group/role provisioning SHALL derive the Nextcloud group set from the traject's `targetBody` + `targetRole` per the configured body-role→group mapping, write memberships via `IGroupManager`, and rely on the `authorization-via-or-rbac` role→scope projection (REQ-RBAC-001) to reconcile OR RBAC scopes from the roster write — the app SHALL NOT write OR scope groups directly. The action SHALL be fail-closed: an unresolved mapping or a failed group write leaves the step not-completed and reports the error; it SHALL never report success it did not verify.
 
 #### Scenario: Provisioning an incoming member
+
+@e2e exclude a server-side group write with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionAddsTheRoleGroupsAndCompletesOnlyThatStep: the mapped groups are added and the step records them in its note and reference) (phpunit)
+
 - GIVEN an OnboardingTraject with ncAccount linked and targetRole `member` on body "Gemeenteraad Delft"
 - WHEN the griffie confirms the groepen-toewijzen step
 - THEN the mapped Nextcloud group memberships for that body/role are created
@@ -116,6 +135,9 @@ The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be execut
 - AND the RBAC scopes follow via the existing role→scope projection
 
 #### Scenario: Failed group write leaves the step open
+
+@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionRefusesAMissingGroupBeforeWritingAny, testProvisionFailsClosedAndUndoesWhenAWriteDoesNotHold: no group assigned, step not patched, the message names the group) (phpunit)
+
 - GIVEN a body-role→group mapping that resolves to a non-existent group
 - WHEN the griffie confirms the provisioning step
 - THEN the step stays not-completed and an error names the unresolved group
@@ -142,6 +164,9 @@ The `introductiepakket` step SHALL deliver a welcome bundle into the member's ow
 The `groepen-intrekken` offboarding step SHALL remove the member's body-role-derived Nextcloud group memberships via `IGroupManager` and end-date the Membership per `person-and-membership` (`endDate` = `eindeDatum`), so that the `authorization-via-or-rbac` projection reconciles the member out of the body's RBAC scopes. The step SHALL verify and report the resulting memberships after execution; the OffboardingTraject SHALL NOT reach `afgerond` while this step is not `afgerond` (it is always `verplicht`). Groups outside the body-role mapping (e.g. personal or unrelated groups) SHALL NOT be touched. The action is griffie-confirmed, never automatic.
 
 #### Scenario: Revocation removes access
+
+@e2e exclude a server-side group write with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testRevokeRemovesTheBodyGroupsEndsTheMembershipAndCompletesTheStep: groups removed, membership end-dated, step completed with the verified state) (phpunit)
+
 - GIVEN a departing member in the mapped groups of "Gemeenteraad Delft" and an active Membership
 - WHEN the griffie confirms the groepen-intrekken step
 - THEN the mapped group memberships are removed and the Membership carries endDate = eindeDatum
