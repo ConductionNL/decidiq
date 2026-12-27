@@ -126,6 +126,7 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 
 
 #### Scenario: Members tab lists active memberships, not Participant rows
+@e2e exclude partly covered by tests/vitest/memberRemoveEndsTheMembership.spec.js 'saves the same membership again with an end date, and keeps what it said' (vitest: "Remove from body" saves the membership with `endDate` set to now and its role, start date, faction and party kept, and deletes nothing) and tests/vitest/membersTabRefreshGolden.spec.js (the list is read from `membership` filtered on the governance body and joined to each person; the current-only filter is applied to the rows, not by an `endDate: null` query parameter, so the spec's wording of the query differs from the code); a render of the tab in a browser is not asserted
 
 - **GIVEN** a `GovernanceBody` with active `Membership` objects (no `endDate`) for several `Person` records
 - **WHEN** the administrator opens the Members tab (`GovernanceBodyMembersTab.vue`)
