@@ -135,6 +135,8 @@ The system SHALL expose `POST /api/voting-rounds/{id}/named-votes` to the chair 
 
 #### Scenario: A correction does not double count
 
+@e2e exclude a server-side write with no screen of its own; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testACorrectionDoesNotDoubleCount: recording the list again with Yilmaz as abstain leaves three votes and Yilmaz's value is abstain) (phpunit)
+
 - GIVEN Yilmaz was recorded as `against`
 - WHEN `griffier1` posts the list again with Yilmaz as `abstain`
 - THEN the round holds one vote for Yilmaz, with value `abstain`
@@ -193,6 +195,8 @@ Closing a `roll-call` round SHALL compute `votesFor`, `votesAgainst`, `votesAbst
 Closing a `show-of-hands` round SHALL keep the `votesFor`, `votesAgainst` and `votesAbstain` saved through the tally endpoint and SHALL compute the result from them. It MUST NOT replace them with a count of `vote` objects, which a show-of-hands round does not have.
 
 #### Scenario: Totals survive the close
+
+@e2e exclude a server-side tally with no screen of its own; proven by tests/Unit/Service/VotingRoundShowOfHandsCloseTest.php (testTotalsSurviveTheClose: 14 for, 9 against and 2 abstain are kept and the result is adopted, not invalid) (phpunit)
 
 - GIVEN a show-of-hands round where `chair1` saved 14 for, 9 against and 2 abstain
 - WHEN `chair1` closes the round
