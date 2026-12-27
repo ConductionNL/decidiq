@@ -644,6 +644,27 @@ class RegisterJsonTest extends TestCase {
 	}//end testDecisionSupertypeSchema()
 
 	/**
+	 * Scenario "Create a standalone decision outside a meeting": a decision
+	 * starts as a draft, references its governance body and needs no meeting or
+	 * agenda item.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function testStandaloneDecisionNeedsNoMeetingOrAgendaItem(): void {
+		$schema = $this->schemas['Decision'];
+
+		self::assertSame(expected: 'draft', actual: $schema['properties']['lifecycle']['default']);
+		self::assertSame(expected: 'governance-body', actual: $schema['properties']['governanceBody']['$ref']);
+		foreach ($schema['required'] as $field) {
+			self::assertStringNotContainsStringIgnoringCase(needle: 'meeting', haystack: $field);
+			self::assertStringNotContainsStringIgnoringCase(needle: 'agenda', haystack: $field);
+		}
+
+	}//end testStandaloneDecisionNeedsNoMeetingOrAgendaItem()
+
+	/**
 	 * Scenario "Fail to create a decision without a title": the Decision schema
 	 * requires a non-empty string title, so OpenRegister refuses an untitled
 	 * decision and creates no object.
