@@ -153,18 +153,24 @@ mapping exists, and pass the result to `t('decidiq', …)`. The navigation
 structure SHALL NOT branch per mode — only the displayed label SHALL change.
 
 #### Scenario: Bodies item relabels by mode
+@e2e exclude a label lookup in a static map, not a page; proven by tests/vitest/modeLabels.spec.js (relabels the Bodies entry by mode) (vitest)
+
 - GIVEN `organisatie_modus` is `gov`
 - WHEN the navigation renders the Bodies item
-- THEN its label resolves to "Fracties & Organen"
+- THEN its label stays "Bodies" (one concept, one label: REQ-CTM-010)
 - AND WHEN `organisatie_modus` is `corp` THEN the same item's label resolves to "Board"
 - AND WHEN `organisatie_modus` is `ops` THEN the same item's label resolves to "Teams"
 
 #### Scenario: Unmapped label falls back to canonical
+@e2e exclude a label lookup in a static map, not a page; proven by tests/vitest/modeLabels.spec.js (falls back to the canonical label when the mode has no row for it) (vitest)
+
 - GIVEN a menu item whose canonical label has no entry in the active mode's map
 - WHEN the navigation renders that item
 - THEN the canonical label is passed to `t('decidiq', …)` unchanged
 
 #### Scenario: Default mode keeps governance labels
+@e2e exclude a label lookup in a static map, not a page; proven by tests/vitest/modeLabels.spec.js (defaults to the governance mode, which rewords nothing) (vitest)
+
 - GIVEN no `organisatie_modus` is configured
 - WHEN the navigation renders
 - THEN the default mode `gov` applies and existing Dutch governance labels are shown

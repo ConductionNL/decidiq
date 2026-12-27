@@ -34,10 +34,7 @@ final class StepDownScheduleDocumentTest extends TestCase {
 	public function testHeaderCarriesBodyPeriodAndDates(): void {
 		$html = (new StepDownScheduleDocument())->html(
 			l10n: $this->l10n(),
-			bodyName: 'Board <A&B>',
-			window: 'this-term',
-			published: new DateTimeImmutable('2026-12-19'),
-			depublished: new DateTimeImmutable('2027-06-30'),
+			heading: ['bodyName' => 'Board <A&B>', 'window' => 'this-term', 'published' => new DateTimeImmutable('2026-12-19'), 'depublished' => new DateTimeImmutable('2027-06-30')],
 			lines: []
 		);
 
@@ -58,10 +55,7 @@ final class StepDownScheduleDocumentTest extends TestCase {
 	public function testNoDepublicationAndUnknownWindow(): void {
 		$html = (new StepDownScheduleDocument())->html(
 			l10n: $this->l10n(),
-			bodyName: 'Council',
-			window: 'custom-range',
-			published: new DateTimeImmutable('2026-01-02'),
-			depublished: null,
+			heading: ['bodyName' => 'Council', 'window' => 'custom-range', 'published' => new DateTimeImmutable('2026-01-02'), 'depublished' => null],
 			lines: []
 		);
 
@@ -82,10 +76,7 @@ final class StepDownScheduleDocumentTest extends TestCase {
 		];
 		$html = (new StepDownScheduleDocument())->html(
 			l10n: $this->l10n(),
-			bodyName: 'Board',
-			window: 'next-12-months',
-			published: new DateTimeImmutable('2026-12-19'),
-			depublished: null,
+			heading: ['bodyName' => 'Board', 'window' => 'next-12-months', 'published' => new DateTimeImmutable('2026-12-19'), 'depublished' => null],
 			lines: $lines
 		);
 

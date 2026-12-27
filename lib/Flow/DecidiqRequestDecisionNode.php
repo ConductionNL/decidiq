@@ -215,7 +215,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw $this->suspension(config: $config);
 		}
 
-		return $this->onReEntry(items: $items, config: $config, context: $context, resume: $resume, ref: $ref);
+		return $this->onReEntry(call: $call, resume: $resume, ref: $ref);
 	}//end execute()
 
 	/**
@@ -225,11 +225,9 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * WITHDRAWN, GONE and REFUSED fail, because no number of heartbeats changes
 	 * any of them.
 	 *
-	 * @param array $items The input items
-	 * @param array $config The step configuration
-	 * @param array $context Run-level metadata
+	 * @param FlowNodeCall        $call   The node call: input items, step configuration and run-level metadata
 	 * @param FlowNodeResumeState $resume This node's resume slot
-	 * @param string $ref The decision this node raised
+	 * @param string              $ref    The decision this node raised
 	 *
 	 * @return array The items, each carrying the outcome
 	 *
@@ -238,7 +236,10 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
-	private function onReEntry(array $items, array $config, array $context, FlowNodeResumeState $resume, string $ref): array {
+	private function onReEntry(FlowNodeCall $call, FlowNodeResumeState $resume, string $ref): array {
+		$items   = $call->items;
+		$config  = $call->config;
+		$context = $call->context;
 		$actor = $this->actorFor(context: $context, resume: $resume);
 		if ($actor === '') {
 			$this->logger->warning(
