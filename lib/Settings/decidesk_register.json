@@ -977,7 +977,10 @@
           "chair": {
             "title": "Chair",
             "type": "string",
-            "description": "UUID of the Participant who chairs this meeting. Resolved to the Participant record in MCP and minutes generation; the chair field on the Participant (role=chair) applies to the governance body broadly, while this field overrides the chair for this specific meeting.",
+            "format": "uuid",
+            "$ref": "participant",
+            "nullable": true,
+            "description": "The Participant who chairs this meeting, picked from the participants. Resolved to the Participant record in MCP and minutes generation; the chair field on the Participant (role=chair) applies to the governance body broadly, while this field overrides the chair for this specific meeting.",
             "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
           },
           "isPublic": {
@@ -1484,6 +1487,12 @@
             "description": "Count of abstentions",
             "example": 2
           },
+          "eligibleVoters": {
+            "title": "Eligible voters",
+            "type": "integer",
+            "description": "Members who could vote when the round opened.",
+            "example": 40
+          },
           "votingDeadline": {
             "title": "Voting deadline",
             "type": "string",
@@ -1502,6 +1511,7 @@
             "description": "Majority rule applied when tallying this round (mirrors Resolution.voteThreshold). Default simple-majority.",
             "enum": [
               "simple-majority",
+              "absolute-majority",
               "qualified-majority-two-thirds",
               "qualified-majority-three-quarters",
               "unanimous"
@@ -2295,6 +2305,7 @@
             "description": "Revealed when decisionType=resolution. Majority rule applied when tallying (folded from the retired Resolution schema). Required for a resolution decision (enforced in the form).",
             "enum": [
               "simple-majority",
+              "absolute-majority",
               "qualified-majority-two-thirds",
               "qualified-majority-three-quarters",
               "unanimous"

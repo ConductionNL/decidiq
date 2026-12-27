@@ -22,11 +22,13 @@ The app SHALL enforce that only the chair or secretary can advance a Motion's li
 - **AND** the move succeeds for a chair who holds no OpenRegister update right on Decision: the controller authorises it, the save does not depend on RBAC
 
 #### Scenario: Proposer withdraws their motion before voting
+@e2e exclude the steps a caller is offered are a function of the stage, proven by tests/Unit/Service/MotionStagesTest.php (testTheSubmitterMayOnlyWithdraw: in deliberating the submitter's only step is withdrawn; testTheSubmitterWithdrawsHerMotion: the withdraw goes through the guarded transition without a chair role) (phpunit); the button label and the Stage widget text need the motion page on a provisioned instance
 - **GIVEN** a Motion with `lifecycle: "deliberating"` and the current user is the proposer (the member who submitted it)
 - **WHEN** the proposer clicks "Withdraw motion" ("Motie intrekken"), the only step offered to her
 - **THEN** the Motion `lifecycle` is updated to `withdrawn`, the Stage widget reads "Withdrawn" and offers no further step
 
 #### Scenario: Proposer cannot withdraw after voting starts
+@e2e exclude the steps a caller is offered are a function of the stage, proven by tests/Unit/Service/MotionStagesTest.php (testTheSubmitterMayOnlyWithdraw: in voting and decided the submitter is offered no step; testNoOtherStepForTheSubmitterAndNoWithdrawForOthers: a step the caller is not offered is refused with 403) (phpunit); no test sends a direct withdraw for a motion in voting, and the chair keeping Withdraw in voting is covered by testTheChairGetsEveryStepWithBothResults
 - **GIVEN** a Motion with `lifecycle: "voting"`
 - **WHEN** the proposer opens the motion page
 - **THEN** no "Withdraw motion" button is offered to her, a direct withdraw request is refused, and the Stage widget still reads "Being voted on" (the chair or secretary keeps Withdraw)

@@ -35,11 +35,17 @@ Every annotation SHALL have `visibility` ∈ {`private`, `faction`, `body`}, def
 
 #### Scenario: Private annotation invisible to a colleague
 
+@e2e exclude the read rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testAuthorReadsPrivateOthersDoNot: the author reads a private note and a colleague does not), which AnnotationService applies to every list answer (phpunit)
+
+
 - GIVEN raadslid A saved a private sticky note on a meeting document
 - WHEN raadslid B of the same body opens the annotation view or queries the annotation list endpoint for that document (including with manipulated query parameters)
 - THEN A's private annotation is not present in any response returned to B
 
 #### Scenario: Faction-shared annotation visible to faction members only
+
+@e2e exclude the read rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testFactionNoteReachesSharedFactionOnly: a faction colleague reads it, a non-member does not) (phpunit)
+
 
 - GIVEN raadslid A of fractie "Groen Perspectief" shares a highlight with `visibility: faction`
 - WHEN faction colleague B and non-faction member C each open the same document's annotation view
@@ -48,11 +54,17 @@ Every annotation SHALL have `visibility` ∈ {`private`, `faction`, `body`}, def
 
 #### Scenario: Body-shared annotation visible to the whole body
 
+@e2e exclude the read rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testBodyNoteReachesParticipantsAndCaches: a participant of the meeting reads it, a non-participant does not) (phpunit)
+
+
 - GIVEN a secretary shares a sticky note with `visibility: body` on a document of a gemeenteraad meeting
 - WHEN any active participant of that gemeenteraad opens the document's annotation view
 - THEN the note is visible and attributed to the secretary
 
 #### Scenario: Non-author cannot modify a shared annotation
+
+@e2e exclude the write rule has no screen of its own; proven by tests/Unit/Service/AnnotationVisibilityServiceTest.php (testAssertAuthor refuses anyone but the author) and tests/Unit/Service/AnnotationServiceTest.php (testUpdateByANonAuthorIsRefused: nothing is saved) (phpunit); the 403 itself is the controller's mapping of the refusal
+
 
 - GIVEN a body-shared annotation authored by A
 - WHEN user B attempts to update or delete it

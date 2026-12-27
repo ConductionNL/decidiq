@@ -36,27 +36,17 @@ final class StepDownScheduleDocument {
 	/**
 	 * Render the document.
 	 *
-	 * @param IL10N                            $l10n        The reader's language.
-	 * @param string                           $bodyName    The body.
-	 * @param string                           $window      The window shown.
-	 * @param DateTimeImmutable                $published   Publication date.
-	 * @param DateTimeImmutable|null           $depublished Depublication date, or null.
-	 * @param array<int, array<string, mixed>> $lines       The schedule lines, in order.
+	 * @param IL10N                            $l10n    The reader's language.
+	 * @param array<string, mixed>             $heading The `bodyName`, `window`, `published` date and `depublished` date or null.
+	 * @param array<int, array<string, mixed>> $lines   The schedule lines, in order.
 	 *
 	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 	 *
 	 * @return string
 	 */
-	public function html(
-		IL10N $l10n,
-		string $bodyName,
-		string $window,
-		DateTimeImmutable $published,
-		?DateTimeImmutable $depublished,
-		array $lines,
-	): string {
-		$facts = $this->facts(l10n: $l10n, window: $window, published: $published, depublished: $depublished);
-		$html  = $this->header(l10n: $l10n, bodyName: $bodyName, facts: $facts);
+	public function html(IL10N $l10n, array $heading, array $lines): string {
+		$facts = $this->facts(l10n: $l10n, heading: $heading);
+		$html  = $this->header(l10n: $l10n, bodyName: $heading['bodyName'], facts: $facts);
 		if ($lines === []) {
 			return $html . '<p>' . $this->escape(text: $l10n->t('No terms end in this period.')) . '</p></body></html>';
 		}
@@ -67,16 +57,15 @@ final class StepDownScheduleDocument {
 	/**
 	 * The dated facts under the heading: period, publication and, when set, depublication date.
 	 *
-	 * @param IL10N                  $l10n        The reader's language.
-	 * @param string                 $window      The window shown.
-	 * @param DateTimeImmutable      $published   Publication date.
-	 * @param DateTimeImmutable|null $depublished Depublication date, or null.
+	 * @param IL10N                $l10n    The reader's language.
+	 * @param array<string, mixed> $heading The heading data given to html(): window, published, depublished.
 	 *
 	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 	 *
 	 * @return array<int, array{0: string, 1: string}>
 	 */
-	private function facts(IL10N $l10n, string $window, DateTimeImmutable $published, ?DateTimeImmutable $depublished): array {
+	private function facts(IL10N $l10n, array $heading): array {
+		['window' => $window, 'published' => $published, 'depublished' => $depublished] = $heading;
 		$windows = [
 			'next-12-months' => $l10n->t('Next 12 months'),
 			'this-term'      => $l10n->t('This term'),

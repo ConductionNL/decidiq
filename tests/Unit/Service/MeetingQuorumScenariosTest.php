@@ -109,4 +109,29 @@ class MeetingQuorumScenariosTest extends TestCase {
 		self::assertFalse(self::met(present: 18, proxy: 0));
 
 	}//end testProxiesCountTowardTheQuorum()
+	/**
+	 * Scenario: REQ-MQR-001-S3 — Percentage quorum met. 55 of 100 present under "percentage:50".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-quorum/spec.md#requirement-req-mqr-001-quorum-calculation-methods
+	 */
+	public function testFiftyFivePresentOfAHundredMeetAPercentageQuorumOfFifty(): void {
+		$rows = [];
+		for ($i = 0; $i < 100; $i++) {
+			$rows[] = ['id' => 'p-' . $i, 'attendanceStatus' => ($i < 55) ? 'present' : 'absent'];
+		}
+
+		$quorum = new BodyQuorum();
+		self::assertTrue($quorum->isMet(meeting: [], body: ['quorumRule' => 'percentage:50'], participants: $rows));
+
+		$rows[54]['attendanceStatus'] = 'absent';
+		$rows[53]['attendanceStatus'] = 'absent';
+		$rows[52]['attendanceStatus'] = 'absent';
+		$rows[51]['attendanceStatus'] = 'absent';
+		$rows[50]['attendanceStatus'] = 'absent';
+		$rows[49]['attendanceStatus'] = 'absent';
+		self::assertFalse($quorum->isMet(meeting: [], body: ['quorumRule' => 'percentage:50'], participants: $rows));
+
+	}//end testFiftyFivePresentOfAHundredMeetAPercentageQuorumOfFifty()
 }//end class

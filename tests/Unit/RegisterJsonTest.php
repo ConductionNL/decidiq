@@ -675,6 +675,24 @@ class RegisterJsonTest extends TestCase {
 	}//end testEveryDecisionTypeHasASeedAndTheAmendmentLinksToItsMotion()
 
 	/**
+	 * Scenario "Fail to create a decision without a title": the Decision schema
+	 * requires a non-empty string title, so OpenRegister refuses an untitled
+	 * decision and creates no object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function testDecisionWithoutTitleIsRefusedBySchema(): void {
+		$schema = $this->schemas['Decision'];
+
+		self::assertContains(needle: 'title', haystack: $schema['required']);
+		self::assertSame(expected: 'string', actual: $schema['properties']['title']['type']);
+		self::assertNotEmpty(actual: $schema['properties']['title']['description'] ?? '');
+
+	}//end testDecisionWithoutTitleIsRefusedBySchema()
+
+	/**
 	 * Test VotingRound has votingMethod enum and isSecret boolean.
 	 *
 	 * @return void
@@ -1027,7 +1045,7 @@ class RegisterJsonTest extends TestCase {
 	 */
 	public function testRelationsAreConfigured(): void {
 		$expectedRelations = [
-			'Meeting' => ['governanceBody'],
+			'Meeting' => ['governanceBody', 'chair'],
 			'Participant' => ['governanceBody'],
 			'AgendaItem' => ['meeting'],
 			'VotingRound' => ['decisionStage'],
@@ -1497,7 +1515,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
+	 * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
 	 */
 	public function testAVotingRoundCanBeHeldInWriting(): void {
 		$json = file_get_contents(filename: __DIR__ . '/../../lib/Settings/register.d/132-written-resolution.json');
@@ -1536,7 +1554,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
+	 * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
 	 */
 	public function testTheCompanyBoardSetHoldsAWrittenResolution(): void {
 		$json = file_get_contents(filename: __DIR__ . '/../../lib/Settings/profiles/corporate.json');

@@ -262,10 +262,7 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 							alreadyResolved: ['askingBody', 'audienceBody'],
 							payload: $this->mapAsk(
 								objectService: $objectService,
-								source: $source,
-								mapping: $mapping,
-								origin: $origin,
-								sourceSlug: $schema
+								row: ['source' => $source, 'mapping' => $mapping, 'origin' => $origin, 'sourceSlug' => $schema]
 							),
 						),
 						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET))
@@ -411,22 +408,17 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 	 * Map one ask onto the generic consultation shape.
 	 *
 	 * @param object              $objectService The OR ObjectService.
-	 * @param array<string,mixed> $source        The legacy row.
-	 * @param array<string,mixed> $mapping       The source's mapping entry.
-	 * @param string              $origin        The source identifier.
-	 * @param string              $sourceSlug    The schema this row came from,
-	 *                                           which decides whose lifecycle
-	 *                                           vocabulary to translate.
+	 * @param array<string,mixed> $row           The `source` (legacy row), its `mapping` entry, the `origin` identifier and the
+	 *                                           `sourceSlug` (the schema it came from, which decides whose lifecycle
+	 *                                           vocabulary to translate).
 	 *
 	 * @return array<string,mixed> The generic payload.
 	 */
-	private function mapAsk(
-		object $objectService,
-		array $source,
-		array $mapping,
-		string $origin,
-		string $sourceSlug
-	): array {
+	private function mapAsk(object $objectService, array $row): array {
+		$source     = $row['source'];
+		$mapping    = $row['mapping'];
+		$origin     = $row['origin'];
+		$sourceSlug = $row['sourceSlug'];
 		$payload = [
 			'subject' => (string)($source[(string)$mapping['subject']] ?? 'Untitled'),
 			'lifecycle' => 'draft',
