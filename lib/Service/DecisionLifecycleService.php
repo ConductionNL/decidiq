@@ -760,45 +760,13 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 */
 	public function applyPostTransitionEffects(DecisionTransitionRun $run, array $decision): void {
 		$decisionId = $run->decisionId;
-		$newState = $run->newState();
+		$newState   = $run->newState();
 
-		// Enacting generates the formal resolution record (resolution-minutes
-		// spec): the lifecycle write persisted already, so a resolution failure
-		// is logged loudly but does not roll the transition back.
 		if ($newState === 'enacted') {
-			$this->effects->generateResolutionRecord(decision: $decision, decisionId: $decisionId);
-
-			// Appointment adoption materializes Membership records
-			// (decision-management, appointment-decision-type-membership): the
-			// enact-time pairing gate above already guarantees an unambiguous
-			// targetPosts/candidates pairing, so this never has to guess.
-			if ((string)($decision['decisionType'] ?? '') === 'appointment'
-				&& (string)($decision['outcome'] ?? '') === 'adopted'
-			) {
-				$this->appointments->materialize(decision: $decision, decisionId: $decisionId);
-			}
+			$this->applyEnactEffects(decision: $decision, decisionId: $decisionId);
 		}
 
-		// Hash-chained immutable audit entry for the transition (WBTR).
-		$audit = $this->auditLogService->append(
-			actor: ($run->currentUserId ?? 'system'),
-			action: 'decision-transition',
-			objectUids: [$decisionId],
-			payload: [
-				'transition' => $run->action,
-				'from' => $run->currentLifecycle(),
-				'to' => $newState,
-				'comment' => $run->comment,
-			]
-		);
-		if ($audit['success'] === false) {
-			// The transition itself persisted (and OR's own object audit trail
-			// recorded the change); surface the chain failure loudly.
-			$this->logger->error(
-				'Decidiq: decision transition persisted but audit chain append failed',
-				['id' => $decisionId, 'action' => $run->action, 'message' => $audit['message']]
-			);
-		}
+		$this->appendTransitionAudit(run: $run);
 
 		$this->logger->info(
 			'Decidiq: decision lifecycle transitioned',
@@ -813,6 +781,73 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		$this->effects->emitConclusionIfDelegated(run: $run, decision: $decision);
 
 	}//end applyPostTransitionEffects()
+
+	/**
+	 * What enacting a decision sets in motion: its resolution record and, for an adopted appointment, its memberships.
+	 *
+	 * The lifecycle write persisted already, so a resolution failure is logged
+	 * loudly but does not roll the transition back.
+	 *
+	 * @param array<string, mixed> $decision   The decision as transitioned.
+	 * @param string               $decisionId The decision UUID.
+	 *
+	 * @return void
+	 */
+	private function applyEnactEffects(array $decision, string $decisionId): void {
+		// Enacting generates the formal resolution record (resolution-minutes spec).
+		$this->effects->generateResolutionRecord(decision: $decision, decisionId: $decisionId);
+
+		// Appointment adoption materializes Membership records
+		// (decision-management, appointment-decision-type-membership): the
+		// enact-time pairing gate already guarantees an unambiguous
+		// targetPosts/candidates pairing, so this never has to guess.
+		if ((string)($decision['decisionType'] ?? '') === 'appointment'
+			&& (string)($decision['outcome'] ?? '') === 'adopted'
+		) {
+			$this->appointments->materialize(decision: $decision, decisionId: $decisionId);
+		}
+	}//end applyEnactEffects()
+
+	/**
+	 * Append the hash-chained immutable audit entry for the transition (WBTR).
+	 *
+	 * The transition itself persisted (and OR's own object audit trail recorded
+	 * the change); a chain failure is surfaced loudly, never rolled back.
+	 *
+	 * @param DecisionTransitionRun $run The transition.
+	 *
+	 * @return void
+	 */
+	private function appendTransitionAudit(DecisionTransitionRun $run): void {
+		$audit = $this->auditLogService->append(
+			actor: ($run->currentUserId ?? 'system'),
+			action: 'decision-transition',
+			objectUids: [$run->decisionId],
+			payload: $this->auditPayload(run: $run)
+		);
+		if ($audit['success'] === false) {
+			$this->logger->error(
+				'Decidiq: decision transition persisted but audit chain append failed',
+				['id' => $run->decisionId, 'action' => $run->action, 'message' => $audit['message']]
+			);
+		}
+	}//end appendTransitionAudit()
+
+	/**
+	 * The audit entry's payload: what was asked, from where, to where, and why.
+	 *
+	 * @param DecisionTransitionRun $run The transition.
+	 *
+	 * @return array<string, string>
+	 */
+	private function auditPayload(DecisionTransitionRun $run): array {
+		return [
+			'transition' => $run->action,
+			'from' => $run->currentLifecycle(),
+			'to' => $run->newState(),
+			'comment' => $run->comment,
+		];
+	}//end auditPayload()
 
 	/**
 	 * Resolve the process-template policy override for a decision (process-configuration).
