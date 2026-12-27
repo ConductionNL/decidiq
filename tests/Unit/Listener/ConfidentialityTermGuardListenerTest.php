@@ -69,6 +69,8 @@ class ConfidentialityTermGuardListenerTest extends TestCase {
 	 * A lift-by date before the imposed day is refused on create, naming both dates.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-an-end-date-before-the-start
 	 */
 	public function testALiftByBeforeTheImposedDayIsRefusedNamingBothDates(): void {
 		$event = new ObjectCreatingEvent($this->entity(self::RESTRICTION + ['liftBy' => '2026-09-01']));
@@ -86,6 +88,8 @@ class ConfidentialityTermGuardListenerTest extends TestCase {
 	 * The same holds on an update that moves the date back.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-an-end-date-before-the-start
 	 */
 	public function testMovingTheLiftByBeforeTheImposedDayOnUpdateIsRefused(): void {
 		$old   = $this->entity(self::RESTRICTION + ['liftBy' => '2027-07-01']);
