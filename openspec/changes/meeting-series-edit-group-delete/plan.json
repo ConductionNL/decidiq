@@ -1,0 +1,31 @@
+{
+  "change": "meeting-series-edit-group-delete",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3307,
+  "feature_branch": "feature/3307/meeting-series-edit-group-delete",
+  "created": "2026-12-27",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Regenerate future instances when the series pattern changes",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Group meetings by series with instance counts",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Cancel a whole series",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Tests and @e2e links for REQ-MSR-003, 004 and 005",
+      "status": "in_progress"
+    }
+  ]
+}

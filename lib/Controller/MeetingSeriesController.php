@@ -1,0 +1,183 @@
+<?php
+
+/**
+ * Decidiq Meeting Series Controller
+ *
+ * Changes the pattern of a meeting series, cancels a whole series, and lists
+ * meetings grouped by series (meeting-series REQ-MSR-003, -004, -005).
+ * Generating a series stays on MeetingController::createSeries.
+ *
+ * Access control: every action needs a signed-in user; reads and writes go
+ * through OpenRegister's ObjectService, which applies its RBAC. Changing the
+ * pattern and cancelling the series also need the chair or secretary of the
+ * meeting named in the route, the same gate as the meeting's stage buttons.
+ *
+ * @category Controller
+ * @package  OCA\Decidiq\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md
+ */
+
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
+// SPDX-License-Identifier: EUPL-1.2
+declare(strict_types=1);
+
+namespace OCA\Decidiq\Controller;
+
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\MeetingRoleGateInterface;
+use OCA\Decidiq\Service\MeetingSeriesMaintenance;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
+use OCP\IRequest;
+use OCP\IUserSession;
+
+/**
+ * Series-wide actions on meetings.
+ *
+ * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md
+ */
+class MeetingSeriesController extends Controller {
+	/**
+	 * Constructor.
+	 *
+	 * @param IRequest                 $request     The request.
+	 * @param MeetingSeriesMaintenance $maintenance Regenerates, groups and cancels series.
+	 * @param IUserSession             $userSession The signed-in user.
+	 * @param MeetingRoleGateInterface $roleGate    Chair/secretary authorization (NC-admin fallback).
+	 * @param IL10N|null               $l10n        Translator for refusals.
+	 */
+	public function __construct(
+		IRequest $request,
+		private readonly MeetingSeriesMaintenance $maintenance,
+		private readonly IUserSession $userSession,
+		private readonly MeetingRoleGateInterface $roleGate,
+		private readonly ?IL10N $l10n=null,
+	) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+	}//end __construct()
+
+	/**
+	 * Change the series pattern of a template meeting.
+	 *
+	 * Expects JSON body: { "pattern": { "frequency": "daily|weekly|monthly",
+	 * "interval": 1, "until": "YYYY-MM-DD", "exceptions": ["YYYY-MM-DD"] } }
+	 *
+	 * @param string $id UUID of the template meeting
+	 *
+	 * @return JSONResponse 200 with the counts; 401, 403, or 422 on a bad pattern or a meeting outside a series
+	 *
+	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-003-edit-the-series-template
+	 */
+	#[NoAdminRequired]
+	public function update(string $id): JSONResponse {
+		$denied = $this->deniedFor(meetingId: $id);
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		$pattern = $this->request->getParam('pattern', null);
+		if (is_array($pattern) === false || count($pattern) === 0) {
+			return new JSONResponse(['message' => "Missing required parameter 'pattern'."], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		return $this->answer(result: $this->maintenance->changePattern(meetingId: $id, pattern: $pattern, actor: $this->uid()));
+	}//end update()
+
+	/**
+	 * Cancel the whole series the meeting belongs to.
+	 *
+	 * @param string $id UUID of a meeting of the series
+	 *
+	 * @return JSONResponse 200 with the counts; 401, 403, or 422 for a meeting outside a series or a cancel that failed
+	 *
+	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-005-delete-a-meeting-series
+	 */
+	#[NoAdminRequired]
+	public function destroy(string $id): JSONResponse {
+		$denied = $this->deniedFor(meetingId: $id);
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		return $this->answer(result: $this->maintenance->cancelSeries(meetingId: $id, actor: $this->uid()));
+	}//end destroy()
+
+	/**
+	 * The meetings the caller can read, grouped by series.
+	 *
+	 * @return JSONResponse 200 with `{ results: [{ series, count, meetings }] }`; 401 without a user
+	 *
+	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-004-list-meetings-grouped-by-series
+	 */
+	#[NoAdminRequired]
+	public function index(): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		return new JSONResponse(['results' => $this->maintenance->groupBySeries()]);
+	}//end index()
+
+	/**
+	 * The refusal for a caller who may not change this meeting's series, or null.
+	 *
+	 * @param string $meetingId The meeting.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function deniedFor(string $meetingId): ?JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->roleGate->isChairOrSecretary(meetingId: $meetingId, userId: $this->uid()) === false) {
+			$message = ($this->l10n?->t('Only the chair or the secretary of this meeting can take the next step.') ?? '');
+			if ($message === '') {
+				$message = 'Only the chair or the secretary of this meeting can take the next step.';
+			}
+
+			return new JSONResponse(
+				['message' => $message],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return null;
+	}//end deniedFor()
+
+	/**
+	 * A service result as a response: 200 on success, 422 otherwise.
+	 *
+	 * @param array<string, mixed> $result The service result.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answer(array $result): JSONResponse {
+		if ($result['success'] === true) {
+			return new JSONResponse($result);
+		}
+
+		return new JSONResponse($result, Http::STATUS_UNPROCESSABLE_ENTITY);
+	}//end answer()
+
+	/**
+	 * The signed-in user's id ('' when none).
+	 *
+	 * @return string
+	 */
+	private function uid(): string {
+		return (string)$this->userSession->getUser()?->getUID();
+	}//end uid()
+}//end class
