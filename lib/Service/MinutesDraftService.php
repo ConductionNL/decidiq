@@ -121,36 +121,11 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	 */
 	#[Override]
 	public function generate(string $transcriptId): array {
-		if ($this->isProviderAvailable() === false) {
-			throw new DomainException('No TaskProcessing/AI provider is available on this instance.', 503);
-		}
-
-		$transcript = $this->fetchObject(id: $transcriptId, schema: 'transcript');
-		if ($transcript === null) {
-			throw new MissingObjectException(message: 'Transcript not found.');
-		}
-
-		$meetingId = $this->resolveMeetingId(transcript: $transcript);
-		$segments = ($transcript['segments'] ?? []);
-		if (is_array($segments) === false) {
-			$segments = [];
-		}
-
-		[$agendaItems, $votingRounds, $decisions] = $this->meetingRecords(meetingId: $meetingId);
+		$transcript = $this->draftableTranscript(transcriptId: $transcriptId);
 
 		$provenance = DraftProvenance::now(providerId: $this->preferredProviderId())->toArray();
-		$sections = $this->buildSections(
-			agendaItems: $agendaItems,
-			run: new MinutesDraftRun(
-				segments: $segments,
-				outcomes: new MinutesOutcomes(votingRounds: $votingRounds, decisions: $decisions),
-				provenance: new DraftProvenance(providerId: $provenance['providerId'], generatedAt: $provenance['generatedAt']),
-				runner: fn (string $prompt): string => $this->runPrompt(prompt: $prompt)
-			)
-		);
-
-		$draft = [
-			'sections' => $sections,
+		$draft      = [
+			'sections' => $this->draftSections(transcript: $transcript, provenance: $provenance),
 			'provenance' => $provenance,
 		];
 
@@ -160,6 +135,69 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 
 		return $draft;
 	}//end generate()
+
+	/**
+	 * The transcript to draft from, refused when no provider is available or the transcript does not exist.
+	 *
+	 * @param string $transcriptId The transcript UUID
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws DomainException        When no TaskProcessing/AI provider is available
+	 * @throws MissingObjectException When the transcript was not found
+	 */
+	private function draftableTranscript(string $transcriptId): array {
+		if ($this->isProviderAvailable() === false) {
+			throw new DomainException('No TaskProcessing/AI provider is available on this instance.', 503);
+		}
+
+		$transcript = $this->fetchObject(id: $transcriptId, schema: 'transcript');
+		if ($transcript === null) {
+			throw new MissingObjectException(message: 'Transcript not found.');
+		}
+
+		return $transcript;
+	}//end draftableTranscript()
+
+	/**
+	 * The minutes sections drafted for the transcript's meeting, one per agenda item.
+	 *
+	 * @param array<string, mixed>  $transcript The transcript
+	 * @param array<string, string> $provenance The draft's provider and time
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function draftSections(array $transcript, array $provenance): array {
+		$segments = $this->segmentsOf(transcript: $transcript);
+
+		[$agendaItems, $votingRounds, $decisions] = $this->meetingRecords(meetingId: $this->resolveMeetingId(transcript: $transcript));
+
+		return $this->buildSections(
+			agendaItems: $agendaItems,
+			run: new MinutesDraftRun(
+				segments: $segments,
+				outcomes: new MinutesOutcomes(votingRounds: $votingRounds, decisions: $decisions),
+				provenance: new DraftProvenance(providerId: $provenance['providerId'], generatedAt: $provenance['generatedAt']),
+				runner: fn (string $prompt): string => $this->runPrompt(prompt: $prompt)
+			)
+		);
+	}//end draftSections()
+
+	/**
+	 * The transcript's segments, or none when it holds anything but a list.
+	 *
+	 * @param array<string, mixed> $transcript The transcript
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function segmentsOf(array $transcript): array {
+		$segments = ($transcript['segments'] ?? []);
+		if (is_array($segments) === false) {
+			return [];
+		}
+
+		return $segments;
+	}//end segmentsOf()
 
 	/**
 	 * The meeting's agenda items, voting rounds and decisions; three empty
