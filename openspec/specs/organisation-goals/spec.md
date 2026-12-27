@@ -147,6 +147,8 @@ The system MUST declare a Goals index page and a Goals detail page via a `manife
 - WHEN the app loads
 - THEN a Goals index page and Goals detail page are available at their declared routes, rendered entirely by existing generic manifest-driven components
 
+@e2e exclude manifest configuration; proven by tests/vitest/goalsPagesAreGenericManifestPages.spec.js (the Goals index and detail pages are generic manifest page types with no custom component) (vitest)
+
 #### Scenario: Menu placement is a documented handoff, not a file edit
 - GIVEN the concurrent `ia-six-clusters` change owns the "Tasks & Commitments" cluster nav layout
 - WHEN this change's manifest fragment declares its menu entry
