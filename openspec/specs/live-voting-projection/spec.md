@@ -78,3 +78,18 @@ The app SHALL display a "Projectielink kopiëren" button in `VotingRoundPanel.vu
 - **GIVEN** an open VotingRound and the chair is viewing `VotingRoundPanel.vue`
 - **WHEN** the chair clicks "Projectielink kopiëren"
 - **THEN** the URL `/apps/decidiq/projection/{votingRoundId}` is written to the system clipboard and a transient "Link gekopieerd" toast notification appears
+
+### Requirement: REQ-LVP-005 The chair shows an open round on the projector page
+The app SHALL offer the chair or secretary a "Show on projector" button in `VotingRoundPanel.vue` while a round is open, backed by `POST /api/voting-rounds/{id}/projection`, which marks the round `projectionPublished`. Until then the public-state endpoint answers 404 for the round. A secret ballot SHALL never be shown, and the endpoint SHALL refuse a caller who is not chair or secretary of the round's meeting.
+
+#### Scenario: Chair shows an open round on the projector
+- @e2e tests/e2e/vote-casting.spec.ts
+- **GIVEN** an open, non-secret VotingRound that is not yet shown on the projector
+- **WHEN** the chair clicks "Show on projector"
+- **THEN** a toast confirms it and the public projection URL, opened without a login, shows the round's counts
+
+#### Scenario: A secret ballot is never shown
+@e2e exclude a refusal of the service; proven by tests/Unit/Service/VotingRoundProjectionTest.php (testPublishingForTheProjectorSavesTheFlagAndRefusesSecretRounds) (phpunit)
+- **GIVEN** a secret VotingRound
+- **WHEN** the chair asks to show it on the projector
+- **THEN** the request is refused and the public-state endpoint still answers 404

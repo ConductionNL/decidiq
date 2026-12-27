@@ -259,6 +259,28 @@ test('the chair copies the projection link of the open round', async ({
 	await page.context().close()
 })
 
+// @e2e live-voting-projection::chair-shows-an-open-round-on-the-projector
+test('the chair shows the open round on the public projector page', async ({
+	browser,
+}) => {
+	const { page, panel } = await panelAs(browser, users.chair1, ids.cast)
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+	await panel.getByTestId('show-on-projector').click()
+	await expect(
+		page.getByText('The vote is now shown on the projector page'),
+	).toBeVisible()
+	await panel.getByTestId('copy-projection-link').click()
+	const link = await page.evaluate(() => navigator.clipboard.readText())
+	const anonymous = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
+	const projector = await anonymous.newPage()
+	await projector.goto(link)
+	await expect(projector.getByTestId('projection-tile-for')).toBeVisible()
+	await anonymous.close()
+	await page.context().close()
+})
+
 // @e2e vote-casting::chair-sees-partial-results-during-voting
 // @e2e vote-casting::member-sees-count-only-during-voting
 test('the chair sees the split while the round is open, a member only the count', async ({
