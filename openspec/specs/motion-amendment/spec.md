@@ -45,6 +45,8 @@ rejected server-side. Motions MUST be stored as OpenRegister `decision` objects 
 
 #### Scenario: Reject motion below minimum co-signer threshold
 
+@e2e exclude a refusal of a lifecycle transition with no screen of its own; proven by tests/Unit/Service/MotionServiceCosignerThresholdTest.php (testBelowThresholdRejected: the message names the minimum 2, the current count 1 and 1 more needed, and nothing is saved) (phpunit)
+
 - GIVEN a governing body requiring 2 co-signers for motions (`motion_min_cosigners` = 2)
 - WHEN the chair attempts to move a motion with only 1 co-signer from `proposed` to `deliberating`
 - THEN the system MUST reject the transition with a message naming the minimum co-signer requirement, the current count, and the shortfall
@@ -115,6 +117,8 @@ out of the configured order MUST be rejected server-side.
 **Feature tier**: V1
 
 #### Scenario: Vote on amendments before the main motion
+
+@e2e exclude a refusal of a voting round with no screen of its own; proven by tests/Unit/Service/VotingServiceAmendmentOrderTest.php (testMotionRoundRejectedWhileAmendmentUndecided: the message says the amendments must be decided first; testMotionRoundOpensWhenAllAmendmentsDecided: the main motion is put to vote after; testCloseAmendmentRoundAdoptsAndIncorporates: an adopted amendment is incorporated) (phpunit)
 
 - GIVEN a motion with 2 amendments
 - WHEN the chair initiates voting on the motion while an amendment is still undecided
