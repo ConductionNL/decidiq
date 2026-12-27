@@ -5468,7 +5468,9 @@ OC.L10N.register(
         "Eligible voters": "Oy kullanma hakkı olan üyeler",
         "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler.",
         "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı",
-        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var."
+        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var.",
+        "Motion \"%1$s\" was forwarded to %2$s": "\"%1$s\" önergesi %2$s organına iletildi",
+        "Motion {object} was forwarded to %1$s": "{object} önergesi %1$s organına iletildi"
     },
     "nplurals=1; plural=0;"
 )

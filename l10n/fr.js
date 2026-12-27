@@ -5468,7 +5468,9 @@ OC.L10N.register(
         "Eligible voters": "Votants habilités",
         "Members who could vote when the round opened.": "Membres qui pouvaient voter à l'ouverture du tour.",
         "A proxy you held to vote for another member was revoked": "La procuration que vous déteniez pour voter au nom d'un autre membre a été révoquée",
-        "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point."
+        "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La motion « %1$s » a été transmise à %2$s",
+        "Motion {object} was forwarded to %1$s": "La motion {object} a été transmise à %1$s"
     },
     "nplurals=2; plural=(n > 1);"
 )

@@ -30,6 +30,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionStagesInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
+use OCA\Decidiq\Service\MotionForwardingRoles;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -533,12 +534,13 @@ class MotionController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-3
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
 	 *
-	 * @return JSONResponse
+	 * @return JSONResponse 201 with the forwarded motion; 400, 401 or 403 otherwise
 	 */
 	#[NoAdminRequired]
 	public function forward(string $id): JSONResponse {
-		$guard = $this->requireRole(guard: 'chairOrSecretary');
+		$guard = $this->requireForwardingRole(motionId: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -559,12 +561,38 @@ class MotionController extends Controller {
 				actorId: $actorId,
 				justification: $justification,
 			);
-			return new JSONResponse($forwardedMotion);
+			return new JSONResponse($forwardedMotion, self::STATUS_CREATED);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		}
 
 	}//end forward()
+
+	/**
+	 * Refuse a caller whose role in the motion's governance body is not one the
+	 * "Doorzending" setting (`motion_forwarding_roles`) allows; null when it is.
+	 *
+	 * The role is read in the body of the motion's own meeting. A motion with no
+	 * meeting falls back to the global chair authority, as every motion guard
+	 * does. A setting that grants nobody refuses everyone (fail closed).
+	 *
+	 * @param string $motionId The motion's id.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+	 *
+	 * @return JSONResponse|null A 401/403 response on failure, null when authorised.
+	 */
+	private function requireForwardingRole(string $motionId): ?JSONResponse {
+		$roles = MotionForwardingRoles::parse(
+			raw: $this->appConfig->getValueString(AppIdentity::APP_ID, MotionForwardingRoles::CONFIG_KEY, '')
+		);
+		if ($roles === [] && $this->userSession->getUser() !== null) {
+			return new JSONResponse(['message' => 'Access denied'], self::STATUS_FORBIDDEN);
+		}
+
+		return $this->requireMeetingRole(motionId: $motionId, roles: $roles, scopedMessage: 'Access denied', globalMessage: 'Access denied');
+
+	}//end requireForwardingRole()
 
 	/**
 	 * Set the amendment voting order on a motion (chair only).

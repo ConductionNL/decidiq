@@ -5462,7 +5462,9 @@ OC.L10N.register(
         "Eligible voters": "Membres amb dret a vot",
         "Members who could vote when the round opened.": "Membres que podien votar quan es va obrir la ronda.",
         "A proxy you held to vote for another member was revoked": "S'ha revocat la delegació de vot que teníeu d'un altre membre",
-        "There is already an open voting round for this item.": "Ja hi ha una ronda de votació oberta per a aquest punt."
+        "There is already an open voting round for this item.": "Ja hi ha una ronda de votació oberta per a aquest punt.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La moció \"%1$s\" s'ha tramès a %2$s",
+        "Motion {object} was forwarded to %1$s": "La moció {object} s'ha tramès a %1$s"
     },
     "nplurals=2; plural=(n != 1);"
 )

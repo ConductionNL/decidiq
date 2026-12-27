@@ -5553,7 +5553,9 @@
         "Eligible voters": "Чланови са правом гласа",
         "Members who could vote when the round opened.": "Чланови који су могли да гласају када је круг отворен.",
         "A proxy you held to vote for another member was revoked": "Пуномоћје које сте имали да гласате за другог члана је повучено",
-        "There is already an open voting round for this item.": "За ову тачку већ постоји отворен круг гласања."
+        "There is already an open voting round for this item.": "За ову тачку већ постоји отворен круг гласања.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Предлог „%1$s“ прослеђен је телу %2$s",
+        "Motion {object} was forwarded to %1$s": "Предлог {object} прослеђен је телу %1$s"
     },
     "plurals": null
 }

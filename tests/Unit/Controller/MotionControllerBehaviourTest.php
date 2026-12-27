@@ -167,7 +167,11 @@ class MotionControllerBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	private function grantGlobalAdmin(): void {
-		$this->appConfig->method('getValueString')->with('decidiq', 'chair_group', '')->willReturn('');
+		// Every app config value unset: no chair_group, and motion_forwarding_roles
+		// at its default (chair and secretary).
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => $default
+		);
 		$this->groupManager->method('isAdmin')->with('chair1')->willReturn(true);
 
 	}//end grantGlobalAdmin()
@@ -669,7 +673,7 @@ class MotionControllerBehaviourTest extends TestCase {
 
 		$response = $this->controller->forward('m-1');
 
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(Http::STATUS_CREATED, $response->getStatus());
 		self::assertSame($forwarded, $response->getData());
 
 	}//end testForwardReturnsForwardedMotion()

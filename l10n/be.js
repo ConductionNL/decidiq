@@ -5462,7 +5462,9 @@ OC.L10N.register(
         "Eligible voters": "Членаў з правам голасу",
         "Members who could vote when the round opened.": "Члены, якія маглі галасаваць, калі раўнд адкрыўся.",
         "A proxy you held to vote for another member was revoked": "Даручэнне галасаваць за іншага ўдзельніка, якое ў вас было, адклікана",
-        "There is already an open voting round for this item.": "Па гэтым пытанні ўжо ідзе адкрытае галасаванне."
+        "There is already an open voting round for this item.": "Па гэтым пытанні ўжо ідзе адкрытае галасаванне.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Прапанова «%1$s» перададзена ў %2$s",
+        "Motion {object} was forwarded to %1$s": "Прапанова {object} перададзена ў %1$s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

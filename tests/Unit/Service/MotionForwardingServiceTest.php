@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Activity\DecidiqProvider;
+use OCA\Decidiq\Service\ActivityPublisherService;
 use OCA\Decidiq\Service\MotionForwardingService;
 use OCA\Decidiq\Service\MotionNotifier;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -32,7 +34,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -77,6 +78,13 @@ class MotionForwardingServiceTest extends TestCase {
 	private array $saves = [];
 
 	/**
+	 * The activity feed publisher double.
+	 *
+	 * @var ActivityPublisherService&MockObject
+	 */
+	private ActivityPublisherService $activity;
+
+	/**
 	 * Set up shared mocks.
 	 *
 	 * @return void
@@ -90,6 +98,7 @@ class MotionForwardingServiceTest extends TestCase {
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->notifier = $this->createMock(MotionNotifier::class);
+		$this->activity = $this->createMock(ActivityPublisherService::class);
 
 		$this->saves = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
@@ -120,6 +129,7 @@ class MotionForwardingServiceTest extends TestCase {
 			fn (string $id): object => match ($id) {
 				IAppConfig::class => $this->appConfig,
 				MotionNotifier::class => $this->notifier,
+				ActivityPublisherService::class => $this->activity,
 				default => throw new RuntimeException('not wired: ' . $id),
 			}
 		);
@@ -160,10 +170,12 @@ class MotionForwardingServiceTest extends TestCase {
 	 */
 	private function seed(?array $motion, string $requiresApproval = 'false'): void {
 		$this->userManager->method('get')->with('alice')->willReturn($this->createMock(IUser::class));
-		$this->objectService->method('find')->with(...LegacyObjectArgs::with(method: 'find', expected: [
-				'id' => 'motion-1',
-			]))->willReturn(
-			($motion === null) ? null : $this->entity($motion)
+		$this->objectService->method('find')->willReturnCallback(
+			fn (int|string $id): ?ObjectEntity => match ((string)$id) {
+				'motion-1' => ($motion === null) ? null : $this->entity($motion),
+				'body-2' => $this->entity(['id' => 'body-2', 'name' => 'Commissie Wonen']),
+				default => null,
+			}
 		);
 		$this->appConfig->method('getValueString')
 			->with('decidiq', 'motion_forwarding_requires_approval', 'false')
@@ -363,4 +375,50 @@ class MotionForwardingServiceTest extends TestCase {
 		$this->service()->forward('motion-1', 'body-2', 'alice', 'reason');
 
 	}//end testApprovalFlagOtherValueDoesNotNotify()
+	/**
+	 * A forward logs "Motie doorgestuurd naar [body name]" for the forwarded copy.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-chair-successfully-forwards-a-motion
+	 *
+	 * @return void
+	 */
+	public function testForwardLogsActivityNamingTheTargetBody(): void {
+		$this->seed(self::motion());
+		$this->activity->expects($this->once())
+			->method('publishGovernanceEvent')
+			->with(
+				[
+					'subject'    => DecidiqProvider::SUBJECT_MOTION_FORWARDED,
+					'title'      => 'Motie groen',
+					'status'     => 'Commissie Wonen',
+					'objectType' => 'decision',
+					'objectUuid' => 'forwarded-1',
+					'segment'    => 'motions',
+				]
+			)
+			->willReturn(1);
+
+		$this->service()->forward('motion-1', 'body-2', 'alice', 'Bevoegd orgaan');
+
+	}//end testForwardLogsActivityNamingTheTargetBody()
+
+	/**
+	 * An unreadable target body is named by its id, and a failing activity feed
+	 * does not undo the forward.
+	 *
+	 * @return void
+	 */
+	public function testActivityFailureKeepsTheForward(): void {
+		$this->seed(self::motion());
+		$this->activity->expects($this->once())
+			->method('publishGovernanceEvent')
+			->with($this->callback(static fn (array $a): bool => $a['status'] === 'body-9'))
+			->willThrowException(new RuntimeException('feed down'));
+
+		$created = $this->service()->forward('motion-1', 'body-9', 'alice', 'Bevoegd orgaan');
+
+		$this->assertSame('forwarded-1', $created['id']);
+		$this->assertCount(2, $this->saves);
+
+	}//end testActivityFailureKeepsTheForward()
 }//end class

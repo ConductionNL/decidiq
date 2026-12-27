@@ -5468,7 +5468,9 @@ OC.L10N.register(
         "Eligible voters": "Balsstiesīgie locekļi",
         "Members who could vote when the round opened.": "Locekļi, kuri varēja balsot, kad kārta tika atvērta.",
         "A proxy you held to vote for another member was revoked": "Jums piešķirtā pilnvara balsot cita locekļa vietā ir atsaukta",
-        "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta."
+        "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Priekšlikums “%1$s” tika pārsūtīts: %2$s",
+        "Motion {object} was forwarded to %1$s": "Priekšlikums {object} tika pārsūtīts: %1$s"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

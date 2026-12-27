@@ -5462,7 +5462,9 @@ OC.L10N.register(
         "Eligible voters": "Členové s hlasovacím právem",
         "Members who could vote when the round opened.": "Členové, kteří mohli hlasovat, když bylo kolo otevřeno.",
         "A proxy you held to vote for another member was revoked": "Plná moc hlasovat za jiného člena, kterou jste měli, byla odvolána",
-        "There is already an open voting round for this item.": "Pro tento bod už probíhá otevřené hlasování."
+        "There is already an open voting round for this item.": "Pro tento bod už probíhá otevřené hlasování.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Návrh „%1$s“ byl postoupen orgánu %2$s",
+        "Motion {object} was forwarded to %1$s": "Návrh {object} byl postoupen orgánu %1$s"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

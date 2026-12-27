@@ -76,6 +76,13 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	public const SUBJECT_RESOLUTION_ADOPTED = 'resolution_adopted';
 
 	/**
+	 * Subject identifier: a motion was forwarded to another governance body.
+	 *
+	 * @var string
+	 */
+	public const SUBJECT_MOTION_FORWARDED = 'motion_forwarded';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IFactory $languageFactory L10N factory used to translate in the event's language
@@ -169,6 +176,10 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 			self::SUBJECT_RESOLUTION_ADOPTED => [
 				$l10n->t('Resolution "%1$s" was adopted', [$title]),
 				$l10n->t('Resolution {object} was adopted'),
+			],
+			self::SUBJECT_MOTION_FORWARDED => [
+				$l10n->t('Motion "%1$s" was forwarded to %2$s', [$title, $status]),
+				$l10n->t('Motion {object} was forwarded to %1$s', [$status]),
 			],
 			default => throw new UnknownActivityException(
 				'Unknown Decidiq activity subject: ' . $event->getSubject()
