@@ -237,9 +237,35 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
 	private function onReEntry(FlowNodeCall $call, FlowNodeResumeState $resume, string $ref): array {
-		$items   = $call->items;
 		$config  = $call->config;
 		$context = $call->context;
+		$actor   = $this->actorOrWait(context: $context, config: $config, ref: $ref, resume: $resume);
+		$read = $this->readOrWait(ref: $ref, actor: $actor, config: $config, resume: $resume);
+		$this->failOnDeadEnd(state: $read['state'], ref: $ref, actor: $actor);
+
+		if ($read['state'] !== FlowDecisionServiceInterface::STATE_DECIDED) {
+			// Still open. Suspend again, and do NOT touch the slot.
+			throw $this->suspension(config: $config);
+		}
+
+		return $this->placeOutcome(
+			items: $call->items,
+			config: $config,
+			outcome: $this->outcomeFor(read: $read, ref: $ref, context: $context, resume: $resume)
+		);
+	}//end onReEntry()
+
+	/**
+	 * The acting identity of the run, or a suspension (logged) when it names none.
+	 *
+	 * @param array<string, mixed> $context The flow context
+	 * @param array<string, mixed> $config  The node's configuration
+	 * @param string               $ref     The decision id
+	 * @param FlowNodeResumeState  $resume  The node's resume state
+	 *
+	 * @return string The acting identity
+	 */
+	private function actorOrWait(array $context, array $config, string $ref, FlowNodeResumeState $resume): string {
 		$actor = $this->actorFor(context: $context, resume: $resume);
 		if ($actor === '') {
 			$this->logger->warning(
@@ -251,10 +277,22 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw $this->suspension(config: $config);
 		}
 
-		$read = $this->decisions->readState(decisionId: $ref, actorId: $actor);
-		$state = $read['state'];
+		return $actor;
+	}//end actorOrWait()
 
-		if ($state === FlowDecisionServiceInterface::STATE_UNREADABLE) {
+	/**
+	 * Read the decision back, or suspend for another heartbeat when it cannot be read.
+	 *
+	 * @param string               $ref    The decision id
+	 * @param string               $actor  The acting identity
+	 * @param array<string, mixed> $config The node's configuration
+	 * @param FlowNodeResumeState  $resume The node's resume state
+	 *
+	 * @return array<string, mixed> What the decision service read
+	 */
+	private function readOrWait(string $ref, string $actor, array $config, FlowNodeResumeState $resume): array {
+		$read = $this->decisions->readState(decisionId: $ref, actorId: $actor);
+		if ($read['state'] === FlowDecisionServiceInterface::STATE_UNREADABLE) {
 			$this->logger->warning(
 				'Decidiq request-decision: could not read decision ' . $ref . '; waiting another heartbeat',
 				['node' => $resume->nodeId(), 'actor' => $actor]
@@ -263,19 +301,8 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw $this->suspension(config: $config);
 		}
 
-		$this->failOnDeadEnd(state: $state, ref: $ref, actor: $actor);
-
-		if ($state !== FlowDecisionServiceInterface::STATE_DECIDED) {
-			// Still open. Suspend again, and do NOT touch the slot.
-			throw $this->suspension(config: $config);
-		}
-
-		return $this->placeOutcome(
-			items: $items,
-			config: $config,
-			outcome: $this->outcomeFor(read: $read, ref: $ref, context: $context, resume: $resume)
-		);
-	}//end onReEntry()
+		return $read;
+	}//end readOrWait()
 
 	/**
 	 * Fail the step on a state no heartbeat can change.
