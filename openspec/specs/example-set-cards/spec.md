@@ -131,6 +131,7 @@ a set.
 The app SHALL ship a ready example set for a municipality, an association, a company and a works council, and the example-set step of the setup wizard SHALL offer each of them. Loading one SHALL fill the app with that organisation's bodies, meetings and decisions.
 
 #### Scenario: An administrator starts an association
+@e2e exclude the wizard step is a server-fed list over shipped files; proven by tests/Unit/Settings/ExampleSetAssociationContentTest.php (testTheAssociationSetFillsTheAppWithBodiesMeetingsAndDecisions: the four sets ship and the association set holds governance-body, meeting and decision objects) and tests/Unit/Service/SeedProfileServiceTest.php (testEveryShippedSetIsOffered) (phpunit)
 
 @e2e exclude a server list and a seed descriptor, not a page; proven by tests/Unit/Service/SeedProfileServiceTest.php (testTheAssociationSetIsOfferedAndFillsTheAppWithBodiesMeetingsAndDecisions: the four sets are offered, the association descriptor carries bodies, meetings and decisions) (phpunit)
 
