@@ -148,6 +148,8 @@ class OriPublicationServiceTest extends TestCase {
 	 * A round is posted as JSON-LD with the bearer token, then stamped as published.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-ori-payload-contains-only-aggregate-data
 	 */
 	public function testARoundIsPostedAsJsonLdAndStamped(): void {
 		$this->rounds['r-1'] = [
