@@ -92,16 +92,7 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 			return;
 		}
 
-		$entity = null;
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-		}
-
-		if ($event instanceof ObjectCreatingEvent) {
-			$entity = $event->getObject();
-		}
-
-		$row    = $this->row(entity: $entity);
+		$row = $this->row(entity: $this->writtenObject(event: $event));
 		if ($this->isDocument(row: $row) === false) {
 			return;
 		}
@@ -286,6 +277,25 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 
 		return is_string($value) === true && trim($value) === '';
 	}//end isEmpty()
+
+	/**
+	 * The object an update or create event is about.
+	 *
+	 * @param Event $event The creating or updating event.
+	 *
+	 * @return mixed The object being written, null for any other event.
+	 */
+	private function writtenObject(Event $event): mixed {
+		if ($event instanceof ObjectUpdatingEvent) {
+			return $event->getNewObject();
+		}
+
+		if ($event instanceof ObjectCreatingEvent) {
+			return $event->getObject();
+		}
+
+		return null;
+	}//end writtenObject()
 
 	/**
 	 * The record an entity carries.
