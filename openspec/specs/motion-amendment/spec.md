@@ -144,7 +144,7 @@ out of the configured order MUST be rejected server-side.
 
 #### Scenario: Chair sets amendment voting order
 
-@e2e exclude the order is proven by tests/Unit/Service/AmendmentOrderServiceTest.php (testAmendmentRoundInOrderOpens, testOutOfOrderAmendmentIsRefused), tests/vitest/amendmentOrderGolden.spec.js (orders by votingOrder) and the most far-reaching first suggestion by tests/vitest/textDiff.spec.js (orders most far-reaching first) (phpunit and vitest); no test asserts that saving the order is restricted to the chair, or drives the tab
+@e2e exclude the order is proven by tests/Unit/Service/AmendmentOrderServiceTest.php (testAmendmentAbsentFromSiblingsIsNextByOrder, testOutOfOrderAmendmentIsRefused), tests/vitest/amendmentOrderGolden.spec.js (orders by votingOrder) and the most far-reaching first suggestion by tests/vitest/textDiff.spec.js (orders most far-reaching first) (phpunit and vitest); no test asserts that saving the order is restricted to the chair, or drives the tab
 
 
 - GIVEN a motion with 3 amendments
