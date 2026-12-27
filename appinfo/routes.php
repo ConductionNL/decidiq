@@ -344,7 +344,8 @@ $extra = [
         ['name' => 'projection#publicState', 'url' => '/api/voting-rounds/{id}/public-state', 'verb' => 'GET'],
 
         // Motion forwarding routes — @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-3
-        ['name' => 'motion#forward', 'url' => '/api/motions/{id}/forward', 'verb' => 'POST'],
+        ['name' => 'motion_forwarding#forward', 'url' => '/api/motions/{id}/forward', 'verb' => 'POST'],
+        ['name' => 'motion_forwarding#forwarding', 'url' => '/api/motions/{id}/forwarding', 'verb' => 'GET'],
         // Residents' advisory vote on a motion (#1418) — @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
         ['name' => 'citizenAdvice#open',  'url' => '/api/motions/{id}/citizen-advice/open',  'verb' => 'POST'],
         ['name' => 'citizenAdvice#close', 'url' => '/api/motions/{id}/citizen-advice/close', 'verb' => 'POST'],

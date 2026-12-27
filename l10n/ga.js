@@ -5468,7 +5468,19 @@ OC.L10N.register(
         "Eligible voters": "Vótálaithe incháilithe",
         "Members who could vote when the round opened.": "Comhaltaí a raibh cead vótála acu nuair a osclaíodh an babhta.",
         "A proxy you held to vote for another member was revoked": "Cúlghaireadh seachvótáil a bhí agat chun vótáil thar ceann comhalta eile",
-        "There is already an open voting round for this item.": "Tá babhta vótála oscailte don mhír seo cheana féin."
+        "There is already an open voting round for this item.": "Tá babhta vótála oscailte don mhír seo cheana féin.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Cuireadh an rún \"%1$s\" ar aghaidh chuig %2$s",
+        "Motion {object} was forwarded to %1$s": "Cuireadh an rún {object} ar aghaidh chuig %1$s",
+        "Who may forward a motion": "Cé a fhéadfaidh rún a chur ar aghaidh",
+        "Comes from": "Ó",
+        "Forwarded to": "Curtha ar aghaidh chuig",
+        "This motion has not been forwarded.": "Níor cuireadh an rún seo ar aghaidh.",
+        "Forward motion": "Cuir an rún ar aghaidh",
+        "Receiving body": "Comhlacht glactha",
+        "Reason for forwarding": "Cúis leis an gcur ar aghaidh",
+        "Forward": "Cuir ar aghaidh",
+        "The motion could not be forwarded.": "Níorbh fhéidir an rún a chur ar aghaidh.",
+        "Forwarding": "Cur ar aghaidh"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
