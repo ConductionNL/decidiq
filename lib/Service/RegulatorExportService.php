@@ -158,6 +158,22 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			return $this->failure(message: $this->translate(text: 'The data for this export could not be collected.'));
 		}
 
+		$request = ['boardId' => $boardId, 'scope' => $scope, 'format' => $format, 'actor' => $actor];
+		return $this->buildExport(objectService: $objectService, rows: $rows, request: $request);
+
+	}//end generate()
+
+	/**
+	 * Render the rows, persist the export record and audit it.
+	 *
+	 * @param object                                                                $objectService Lazy OpenRegister ObjectService
+	 * @param array<int, array<string, mixed>>                                      $rows          Collected rows
+	 * @param array{boardId: string, scope: string, format: string, actor: string} $request       The validated request
+	 *
+	 * @return array{success: bool, export: array|null, body: string, contentType: string, filename: string, message: string}
+	 */
+	private function buildExport(object $objectService, array $rows, array $request): array {
+		['boardId' => $boardId, 'scope' => $scope, 'format' => $format, 'actor' => $actor] = $request;
 		$generatedAt = gmdate('Y-m-d\TH:i:s\Z');
 		$body = $this->renderer->render(
 			format: $format,
@@ -167,20 +183,9 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			rows: $rows
 		);
 
-		// The extension is always the format label ('csv' / 'pdf').
-		$checksum = hash('sha256', $body);
-		$filename = sprintf('decidiq-%s-%s-%s.%s', $scope, $boardId, substr($generatedAt, 0, 10), $format);
-
-		$record = [
-			'boardIntegration' => $boardId,
-			'scope' => $scope,
-			'format' => $format,
-			'recordCount' => count($rows),
-			'sha256' => $checksum,
-			'filename' => $filename,
-			'generatedAt' => $generatedAt,
-			'generatedBy' => $actor,
-		];
+		$record = $this->exportRecordFor(request: $request, rows: $rows, generatedAt: $generatedAt, body: $body);
+		$filename = $record['filename'];
+		$checksum = $record['sha256'];
 		$exportRecord = $this->persistExportRecord(objectService: $objectService, exportRecord: $record);
 		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $checksum), record: $record);
 
@@ -193,7 +198,32 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			'message' => $this->translate(text: 'Export generated.'),
 		];
 
-	}//end generate()
+	}//end buildExport()
+
+	/**
+	 * Describe an export for the persisted record and the audit log.
+	 *
+	 * @param array{boardId: string, scope: string, format: string, actor: string} $request     The validated request
+	 * @param array<int, array<string, mixed>>                                      $rows        Collected rows
+	 * @param string                                                                $generatedAt UTC timestamp
+	 * @param string                                                                $body        Rendered export body
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function exportRecordFor(array $request, array $rows, string $generatedAt, string $body): array {
+		return [
+			'boardIntegration' => $request['boardId'],
+			'scope' => $request['scope'],
+			'format' => $request['format'],
+			'recordCount' => count($rows),
+			'sha256' => hash('sha256', $body),
+			// The extension is always the format label ('csv' / 'pdf').
+			'filename' => sprintf('decidiq-%s-%s-%s.%s', $request['scope'], $request['boardId'], substr($generatedAt, 0, 10), $request['format']),
+			'generatedAt' => $generatedAt,
+			'generatedBy' => $request['actor'],
+		];
+
+	}//end exportRecordFor()
 
 	/**
 	 * Resolve OpenRegister's ObjectService, logging and returning null when it is unavailable.
@@ -473,6 +503,36 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function collect(object $objectService, string $boardId, string $scope): array {
+		if ($scope === 'resolutions' || $scope === 'minutes') {
+			$schema = 'minutes';
+			if ($scope === 'resolutions') {
+				$schema = 'decision';
+			}
+
+			return $this->rowsOfMeetings(
+				objectService: $objectService,
+				schema: $schema,
+				meetingIds: $this->boardMeetingIds(objectService: $objectService, boardId: $boardId)
+			);
+		}
+
+		// Audit-log scope — return all entries (no per-board filter; objectUids
+		// contains governance references so the regulator gets a full trail).
+		// Retargeted to the unified audit-trail store (ADR-006); the OR built-in
+		// AuditTrail integration is finalised in Cycle 2. TODO Cycle 2.
+		return $this->normalize(rows: $objectService->findAll(['register' => 'decidiq', 'schema' => 'audit-trail', 'limit' => 5000]));
+
+	}//end collect()
+
+	/**
+	 * Ids of every meeting that belongs to the board.
+	 *
+	 * @param object $objectService Lazy OpenRegister ObjectService
+	 * @param string $boardId Board UUID
+	 *
+	 * @return array<int, string>
+	 */
+	private function boardMeetingIds(object $objectService, string $boardId): array {
 		$meetings = $this->normalize(
 			rows: $objectService->findAll(
 				[
@@ -483,59 +543,29 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 				]
 			)
 		);
-		$meetingIds = array_map('strval', array_column($meetings, 'id'));
+		return array_map('strval', array_column($meetings, 'id'));
 
-		if ($scope === 'resolutions') {
-			$all = $this->normalize(
-				rows: $objectService->findAll(
-					[
-						'register' => 'decidiq',
-						'schema' => 'decision',
-						'limit' => 5000,
-					]
-				)
-			);
-			return array_values(
-				array_filter(
-					$all,
-					static fn (array $r): bool => in_array((string)($r['meetingIntegration'] ?? ''), $meetingIds, true)
-				)
-			);
-		}
+	}//end boardMeetingIds()
 
-		if ($scope === 'minutes') {
-			$all = $this->normalize(
-				rows: $objectService->findAll(
-					[
-						'register' => 'decidiq',
-						'schema' => 'minutes',
-						'limit' => 5000,
-					]
-				)
-			);
-			return array_values(
-				array_filter(
-					$all,
-					static fn (array $row): bool => in_array((string)($row['meetingIntegration'] ?? ''), $meetingIds, true)
-				)
-			);
-		}
-
-		// Audit-log scope — return all entries (no per-board filter; objectUids
-		// contains governance references so the regulator gets a full trail).
-		// Retargeted to the unified audit-trail store (ADR-006); the OR built-in
-		// AuditTrail integration is finalised in Cycle 2. TODO Cycle 2.
-		return $this->normalize(
-			rows: $objectService->findAll(
-				[
-					'register' => 'decidiq',
-					'schema' => 'audit-trail',
-					'limit' => 5000,
-				]
+	/**
+	 * Rows of a schema that hang off one of the given meetings.
+	 *
+	 * @param object             $objectService Lazy OpenRegister ObjectService
+	 * @param string             $schema        Schema slug to read
+	 * @param array<int, string> $meetingIds    Meeting ids to keep
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rowsOfMeetings(object $objectService, string $schema, array $meetingIds): array {
+		$all = $this->normalize(rows: $objectService->findAll(['register' => 'decidiq', 'schema' => $schema, 'limit' => 5000]));
+		return array_values(
+			array_filter(
+				$all,
+				static fn (array $row): bool => in_array((string)($row['meetingIntegration'] ?? ''), $meetingIds, true)
 			)
 		);
 
-	}//end collect()
+	}//end rowsOfMeetings()
 
 	/**
 	 * Normalise heterogeneous findAll() output to plain arrays.

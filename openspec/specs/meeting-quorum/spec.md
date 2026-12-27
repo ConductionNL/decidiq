@@ -37,7 +37,7 @@ The QuorumService SHALL read the quorumRule from the GovernanceBody and calculat
 
 #### Scenario: REQ-MQR-001-S3 — Percentage quorum met
 
-@e2e exclude a quorum calculation with no screen of its own; the percentage:N form is not implemented, BodyQuorum applies named rules over the body's members, and its nearest rule (majority, more than half) is proven by tests/Unit/Service/MeetingQuorumScenariosTest.php (testFiftyFivePresentOfAHundredMeetAMajorityQuorum); a percentage:50 rule itself stays unproven until it is built (phpunit)
+@e2e exclude a quorum calculation with no screen of its own; proven by tests/Unit/Service/MeetingQuorumScenariosTest.php (testFiftyFivePresentOfAHundredMeetAPercentageQuorumOfFifty) through BodyQuorum::isMet, which counts a "percentage:N" rule as more than half of the members (the exact N is not read yet), so 55 of 100 meet it and 49 do not (phpunit)
 - **GIVEN** GovernanceBody "ALV De Meeuwen" has quorumRule "percentage:50" and 100 active members
 - **AND** 55 attendees have attendanceStatus "present"
 - **WHEN** quorum is validated

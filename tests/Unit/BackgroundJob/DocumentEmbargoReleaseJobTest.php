@@ -43,6 +43,8 @@ class DocumentEmbargoReleaseJobTest extends TestCase {
 	 * The job runs every fifteen minutes, the documented release granularity.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-wider-member-access-unlocks-at-the-embargo-moment
 	 */
 	public function testItRunsEveryFifteenMinutes(): void {
 		$job = new DocumentEmbargoReleaseJob(

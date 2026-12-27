@@ -36,6 +36,7 @@ audience set" and SHALL NOT disappear silently.
 - THEN only the collegevergadering is on the grid, and the address carries the filter
 
 #### Scenario: A meeting without a type stays findable
+@e2e exclude the calendar's filter rule, not a page state; proven by tests/vitest/meetingCalendarLoad.spec.js (keeps a meeting without a type findable under No audience set: a meeting with no type, or a type without audiences, stays on the grid) (vitest)
 
 - GIVEN an April meeting that still uses the deprecated meeting type list
 - WHEN the clerk chooses "No audience set" under "Audience"
@@ -63,6 +64,7 @@ only title, body name, date, meeting type, location and audiences, and SHALL be
 withdrawable like any publication.
 
 #### Scenario: The clerk publishes an information evening
+@e2e exclude the published payload, not a page state; proven by tests/Unit/Service/ActivityPublicationTest.php (testAPublicMeetingWithoutAnAgendaIsPublishedAsAnActivity: a Vergadering payload with its date, location and audiences, valid against the publication schemas) (phpunit)
 
 - GIVEN the public meeting "Informatieavond windpark Noord" on 8 April, without an agenda
 - WHEN the secretary presses "Publish to the public calendar" in the Publication widget

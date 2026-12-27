@@ -63,6 +63,7 @@ When the TaskProcessing task succeeds the app SHALL write its output into the su
 - THEN the summary shows as draft with its text and the provider that wrote it
 
 #### Scenario: The provider fails
+@e2e exclude covered in part by tests/Unit/Listener/PaperSummaryTaskListenerTest.php::testTheProviderFails (phpunit): a failed task moves the summary to `failed` with the provider's message and stores no text; the Try again action on the agenda item is not drawn in a browser
 - GIVEN a requested summary whose task fails
 - WHEN the griffier reloads the agenda item
 - THEN the summary shows as failed with a Try again action

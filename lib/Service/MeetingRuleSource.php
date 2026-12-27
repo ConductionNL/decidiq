@@ -139,6 +139,54 @@ final class MeetingRuleSource {
 	}//end bodyIdOf()
 
 	/**
+	 * How many members could vote when an absolute-majority round opens: its
+	 * eligible preset participants, else the body's current members. 0 under
+	 * any other threshold, where nothing is read (REQ-MSM-003).
+	 *
+	 * @param string               $meetingId  The meeting
+	 * @param array<string, mixed> $resolution The round's resolved rules and presets (eligible, excluded)
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function eligibleVoters(string $meetingId, array $resolution): int {
+		if (($resolution['rules']['voteThreshold'] ?? null) !== 'absolute-majority') {
+			return 0;
+		}
+
+		$presetIds = (array)($resolution['presets']['eligible'] ?? []);
+		if ($presetIds !== []) {
+			return count($presetIds);
+		}
+
+		return $this->memberCount(meetingId: $meetingId);
+	}//end eligibleVoters()
+
+	/**
+	 * The body's current members (no leftAt), counted the way the quorum
+	 * counts them; 0 when they cannot be read, so an absolute majority fails
+	 * closed.
+	 *
+	 * @param string $meetingId The meeting
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	private function memberCount(string $meetingId): int {
+		try {
+			$participants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
+		} catch (Throwable) {
+			return 0;
+		}
+
+		return count(
+			array_filter($participants, static fn (mixed $row): bool => is_array($row) === true && ($row['leftAt'] ?? null) === null)
+		);
+	}//end memberCount()
+
+	/**
 	 * The vote threshold the meeting's type sets, or null (fails soft). It
 	 * comes after the chair's own pick and before the body's template.
 	 *

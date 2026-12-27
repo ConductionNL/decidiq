@@ -136,9 +136,7 @@ final class ReactionIntakeImportTest extends TestCase {
 		$reaction = $this->service->importReaction(
 			consultationId: self::CONSULTATION,
 			body: '  Question: answer  ',
-			sourceKey: 'forms:4:17',
-			submitter: 'alice',
-			submittedAt: 1767225600
+			origin: ['sourceKey' => 'forms:4:17', 'submitter' => 'alice', 'submittedAt' => 1767225600]
 		);
 
 		$uuid = ReactionIntakeService::importedReactionId(consultationId: self::CONSULTATION, sourceKey: 'forms:4:17');
@@ -157,8 +155,8 @@ final class ReactionIntakeImportTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSameResponseIsImportedOnce(): void {
-		self::assertNotNull($this->service->importReaction(consultationId: self::CONSULTATION, body: 'A', sourceKey: 'forms:4:17', submitter: 'alice', submittedAt: 1));
-		self::assertNull($this->service->importReaction(consultationId: self::CONSULTATION, body: 'A changed', sourceKey: 'forms:4:17', submitter: 'alice', submittedAt: 1));
+		self::assertNotNull($this->service->importReaction(consultationId: self::CONSULTATION, body: 'A', origin: ['sourceKey' => 'forms:4:17', 'submitter' => 'alice', 'submittedAt' => 1]));
+		self::assertNull($this->service->importReaction(consultationId: self::CONSULTATION, body: 'A changed', origin: ['sourceKey' => 'forms:4:17', 'submitter' => 'alice', 'submittedAt' => 1]));
 
 		self::assertCount(1, $this->saved);
 		self::assertSame('A', array_values($this->saved)[0]['body']);
@@ -170,8 +168,8 @@ final class ReactionIntakeImportTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousRespondentIsStoredPseudonymously(): void {
-		$first  = $this->service->importReaction(consultationId: self::CONSULTATION, body: 'A', sourceKey: 'forms:4:1', submitter: 'anon-user-abc', submittedAt: 1);
-		$second = $this->service->importReaction(consultationId: self::CONSULTATION, body: 'B', sourceKey: 'forms:4:2', submitter: '', submittedAt: 1);
+		$first  = $this->service->importReaction(consultationId: self::CONSULTATION, body: 'A', origin: ['sourceKey' => 'forms:4:1', 'submitter' => 'anon-user-abc', 'submittedAt' => 1]);
+		$second = $this->service->importReaction(consultationId: self::CONSULTATION, body: 'B', origin: ['sourceKey' => 'forms:4:2', 'submitter' => '', 'submittedAt' => 1]);
 
 		self::assertStringStartsWith('anon-', $first['submitterId']);
 		self::assertNotSame('anon-user-abc', $first['submitterId']);
@@ -187,7 +185,7 @@ final class ReactionIntakeImportTest extends TestCase {
 	 */
 	public function testAnEmptyResponseIsRefused(): void {
 		try {
-			$this->service->importReaction(consultationId: self::CONSULTATION, body: '   ', sourceKey: 'forms:4:3', submitter: 'alice', submittedAt: 1);
+			$this->service->importReaction(consultationId: self::CONSULTATION, body: '   ', origin: ['sourceKey' => 'forms:4:3', 'submitter' => 'alice', 'submittedAt' => 1]);
 			self::fail('An empty response was imported.');
 		} catch (InvalidArgumentException) {
 			self::assertSame([], $this->saved);
@@ -201,7 +199,7 @@ final class ReactionIntakeImportTest extends TestCase {
 	 */
 	public function testAnUnknownConsultationIsRefused(): void {
 		$this->expectException(RuntimeException::class);
-		$this->service->importReaction(consultationId: 'missing', body: 'A', sourceKey: 'forms:4:3', submitter: 'alice', submittedAt: 1);
+		$this->service->importReaction(consultationId: 'missing', body: 'A', origin: ['sourceKey' => 'forms:4:3', 'submitter' => 'alice', 'submittedAt' => 1]);
 	}//end testAnUnknownConsultationIsRefused()
 
 	/**
