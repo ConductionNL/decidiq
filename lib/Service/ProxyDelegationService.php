@@ -127,46 +127,99 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 
 		$toParticipant = $this->eligibleDelegate(objectService: $objectService, toParticipantId: $toParticipantId);
 
-		$proxyRecord = [
-			'fromParticipantId' => $fromParticipantId,
-			'toParticipantId' => $toParticipantId,
+		$delegation = ['from' => $fromParticipantId, 'to' => $toParticipantId];
+		$this->recordProxy(objectService: $objectService, votingRoundId: $votingRoundId, delegation: $delegation);
+
+		if ($toParticipant !== null) {
+			$notice = ['votingRoundId' => $votingRoundId, 'from' => $fromParticipantId, 'subject' => 'proxy_granted'];
+			$this->notifyDelegate(toParticipant: $toParticipant, notice: $notice);
+		}
+
+	}//end grantProxy()
+
+	/**
+	 * Check the cap and store the proxy on the voting round.
+	 *
+	 * Without the round the held proxies cannot be counted, so the grant is refused.
+	 *
+	 * @param object                $objectService OpenRegister's object service.
+	 * @param string                $votingRoundId The voting round UUID
+	 * @param array<string, string> $delegation    The `from` and `to` participant UUIDs
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the cap is reached
+	 * @throws RuntimeException When the voting round does not exist
+	 */
+	private function recordProxy(object $objectService, string $votingRoundId, array $delegation): void {
+		$round = $this->findRound(objectService: $objectService, votingRoundId: $votingRoundId);
+		$this->assertBelowProxyCap(
+			notes: $this->notesInMeeting(round: $round, votingRoundId: $votingRoundId),
+			delegation: $delegation
+		);
+		$this->saveProxyNote(
+			objectService: $objectService,
+			round: $round,
+			record: $this->proxyRecord(votingRoundId: $votingRoundId, delegation: $delegation)
+		);
+	}//end recordProxy()
+
+	/**
+	 * The proxy record stored in the round's note.
+	 *
+	 * @param string                $votingRoundId The voting round UUID
+	 * @param array<string, string> $delegation    The `from` and `to` participant UUIDs
+	 *
+	 * @return array<string, string>
+	 */
+	private function proxyRecord(string $votingRoundId, array $delegation): array {
+		return [
+			'fromParticipantId' => $delegation['from'],
+			'toParticipantId' => $delegation['to'],
 			'votingRoundId' => $votingRoundId,
 			'grantedAt' => date(DATE_ATOM),
 		];
+	}//end proxyRecord()
 
-		// Store proxy as a structured note on the VotingRound. Without the round
-		// the held proxies cannot be counted, so the grant is refused.
+	/**
+	 * The serialized voting round, refused when it does not exist.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the voting round does not exist
+	 */
+	private function findRound(object $objectService, string $votingRoundId): array {
 		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
 		if ($roundEntity === null) {
 			throw new RuntimeException('Voting round not found.');
 		}
 
-		$round = $roundEntity->jsonSerialize();
-		$notes = ($round['notes'] ?? []);
+		return $roundEntity->jsonSerialize();
+	}//end findRound()
 
-		$this->assertBelowProxyCap(
-			notes: $this->notesInMeeting(round: $round, votingRoundId: $votingRoundId),
-			delegation: ['from' => $fromParticipantId, 'to' => $toParticipantId]
-		);
-
-		$notes[] = [
+	/**
+	 * Store the proxy as a structured note on the VotingRound.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $round         The serialized voting round
+	 * @param array<string, mixed> $record        The proxy record
+	 *
+	 * @return void
+	 */
+	private function saveProxyNote(object $objectService, array $round, array $record): void {
+		$round['notes']   = ($round['notes'] ?? []);
+		$round['notes'][] = [
 			'title' => 'Proxy',
-			'body' => json_encode($proxyRecord),
+			'body' => json_encode($record),
 		];
-		$round['notes'] = $notes;
 		$objectService->saveObject(
 			object: $round,
 			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
-
-		if ($toParticipant !== null) {
-			$this->notifyDelegate(
-				toParticipant: $toParticipant,
-				notice: ['votingRoundId' => $votingRoundId, 'from' => $fromParticipantId, 'subject' => 'proxy_granted']
-			);
-		}
-
-	}//end grantProxy()
+	}//end saveProxyNote()
 
 	/**
 	 * The receiving participant, or null when it does not exist. Refused when its

@@ -345,52 +345,65 @@ class DecisionPublicationService {
 	 * @return array{status: int, data: array<string, mixed>} Response status + payload
 	 */
 	private function persistPublication(object $objectService, array $decision, string $decisionId, string $actorUid): array {
-		$updated = $decision;
-
-		$updated['isPublished'] = 'public';
-		$updated['publishedAt'] = date(DATE_ATOM);
+		$updated = array_merge($decision, ['isPublished' => 'public', 'publishedAt' => date(DATE_ATOM)]);
 
 		try {
-			$saved = $objectService->saveObject(
-				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $decisionId
-				)
-			);
+			$result = $this->storePublished(objectService: $objectService, decision: $updated, decisionId: $decisionId);
 
-			// The response carries what was STORED, not what was sent.
-			// ObjectServiceInterface::saveObject() answers the stored entity,
-			// so anything OpenRegister adds or normalises on write (a version,
-			// an @self block, a defaulted property) reaches the caller. The
-			// branch that used to be here tested for a stdClass or an array,
-			// neither of which that contract can return, so the local payload
-			// was always what came back.
-			$result = (array)$saved->getObject();
-
-			$this->logger->info(
-				'Decidiq: Decision published',
-				['id' => $decisionId, 'publishedBy' => $actorUid]
-			);
-
-			$this->publishActivity(
-				title: (string)($updated['title'] ?? $decisionId),
-				decisionId: $decisionId
-			);
+			$this->logger->info('Decidiq: Decision published', ['id' => $decisionId, 'publishedBy' => $actorUid]);
+			$this->publishActivity(title: (string)($updated['title'] ?? $decisionId), decisionId: $decisionId);
 
 			return ['status' => Http::STATUS_OK, 'data' => $result];
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: Failed to publish Decision',
-				['id' => $decisionId, 'exception' => $e->getMessage()]
-			);
-			return $this->envelope(
-				status: Http::STATUS_SERVICE_UNAVAILABLE,
-				message: $this->translate(text: 'The decision could not be published. Try again.')
-			);
+			return $this->publishFailure(decisionId: $decisionId, failure: $e);
 		}//end try
 
 	}//end persistPublication()
+
+	/**
+	 * Log a failed publication and answer a retryable 503.
+	 *
+	 * @param string    $decisionId The decision UUID.
+	 * @param Throwable $failure    What went wrong.
+	 *
+	 * @return array<string, mixed> The error envelope
+	 */
+	private function publishFailure(string $decisionId, Throwable $failure): array {
+		$this->logger->error(
+			'Decidiq: Failed to publish Decision',
+			['id' => $decisionId, 'exception' => $failure->getMessage()]
+		);
+		return $this->envelope(
+			status: Http::STATUS_SERVICE_UNAVAILABLE,
+			message: $this->translate(text: 'The decision could not be published. Try again.')
+		);
+	}//end publishFailure()
+
+	/**
+	 * Save the published decision and answer what was stored.
+	 *
+	 * The response carries what was STORED, not what was sent.
+	 * ObjectServiceInterface::saveObject() answers the stored entity, so anything
+	 * OpenRegister adds or normalises on write (a version, an @self block, a
+	 * defaulted property) reaches the caller.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $decision      The decision with its publication fields set.
+	 * @param string               $decisionId    The decision UUID.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function storePublished(object $objectService, array $decision, string $decisionId): array {
+		$saved = $objectService->saveObject(
+			object: $decision,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+				uuid: $decisionId
+			)
+		);
+
+		return (array)$saved->getObject();
+	}//end storePublished()
 
 	/**
 	 * Publish the governance activity-feed event for a published decision.
