@@ -353,8 +353,24 @@ class MigrateDocumentsToAgendaItems extends SystemRepairStep {
 			$payload['parentItem'] = $parent;
 		}
 
+		$payload['typeFields'] = $this->carriedFields(row: $row, carry: (array)$mapping['carry'], origin: $origin);
+
+		return $payload;
+
+	}//end mapItem()
+
+	/**
+	 * The type fields an agenda item takes over from its source row.
+	 *
+	 * @param array<string, mixed> $row    The source row.
+	 * @param array<int, mixed>    $carry  The source keys to carry over.
+	 * @param string               $origin The origin marker that records where the item came from.
+	 *
+	 * @return array<string, mixed> The origin marker and every carried key that holds a value.
+	 */
+	private function carriedFields(array $row, array $carry, string $origin): array {
 		$fields = [self::ORIGIN_KEY => $origin];
-		foreach ((array)$mapping['carry'] as $key) {
+		foreach ($carry as $key) {
 			$value = ($row[$key] ?? null);
 			// A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR, and an empty string
 			// records nothing worth keeping.
@@ -365,11 +381,8 @@ class MigrateDocumentsToAgendaItems extends SystemRepairStep {
 			$fields[$key] = $value;
 		}
 
-		$payload['typeFields'] = $fields;
-
-		return $payload;
-
-	}//end mapItem()
+		return $fields;
+	}//end carriedFields()
 
 	/**
 	 * The agenda item a copied document hangs under.
