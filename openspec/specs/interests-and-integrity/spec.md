@@ -149,6 +149,8 @@ The system SHALL surface registered nevenfuncties as assistive context on the ex
 
 #### Scenario: Declaration dialog shows own nevenfuncties
 
+@e2e exclude the reference list is a pure row mapping with no screen of its own; proven by tests/vitest/ancillaryContext.spec.js (lists both active positions and marks the one matching the subject, first) (vitest)
+
 - GIVEN a participant with two active nevenfuncties who opens "Belangenverstrengeling melden" on agenda item "Subsidie Stichting Welzijn Noord"
 - WHEN the dialog renders
 - THEN both nevenfuncties are listed as reference context
@@ -156,11 +158,15 @@ The system SHALL surface registered nevenfuncties as assistive context on the ex
 
 #### Scenario: Chair panel links to the register
 
+@e2e exclude the link rule is a pure predicate on the member's positions; proven by tests/vitest/ancillaryContext.spec.js (links a member only when she has a position that has not ended) (vitest)
+
 - GIVEN a meeting where a participant with registered nevenfuncties declared COI on an item
 - WHEN the chair opens the REQ-COI-002 summary panel
 - THEN the participant's entry links to their nevenfuncties in the register
 
 #### Scenario: No automatic conflict handling
+
+@e2e exclude the absence of any automatic note, warning or vote restriction is asserted on the dialog and tab source; proven by tests/vitest/ancillaryContext.spec.js (the declare dialog only shows the positions and still posts only what the member entered; the conflicts tab never posts on its own) (vitest)
 
 - GIVEN a participant whose nevenfunctie matches an agenda item's subject
 - WHEN the participant does not declare COI
@@ -189,6 +195,8 @@ The annual review prompt SHALL be declared exclusively via the canonical `x-open
 - THEN no rappel is sent for either
 
 #### Scenario: Member confirms own declaration
+
+@e2e exclude the confirmed record is built by a pure function; proven by tests/vitest/ownDeclarations.spec.js (sets reviewedAt to today and changes no other field) (vitest)
 
 - GIVEN a member on the MyDeclarations page with a rappel-flagged nevenfunctie
 - WHEN the member confirms it is still accurate
@@ -236,11 +244,15 @@ The system SHALL provide, as manifest pages in `src/manifest.d/interests-and-int
 
 #### Scenario: Compliance panel flags members without reviewed declarations
 
+@e2e exclude the status rows are computed by a pure function; proven by tests/vitest/integrityCompliance.spec.js (marks the member without a declaration and the one with an old review) (vitest)
+
 - GIVEN a body with three active members of whom one has no Nevenfunctie object and one has only a declaration reviewed 14 months ago
 - WHEN the griffie opens the compliance panel on the Nevenfuncties index
 - THEN those two members are marked as lacking a current reviewed declaration and the third shows as current
 
 #### Scenario: Dashboard KPI counts overdue reviews
+
+@e2e exclude the count and the deep link are computed by pure functions; proven by tests/vitest/integrityCompliance.spec.js (counts two of: two outdated, one current, one ended; deep-links to the index narrowed to open positions with an old review; counts the overdue positions and warns while there are any) (vitest)
 
 - GIVEN two non-terminal nevenfuncties with reviews older than 12 months, one current, and one `beëindigd`
 - WHEN the dashboard renders
