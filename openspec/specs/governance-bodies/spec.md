@@ -37,17 +37,15 @@ The GovernanceBody entity SHALL include a `workflowTemplate` property (string, o
 
 ### Requirement: REQ-GBD-002 — Governance body meetings section
 
-The GovernanceBody detail page SHALL include a "Scheduled Meetings" `CnDetailCard` section displaying upcoming and recent meetings for the body. The section SHALL use a `CnDataTable` with columns: title, scheduledDate, lifecycle status. Meetings SHALL be fetched via reverse lookup (`fetchUsed`) from the Meeting wrapper's relation to GovernanceBody.
-
-@e2e exclude no current e2e test asserts the "Scheduled Meetings" section on GovernanceBodyDetail or its row-click navigation; same gap as governance-body-crud's `related-meetings-shown-in-detail` scenario — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+The GovernanceBody detail page SHALL include a "Meetings" tab listing the body's meetings, newest first by `scheduledDate`, with the columns meeting title, type, date and status. The section is a manifest `object-list` widget over the `meeting` schema filtered on `governanceBody`, so meetings of other bodies never appear, and a row opens that meeting's detail page.
 
 #### Scenario: REQ-GBD-002-S1 — Meetings listed on body detail page
-- **GIVEN** GovernanceBody "Gemeenteraad Delft" has 3 upcoming and 2 recent meetings
+- **GIVEN** GovernanceBody "Gemeenteraad Delft" has meetings in April and March, and another body has a meeting in May
 - **WHEN** the user views the GovernanceBody detail page
-- **THEN** the "Scheduled Meetings" section displays 5 meetings sorted by scheduledDate
+- **THEN** the "Meetings" tab lists the April and March meetings, April first, and not the other body's meeting
 
 #### Scenario: REQ-GBD-002-S2 — Navigate to meeting from body
-- **GIVEN** the meetings section displays meeting "Vergadering april 2026"
+- **GIVEN** the "Meetings" tab displays meeting "Vergadering april 2026"
 - **WHEN** the user clicks the meeting row
 - **THEN** the router navigates to `/meetings/{meetingId}`
 
