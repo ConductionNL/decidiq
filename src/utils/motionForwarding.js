@@ -7,6 +7,8 @@
  * string 'true' or '1'.
  */
 
+import { generateUrl } from '@nextcloud/router'
+
 /**
  * The switch as the admin section shows it.
  *
@@ -42,42 +44,49 @@ export const FORWARDING_ROLES = ['chair', 'secretary', 'member']
  *
  * @param {object} settings The GET /api/settings answer.
  * @return {string[]} The checked roles.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
  */
 export function forwardingRoles(settings) {
-	const raw = settings?.motion_forwarding_roles
-	if (raw === undefined || raw === null || String(raw).trim() === '') {
-		return ['chair', 'secretary']
+	const raw = String(settings?.motion_forwarding_roles ?? '').trim()
+	return raw === '' ? ['chair', 'secretary'] : knownRoles(parseJson(raw))
+}
+
+/**
+ * @param {string} raw JSON text
+ * @return {unknown} The parsed value, or null when it is not JSON.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+ */
+function parseJson(raw) {
+	try {
+		return JSON.parse(raw)
+	} catch {
+		return null
 	}
-	let roles = raw
-	if (typeof raw === 'string') {
-		try {
-			roles = JSON.parse(raw)
-		} catch {
-			return []
-		}
-	}
-	if (
-		!Array.isArray(roles)
-		|| roles.some((role) => !FORWARDING_ROLES.includes(role))
-	) {
+}
+
+/**
+ * @param {unknown} roles A parsed setting
+ * @return {string[]} The known roles in stored order; none unless every entry is known.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+ */
+function knownRoles(roles) {
+	if (!Array.isArray(roles) || roles.some((r) => !FORWARDING_ROLES.includes(r))) {
 		return []
 	}
 	return FORWARDING_ROLES.filter((role) => roles.includes(role))
 }
 
 /**
- * The PUT /api/settings body after one role is checked or unchecked.
+ * The PUT /api/settings body for the roles that may forward.
  *
- * @param {string[]} current The roles checked now.
- * @param {string} role The role that changed.
- * @param {boolean} on Whether it is now checked.
- * @return {object} The payload.
+ * @param {string[]} roles The checked roles.
+ * @return {object} The payload, in the order the server stores.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
  */
-export function forwardingRolesPayload(current, role, on) {
-	const next = on ? [...current, role] : current.filter((r) => r !== role)
+export function forwardingRolesPayload(roles) {
 	return {
 		motion_forwarding_roles: JSON.stringify(
-			FORWARDING_ROLES.filter((r) => next.includes(r)),
+			FORWARDING_ROLES.filter((role) => roles.includes(role)),
 		),
 	}
 }
@@ -124,7 +133,60 @@ export function readForwardingAnswer(answer) {
  *
  * @param {string} motionId Motion uuid
  * @return {string} The in-app route
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
  */
 export function motionRoute(motionId) {
 	return `/motions/${motionId}`
+}
+
+/**
+ * @return {object} The headers of a request to the app's API.
+ */
+function apiHeaders() {
+	return {
+		'Content-Type': 'application/json',
+		Accept: 'application/json',
+		requesttoken: OC.requestToken,
+	}
+}
+
+/**
+ * Read a motion's forwarding panel. Fails closed: without an answer the
+ * Forward action is hidden.
+ *
+ * @param {string} motionId Motion uuid
+ * @return {Promise<object>} The panel, as readForwardingAnswer gives it.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+ */
+export async function fetchForwardingPanel(motionId) {
+	try {
+		const response = await fetch(generateUrl(forwardingPanelPath(motionId)), {
+			headers: apiHeaders(),
+		})
+		return readForwardingAnswer(response.ok ? await response.json() : null)
+	} catch {
+		return readForwardingAnswer(null)
+	}
+}
+
+/**
+ * Forward a motion.
+ *
+ * @param {string} motionId Motion uuid
+ * @param {{targetBodyId: string, justification: string}} request The receiving body and the reason.
+ * @return {Promise<string|null>} null when it was forwarded, else the server's refusal ('' when it gave none).
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+ */
+export async function postForward(motionId, request) {
+	try {
+		const response = await fetch(generateUrl(forwardPath(motionId)), {
+			method: 'POST',
+			headers: apiHeaders(),
+			body: JSON.stringify(request),
+		})
+		const payload = await response.json().catch(() => ({}))
+		return response.ok ? null : payload?.message || ''
+	} catch (e) {
+		return e?.message || ''
+	}
 }

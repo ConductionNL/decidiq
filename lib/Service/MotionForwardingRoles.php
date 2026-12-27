@@ -70,18 +70,28 @@ final class MotionForwardingRoles {
 			return self::DEFAULT;
 		}
 
-		$decoded = json_decode($raw, true);
+		return self::knownList(decoded: json_decode($raw, true));
+
+	}//end parse()
+
+	/**
+	 * A decoded setting as the roles it grants: only a list of known roles grants any.
+	 *
+	 * @param mixed $decoded The decoded setting.
+	 *
+	 * @return array<string> The roles, in the order of KNOWN; empty grants nobody.
+	 */
+	private static function knownList(mixed $decoded): array {
 		if (is_array($decoded) === false || array_is_list($decoded) === false) {
 			return [];
 		}
 
-		foreach ($decoded as $role) {
-			if (in_array($role, self::KNOWN, true) === false) {
-				return [];
-			}
+		$known = array_filter($decoded, static fn (mixed $role): bool => in_array($role, self::KNOWN, true));
+		if (count($known) !== count($decoded)) {
+			return [];
 		}
 
-		return array_values(array_intersect(self::KNOWN, $decoded));
+		return array_values(array_intersect(self::KNOWN, $known));
 
-	}//end parse()
+	}//end knownList()
 }//end class

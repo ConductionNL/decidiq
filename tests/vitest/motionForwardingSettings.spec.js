@@ -83,21 +83,17 @@ describe('who may forward a motion', () => {
 	})
 
 	// Scenario: Admin restricts motion forwarding to chair and secretary
-	it('stores chair and secretary when the member is unchecked', () => {
-		expect(
-			forwardingRolesPayload(
-				['chair', 'secretary', 'member'],
-				'member',
-				false,
-			),
-		).toEqual({ motion_forwarding_roles: '["chair","secretary"]' })
+	it('stores chair and secretary in the order the server reads', () => {
+		expect(forwardingRolesPayload(['secretary', 'chair'])).toEqual({
+			motion_forwarding_roles: '["chair","secretary"]',
+		})
 	})
 
 	// Scenario: Admin permits all members to forward motions
-	it('stores all three when the member is checked', () => {
-		expect(
-			forwardingRolesPayload(['chair', 'secretary'], 'member', true),
-		).toEqual({ motion_forwarding_roles: '["chair","secretary","member"]' })
+	it('stores all three when the member is allowed too', () => {
+		expect(forwardingRolesPayload(['member', 'chair', 'secretary'])).toEqual({
+			motion_forwarding_roles: '["chair","secretary","member"]',
+		})
 	})
 
 	it('is a list of checkboxes in the Forward motions section', () => {

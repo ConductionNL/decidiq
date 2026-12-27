@@ -29,7 +29,6 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Decidiq\Activity\DecidiqProvider;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -38,7 +37,6 @@ use OCP\IAppConfig;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * The forward-a-motion path, extracted from MotionService.
@@ -86,7 +84,7 @@ class MotionForwardingService {
 		$appConfig = $this->container->get(IAppConfig::class);
 
 		// Who may forward is decided before this call, on the backend:
-		// MotionController::forward() checks the actor's role in the motion's
+		// MotionForwardingController::forward() checks the actor's role in the motion's
 		// governance body against `motion_forwarding_roles` (REQ-MFC-003).
 		// Here the actor only has to be a real account.
 		if ($this->userManager->get($actorId) === null) {
@@ -106,86 +104,17 @@ class MotionForwardingService {
 			forwarded: ['motionId' => $motionId, 'targetBodyId' => $targetBodyId, 'forwardedMotionId' => ($created['id'] ?? $created['uuid'] ?? null)]
 		);
 
-		$this->notifyIfApprovalRequired(
-			appConfig: $appConfig,
-			notice: [
-				'actorId'           => $actorId,
-				'forwardedMotionId' => (string)($created['id'] ?? $created['uuid'] ?? ''),
-				'targetBodyId'      => $targetBodyId,
-				'title'             => (string)($sourceMotionData['title'] ?? ''),
-			]
-		);
-
-		$this->publishForwarded(
-			title: (string)($sourceMotionData['title'] ?? ''),
-			targetBodyId: $targetBodyId,
-			forwardedMotionId: (string)($created['id'] ?? $created['uuid'] ?? '')
-		);
+		$notice = [
+			'actorId'           => $actorId,
+			'forwardedMotionId' => (string)($created['id'] ?? $created['uuid'] ?? ''),
+			'targetBodyId'      => $targetBodyId,
+			'title'             => (string)($sourceMotionData['title'] ?? ''),
+		];
+		$this->notifyIfApprovalRequired(appConfig: $appConfig, notice: $notice);
+		(new MotionForwardedActivity(container: $this->container, objectService: $this->objectService))->publish(notice: $notice);
 
 		return $created;
 	}//end forward()
-
-	/**
-	 * Log "Motie doorgestuurd naar [body name]" in the activity feed.
-	 *
-	 * The entry names the target body and links to the forwarded motion. A
-	 * failure to read the body or publish the entry never undoes the forward.
-	 *
-	 * @param string $title             The motion's title.
-	 * @param string $targetBodyId      The governance body it went to.
-	 * @param string $forwardedMotionId The forwarded copy's id.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
-	 */
-	private function publishForwarded(string $title, string $targetBodyId, string $forwardedMotionId): void {
-		try {
-			$this->container->get(ActivityPublisherService::class)->publishGovernanceEvent(
-				activity: [
-					'subject'    => DecidiqProvider::SUBJECT_MOTION_FORWARDED,
-					'title'      => $title,
-					'status'     => $this->bodyName(bodyId: $targetBodyId),
-					'objectType' => 'decision',
-					'objectUuid' => $forwardedMotionId,
-					'segment'    => 'motions',
-				]
-			);
-		} catch (Throwable) {
-			// The activity feed is a record of the forward, not part of it.
-			return;
-		}
-
-	}//end publishForwarded()
-
-	/**
-	 * A governance body's name, or its id when it cannot be read.
-	 *
-	 * @param string $bodyId The governance body's id.
-	 *
-	 * @return string The name to show.
-	 */
-	private function bodyName(string $bodyId): string {
-		try {
-			$this->objectService->setRegister('decidiq');
-			$this->objectService->setSchema('governance-body');
-			$body = $this->objectService->find($bodyId);
-		} catch (Throwable) {
-			return $bodyId;
-		}
-
-		$name = '';
-		if ($body !== null) {
-			$name = trim((string)($body->getObject()['name'] ?? ''));
-		}
-
-		if ($name === '') {
-			return $bodyId;
-		}
-
-		return $name;
-
-	}//end bodyName()
 
 	/**
 	 * The source motion's data.

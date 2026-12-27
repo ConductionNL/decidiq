@@ -74,21 +74,30 @@ class MotionForwardingPermission {
 		$roles = (new MotionForwardingRoles())->parse(
 			raw: $this->appConfig->getValueString(AppIdentity::APP_ID, MotionForwardingRoles::CONFIG_KEY, '')
 		);
-		if ($roles === []) {
-			return false;
-		}
-
 		$meetingId = $this->motionService->resolveMeetingId(motionId: $motionId);
-		if ($meetingId !== null) {
-			return $this->participantResolver->hasRole(meetingId: $meetingId, nextcloudUid: $uid, roles: $roles);
+		if ($roles === [] || $meetingId === null) {
+			return ($roles !== [] && $this->hasGlobalChairAuthority(uid: $uid));
 		}
 
-		$chairGroup = $this->appConfig->getValueString(AppIdentity::APP_ID, 'chair_group', '');
-		if ($chairGroup === '') {
-			return $this->groupManager->isAdmin($uid);
-		}
-
-		return $this->groupManager->isInGroup($uid, $chairGroup);
+		return $this->participantResolver->hasRole(meetingId: $meetingId, nextcloudUid: $uid, roles: $roles);
 
 	}//end mayForward()
+
+	/**
+	 * The fallback for a motion without a meeting: the chair_group, or a system
+	 * administrator when no chair group is set.
+	 *
+	 * @param string $uid The user's Nextcloud id.
+	 *
+	 * @return bool True when the user holds global chair authority.
+	 */
+	private function hasGlobalChairAuthority(string $uid): bool {
+		$chairGroup = $this->appConfig->getValueString(AppIdentity::APP_ID, 'chair_group', '');
+
+		return match ($chairGroup) {
+			''      => $this->groupManager->isAdmin($uid),
+			default => $this->groupManager->isInGroup($uid, $chairGroup),
+		};
+
+	}//end hasGlobalChairAuthority()
 }//end class

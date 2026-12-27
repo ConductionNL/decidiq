@@ -152,9 +152,8 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	private function subjectLines(IL10N $l10n, IEvent $event): array {
-		$params = $event->getSubjectParameters();
-		$title = (string)($params['title'] ?? '');
-		$status = (string)($params['status'] ?? '');
+		$title = (string)($event->getSubjectParameters()['title'] ?? '');
+		$status = (string)($event->getSubjectParameters()['status'] ?? '');
 
 		return match ($event->getSubject()) {
 			self::SUBJECT_DECISION_RECORDED => [
@@ -177,15 +176,32 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 				$l10n->t('Resolution "%1$s" was adopted', [$title]),
 				$l10n->t('Resolution {object} was adopted'),
 			],
-			self::SUBJECT_MOTION_FORWARDED => [
-				$l10n->t('Motion "%1$s" was forwarded to %2$s', [$title, $status]),
-				$l10n->t('Motion {object} was forwarded to %1$s', [$status]),
-			],
+			self::SUBJECT_MOTION_FORWARDED => self::forwardedLines(l10n: $l10n, event: $event),
 			default => throw new UnknownActivityException(
 				'Unknown Decidiq activity subject: ' . $event->getSubject()
 			),
 		};// End match.
 	}//end subjectLines()
+
+	/**
+	 * The plain and the rich line of a forwarded motion: "Motie ... doorgestuurd naar <body>".
+	 *
+	 * @param IL10N  $l10n  The translator for the reader's language
+	 * @param IEvent $event The event; its status parameter carries the target body's name
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich line.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+	 */
+	private static function forwardedLines(IL10N $l10n, IEvent $event): array {
+		$params = $event->getSubjectParameters();
+		$body = (string)($params['status'] ?? '');
+
+		return [
+			$l10n->t('Motion "%1$s" was forwarded to %2$s', [(string)($params['title'] ?? ''), $body]),
+			$l10n->t('Motion {object} was forwarded to %1$s', [$body]),
+		];
+	}//end forwardedLines()
 
 	/**
 	 * The rich subject's `object` parameter: the highlighted record and its link.

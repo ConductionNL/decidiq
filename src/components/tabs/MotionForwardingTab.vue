@@ -99,12 +99,11 @@
 </template>
 
 <script>
-import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextArea } from '@nextcloud/vue'
 import {
-	forwardingPanelPath,
-	forwardPath,
+	fetchForwardingPanel,
 	motionRoute,
+	postForward,
 	readForwardingAnswer,
 } from '../../utils/motionForwarding.js'
 import { objectIdLoader } from './objectIdLoader.js'
@@ -133,6 +132,7 @@ export default {
 		/**
 		 * @param {string} iso An ISO date-time
 		 * @return {string} The date in the reader's locale
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
 		 */
 		formatDate(iso) {
 			const date = new Date(iso)
@@ -140,30 +140,14 @@ export default {
 		},
 
 		/**
-		 * Read the panel from the server. Fails closed: without an answer the
-		 * Forward action is hidden.
+		 * Read the panel from the server; without an answer the Forward action is hidden.
 		 *
 		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
 		 */
 		async load() {
-			this.panel = readForwardingAnswer(null)
-			if (!this.objectId) return
-			try {
-				const response = await fetch(
-					generateUrl(forwardingPanelPath(this.objectId)),
-					{
-						headers: {
-							Accept: 'application/json',
-							requesttoken: OC.requestToken,
-						},
-					},
-				)
-				if (response.ok) {
-					this.panel = readForwardingAnswer(await response.json())
-				}
-			} catch {
-				this.panel = readForwardingAnswer(null)
-			}
+			this.panel = this.objectId
+				? await fetchForwardingPanel(this.objectId)
+				: readForwardingAnswer(null)
 		},
 
 		/**
@@ -172,42 +156,30 @@ export default {
 		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
 		 */
 		async forward() {
-			this.error = ''
 			this.busy = true
-			try {
-				const response = await fetch(
-					generateUrl(forwardPath(this.objectId)),
-					{
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-							Accept: 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({
-							targetBodyId: this.target.id,
-							justification: this.justification.trim(),
-						}),
-					},
-				)
-				const payload = await response.json().catch(() => ({}))
-				if (!response.ok) {
-					this.error =
-						payload?.message
+			const refusal = await postForward(this.objectId, {
+				targetBodyId: this.target.id,
+				justification: this.justification.trim(),
+			})
+			this.busy = false
+			this.error =
+				refusal === null
+					? ''
+					: refusal
 						|| this.t('decidiq', 'The motion could not be forwarded.')
-					return
-				}
-				this.formOpen = false
-				this.target = null
-				this.justification = ''
-				await this.load()
-			} catch (e) {
-				this.error =
-					e?.message
-					|| this.t('decidiq', 'The motion could not be forwarded.')
-			} finally {
-				this.busy = false
-			}
+			if (refusal === null) await this.closeAndReload()
+		},
+
+		/**
+		 * Close and clear the form, and show the new lineage.
+		 *
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+		 */
+		async closeAndReload() {
+			this.formOpen = false
+			this.target = null
+			this.justification = ''
+			await this.load()
 		},
 	},
 }

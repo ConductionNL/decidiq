@@ -20,12 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Service\GovernanceBodyNames;
 use OCA\Decidiq\Service\MotionForwardingLineage;
 use OCA\Decidiq\Service\MotionLinkResolver;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -36,6 +38,7 @@ use RuntimeException;
  * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
  */
 #[CoversClass(MotionForwardingLineage::class)]
+#[UsesClass(GovernanceBodyNames::class)]
 class MotionForwardingLineageTest extends TestCase {
 
 	/**

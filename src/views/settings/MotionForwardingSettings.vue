@@ -69,6 +69,8 @@ import {
 	forwardingSetting,
 } from '../../utils/motionForwarding.js'
 
+const SETTINGS_PATH = '/apps/decidiq/api/settings'
+
 export default {
 	name: 'MotionForwardingSettings',
 	components: { CnNoteCard, NcCheckboxRadioSwitch },
@@ -83,7 +85,12 @@ export default {
 	},
 
 	computed: {
-		/** The roles the admin can allow, labelled as the board shows them. */
+		/**
+		 * The roles the admin can allow, labelled as the board shows them.
+		 *
+		 * @return {Array<{id: string, label: string}>} The options.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+		 */
 		roleOptions() {
 			return [
 				{ id: 'chair', label: this.t('decidiq', 'Chair') },
@@ -102,20 +109,19 @@ export default {
 		 * The settings as this section shows them now.
 		 *
 		 * @return {object} The two settings.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		current() {
 			return {
 				...forwardingPayload(this.requiresApproval),
-				motion_forwarding_roles: JSON.stringify(this.roles),
+				...forwardingRolesPayload(this.roles),
 			}
 		},
 
 		/** Read the switch from the app settings. */
 		async load() {
 			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/decidiq/api/settings'),
-				)
+				const { data } = await axios.get(generateUrl(SETTINGS_PATH))
 				this.apply(data)
 			} catch {
 				this.apply({})
@@ -123,9 +129,10 @@ export default {
 		},
 
 		/**
-		 * Show the switch as the settings hold it.
+		 * Show the section as the settings hold it.
 		 *
 		 * @param {object} settings The settings.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		apply(settings) {
 			this.requiresApproval = forwardingSetting(settings).requiresApproval
@@ -137,6 +144,7 @@ export default {
 		 * Write the approval switch.
 		 *
 		 * @param {boolean} on The new state.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		async save(on) {
 			await this.write(forwardingPayload(on))
@@ -147,32 +155,44 @@ export default {
 		 *
 		 * @param {string} role The role.
 		 * @param {boolean} on Whether it may forward.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		async saveRole(role, on) {
-			await this.write(forwardingRolesPayload(this.roles, role, on))
+			const roles = on
+				? [...this.roles, role]
+				: this.roles.filter((r) => r !== role)
+			await this.write(forwardingRolesPayload(roles))
 		},
 
 		/**
 		 * Write part of the settings and show what the server holds.
 		 *
 		 * @param {object} payload The PUT /api/settings body.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
 		 */
 		async write(payload) {
 			this.saving = true
-			this.error = ''
 			try {
-				const { data } = await axios.put(
-					generateUrl('/apps/decidiq/api/settings'),
-					payload,
-				)
+				const { data } = await axios.put(generateUrl(SETTINGS_PATH), payload)
 				this.apply(data?.config || { ...this.current(), ...payload })
+				this.error = ''
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| this.t('decidiq', 'Try again in a moment.')
+				this.error = this.failure(e)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * @param {Error} e The failed request
+		 * @return {string} The server's message, or a request to try again.
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+		 */
+		failure(e) {
+			return (
+				e?.response?.data?.message
+				|| this.t('decidiq', 'Try again in a moment.')
+			)
 		},
 	},
 }

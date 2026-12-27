@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Service\GovernanceBodyNames;
 use OCA\Decidiq\Activity\DecidiqProvider;
 use OCA\Decidiq\Service\ActivityPublisherService;
 use OCA\Decidiq\Service\MotionForwardingService;
@@ -30,6 +31,7 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,6 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Forwarding a motion to another governance body.
  */
 #[CoversClass(\OCA\Decidiq\Service\MotionForwardingService::class)]
+#[UsesClass(GovernanceBodyNames::class)]
+#[UsesClass(\OCA\Decidiq\Service\MotionForwardedActivity::class)]
 class MotionForwardingServiceTest extends TestCase {
 
 	/**

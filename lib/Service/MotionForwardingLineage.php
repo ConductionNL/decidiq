@@ -95,7 +95,7 @@ class MotionForwardingLineage {
 			$bodyId = (string)($note['targetBodyId'] ?? '');
 			$entries[] = [
 				'bodyId'      => $bodyId,
-				'bodyName'    => $this->bodyName(bodyId: $bodyId),
+				'bodyName'    => $this->names()->nameOf(bodyId: $bodyId),
 				'motionId'    => (string)($note['forwardedMotionId'] ?? ''),
 				'forwardedAt' => (string)($note['forwardedAt'] ?? ''),
 			];
@@ -124,7 +124,7 @@ class MotionForwardingLineage {
 		return [
 			'motionId'    => $sourceId,
 			'bodyId'      => $bodyId,
-			'bodyName'    => $this->bodyName(bodyId: $bodyId),
+			'bodyName'    => $this->names()->nameOf(bodyId: $bodyId),
 			'forwardedAt' => (string)($notes[0]['forwardedAt'] ?? ''),
 		];
 
@@ -163,6 +163,26 @@ class MotionForwardingLineage {
 	 * @return list<array{id: string, name: string}> The bodies, by name.
 	 */
 	private function targets(?string $ownBodyId): array {
+		$targets = [];
+		foreach ($this->allBodies() as $body) {
+			$target = self::asTarget(body: $body, ownBodyId: $ownBodyId);
+			if ($target !== null) {
+				$targets[] = $target;
+			}
+		}
+
+		usort($targets, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+
+		return $targets;
+
+	}//end targets()
+
+	/**
+	 * Every governance body the caller can read, serialised; none when they cannot be read.
+	 *
+	 * @return list<array<string, mixed>> The bodies.
+	 */
+	private function allBodies(): array {
 		try {
 			$this->objectService->setRegister('decidiq');
 			$this->objectService->setSchema('governance-body');
@@ -171,27 +191,32 @@ class MotionForwardingLineage {
 			return [];
 		}
 
-		$targets = [];
-		foreach ($entities as $entity) {
-			$body = $entity->jsonSerialize();
-			$id   = (string)($body['id'] ?? ($body['@self']['id'] ?? ''));
-			if ($id === '' || $id === $ownBodyId || ($body['active'] ?? true) === false) {
-				continue;
-			}
+		return array_values(array_map(static fn ($entity): array => $entity->jsonSerialize(), $entities));
 
-			$name = trim((string)($body['name'] ?? ''));
-			if ($name === '') {
-				$name = $id;
-			}
+	}//end allBodies()
 
-			$targets[] = ['id' => $id, 'name' => $name];
+	/**
+	 * A body as a forwarding target, or null for the motion's own body and an inactive one.
+	 *
+	 * @param array<string, mixed> $body      The serialised body.
+	 * @param string|null          $ownBodyId The motion's own body.
+	 *
+	 * @return array{id: string, name: string}|null The target.
+	 */
+	private static function asTarget(array $body, ?string $ownBodyId): ?array {
+		$id = (string)($body['id'] ?? ($body['@self']['id'] ?? ''));
+		if ($id === '' || $id === $ownBodyId || ($body['active'] ?? true) === false) {
+			return null;
 		}
 
-		usort($targets, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+		$name = trim((string)($body['name'] ?? ''));
+		if ($name === '') {
+			$name = $id;
+		}
 
-		return $targets;
+		return ['id' => $id, 'name' => $name];
 
-	}//end targets()
+	}//end asTarget()
 
 	/**
 	 * The motion, read with the caller's rights, or null.
@@ -243,30 +268,12 @@ class MotionForwardingLineage {
 	}//end bodyOfMotion()
 
 	/**
-	 * A governance body's name, or '' when it cannot be read.
+	 * The body name reader.
 	 *
-	 * @param string $bodyId The body's id.
-	 *
-	 * @return string The name.
+	 * @return GovernanceBodyNames
 	 */
-	private function bodyName(string $bodyId): string {
-		if ($bodyId === '') {
-			return '';
-		}
+	private function names(): GovernanceBodyNames {
+		return new GovernanceBodyNames(objectService: $this->objectService);
 
-		try {
-			$this->objectService->setRegister('decidiq');
-			$this->objectService->setSchema('governance-body');
-			$body = $this->objectService->find($bodyId);
-		} catch (Throwable) {
-			return '';
-		}
-
-		if ($body === null) {
-			return '';
-		}
-
-		return trim((string)($body->getObject()['name'] ?? ''));
-
-	}//end bodyName()
+	}//end names()
 }//end class

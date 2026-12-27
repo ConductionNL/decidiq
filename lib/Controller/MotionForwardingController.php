@@ -66,18 +66,6 @@ class MotionForwardingController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A relayed refusal in the reader's language.
-	 *
-	 * @param string $text The English source the service threw.
-	 *
-	 * @return string The translated text; a sentence without a catalogue entry stays as it is.
-	 */
-	private function translate(string $text): string {
-		return $this->l10n->t($text);
-
-	}//end translate()
-
-	/**
 	 * Forward a motion to a target governance body.
 	 *
 	 * POST /api/motions/{id}/forward
@@ -91,32 +79,16 @@ class MotionForwardingController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function forward(string $id): JSONResponse {
-		$uid = ($this->userSession->getUser()?->getUID() ?? '');
-		if ($uid === '') {
-			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->permission->mayForward(motionId: $id, uid: $uid) === false) {
-			return new JSONResponse(['message' => 'Access denied'], self::STATUS_FORBIDDEN);
-		}
-
-		$params        = $this->request->getParams();
-		$targetBodyId  = (string)($params['targetBodyId'] ?? '');
-		$justification = (string)($params['justification'] ?? '');
-		if ($targetBodyId === '' || $justification === '') {
-			return new JSONResponse(['message' => 'targetBodyId, justification, and authentication required'], self::STATUS_BAD_REQUEST);
+		$uid     = $this->callerId();
+		$refusal = ($this->accessRefusal(motionId: $id, uid: $uid) ?? $this->missingFields());
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			$forwardedMotion = $this->motionService->forwardMotion(
-				motionId: $id,
-				targetBodyId: $targetBodyId,
-				actorId: $uid,
-				justification: $justification,
-			);
-			return new JSONResponse($forwardedMotion, self::STATUS_CREATED);
+			return new JSONResponse($this->forwardAs(motionId: $id, uid: $uid), self::STATUS_CREATED);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->l10n->t($e->getMessage())], self::STATUS_BAD_REQUEST);
 		}
 
 	}//end forward()
@@ -135,7 +107,7 @@ class MotionForwardingController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function forwarding(string $id): JSONResponse {
-		$uid = ($this->userSession->getUser()?->getUID() ?? '');
+		$uid = $this->callerId();
 		if ($uid === '') {
 			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
@@ -146,33 +118,107 @@ class MotionForwardingController extends Controller {
 			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], self::STATUS_NOT_FOUND);
 		}
 
-		$canForward = $this->permission->mayForward(motionId: $id, uid: $uid);
-
-		return new JSONResponse(
-			[
-				'canForward'    => $canForward,
-				'forwardedTo'   => ($overview['forwardedTo'] ?? []),
-				'forwardedFrom' => ($overview['forwardedFrom'] ?? null),
-				'targets'       => self::targetsFor(canForward: $canForward, overview: $overview),
-			]
-		);
+		return new JSONResponse(self::panel(canForward: $this->permission->mayForward(motionId: $id, uid: $uid), overview: $overview));
 
 	}//end forwarding()
 
 	/**
-	 * The bodies the caller may forward to: none for a caller who may not forward.
+	 * The signed-in user's id, or '' for nobody.
+	 *
+	 * @return string The id.
+	 */
+	private function callerId(): string {
+		return ($this->userSession->getUser()?->getUID() ?? '');
+
+	}//end callerId()
+
+	/**
+	 * 401 for nobody, 403 for a user whose role may not forward the motion; null otherwise.
+	 *
+	 * @param string $motionId The motion's id.
+	 * @param string $uid      The caller, or ''.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function accessRefusal(string $motionId, string $uid): ?JSONResponse {
+		if ($uid === '') {
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->permission->mayForward(motionId: $motionId, uid: $uid) === false) {
+			return new JSONResponse(['message' => 'Access denied'], self::STATUS_FORBIDDEN);
+		}
+
+		return null;
+
+	}//end accessRefusal()
+
+	/**
+	 * 400 when the request names no target body or no reason; null otherwise.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function missingFields(): ?JSONResponse {
+		if ($this->param(name: 'targetBodyId') === '' || $this->param(name: 'justification') === '') {
+			return new JSONResponse(['message' => 'targetBodyId, justification, and authentication required'], self::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+
+	}//end missingFields()
+
+	/**
+	 * Forward the motion as the caller, to the body and with the reason the request names.
+	 *
+	 * @param string $motionId The motion's id.
+	 * @param string $uid      The caller.
+	 *
+	 * @return array<string, mixed> The forwarded motion.
+	 *
+	 * @throws RuntimeException When the service refuses the forward.
+	 */
+	private function forwardAs(string $motionId, string $uid): array {
+		return $this->motionService->forwardMotion(
+			motionId: $motionId,
+			targetBodyId: $this->param(name: 'targetBodyId'),
+			actorId: $uid,
+			justification: $this->param(name: 'justification'),
+		);
+
+	}//end forwardAs()
+
+	/**
+	 * A request parameter as a string; '' when absent.
+	 *
+	 * @param string $name The parameter.
+	 *
+	 * @return string The value.
+	 */
+	private function param(string $name): string {
+		return (string)($this->request->getParams()[$name] ?? '');
+
+	}//end param()
+
+	/**
+	 * The panel answer; the targets only for a caller who may forward.
 	 *
 	 * @param bool                 $canForward Whether the caller may forward.
 	 * @param array<string, mixed> $overview   The lineage answer.
 	 *
-	 * @return array<mixed> The targets.
+	 * @return array<string, mixed> The panel.
 	 */
-	private static function targetsFor(bool $canForward, array $overview): array {
-		if ($canForward === false) {
-			return [];
+	private static function panel(bool $canForward, array $overview): array {
+		$targets = [];
+		if ($canForward === true) {
+			$targets = (array)($overview['targets'] ?? []);
 		}
 
-		return (array)($overview['targets'] ?? []);
+		return [
+			'canForward'    => $canForward,
+			'forwardedTo'   => ($overview['forwardedTo'] ?? []),
+			'forwardedFrom' => ($overview['forwardedFrom'] ?? null),
+			'targets'       => $targets,
+		];
 
-	}//end targetsFor()
+	}//end panel()
 }//end class
