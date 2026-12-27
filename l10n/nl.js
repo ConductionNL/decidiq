@@ -1537,9 +1537,7 @@ OC.L10N.register(
         "Error:": "Fout:",
         "Copy link": "Link kopiëren",
         "Details and sharing": "Details en delen",
-        "Link copied": "Link gekopieerd",
         "Share uploaded files": "Geüploade bestanden delen",
-        "The link could not be copied": "De link kon niet worden gekopieerd",
         "Invalid JSON: {msg}": "Ongeldige JSON: {msg}",
         "Loading the fields this choice adds.": "De velden van deze keuze worden geladen.",
         "Restore": "Herstellen",
@@ -9862,7 +9860,14 @@ OC.L10N.register(
         "Eligible voters": "Stemgerechtigden",
         "Members who could vote when the round opened.": "Leden die konden stemmen toen de stemronde openging.",
         "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken",
-        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
+        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp.",
+        "Live vote": "Live stemming",
+        "Tie": "Gelijkstand",
+        "Voting closed": "Stemming gesloten",
+        "Elapsed": "Verstreken tijd",
+        "Link copied": "Link gekopieerd",
+        "Copy projection link": "Projectielink kopiëren",
+        "The link could not be copied": "De link kon niet worden gekopieerd"
     },
     "nplurals=2; plural=(n != 1);"
 )

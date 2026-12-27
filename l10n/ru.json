@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "В Decidiq произошло событие управления (решение, собрание, голосование или постановление)",
         "Aangenomen": "Принято",
+        "Abstain": "Воздержаться",
         "Accept": "Принять",
         "Add action item": "Добавить пункт действия",
         "Adopted": "Принято",

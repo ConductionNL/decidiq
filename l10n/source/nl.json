@@ -5853,7 +5853,14 @@
         "Eligible voters": "Stemgerechtigden",
         "Members who could vote when the round opened.": "Leden die konden stemmen toen de stemronde openging.",
         "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken",
-        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
+        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp.",
+        "Live vote": "Live stemming",
+        "Tie": "Gelijkstand",
+        "Voting closed": "Stemming gesloten",
+        "Elapsed": "Verstreken tijd",
+        "Link copied": "Link gekopieerd",
+        "Copy projection link": "Projectielink kopiëren",
+        "The link could not be copied": "De link kon niet worden gekopieerd"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

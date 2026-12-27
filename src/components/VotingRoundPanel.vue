@@ -221,6 +221,14 @@
 
 		<!-- Active or closed round -->
 		<template v-else>
+			<!-- Copy the public projector link while the round is open (REQ-LVP-001) -->
+			<NcButton
+				v-if="isRoundOpen && roundId"
+				variant="tertiary"
+				data-testid="copy-projection-link"
+				@click="copyProjectionLink">
+				{{ t('decidiq', 'Copy projection link') }}
+			</NcButton>
 			<!-- Who the chosen voting group left out (REQ-VGP-005) -->
 			<p
 				v-if="leftOutNames.length > 0"
@@ -675,6 +683,7 @@
 
 <script>
 import { CnDetailCard, CnStatusBadge } from '@conduction/nextcloud-vue'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import RecordVotesDialog from '../dialogs/RecordVotesDialog.vue'
@@ -1221,6 +1230,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Copy the public projector URL of the open round to the clipboard.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async copyProjectionLink() {
+			const url = window.location.origin
+				+ generateUrl('/apps/decidiq/projection/{id}', { id: this.roundId })
+			try {
+				await navigator.clipboard.writeText(url)
+				showSuccess(t('decidiq', 'Link copied'))
+			} catch {
+				showError(t('decidiq', 'The link could not be copied'))
+			}
+		},
+
 		/**
 		 * The methods the meeting's body allows (bod-14). Without a meeting,
 		 * or when the body cannot be read, every method stays on offer: the

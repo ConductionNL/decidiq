@@ -13,11 +13,13 @@ Provides a public fullscreen projection screen that displays the live state of a
 The app SHALL expose a fullscreen route `/apps/decidiq/projection/{votingRoundId}` accessible without Nextcloud login. The route renders `ProjectionView.vue` showing: motion title, voting method, aggregate vote counts, and a preselected option tile when one option leads.
 
 #### Scenario: Projector screen displays live vote totals
+- @e2e tests/e2e/live-voting-projector-page.spec.ts
 - **GIVEN** an open VotingRound linked to the motion "Motie Duurzame Energie"
 - **WHEN** the projector URL `/apps/decidiq/projection/{id}` is opened on a device not logged in to Nextcloud
 - **THEN** the page renders in fullscreen with the motion title, vote counts (Voor: 15, Tegen: 4, Onthouding: 1), and the elapsed time since `openedAt`; no individual Participant names are shown
 
 #### Scenario: Projection view refreshes every 3 seconds without requiring login
+- @e2e tests/e2e/live-voting-projector-page.spec.ts
 - **GIVEN** the projection page on a standalone screen
 - **WHEN** new votes are cast by participants
 - **THEN** the displayed counts update within 3 seconds; no authentication prompt appears
@@ -28,11 +30,13 @@ The app SHALL expose a fullscreen route `/apps/decidiq/projection/{votingRoundId
 The app SHALL visually preselect the currently leading vote option (Voor/Tegen/Onthouding) in `ProjectionView.vue` when one option has strictly more votes than the others. When tied, no tile is preselected.
 
 #### Scenario: "Voor" tile is highlighted when it leads
+- @e2e tests/e2e/live-voting-projector-page.spec.ts
 - **GIVEN** a VotingRound with Voor: 18, Tegen: 5, Onthouding: 2
 - **WHEN** the projection view polls for the latest state
 - **THEN** the "Voor" tile is rendered with the `--color-primary-element` highlight token and a visual indicator (enlarged border or checkmark icon); "Tegen" and "Onthouding" tiles are rendered in neutral style
 
 #### Scenario: No tile is preselected when tied
+- @e2e tests/e2e/live-voting-projector-page.spec.ts
 - **GIVEN** a VotingRound with Voor: 12, Tegen: 12, Onthouding: 1
 - **WHEN** the projection view renders
 - **THEN** all three tiles are rendered in neutral style with no preselection; a subtle "Gelijkstand" label appears below the counts

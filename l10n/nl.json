@@ -11,6 +11,7 @@
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Een bestuursgebeurtenis (besluit, vergadering, stemming of resolutie) vond plaats in Decidiq",
         "A revised agenda of %s was published": "Een herziene agenda van %s is gepubliceerd",
         "A technical question was assigned to you": "Er is een technische vraag aan u toegewezen",
+        "Abstain": "Onthouding",
         "Accept": "Accepteren",
         "Action item": "Actiepunt",
         "Add action item": "Actiepunt toevoegen",
@@ -693,7 +694,11 @@
         "Technical question": "Technische vraag",
         "Video call: %s": "Videogesprek: %s",
         "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken",
-        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp."
+        "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp.",
+        "Live vote": "Live stemming",
+        "Tie": "Gelijkstand",
+        "Voting closed": "Stemming gesloten",
+        "Elapsed": "Verstreken tijd"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
