@@ -322,6 +322,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	public function testGetStatsChairOfTheBodyCanAccessOtherParticipantStats(): void {
 		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
 		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->request->method('getParam')->willReturn('gb1');
 		$this->groupManager->expects($this->once())
 			->method('isInGroup')
 			->with('user-1', 'decidesk:body:gb1:signatory')
@@ -348,6 +349,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	public function testGetStatsChairOfAnotherBodyIsForbidden(): void {
 		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
 		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->request->method('getParam')->willReturn('foreign-body');
 		$this->groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => $group === 'decidesk:body:own-body:signatory'
 		);
