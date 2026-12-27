@@ -109,6 +109,9 @@ The `OnboardingTraject` schema SHALL record the oath as data, using field names 
 The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be executed by an explicit griffie action, never automatically. Account linkage SHALL reuse the Member Import matching semantics (`admin-settings`): match by email where possible, flag unmatched persons for manual linking or invitation. Group/role provisioning SHALL derive the Nextcloud group set from the traject's `targetBody` + `targetRole` per the configured body-role→group mapping, write memberships via `IGroupManager`, and rely on the `authorization-via-or-rbac` role→scope projection (REQ-RBAC-001) to reconcile OR RBAC scopes from the roster write — the app SHALL NOT write OR scope groups directly. The action SHALL be fail-closed: an unresolved mapping or a failed group write leaves the step not-completed and reports the error; it SHALL never report success it did not verify.
 
 #### Scenario: Provisioning an incoming member
+
+@e2e exclude the provisioning step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionAddsTheRoleGroupsAndCompletesOnlyThatStep: the member is added to the groups mapped for the role and the step records the verified list as note and reference while the other steps stay as they were) (phpunit); the RBAC scopes that follow are OpenRegister's projection
+
 - GIVEN an OnboardingTraject with ncAccount linked and targetRole `member` on body "Gemeenteraad Delft"
 - WHEN the griffie confirms the groepen-toewijzen step
 - THEN the mapped Nextcloud group memberships for that body/role are created
@@ -116,6 +119,9 @@ The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be execut
 - AND the RBAC scopes follow via the existing role→scope projection
 
 #### Scenario: Failed group write leaves the step open
+
+@e2e exclude the provisioning step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionRefusesAMissingGroupBeforeWritingAny: the missing group is named and nothing is written; testProvisionFailsClosedAndUndoesWhenAWriteDoesNotHold: a failed write names the group, takes back the groups added in the run and leaves the step open) (phpunit)
+
 - GIVEN a body-role→group mapping that resolves to a non-existent group
 - WHEN the griffie confirms the provisioning step
 - THEN the step stays not-completed and an error names the unresolved group
@@ -142,6 +148,9 @@ The `introductiepakket` step SHALL deliver a welcome bundle into the member's ow
 The `groepen-intrekken` offboarding step SHALL remove the member's body-role-derived Nextcloud group memberships via `IGroupManager` and end-date the Membership per `person-and-membership` (`endDate` = `eindeDatum`), so that the `authorization-via-or-rbac` projection reconciles the member out of the body's RBAC scopes. The step SHALL verify and report the resulting memberships after execution; the OffboardingTraject SHALL NOT reach `afgerond` while this step is not `afgerond` (it is always `verplicht`). Groups outside the body-role mapping (e.g. personal or unrelated groups) SHALL NOT be touched. The action is griffie-confirmed, never automatic.
 
 #### Scenario: Revocation removes access
+
+@e2e exclude the revocation step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testRevokeRemovesTheBodyGroupsEndsTheMembershipAndCompletesTheStep: the mapped groups are left, unrelated groups are untouched, the membership gets its end date and the step records the verified state; testRevokeFailsClosedWhileTheMemberIsStillInAGroup: a member still in a group keeps the step open) (phpunit)
+
 - GIVEN a departing member in the mapped groups of "Gemeenteraad Delft" and an active Membership
 - WHEN the griffie confirms the groepen-intrekken step
 - THEN the mapped group memberships are removed and the Membership carries endDate = eindeDatum
