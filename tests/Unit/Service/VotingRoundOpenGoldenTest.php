@@ -89,6 +89,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Decidiq\Service\VotingRoundWriter::class)]
 #[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 #[UsesClass(\OCA\Decidiq\Service\VotingGroupResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
+#[UsesClass(\OCA\Decidiq\Service\OpenVotingRoundGuard::class)]
 class VotingRoundOpenGoldenTest extends TestCase {
 	use VotingFacadeCalls;
 

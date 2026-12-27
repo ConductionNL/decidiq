@@ -168,6 +168,8 @@ class AnnotationVisibilityServiceTest extends TestCase {
 	 * The author always reads, even a private one; nobody else does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-annotations/spec.md#scenario-private-annotation-invisible-to-a-colleague
 	 */
 	public function testAuthorReadsPrivateOthersDoNot(): void {
 		$service = $this->service();
@@ -181,6 +183,8 @@ class AnnotationVisibilityServiceTest extends TestCase {
 	 * A faction note reaches the author's faction, not other or ended ones.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-annotations/spec.md#scenario-faction-shared-annotation-visible-to-faction-members-only
 	 */
 	public function testFactionNoteReachesSharedFactionOnly(): void {
 		$service = $this->service();
@@ -195,6 +199,8 @@ class AnnotationVisibilityServiceTest extends TestCase {
 	 * A body note reaches participants of its meeting and needs a meeting.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-annotations/spec.md#scenario-body-shared-annotation-visible-to-the-whole-body
 	 */
 	public function testBodyNoteReachesParticipantsAndCaches(): void {
 		$service = $this->service();
@@ -212,6 +218,8 @@ class AnnotationVisibilityServiceTest extends TestCase {
 	 * Only the author passes assertAuthor.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-annotations/spec.md#scenario-non-author-cannot-modify-a-shared-annotation
 	 */
 	public function testAssertAuthor(): void {
 		$service = $this->service();

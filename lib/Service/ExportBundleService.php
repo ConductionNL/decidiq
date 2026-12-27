@@ -120,7 +120,12 @@ class ExportBundleService implements ExportBundleServiceInterface {
 			return $this->writer->zip(folder: $folder, name: $name . '.zip', decisions: $decisions);
 		}
 
-		return $this->writer->mergedPdf(merger: $merger, folder: $folder, name: $name . '.pdf', decisions: $decisions, uid: $uid);
+		return $this->writer->mergedPdf(
+			merger: $merger,
+			folder: $folder,
+			decisions: $decisions,
+			export: ['name' => $name . '.pdf', 'uid' => $uid]
+		);
 	}//end export()
 
 	/**

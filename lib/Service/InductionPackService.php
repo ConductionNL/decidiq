@@ -171,10 +171,12 @@ class InductionPackService {
 				'steps' => $this->pathwaySteps->complete(
 					steps: $open['steps'],
 					index: $open['index'],
-					completedBy: $done['by'],
-					completedAt: $this->time->getDateTime()->format(DateTimeInterface::ATOM),
-					note: $done['note'],
-					reference: $done['reference']
+					completion: [
+						'by'        => $done['by'],
+						'at'        => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
+						'note'      => $done['note'],
+						'reference' => $done['reference'],
+					]
 				),
 			],
 			uuid: $open['uuid']
@@ -309,6 +311,21 @@ class InductionPackService {
 			$tally[$outcome][] = $label;
 		}
 
+		return $this->withLinksFile(target: $target, tally: $tally, links: $links);
+	}//end copyAll()
+
+	/**
+	 * Write the links file when there are links, and tally whether it went.
+	 *
+	 * @param array{folder: Folder, actor: string}              $target The induction folder and the reading user.
+	 * @param array{delivered: list<string>, skipped: list<string>} $tally  The tally so far.
+	 * @param list<string>                                      $links  The markdown link lines.
+	 *
+	 * @return array{delivered: list<string>, skipped: list<string>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-007-induction-pack-delivered-into-the-members-files
+	 */
+	private function withLinksFile(array $target, array $tally, array $links): array {
 		if ($links === []) {
 			return $tally;
 		}
@@ -321,7 +338,7 @@ class InductionPackService {
 		}
 
 		return $tally;
-	}//end copyAll()
+	}//end withLinksFile()
 
 	/**
 	 * Copy one item that is not a link, and say whether it went.

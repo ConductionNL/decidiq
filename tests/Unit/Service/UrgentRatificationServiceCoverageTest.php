@@ -26,6 +26,7 @@ use DateTime;
 use OCA\Decidiq\Service\UrgentRatificationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -33,6 +34,7 @@ use RuntimeException;
  * A pending stage is placed only when its decision can be read.
  */
 #[CoversClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RatificationRows::class)]
 class UrgentRatificationServiceCoverageTest extends TestCase {
 
 	/**

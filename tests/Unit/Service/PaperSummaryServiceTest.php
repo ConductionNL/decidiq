@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Decidiq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Decidiq\Middleware\Support\StandardProtocolPaths::class)]
 #[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteFolding::class)]
+#[UsesClass(\OCA\Decidiq\Middleware\Support\ApiRouteOverlap::class)]
 class PaperSummaryServiceTest extends TestCase {
 
 	private const ITEM = 'begroting-2026-bespreking';

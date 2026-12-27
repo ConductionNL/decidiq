@@ -234,6 +234,8 @@ class RecusalGuardTest extends TestCase {
 	 * A recusal on the motion refuses Anna's ballot and names her declaration.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#scenario-anna-cannot-vote
 	 */
 	public function testAMemberRecusedOnTheMotionCannotVote(): void {
 		$this->declare(member: 'M-anna', subject: 'M-12', action: 'recused-from-vote');
@@ -297,6 +299,8 @@ class RecusalGuardTest extends TestCase {
 	 * The casting path consults the guard: no ballot is written for a recused member.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#scenario-anna-cannot-vote
 	 */
 	public function testCastingRefusesARecusedMemberAndWritesNoBallot(): void {
 		$this->declare(member: 'M-anna', subject: 'M-12', action: 'recused-from-vote');

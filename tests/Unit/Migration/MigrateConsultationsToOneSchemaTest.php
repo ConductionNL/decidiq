@@ -21,6 +21,7 @@ use OCA\Decidiq\Migration\MigrateConsultationsToOneSchema;
 use OCA\Decidiq\Service\SettingsService;
 use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -115,10 +116,9 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider carriedLifecycleProvider
-	 *
 	 * @spec openspec/specs/migrations-that-actually-run/spec.md
 	 */
+	#[DataProvider('carriedLifecycleProvider')]
 	public function testAnAdviceRequestMidFlightLandsInAStateTheGenericSchemaAccepts(string $legacy, string $expected): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
 
