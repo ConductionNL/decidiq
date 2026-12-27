@@ -192,28 +192,23 @@ class MigrateDocumentsToAgendaItems extends SystemRepairStep {
 		foreach (self::SOURCES as $schema => $mapping) {
 			foreach ($this->readRows(objectService: $objectService, schema: $schema, limit: 10000) as $row) {
 				$position++;
-				$origin = $this->identifierOf(object: $row);
-				if ($origin === '' || isset($existing[$origin]) === true) {
-					continue;
-				}
-
-				$typeId = $this->types->resolve(
+				$copy = $this->pendingCopy(
 					objectService: $objectService,
-					name: $mapping['typeName'],
-					bodyReference: $this->bodyReferenceFor(row: $row, mapping: $mapping)
+					source: ['schema' => $schema, 'mapping' => $mapping, 'row' => $row],
+					position: $position,
+					existing: $existing
 				);
-				if ($typeId === '') {
+				if ($copy === null) {
 					continue;
 				}
 
-				$copy  = ['row' => $row, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'order' => $position, 'schema' => $schema];
 				$newId = $this->copyRow(objectService: $objectService, copy: $copy, copiedIds: $copiedIds, output: $output);
 				if ($newId === null) {
 					continue;
 				}
 
-				$existing[$origin]  = true;
-				$copiedIds[$origin] = $newId;
+				$existing[$copy['origin']]  = true;
+				$copiedIds[$copy['origin']] = $newId;
 				$copied++;
 			}//end foreach
 		}//end foreach
@@ -221,6 +216,36 @@ class MigrateDocumentsToAgendaItems extends SystemRepairStep {
 		$output->info('Decidiq routed-document migration complete: ' . $copied . ' agenda item(s).');
 
 	}//end migrateAll()
+
+	/**
+	 * The copy a source row still needs, or null when it is copied already or has no agenda item type.
+	 *
+	 * @param object                $objectService The OpenRegister object service.
+	 * @param array<string, mixed>  $source        The source `schema`, its `mapping` and the `row`.
+	 * @param int                   $position      The row's position across all sources.
+	 * @param array<string, bool>   $existing      The origins that are copied already.
+	 *
+	 * @return array<string, mixed>|null The copy descriptor `copyRow()` takes.
+	 */
+	private function pendingCopy(object $objectService, array $source, int $position, array $existing): ?array {
+		$row     = $source['row'];
+		$mapping = $source['mapping'];
+		$origin  = $this->identifierOf(object: $row);
+		if ($origin === '' || isset($existing[$origin]) === true) {
+			return null;
+		}
+
+		$typeId = $this->types->resolve(
+			objectService: $objectService,
+			name: $mapping['typeName'],
+			bodyReference: $this->bodyReferenceFor(row: $row, mapping: $mapping)
+		);
+		if ($typeId === '') {
+			return null;
+		}
+
+		return ['row' => $row, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'order' => $position, 'schema' => $source['schema']];
+	}//end pendingCopy()
 
 	/**
 	 * Copy one routed document into an agenda item; a failure is reported.
