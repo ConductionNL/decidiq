@@ -337,54 +337,67 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 */
 	public function calculateAllocation(string $budgetId): array {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
+		$roundEntity   = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
 		if ($roundEntity === null) {
 			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
 
-		$round = $roundEntity->jsonSerialize();
-		$total = (float)($round['totalAmount'] ?? 0);
-
 		$proposals = $this->fetchValidatedProposals(budgetId: $budgetId);
-
 		usort($proposals, static fn (array $a, array $b): int => self::compareProposals(a: $a, b: $b));
 
-		$allocated = 0.0;
-		$ranked = [];
-		foreach ($proposals as $index => $proposal) {
-			$requested = (float)($proposal['requestedAmount'] ?? 0);
-			$funded = false;
-			if ($total <= 0 || ($allocated + $requested) <= $total) {
-				$funded = true;
-				$allocated += $requested;
-			}
+		$run = ['service' => $objectService, 'total' => (float)($roundEntity->jsonSerialize()['totalAmount'] ?? 0), 'allocated' => 0.0, 'ranked' => []];
+		foreach ($proposals as $proposal) {
+			$this->allocateOne(run: $run, proposal: $proposal);
+		}
 
-			$proposalId = (string)($proposal['id'] ?? $proposal['uuid'] ?? '');
-
-			if ($funded === true) {
-				$this->persistAward(objectService: $objectService, proposal: $proposal);
-			}
-
-			$ranked[] = [
-				'rank' => ($index + 1),
-				'proposalId' => $proposalId,
-				'title' => (string)($proposal['title'] ?? ''),
-				'requestedAmount' => $requested,
-				'votesFor' => (int)($proposal['votesFor'] ?? 0),
-				'votesAgainst' => (int)($proposal['votesAgainst'] ?? 0),
-				'funded' => $funded,
-			];
-		}//end foreach
-
-		return [
-			'budgetId' => $budgetId,
-			'totalAmount' => $total,
-			'allocatedAmount' => $allocated,
-			'proposalCount' => count($ranked),
-			'proposals' => $ranked,
-		];
-
+		$summary = ['budgetId' => $budgetId, 'totalAmount' => $run['total'], 'allocatedAmount' => $run['allocated']];
+		return $summary + ['proposalCount' => count($run['ranked']), 'proposals' => $run['ranked']];
 	}//end calculateAllocation()
+
+	/**
+	 * Fund the next proposal in rank order when the budget still covers it
+	 * (an unset or zero total funds every proposal), and rank it.
+	 *
+	 * @param array<string, mixed> $run      The allocation so far: service, total, allocated, ranked.
+	 * @param array<string, mixed> $proposal The proposal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function allocateOne(array &$run, array $proposal): void {
+		$requested = (float)($proposal['requestedAmount'] ?? 0);
+		$funded    = $run['total'] <= 0 || ($run['allocated'] + $requested) <= $run['total'];
+		if ($funded === true) {
+			$run['allocated'] += $requested;
+			$this->persistAward(objectService: $run['service'], proposal: $proposal);
+		}
+
+		$award            = ['rank' => (count($run['ranked']) + 1), 'requested' => $requested, 'funded' => $funded];
+		$run['ranked'][] = self::rankedRow(proposal: $proposal, award: $award);
+	}//end allocateOne()
+
+	/**
+	 * One ranked proposal of the allocation summary.
+	 *
+	 * @param array<string, mixed>                              $proposal The proposal.
+	 * @param array{rank: int, requested: float, funded: bool} $award    Its rank, requested amount and whether it is funded.
+	 *
+	 * @return array<string, mixed> The summary row.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private static function rankedRow(array $proposal, array $award): array {
+		return [
+			'rank'            => $award['rank'],
+			'proposalId'      => (string)($proposal['id'] ?? $proposal['uuid'] ?? ''),
+			'title'           => (string)($proposal['title'] ?? ''),
+			'requestedAmount' => $award['requested'],
+			'votesFor'        => (int)($proposal['votesFor'] ?? 0),
+			'votesAgainst'    => (int)($proposal['votesAgainst'] ?? 0),
+			'funded'          => $award['funded'],
+		];
+	}//end rankedRow()
 
 	/**
 	 * Ranking order: most votes for first, then fewest votes against, then the smallest request.

@@ -125,22 +125,16 @@ class MigrateVveToBodyConfiguration extends SystemRepairStep {
 			}
 
 			try {
-				$objectService->setRegister(self::REGISTER);
-				$objectService->setSchema(self::TARGET_SCHEMA);
-				$objectService->saveObject(
-					object: $this->mapConfiguration(body: $bodyRef, source: $source),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+				$this->saveConfiguration(
+					objectService: $objectService,
+					configuration: $this->mapConfiguration(body: $bodyRef, source: $source)
 				);
 				$existingBodies[$bodyRef] = true;
 				$migrated++;
 			} catch (Throwable $e) {
 				$skipped++;
-				$output->warning('Failed to migrate a VveConfiguration: ' . $e->getMessage());
-				$this->logger->warning(
-					'Decidiq: BodyGovernanceConfiguration migration failed for one row',
-					['error' => $e->getMessage(), 'governanceBody' => $bodyRef]
-				);
-			}//end try
+				$this->reportFailure(output: $output, failure: ['error' => $e->getMessage(), 'governanceBody' => $bodyRef]);
+			}
 		}//end foreach
 
 		$output->info(
@@ -148,6 +142,40 @@ class MigrateVveToBodyConfiguration extends SystemRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Save one generic body configuration.
+	 *
+	 * @param object               $objectService The OR ObjectService.
+	 * @param array<string, mixed> $configuration The configuration to save.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When OpenRegister refuses the save.
+	 */
+	private function saveConfiguration(object $objectService, array $configuration): void {
+		$objectService->setRegister(self::REGISTER);
+		$objectService->setSchema(self::TARGET_SCHEMA);
+		$objectService->saveObject(
+			object: $configuration,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+		);
+
+	}//end saveConfiguration()
+
+	/**
+	 * Report a row that could not be migrated, to the repair output and the log.
+	 *
+	 * @param IOutput                                       $output  Progress reporting.
+	 * @param array{error: string, governanceBody: string} $failure The error and the body it was for.
+	 *
+	 * @return void
+	 */
+	private function reportFailure(IOutput $output, array $failure): void {
+		$output->warning('Failed to migrate a VveConfiguration: ' . $failure['error']);
+		$this->logger->warning('Decidiq: BodyGovernanceConfiguration migration failed for one row', $failure);
+
+	}//end reportFailure()
 
 	/**
 	 * Governance bodies that already have a generic configuration.

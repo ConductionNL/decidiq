@@ -109,6 +109,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -348,6 +361,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -600,6 +626,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -846,6 +885,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -1085,6 +1137,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -1353,6 +1418,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -1637,6 +1715,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -1980,6 +2071,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-2"
             },
             {
@@ -2212,6 +2316,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -2562,6 +2679,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-1"
             }
         ]
@@ -2670,6 +2800,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "am-1"
                         },
                         "limit": 1000
                     }
@@ -2907,6 +3050,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "am-2"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "find": {
                     "id": "am-2",
                     "register": "decidiq",
@@ -3023,6 +3179,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-1"
                         },
                         "limit": 1000
                     }
@@ -3259,6 +3428,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "find": {
                     "id": "round-revoted",
                     "register": "decidiq",
@@ -3366,6 +3548,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "find": {
                     "id": "round-decided",
                     "register": "decidiq",
@@ -3457,6 +3652,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -3585,6 +3793,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -3823,6 +4044,19 @@
                         "limit": 1000
                     }
                 }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
+                        },
+                        "limit": 1000
+                    }
+                }
             }
         ]
     },
@@ -3909,6 +4143,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -4031,6 +4278,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-2"
                         },
                         "limit": 1000
                     }
@@ -4284,6 +4544,19 @@
                 }
             },
             {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-locked"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
                 "amendmentsOf": "mot-locked"
             },
             {
@@ -4429,6 +4702,19 @@
                             "register": "decidiq",
                             "schema": "mandate-substitution",
                             "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "participant",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.relations": "mot-broken"
                         },
                         "limit": 1000
                     }

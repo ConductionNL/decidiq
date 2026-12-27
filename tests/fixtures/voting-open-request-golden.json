@@ -64,7 +64,7 @@
         }
     },
     "numeric rule": {
-        "error": "voteThreshold must be one of: simple-majority, qualified-majority-two-thirds, qualified-majority-three-quarters, unanimous",
+        "error": "voteThreshold must be one of: simple-majority, absolute-majority, qualified-majority-two-thirds, qualified-majority-three-quarters, unanimous",
         "payload": []
     },
     "no motion": {
@@ -76,7 +76,7 @@
         "payload": []
     },
     "bad threshold and tie rule": {
-        "error": "voteThreshold must be one of: simple-majority, qualified-majority-two-thirds, qualified-majority-three-quarters, unanimous",
+        "error": "voteThreshold must be one of: simple-majority, absolute-majority, qualified-majority-two-thirds, qualified-majority-three-quarters, unanimous",
         "payload": []
     },
     "bad abstention": {

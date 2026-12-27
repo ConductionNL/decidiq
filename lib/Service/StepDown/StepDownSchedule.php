@@ -118,25 +118,16 @@ final class StepDownSchedule {
 	 * Every membership and position hold whose end date falls from today up
 	 * to the window's end, soonest first, equal end dates by name.
 	 *
-	 * @param array<int, array<string, mixed>>    $memberships       The body's memberships.
-	 * @param array<int, array<string, mixed>>    $holds             The body's position holds.
-	 * @param array<string, array<string, mixed>> $personsById       People by id.
-	 * @param array<string, array<string, mixed>> $positionTypesById Position types by id.
-	 * @param int|null                            $until             Last moment included, null for none.
-	 * @param DateTimeImmutable                   $now               Today.
+	 * @param array<string, array<int|string, array<string, mixed>>> $source The `memberships`, `holds`, `persons` (by id) and `positionTypes` (by id).
+	 * @param int|null                                               $until  Last moment included, null for none.
+	 * @param DateTimeImmutable                                      $now    Today.
 	 *
 	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
 	 * @return array<int, array<string, mixed>> The lines.
 	 */
-	public function lines(
-		array $memberships,
-		array $holds,
-		array $personsById,
-		array $positionTypesById,
-		?int $until,
-		DateTimeImmutable $now,
-	): array {
+	public function lines(array $source, ?int $until, DateTimeImmutable $now): array {
+		['memberships' => $memberships, 'holds' => $holds, 'persons' => $personsById, 'positionTypes' => $positionTypesById] = $source;
 		$membershipsById = [];
 		foreach ($memberships as $membership) {
 			$membershipsById[(string) ($membership['id'] ?? '')] = $membership;
@@ -164,8 +155,8 @@ final class StepDownSchedule {
 	/**
 	 * The line of a position hold.
 	 *
-	 * @param array<string, mixed>                               $hold    The position hold.
-	 * @param array<string, array<string, array<string, mixed>>> $lookups Memberships, persons and position types by id.
+	 * @param array<string, mixed>                                   $hold    The position hold.
+	 * @param array<string, array<int|string, array<string, mixed>>> $lookups Memberships, persons and position types by id.
 	 *
 	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 *
@@ -244,8 +235,8 @@ final class StepDownSchedule {
 	/**
 	 * The line of a membership.
 	 *
-	 * @param array<string, mixed>                $membership  The membership.
-	 * @param array<string, array<string, mixed>> $personsById People by id.
+	 * @param array<string, mixed>                    $membership  The membership.
+	 * @param array<int|string, array<string, mixed>> $personsById People by id.
 	 *
 	 * @return array<string, mixed>
 	 */

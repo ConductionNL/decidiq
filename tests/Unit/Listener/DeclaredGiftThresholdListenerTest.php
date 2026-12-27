@@ -97,6 +97,9 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * A gift of EUR 75 under the default EUR 50 threshold is above; EUR 15 is below.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-above-threshold-gift-is-badged
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-below-threshold-gift-stays-quiet
 	 */
 	public function testAGiftIsStampedAgainstTheDefaultThreshold(): void {
 		$above = new ObjectCreatingEvent($this->entity(payload: ['_schemaSlug' => 'declared-gift', 'governanceBody' => 'raad', 'estimatedValue' => 75]));
@@ -197,6 +200,9 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * The merged gift schema carries the stamp, and its notification fires only above the threshold.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-above-threshold-gift-is-badged
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-below-threshold-gift-stays-quiet
 	 */
 	public function testTheGiftNotificationFiresOnlyAboveTheThreshold(): void {
 		$schema = MergedRegisterSchema::forSlug(slug: 'declared-gift');
