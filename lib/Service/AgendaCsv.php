@@ -65,27 +65,46 @@ final class AgendaCsv {
 	 * @spec openspec/specs/agenda-publication/spec.md
 	 */
 	public function render(array $items, array $attachments=[]): string {
-		usort(
-			$items,
-			static fn (array $a, array $b): int => ((int)($a['orderNumber'] ?? 0) <=> (int)($b['orderNumber'] ?? 0))
-		);
+		usort($items, static fn (array $a, array $b): int => ((int)($a['orderNumber'] ?? 0) <=> (int)($b['orderNumber'] ?? 0)));
 
-		$lines = [implode(',', array_map(fn (string $heading): string => $this->cells->escape(cell: $heading), self::COLUMNS))];
+		$rows = [self::COLUMNS];
 		foreach ($items as $item) {
-			$id = (string)($item['id'] ?? ($item['@self']['id'] ?? ''));
-			$row = [
-				(string)($item['orderNumber'] ?? ''),
-				self::plainTitle(title: (string)($item['title'] ?? '')),
-				(string)($item['itemType'] ?? ''),
-				(string)($item['estimatedDuration'] ?? ''),
-				self::spokesperson(item: $item),
-				implode('; ', ($attachments[$id] ?? [])),
-			];
-			$lines[] = implode(',', array_map(fn (string $cell): string => $this->cells->escape(cell: $cell), $row));
+			$rows[] = $this->row(item: $item, attachments: $attachments);
 		}
 
-		return implode("\r\n", $lines) . "\r\n";
+		return implode("\r\n", array_map(fn (array $row): string => $this->line(row: $row), $rows)) . "\r\n";
 	}//end render()
+
+	/**
+	 * One agenda item as its cells.
+	 *
+	 * @param array<string, mixed>              $item        The agenda item
+	 * @param array<string, array<int, string>> $attachments The attachment names by item id
+	 *
+	 * @return array<int, string>
+	 */
+	private function row(array $item, array $attachments): array {
+		$id = (string)($item['id'] ?? ($item['@self']['id'] ?? ''));
+		return [
+			(string)($item['orderNumber'] ?? ''),
+			self::plainTitle(title: (string)($item['title'] ?? '')),
+			(string)($item['itemType'] ?? ''),
+			(string)($item['estimatedDuration'] ?? ''),
+			self::spokesperson(item: $item),
+			implode('; ', ($attachments[$id] ?? [])),
+		];
+	}//end row()
+
+	/**
+	 * Cells joined into one CSV line.
+	 *
+	 * @param array<int, string> $row The cells
+	 *
+	 * @return string
+	 */
+	private function line(array $row): string {
+		return implode(',', array_map(fn (string $cell): string => $this->cells->escape(cell: $cell), $row));
+	}//end line()
 
 	/**
 	 * The title without a leading item number such as "3." or "3.1.".

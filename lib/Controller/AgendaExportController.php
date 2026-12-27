@@ -67,21 +67,24 @@ class AgendaExportController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function csv(string $meetingId): DataDisplayResponse|JSONResponse {
-		$denied = $this->guard->requireUser();
-		if ($denied === null) {
-			$denied = $this->guard->requireChairOrAdmin(meetingId: $meetingId);
-		}
-
+		$denied = $this->denial(meetingId: $meetingId);
 		if ($denied !== null) {
 			return $denied;
 		}
 
-		$response = new DataDisplayResponse(
-			$this->export->export(meetingId: $meetingId),
-			200,
-			['Content-Type' => 'text/csv; charset=utf-8']
-		);
+		$response = new DataDisplayResponse($this->export->export(meetingId: $meetingId), 200, ['Content-Type' => 'text/csv; charset=utf-8']);
 		$response->addHeader('Content-Disposition', 'attachment; filename="agenda-' . $meetingId . '.csv"');
 		return $response;
 	}//end csv()
+
+	/**
+	 * The refusal for a caller who may not export this agenda, or null.
+	 *
+	 * @param string $meetingId UUID of the Meeting
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function denial(string $meetingId): ?JSONResponse {
+		return ($this->guard->requireUser() ?? $this->guard->requireChairOrAdmin(meetingId: $meetingId));
+	}//end denial()
 }//end class

@@ -62,27 +62,27 @@ class AgendaCsvExport {
 	 * @spec openspec/specs/agenda-publication/spec.md
 	 */
 	public function export(string $meetingId): string {
-		$items = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => 'decidiq',
-					'schema' => 'agenda-item',
-					'_relations.meeting' => $meetingId,
-				],
-			]
-		);
-
-		$items = array_values(array_filter(array_map(fn (mixed $item): array => $this->asArray(item: $item), $items)));
+		$items = array_values(array_filter(array_map(fn (mixed $item): array => $this->asArray(item: $item), $this->itemsOf(meetingId: $meetingId))));
 		$names = [];
 		foreach ($items as $item) {
 			$id = (string)($item['id'] ?? ($item['@self']['id'] ?? ''));
-			if ($id !== '') {
-				$names[$id] = $this->attachmentNames(itemId: $id);
-			}
+			$names[$id] = $this->attachmentNames(itemId: $id);
 		}
 
 		return $this->csv->render(items: $items, attachments: $names);
 	}//end export()
+
+	/**
+	 * The agenda items of a meeting, as the object service returns them.
+	 *
+	 * @param string $meetingId The meeting UUID
+	 *
+	 * @return array<mixed>
+	 */
+	private function itemsOf(string $meetingId): array {
+		$where = ['register' => 'decidiq', 'schema' => 'agenda-item'];
+		return $this->objectService->findAll(['filters' => ($where + ['_relations.meeting' => $meetingId])]);
+	}//end itemsOf()
 
 	/**
 	 * An item as an array, whatever the object service returned.
@@ -111,6 +111,10 @@ class AgendaCsvExport {
 	 * @return array<int, string>
 	 */
 	private function attachmentNames(string $itemId): array {
+		if ($itemId === '') {
+			return [];
+		}
+
 		try {
 			$nodes = (array)$this->container->get('OCA\OpenRegister\Service\FileService')->getFiles($itemId);
 		} catch (Throwable $e) {
