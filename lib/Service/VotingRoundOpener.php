@@ -82,6 +82,7 @@ class VotingRoundOpener {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object contract (ADR-084)
 	 * @param VotingGroupResolver|null $votingGroups Turns a voting group into the meeting's participants; null builds the default
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param RecusalGuard|null $recusals Names the members recused on the round's matter; null skips the check
 	 *
 	 * @return void
 	 *
@@ -95,6 +96,7 @@ class VotingRoundOpener {
 		ObjectServiceInterface $objectService,
 		?VotingGroupResolver $votingGroups = null,
 		private readonly ?IL10N $l10n = null,
+		private readonly ?RecusalGuard $recusals = null,
 	) {
 		// ADR-084 replaced this class's `ContainerInterface $container`
 		// parameter with `ObjectServiceInterface $objectService`, and replaced
@@ -283,11 +285,40 @@ class VotingRoundOpener {
 		$meetingId = $request->meetingId;
 		$group = $this->writer->groupParticipants(request: $request, governanceBodyId: $request->rules()->governanceBodyId);
 		$presetIds = $this->presetIdsFor(request: $request, group: $group);
-		$resolution['presets'] = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$split = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$resolution['presets'] = $this->withoutRecused(request: $request, split: $split);
 		$resolution['eligibleVoters'] = $this->ruleSource->eligibleVoters(meetingId: $meetingId, resolution: $resolution);
 
 		return $this->writer->save(resolution: $resolution, request: $request, excludedGroupMembers: ($group['excluded'] ?? []));
 	}//end saveRound()
+
+	/**
+	 * Leave the members recused on the round's matter out of its eligible participants (REQ-COIR-002).
+	 *
+	 * They move to the excluded ones, so quorum and an absolute majority are worked out against the
+	 * people who may vote.
+	 *
+	 * @param VotingRoundRequest                    $request The round request
+	 * @param array<string, array<int, string>>     $split   The preset participants split into `eligible` and `excluded`
+	 *
+	 * @return array<string, array<int, string>>
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	private function withoutRecused(VotingRoundRequest $request, array $split): array {
+		$eligible = array_values($split['eligible']);
+		if ($this->recusals === null || $eligible === []) {
+			return $split;
+		}
+
+		$round   = ['relations' => [['schema' => $request->rules()->subjectType, 'id' => $request->motionId]]];
+		$recused = $this->recusals->recusedAmong(round: $round, participantIds: $eligible);
+
+		return [
+			'eligible' => array_values(array_diff($eligible, $recused)),
+			'excluded' => array_merge($split['excluded'], $recused),
+		];
+	}//end withoutRecused()
 
 	/**
 	 * The seat holders the round is preset with: the voting group's members,
