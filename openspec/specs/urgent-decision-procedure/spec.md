@@ -23,7 +23,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Unauthorised actor is rejected
 
-@e2e exclude a refusal of the declaration route with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403 and nothing saved) (phpunit)
+@e2e exclude a refusal of the declaration route with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403 and nothing saved; testABodyWithoutAPolicyFailsClosed: 422, the urgent procedure is not configured for this body) (phpunit)
 
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
@@ -99,8 +99,6 @@ When a decision is declared urgent and the body's `urgencyPolicy.ratificationReq
 - AND the decision's `stageCount` increases by one and `routeComplete` is false until the stage is decided
 
 #### Scenario: Ratification placed on the next regular meeting
-
-@e2e exclude a server-side placement with no screen of its own; proven by tests/Unit/Service/UrgentRatificationServiceTest.php (testTheStageIsAppendedAndPlacedOnTheNextRegularMeeting: the agenda item lands on the next regular meeting of the ratifying body) (phpunit)
 
 - GIVEN the ratifying body has a `regular` meeting scheduled 12 days out
 - WHEN the ratifying stage is appended
