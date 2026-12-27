@@ -5555,7 +5555,8 @@
         "A proxy you held to vote for another member was revoked": "Довіреність голосувати за іншого учасника, яка у вас була, відкликано",
         "There is already an open voting round for this item.": "З цього питання вже триває відкрите голосування.",
         "Motion \"%1$s\" was forwarded to %2$s": "Пропозицію «%1$s» передано до %2$s",
-        "Motion {object} was forwarded to %1$s": "Пропозицію {object} передано до %1$s"
+        "Motion {object} was forwarded to %1$s": "Пропозицію {object} передано до %1$s",
+        "Who may forward a motion": "Хто може передавати пропозицію"
     },
     "plurals": null
 }

@@ -5440,7 +5440,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "Ina procura che Vus avevas per votar per in auter commember è vegnida revocada",
         "There is already an open voting round for this item.": "Per quest punct datti gia ina runda da votaziun averta.",
         "Motion \"%1$s\" was forwarded to %2$s": "La moziun \"%1$s\" è vegnida transmessa a %2$s",
-        "Motion {object} was forwarded to %1$s": "La moziun {object} è vegnida transmessa a %1$s"
+        "Motion {object} was forwarded to %1$s": "La moziun {object} è vegnida transmessa a %1$s",
+        "Who may forward a motion": "Tgi che dastga transmetter ina moziun"
     },
     "nplurals=1; plural=0;"
 )

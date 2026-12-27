@@ -5413,7 +5413,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "A proxy you held to vote for another member was revoked",
         "There is already an open voting round for this item.": "There is already an open voting round for this item.",
         "Motion \"%1$s\" was forwarded to %2$s": "Motion \"%1$s\" was forwarded to %2$s",
-        "Motion {object} was forwarded to %1$s": "Motion {object} was forwarded to %1$s"
+        "Motion {object} was forwarded to %1$s": "Motion {object} was forwarded to %1$s",
+        "Who may forward a motion": "Who may forward a motion"
     },
     "nplurals=2; plural=(n != 1);"
 )

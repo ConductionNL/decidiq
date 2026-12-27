@@ -5470,7 +5470,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "En fullmakt du hadde til å stemme for et annet medlem er trukket tilbake",
         "There is already an open voting round for this item.": "Det er allerede en åpen avstemningsrunde for dette punktet.",
         "Motion \"%1$s\" was forwarded to %2$s": "Forslaget «%1$s» ble videresendt til %2$s",
-        "Motion {object} was forwarded to %1$s": "Forslaget {object} ble videresendt til %1$s"
+        "Motion {object} was forwarded to %1$s": "Forslaget {object} ble videresendt til %1$s",
+        "Who may forward a motion": "Hvem kan videresende et forslag"
     },
     "nplurals=2; plural=(n != 1);"
 )

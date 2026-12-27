@@ -5470,7 +5470,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος",
         "There is already an open voting round for this item.": "Υπάρχει ήδη ανοιχτός γύρος ψηφοφορίας για αυτό το θέμα.",
         "Motion \"%1$s\" was forwarded to %2$s": "Η πρόταση «%1$s» διαβιβάστηκε στο %2$s",
-        "Motion {object} was forwarded to %1$s": "Η πρόταση {object} διαβιβάστηκε στο %1$s"
+        "Motion {object} was forwarded to %1$s": "Η πρόταση {object} διαβιβάστηκε στο %1$s",
+        "Who may forward a motion": "Ποιος μπορεί να διαβιβάσει μια πρόταση"
     },
     "nplurals=2; plural=(n != 1);"
 )

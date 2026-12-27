@@ -290,6 +290,55 @@ class SettingsServiceTest extends TestCase {
 	}//end testForwardingApprovalIsOffByDefaultAndCanBeTurnedOn()
 
 	/**
+	 * Scenario: Admin restricts motion forwarding to chair and secretary. The
+	 * setting defaults to chair and secretary and stores the chosen roles as JSON.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-restricts-motion-forwarding-to-chair-and-secretary
+	 *
+	 * @return void
+	 */
+	public function testForwardingRolesDefaultAndStoreAsJson(): void {
+		$writes = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$writes): bool {
+				$writes[$key] = $value;
+				return true;
+			}
+		);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appManager->method('isEnabledForAnyone')->willReturn(true);
+
+		$settings = $this->service->getSettings();
+		self::assertSame(expected: '["chair","secretary"]', actual: $settings['motion_forwarding_roles']);
+
+		$this->service->updateSettings(['motion_forwarding_roles' => ['secretary', 'chair']]);
+		self::assertSame(expected: ['motion_forwarding_roles' => '["chair","secretary"]'], actual: $writes);
+
+		$writes = [];
+		$this->service->updateSettings(['motion_forwarding_roles' => '["chair","secretary","member"]']);
+		self::assertSame(expected: ['motion_forwarding_roles' => '["chair","secretary","member"]'], actual: $writes);
+
+	}//end testForwardingRolesDefaultAndStoreAsJson()
+
+	/**
+	 * An unknown role or a value that is not a list is not stored.
+	 *
+	 * @return void
+	 */
+	public function testForwardingRolesRefuseUnknownValues(): void {
+		$this->appConfig->expects($this->never())->method('setValueString');
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appManager->method('isEnabledForAnyone')->willReturn(true);
+
+		$this->service->updateSettings(['motion_forwarding_roles' => ['chair', 'admin']]);
+		$this->service->updateSettings(['motion_forwarding_roles' => 'chair']);
+		$this->service->updateSettings(['motion_forwarding_roles' => ['a' => 'chair']]);
+
+	}//end testForwardingRolesRefuseUnknownValues()
+
+	/**
 	 * Test that loadConfiguration returns failure when OpenRegister is not available.
 	 *
 	 * @return void

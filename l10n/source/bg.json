@@ -5535,7 +5535,8 @@
         "A proxy you held to vote for another member was revoked": "Пълномощното, което имахте да гласувате за друг член, е оттеглено",
         "There is already an open voting round for this item.": "За този въпрос вече има открит кръг на гласуване.",
         "Motion \"%1$s\" was forwarded to %2$s": "Предложението „%1$s“ е препратено към %2$s",
-        "Motion {object} was forwarded to %1$s": "Предложението {object} е препратено към %1$s"
+        "Motion {object} was forwarded to %1$s": "Предложението {object} е препратено към %1$s",
+        "Who may forward a motion": "Кой може да препраща предложение"
     },
     "plurals": null
 }

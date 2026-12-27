@@ -9864,7 +9864,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "Een volmacht die je had om voor een ander lid te stemmen is ingetrokken",
         "There is already an open voting round for this item.": "Er is al een open stemronde voor dit onderwerp.",
         "Motion \"%1$s\" was forwarded to %2$s": "Motie \"%1$s\" doorgestuurd naar %2$s",
-        "Motion {object} was forwarded to %1$s": "Motie {object} doorgestuurd naar %1$s"
+        "Motion {object} was forwarded to %1$s": "Motie {object} doorgestuurd naar %1$s",
+        "Who may forward a motion": "Wie mag een motie doorsturen"
     },
     "nplurals=2; plural=(n != 1);"
 )

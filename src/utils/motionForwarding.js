@@ -29,3 +29,55 @@ export function forwardingSetting(settings) {
 export function forwardingPayload(on) {
 	return { motion_forwarding_requires_approval: on ? 'true' : 'false' }
 }
+
+/**
+ * The roles the Doorzending setting offers, in the order the server stores them.
+ */
+export const FORWARDING_ROLES = ['chair', 'secretary', 'member']
+
+/**
+ * The roles that may forward a motion, as the admin section shows them.
+ * Unset means chair and secretary; a stored value that is not a list of
+ * known roles grants nobody, as MotionForwardingRoles reads it.
+ *
+ * @param {object} settings The GET /api/settings answer.
+ * @return {string[]} The checked roles.
+ */
+export function forwardingRoles(settings) {
+	const raw = settings?.motion_forwarding_roles
+	if (raw === undefined || raw === null || String(raw).trim() === '') {
+		return ['chair', 'secretary']
+	}
+	let roles = raw
+	if (typeof raw === 'string') {
+		try {
+			roles = JSON.parse(raw)
+		} catch {
+			return []
+		}
+	}
+	if (
+		!Array.isArray(roles)
+		|| roles.some((role) => !FORWARDING_ROLES.includes(role))
+	) {
+		return []
+	}
+	return FORWARDING_ROLES.filter((role) => roles.includes(role))
+}
+
+/**
+ * The PUT /api/settings body after one role is checked or unchecked.
+ *
+ * @param {string[]} current The roles checked now.
+ * @param {string} role The role that changed.
+ * @param {boolean} on Whether it is now checked.
+ * @return {object} The payload.
+ */
+export function forwardingRolesPayload(current, role, on) {
+	const next = on ? [...current, role] : current.filter((r) => r !== role)
+	return {
+		motion_forwarding_roles: JSON.stringify(
+			FORWARDING_ROLES.filter((r) => next.includes(r)),
+		),
+	}
+}

@@ -5470,7 +5470,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "Il-prokura li kellek biex tivvota għal membru ieħor ġiet irtirata",
         "There is already an open voting round for this item.": "Diġà hemm rawnd ta' votazzjoni miftuħ għal din il-partita.",
         "Motion \"%1$s\" was forwarded to %2$s": "Il-mozzjoni \"%1$s\" ntbagħtet lil %2$s",
-        "Motion {object} was forwarded to %1$s": "Il-mozzjoni {object} ntbagħtet lil %1$s"
+        "Motion {object} was forwarded to %1$s": "Il-mozzjoni {object} ntbagħtet lil %1$s",
+        "Who may forward a motion": "Min jista' jibgħat mozzjoni"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

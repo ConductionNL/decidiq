@@ -5470,7 +5470,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu",
         "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros.",
         "Motion \"%1$s\" was forwarded to %2$s": "Aloite \"%1$s\" välitettiin elimelle %2$s",
-        "Motion {object} was forwarded to %1$s": "Aloite {object} välitettiin elimelle %1$s"
+        "Motion {object} was forwarded to %1$s": "Aloite {object} välitettiin elimelle %1$s",
+        "Who may forward a motion": "Kuka saa välittää aloitteen"
     },
     "nplurals=2; plural=(n != 1);"
 )

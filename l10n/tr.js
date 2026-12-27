@@ -5470,7 +5470,8 @@ OC.L10N.register(
         "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı",
         "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var.",
         "Motion \"%1$s\" was forwarded to %2$s": "\"%1$s\" önergesi %2$s organına iletildi",
-        "Motion {object} was forwarded to %1$s": "{object} önergesi %1$s organına iletildi"
+        "Motion {object} was forwarded to %1$s": "{object} önergesi %1$s organına iletildi",
+        "Who may forward a motion": "Önergeyi kimler iletebilir"
     },
     "nplurals=1; plural=0;"
 )
