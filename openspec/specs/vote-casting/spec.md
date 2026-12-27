@@ -23,9 +23,10 @@ The app SHALL allow any active Participant to cast a vote (for, against, or abst
 - **THEN** `VotingService::castVote()` finds the existing Vote for that Participant and updates `value` to "for" and `castAt` to now
 
 #### Scenario: Vote is rejected after round closes
+@e2e exclude a server-side refusal with no screen of its own; proven by tests/Unit/Service/VoteCastGuardTest.php::testAVoteOnAClosedRoundIsAnswered400WithTheTranslatedRefusal (phpunit: the cast path answers 400 with the catalogue's "The voting round is closed.", read in Dutch as "De stemronde is gesloten.", and nothing is saved)
 - **GIVEN** a VotingRound with `closedAt` set in the past
 - **WHEN** a Participant attempts to cast a vote
-- **THEN** the system returns a `400 Bad Request` with message "De stemronde is gesloten" and the vote is not recorded
+- **THEN** the system returns a `400 Bad Request` with the message "The voting round is closed." in the reader's language (in Dutch: "De stemronde is gesloten.") and the vote is not recorded
 
 ---
 
