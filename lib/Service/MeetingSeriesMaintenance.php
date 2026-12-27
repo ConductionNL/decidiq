@@ -87,13 +87,9 @@ class MeetingSeriesMaintenance {
 	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-003-edit-the-series-template
 	 */
 	public function changePattern(MeetingSeriesChange $change): array {
-		$series = $this->seriesOf(meetingId: $change->meetingId);
+		$series = $this->templateSeriesOf(meetingId: $change->meetingId);
 		if ($series['failure'] !== null) {
 			return $this->refusal(message: $series['failure']);
-		}
-
-		if (empty($series['template']['seriesPattern']) === true) {
-			return $this->refusal(message: 'Only the template meeting of a series can change its pattern.');
 		}
 
 		$dates = $this->plannedDates(template: $series['template'], pattern: $change->pattern);
@@ -166,6 +162,26 @@ class MeetingSeriesMaintenance {
 
 		return $result;
 	}//end groupBySeries()
+
+	/**
+	 * The series of a template meeting, refused for any other meeting.
+	 *
+	 * Only the template (the meeting carrying `seriesPattern`) may change the
+	 * pattern: on an ordinary instance a change would stamp that instance as
+	 * the template and delete the real one while it was still scheduled.
+	 *
+	 * @param string $meetingId The meeting.
+	 *
+	 * @return array{failure: string|null, name: string, template: array<string, mixed>}
+	 */
+	private function templateSeriesOf(string $meetingId): array {
+		$series = $this->seriesOf(meetingId: $meetingId);
+		if ($series['failure'] === null && empty($series['template']['seriesPattern']) === true) {
+			$series['failure'] = 'Only the template meeting of a series can change its pattern.';
+		}
+
+		return $series;
+	}//end templateSeriesOf()
 
 	/**
 	 * Load a meeting and the series it belongs to.
