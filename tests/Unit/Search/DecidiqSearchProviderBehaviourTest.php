@@ -180,6 +180,28 @@ class DecidiqSearchProviderBehaviourTest extends TestCase {
 	}//end testQueriesEverySchemaWithTheTrimmedTerm()
 
 	/**
+	 * A one or two character term is searched like any other: only an empty term is refused.
+	 *
+	 * @spec openspec/specs/global-search/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAShortTermIsSearched(): void {
+		$terms = [];
+		$this->objectService->expects($this->exactly(count: 6))->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$terms): array {
+				$terms[] = $config['search'];
+				return [];
+			}
+		);
+
+		$this->entries(term: 'a');
+		$this->entries(term: ' ab ');
+
+		$this->assertSame(expected: ['a', 'a', 'a', 'ab', 'ab', 'ab'], actual: $terms);
+	}//end testAShortTermIsSearched()
+
+	/**
 	 * An empty term asks OpenRegister nothing.
 	 *
 	 * @return void
