@@ -325,11 +325,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	private function attemptTransition(string $decisionId, array $job): array {
 		$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
 		if ($decision === null) {
-			return [
-				'success' => false,
-				'decision' => null,
-				'message' => "Decision '$decisionId' not found.",
-			];
+			return $this->refused(message: "Decision '$decisionId' not found.");
 		}
 
 		$transition = $job['transition'];
@@ -341,37 +337,71 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		// rejection message; null means the transition may proceed.
 		$rejection = $this->resolveRejection(run: $run, decision: $decision);
 		if ($rejection !== null) {
-			return [
-				'success' => false,
-				'decision' => null,
-				'message' => $rejection,
-			];
+			return $this->refused(message: $rejection);
 		}
 
-		$patch = ['lifecycle' => $transition['to']];
-		if ($transition['to'] === 'enacted') {
-			$patch['enactedAt'] = date(DATE_ATOM);
-		}
+		return $this->commitTransition(run: $run, decision: $decision, target: $transition['to']);
+	}//end attemptTransition()
+
+	/**
+	 * Write the transition onto the decision and run its after-effects.
+	 *
+	 * @param DecisionTransitionRun $run      The permitted transition.
+	 * @param array<string, mixed>  $decision The decision as loaded.
+	 * @param string                $target   The lifecycle state entered.
+	 *
+	 * @return array{success: bool, decision: array<string, mixed>|null, message: string}
+	 */
+	private function commitTransition(DecisionTransitionRun $run, array $decision, string $target): array {
+		$decisionId = $run->decisionId;
+		$changed    = array_merge($decision, $this->transitionPatch(target: $target));
 
 		// Object-level write ACL: saveObject() throws when the session user lacks
-		// write access on this specific object (caught below, generic error).
-		$updated = $this->effects->saveDecision(object: array_merge($decision, $patch), decisionId: $decisionId);
+		// write access on this specific object (caught in transition(), generic error).
+		$updated = $this->effects->saveDecision(object: $changed, decisionId: $decisionId);
 		if ($updated === null) {
-			return [
-				'success' => false,
-				'decision' => null,
-				'message' => "Decision '$decisionId' not found.",
-			];
+			return $this->refused(message: "Decision '$decisionId' not found.");
 		}
 
-		$this->applyPostTransitionEffects(run: $run, decision: array_merge($decision, $patch));
+		$this->applyPostTransitionEffects(run: $run, decision: $changed);
 
 		return [
 			'success' => true,
 			'decision' => $updated->jsonSerialize(),
-			'message' => "Decision transitioned to '{$transition['to']}'.",
+			'message' => "Decision transitioned to '$target'.",
 		];
-	}//end attemptTransition()
+	}//end commitTransition()
+
+	/**
+	 * The answer for a transition that did not happen.
+	 *
+	 * @param string $message Why the transition was refused.
+	 *
+	 * @return array{success: bool, decision: array<string, mixed>|null, message: string}
+	 */
+	private function refused(string $message): array {
+		return [
+			'success' => false,
+			'decision' => null,
+			'message' => $message,
+		];
+	}//end refused()
+
+	/**
+	 * The fields a transition into a lifecycle state writes onto the decision.
+	 *
+	 * @param string $target The lifecycle state entered.
+	 *
+	 * @return array<string, string>
+	 */
+	private function transitionPatch(string $target): array {
+		$patch = ['lifecycle' => $target];
+		if ($target === 'enacted') {
+			$patch['enactedAt'] = date(DATE_ATOM);
+		}
+
+		return $patch;
+	}//end transitionPatch()
 
 	/**
 	 * Resolve why a requested transition must be refused, or null when it may proceed.
