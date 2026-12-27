@@ -19,6 +19,7 @@ a linked source, the case actions SHALL NOT be shown and their endpoints SHALL
 answer 409 with "No case system is connected".
 
 #### Scenario: No case system linked
+@e2e exclude covered in part by tests/Unit/Controller/CaseSystemControllerTest.php::testNoCaseSystemLinkedAnswers409 (phpunit): with no source linked the case endpoints answer 409 "No case system is connected" and the status reports `connected: false`; that the agenda item then draws no case actions is not shown in a browser
 
 - GIVEN no source is linked to the `case-system` connection
 - WHEN the griffier opens an agenda item
