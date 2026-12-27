@@ -15,14 +15,17 @@ The app SHALL display all AgendaItem objects in a paginated, searchable list usi
 #### Scenario: User views agenda item list
 - **WHEN** the user navigates to `/agenda-items`
 - **THEN** a list of AgendaItem objects is shown with columns for orderNumber, title, itemType, estimatedDuration, and isRecurring
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'lists agenda items at /agenda-items with the five named columns' (vitest): the list page and its columns are manifest configuration, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 #### Scenario: Agenda items sorted by order number by default
 - **WHEN** the agenda item list loads
 - **THEN** items are displayed sorted ascending by `orderNumber`
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'sorts ascending by orderNumber until the user picks another sort' (vitest): the default sort is manifest configuration, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 #### Scenario: User filters by item type
 - **WHEN** the user ticks an `itemType` value in the list's filter panel (itemType is facetable)
 - **THEN** only AgendaItems of the selected type (informational, discussion, decision) are shown
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'offers itemType as a facet with exactly the three types' (vitest): the facet is a register flag, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 ### Requirement: Create an agenda item
 The app SHALL allow users to create a new AgendaItem object via a schema-driven form dialog.
@@ -30,6 +33,7 @@ The app SHALL allow users to create a new AgendaItem object via a schema-driven 
 #### Scenario: User opens create dialog
 - **WHEN** the user clicks the add button on the agenda items list
 - **THEN** a `CnFormDialog` opens with fields for title, itemType, orderNumber, estimatedDuration, actualDuration, description, and isRecurring
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'has a field for each property the dialog names and does not hide any of them' (vitest): the form is generated from the schema, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 #### Scenario: Agenda item is saved successfully
 - **WHEN** the user fills in all required fields (title, itemType, orderNumber) and clicks save
@@ -38,6 +42,7 @@ The app SHALL allow users to create a new AgendaItem object via a schema-driven 
 #### Scenario: Validation prevents save without required fields
 - **WHEN** the user submits the form with `title`, `itemType`, or `orderNumber` missing
 - **THEN** the form displays a validation error and the object is not saved
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'requires title, itemType and orderNumber and nothing else' (vitest): the form's required fields come from the schema, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 ### Requirement: View agenda item detail
 The app SHALL display a detail view for a single AgendaItem with all properties and its linked Meeting.
@@ -45,15 +50,18 @@ The app SHALL display a detail view for a single AgendaItem with all properties 
 #### Scenario: User opens an agenda item detail page
 - **WHEN** the user clicks a row in the agenda items list
 - **THEN** the router navigates to `/agenda-items/:id` and `CnDetailPage` renders the item's properties
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'opens a row on the detail page at /agenda-items/:id' (vitest): the row route is manifest configuration, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 #### Scenario: Linked meeting shown in detail
 - **WHEN** the agenda item detail page loads and the item is linked to a Meeting
 - **THEN** the item's data card shows the Meeting field with the linked meeting's title
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'shows the linked meeting as a reference field in the data card' (vitest): the reference is declared in the schema and shown by the data widget, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 #### Scenario: CnObjectSidebar is available
 - **WHEN** the user is on the agenda item detail page
 - **THEN** `CnObjectSidebar` opens from the page's More menu (Open sidebar) with a History tab holding the item's audit trail
 - **AND** the item's documents show on the page itself (Documents card); emails, files and tasks are linked on the item's Integrations page, not in the sidebar
+- @e2e exclude covered by tests/vitest/agendaItemCrudPages.spec.js 'opens the sidebar with a History tab that holds the audit trail' and 'links emails, files and tasks on the item's Integrations page, not in the sidebar' (vitest): the sidebar tabs are manifest configuration, so the shipped files are asserted; opening the page in a browser adds only the library's rendering
 
 ### Requirement: Edit an agenda item
 The app SHALL allow users to edit an existing AgendaItem object.
