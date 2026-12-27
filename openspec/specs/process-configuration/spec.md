@@ -76,6 +76,8 @@ read-only (edit and delete refused) but MUST be duplicable into an editable copy
 
 #### Scenario: Built-in templates are read-only
 
+@e2e exclude a service refusal with no screen of its own; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testUpdateRefusesBuiltIn and testDeleteRefusesBuiltIn: refused and nothing saved or deleted; testDuplicateClearsBuiltInAndIdentity: a built-in template can still be duplicated) (phpunit)
+
 - GIVEN a built-in template (`builtIn: true`)
 - WHEN the administrator attempts to edit or delete it
 - THEN the system MUST refuse the operation
@@ -326,6 +328,8 @@ The migration SHALL never modify or delete the source `process-template` /
 - **AND** the original `process-template` object is unchanged
 
 #### Scenario: Re-running the migration is a no-op
+
+@e2e exclude a repair migration with no screen of its own; proven by tests/Unit/Migration/MigrateLegacyTemplatesToDecisionTemplateTest.php (testRunSkipsAlreadyMigratedObject: a source already migrated saves nothing; testRunNeverDeletesSourceObjects) (phpunit)
 
 - **GIVEN** an install where the repair migration has already run once
 - **WHEN** the migration runs again

@@ -254,6 +254,8 @@ class AnnotationServiceTest extends TestCase {
 	 * Someone else's visible annotation cannot be changed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-annotations/spec.md#scenario-non-author-cannot-modify-a-shared-annotation
 	 */
 	public function testUpdateByANonAuthorIsRefused(): void {
 		$this->store->method('find')->willReturn(['id' => 'a-1', 'author' => 'dave']);

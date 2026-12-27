@@ -99,7 +99,7 @@ For `method=chair-register`, `method=advice`, and `method=manual`, the stage `ou
 The system SHALL support `method=signature` as a decision method available to ANY decision regardless of mode (ADR-006). A `method=signature` stage SHALL reference the signed artefact via `signedDocument` (→ DigitalDocument) and read its signatories from the related `Minutes.signedBy`. When eIDAS signing of the document completes, `EIDASSignatureService` SHALL resolve the related signature stage by linking the `signedDocument` and setting the stage `outcome=adopted` + `decidedAt`. No standalone Signature schema SHALL be introduced.
 
 #### Scenario: Completed signing resolves the signature stage
-@e2e exclude a backend step with no screen of its own; proven by tests/Unit/Service/EIDASSignatureServiceTest.php::testSignedRequestResolvesItsStages (phpunit: a signed request saves the waiting stage with outcome adopted, status decided, decidedAt stamped and signedDocument set to the minutes)
+@e2e exclude a server-side resolution after signing, not a page state; proven by tests/Unit/Service/EIDASSignatureServiceTest.php (testSignedRequestResolvesItsStages: the signed stage gets the signed document linked, outcome adopted, status decided and decidedAt stamped) (phpunit)
 
 - **GIVEN** a `method=signature` DecisionStage on a corporate RvC ratifying stage with a `signedDocument`
 - **WHEN** the chair and secretary complete eIDAS signing via `EIDASSignatureService`

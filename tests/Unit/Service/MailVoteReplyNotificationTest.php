@@ -151,6 +151,10 @@ class MailVoteReplyNotificationTest extends TestCase {
 		);
 
 		$notify = new \ReflectionMethod($processor, 'notify');
-		$notify->invoke($processor, 'uid-7', 'email_vote_abandoned', ['votingRoundId' => 'round-1'], 'failed', 'round-1');
+		$notify->invoke(
+			$processor,
+			'uid-7',
+			['subject' => 'email_vote_abandoned', 'parameters' => ['votingRoundId' => 'round-1'], 'failureMessage' => 'failed']
+		);
 	}//end testTheNotificationCarriesTheDecidiqSubjectAndRound()
 }//end class

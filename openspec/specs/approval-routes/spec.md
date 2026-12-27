@@ -329,6 +329,7 @@ The system SHALL compile an `ApprovalRoute` into an OpenRegister flow definition
 
 #### Scenario: a four-step route compiles
 
+@e2e exclude the compiled flow is a document with no screen of its own; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAFourStepRouteCompilesToFourUserTasksInOrder: four user-task nodes in order behind a manual trigger; testEachOfTheFourNodesListsTheOutcomesItsStepAllows: the outcomes of each node) (phpunit); that OpenRegister stores it is checked on a provisioned instance
 
 - GIVEN route "Raadscyclus Zuiddrecht" with steps Team Mobiliteit (advice), College van B&W (vote), Commissie Ruimte (advice) and Gemeenteraad (vote)
 - WHEN the secretary saves the route
@@ -375,6 +376,7 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 
 #### Scenario: rejecting concludes the route
 
+@e2e exclude the route's wiring is a compiled document; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testRejectingConcludesTheRoute: a rejected outcome leads to the rejected end and sets the route status, with no edge to a later step) (phpunit); completing a task end to end needs a provisioned instance
 
 - GIVEN step 2 is open for College van B&W
 - WHEN the college completes the task with outcome rejected

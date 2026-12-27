@@ -95,6 +95,7 @@
             "description": "Threshold a vote must clear by default.",
             "enum": [
               "simple-majority",
+              "absolute-majority",
               "qualified-majority-two-thirds",
               "qualified-majority-three-quarters",
               "unanimous"

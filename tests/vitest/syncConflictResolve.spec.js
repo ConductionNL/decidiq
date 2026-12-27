@@ -7,7 +7,7 @@ import path from 'node:path'
  * The resolve panel's choices: the URL, the body per choice, whether a
  * conflict can still be resolved, and how values are shown.
  *
- * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 import { describe, expect, it } from 'vitest'
 import {

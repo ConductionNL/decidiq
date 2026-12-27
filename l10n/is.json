@@ -697,7 +697,9 @@
         "Transcript": "Afrit",
         "Oral question": "Munnleg fyrirspurn",
         "Technical question": "Tæknileg fyrirspurn",
-        "Video call: %s": "Myndsímtal: %s"
+        "Video call: %s": "Myndsímtal: %s",
+        "A proxy you held to vote for another member was revoked": "Umboð sem þú hafðir til að kjósa fyrir annan meðlim hefur verið afturkallað",
+        "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

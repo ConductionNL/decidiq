@@ -144,7 +144,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 
 		$enrolled = $this->enrolGuest(meetingId: $meetingId, guest: ['name' => $name, 'email' => $email]);
 
-		$mailed = $this->sendInvitation(meeting: $meeting, meetingId: $meetingId, email: $email, name: $name, link: $link);
+		$mailed = $this->sendInvitation(meeting: $meeting, meetingId: $meetingId, guest: ['email' => $email, 'name' => $name, 'link' => $link]);
 
 		return [
 			'participant' => $enrolled['participant'],
@@ -350,13 +350,12 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @param array<string, mixed> $meeting   The meeting
 	 * @param string               $meetingId The meeting id
-	 * @param string               $email     The guest's email
-	 * @param string               $name      The guest's name
-	 * @param string               $link      The link to the papers
+	 * @param array<string, string> $guest    The guest's `email` and `name`, and the `link` to the papers
 	 *
 	 * @return bool Whether the mail was sent
 	 */
-	private function sendInvitation(array $meeting, string $meetingId, string $email, string $name, string $link): bool {
+	private function sendInvitation(array $meeting, string $meetingId, array $guest): bool {
+		['email' => $email, 'name' => $name, 'link' => $link] = $guest;
 		try {
 			$message = $this->mailer->createMessage();
 			$message->setTo([$email => $name]);

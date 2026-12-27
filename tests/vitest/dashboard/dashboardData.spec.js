@@ -147,6 +147,7 @@ describe('dashboardData shares reads in flight', () => {
 })
 
 describe('getPendingVotingRounds', () => {
+	// @spec openspec/specs/dashboard/spec.md#scenario-count-open-voting-rounds-pending-users-vote
 	it("reads only the user's participant and only their votes", async () => {
 		fetchCollection.mockImplementation((type) =>
 			Promise.resolve(
@@ -176,6 +177,7 @@ describe('getPendingVotingRounds', () => {
 		expect(fetchCollection).toHaveBeenCalledWith('vote', { participant: 'p1' })
 	})
 
+	// @spec openspec/specs/dashboard/spec.md#scenario-user-without-participant-record-sees-zero
 	it('a user who is no voting member costs no vote read', async () => {
 		fetchCollection.mockImplementation((type) =>
 			Promise.resolve(
