@@ -163,7 +163,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	 * The minutes sections drafted for the transcript's meeting, one per agenda item.
 	 *
 	 * @param array<string, mixed>  $transcript The transcript
-	 * @param array<string, string> $provenance The draft's provider and time
+	 * @param array{aiGenerated: true, providerId: string, generatedAt: string} $provenance The draft's provider and time
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */

@@ -277,10 +277,10 @@ class ApprovalRouteFlowCompiler {
 	/**
 	 * Compile one order: its entry write, its step nodes and, for a parallel order, the join.
 	 *
-	 * @param ApprovalFlowOrder          $order   The order, its steps and where it leads.
-	 * @param list<array<string, mixed>> $nodes   The nodes so far.
-	 * @param list<array<string, mixed>> $edges   The edges so far.
-	 * @param ApprovalFlowSubject        $subject What the run runs on.
+	 * @param ApprovalFlowOrder                $order   The order, its steps and where it leads.
+	 * @param array<int, array<string, mixed>> $nodes   The nodes so far.
+	 * @param array<int, array<string, mixed>> $edges   The edges so far.
+	 * @param ApprovalFlowSubject              $subject What the run runs on.
 	 *
 	 * @return void
 	 */
@@ -465,10 +465,10 @@ class ApprovalRouteFlowCompiler {
 	/**
 	 * Append one edge.
 	 *
-	 * @param list<array<string, mixed>> $edges The edges so far.
-	 * @param string                     $from  The source node.
-	 * @param list<string>               $to    The target nodes; more than one forks.
-	 * @param string|null                $exit  The source's exit this edge leaves through.
+	 * @param array<int, array<string, mixed>> $edges The edges so far.
+	 * @param string                           $from  The source node.
+	 * @param list<string>                     $to    The target nodes; more than one forks.
+	 * @param string|null                      $exit  The source's exit this edge leaves through.
 	 *
 	 * @return void
 	 */
@@ -494,8 +494,8 @@ class ApprovalRouteFlowCompiler {
 	/**
 	 * Add the edge from a concluding write to its end, the first time it is reached.
 	 *
-	 * @param list<array<string, mixed>> $edges  The edges so far.
-	 * @param string                     $target The node just reached.
+	 * @param array<int, array<string, mixed>> $edges  The edges so far.
+	 * @param string                           $target The node just reached.
 	 *
 	 * @return void
 	 */
