@@ -334,4 +334,24 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 		$this->assertSame('This meeting is not part of a series.', $maintenance->cancelSeries(meetingId: 'loose', actor: 'secretary')['message']);
 		$this->assertSame('Meeting not found.', $maintenance->changePattern(change: new MeetingSeriesChange(meetingId: 'nope', pattern: ['frequency' => 'weekly', 'until' => '2026-12-31'], actor: 'secretary'))['message']);
 	}//end testARefusedCancelAndAMeetingOutsideASeriesAreReported()
+
+	/**
+	 * Only the template meeting (the one carrying seriesPattern) changes the pattern;
+	 * another instance is refused and nothing is removed or created.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md#requirement-req-msr-003-edit-the-series-template
+	 */
+	public function testAnInstanceThatIsNotTheTemplateCannotChangeThePattern(): void {
+		$this->monthlySeries();
+		$before = $this->meetings;
+
+		$result = $this->maintenance()->changePattern(change: new MeetingSeriesChange(meetingId: 'm4', pattern: ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-12-31'], actor: 'secretary'));
+
+		$this->assertFalse($result['success']);
+		$this->assertSame('Only the template meeting of a series can change its pattern.', $result['message']);
+		$this->assertSame([], $this->deleted);
+		$this->assertSame($before, $this->meetings);
+	}//end testAnInstanceThatIsNotTheTemplateCannotChangeThePattern()
 }//end class

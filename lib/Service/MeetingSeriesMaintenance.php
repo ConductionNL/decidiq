@@ -92,6 +92,10 @@ class MeetingSeriesMaintenance {
 			return $this->refusal(message: $series['failure']);
 		}
 
+		if (empty($series['template']['seriesPattern']) === true) {
+			return $this->refusal(message: 'Only the template meeting of a series can change its pattern.');
+		}
+
 		$dates = $this->plannedDates(template: $series['template'], pattern: $change->pattern);
 		if (is_string($dates) === true) {
 			return $this->refusal(message: $dates);
