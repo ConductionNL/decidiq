@@ -50,6 +50,7 @@ With no named lifecycle transition actions on the schemas, status-change rules M
 The app SHALL register a Nextcloud notifier that prepares every notification sent with app `decidiq`: the agenda subjects `agenda_published`, `agenda_revised`, `agenda_revision_started` and `agenda_changed`, the motion subjects, `proxy_granted` and the generic `decidiq_message`. Each SHALL have a translated sentence and a link to the object it is about. The notifier SHALL refuse any other app and any unknown subject with `UnknownNotificationException`.
 
 #### Scenario: A member sees that the agenda changed
+@e2e exclude a notice chain across listener, service and notifier, not a page state; proven by tests/Unit/Listener/AgendaItemChangeListenerTest.php (testCreateAndDeleteReportTheMeeting: adding an item reports its meeting), tests/Unit/Service/AgendaServiceTest.php (testAgendaChangeOnAPublishedMeetingNotifiesAndRecordsAVersion: a published meeting's member gets agenda_changed) and tests/Unit/Notification/NotifierTest.php (testAgendaChangedNamesTheMeetingAndLinksToIt: the bell reads "The agenda of Raadsvergadering 14 oktober changed" and links to the meeting) (phpunit)
 - GIVEN the agenda of the council meeting of 14 October was published and council member Pieter takes part
 - WHEN the griffier adds the item Motie vreemd aan de orde
 - THEN Pieter's notification bell shows "The agenda of Raadsvergadering 14 oktober changed" and clicking it opens that meeting
@@ -100,6 +101,7 @@ The app SHALL send a member at most one agenda change notice per meeting within 
 decidiq SHALL send a notice when a meeting is scheduled and a reminder before it starts, each only to members who left that switch on.
 
 #### Scenario: Pieter is reminded
+@e2e exclude a background job's sends, not a page state; proven by tests/Unit/Service/MeetingReminderServiceTest.php (testPieterIsReminded: 24 hours before, Pieter gets one meeting reminder linking the meeting, Anna who switched it off gets none, and a second run sends nothing) (phpunit)
 
 
 - GIVEN Pieter left Meeting reminder on and a council meeting starts tomorrow at 19:00
@@ -111,6 +113,7 @@ decidiq SHALL send a notice when a meeting is scheduled and a reminder before it
 decidiq SHALL remind the members of a body once, 48 hours before a meeting's submission deadline.
 
 #### Scenario: The deadline reminder
+@e2e exclude a background job's sends, not a page state; proven by tests/Unit/Service/MeetingReminderServiceTest.php (testTheDeadlineReminder: once, inside 48 hours of the deadline, naming the deadline and the meeting) (phpunit)
 - GIVEN the submission deadline for motions is Friday 12:00
 - WHEN the reminder job runs on Wednesday after 12:00
 - THEN members get one reminder naming the deadline and the meeting

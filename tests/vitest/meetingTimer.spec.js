@@ -161,6 +161,8 @@ describe('remaining / over-time', () => {
 		const t = startTimer(createTimer(null), sec(0))
 		expect(remainingSeconds(t, sec(9999))).toBeNull()
 		expect(isOverTime(t, sec(9999))).toBe(false)
+		// The elapsed time is still tracked for analytics.
+		expect(elapsedSeconds(t, sec(120))).toBe(120)
 	})
 })
 
