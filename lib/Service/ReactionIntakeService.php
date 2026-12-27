@@ -155,7 +155,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @param string               $consultationId The consultation UUID
 	 * @param string               $body         The validated body
 	 * @param array<string, mixed> $consultation The consultation reacted to
-	 * @param array<string, mixed> $submitter    The `ncUid`, `isAnonymous` and `clientSeed` of the sender
+	 * @param array{ncUid: string|null, isAnonymous: bool, clientSeed: string|null} $submitter The sender
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -165,7 +165,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		return [
 			'body' => $body,
 			'moderationStatus' => $this->resolveModerationStatus(isAnonymous: $submitter['isAnonymous'], policy: $policy),
-			'submitterId' => $this->resolveSubmitterId(...$submitter, consultationId: $consultationId),
+			'submitterId' => $this->resolveSubmitterId(consultationId: $consultationId, ncUid: $submitter['ncUid'], isAnonymous: $submitter['isAnonymous'], clientSeed: $submitter['clientSeed']),
 			'submittedAt' => date(DATE_ATOM),
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
