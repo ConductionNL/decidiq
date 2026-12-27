@@ -102,7 +102,7 @@ class DecisionJoinsAndProxyRegisterTest extends TestCase {
 		self::assertSame('Person', $props['grantor']['$ref']);
 		self::assertSame('Person', $props['holder']['$ref']);
 		self::assertSame(['pending-approval', 'active', 'suspended', 'revoked'], $props['proxyStatus']['enum']);
-		self::assertStringContainsString('pending-approval', $props['proxyStatus']['description']);
+		self::assertSame('pending-approval', $props['proxyStatus']['default']);
 
 	}//end testAProxyAuthorizationReferencesPersonsAndCarriesAProxyStatus()
 
@@ -153,4 +153,25 @@ class DecisionJoinsAndProxyRegisterTest extends TestCase {
 		self::assertSame([], MergedRegisterSchema::forSlug(slug: 'proxyAuthorization'));
 
 	}//end testTheRenamedSchemasResolveUnderTheirKebabCaseSlug()
+
+	/**
+	 * Scenarios of REQ-SDM-026: no manifest page or widget names a schema by its old camelCase
+	 * slug, while the works-council quick filter on the `type` value adviceRequest stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schemas-and-data-model/spec.md#requirement-req-sdm-026-slug-hygiene-advice-request-and-proxy-authorization
+	 */
+	public function testNoManifestNamesTheOldSlugsAndTheConsultationFilterStays(): void {
+		$root  = dirname(__DIR__, 3);
+		$files = array_merge([$root . '/src/manifest.json'], (glob($root . '/src/manifest.d/*.json') ?: []));
+		foreach ($files as $file) {
+			$text = (string)file_get_contents($file);
+			self::assertDoesNotMatchRegularExpression('/"schema"\s*:\s*"(adviceRequest|proxyAuthorization)"/', $text, basename($file));
+		}
+
+		$consultation = (string)file_get_contents($root . '/src/manifest.d/works-council-consultation.json');
+		self::assertMatchesRegularExpression('/"filter"\s*:\s*\{\s*"type"\s*:\s*"adviceRequest"\s*\}/', $consultation);
+
+	}//end testNoManifestNamesTheOldSlugsAndTheConsultationFilterStays()
 }//end class
