@@ -94,6 +94,7 @@ Decidiq SHALL serve its dashboard (SPA page + catch-all) endpoint through the Ap
 Domain-entangled plumbing SHALL remain bespoke where the generics cannot express decidiq's behaviour: `SettingsController` + `SettingsService` (decidesk-register import + publication-config CRUD), `AdminSettings` (domain initial state), `SettingsSection`, Personal settings, `InitializeSettings` (voter_token_secret seeding + OR config import), and `PreferencesController` (no `GenericPreferencesController` exists in OpenRegister). Route names, URLs, verbs, and response shapes SHALL remain bit-compatible.
 
 #### Scenario: SPA and settings surfaces unchanged after adoption
+@e2e exclude partly covered by tests/Unit/AppInfo/SpaAndDeepLinksStayWiredTest.php::testTheSpaIsServedByThePageAndTheCatchAllComesLast and ::testEveryDeepLinkOpensItsObjectInsideTheApp (phpunit: the app opens on `dashboard#page`, the settings routes stay, the SPA catch-all is the last route, and every manifest `deepLinks` entry opens its object on its own hash route with the uuid); not asserted: that the generic AppHost controller serves the page (decidiq's `DashboardController` is a full controller, not a thin subclass, so the requirement's wording differs from the code) and that the admin settings form loads and saves, which needs a running Nextcloud
 
 - **GIVEN** a logged-in user on a deployed instance after adoption
 - **WHEN** they open the Decidiq app, navigate to a deep link, and an admin opens the Decidiq admin settings section

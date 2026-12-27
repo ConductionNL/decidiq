@@ -223,7 +223,7 @@ class BoardBookRenderer {
 			$itemId = (string)($item['id'] ?? '');
 			foreach (($attachments['rows'][$itemId] ?? []) as $position => $file) {
 				$node = ($attachments['nodes'][$itemId][$position] ?? null);
-				$this->place(run: $run, item: $item, file: $file, node: $node, limits: $limits);
+				$this->place(run: $run, item: $item, attachment: ['file' => $file, 'node' => $node], limits: $limits);
 			}
 		}
 
@@ -235,13 +235,13 @@ class BoardBookRenderer {
 	 *
 	 * @param BoardBookPlan        $run     The pack being planned.
 	 * @param array<string, mixed> $item    The agenda item.
-	 * @param array<string, mixed> $file    The attachment row.
-	 * @param object|null          $node    The file node it was read from.
+	 * @param array<string, mixed> $attachment The attachment: its `file` row and the `node` it was read from (or null).
 	 * @param array<string, mixed> $limits Why nothing is merged, and the PDFs the engine cannot import.
 	 *
 	 * @return void
 	 */
-	private function place(BoardBookPlan $run, array $item, array $file, ?object $node, array $limits): void {
+	private function place(BoardBookPlan $run, array $item, array $attachment, array $limits): void {
+		['file' => $file, 'node' => $node] = $attachment;
 		$name = (string)($file['name'] ?? '');
 		[$reason, $content] = $this->screen(run: $run, file: $file, node: $node, limits: $limits);
 

@@ -10,10 +10,11 @@ import {
 import { createApp } from 'vue'
 import AdminRoot from './views/settings/AdminRoot.vue'
 import pinia from './pinia.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // The library's own catalogue (version card, shell chrome). main.js registers
 // it for the app pages; this entry is a separate bundle.
-registerTranslations()
+const libraryTranslationsReady = registerTranslations({ appId: 'decidiq' })
 
 loadTranslations('decidiq', () => {
 	const app = createApp(AdminRoot)
@@ -21,5 +22,7 @@ loadTranslations('decidiq', () => {
 	app.config.globalProperties.t = t
 	app.config.globalProperties.n = n
 	app.use(pinia)
-	app.mount('#decidiq-settings')
+	whenLibraryTranslated(libraryTranslationsReady, () =>
+		app.mount('#decidiq-settings'),
+	)
 })

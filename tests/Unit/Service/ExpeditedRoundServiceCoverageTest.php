@@ -46,6 +46,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Decidiq\Lifecycle\UrgencyTriggerGuard::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
 #[UsesClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RatificationRows::class)]
 class ExpeditedRoundServiceCoverageTest extends TestCase {
 
 	/**

@@ -58,7 +58,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         row (the code fallback keeps them working, but the admin would have
         nothing to edit).
     -->
-    <version>1.3.0-dev.0</version>
+    <version>1.3.0-dev.1</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Decidiq</namespace>
@@ -264,6 +264,15 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 already names its dossier is left alone. New dossiers link themselves.
             -->
             <step>OCA\Decidiq\Repair\FillMeetingArchivalDossier</step>
+            <!--
+                meeting-legacy-fields-backfill (REQ-CTM-013): meetings made before
+                the configurable types get the MeetingType of their own body whose
+                name matches the legacy meetingType, and an empty meetingMode and
+                location from eventAttendanceMode and virtualLocation. Reports
+                counts; an unmatched legacy value is named, never guessed.
+                Idempotent: only empty fields are written.
+            -->
+            <step>OCA\Decidiq\Repair\BackfillMeetingLegacyFields</step>
             <!--
                 After InitializeSettings imports the register. The schema edit
                 changes the DECLARATION; every row already written still holds

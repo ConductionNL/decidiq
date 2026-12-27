@@ -72,6 +72,8 @@ class BoardBookComposerTest extends TestCase {
 	 * A confidential section shows only the closed-doors text; an open one its type and escaped description.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-pack-board-book/spec.md#scenario-confidential-item-excluded-from-the-compiled-pack
 	 */
 	public function testAConfidentialSectionCarriesOnlyThePlaceholder(): void {
 		$composer = new BoardBookComposer();
@@ -91,6 +93,8 @@ class BoardBookComposerTest extends TestCase {
 	 * The cover names the body, the title, the Dutch date and the place; the contents list every item.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-pack-board-book/spec.md#scenario-confidential-item-excluded-from-the-compiled-pack
 	 */
 	public function testTheFrontMatterListsEveryItemIncludingTheConfidentialOne(): void {
 		$html = (new BoardBookComposer())->frontMatter(
@@ -125,6 +129,8 @@ class BoardBookComposerTest extends TestCase {
 	 * Only a PDF within the size guard is merged; pages are counted from their page objects.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-pack-board-book/spec.md#scenario-word-attachment-gets-a-placeholder-page
 	 */
 	public function testMergeabilityAndPageCount(): void {
 		$composer = new BoardBookComposer();
@@ -139,6 +145,8 @@ class BoardBookComposerTest extends TestCase {
 	 * The placeholder page names the attachment, escaped, on a new page.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-pack-board-book/spec.md#scenario-word-attachment-gets-a-placeholder-page
 	 */
 	public function testThePlaceholderNamesTheAttachment(): void {
 		$html = (new BoardBookComposer())->placeholder(fileName: 'Begroting <2025>.xlsx');

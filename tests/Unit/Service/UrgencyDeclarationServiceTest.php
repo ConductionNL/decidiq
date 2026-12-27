@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
 #[UsesClass(\OCA\Decidiq\Service\UrgencyWriteGrant::class)]
 #[UsesClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RatificationRows::class)]
 class UrgencyDeclarationServiceTest extends TestCase {
 
 	/**

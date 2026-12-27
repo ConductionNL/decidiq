@@ -62,6 +62,9 @@ integrity register.
 
 
 #### Scenario: Related Meetings shown in detail
+
+@e2e exclude the page's Meetings widget lists meeting objects filtered to this body, proven in part by tests/vitest/governanceBodyFacets.spec.js (a body's page lists the objects that name it) (vitest); the rows are fetched and drawn by the library's object list, which no test renders
+
 - **WHEN** the governance body detail page loads
 - **THEN** a `CnDetailCard` section lists the Meetings linked to this GovernanceBody via OpenRegister relations
 
@@ -72,11 +75,17 @@ integrity register.
 
 
 #### Scenario: CnObjectSidebar is available
+
+@e2e exclude not built as written: the sidebar offers only the History tab (the audit trail), not Files, Notes, Tags and Tasks tabs, proven by tests/vitest/governanceBodyFacets.spec.js (offers the history tab in the sidebar and no other) (vitest)
+
 - **WHEN** the user is on the governance body detail page
 - **THEN** `CnObjectSidebar` is rendered with Files, Notes, Tags, Tasks, and Audit Trail tabs
 
 
 #### Scenario: Retirement schedule shown on the body detail page
+
+@e2e exclude the page places a custom widget titled 'Step-down schedule', not 'Retirement schedule', proven in part by tests/vitest/governanceBodyFacets.spec.js (a body's page has a custom surface for the facets that need one) (vitest); what it lists is not asserted by any test
+
 - **GIVEN** a GovernanceBody with a generated `rooster-van-aftreden` (`body` = the body's object id)
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** a "Retirement schedule" widget lists the body's `rooster-van-aftreden` object(s)
@@ -84,12 +93,18 @@ integrity register.
 
 
 #### Scenario: No retirement schedule yet
+
+@e2e exclude the empty state is the step-down widget's own and the vitest environment cannot render it; the widget is placed on the page, proven by tests/vitest/governanceBodyFacets.spec.js (vitest)
+
 - **GIVEN** a GovernanceBody with no `rooster-van-aftreden` object
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** the "Retirement schedule" widget shows its empty state, not an error
 
 
 #### Scenario: Term rule shown read-only on the body detail page
+
+@e2e exclude not built as written: the body page has no 'Term rules' widget over termijn-regeling objects; no test can prove it until it is built
+
 - **GIVEN** a GovernanceBody with one or more `termijn-regeling` objects (`body` = the body's object id)
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** a "Term rules" widget lists the body's `termijn-regeling` object(s) with no inline create or edit action
@@ -97,6 +112,9 @@ integrity register.
 
 
 #### Scenario: Integrity declarations shown on the body detail page
+
+@e2e exclude the page has an 'Other positions' widget over ancillary-position and a 'Gifts' widget over declared-gift, each filtered to this body, proven in part by tests/vitest/governanceBodyFacets.spec.js (a body's page lists the objects that name it) (vitest); the rows are fetched and drawn by the library's object list, which no test renders
+
 - **GIVEN** a GovernanceBody with `nevenfunctie` and `geschenk` objects scoped to it (`governanceBody` = the body's object id)
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** an "Other positions" widget lists the body's `nevenfunctie` objects and a "Gifts" widget lists the body's `geschenk` objects
@@ -104,6 +122,9 @@ integrity register.
 
 
 #### Scenario: Shared-body participation shown on the body detail page
+
+@e2e exclude the page places a custom 'Participating organisations' widget, proven in part by tests/vitest/governanceBodyFacets.spec.js (a body's page has a custom surface for the facets that need one) (vitest); what it lists is not asserted by any test
+
 - **GIVEN** a GovernanceBody with `bodyType=shared-body` and `body-participation` objects referencing it (`sharedBody` = the body's object id)
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** a "Participating organisations" widget lists the participating `body-participation` objects
@@ -111,18 +132,27 @@ integrity register.
 
 
 #### Scenario: A body's own participations in shared bodies are shown
+
+@e2e exclude the page's 'Shared-body participations' widget lists body-participation objects whose participant is this body, proven in part by tests/vitest/governanceBodyFacets.spec.js (a body's page lists the objects that name it) (vitest); the rows are fetched and drawn by the library's object list, which no test renders
+
 - **GIVEN** a GovernanceBody that itself participates in one or more shared bodies (`body-participation.participant` = the body's object id)
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** a "Shared-body participations" widget lists those `body-participation` objects
 
 
 #### Scenario: Factions shown on a body's detail page
+
+@e2e exclude the page's 'Factions' widget lists governance-body objects of type faction whose parentBody is this body, proven in part by tests/vitest/governanceBodyFacets.spec.js (a body's page lists the objects that name it) (vitest); the rows are fetched and drawn by the library's object list, which no test renders
+
 - **GIVEN** one or more `GovernanceBody` objects with `bodyType=faction` and `parentBody` set to this body's object id
 - **WHEN** the user views this GovernanceBody's detail page
 - **THEN** a "Factions" widget lists those child `GovernanceBody` objects
 - **AND** clicking a row navigates to that faction's own `GovernanceBodyDetail` page
 
 #### Scenario: No facet widget errors when its register is empty for this body
+
+@e2e exclude each facet widget is declared and placed in the layout, proven in part by tests/vitest/governanceBodyFacets.spec.js (vitest); the empty state each one shows is drawn by the library and no test renders it
+
 - **GIVEN** a GovernanceBody with no `nevenfunctie`, `geschenk`, `body-participation`, `zienswijzeronde`, or faction-`bodyType` child objects referencing it
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** every added facet widget renders its own empty state and the page does not error

@@ -122,6 +122,41 @@ class McpToolsGoldenTest extends TestCase {
 	}//end testEveryToolAnswerMatchesTheRecording()
 
 	/**
+	 * mcp-tools "Every success response includes a sources array": each of
+	 * the five tools answers at least one call with success, and every
+	 * success carries a sources list whose entries name a type, uuid, url
+	 * and label.
+	 *
+	 * @return void
+	 */
+	public function testEverySuccessCarriesItsSources(): void {
+		$succeeded = [];
+		foreach (['admin', 'carla', 'mia', 'sam'] as $user) {
+			foreach ($this->calls() as $name => [$tool, $args]) {
+				try {
+					$result = $this->provider(user: $user)->invokeTool($tool, $args);
+				} catch (Throwable) {
+					continue;
+				}
+
+				if (is_array($result) === false || ($result['success'] ?? false) !== true) {
+					continue;
+				}
+
+				$succeeded[$tool] = true;
+				self::assertIsArray($result['sources'] ?? null, "{$name} for {$user} has no sources list.");
+				foreach ($result['sources'] as $source) {
+					foreach (['type', 'uuid', 'url', 'label'] as $key) {
+						self::assertNotEmpty($source[$key] ?? null, "{$name} for {$user} has a source without {$key}.");
+					}
+				}
+			}
+		}
+
+		self::assertCount(5, $succeeded, 'Not every tool answered a call with success.');
+	}//end testEverySuccessCarriesItsSources()
+
+	/**
 	 * The tool calls: name to [tool id, arguments].
 	 *
 	 * @return array<string, array{0: string, 1: array<string, mixed>}>

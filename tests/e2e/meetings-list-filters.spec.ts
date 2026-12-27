@@ -214,6 +214,7 @@ test("choosing a body keeps only that body's meetings", async ({ page }) => {
 })
 
 // @e2e meeting-list-view::req-mlv-006-s1-paginated-results
+// @e2e meeting-crud::meeting-list-is-paginated
 test('45 meetings come in pages of 20, 20 and 5', async ({ page }) => {
 	const pageTag = `${tag} P`
 	for (let i = 1; i <= 45; i++) {

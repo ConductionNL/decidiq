@@ -43,6 +43,7 @@ import {
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
 // Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
@@ -81,8 +82,12 @@ registerDecisionsLeaf()
 
 // Register library-side icon set + lib translations once at bootstrap.
 registerIcons(appIcons)
+// With the app id, a library that reads its strings from decidiq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'decidiq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -274,65 +279,32 @@ const registryProp = { ...registry }
 // boot-time store access before the app is created (Vue 3 + Pinia).
 setActivePinia(pinia)
 
-;(async () => {
-	// Activate Pinia globally before any useStore() call. Without this,
-	// initializeStores() (which calls useObjectStore() outside any Vue
-	// component) throws "Cannot read properties of undefined (reading
-	// '_s')" because Pinia falls back to the active instance and there
-	// isn't one yet — `app.use(pinia)` only activates pinia once the app
-	// mounts, which happens after this IIFE awaits initializeStores().
-	setActivePinia(pinia)
-
+/**
+ * Run one boot step that must not stop the app from mounting: a failure is
+ * logged and the app mounts without what the step would have given it.
+ *
+ * @param {() => Promise<void>} step The step.
+ * @param {string} failure The log line when it fails.
+ */
+async function bootStep(step, failure) {
 	try {
-		await initializeStores()
+		await step()
 	} catch (e) {
-		// Boot must not depend on this resolving — the app should still
-		// mount so the user sees a usable shell. Children that need
-		// registered types will surface their own errors and recover
-		// when initializeStores() retries via App.vue's lifecycle hook.
-		// NB: this pre-existing console.error is intentionally left without
-		// an inline eslint-disable — it is already accounted for as a known
-		// no-console debt item in eslint-suppressions.json (count: 1), which
-		// is outside this change's file-edit scope to update. Adding a
-		// disable comment here would silence it AND desync that baseline
-		// (npm run lint would then report the suppression as stale/unused).
-		console.error('Boot: initializeStores() failed; mounting anyway', e)
-	}
-
-	try {
-		// Registers the three register-detail catalog widgets (version-timeline
-		// / delegation-chain / confidentiality-status-timeline) into the shared
-		// dashboardWidgetRegistry (register-detail-optimisation). MUST resolve
-		// before mount — CnDetailPage looks widget types up synchronously via
-		// getWidgetTypeEntry() at render time, so a page whose manifest
-		// declares one of these types needs the registry populated first.
-		// Dynamic-imported (rather than a static side-effect import) so this
-		// module's pure helper functions stay importable in isolation by
-		// Vitest, which has no @vitejs/plugin-vue registered and therefore
-		// cannot resolve a static top-level import of @conduction/nextcloud-vue
-		// or a .vue file (see tests/vitest/registerDetailWidgets.spec.js).
-		await registerDetailWidgets()
-	} catch (e) {
-		// Non-fatal — the three widgets simply won't render on their detail
-		// pages; every other page is unaffected.
 		// eslint-disable-next-line no-console
-		console.error('Boot: registerDetailWidgets() failed', e)
+		console.error(failure, e)
 	}
+}
 
-	try {
-		// The report dashboards' own widgets (document-accessibility-check:
-		// the accessibility report's CSV export). Same timing as above.
-		await registerReportWidgets()
-	} catch (e) {
-		// Non-fatal: only the export button is missing from its report.
-		// eslint-disable-next-line no-console
-		console.error('Boot: registerReportWidgets() failed', e)
-	}
-
+/**
+ * Create the root app: App as the root component with the bootstrap props
+ * (Vue 3, ADR-066), the error handler, the global t/n, pinia and the router.
+ *
+ * @return {object} The app, not yet mounted.
+ */
+function createDecidiqApp() {
 	// Vue 3 (ADR-066): mount App as the root component directly and pass the
 	// bootstrap props as root props (second arg). decidiq's manifest is static
-	// (no backend /api/manifest delta), so App can receive it straight — no
-	// reactive wrapper render needed.
+	// (no backend /api/manifest delta), so App can receive it straight.
 	const app = createApp(App, {
 		manifest: mergedManifest,
 		registry: registryProp,
@@ -355,7 +327,37 @@ setActivePinia(pinia)
 
 	app.use(pinia)
 	app.use(router)
-	app.mount('#content')
+	return app
+}
+
+;(async () => {
+	// Activate Pinia globally before any useStore() call: initializeStores()
+	// calls useObjectStore() outside any Vue component, and `app.use(pinia)`
+	// only activates pinia once the app is created, after this awaits.
+	setActivePinia(pinia)
+
+	// Boot must not depend on this resolving — the app still mounts so the user
+	// sees a usable shell; children that need registered types recover when
+	// initializeStores() retries via App.vue's lifecycle hook.
+	await bootStep(
+		initializeStores,
+		'Boot: initializeStores() failed; mounting anyway',
+	)
+
+	// The three register-detail catalog widgets (register-detail-optimisation)
+	// MUST resolve before mount: CnDetailPage looks widget types up
+	// synchronously at render time. Dynamic-imported so this module's pure
+	// helpers stay importable in isolation by Vitest
+	// (see tests/vitest/registerDetailWidgets.spec.js). Non-fatal: the three
+	// widgets simply won't render on their detail pages.
+	await bootStep(registerDetailWidgets, 'Boot: registerDetailWidgets() failed')
+
+	// The report dashboards' own widgets (document-accessibility-check: the
+	// accessibility report's CSV export). Non-fatal: only that button is missing.
+	await bootStep(registerReportWidgets, 'Boot: registerReportWidgets() failed')
+
+	const app = createDecidiqApp()
+	whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#content'))
 
 	// Honour the user's default-view display preference (user-settings spec).
 	applyDefaultViewPreference()

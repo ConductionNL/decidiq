@@ -120,6 +120,8 @@ The system SHALL expose `POST /api/voting-rounds/{id}/named-votes` to the chair 
 
 #### Scenario: The griffier enters a paper roll call
 
+@e2e exclude A server-side write with no screen of its own in this check. `RecordedVoteWriterTest::testTheGriffierEntersAPaperRollCall` (phpunit) records a vote per named participant with `entryMode: recorded` and the secretary as `recordedBy`. The motion's Votes widget listing them is not driven there.
+
 - GIVEN a closed paper vote in meeting M where Doornbos and Bakker voted for and Yilmaz against
 - AND `griffier1` is the secretary of M
 - WHEN `griffier1` opens "Record votes by name" on the open `roll-call` round, sets the three choices and saves
@@ -135,7 +137,7 @@ The system SHALL expose `POST /api/voting-rounds/{id}/named-votes` to the chair 
 
 #### Scenario: A correction does not double count
 
-@e2e exclude a server-side write with no screen of its own; proven by tests/Unit/Service/RecordedVoteWriterTest.php (testACorrectionDoesNotDoubleCount: recording the list again with Yilmaz as abstain leaves three votes and Yilmaz's value is abstain) (phpunit)
+@e2e exclude A server-side write with no screen of its own in this check. `RecordedVoteWriterTest::testACorrectionDoesNotDoubleCount` (phpunit) posts the list again with a changed choice and sees one vote for that participant.
 
 - GIVEN Yilmaz was recorded as `against`
 - WHEN `griffier1` posts the list again with Yilmaz as `abstain`

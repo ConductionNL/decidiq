@@ -80,11 +80,17 @@ The system SHALL allow tracking of attendance status for each meeting attendee. 
 The system SHALL support the following attendee roles mapped from Membership: `chair`, `vice-chair`, `secretary`, `member`, `observer`, `guest`. Roles from the Membership record SHALL be used to set the CalDAV ATTENDEE ROLE parameter.
 
 #### Scenario: REQ-MAT-005-S1 — Chair role mapping
+
+@e2e exclude not built: the meeting has no CalDAV ATTENDEE list: nothing in lib or src writes ATTENDEE properties, PARTSTAT or ROLE=CHAIR, and attendance is kept as participant records with an attendanceStatus; the chair role is a membership role, so the mapping has nothing to assert until a CalDAV event is built
+
 - **GIVEN** a Membership record has role "chair"
 - **WHEN** the member is added as a meeting attendee
 - **THEN** the CalDAV ATTENDEE has ROLE=CHAIR
 
 #### Scenario: REQ-MAT-005-S2 — Observer role mapping
+
+@e2e exclude not built: the meeting has no CalDAV ATTENDEE list: nothing in lib or src writes ATTENDEE properties or ROLE=NON-PARTICIPANT, and an observer is a participant record, so the mapping has nothing to assert until a CalDAV event is built
+
 - **GIVEN** a person is added with role "observer"
 - **WHEN** the attendee is created
 - **THEN** the CalDAV ATTENDEE has ROLE=NON-PARTICIPANT
