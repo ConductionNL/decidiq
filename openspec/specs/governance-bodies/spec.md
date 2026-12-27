@@ -26,11 +26,17 @@ The GovernanceBody entity SHALL include a `workflowTemplate` property (string, o
 @e2e exclude no current e2e or PHPUnit test asserts the domain→workflowTemplate default-on-create behaviour or an admin override of it; genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: REQ-GBD-001-S1 — Set workflowTemplate on body creation
+
+@e2e exclude not built: the workflowTemplate property is a plain string with no default and nothing derives it from the domain; no test can prove it until it is built
+
 - **GIVEN** the user creates a GovernanceBody with domain "legislative"
 - **WHEN** the body is saved
 - **THEN** workflowTemplate defaults to "legislative" based on the domain value
 
 #### Scenario: REQ-GBD-001-S2 — Custom workflowTemplate override
+
+@e2e exclude not built as written: workflowTemplate is a free string an admin may set, and no code or test ties a meeting's workflow preset to it here; no test can prove it until it is built
+
 - **GIVEN** a GovernanceBody exists with domain "legislative" and workflowTemplate "legislative"
 - **WHEN** the admin updates workflowTemplate to "association"
 - **THEN** future meetings for this body follow the association workflow preset
@@ -42,11 +48,17 @@ The GovernanceBody detail page SHALL include a "Scheduled Meetings" `CnDetailCar
 @e2e exclude no current e2e test asserts the "Scheduled Meetings" section on GovernanceBodyDetail or its row-click navigation; same gap as governance-body-crud's `related-meetings-shown-in-detail` scenario — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: REQ-GBD-002-S1 — Meetings listed on body detail page
+
+@e2e exclude the body page declares a 'Meetings' object-list widget over the meeting schema, filtered to the body and sorted by scheduledDate descending, which the library draws; no test renders it and the section is not called 'Scheduled Meetings'
+
 - **GIVEN** GovernanceBody "Gemeenteraad Delft" has 3 upcoming and 2 recent meetings
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** the "Scheduled Meetings" section displays 5 meetings sorted by scheduledDate
 
 #### Scenario: REQ-GBD-002-S2 — Navigate to meeting from body
+
+@e2e exclude the row route is set in the same widget and the click is the library's; no test renders the page or clicks a row
+
 - **GIVEN** the meetings section displays meeting "Vergadering april 2026"
 - **WHEN** the user clicks the meeting row
 - **THEN** the router navigates to `/meetings/{meetingId}`
@@ -86,11 +98,17 @@ ContactDetail MUST declare `x-openregister-relations` to `Person` and `Governanc
 @e2e exclude schema/register-shape assertion (relation resolution at the API layer) — no UI surface distinct from existing e2e coverage; no dedicated PHPUnit test exists for the ContactDetail relations either, but this is pure OpenRegister relation-resolution behaviour, not app UI.
 
 #### Scenario: Typed multi-value contact for a person
+
+@e2e exclude the schema is proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testAContactDetailBelongsToAPersonOrABody: a type from a closed list, a value, and a person reference) (phpunit); no test links two contact details to one person and resolves them
+
 - GIVEN a Person exists
 - WHEN two ContactDetails of type "email" and "phone" are linked to the Person
 - THEN both resolve their `Person` relation and carry distinct `type`/`value`
 
 #### Scenario: Contact linked to a governance body
+
+@e2e exclude the schema is proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testAContactDetailBelongsToAPersonOrABody: a governanceBody reference) (phpunit); the relation resolving an address is OpenRegister's and not tested here
+
 - GIVEN a GovernanceBody exists
 - WHEN a ContactDetail of type "address" is linked to the GovernanceBody
 - THEN it resolves its `GovernanceBody` relation
@@ -126,6 +144,9 @@ universal `governance-body`.
 @e2e exclude schema/seed-data assertion — the "no Board/BoardMember schema exists" half is covered by tests/Unit/RegisterJsonTest.php::testAllSchemasExist; the "`raad-van-commissarissen-acme-bv` seed exists" and the bodyType-enum halves have no dedicated assertion (the enum content is covered separately by testGovernanceBodySchema, see the scenario below) — no UI surface for the schema-listing assertion itself.
 
 #### Scenario: Corporate board uses the universal governance-body
+
+@e2e exclude proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testACorporateBoardIsAGovernanceBody: no board or board-member schema, the supervisory-board body type, and the corporate profile seeds raad-van-commissarissen-acme-bv with that type) (phpunit)
+
 - GIVEN the register is imported on a clean instance
 - WHEN the schemas are listed
 - THEN no `Board` or `BoardMember` schema exists
@@ -166,6 +187,9 @@ faction membership.
 @e2e exclude schema/register-shape assertion, covered by tests/Unit/RegisterJsonTest.php::testGovernanceBodySchema (asserts `faction` is a member of the bodyType enum) — no dedicated assertion that a `Fractie` schema is absent, but no such schema was ever declared; no UI surface for this schema-listing assertion.
 
 #### Scenario: A faction references its parent council via parentBody
+
+@e2e exclude the schema is proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testAFactionNamesItsParentBody: the faction body type and a nullable parentBody reference to governance-body) (phpunit); the relation resolving to the parent object is OpenRegister's and not tested here
+
 - **GIVEN** a `GovernanceBody` "Gemeenteraad Amsterdam" (`bodyType=legislative`)
 - **WHEN** a `GovernanceBody` "GroenLinks-fractie" is created with `bodyType=faction`
   and `parentBody` set to the Gemeenteraad Amsterdam object id
