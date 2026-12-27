@@ -198,6 +198,8 @@ Closing a `show-of-hands` round SHALL keep the `votesFor`, `votesAgainst` and `v
 
 #### Scenario: Totals survive the close
 
+@e2e exclude a server-side tally with no screen of its own; proven by tests/Unit/Service/VotingRoundShowOfHandsCloseTest.php (testTotalsSurviveTheClose: 14 for, 9 against and 2 abstain are kept and the result is adopted, not invalid) (phpunit)
+
 - GIVEN a show-of-hands round where `chair1` saved 14 for, 9 against and 2 abstain
 - WHEN `chair1` closes the round
 - THEN the round still shows 14 for, 9 against and 2 abstain
