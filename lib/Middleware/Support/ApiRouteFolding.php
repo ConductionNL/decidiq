@@ -270,15 +270,8 @@ final class ApiRouteFolding {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function expanded(array $routes): array {
-		$aliases = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			$alias = $this->aliases->aliasOf(route: $route);
-			if ($alias !== null && $this->isFolded(route: $route) === false) {
-				$aliases[serialize($alias)] = true;
-			}
-		}
-
-		$plain = [];
+		$aliases = $this->aliasIndex(routes: $routes);
+		$plain   = [];
 		foreach (array_values($routes['routes'] ?? []) as $route) {
 			if ($this->isFolded(route: $route) === true) {
 				$plain[] = $this->unfolded(route: $route);
@@ -294,6 +287,25 @@ final class ApiRouteFolding {
 
 		return $this->aliases->withVersionedAliases(routes: $routes);
 	}//end expanded()
+
+	/**
+	 * The serialised aliases of the routes that are not folded, as an index.
+	 *
+	 * @param array<string, mixed> $routes The route document.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function aliasIndex(array $routes): array {
+		$aliases = [];
+		foreach (($routes['routes'] ?? []) as $route) {
+			$alias = $this->aliases->aliasOf(route: $route);
+			if ($alias !== null && $this->isFolded(route: $route) === false) {
+				$aliases[serialize($alias)] = true;
+			}
+		}
+
+		return $aliases;
+	}//end aliasIndex()
 
 	/**
 	 * Whether a route is a folded route.
