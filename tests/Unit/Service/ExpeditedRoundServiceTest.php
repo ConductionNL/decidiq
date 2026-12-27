@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Decidiq\Lifecycle\UrgencyTriggerGuard::class)]
 #[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
 #[UsesClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RatificationRows::class)]
 class ExpeditedRoundServiceTest extends TestCase {
 
 	/**

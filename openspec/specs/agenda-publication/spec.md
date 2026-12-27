@@ -28,6 +28,9 @@ The app SHALL allow the secretary or chair to publish the agenda for a Meeting. 
 - **AND** the publication is not executed
 
 #### Scenario: Meeting already published cannot be re-published
+
+@e2e exclude not built: the agenda builder has no 'Agenda herzien' button or revision action, and no source file renders the 'Revise agenda' text that only the Dutch catalogue carries; no test can prove it until it is built
+
 - **GIVEN** a Meeting whose agenda has already been published
 - **WHEN** the secretary navigates to the agenda builder
 - **THEN** the "Agenda publiceren" button is replaced by "Agenda herzien" (which creates a revision)
@@ -65,6 +68,9 @@ The app SHALL allow the secretary to attach files (PDF, Word, Excel) to individu
 - **THEN** the attached files are listed with download links in the `CnObjectSidebar` Files tab
 
 #### Scenario: File type validation
+
+@e2e exclude not built: no code refuses an upload by file type on an agenda item, and the message 'Bestandstype niet toegestaan' is in no catalogue or source file; no test can prove it until it is built
+
 - **WHEN** the secretary attempts to upload an executable file (.exe, .sh)
 - **THEN** the upload is rejected with an error: "Bestandstype niet toegestaan"
 
@@ -89,11 +95,17 @@ Published AgendaItems for a Meeting SHALL be accessible to all Participants via 
 The app SHALL allow export of the full agenda for a meeting to CSV via `ExportService` and `CnMassExportDialog`. The export SHALL include: orderNumber, title, itemType, estimatedDuration, spokesperson, and attachment count. The `title` column SHALL be exported without the orderNumber prefix.
 
 #### Scenario: Secretary exports agenda to CSV
+
+@e2e exclude not built: no agenda export exists: no CSV writer for the agenda columns (Nummer, Titel, Type, Duur (min), Spreker, Bijlagen) and no CnMassExportDialog on the agenda builder; no test can prove it until it is built
+
 - **GIVEN** a Meeting with published agenda items
 - **WHEN** the secretary clicks "Exporteren" and selects CSV in `CnMassExportDialog`
 - **THEN** a CSV file is downloaded with columns: Nummer, Titel, Type, Duur (min), Spreker, Bijlagen
 
 #### Scenario: Title exported without numbering
+
+@e2e exclude not built: there is no agenda CSV export to download, so the Titel column cannot be asserted; no test can prove it until it is built
+
 - **GIVEN** an AgendaItem with `orderNumber: 3` and `title: "Bestemmingsplan Centrum"`
 - **WHEN** the CSV export is downloaded
 - **THEN** the Titel column contains "Bestemmingsplan Centrum" (not "3. Bestemmingsplan Centrum")

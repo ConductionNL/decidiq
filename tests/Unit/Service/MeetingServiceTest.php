@@ -652,12 +652,12 @@ class MeetingServiceTest extends TestCase {
 				]))
 			->willReturn($entity);
 
-		$workflowService = $this->createMock(originalClassName: WorkflowService::class);
+		$workflowService = $this->createMock(type: WorkflowService::class);
 		$workflowService->method('isTransitionAllowed')->willReturn(true);
 		$workflowService->method('requiresChairAuthorization')->willReturn(false);
 		$workflowService->method('isQuorumRequired')->willReturn(true);
 
-		$transitionGuard = $this->createMock(originalClassName: MeetingTransitionGuard::class);
+		$transitionGuard = $this->createMock(type: MeetingTransitionGuard::class);
 		$transitionGuard->expects($this->once())->method('isOpenAllowed')->willReturn(true);
 
 		$captured = null;

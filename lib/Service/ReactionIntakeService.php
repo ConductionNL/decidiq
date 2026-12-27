@@ -190,12 +190,11 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * The reaction's id is derived from the source key, so importing the same
 	 * response again finds it and creates nothing.
 	 *
-	 * @param string      $consultationId The consultation UUID.
-	 * @param string      $body           The response text.
-	 * @param string      $sourceKey      A key unique to the response, e.g. `forms:<formId>:<submissionId>`.
-	 * @param string|null $submitter      The Nextcloud UID of a named respondent; null, empty or an
-	 *                                    `anon-` id for an anonymous one (then stored pseudonymously).
-	 * @param int         $submittedAt    When the response was given, epoch seconds (0: now).
+	 * @param string               $consultationId The consultation UUID.
+	 * @param string               $body           The response text.
+	 * @param array<string, mixed> $origin         Where it came from: `sourceKey` (unique to the response, e.g. `forms:<formId>:<submissionId>`),
+	 *                                             `submitter` (the Nextcloud UID of a named respondent; null, empty or an `anon-` id for an
+	 *                                             anonymous one, then stored pseudonymously) and `submittedAt` (epoch seconds, 0: now).
 	 *
 	 * @return array<string, mixed>|null The created reaction, or null when it was imported before.
 	 *
@@ -204,7 +203,8 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
 	 */
-	public function importReaction(string $consultationId, string $body, string $sourceKey, ?string $submitter, int $submittedAt): ?array {
+	public function importReaction(string $consultationId, string $body, array $origin): ?array {
+		['sourceKey' => $sourceKey, 'submitter' => $submitter, 'submittedAt' => $submittedAt] = $origin;
 		$body = $this->validBody(body: $body);
 
 		$objectService = $this->objectService();

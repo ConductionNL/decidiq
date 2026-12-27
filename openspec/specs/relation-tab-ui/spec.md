@@ -18,11 +18,13 @@ The system SHALL present full-CRUD sidebar tabs for child objects that a parent 
 - **AND** the new motion SHALL appear in the tab's table after a refresh
 
 #### Scenario: Delete a child object refreshes the list
+@e2e exclude the tab's methods are driven directly and the calls are compared with a stored snapshot; proven by tests/vitest/relationCrudTabsGolden.spec.js (deletes a row, and reports a failing delete: the delete call, then a refresh that fetches the collection again; a failed delete does not refresh) (vitest)
 - **GIVEN** a tab listing child objects for a parent
 - **WHEN** the user confirms deletion of a row
 - **THEN** the system SHALL delete that object and re-fetch the relation-scoped collection
 
 #### Scenario: Empty parent issues no fetch on a CRUD list tab
+@e2e exclude the tab's methods are driven directly; proven by tests/vitest/relationCrudTabsGolden.spec.js (reports a failing load, with and without a message, and skips without a parent: an empty objectId records the refresh call and no fetch) (vitest)
 - **GIVEN** a tab whose `objectId` prop is empty
 - **WHEN** the tab initialises
 - **THEN** `refresh()` SHALL return without issuing a fetch

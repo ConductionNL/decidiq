@@ -694,6 +694,27 @@ class MotionControllerBehaviourTest extends TestCase {
 	}//end testForwardRuntimeIs400()
 
 	/**
+	 * forward() refuses a signed-in member without chair authority with 403,
+	 * before the service is reached, so no motion is created in the target
+	 * body (motion-forwarding-controls REQ-MFC-003, the backend role check).
+	 *
+	 * @return void
+	 */
+	public function testForwardByMemberWithoutChairAuthorityIs403(): void {
+		$this->signIn('member1');
+		$this->withParams(['targetBodyId' => 'body-2', 'justification' => 'Ter behandeling in commissie']);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->groupManager->expects($this->once())->method('isAdmin')->with('member1')->willReturn(false);
+		$this->motionService->expects($this->never())->method('forwardMotion');
+
+		$response = $this->controller->forward('m-1');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame(['message' => 'Chair or secretary role required'], $response->getData());
+
+	}//end testForwardByMemberWithoutChairAuthorityIs403()
+
+	/**
 	 * amendmentOrder() refuses a secretary: only the chair role suffices.
 	 *
 	 * @return void
