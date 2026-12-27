@@ -5562,7 +5562,16 @@
         "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta.",
         "Motion \"%1$s\" was forwarded to %2$s": "Priekšlikums “%1$s” tika pārsūtīts: %2$s",
         "Motion {object} was forwarded to %1$s": "Priekšlikums {object} tika pārsūtīts: %1$s",
-        "Who may forward a motion": "Kas drīkst pārsūtīt priekšlikumu"
+        "Who may forward a motion": "Kas drīkst pārsūtīt priekšlikumu",
+        "Comes from": "Izcelsme",
+        "Forwarded to": "Pārsūtīts uz",
+        "This motion has not been forwarded.": "Šis priekšlikums nav pārsūtīts.",
+        "Forward motion": "Pārsūtīt priekšlikumu",
+        "Receiving body": "Saņēmēja institūcija",
+        "Reason for forwarding": "Pārsūtīšanas iemesls",
+        "Forward": "Pārsūtīt",
+        "The motion could not be forwarded.": "Priekšlikumu neizdevās pārsūtīt.",
+        "Forwarding": "Pārsūtīšana"
     },
     "plurals": null
 }

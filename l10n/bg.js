@@ -5471,7 +5471,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "За този въпрос вече има открит кръг на гласуване.",
         "Motion \"%1$s\" was forwarded to %2$s": "Предложението „%1$s“ е препратено към %2$s",
         "Motion {object} was forwarded to %1$s": "Предложението {object} е препратено към %1$s",
-        "Who may forward a motion": "Кой може да препраща предложение"
+        "Who may forward a motion": "Кой може да препраща предложение",
+        "Comes from": "Произхожда от",
+        "Forwarded to": "Препратено към",
+        "This motion has not been forwarded.": "Това предложение не е препратено.",
+        "Forward motion": "Препращане на предложението",
+        "Receiving body": "Получаващ орган",
+        "Reason for forwarding": "Причина за препращане",
+        "Forward": "Препрати",
+        "The motion could not be forwarded.": "Предложението не можа да бъде препратено.",
+        "Forwarding": "Препращане"
     },
     "nplurals=2; plural=(n != 1);"
 )

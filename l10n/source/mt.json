@@ -5588,7 +5588,16 @@
         "There is already an open voting round for this item.": "Diġà hemm rawnd ta' votazzjoni miftuħ għal din il-partita.",
         "Motion \"%1$s\" was forwarded to %2$s": "Il-mozzjoni \"%1$s\" ntbagħtet lil %2$s",
         "Motion {object} was forwarded to %1$s": "Il-mozzjoni {object} ntbagħtet lil %1$s",
-        "Who may forward a motion": "Min jista' jibgħat mozzjoni"
+        "Who may forward a motion": "Min jista' jibgħat mozzjoni",
+        "Comes from": "Ġejja minn",
+        "Forwarded to": "Mibgħuta lil",
+        "This motion has not been forwarded.": "Din il-mozzjoni ma ntbagħtitx.",
+        "Forward motion": "Ibgħat il-mozzjoni",
+        "Receiving body": "Korp li jirċievi",
+        "Reason for forwarding": "Raġuni għall-bgħit",
+        "Forward": "Ibgħat",
+        "The motion could not be forwarded.": "Il-mozzjoni ma setgħetx tintbagħat.",
+        "Forwarding": "Bgħit"
     },
     "plurals": null
 }

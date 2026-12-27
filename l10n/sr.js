@@ -5465,7 +5465,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "За ову тачку већ постоји отворен круг гласања.",
         "Motion \"%1$s\" was forwarded to %2$s": "Предлог „%1$s“ прослеђен је телу %2$s",
         "Motion {object} was forwarded to %1$s": "Предлог {object} прослеђен је телу %1$s",
-        "Who may forward a motion": "Ко сме да проследи предлог"
+        "Who may forward a motion": "Ко сме да проследи предлог",
+        "Comes from": "Потиче из",
+        "Forwarded to": "Прослеђено",
+        "This motion has not been forwarded.": "Овај предлог није прослеђен.",
+        "Forward motion": "Проследи предлог",
+        "Receiving body": "Тело примаоц",
+        "Reason for forwarding": "Разлог прослеђивања",
+        "Forward": "Проследи",
+        "The motion could not be forwarded.": "Предлог није било могуће проследити.",
+        "Forwarding": "Прослеђивање"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

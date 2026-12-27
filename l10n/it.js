@@ -5471,7 +5471,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "C'è già una votazione aperta per questo punto.",
         "Motion \"%1$s\" was forwarded to %2$s": "La mozione \"%1$s\" è stata inoltrata a %2$s",
         "Motion {object} was forwarded to %1$s": "La mozione {object} è stata inoltrata a %1$s",
-        "Who may forward a motion": "Chi può inoltrare una mozione"
+        "Who may forward a motion": "Chi può inoltrare una mozione",
+        "Comes from": "Proviene da",
+        "Forwarded to": "Inoltrata a",
+        "This motion has not been forwarded.": "Questa mozione non è stata inoltrata.",
+        "Forward motion": "Inoltra mozione",
+        "Receiving body": "Organo ricevente",
+        "Reason for forwarding": "Motivo dell'inoltro",
+        "Forward": "Inoltra",
+        "The motion could not be forwarded.": "Non è stato possibile inoltrare la mozione.",
+        "Forwarding": "Inoltro"
     },
     "nplurals=2; plural=(n != 1);"
 )

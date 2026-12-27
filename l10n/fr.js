@@ -5471,7 +5471,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point.",
         "Motion \"%1$s\" was forwarded to %2$s": "La motion « %1$s » a été transmise à %2$s",
         "Motion {object} was forwarded to %1$s": "La motion {object} a été transmise à %1$s",
-        "Who may forward a motion": "Qui peut transmettre une motion"
+        "Who may forward a motion": "Qui peut transmettre une motion",
+        "Comes from": "Provient de",
+        "Forwarded to": "Transmise à",
+        "This motion has not been forwarded.": "Cette motion n'a pas été transmise.",
+        "Forward motion": "Transmettre la motion",
+        "Receiving body": "Organe destinataire",
+        "Reason for forwarding": "Motif de la transmission",
+        "Forward": "Transmettre",
+        "The motion could not be forwarded.": "La motion n'a pas pu être transmise.",
+        "Forwarding": "Transmission"
     },
     "nplurals=2; plural=(n > 1);"
 )

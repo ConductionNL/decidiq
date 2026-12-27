@@ -1416,7 +1416,8 @@
 				"widget-motion-citizen-advice": "MotionCitizenAdviceTab",
 				"widget-motion-signers": "MotionSignersTab",
 				"widget-motion-conflicts": "MotionConflictsTab",
-				"widget-motion-stage": "MotionStageTab"
+				"widget-motion-stage": "MotionStageTab",
+				"widget-motion-forwarding": "MotionForwardingTab"
 			},
 			"title": "Motion",
 			"config": {
@@ -1426,6 +1427,7 @@
 				"widgets": [
 					{ "id": "motion-data", "type": "data", "title": "Motion", "icon": "NoteTextOutline", "content": { "columns": 2, "include": ["title", "text", "proposedText", "motionType", "proposer", "coSigners", "lifecycle", "themes", "submittedAt", "votingOrder", "implementationStatus", "implementationStatusDate"], "overrides": { "lifecycle": { "editable": false }, "submittedAt": { "editable": false }, "implementationStatus": { "editable": false }, "implementationStatusDate": { "editable": false } } } },
 					{ "id": "motion-stage", "type": "custom", "component": "MotionStageTab", "title": "Stage", "icon": "Timeline", "_note": "motions-stages-and-themes (mot-08): the motion's stage and result, and one button per step the server offers the caller: every step of the motion lifecycle for the chair or secretary of its meeting, Withdraw for the member who submitted it (GET /api/motions/{id}/transitions, POST /api/motions/{id}/transition)." },
+					{ "id": "motion-forwarding", "type": "custom", "component": "MotionForwardingTab", "title": "Forwarding", "icon": "ShareOutline", "_note": "motion-forwarding-controls (REQ-MFC-001/004): Doorgestuurd naar and Afkomstig van with a link to the other motion, and Forward motion for the roles the Doorzending setting allows (GET /api/motions/{id}/forwarding, POST /api/motions/{id}/forward)." },
 					{ "id": "motion-files", "type": "integration", "integrationId": "files", "title": "Documents", "icon": "FolderOutline" },
 					{ "id": "motion-text-lines", "type": "custom", "component": "MotionTextLinesTab", "title": "Motion text", "icon": "FormatListNumbered", "_note": "motion-change-recommendations (REQ-MCR-001/002): the motion text with stable line numbers, and Recommend a change for the chair or secretary." },
 					{ "id": "motion-amendments", "type": "custom", "component": "MotionAmendmentsTab", "title": "Amendments", "icon": "FileSign" },
@@ -1451,7 +1453,8 @@
 					{ "id": "7", "widgetId": "motion-citizen-advice", "gridX": 6, "gridY": 34, "gridWidth": 6, "gridHeight": 4 },
 					{ "id": "8", "widgetId": "motion-signers", "gridX": 0, "gridY": 34, "gridWidth": 6, "gridHeight": 4 },
 					{ "id": "9", "widgetId": "motion-conflicts", "gridX": 0, "gridY": 38, "gridWidth": 12, "gridHeight": 4 },
-					{ "id": "13", "widgetId": "motion-implementation", "gridX": 0, "gridY": 42, "gridWidth": 12, "gridHeight": 5 }
+					{ "id": "13", "widgetId": "motion-implementation", "gridX": 0, "gridY": 42, "gridWidth": 12, "gridHeight": 5 },
+					{ "id": "14", "widgetId": "motion-forwarding", "gridX": 0, "gridY": 47, "gridWidth": 12, "gridHeight": 4 }
 				],
 				"sidebar": {
 					"enabled": true,

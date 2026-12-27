@@ -5556,7 +5556,16 @@
         "There is already an open voting round for this item.": "Za ovu tačku već postoji otvoren krug glasanja.",
         "Motion \"%1$s\" was forwarded to %2$s": "Prijedlog \"%1$s\" je proslijeđen tijelu %2$s",
         "Motion {object} was forwarded to %1$s": "Prijedlog {object} je proslijeđen tijelu %1$s",
-        "Who may forward a motion": "Ko smije proslijediti prijedlog"
+        "Who may forward a motion": "Ko smije proslijediti prijedlog",
+        "Comes from": "Potiče iz",
+        "Forwarded to": "Proslijeđeno",
+        "This motion has not been forwarded.": "Ovaj prijedlog nije proslijeđen.",
+        "Forward motion": "Proslijedi prijedlog",
+        "Receiving body": "Tijelo primalac",
+        "Reason for forwarding": "Razlog prosljeđivanja",
+        "Forward": "Proslijedi",
+        "The motion could not be forwarded.": "Prijedlog nije bilo moguće proslijediti.",
+        "Forwarding": "Prosljeđivanje"
     },
     "plurals": null
 }

@@ -5471,7 +5471,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "Der er allerede en åben afstemningsrunde for dette punkt.",
         "Motion \"%1$s\" was forwarded to %2$s": "Forslaget \"%1$s\" blev videresendt til %2$s",
         "Motion {object} was forwarded to %1$s": "Forslaget {object} blev videresendt til %1$s",
-        "Who may forward a motion": "Hvem må videresende et forslag"
+        "Who may forward a motion": "Hvem må videresende et forslag",
+        "Comes from": "Kommer fra",
+        "Forwarded to": "Videresendt til",
+        "This motion has not been forwarded.": "Dette forslag er ikke videresendt.",
+        "Forward motion": "Videresend forslag",
+        "Receiving body": "Modtagende organ",
+        "Reason for forwarding": "Begrundelse for videresendelse",
+        "Forward": "Videresend",
+        "The motion could not be forwarded.": "Forslaget kunne ikke videresendes.",
+        "Forwarding": "Videresendelse"
     },
     "nplurals=2; plural=(n != 1);"
 )

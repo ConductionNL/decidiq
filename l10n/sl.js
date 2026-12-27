@@ -5465,7 +5465,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "Za to točko že poteka odprt krog glasovanja.",
         "Motion \"%1$s\" was forwarded to %2$s": "Predlog »%1$s« je bil posredovan organu %2$s",
         "Motion {object} was forwarded to %1$s": "Predlog {object} je bil posredovan organu %1$s",
-        "Who may forward a motion": "Kdo lahko posreduje predlog"
+        "Who may forward a motion": "Kdo lahko posreduje predlog",
+        "Comes from": "Izvira iz",
+        "Forwarded to": "Posredovano",
+        "This motion has not been forwarded.": "Ta predlog ni bil posredovan.",
+        "Forward motion": "Posreduj predlog",
+        "Receiving body": "Prejemni organ",
+        "Reason for forwarding": "Razlog za posredovanje",
+        "Forward": "Posreduj",
+        "The motion could not be forwarded.": "Predloga ni bilo mogoče posredovati.",
+        "Forwarding": "Posredovanje"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

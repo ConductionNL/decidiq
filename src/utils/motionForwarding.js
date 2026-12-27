@@ -81,3 +81,50 @@ export function forwardingRolesPayload(current, role, on) {
 		),
 	}
 }
+
+/**
+ * @param {string} motionId Motion uuid
+ * @return {string} The path of the motion's forwarding panel
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+ */
+export function forwardingPanelPath(motionId) {
+	return `/apps/decidiq/api/motions/${motionId}/forwarding`
+}
+
+/**
+ * @param {string} motionId Motion uuid
+ * @return {string} The path that forwards the motion
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+ */
+export function forwardPath(motionId) {
+	return `/apps/decidiq/api/motions/${motionId}/forward`
+}
+
+/**
+ * The forwarding panel as the widget shows it. Fails closed: without an
+ * answer, or with one that does not grant it, the Forward action is hidden.
+ *
+ * @param {object|null} answer The GET /api/motions/{id}/forwarding answer.
+ * @return {{canForward: boolean, forwardedTo: object[], forwardedFrom: object|null, targets: object[]}} The panel.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+ */
+export function readForwardingAnswer(answer) {
+	const list = (value) => (Array.isArray(value) ? value : [])
+	const from = answer?.forwardedFrom
+	return {
+		canForward: answer?.canForward === true,
+		forwardedTo: list(answer?.forwardedTo).filter((entry) => entry?.motionId),
+		forwardedFrom: from && from.motionId ? from : null,
+		targets: answer?.canForward === true ? list(answer?.targets) : [],
+	}
+}
+
+/**
+ * The route of another motion's page.
+ *
+ * @param {string} motionId Motion uuid
+ * @return {string} The in-app route
+ */
+export function motionRoute(motionId) {
+	return `/motions/${motionId}`
+}

@@ -5471,7 +5471,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "Për këtë pikë ka tashmë një raund votimi të hapur.",
         "Motion \"%1$s\" was forwarded to %2$s": "Mocioni \"%1$s\" u përcoll te %2$s",
         "Motion {object} was forwarded to %1$s": "Mocioni {object} u përcoll te %1$s",
-        "Who may forward a motion": "Kush mund ta përcjellë një mocion"
+        "Who may forward a motion": "Kush mund ta përcjellë një mocion",
+        "Comes from": "Vjen nga",
+        "Forwarded to": "U përcoll te",
+        "This motion has not been forwarded.": "Ky mocion nuk është përcjellë.",
+        "Forward motion": "Përcill mocionin",
+        "Receiving body": "Organi marrës",
+        "Reason for forwarding": "Arsyeja e përcjelljes",
+        "Forward": "Përcill",
+        "The motion could not be forwarded.": "Mocioni nuk mund të përcillej.",
+        "Forwarding": "Përcjellja"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5471,7 +5471,16 @@ OC.L10N.register(
         "There is already an open voting round for this item.": "Selle punkti kohta on juba avatud hääletusvoor.",
         "Motion \"%1$s\" was forwarded to %2$s": "Ettepanek „%1$s“ edastati: %2$s",
         "Motion {object} was forwarded to %1$s": "Ettepanek {object} edastati: %1$s",
-        "Who may forward a motion": "Kes võib ettepaneku edastada"
+        "Who may forward a motion": "Kes võib ettepaneku edastada",
+        "Comes from": "Pärineb",
+        "Forwarded to": "Edastatud",
+        "This motion has not been forwarded.": "Seda ettepanekut ei ole edastatud.",
+        "Forward motion": "Edasta ettepanek",
+        "Receiving body": "Vastuvõttev organ",
+        "Reason for forwarding": "Edastamise põhjus",
+        "Forward": "Edasta",
+        "The motion could not be forwarded.": "Ettepanekut ei õnnestunud edastada.",
+        "Forwarding": "Edastamine"
     },
     "nplurals=2; plural=(n != 1);"
 )

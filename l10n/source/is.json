@@ -5536,7 +5536,16 @@
         "There is already an open voting round for this item.": "Það er nú þegar opin atkvæðagreiðsla um þetta mál.",
         "Motion \"%1$s\" was forwarded to %2$s": "Tillagan „%1$s“ var send áfram til %2$s",
         "Motion {object} was forwarded to %1$s": "Tillagan {object} var send áfram til %1$s",
-        "Who may forward a motion": "Hver má senda tillögu áfram"
+        "Who may forward a motion": "Hver má senda tillögu áfram",
+        "Comes from": "Kemur frá",
+        "Forwarded to": "Sent áfram til",
+        "This motion has not been forwarded.": "Þessi tillaga hefur ekki verið send áfram.",
+        "Forward motion": "Senda tillögu áfram",
+        "Receiving body": "Móttökustofnun",
+        "Reason for forwarding": "Ástæða fyrir áframsendingu",
+        "Forward": "Senda áfram",
+        "The motion could not be forwarded.": "Ekki tókst að senda tillöguna áfram.",
+        "Forwarding": "Áframsending"
     },
     "plurals": null
 }
