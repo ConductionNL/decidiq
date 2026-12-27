@@ -117,6 +117,7 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 - AND unmatched members MUST be flagged for manual linking or invitation
 
 #### Scenario: Imported member is stored as Person + Membership
+@e2e exclude partly covered by tests/vitest/memberImportRunGolden.spec.js 'writes, says and marks exactly as recorded' (vitest, against tests/fixtures/member-import-run-golden.json: both the CSV and the group import dialogs resolve or create a Person by email, save a Membership for it on the target body with the assigned role, and write no Participant); the golden pins what the dialogs call, so a change to it has to be recorded on purpose; not asserted: the import in a running instance
 
 - **GIVEN** an administrator imports a member (from a Nextcloud group, CSV, or the "Add member" action) after this change
 - **WHEN** the import completes
