@@ -343,6 +343,23 @@ class MotionForwardingControllerTest extends TestCase {
 	}//end testPanelRefusesUnknownMotionsAndSignedOutCallers()
 
 	/**
+	 * A refused read (an exception that is not a RuntimeException) is 404 with the same message, never a 500.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+	 *
+	 * @return void
+	 */
+	public function testPanelAnswersNotFoundWhenTheReadIsRefused(): void {
+		$this->motionService->method('forwardingOverview')->willThrowException(new \LogicException('Not allowed to read this object.'));
+
+		$response = $this->controller('noor')->forwarding('m-9');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame('Motion not found.', $response->getData()['message']);
+
+	}//end testPanelAnswersNotFoundWhenTheReadIsRefused()
+
+	/**
 	 * A lineage answer as MotionService gives it.
 	 *
 	 * @return array<string, mixed>

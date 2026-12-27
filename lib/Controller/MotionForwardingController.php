@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use Exception;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Service\MotionForwardingPermission;
@@ -114,7 +115,8 @@ class MotionForwardingController extends Controller {
 
 		try {
 			$overview = $this->motionService->forwardingOverview(motionId: $id);
-		} catch (RuntimeException) {
+		} catch (Exception) {
+			// A refused read throws something other than RuntimeException; it must look like a missing motion.
 			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], self::STATUS_NOT_FOUND);
 		}
 
