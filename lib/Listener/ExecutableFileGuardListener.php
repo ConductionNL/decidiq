@@ -38,6 +38,8 @@ use Override;
 /**
  * An agenda item takes no executable file.
  *
+ * @implements IEventListener<Event>
+ *
  * @spec openspec/specs/agenda-publication/spec.md
  */
 class ExecutableFileGuardListener implements IEventListener {
@@ -88,10 +90,9 @@ class ExecutableFileGuardListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		$files = new FileWriteEvent();
+		$nodes = $files->nodesOf(event: $event);
 		if (($event instanceof BeforeNodeRenamedEvent) === true) {
 			$nodes = [$event->getTarget()];
-		} else {
-			$nodes = $files->nodesOf(event: $event);
 		}
 
 		foreach ($nodes as $node) {

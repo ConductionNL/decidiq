@@ -62,7 +62,7 @@ class AgendaCsvExport {
 	 * @spec openspec/specs/agenda-publication/spec.md
 	 */
 	public function export(string $meetingId): string {
-		$items = (array)$this->objectService->findAll(
+		$items = $this->objectService->findAll(
 			[
 				'filters' => [
 					'register' => 'decidiq',
