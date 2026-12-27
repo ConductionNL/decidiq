@@ -52,26 +52,36 @@ class SeedMailAndPublicationRegisterTest extends TestCase {
 	}//end seedsPerSet()
 
 	/**
-	 * Scenario "Seed data present after install": at least three governance bodies and meetings are seeded.
+	 * Scenario "Seed data present after install": at least three governance bodies, meetings and
+	 * motions are seeded. A motion is a decision of decisionType motion since the Motion schema
+	 * was folded into Decision.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/schemas-and-data-model/spec.md#requirement-req-sdm-019-seed-data-loaded-on-install
 	 */
-	public function testTheExampleSetsSeedAtLeastThreeGovernanceBodiesAndMeetings(): void {
+	public function testTheExampleSetsSeedAtLeastThreeGovernanceBodiesMeetingsAndMotions(): void {
 		$slugs = ['governance-body' => [], 'meeting' => []];
+		$motions = [];
 		foreach (self::seedsPerSet() as $objects) {
 			foreach (array_keys($slugs) as $schema) {
 				foreach (($objects[$schema] ?? []) as $object) {
 					$slugs[$schema][(string)$object['slug']] = true;
 				}
 			}
+
+			foreach (($objects['decision'] ?? []) as $decision) {
+				if (($decision['decisionType'] ?? null) === 'motion') {
+					$motions[(string)$decision['slug']] = true;
+				}
+			}
 		}
 
 		self::assertGreaterThanOrEqual(3, count($slugs['governance-body']));
 		self::assertGreaterThanOrEqual(3, count($slugs['meeting']));
+		self::assertGreaterThanOrEqual(3, count($motions));
 
-	}//end testTheExampleSetsSeedAtLeastThreeGovernanceBodiesAndMeetings()
+	}//end testTheExampleSetsSeedAtLeastThreeGovernanceBodiesMeetingsAndMotions()
 
 	/**
 	 * Scenario "Seed data import is idempotent": no slug repeats inside one schema of one set, so an upsert by slug adds no duplicate.
