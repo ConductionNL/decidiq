@@ -36,11 +36,18 @@
 					{{ t('decidiq', 'Open live meeting') }}
 				</NcButton>
 				<NcButton
-					v-if="canManage"
+					v-if="canManage && !agendaIsPublished"
 					data-testid="agenda-publish"
 					:disabled="publishing"
 					@click="publishAgenda()">
 					{{ t('decidiq', 'Publish agenda') }}
+				</NcButton>
+				<NcButton
+					v-if="canManage && agendaIsPublished"
+					data-testid="agenda-revise"
+					:disabled="publishing"
+					@click="reviseAgenda()">
+					{{ t('decidiq', 'Revise agenda') }}
 				</NcButton>
 				<NcButton
 					data-testid="agenda-assemble-package"
@@ -316,7 +323,7 @@ import {
 	missingRequiredTypeFields,
 	typeFieldInputs,
 } from '../../utils/agendaItemTypeFields.js'
-import { publishAgendaPath, publishedOn } from '../../utils/agendaPublication.js'
+import { isAgendaPublished, publishAgendaPath, publishedOn, reviseAgendaPath } from '../../utils/agendaPublication.js'
 import { countOf } from '../../utils/annotations.js'
 import {
 	isClosedPlaceholder,
@@ -511,6 +518,16 @@ export default {
 		 */
 		agendaPublishedOn() {
 			return publishedOn(this.meeting)
+		},
+
+		/**
+		 * True while a published agenda has not been opened for revision;
+		 * the Publish button then gives way to Revise agenda.
+		 *
+		 * @spec openspec/specs/agenda-publication/spec.md
+		 */
+		agendaIsPublished() {
+			return isAgendaPublished(this.meeting)
 		},
 
 		/**
@@ -1083,6 +1100,25 @@ export default {
 			} catch (e) {
 				this.publishError =
 					e?.message || this.t('decidiq', 'The agenda was not published.')
+			} finally {
+				this.publishing = false
+			}
+		},
+
+		/**
+		 * Open the published agenda for revision, so it can be edited and published again.
+		 *
+		 * @spec openspec/specs/agenda-publication/spec.md
+		 */
+		async reviseAgenda() {
+			this.publishError = ''
+			this.publishing = true
+			try {
+				await acceptedOrThrow(await putJson(reviseAgendaPath(this.objectId)))
+				await this.loadMeeting()
+			} catch (e) {
+				this.publishError =
+					e?.message || String(e)
 			} finally {
 				this.publishing = false
 			}
