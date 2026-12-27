@@ -16,19 +16,19 @@ Defines the GovernanceBody as the universal model for any decision-making body �
 
 ### Requirement: REQ-GBD-001 — Governance body workflowTemplate property
 
-The GovernanceBody entity SHALL include a `workflowTemplate` property (string, optional) that stores the governance domain preset key. Valid values: `legislative`, `association`, `corporate`, `operations`, `citizen`. This property determines which meeting lifecycle transitions are allowed for meetings of this body (see meeting-workflow spec).
+The GovernanceBody entity SHALL include a `workflowTemplate` property (string, optional) that stores the governance domain preset key. Valid values: `legislative`, `association`, `corporate`, `operations`, `citizen`. This property determines which meeting lifecycle transitions are allowed for meetings of this body (see meeting-workflow spec). When it holds one of these keys it wins over the body's `domain` and `bodyType`. Without one, the template follows from the body's `domain` when that is a preset key, otherwise from the preset its `bodyType` names; this default is derived when a meeting's transitions are checked, not stored on the body.
 
 **Entity property (ADR-000):**
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | workflowTemplate | string | No | Domain preset key: legislative, association, corporate, operations, citizen |
 
-@e2e exclude no current e2e or PHPUnit test asserts the domain→workflowTemplate default-on-create behaviour or an admin override of it; genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+@e2e exclude the preset a meeting's transitions follow, not a page; proven by tests/Unit/Service/MeetingDomainFromBodyTest.php (testABodyWithoutATemplateFollowsItsDomain, testAMeetingFollowsItsBodysChangedTemplate, and the workflowTemplate cases of testTheBodyPicksTheWorkflowPreset) (phpunit)
 
 #### Scenario: REQ-GBD-001-S1 — Set workflowTemplate on body creation
-- **GIVEN** the user creates a GovernanceBody with domain "legislative"
-- **WHEN** the body is saved
-- **THEN** workflowTemplate defaults to "legislative" based on the domain value
+- **GIVEN** the user creates a GovernanceBody with domain "legislative" and no workflowTemplate
+- **WHEN** a meeting of that body checks its transitions
+- **THEN** it follows the "legislative" preset, derived from the domain value
 
 #### Scenario: REQ-GBD-001-S2 — Custom workflowTemplate override
 - **GIVEN** a GovernanceBody exists with domain "legislative" and workflowTemplate "legislative"
