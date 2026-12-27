@@ -254,11 +254,24 @@ class VotingRoundResults {
 		}
 
 		$outcome = (new RankedBallotRules())->countRankings(round: $round, votes: $votes);
+		$this->saveRankedRound(round: $round, outcome: $outcome);
 
-		$round['votesFor'] = 0;
-		$round['votesAgainst'] = 0;
-		$round['votesAbstain'] = 0;
-		$round['result'] = $outcome['result'];
+		return $this->rankedSummary(round: $round, outcome: $outcome);
+	}//end rankedTally()
+
+	/**
+	 * Store the ranked result on the voting round; a ranking has no for, against or abstain counts.
+	 *
+	 * @param array<string, mixed> $round   The voting round
+	 * @param array<string, mixed> $outcome What the ranked ballot rules counted
+	 *
+	 * @return void
+	 */
+	private function saveRankedRound(array $round, array $outcome): void {
+		$round['votesFor']      = 0;
+		$round['votesAgainst']  = 0;
+		$round['votesAbstain']  = 0;
+		$round['result']        = $outcome['result'];
 		$round['rankingResult'] = $outcome['rankingResult'];
 		$round['winningOption'] = $outcome['winningOption'];
 		$this->objectService()->saveObject(
@@ -266,11 +279,18 @@ class VotingRoundResults {
 			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
+	}//end saveRankedRound()
 
-		return [
-			'votesFor' => 0,
-			'votesAgainst' => 0,
-			'votesAbstain' => 0,
+	/**
+	 * The tally answered for a ranked round.
+	 *
+	 * @param array<string, mixed> $round   The voting round
+	 * @param array<string, mixed> $outcome What the ranked ballot rules counted
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rankedSummary(array $round, array $outcome): array {
+		return array_fill_keys(['votesFor', 'votesAgainst', 'votesAbstain'], 0) + [
 			'total' => $outcome['counted'],
 			'base' => $outcome['counted'],
 			'voteThreshold' => ($round['voteThreshold'] ?? null),
@@ -281,7 +301,7 @@ class VotingRoundResults {
 			'winningOption' => $outcome['winningOption'],
 			'tiedOptions' => $outcome['tiedOptions'],
 		];
-	}//end rankedTally()
+	}//end rankedSummary()
 
 	/**
 	 * Record a show-of-hands tally for an open VotingRound.
