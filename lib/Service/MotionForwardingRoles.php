@@ -24,8 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use InvalidArgumentException;
-
 /**
  * The roles that may forward a motion, as stored under `motion_forwarding_roles`.
  *
@@ -67,7 +65,7 @@ final class MotionForwardingRoles {
 	 *
 	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
 	 */
-	public static function parse(string $raw): array {
+	public function parse(string $raw): array {
 		if (trim($raw) === '') {
 			return self::DEFAULT;
 		}
@@ -86,26 +84,4 @@ final class MotionForwardingRoles {
 		return array_values(array_intersect(self::KNOWN, $decoded));
 
 	}//end parse()
-
-	/**
-	 * The value to store for a list of roles chosen in the admin settings.
-	 *
-	 * @param array<mixed> $roles The chosen roles.
-	 *
-	 * @return string The JSON array to store, in the order of KNOWN.
-	 *
-	 * @throws InvalidArgumentException When a role is not one of KNOWN.
-	 *
-	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
-	 */
-	public static function encode(array $roles): string {
-		foreach ($roles as $role) {
-			if (in_array($role, self::KNOWN, true) === false) {
-				throw new InvalidArgumentException('Unknown forwarding role.');
-			}
-		}
-
-		return (string)json_encode(array_values(array_intersect(self::KNOWN, $roles)));
-
-	}//end encode()
 }//end class

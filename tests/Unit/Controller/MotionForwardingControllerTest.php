@@ -20,9 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
-use OCA\Decidiq\Controller\MotionController;
+use OCA\Decidiq\Controller\MotionForwardingController;
+use OCA\Decidiq\Service\MotionForwardingPermission;
+use OCA\Decidiq\Service\MotionForwardingRoles;
 use OCA\Decidiq\Service\MotionService;
-use OCA\Decidiq\Service\MotionStages;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -32,6 +33,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,8 +43,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
  */
-#[CoversClass(MotionController::class)]
-class MotionForwardingRoleCheckTest extends TestCase {
+#[CoversClass(MotionForwardingController::class)]
+#[CoversClass(MotionForwardingPermission::class)]
+#[UsesClass(MotionForwardingRoles::class)]
+class MotionForwardingControllerTest extends TestCase {
 
 	/**
 	 * Motion service double.
@@ -77,11 +81,13 @@ class MotionForwardingRoleCheckTest extends TestCase {
 	 *
 	 * @param string|null $uid The signed-in user, or null for none.
 	 *
-	 * @return MotionController
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return MotionForwardingController
 	 */
-	private function controller(?string $uid): MotionController {
+	private function controller(?string $uid, array $params = ['targetBodyId' => 'body-2', 'justification' => 'Ter behandeling in commissie']): MotionForwardingController {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getParams')->willReturn(['targetBodyId' => 'body-2', 'justification' => 'Ter behandeling in commissie']);
+		$request->method('getParams')->willReturn($params);
 
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
@@ -110,14 +116,18 @@ class MotionForwardingRoleCheckTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new MotionController(
+		$permission = new MotionForwardingPermission(
+			appConfig: $appConfig,
+			groupManager: $this->groupManager,
+			participantResolver: $resolver,
+			motionService: $this->motionService,
+		);
+
+		return new MotionForwardingController(
 			request: $request,
 			motionService: $this->motionService,
 			userSession: $session,
-			groupManager: $this->groupManager,
-			appConfig: $appConfig,
-			participantResolver: $resolver,
-			motionStages: $this->createMock(MotionStages::class),
+			permission: $permission,
 			l10n: $l10n,
 		);
 
@@ -346,4 +356,78 @@ class MotionForwardingRoleCheckTest extends TestCase {
 		];
 
 	}//end overview()
+
+	/**
+	 * A motion without a meeting falls back to the global chair authority.
+	 *
+	 * @return void
+	 */
+	public function testMotionWithoutMeetingFallsBackToTheChairGroup(): void {
+		$this->config['chair_group'] = 'griffie';
+		$this->groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $group): bool => $uid === 'sanne' && $group === 'griffie'
+		);
+		$this->motionService->method('forwardMotion')->willReturn(['id' => 'm-3']);
+
+		self::assertSame(Http::STATUS_CREATED, $this->controller('sanne')->forward('m-loose')->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller('noor')->forward('m-loose')->getStatus());
+
+	}//end testMotionWithoutMeetingFallsBackToTheChairGroup()
+
+	/**
+	 * Without a chair group, a motion without a meeting may be forwarded by an administrator only.
+	 *
+	 * @return void
+	 */
+	public function testMotionWithoutMeetingAndChairGroupNeedsAnAdmin(): void {
+		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
+		$this->motionService->method('forwardMotion')->willReturn(['id' => 'm-3']);
+
+		self::assertSame(Http::STATUS_CREATED, $this->controller('admin')->forward('m-loose')->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller('noor')->forward('m-loose')->getStatus());
+
+	}//end testMotionWithoutMeetingAndChairGroupNeedsAnAdmin()
+
+	/**
+	 * A forward without a target body or a reason is 400 and nothing is forwarded.
+	 *
+	 * @return void
+	 */
+	public function testMissingFieldsAre400(): void {
+		$this->motionService->expects($this->never())->method('forwardMotion');
+
+		$response = $this->controller('noor', ['targetBodyId' => 'body-2'])->forward('m-1');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame(['message' => 'targetBodyId, justification, and authentication required'], $response->getData());
+
+	}//end testMissingFieldsAre400()
+
+	/**
+	 * A refusal from the service (such as an unknown motion) is 400 with its message.
+	 *
+	 * @return void
+	 */
+	public function testServiceRefusalIs400(): void {
+		$this->motionService->method('forwardMotion')->willThrowException(new \RuntimeException('Motion not found.'));
+
+		$response = $this->controller('noor')->forward('m-1');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame(['message' => 'Motion not found.'], $response->getData());
+
+	}//end testServiceRefusalIs400()
+
+	/**
+	 * Both actions are open to every signed-in user; the role check is the method's own.
+	 *
+	 * @return void
+	 */
+	public function testActionsCarryNoAdminRequired(): void {
+		foreach (['forward', 'forwarding'] as $name) {
+			$method = new \ReflectionMethod(MotionForwardingController::class, $name);
+			self::assertNotEmpty($method->getAttributes(\OCP\AppFramework\Http\Attribute\NoAdminRequired::class), $name);
+		}
+
+	}//end testActionsCarryNoAdminRequired()
 }//end class

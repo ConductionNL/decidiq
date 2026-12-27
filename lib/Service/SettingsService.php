@@ -23,7 +23,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use InvalidArgumentException;
 use JsonException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
@@ -98,8 +97,9 @@ class SettingsService implements SettingsServiceInterface {
 		// chair (MotionForwardingService).
 		'motion_forwarding_requires_approval',
 		// @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
-		// JSON list of the body roles that may forward a motion (MotionForwardingRoles).
-		MotionForwardingRoles::CONFIG_KEY,
+		// JSON list of the body roles that may forward a motion; MotionForwardingRoles reads it
+		// and a value that is not a list of known roles grants nobody.
+		'motion_forwarding_roles',
 		// @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
 		// off|warn|block: how the document accessibility gate treats a publication.
 		'accessibility_enforcement_mode',
@@ -157,7 +157,7 @@ class SettingsService implements SettingsServiceInterface {
 		'organisatie_modus' => 'gov',
 		'convert_office_papers' => 'true',
 		'motion_forwarding_requires_approval' => 'false',
-		MotionForwardingRoles::CONFIG_KEY => '["chair","secretary"]',
+		'motion_forwarding_roles' => '["chair","secretary"]',
 		'accessibility_enforcement_mode' => 'warn',
 		'accessibility_scan_on_upload' => 'true',
 		'portal_confidential_min_trust' => 'substantial',
@@ -273,7 +273,6 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	#[Override]
 	public function updateSettings(array $data): array {
-		$data = self::withForwardingRoles(data: $data);
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true) {
 				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, (string)$data[$key]);
@@ -282,45 +281,6 @@ class SettingsService implements SettingsServiceInterface {
 
 		return $this->getSettings();
 	}//end updateSettings()
-
-	/**
-	 * The update with `motion_forwarding_roles` in its stored form.
-	 *
-	 * The admin section sends a list of roles (or its JSON). A list of known
-	 * roles is stored as JSON in a fixed order; anything else is left out, so
-	 * the stored setting keeps its value.
-	 *
-	 * @param array<string,mixed> $data The update.
-	 *
-	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
-	 *
-	 * @return array<string,mixed> The update to write.
-	 */
-	private static function withForwardingRoles(array $data): array {
-		$key = MotionForwardingRoles::CONFIG_KEY;
-		if (array_key_exists($key, $data) === false) {
-			return $data;
-		}
-
-		$roles = $data[$key];
-		if (is_string($roles) === true) {
-			$roles = json_decode($roles, true);
-		}
-
-		unset($data[$key]);
-		if (is_array($roles) === false || array_is_list($roles) === false) {
-			return $data;
-		}
-
-		try {
-			$data[$key] = MotionForwardingRoles::encode(roles: $roles);
-		} catch (InvalidArgumentException) {
-			return $data;
-		}
-
-		return $data;
-
-	}//end withForwardingRoles()
 
 	/**
 	 * Load configuration from decidesk_register.json via OpenRegister.

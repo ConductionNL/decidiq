@@ -110,7 +110,7 @@ describe('who may forward a motion', () => {
 		expect(section).toContain('motion-forwarding-settings-roles')
 		expect(section).toContain("t('decidiq', 'Who may forward a motion')")
 		expect(read('lib', 'Service', 'SettingsService.php')).toContain(
-			'MotionForwardingRoles::CONFIG_KEY,',
+			"'motion_forwarding_roles',",
 		)
 	})
 })

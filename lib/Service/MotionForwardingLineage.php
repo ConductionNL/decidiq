@@ -119,7 +119,7 @@ class MotionForwardingLineage {
 		}
 
 		$sourceId = (string)($notes[0]['sourceMotionId'] ?? '');
-		$bodyId   = (string)($this->bodyOfMotion(motionId: $sourceId) ?? '');
+		$bodyId   = ($this->bodyOfMotion(motionId: $sourceId) ?? '');
 
 		return [
 			'motionId'    => $sourceId,

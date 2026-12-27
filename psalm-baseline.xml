@@ -1448,6 +1448,29 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Service/MotionForwardingLineage.php">
+    <UnusedMethod>
+      <code><![CDATA[bodyName]]></code>
+      <code><![CDATA[bodyOfMotion]]></code>
+      <code><![CDATA[forwardedFrom]]></code>
+      <code><![CDATA[forwardedTo]]></code>
+      <code><![CDATA[notes]]></code>
+      <code><![CDATA[readMotion]]></code>
+      <code><![CDATA[targets]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$container]]></code>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/MotionForwardingPermission.php">
+    <UnusedProperty>
+      <code><![CDATA[$appConfig]]></code>
+      <code><![CDATA[$groupManager]]></code>
+      <code><![CDATA[$motionService]]></code>
+      <code><![CDATA[$participantResolver]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/MotionService.php">
     <UnusedMethod>
       <code><![CDATA[getLinkResolver]]></code>
@@ -1456,6 +1479,7 @@
       <code><![CDATA[$amendments]]></code>
       <code><![CDATA[$container]]></code>
       <code><![CDATA[$forwarding]]></code>
+      <code><![CDATA[$lineage]]></code>
       <code><![CDATA[$submission]]></code>
     </UnusedProperty>
   </file>

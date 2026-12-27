@@ -7,7 +7,7 @@
  * ConductionNL/decidiq#3310). The logged-in admin plays the chair: they have
  * a participant record with the chair role in the motion's body. The 403 for
  * a member and the setting's edge cases are covered by
- * MotionForwardingRoleCheckTest and MotionForwardingRolesTest.
+ * MotionForwardingControllerTest and MotionForwardingRolesTest.
  *
  * @spec openspec/specs/motion-forwarding-controls/spec.md
  */

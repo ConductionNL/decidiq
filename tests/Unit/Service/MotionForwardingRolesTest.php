@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
-use InvalidArgumentException;
 use OCA\Decidiq\Service\MotionForwardingRoles;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -65,46 +64,7 @@ class MotionForwardingRolesTest extends TestCase {
 	 */
 	#[DataProvider('storedValues')]
 	public function testParse(string $raw, array $expected): void {
-		self::assertSame($expected, MotionForwardingRoles::parse(raw: $raw));
+		self::assertSame($expected, (new MotionForwardingRoles())->parse(raw: $raw));
 
 	}//end testParse()
-
-	/**
-	 * Scenario: Admin restricts motion forwarding to chair and secretary.
-	 *
-	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-restricts-motion-forwarding-to-chair-and-secretary
-	 *
-	 * @return void
-	 */
-	public function testEncodeChairAndSecretary(): void {
-		self::assertSame('["chair","secretary"]', MotionForwardingRoles::encode(roles: ['secretary', 'chair']));
-
-	}//end testEncodeChairAndSecretary()
-
-	/**
-	 * Scenario: Admin permits all members to forward motions.
-	 *
-	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-permits-all-members-to-forward-motions
-	 *
-	 * @return void
-	 */
-	public function testEncodeAllThree(): void {
-		$stored = MotionForwardingRoles::encode(roles: ['chair', 'secretary', 'member']);
-
-		self::assertSame('["chair","secretary","member"]', $stored);
-		self::assertSame(['chair', 'secretary', 'member'], MotionForwardingRoles::parse(raw: $stored));
-
-	}//end testEncodeAllThree()
-
-	/**
-	 * An unknown role is refused rather than stored.
-	 *
-	 * @return void
-	 */
-	public function testEncodeRefusesUnknownRole(): void {
-		$this->expectException(InvalidArgumentException::class);
-
-		MotionForwardingRoles::encode(roles: ['chair', 'observer']);
-
-	}//end testEncodeRefusesUnknownRole()
 }//end class

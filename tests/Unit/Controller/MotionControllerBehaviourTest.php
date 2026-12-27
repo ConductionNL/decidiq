@@ -167,11 +167,7 @@ class MotionControllerBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	private function grantGlobalAdmin(): void {
-		// Every app config value unset: no chair_group, and motion_forwarding_roles
-		// at its default (chair and secretary).
-		$this->appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default): string => $default
-		);
+		$this->appConfig->method('getValueString')->with('decidiq', 'chair_group', '')->willReturn('');
 		$this->groupManager->method('isAdmin')->with('chair1')->willReturn(true);
 
 	}//end grantGlobalAdmin()
@@ -634,68 +630,6 @@ class MotionControllerBehaviourTest extends TestCase {
 		self::assertSame(['message' => 'Amendment not found'], $response->getData());
 
 	}//end testAmendmentTransitionRuntimeIs404()
-
-	/**
-	 * forward() requires target body and justification.
-	 *
-	 * @return void
-	 */
-	public function testForwardMissingFieldsIs400(): void {
-		$this->signIn();
-		$this->grantGlobalAdmin();
-		$this->withParams(['targetBodyId' => 'body-2']);
-		$this->motionService->expects($this->never())->method('forwardMotion');
-
-		$response = $this->controller->forward('m-1');
-
-		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(
-			['message' => 'targetBodyId, justification, and authentication required'],
-			$response->getData()
-		);
-
-	}//end testForwardMissingFieldsIs400()
-
-	/**
-	 * forward() returns the forwarded motion from the service.
-	 *
-	 * @return void
-	 */
-	public function testForwardReturnsForwardedMotion(): void {
-		$this->signIn();
-		$this->grantGlobalAdmin();
-		$this->withParams(['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
-		$forwarded = ['id' => 'm-2', 'governanceBody' => 'body-2'];
-		$this->motionService->expects($this->once())
-			->method('forwardMotion')
-			->with(motionId: 'm-1', targetBodyId: 'body-2', actorId: 'chair1', justification: 'Bevoegdheid')
-			->willReturn($forwarded);
-
-		$response = $this->controller->forward('m-1');
-
-		self::assertSame(Http::STATUS_CREATED, $response->getStatus());
-		self::assertSame($forwarded, $response->getData());
-
-	}//end testForwardReturnsForwardedMotion()
-
-	/**
-	 * forward() maps a RuntimeException onto 400.
-	 *
-	 * @return void
-	 */
-	public function testForwardRuntimeIs400(): void {
-		$this->signIn();
-		$this->grantGlobalAdmin();
-		$this->withParams(['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
-		$this->motionService->method('forwardMotion')
-			->willThrowException(new \RuntimeException('Target body not found'));
-
-		$response = $this->controller->forward('m-1');
-
-		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(['message' => 'Target body not found'], $response->getData());
-
-	}//end testForwardRuntimeIs400()
 
 	/**
 	 * amendmentOrder() refuses a secretary: only the chair role suffices.
