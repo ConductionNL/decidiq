@@ -15,6 +15,9 @@ The system SHALL manage `PublicConsultation` objects through the lifecycle `draf
 
 #### Scenario: Staff opens a consultation
 
+@e2e exclude a lifecycle step with no screen of its own; proven by tests/Unit/Service/ParticipationLifecycleServiceTest.php (testConsultationDraftToOpen: draft moves to open; testConsultationOpenWithPastDeadlineRejected: a past deadline is refused; testConsultationIllegalTransitionRejected) (phpunit); the staff authority is proven by tests/Unit/Service/ParticipationStaffGuardTest.php
+
+
 - **GIVEN** a staff member with governance-body authority and a consultation in `status: "draft"` with a future `submissionDeadline`
 - **WHEN** they transition the consultation to `open`
 - **THEN** the consultation accepts reaction submissions and appears in the citizen-facing participation view for that governance body
@@ -118,6 +121,9 @@ The system SHALL manage `ParticipatoryBudget` rounds through the existing lifecy
 
 #### Scenario: Staff opens the submission phase
 
+@e2e exclude a lifecycle step with no screen of its own; proven in part by tests/Unit/Service/ParticipationLifecycleServiceTest.php (testBudgetTransitionAndVoteWindow: a budget round moves through its phases) (phpunit); the round appearing in the citizens' list is drawn by the portal and no test renders it
+
+
 - **GIVEN** a budget round in `status: "draft"` with deadlines configured
 - **WHEN** staff transition it to `submission`
 - **THEN** authenticated citizens can submit proposals and the round appears in the participation view
@@ -136,6 +142,9 @@ The system SHALL manage `ParticipatoryBudget` rounds through the existing lifecy
 Authenticated citizens SHALL submit `BudgetProposal` objects to a round during its `submission` phase. The system SHALL validate server-side that `requestedAmount` is positive and does not exceed the round's `totalAmount`, and SHALL record the submitter's NC UID. Staff SHALL validate proposals (`status: "submitted"` → `"validated"` or `"rejected"`) before the voting phase; only `validated` proposals SHALL be votable.
 
 #### Scenario: Citizen submits a valid proposal
+
+@e2e exclude a server-side write; proven by tests/Unit/Service/BudgetVotingServiceTest.php (testSubmitValidProposal: a proposal within the round's total amount is created; testSubmittedProposalNamesItsRound) and tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAProposalOfExactlyTheTotalIsAccepted) (phpunit)
+
 
 - **GIVEN** an authenticated citizen and a round in `submission` phase
 - **WHEN** they submit a proposal with a `requestedAmount` within `totalAmount`
@@ -162,6 +171,9 @@ Authenticated citizens SHALL cast one advisory vote (voor/tegen) per `validated`
 
 #### Scenario: Citizen votes on a proposal
 
+@e2e exclude a server-side write; proven in part by tests/Unit/Service/ParticipationAdvisoryVoteWindowTest.php (testVoteAcceptedWhileTheRoundIsOpen: a vote is accepted while the round is open; testVoteRefusedAfterTheVotingDeadline) (phpunit); the cast timestamp and the tally update are not asserted there
+
+
 - **GIVEN** an authenticated citizen and a round in `voting` phase with a validated proposal
 - **WHEN** they cast a `voor` vote
 - **THEN** a `CitizenVote` is created with `castAt` set and the proposal's `votesFor` increments atomically
@@ -185,11 +197,17 @@ When staff transition a consultation to `results-published`, or set `resultsPubl
 
 #### Scenario: Consultation results published
 
+@e2e exclude a lifecycle step with no screen of its own; proven in part by tests/Unit/Service/ParticipationLifecycleServiceTest.php (testClosedToResultsPublished: a closed consultation moves to results-published) (phpunit); the result summary object and the target catalog are proven by tests/Unit/Service/ParticipationPublicationServiceTest.php (testPublishConsultationDegradesWithoutOpenCatalogi) in part
+
+
 - **GIVEN** a `closed` consultation with approved reactions and a configured target catalog
 - **WHEN** staff transition it to `results-published`
 - **THEN** a result summary object exists with `publicatiedatum` set in the past (making it public-group readable) and a publication referencing it exists in the configured OpenCatalogi catalog
 
 #### Scenario: Budget results published with allocation
+
+@e2e exclude proven in part by tests/Unit/Service/BudgetVotingServiceTest.php (testGreedyAllocation: proposals are ranked and funded within the total) (phpunit); the publication step and the resultsPublished flag are not asserted there
+
 
 - **GIVEN** a `closed` budget round with tallied proposals and `resultsPublished` set to true
 - **WHEN** the publication step runs
