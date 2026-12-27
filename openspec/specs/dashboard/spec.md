@@ -446,6 +446,7 @@ The dashboard MUST include an `ActiveDecisionsKpiWidget` component showing the c
 In the simple structure the dashboard MUST show, from the top: a greeting, an attention card when decisions are open for voting, the four counters on one row, and then two columns as the board draws them: a main column (eight of twelve) with the proposals per step, the pending votes and the reader's action items, and a side column (four) with the upcoming meetings and the commitments with a deadline. It MUST keep every widget of the full dashboard; the widgets the board does not show MUST follow below at full width, in the order they had. The full structure MUST keep the dashboard as the manifest declares it.
 
 #### Scenario: Nothing is open for voting
+@e2e exclude the card's condition is met on a total count and the count itself is a request; proven by tests/vitest/dashboardCountRequests.spec.js (is met on the total, not on the one row a _limit=1 read returns: a count of zero leaves the condition unmet) (vitest)
 - **GIVEN** no decision has the lifecycle `voting`
 - **WHEN** somebody opens the dashboard
 - **THEN** the attention card MUST NOT show
@@ -458,6 +459,7 @@ In the simple structure the dashboard MUST show, from the top: a greeting, an at
 - **AND** every widget MUST be laid out once, and no two cards MUST share a cell
 
 #### Scenario: Two columns under the counters
+@e2e exclude the layout and the card configuration are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (lays every old card out once, in two columns as the board draws them; makes opening the decisions the primary action of the attention card, drawn last; fits the commitments into the side column: the text wraps, the date keeps a fixed width) (vitest)
 - **GIVEN** the simple dashboard
 - **WHEN** its layout is read
 - **THEN** the proposals per step, the pending votes and my action items MUST sit in a column eight wide at the left
@@ -470,12 +472,14 @@ In the simple structure the dashboard MUST show, from the top: a greeting, an at
 Every number the simple dashboard adds MUST be a plain-equality filter on stored fields of its schema. A link from a number MUST carry the same filter to a list of the same schema.
 
 #### Scenario: The attention card and the Voting view
+@e2e exclude the link and the counted view are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (opens, from the attention card, the list that counts the same decisions) (vitest)
 - **GIVEN** the attention card counts decisions with lifecycle `voting`
 - **WHEN** its link is read
 - **THEN** it MUST open Decisions with `lifecycle=voting`
 - **AND** the Decisions list MUST have a counted view with that filter
 
 #### Scenario: Open commitments
+@e2e exclude the list, its order and the view it opens are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (lists open commitments by deadline, and "view all" opens the same ones) (vitest)
 - **GIVEN** the commitments list shows lifecycle `open`, earliest deadline first
 - **WHEN** "view all" is chosen
 - **THEN** Commitments MUST open with `lifecycle=open`
