@@ -10,7 +10,13 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { exportAgendaPath, isAgendaPublished, publishAgendaPath, publishedOn, reviseAgendaPath } from '../../src/utils/agendaPublication.js'
+import {
+	exportAgendaPath,
+	isAgendaPublished,
+	publishAgendaPath,
+	publishedOn,
+	reviseAgendaPath,
+} from '../../src/utils/agendaPublication.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -69,8 +75,15 @@ describe('Agenda herzien', () => {
 	})
 
 	it('replaces Publish agenda once the agenda is published and not under revision', () => {
-		expect(isAgendaPublished({ agendaPublishedAt: '2026-10-01T09:00:00Z' })).toBe(true)
-		expect(isAgendaPublished({ agendaPublishedAt: '2026-10-01T09:00:00Z', agendaUnderRevision: true })).toBe(false)
+		expect(
+			isAgendaPublished({ agendaPublishedAt: '2026-10-01T09:00:00Z' }),
+		).toBe(true)
+		expect(
+			isAgendaPublished({
+				agendaPublishedAt: '2026-10-01T09:00:00Z',
+				agendaUnderRevision: true,
+			}),
+		).toBe(false)
 		expect(isAgendaPublished({})).toBe(false)
 		expect(isAgendaPublished(null)).toBe(false)
 	})

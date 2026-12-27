@@ -329,7 +329,13 @@ import {
 	missingRequiredTypeFields,
 	typeFieldInputs,
 } from '../../utils/agendaItemTypeFields.js'
-import { exportAgendaPath, isAgendaPublished, publishAgendaPath, publishedOn, reviseAgendaPath } from '../../utils/agendaPublication.js'
+import {
+	exportAgendaPath,
+	isAgendaPublished,
+	publishAgendaPath,
+	publishedOn,
+	reviseAgendaPath,
+} from '../../utils/agendaPublication.js'
 import { countOf } from '../../utils/annotations.js'
 import {
 	isClosedPlaceholder,
@@ -1132,8 +1138,7 @@ export default {
 				await acceptedOrThrow(await putJson(reviseAgendaPath(this.objectId)))
 				await this.loadMeeting()
 			} catch (e) {
-				this.publishError =
-					e?.message || String(e)
+				this.publishError = e?.message || String(e)
 			} finally {
 				this.publishing = false
 			}

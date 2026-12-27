@@ -50,7 +50,9 @@ export function reviseAgendaPath(meetingId) {
  * @spec openspec/specs/agenda-publication/spec.md
  */
 export function isAgendaPublished(meeting) {
-	return Boolean(meeting?.agendaPublishedAt) && meeting?.agendaUnderRevision !== true
+	return (
+		Boolean(meeting?.agendaPublishedAt) && meeting?.agendaUnderRevision !== true
+	)
 }
 
 /**
