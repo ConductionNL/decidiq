@@ -258,4 +258,92 @@ class MotionForwardingRoleCheckTest extends TestCase {
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller('fatima')->forward('m-1')->getStatus());
 
 	}//end testOutsiderIsRefused()
+
+	/**
+	 * The forwarding panel: a chair may forward and sees the targets.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-restricts-motion-forwarding-to-chair-and-secretary
+	 *
+	 * @return void
+	 */
+	public function testPanelOffersTheActionAndTargetsToAChair(): void {
+		$this->motionService->method('forwardingOverview')->with(motionId: 'm-1')->willReturn(self::overview());
+
+		$response = $this->controller('noor')->forwarding('m-1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(
+			[
+				'canForward'    => true,
+				'forwardedTo'   => self::overview()['forwardedTo'],
+				'forwardedFrom' => null,
+				'targets'       => [['id' => 'body-2', 'name' => 'Commissie Wonen']],
+			],
+			$response->getData()
+		);
+
+	}//end testPanelOffersTheActionAndTargetsToAChair()
+
+	/**
+	 * The forwarding panel hides the action, and the targets, from a member
+	 * when only chair and secretary may forward; the lineage still shows.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-restricts-motion-forwarding-to-chair-and-secretary
+	 *
+	 * @return void
+	 */
+	public function testPanelHidesTheActionFromAMember(): void {
+		$this->config['motion_forwarding_roles'] = '["chair","secretary"]';
+		$this->motionService->method('forwardingOverview')->willReturn(self::overview());
+
+		$data = $this->controller('tom')->forwarding('m-1')->getData();
+
+		self::assertFalse($data['canForward']);
+		self::assertSame([], $data['targets']);
+		self::assertSame(self::overview()['forwardedTo'], $data['forwardedTo']);
+
+	}//end testPanelHidesTheActionFromAMember()
+
+	/**
+	 * Scenario: Admin permits all members to forward motions: the action shows to a member.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-permits-all-members-to-forward-motions
+	 *
+	 * @return void
+	 */
+	public function testPanelOffersTheActionToAMemberWhenMembersMay(): void {
+		$this->config['motion_forwarding_roles'] = '["chair","secretary","member"]';
+		$this->motionService->method('forwardingOverview')->willReturn(self::overview());
+
+		self::assertTrue($this->controller('tom')->forwarding('m-1')->getData()['canForward']);
+
+	}//end testPanelOffersTheActionToAMemberWhenMembersMay()
+
+	/**
+	 * A motion the caller cannot read is 404; someone signed out is 401.
+	 *
+	 * @return void
+	 */
+	public function testPanelRefusesUnknownMotionsAndSignedOutCallers(): void {
+		$this->motionService->method('forwardingOverview')->willThrowException(new \RuntimeException('Motion not found.'));
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller('noor')->forwarding('m-9')->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(null)->forwarding('m-1')->getStatus());
+
+	}//end testPanelRefusesUnknownMotionsAndSignedOutCallers()
+
+	/**
+	 * A lineage answer as MotionService gives it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function overview(): array {
+		return [
+			'forwardedTo'   => [['bodyId' => 'body-2', 'bodyName' => 'Commissie Wonen', 'motionId' => 'm-2', 'forwardedAt' => '2026-12-01T10:00:00+00:00']],
+			'forwardedFrom' => null,
+			'bodyId'        => 'body-1',
+			'targets'       => [['id' => 'body-2', 'name' => 'Commissie Wonen']],
+		];
+
+	}//end overview()
 }//end class

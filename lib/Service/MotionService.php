@@ -58,6 +58,13 @@ class MotionService implements MotionServiceInterface {
 	private readonly MotionForwardingService $forwarding;
 
 	/**
+	 * Reads a motion's forwarding lineage.
+	 *
+	 * @var MotionForwardingLineage
+	 */
+	private readonly MotionForwardingLineage $lineage;
+
+	/**
 	 * The co-signing and budget-impact collaborator.
 	 *
 	 * @var MotionSubmissionService
@@ -93,6 +100,7 @@ class MotionService implements MotionServiceInterface {
 			userManager: $userManager,
 			objectService: $objectService
 		);
+		$this->lineage = new MotionForwardingLineage(container: $container, objectService: $objectService);
 		$this->submission = new MotionSubmissionService(
 			container: $container,
 			logger: $logger,
@@ -359,4 +367,21 @@ class MotionService implements MotionServiceInterface {
 		);
 
 	}//end forwardMotion()
+
+	/**
+	 * Where a motion was forwarded to and came from, and the bodies it can go to.
+	 *
+	 * @param string $motionId The motion's id.
+	 *
+	 * @return array<string, mixed> forwardedTo, forwardedFrom, bodyId and targets.
+	 *
+	 * @throws RuntimeException When the motion cannot be read by the caller.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+	 */
+	#[Override]
+	public function forwardingOverview(string $motionId): array {
+		return $this->lineage->overview(motionId: $motionId);
+
+	}//end forwardingOverview()
 }//end class

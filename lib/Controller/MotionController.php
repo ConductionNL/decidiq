@@ -569,6 +569,47 @@ class MotionController extends Controller {
 	}//end forward()
 
 	/**
+	 * The motion page's forwarding panel: may the caller forward this motion,
+	 * where did it go, where did it come from, and which bodies can it go to.
+	 *
+	 * GET /api/motions/{id}/forwarding
+	 *
+	 * @param string $id The motion UUID
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+	 *
+	 * @return JSONResponse 200 with canForward, forwardedTo, forwardedFrom and targets; 401 or 404 otherwise
+	 */
+	#[NoAdminRequired]
+	public function forwarding(string $id): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
+		}
+
+		try {
+			$overview = $this->motionService->forwardingOverview(motionId: $id);
+		} catch (RuntimeException) {
+			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], self::STATUS_NOT_FOUND);
+		}
+
+		$canForward = ($this->requireForwardingRole(motionId: $id) === null);
+		$targets    = [];
+		if ($canForward === true) {
+			$targets = ($overview['targets'] ?? []);
+		}
+
+		return new JSONResponse(
+			[
+				'canForward'    => $canForward,
+				'forwardedTo'   => ($overview['forwardedTo'] ?? []),
+				'forwardedFrom' => ($overview['forwardedFrom'] ?? null),
+				'targets'       => $targets,
+			]
+		);
+
+	}//end forwarding()
+
+	/**
 	 * Refuse a caller whose role in the motion's governance body is not one the
 	 * "Doorzending" setting (`motion_forwarding_roles`) allows; null when it is.
 	 *
