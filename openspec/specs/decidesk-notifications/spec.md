@@ -39,6 +39,7 @@ Because `ActionItem.assignee`, `Motion.proposer`, and `Participant` hold partici
 With no named lifecycle transition actions on the schemas, status-change rules MUST be expressed via `created` (object first appears in target state) or `scheduled` (filtered on lifecycle/status), and the precise lifecycle-entered form MUST be documented as deferred to `notification-updated-field-change-condition`.
 
 #### Scenario: Motion submitted approximated by created
+@e2e exclude not shipped, so nothing to assert: the Motion schema in `lib/Settings/decidesk_register.json` and its `register.d` fragments carries no `x-openregister-notifications` rule, so no `motionSubmitted` rule exists to use `trigger.type: "created"` (the archived change lists the task as done); a build story has to declare the rule, and its test drops this line
 
 - **GIVEN** motions enter at lifecycle `submitted` and no `submit` transition action is defined
 - **WHEN** the motionSubmitted rule is declared
@@ -65,6 +66,7 @@ The app SHALL register a Nextcloud notifier that prepares every notification sen
 `NotificationPreferenceService::dispatch()` SHALL deliver its in-app channel as a decidiq notification through `OCP\Notification\IManager`, so that every caller of `dispatch()` reaches the bell without depending on a service outside decidiq.
 
 #### Scenario: A vote opening reaches the bell
+@e2e exclude partly covered by tests/Unit/Service/VotingOpenedNotifierTest.php::testAnnouncePublishesActivityAndNotifiesActiveParticipants (phpunit: opening a round sends the `votingOpened` notice with its title and link to each active participant of the meeting, and not to one who left); that the bell shows it for a member who chose delivery in the app is the preference service's work and is not driven by a test here
 - GIVEN council member Aisha chose delivery in the app
 - WHEN a voting round opens on a motion she can vote on
 - THEN her bell shows the vote-opened notice
