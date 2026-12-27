@@ -137,11 +137,13 @@ The system MUST support assembling all agenda item documents into a single meeti
 The app SHALL expose `GET /api/meetings/{meetingId}/my-roles`, answering `chair`, `secretary` and `admin` as booleans for the signed-in caller only. It SHALL read the roles through `ParticipantResolver::hasRole()`, the same resolver `AgendaAuthorizationGuard::requireChairOrAdmin()` uses, so the page shows a control exactly when the server would accept the call behind it.
 
 #### Scenario: A secretary is recognised on the meeting page
+@e2e exclude the roles endpoint answers JSON with no screen of its own; proven by tests/unit/Controller/MeetingControllerTest.php (testMyRolesAnswersSecretary: 200 with chair false, secretary true, admin false) (phpunit)
 - GIVEN Sanne is a participant of the council meeting of 14 October with role secretary
 - WHEN her browser calls `GET /api/meetings/{meetingId}/my-roles`
 - THEN the response is 200 with `chair: false`, `secretary: true`, `admin: false`
 
 #### Scenario: Nobody is answered for someone else
+@e2e exclude the roles endpoint answers JSON with no screen of its own; proven by tests/unit/Controller/MeetingControllerTest.php (testMyRolesReturnsUnauthorizedWhenNotAuthenticated: 401 and no role in the answer) (phpunit)
 - GIVEN no signed-in session
 - WHEN the endpoint is called
 - THEN the response is 401 and names no roles
