@@ -323,6 +323,8 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 
 #### Scenario: Count open voting rounds pending user's vote
 
+@e2e exclude the list behind the count is proven by tests/vitest/dashboard/dashboardData.spec.js (getPendingVotingRounds reads only the user's participant and only their votes: of the open rounds the one already voted in is left out, so one is pending) (vitest); the widget's displayed count and the warning variant need the widget mounted on a provisioned instance
+
 - GIVEN 2 voting-rounds with lifecycle=open exist and the current user has voted in 1 of them
 - WHEN the `PendingVotesKpiWidget` loads
 - THEN it SHALL display count 1
@@ -335,6 +337,8 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 - THEN count SHALL be 0 and variant SHALL be "default"
 
 #### Scenario: User without participant record sees zero
+
+@e2e exclude the list behind the count is proven by tests/vitest/dashboard/dashboardData.spec.js (getPendingVotingRounds: a user who is no voting member gets an empty list and costs no vote read) (vitest); the displayed 0 and the default variant need the widget mounted on a provisioned instance
 
 - GIVEN open voting-rounds exist
 - AND no participant record has `nextcloudUserId` matching the current user
