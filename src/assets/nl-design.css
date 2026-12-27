@@ -55,3 +55,10 @@
 	--nldesign-border-radius: var(--border-radius);
 	--nldesign-border-radius-large: var(--border-radius-large);
 }
+
+/* The decisions tab's subtitle and empty text: a theme sizes every paragraph
+   through this token with !important. */
+.cn-decisions-tab__subtitle,
+.cn-decisions-tab__empty {
+	--nldesign-component-paragraph-font-size: 14px;
+}

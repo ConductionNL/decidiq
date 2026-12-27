@@ -271,9 +271,9 @@ export default {
 
 .sessions__column {
 	padding: 8px 12px;
-	border: 1px solid var(--color-border, #ddd);
+	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large, 8px);
-	background: var(--color-main-background, #fff);
+	background: var(--color-main-background);
 }
 
 .sessions__title {
@@ -283,7 +283,7 @@ export default {
 
 .sessions__live {
 	margin: 0 0 4px;
-	color: var(--color-error-text, #c9302c);
+	color: var(--color-error-text);
 	font-weight: bold;
 }
 
@@ -295,7 +295,7 @@ export default {
 }
 
 .sessions__facts dt {
-	color: var(--color-text-maxcontrast, #6b6b6b);
+	color: var(--color-text-maxcontrast);
 }
 
 .sessions__facts dd {
@@ -308,11 +308,11 @@ export default {
 }
 
 .sessions__muted {
-	color: var(--color-text-maxcontrast, #6b6b6b);
+	color: var(--color-text-maxcontrast);
 }
 
 .sessions__error {
-	color: var(--color-error-text, #c9302c);
+	color: var(--color-error-text);
 }
 
 .sessions__add {
