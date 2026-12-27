@@ -40,6 +40,7 @@ use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundServiceInterface;
 use OCA\Decidiq\Service\VoteCast;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -381,6 +382,34 @@ class VotingController extends Controller {
 		);
 
 	}//end publish()
+
+	/**
+	 * Show a voting round on the public projector page.
+	 *
+	 * POST /api/voting-rounds/{id}/projection
+	 *
+	 * @param string $id The voting round UUID
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
+	 *
+	 * @return JSONResponse
+	 */
+	#[NoAdminRequired]
+	public function publishProjection(string $id): JSONResponse {
+		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);
+		$guard = $this->guard->requireChairOrSecretary(meetingId: $meetingId);
+		if ($guard !== null) {
+			return $guard;
+		}
+
+		if ($this->votingService->publishForProjection(votingRoundId: $id) === false) {
+			return new JSONResponse(['message' => 'This voting round cannot be shown on the projector.'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(['projectionPublished' => true]);
+	}//end publishProjection()
 
 	/**
 	 * Grant proxy delegation.

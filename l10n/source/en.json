@@ -5540,7 +5540,10 @@
         "Elapsed": "Elapsed",
         "Link copied": "Link copied",
         "Copy projection link": "Copy projection link",
-        "The link could not be copied": "The link could not be copied"
+        "The link could not be copied": "The link could not be copied",
+        "Show on projector": "Show on projector",
+        "The vote is now shown on the projector page": "The vote is now shown on the projector page",
+        "The vote could not be shown on the projector page": "The vote could not be shown on the projector page"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

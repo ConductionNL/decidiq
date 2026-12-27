@@ -221,6 +221,14 @@
 
 		<!-- Active or closed round -->
 		<template v-else>
+			<!-- The chair shows the round on the public projector page (REQ-LVP-001) -->
+			<NcButton
+				v-if="isRoundOpen && roundId && permissions.canClose && !projectionShown"
+				variant="tertiary"
+				data-testid="show-on-projector"
+				@click="showOnProjector">
+				{{ t('decidiq', 'Show on projector') }}
+			</NcButton>
 			<!-- Copy the public projector link while the round is open (REQ-LVP-001) -->
 			<NcButton
 				v-if="isRoundOpen && roundId && permissions.canClose"
@@ -803,6 +811,8 @@ export default {
 	data() {
 		return {
 			loading: false,
+			// True once the chair showed this round on the projector page.
+			projectionShown: false,
 			currentRound: null,
 			voteCast: false,
 			// The value of the member's own last cast in this round ('' until cast).
@@ -1230,6 +1240,25 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Show the open round on the public projector page.
+		 *
+		 * @spec openspec/specs/live-voting-projection/spec.md
+		 * @return {Promise<void>}
+		 */
+		async showOnProjector() {
+			try {
+				const resp = await fetch(this.roundEndpoint('projection'), jsonRequest('POST'))
+				if (!resp.ok) {
+					throw new Error('refused')
+				}
+				this.projectionShown = true
+				showSuccess(t('decidiq', 'The vote is now shown on the projector page'))
+			} catch {
+				showError(t('decidiq', 'The vote could not be shown on the projector page'))
+			}
+		},
+
 		/**
 		 * Copy the public projector URL of the open round to the clipboard.
 		 *

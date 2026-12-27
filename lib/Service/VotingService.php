@@ -315,6 +315,20 @@ class VotingService implements VotingServiceInterface {
 	}//end getPublicState()
 
 	/**
+	 * Show a round on the public projector page.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return bool Whether the round is now shown
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
+	 */
+	#[Override]
+	public function publishForProjection(string $votingRoundId): bool {
+		return $this->projection->publishForProjection(votingRoundId: $votingRoundId);
+	}//end publishForProjection()
+
+	/**
 	 * The shared close sequence behind the two named close methods.
 	 *
 	 * The ordering is load-bearing and is the reason this step still lives here

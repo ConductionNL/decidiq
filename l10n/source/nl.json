@@ -5860,7 +5860,10 @@
         "Elapsed": "Verstreken tijd",
         "Link copied": "Link gekopieerd",
         "Copy projection link": "Projectielink kopiëren",
-        "The link could not be copied": "De link kon niet worden gekopieerd"
+        "The link could not be copied": "De link kon niet worden gekopieerd",
+        "Show on projector": "Op de beamer tonen",
+        "The vote is now shown on the projector page": "De stemming staat nu op de beamerpagina",
+        "The vote could not be shown on the projector page": "De stemming kon niet op de beamerpagina worden getoond"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
