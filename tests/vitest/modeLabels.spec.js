@@ -9,6 +9,7 @@
  * which entry each one rewords, that a label with no row falls back to itself,
  * and that no mode rewords a generic word a form or column also uses.
  */
+
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_MODE, MODE_LABELS } from '../../src/config/modeLabels.js'
 
