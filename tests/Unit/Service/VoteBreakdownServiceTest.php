@@ -221,6 +221,8 @@ class VoteBreakdownServiceTest extends TestCase {
 	 * A proxy vote counts for the member it was cast for, under their faction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#scenario-result-breakdown-shows-proxy-flag
 	 */
 	public function testAProxyVoteCountsForTheMemberItWasCastFor(): void {
 		$service = $this->makeService(
