@@ -121,6 +121,13 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		return ((new GoverningDocumentRules())->resolveInForce($versions, $date)['id'] ?? null);
 	}//end resolved()
 
+	/**
+	 * A historical date resolves the version then in force.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-resolve-the-version-in-force-on-a-historical-date
+	 */
 	public function testAHistoricalDateResolvesTheVersionThenInForce(): void {
 		self::assertSame('v1', self::resolved(self::statutenChain(), '2021-06-15'));
 	}//end testAHistoricalDateResolvesTheVersionThenInForce()
@@ -188,6 +195,13 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		self::assertSame([], $this->reads, 'No version is read for a document the caller cannot read');
 	}//end testADocumentTheCallerCannotReadIsNull()
 
+	/**
+	 * An amendment without its enacting decision is refused, naming determinedBy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-amendment-version-without-enacting-decision-refused
+	 */
 	public function testAnAmendmentWithoutItsEnactingDecisionIsRefused(): void {
 		$this->expectException(GoverningDocumentVersionRefusedException::class);
 		$this->expectExceptionMessage('determinedBy');
@@ -322,6 +336,13 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		);
 	}//end testTheNilPlaceholderIsNotLookedUp()
 
+	/**
+	 * A second version with an existing number is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-version-numbers-are-unique-per-document
+	 */
 	public function testADuplicateVersionNumberIsRefused(): void {
 		$this->expectException(GoverningDocumentVersionRefusedException::class);
 		$this->expectExceptionMessage('already has a version 2');
@@ -379,6 +400,13 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 		];
 	}//end frozenFieldEdits()
 
+	/**
+	 * A frozen field of an in-effect version cannot change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
+	 */
 	#[DataProvider('frozenFieldEdits')]
 	public function testAFrozenFieldOfASealedVersionCannotChange(string $field, mixed $value): void {
 		$sealed = self::statutenChain()[1] + ['deedDate' => '2021-12-15', 'notary' => 'mr. A. de Wit'];
