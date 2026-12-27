@@ -337,12 +337,7 @@ class MotionAmendmentService {
 			return;
 		}
 
-		$overlap = $this->hasTextOverlap(
-			newText: strtolower($newData['text'] ?? ''),
-			newAmendmentId: $newAmendmentId,
-			existing: $this->getAmendmentsForMotion(motionId: $motionId)
-		);
-		if ($overlap === false) {
+		if ($this->overlapsAnother(newData: $newData, newAmendmentId: $newAmendmentId, motionId: $motionId) === false) {
 			return;
 		}
 
@@ -351,6 +346,23 @@ class MotionAmendmentService {
 		$this->logger->info("Decidiq: Amendment conflict detected for amendment $newAmendmentId on motion $motionId");
 
 	}//end detectConflicts()
+
+	/**
+	 * Whether the new amendment's text overlaps another live amendment of the motion.
+	 *
+	 * @param array<string, mixed> $newData The new amendment's stored data
+	 * @param string $newAmendmentId UUID of the new amendment
+	 * @param string $motionId UUID of the parent Motion
+	 *
+	 * @return bool
+	 */
+	private function overlapsAnother(array $newData, string $newAmendmentId, string $motionId): bool {
+		return $this->hasTextOverlap(
+			newText: strtolower($newData['text'] ?? ''),
+			newAmendmentId: $newAmendmentId,
+			existing: $this->getAmendmentsForMotion(motionId: $motionId)
+		);
+	}//end overlapsAnother()
 
 	/**
 	 * The stored data of a decision, or an empty array when there is none.
