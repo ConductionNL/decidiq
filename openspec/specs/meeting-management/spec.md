@@ -206,6 +206,7 @@ When a meeting is created, fields left empty SHALL be filled from its meeting ty
 
 #### Scenario: The clerk plans a committee meeting
 
+@e2e exclude the defaults are filled by a save listener and the page only shows the stored values; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testTheClerkPlansACommitteeMeeting: quorum 5 and an end 90 minutes after the start are filled in) (phpunit)
 
 - GIVEN meeting type Commissie sets 90 minutes and quorum 5
 - WHEN the clerk creates a meeting of type Commissie without entering either
@@ -230,6 +231,9 @@ A meeting SHALL be able to point at a parent meeting, making it a session of tha
 - THEN three meetings exist with that evening as their parent, each with its own empty agenda
 
 #### Scenario: A session outside the evening
+
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/ParallelSessionListenerTest.php (testSessionOutsideItsEveningIsRefused: the message names the evening's day and times, for a late start, an early start and an overrun) (phpunit)
+
 - GIVEN the same evening
 - WHEN the griffier schedules a session at 23:30
 - THEN the save is refused with a message naming the evening's times
@@ -248,6 +252,9 @@ The page of a meeting with sessions SHALL show its sessions next to each other, 
 The meetings calendar SHALL show an evening once, with its sessions inside it, and the meetings list SHALL filter on the evening.
 
 #### Scenario: The calendar on 3 November
+
+@e2e exclude the grouping is a pure function over the loaded meetings; proven by tests/vitest/meetingCalendarSessions.spec.js (shows the evening once, holding its three sessions in time order; places grouped evenings on the grid and lists their sessions inside the event) (vitest)
+
 - GIVEN the evening and its three sessions
 - WHEN the griffier opens the meetings calendar at 3 November
 - THEN one event shows, holding the three sessions
@@ -276,6 +283,8 @@ Each session of an evening SHALL keep its own recording and its own subtitles, a
 A governance body SHALL be able to declare the voting methods its meetings may use. Opening a voting round in a meeting of that body SHALL offer only those methods and SHALL refuse any other. A body that declares none SHALL allow every method.
 
 #### Scenario: Only the allowed methods are offered
+
+@e2e exclude the offer is a pure function of the body and the refusal is a server-side guard; proven by tests/vitest/votingMethodsAllowed.spec.js (keeps the panel order and drops what it does not know) and tests/Unit/Service/VotingBodyRulesTest.php (testAMethodTheBodyDoesNotAllowIsRefusedBeforeAnythingIsWritten: the refusal names the allowed methods and nothing is saved) (vitest, phpunit)
 
 - **GIVEN** a body that allows only for-against-abstain and roll call
 - **WHEN** the chair of one of its meetings opens a voting round
