@@ -246,6 +246,19 @@ test('a keyboard user tabs to For and presses Enter', async ({ browser }) => {
 	await page.context().close()
 })
 
+// @e2e live-voting-projection::chair-copies-projection-url-during-voting
+test('the chair copies the projection link of the open round', async ({
+	browser,
+}) => {
+	const { page, panel } = await panelAs(browser, users.chair1, ids.cast)
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+	await panel.getByTestId('copy-projection-link').click()
+	await expect(page.getByText('Link copied')).toBeVisible()
+	const copied = await page.evaluate(() => navigator.clipboard.readText())
+	expect(copied).toMatch(/\/apps\/decidiq\/projection\/[0-9a-f-]{36}$/)
+	await page.context().close()
+})
+
 // @e2e vote-casting::chair-sees-partial-results-during-voting
 // @e2e vote-casting::member-sees-count-only-during-voting
 test('the chair sees the split while the round is open, a member only the count', async ({

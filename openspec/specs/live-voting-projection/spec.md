@@ -74,6 +74,7 @@ The app SHALL provide a `GET /api/voting-rounds/{id}/public-state` endpoint anno
 The app SHALL display a "Projectielink kopiëren" button in `VotingRoundPanel.vue` for users with role `chair` or `secretary` when a VotingRound is open. Clicking the button copies the full projection URL to the clipboard.
 
 #### Scenario: Chair copies projection URL during voting
+- @e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** an open VotingRound and the chair is viewing `VotingRoundPanel.vue`
 - **WHEN** the chair clicks "Projectielink kopiëren"
 - **THEN** the URL `/apps/decidiq/projection/{votingRoundId}` is written to the system clipboard and a transient "Link gekopieerd" toast notification appears

@@ -223,7 +223,7 @@
 		<template v-else>
 			<!-- Copy the public projector link while the round is open (REQ-LVP-001) -->
 			<NcButton
-				v-if="isRoundOpen && roundId"
+				v-if="isRoundOpen && roundId && permissions.canClose"
 				variant="tertiary"
 				data-testid="copy-projection-link"
 				@click="copyProjectionLink">
