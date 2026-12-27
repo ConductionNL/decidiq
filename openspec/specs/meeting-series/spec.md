@@ -48,6 +48,7 @@ The system SHALL allow users to create a meeting with a recurrence pattern. When
 The system SHALL allow users to edit an individual meeting instance without affecting other instances in the series. Editing a single instance SHALL NOT modify the series template or other instances.
 
 #### Scenario: REQ-MSR-002-S1 — Reschedule one instance
+@e2e exclude a series-instance contract, not a page; proven by tests/Unit/Service/MeetingSeriesServiceTest.php (testReschedulingOneInstanceLeavesTheOthersOnTheirDate: every instance is its own object with no link to the template or a sibling, so moving the May instance to May 28 leaves the others on the 23rd) (phpunit)
 - **GIVEN** a monthly series has instances on the 23rd of each month
 - **WHEN** the user moves the May instance to May 28
 - **THEN** only the May instance is updated; all other instances remain on the 23rd

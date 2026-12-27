@@ -182,8 +182,8 @@ class MotionSubmissionServiceTest extends TestCase {
 
 		$notified = [];
 		$this->notifier->method('notify')->willReturnCallback(
-			function (string $userId, string $motionId, string $subject, array $parameters) use (&$notified): void {
-				$notified[] = [$userId, $motionId, $subject, $parameters['motionTitle']];
+			function (string $userId, string $motionId, array $message) use (&$notified): void {
+				$notified[] = [$userId, $motionId, $message['subject'], $message['parameters']['motionTitle']];
 			}
 		);
 

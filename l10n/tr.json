@@ -696,7 +696,9 @@
         "Transcript": "Döküm",
         "Oral question": "Sözlü soru",
         "Technical question": "Teknik soru",
-        "Video call: %s": "Görüntülü görüşme: %s"
+        "Video call: %s": "Görüntülü görüşme: %s",
+        "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı",
+        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

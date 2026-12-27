@@ -100,12 +100,14 @@ controller SHALL call the shared guard; a non-admin SHALL receive 403 on every p
 admin-gated method.
 
 #### Scenario: A non-admin is denied on every previously admin-gated surface
+@e2e exclude a refusal of a controller guard with no screen of its own; proven by tests/Unit/Controller/RequiresOrAdminTest.php (testNonAdminIsRefusedWith403: 403 with the administrator message; testTheFourAdminControllersDelegateToTheTrait: the four controllers use the one shared guard and none re-implements it) (phpunit)
 - **GIVEN** a non-admin user
 - **WHEN** the user calls any method previously guarded by a private `requireAdmin()`
 - **THEN** the shared guard returns 403
 - **AND** there is exactly one admin-guard implementation shared across the four controllers.
 
 #### Scenario: An admin is allowed
+@e2e exclude a controller guard with no screen of its own; proven by tests/Unit/Controller/RequiresOrAdminTest.php (testAdminPasses) (phpunit)
 - **GIVEN** an admin user
 - **WHEN** the user calls a previously admin-gated method
 - **THEN** the shared guard permits the call.
@@ -146,6 +148,7 @@ the `<post-migration>` repair step that performs the import runs only on `occ up
 - **THEN** OpenRegister permits it via the unconditional owner bypass.
 
 #### Scenario: Reads and creates are unchanged
+@e2e exclude the rule is declared on the register and asserted on it; proven by tests/Unit/RegisterAuthorizationTest.php (testReadListAndCreateStayOpenToAuthenticatedUsers: read, list and create stay granted to authenticated) (phpunit)
 - **GIVEN** any authenticated user
 - **WHEN** the user lists or reads decidiq objects, or creates a new one
 - **THEN** the action is permitted exactly as before the baseline was declared.
@@ -200,6 +203,7 @@ object and property rules alike and is not constrained by this requirement.
 - **THEN** OpenRegister refuses it at the object level, and the title is unchanged.
 
 #### Scenario: Any member can raise a Decision
+@e2e exclude the rule is declared on the register and asserted on it; proven by tests/Unit/RegisterAuthorizationTest.php (testReadListAndCreateStayOpenToAuthenticatedUsers: create stays granted to authenticated) (phpunit)
 - **GIVEN** an authenticated account in no group at all
 - **WHEN** that account creates a Decision through OpenRegister's object API
 - **THEN** the Decision is created.

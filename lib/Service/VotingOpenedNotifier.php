@@ -62,25 +62,18 @@ class VotingOpenedNotifier {
 	 * Announce a freshly opened voting round: activity feed first, then the
 	 * preference-aware participant notifications.
 	 *
-	 * @param array<string,mixed> $round The persisted voting round
-	 * @param string $motionId The motion UUID (amendment UUID for amendment rounds)
-	 * @param string $meetingId The meeting UUID
-	 * @param string|null $closedAt The voting deadline (ATOM), when preset
-	 * @param string $subjectType 'motion' or 'amendment'
+	 * @param array<string,mixed> $round   The persisted voting round
+	 * @param array<string,mixed> $subject The `motionId` (amendment UUID for amendment rounds), `meetingId`, `closedAt` (ATOM deadline or null)
+	 *                                     and `subjectType` ('motion' or 'amendment')
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
-	public function announce(array $round, string $motionId, string $meetingId, ?string $closedAt, string $subjectType): void {
+	public function announce(array $round, array $subject): void {
 		$this->publishActivity(round: $round);
-		$this->notifyParticipants(
-			motionId: $motionId,
-			meetingId: $meetingId,
-			closedAt: $closedAt,
-			subjectType: $subjectType
-		);
+		$this->notifyParticipants(subject: $subject);
 
 	}//end announce()
 
@@ -223,17 +216,15 @@ class VotingOpenedNotifier {
 	/**
 	 * Dispatch "pending vote" notifications to the meeting's active roster.
 	 *
-	 * @param string $motionId The motion UUID (amendment UUID for amendment rounds)
-	 * @param string $meetingId The meeting UUID
-	 * @param string|null $closedAt The voting deadline (ATOM), when preset
-	 * @param string $subjectType 'motion' or 'amendment'
+	 * @param array<string,mixed> $subject The `motionId`, `meetingId`, `closedAt` and `subjectType`, as given to announce()
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	private function notifyParticipants(string $motionId, string $meetingId, ?string $closedAt, string $subjectType): void {
+	private function notifyParticipants(array $subject): void {
+		['motionId' => $motionId, 'meetingId' => $meetingId, 'closedAt' => $closedAt, 'subjectType' => $subjectType] = $subject;
 		try {
 			$prefService = $this->container->get(NotificationPreferenceService::class);
 			if ($prefService instanceof NotificationPreferenceService === false) {
@@ -250,9 +241,7 @@ class VotingOpenedNotifier {
 			$this->dispatchAll(
 				prefService: $prefService,
 				meetingId: $meetingId,
-				title: 'Pending vote: ' . $title,
-				message: $message,
-				deepLink: '/motions/' . $motionId
+				notice: ['title' => 'Pending vote: ' . $title, 'message' => $message, 'deepLink' => '/motions/' . $motionId]
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: votingOpened notification dispatch failed', ['error' => $e->getMessage()]);
@@ -265,19 +254,11 @@ class VotingOpenedNotifier {
 	 *
 	 * @param NotificationPreferenceService $prefService The dispatching service
 	 * @param string                        $meetingId   The meeting uuid
-	 * @param string                        $title       Notification title
-	 * @param string                        $message     Notification body
-	 * @param string                        $deepLink    In-app link
+	 * @param array<string, string>         $notice      The notification's `title`, `message` and in-app `deepLink`
 	 *
 	 * @return void
 	 */
-	private function dispatchAll(
-		NotificationPreferenceService $prefService,
-		string $meetingId,
-		string $title,
-		string $message,
-		string $deepLink,
-	): void {
+	private function dispatchAll(NotificationPreferenceService $prefService, string $meetingId, array $notice): void {
 		$participants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
 		foreach ($participants as $participant) {
 			$ncUid = $this->activeUid(participant: $participant);
@@ -288,9 +269,9 @@ class VotingOpenedNotifier {
 			$prefService->dispatch(
 				personId: $ncUid,
 				eventType: 'votingOpened',
-				title: $title,
-				message: $message,
-				deepLink: $deepLink
+				title: $notice['title'],
+				message: $notice['message'],
+				deepLink: $notice['deepLink']
 			);
 		}
 	}//end dispatchAll()

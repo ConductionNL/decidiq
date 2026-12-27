@@ -50,6 +50,8 @@ The majority rule used by `VotingService::tallyResults()` SHALL be read from `Go
 - **THEN** `VotingRound.result` is set to `"adopted"`
 
 #### Scenario: Absolute majority — motion rejected because For < half of eligible
+
+@e2e exclude a server-side tally; proven by tests/Unit/Service/VotingServiceTallyMatrixTest.php (testAbsoluteMajorityCountsAgainstTheEligibleVoters: 18 For of 40 eligible is rejected; the round's eligibleVoters is recorded at opening, MeetingRuleSourceTest::testEligibleVoters) (phpunit)
 - **GIVEN** `majorityRule: "absolute"`, 40 eligible voters, 18 For, 15 Against, 7 Abstain
 - **WHEN** `VotingService::tallyResults()` is called
 - **THEN** `VotingRound.result` is set to `"rejected"` because 18 < 20 (half of 40)

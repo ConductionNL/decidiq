@@ -162,6 +162,15 @@
       <code><![CDATA[aliasesOf]]></code>
     </UnusedMethod>
   </file>
+  <file src="lib/Middleware/Support/ApiRouteOverlap.php">
+    <UnusedMethod>
+      <code><![CDATA[differentLiterals]]></code>
+      <code><![CDATA[escapesSegment]]></code>
+      <code><![CDATA[mayOverlap]]></code>
+      <code><![CDATA[segmentsMayOverlap]]></code>
+      <code><![CDATA[spansSegments]]></code>
+    </UnusedMethod>
+  </file>
   <file src="lib/Portal/PortalContributionProvider.php">
     <UnusedProperty>
       <code><![CDATA[$meetingRecords]]></code>
@@ -271,6 +280,7 @@
   </file>
   <file src="lib/Service/AgendaAuthorizationGuard.php">
     <UnusedMethod>
+      <code><![CDATA[mayRunMeeting]]></code>
       <code><![CDATA[meetingOf]]></code>
     </UnusedMethod>
     <UnusedProperty>
@@ -350,6 +360,7 @@
   <file src="lib/Service/AppointmentMemberships.php">
     <UnusedMethod>
       <code><![CDATA[appoint]]></code>
+      <code><![CDATA[appointAll]]></code>
       <code><![CDATA[appointmentOf]]></code>
       <code><![CDATA[holderOf]]></code>
       <code><![CDATA[membershipRow]]></code>
@@ -496,10 +507,14 @@
       <code><![CDATA[missingInput]]></code>
       <code><![CDATA[normaliseSaved]]></code>
       <code><![CDATA[objectService]]></code>
+      <code><![CDATA[openEvaluationFor]]></code>
       <code><![CDATA[optionalAnswerFields]]></code>
       <code><![CDATA[recordCompletion]]></code>
+      <code><![CDATA[responsePayload]]></code>
       <code><![CDATA[responseToken]]></code>
       <code><![CDATA[sanitiseAnswers]]></code>
+      <code><![CDATA[saveAnonymousResponse]]></code>
+      <code><![CDATA[submitToOpenEvaluation]]></code>
       <code><![CDATA[tokenSecret]]></code>
     </UnusedMethod>
     <UnusedProperty>
@@ -540,6 +555,8 @@
       <code><![CDATA[orderByPoints]]></code>
       <code><![CDATA[outcomeOf]]></code>
       <code><![CDATA[rankRows]]></code>
+      <code><![CDATA[tally]]></code>
+      <code><![CDATA[zeroedPoints]]></code>
     </UnusedMethod>
   </file>
   <file src="lib/Service/BroadcastCaptionService.php">
@@ -549,6 +566,7 @@
   </file>
   <file src="lib/Service/BudgetVotingService.php">
     <UnusedMethod>
+      <code><![CDATA[allocateOne]]></code>
       <code><![CDATA[assertRequestedAmount]]></code>
       <code><![CDATA[budgetIdFromRelations]]></code>
       <code><![CDATA[budgetIdOf]]></code>
@@ -559,6 +577,7 @@
       <code><![CDATA[normaliseSaved]]></code>
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[persistAward]]></code>
+      <code><![CDATA[rankedRow]]></code>
       <code><![CDATA[relatesToBudget]]></code>
       <code><![CDATA[resolveBudgetId]]></code>
       <code><![CDATA[roundOpenForProposals]]></code>
@@ -626,6 +645,9 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ClosedPaperReads.php">
+    <UnusedMethod>
+      <code><![CDATA[readPayload]]></code>
+    </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$auditLog]]></code>
     </UnusedProperty>
@@ -1139,6 +1161,7 @@
       <code><![CDATA[noteFor]]></code>
       <code><![CDATA[openStep]]></code>
       <code><![CDATA[packFor]]></code>
+      <code><![CDATA[withLinksFile]]></code>
       <code><![CDATA[writeFile]]></code>
     </UnusedMethod>
     <UnusedProperty>
@@ -1261,6 +1284,7 @@
       <code><![CDATA[findBody]]></code>
       <code><![CDATA[loadBody]]></code>
       <code><![CDATA[meetingTypeOf]]></code>
+      <code><![CDATA[memberCount]]></code>
       <code><![CDATA[thresholdOf]]></code>
       <code><![CDATA[typeIdOf]]></code>
     </UnusedMethod>
@@ -1529,6 +1553,14 @@
       <code><![CDATA[isSettled]]></code>
     </UnusedMethod>
   </file>
+  <file src="lib/Service/OpenVotingRoundGuard.php">
+    <UnusedMethod>
+      <code><![CDATA[isOpen]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedMethod>
       <code><![CDATA[openTaskRow]]></code>
@@ -1701,11 +1733,11 @@
       <code><![CDATA[catalogIdFor]]></code>
       <code><![CDATA[evaluationAggregates]]></code>
       <code><![CDATA[evaluationSummary]]></code>
-      <code><![CDATA[flatBodyId]]></code>
       <code><![CDATA[loadPublishableEvaluation]]></code>
       <code><![CDATA[loadSource]]></code>
       <code><![CDATA[normaliseSaved]]></code>
       <code><![CDATA[objectService]]></code>
+      <code><![CDATA[persistPublishedSummary]]></code>
       <code><![CDATA[publishSummary]]></code>
       <code><![CDATA[resolveGovernanceBodyId]]></code>
       <code><![CDATA[routeToCatalog]]></code>
@@ -1882,6 +1914,7 @@
       <code><![CDATA[delegateUserId]]></code>
       <code><![CDATA[eligibleDelegate]]></code>
       <code><![CDATA[heldProxies]]></code>
+      <code><![CDATA[holdersOfProxyFrom]]></code>
       <code><![CDATA[isProxyFrom]]></code>
       <code><![CDATA[maxProxiesPerHolder]]></code>
       <code><![CDATA[notesInMeeting]]></code>
@@ -1889,6 +1922,7 @@
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[proxyGrantorTo]]></code>
       <code><![CDATA[siblingNotes]]></code>
+      <code><![CDATA[tellHolders]]></code>
       <code><![CDATA[unopenedRound]]></code>
       <code><![CDATA[withoutProxyFrom]]></code>
     </UnusedMethod>
@@ -2066,8 +2100,11 @@
   <file src="lib/Service/RegulatorExportService.php">
     <UnusedMethod>
       <code><![CDATA[auditExport]]></code>
+      <code><![CDATA[boardMeetingIds]]></code>
+      <code><![CDATA[buildExport]]></code>
       <code><![CDATA[collect]]></code>
       <code><![CDATA[collectRows]]></code>
+      <code><![CDATA[exportRecordFor]]></code>
       <code><![CDATA[failure]]></code>
       <code><![CDATA[failureDownload]]></code>
       <code><![CDATA[generateFor]]></code>
@@ -2076,6 +2113,7 @@
       <code><![CDATA[persistExportRecord]]></code>
       <code><![CDATA[regenerate]]></code>
       <code><![CDATA[resolveObjectService]]></code>
+      <code><![CDATA[rowsOfMeetings]]></code>
       <code><![CDATA[translate]]></code>
       <code><![CDATA[validateRequest]]></code>
     </UnusedMethod>
@@ -2519,6 +2557,7 @@
     <UnusedProperty>
       <code><![CDATA[$amendmentOrder]]></code>
       <code><![CDATA[$notifier]]></code>
+      <code><![CDATA[$openRounds]]></code>
       <code><![CDATA[$preflight]]></code>
       <code><![CDATA[$ruleSource]]></code>
       <code><![CDATA[$writer]]></code>
