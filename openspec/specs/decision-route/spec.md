@@ -170,6 +170,7 @@ The decision detail SHALL provide a route tab that renders the Decision's `route
 - **THEN** an empty state ("No staged route configured") is shown and no error occurs
 
 #### Scenario: Effective-status banner above the timeline
+@e2e exclude the state the banner renders from is proven at component level, the page is covered by tests/e2e/decision-superseded-banner.spec.ts; proven by tests/vitest/decisionRouteBannerScenario.spec.js (scenario: a superseded decision names the decision that replaced it and keeps its lifecycle badge) (vitest)
 
 - **GIVEN** a decision whose `effectiveStatus` is `superseded`
 - **WHEN** the user opens the route tab
