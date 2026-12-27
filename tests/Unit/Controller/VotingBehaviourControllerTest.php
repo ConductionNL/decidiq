@@ -20,8 +20,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\VotingBehaviourController;
-use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
-use OCA\Decidiq\Service\GovernanceScopeGuard;
 use OCA\Decidiq\Service\VotingBehaviourService;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\Decidiq\Tests\Unit\Support\FakeSlugResolver;
@@ -93,13 +91,6 @@ class VotingBehaviourControllerTest extends TestCase {
 	private IUser&MockObject $user;
 
 	/**
-	 * Mock governance scope guard (is the caller chair or secretary of a body).
-	 *
-	 * @var GovernanceScopeGuardInterface&MockObject
-	 */
-	private GovernanceScopeGuardInterface&MockObject $scopeGuard;
-
-	/**
 	 * Set up test fixtures.
 	 *
 	 * @return void
@@ -113,7 +104,6 @@ class VotingBehaviourControllerTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->user = $this->createMock(IUser::class);
-		$this->scopeGuard = $this->createMock(GovernanceScopeGuardInterface::class);
 
 		$this->user->method('getUID')->willReturn('user-1');
 		$this->userSession->method('getUser')->willReturn($this->user);
@@ -127,7 +117,6 @@ class VotingBehaviourControllerTest extends TestCase {
 			// A MIGRATED instance, which is what these tests always assumed without
 			// saying so. RegisterSlugResolutionTest tells the two states apart.
 			slugResolver: new FakeSlugResolver(['decidiq']),
-			scopeGuard: $this->scopeGuard,
 		);
 
 	}//end setUp()
@@ -173,7 +162,6 @@ class VotingBehaviourControllerTest extends TestCase {
 			// A MIGRATED instance, which is what these tests always assumed without
 			// saying so. RegisterSlugResolutionTest tells the two states apart.
 			slugResolver: new FakeSlugResolver(['decidiq']),
-			scopeGuard: $this->scopeGuard,
 		);
 
 		$this->behaviourService->expects($this->never())->method('getStats');
@@ -334,9 +322,9 @@ class VotingBehaviourControllerTest extends TestCase {
 	public function testGetStatsChairOfTheBodyCanAccessOtherParticipantStats(): void {
 		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
 		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
-		$this->scopeGuard->expects($this->once())
-			->method('isInBodyScope')
-			->with('user-1', 'gb1', GovernanceScopeGuard::SCOPE_SIGNATORY)
+		$this->groupManager->expects($this->once())
+			->method('isInGroup')
+			->with('user-1', 'decidesk:body:gb1:signatory')
 			->willReturn(true);
 
 		$this->behaviourService
@@ -360,8 +348,8 @@ class VotingBehaviourControllerTest extends TestCase {
 	public function testGetStatsChairOfAnotherBodyIsForbidden(): void {
 		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
 		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
-		$this->scopeGuard->method('isInBodyScope')->willReturnCallback(
-			static fn (string $userId, string $bodyId, string $scope): bool => $bodyId === 'own-body'
+		$this->groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $group): bool => $group === 'decidesk:body:own-body:signatory'
 		);
 
 		$this->behaviourService->expects($this->never())->method('getStats');
@@ -380,9 +368,7 @@ class VotingBehaviourControllerTest extends TestCase {
 	public function testGetStatsOtherParticipantWithoutBodyIsForbiddenEvenForAChair(): void {
 		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
 		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
-		$this->scopeGuard->method('isInBodyScope')->willReturnCallback(
-			static fn (string $userId, string $bodyId, string $scope): bool => $bodyId !== ''
-		);
+		$this->groupManager->method('isInGroup')->willReturn(true);
 
 		$result = $this->controller->getStats(participantId: 'other-participant');
 

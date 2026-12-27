@@ -25,9 +25,7 @@ namespace OCA\Decidiq\Controller;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
-use OCA\Decidiq\Service\GovernanceScopeGuard;
 use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
@@ -64,6 +62,20 @@ class VotingBehaviourController extends Controller {
 	private const PARTICIPANT_REGISTER = 'decidiq';
 
 	/**
+	 * The body scope that holds its chair, vice-chair and secretary.
+	 *
+	 * @var string
+	 */
+	private const PRESIDING_SCOPE = 'signatory';
+
+	/**
+	 * Prefix of the per-body scope groups, as GovernanceScopeGuard::scopeGroupId() builds them.
+	 *
+	 * @var string
+	 */
+	private const SCOPE_GROUP_PREFIX = 'decidesk:body:';
+
+	/**
 	 * Constructor for VotingBehaviourController.
 	 *
 	 * @param IRequest $request The request object
@@ -72,7 +84,6 @@ class VotingBehaviourController extends Controller {
 	 * @param IGroupManager $groupManager The group manager
 	 * @param ObjectServiceInterface $objectService OpenRegister object service for participant lookup
 	 * @param RegisterSlugResolverInterface $slugResolver Which slug the decidiq register answers to on THIS
-	 * @param GovernanceScopeGuardInterface $scopeGuard Whether the caller presides over the governance body
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *                         instance. Not nullable: the only fallback a null would
 	 *                         leave is a literal, and both literals are wrong on half
@@ -89,8 +100,7 @@ class VotingBehaviourController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterSlugResolverInterface $slugResolver,
-		private readonly GovernanceScopeGuardInterface $scopeGuard,
-		private readonly ?IL10N $l10n=null,
+		protected readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -198,11 +208,11 @@ class VotingBehaviourController extends Controller {
 	 * @return bool
 	 */
 	private function presidesOver(string $uid, string $governanceBodyId): bool {
-		return $this->scopeGuard->isInBodyScope(
-			userId: $uid,
-			bodyId: $governanceBodyId,
-			scope: GovernanceScopeGuard::SCOPE_SIGNATORY
-		);
+		if ($governanceBodyId === '') {
+			return false;
+		}
+
+		return $this->groupManager->isInGroup($uid, self::SCOPE_GROUP_PREFIX . $governanceBodyId . ':' . self::PRESIDING_SCOPE) === true;
 	}//end presidesOver()
 
 	/**

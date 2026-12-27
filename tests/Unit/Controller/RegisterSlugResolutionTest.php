@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\VotingBehaviourController;
-use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\Decidiq\Service\VotingBehaviourService;
 use OCA\Decidiq\Tests\Unit\Support\FakeSlugResolver;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -232,7 +231,6 @@ class RegisterSlugResolutionTest extends TestCase {
 			groupManager: $groupManager,
 			objectService: $objectService,
 			slugResolver: new FakeSlugResolver($presentSlugs),
-			scopeGuard: $this->createMock(GovernanceScopeGuardInterface::class),
 		);
 
 		return $controller->getStats(
