@@ -242,6 +242,7 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=decidiq` and `link=1`
 
 #### Scenario: A status renders as a word
+@e2e exclude covered by tests/vitest/connectionStatusWord.spec.js 'is drawn by the connectionStatus formatter, which reads limited as a word' (vitest: the Integrations page's status column names the `connectionStatus` formatter and that formatter reads `limited` as Limited); a render of the page in a browser is not asserted
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it
