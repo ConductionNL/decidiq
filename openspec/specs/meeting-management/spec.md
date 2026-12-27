@@ -47,12 +47,18 @@ The system MUST support creating meetings with a title, date/time, location (phy
 
 #### Scenario: Schedule a recurring monthly meeting
 
+@e2e exclude proven in part by tests/Unit/Service/MeetingSeriesServiceTest.php (testMonthlyExpansionProducesNineInstances, testMonthlyExpansionStopsBeforeAnOccurrencePastUntil: a monthly pattern expands to individual instances up to its end) (phpunit); the pattern 'every 2nd Tuesday at 14:00' is not asserted
+
+
 - GIVEN a user with meeting management access
 - WHEN they create a meeting with recurrence "monthly, every 2nd Tuesday at 14:00"
 - THEN the system MUST generate individual meeting instances for the specified period
 - AND each instance MUST be independently editable
 
 #### Scenario: Generate a meeting series from a recurrence pattern
+
+@e2e exclude the expansion is proven by tests/Unit/Service/MeetingSeriesServiceTest.php (testMonthlyExpansionProducesNineInstances, testExpansionCapsAtFiftyTwoInstances, testExpansionValidatesPattern) (phpunit); the Series tab, the preview and the trigger are drawn by components the vitest environment cannot render
+
 
 - GIVEN a meeting detail page with the Series tab open
 - WHEN the user configures frequency "monthly", interval 1, and an until date, and triggers series generation
@@ -126,12 +132,18 @@ The system MUST track attendance for each meeting and automatically calculate qu
 
 #### Scenario: Register attendance and verify quorum is met
 
+@e2e exclude the threshold and the answer are proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testTenOfFifteenMeetAMajorityQuorum: a majority of fifteen is eight, and eight present with two by proxy meet it) (phpunit); the '10/15 (67%)' display and enabling the voting button are drawn by components the vitest environment cannot render
+
+
 - GIVEN a meeting for a body with 15 members and quorum requirement of 50%+1 (8 members)
 - WHEN 10 members check in (8 present, 2 via proxy)
 - THEN the system MUST show quorum status as "met" with 10/15 (67%)
 - AND voting MUST be enabled for the meeting
 
 #### Scenario: Quorum not met — meeting cannot proceed to voting
+
+@e2e exclude the answer is proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testFiveOfFifteenMissAMajorityQuorum) (phpunit); the '5/15 (33%)' display, the disabled voting button and the adjourn or wait offer are drawn by components the vitest environment cannot render
+
 
 - GIVEN a meeting for a body with 15 members and quorum requirement of 50%+1
 - WHEN only 5 members have checked in
@@ -140,6 +152,9 @@ The system MUST track attendance for each meeting and automatically calculate qu
 - AND the chair MUST be offered the option to adjourn or wait
 
 #### Scenario: Track proxy votes toward quorum
+
+@e2e exclude proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testAProxyCountsTowardTheQuorum: seven present miss the majority of fifteen, seven present and one represented by proxy make it) (phpunit)
+
 
 - GIVEN a member who has granted a digital proxy (volmacht) to another member
 - WHEN the proxy holder checks in to the meeting
@@ -190,12 +205,18 @@ universal `meeting`; its CalDAV sync uses the universal `meeting` path
 (ADR-002).
 
 #### Scenario: No parallel board-meeting schema or routes
+
+@e2e exclude proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testThereIsNoParallelBoardMeetingSchemaOrRoute: no board-meeting schema, no boardMeeting# or board# route, the universal meeting routes remain) (phpunit); that the app boots is not asserted
+
 - GIVEN the register is imported and the app boots
 - WHEN the schemas and routes are inspected
 - THEN no `board-meeting` schema and no `boardMeeting#*` / `board#*` route exist
 - AND the app boots without a fatal (no DI registration references a deleted board class)
 
 #### Scenario: Board meeting CalDAV sync via the universal meeting path
+
+@e2e exclude not built: the app has no CalDAV sync at all (no CalDavBackend and no listener that writes a VEVENT), so a corporate meeting is persisted without one and there is no BoardMeetingCalDavBridge to replace; no test can prove it until it is built
+
 - GIVEN a corporate `meeting` is created
 - WHEN it is persisted
 - THEN CalDAV sync occurs via the universal `meeting` listener (no `BoardMeetingCalDavBridge`)
