@@ -34,6 +34,7 @@ namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MeetingRoleGateInterface;
+use OCA\Decidiq\Service\MeetingSeriesChange;
 use OCA\Decidiq\Service\MeetingSeriesMaintenance;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -92,7 +93,9 @@ class MeetingSeriesController extends Controller {
 			return new JSONResponse(['message' => "Missing required parameter 'pattern'."], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		return $this->answer(result: $this->maintenance->changePattern(meetingId: $id, pattern: $pattern, actor: $this->uid()));
+		$change = new MeetingSeriesChange(meetingId: $id, pattern: $pattern, actor: $this->uid());
+
+		return $this->answer(result: $this->maintenance->changePattern(change: $change));
 	}//end update()
 
 	/**
@@ -143,19 +146,25 @@ class MeetingSeriesController extends Controller {
 		}
 
 		if ($this->roleGate->isChairOrSecretary(meetingId: $meetingId, userId: $this->uid()) === false) {
-			$message = ($this->l10n?->t('Only the chair or the secretary of this meeting can take the next step.') ?? '');
-			if ($message === '') {
-				$message = 'Only the chair or the secretary of this meeting can take the next step.';
-			}
-
-			return new JSONResponse(
-				['message' => $message],
-				Http::STATUS_FORBIDDEN
-			);
+			return new JSONResponse(['message' => $this->notChairOrSecretary()], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end deniedFor()
+
+	/**
+	 * The refusal for a caller who is not chair or secretary, translated.
+	 *
+	 * @return string
+	 */
+	private function notChairOrSecretary(): string {
+		$message = ($this->l10n?->t('Only the chair or the secretary of this meeting can take the next step.') ?? '');
+		if ($message === '') {
+			$message = 'Only the chair or the secretary of this meeting can take the next step.';
+		}
+
+		return $message;
+	}//end notChairOrSecretary()
 
 	/**
 	 * A service result as a response: 200 on success, 422 otherwise.

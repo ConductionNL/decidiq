@@ -24,6 +24,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Kernel\Contracts\MeetingServiceInterface;
 use OCA\Decidiq\Service\AuditLogService;
+use OCA\Decidiq\Service\MeetingSeriesChange;
 use OCA\Decidiq\Service\MeetingSeriesMaintenance;
 use OCA\Decidiq\Service\MeetingSeriesService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Decidiq\Service\MeetingSeriesMaintenance
  * @uses \OCA\Decidiq\Service\MeetingSeriesService
+ * @uses \OCA\Decidiq\Service\MeetingSeriesChange
  * @uses \OCA\Decidiq\Service\MeetingSeriesWriter
  *
  * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md
@@ -155,7 +157,7 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return new MeetingSeriesMaintenance(
-			$container,
+			$objectService,
 			new MeetingSeriesService($container, $logger, $auditLog),
 			$meetingService,
 			$auditLog,
@@ -211,11 +213,7 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 	public function testChangingTheFrequencyKeepsClosedInstancesAndReplacesTheRest(): void {
 		$this->monthlySeries(states: ['m1' => 'closed', 'm2' => 'closed']);
 
-		$result = $this->maintenance()->changePattern(
-			meetingId: 'm1',
-			pattern: ['frequency' => 'weekly', 'interval' => 2, 'until' => '2026-12-31'],
-			actor: 'secretary'
-		);
+		$result = $this->maintenance()->changePattern(change: new MeetingSeriesChange(meetingId: 'm1', pattern: ['frequency' => 'weekly', 'interval' => 2, 'until' => '2026-12-31'], actor: 'secretary'));
 
 		$this->assertTrue($result['success'], $result['message']);
 		$this->assertSame(1, $result['kept'], 'm2 is kept; the template m1 is not counted as an instance.');
@@ -252,11 +250,11 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 		$this->monthlySeries(states: ['m3' => 'opened']);
 		$maintenance = $this->maintenance();
 
-		$bad = $maintenance->changePattern(meetingId: 'm1', pattern: ['frequency' => 'yearly', 'until' => '2026-12-31'], actor: 'secretary');
+		$bad = $maintenance->changePattern(change: new MeetingSeriesChange(meetingId: 'm1', pattern: ['frequency' => 'yearly', 'until' => '2026-12-31'], actor: 'secretary'));
 		$this->assertFalse($bad['success']);
 		$this->assertSame([], $this->deleted);
 
-		$result = $maintenance->changePattern(meetingId: 'm1', pattern: ['frequency' => 'monthly', 'interval' => 1, 'until' => '2026-12-31'], actor: 'secretary');
+		$result = $maintenance->changePattern(change: new MeetingSeriesChange(meetingId: 'm1', pattern: ['frequency' => 'monthly', 'interval' => 1, 'until' => '2026-12-31'], actor: 'secretary'));
 		$this->assertTrue($result['success']);
 		$onJune23 = array_filter($this->meetings, static fn (array $m): bool => str_starts_with($m['scheduledDate'], '2026-06-23'));
 		$this->assertCount(1, $onJune23, 'The opened June meeting is not doubled.');
@@ -334,6 +332,6 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 		$this->assertSame(8, $result['cancelled']);
 
 		$this->assertSame('This meeting is not part of a series.', $maintenance->cancelSeries(meetingId: 'loose', actor: 'secretary')['message']);
-		$this->assertSame('Meeting not found.', $maintenance->changePattern(meetingId: 'nope', pattern: ['frequency' => 'weekly', 'until' => '2026-12-31'], actor: 'secretary')['message']);
+		$this->assertSame('Meeting not found.', $maintenance->changePattern(change: new MeetingSeriesChange(meetingId: 'nope', pattern: ['frequency' => 'weekly', 'until' => '2026-12-31'], actor: 'secretary'))['message']);
 	}//end testARefusedCancelAndAMeetingOutsideASeriesAreReported()
 }//end class

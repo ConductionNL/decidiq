@@ -24,6 +24,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\MeetingSeriesController;
 use OCA\Decidiq\Kernel\Contracts\MeetingRoleGateInterface;
+use OCA\Decidiq\Service\MeetingSeriesChange;
 use OCA\Decidiq\Service\MeetingSeriesMaintenance;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * Gates and responses of the series routes.
  *
  * @covers \OCA\Decidiq\Controller\MeetingSeriesController
+ * @uses \OCA\Decidiq\Service\MeetingSeriesChange
  *
  * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md
  */
@@ -114,7 +116,7 @@ final class MeetingSeriesControllerTest extends TestCase {
 	public function testTheServiceResultBecomesTheResponse(): void {
 		$pattern = ['frequency' => 'weekly', 'interval' => 2, 'until' => '2026-12-31'];
 		$this->maintenance->expects($this->once())->method('changePattern')
-			->with('m1', $pattern, 'secretary')
+			->with($this->callback(static fn (MeetingSeriesChange $change): bool => $change->meetingId === 'm1' && $change->pattern === $pattern && $change->actor === 'secretary'))
 			->willReturn(['success' => true, 'series' => 's', 'kept' => 2, 'removed' => 6, 'created' => 16, 'message' => 'ok']);
 		$this->maintenance->expects($this->once())->method('cancelSeries')
 			->with('m1', 'secretary')
