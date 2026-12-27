@@ -279,6 +279,38 @@ class RegisterJsonTest extends TestCase {
 	}//end testEverySchemaSlugTheCodeAsksForIsDeclared()
 
 	/**
+	 * A register correction the description announces reaches existing installs.
+	 *
+	 * OpenRegister's importFromJson() skips a register whose info.version is not
+	 * newer than the stored one, so a correction described in the register but
+	 * shipped under an old version stays inert. Every version the description
+	 * names is therefore at or below info.version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/declarative-dialect-integrity/spec.md#requirement-req-dialect-003-a-corrected-register-reaches-existing-installs
+	 */
+	public function testRegisterVersionIsNotOlderThanAnyCorrectionItDescribes(): void {
+		$version = $this->register['info']['version'];
+		self::assertMatchesRegularExpression(pattern: '/^\d+\.\d+\.\d+$/', string: $version);
+
+		$matched = preg_match_all(
+			pattern: '/\bv(\d+\.\d+\.\d+)\b/',
+			subject: (string) $this->register['info']['description'],
+			matches: $found
+		);
+		self::assertGreaterThan(minimum: 0, actual: $matched, message: 'the description names the versions of its corrections');
+
+		foreach ($found[1] as $described) {
+			self::assertGreaterThanOrEqual(
+				minimum: 0,
+				actual: version_compare($version, $described),
+				message: 'info.version ' . $version . ' is older than the correction v' . $described . ' the description announces'
+			);
+		}
+	}//end testRegisterVersionIsNotOlderThanAnyCorrectionItDescribes()
+
+	/**
 	 * Test that the register JSON is valid OpenAPI 3.0.0 with x-openregister extensions.
 	 *
 	 * @return void
