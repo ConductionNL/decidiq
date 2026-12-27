@@ -202,6 +202,8 @@ class VoteBreakdownServiceTest extends TestCase {
 	 * A secret round shows its totals and nothing per member or faction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secret-ballot/spec.md#scenario-chair-sees-only-totals-during-a-secret-round
 	 */
 	public function testASecretRoundShowsOnlyTotals(): void {
 		$service = $this->makeService(
