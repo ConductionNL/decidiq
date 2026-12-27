@@ -146,6 +146,7 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 - GIVEN user `griffier1` is the secretary of meeting M
 - WHEN `griffier1` calls the permissions endpoint
 - THEN `canClose` and `canEnterTally` are `true` and `canCastChairVote` is `false`
+@e2e exclude server-side permission answer; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryMayCloseButNotCast, seen failing with canCastChairVote forced to true) (phpunit)
 
 ### Requirement: REQ-VCR-003 Tally entry and publication check the role in the round's own meeting
 
@@ -164,6 +165,7 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 - GIVEN `griffier2` is the secretary of meeting N and has no role in meeting M
 - WHEN `griffier2` posts a tally to a round in M
 - THEN the endpoint returns 403 and the round's totals are unchanged
+@e2e exclude server-side role check on the endpoint; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryOfAnotherMeetingIsRefused, seen failing with the tally check no longer scoped to the round's meeting) (phpunit)
 
 ### Requirement: REQ-VCR-004 A chair opens and closes a vote on an amendment from the amendment page
 
