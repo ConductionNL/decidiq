@@ -457,6 +457,10 @@ export default {
 
 .cn-decisions-tab__subtitle,
 .cn-decisions-tab__empty {
+	/* A theme sizes every paragraph through this token with !important. It stays
+	   here, not in nl-design.css, because this tab is mounted on other apps' pages
+	   that never load nl-design.css. The colour audit exempts this one line. */
+	--nldesign-component-paragraph-font-size: 14px;
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.2;

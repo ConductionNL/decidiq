@@ -39,14 +39,8 @@ describe('the decisions card on a host tab', () => {
 	it('sets the title on a 1.2 line and the subtitle as a span, 14px through the theme token too', () => {
 		expect(rule('.cn-decisions-tab__title')).toContain('line-height: 1.2')
 		expect(sfc).toContain('<span class="cn-decisions-tab__subtitle">')
-		// The token lives in nl-design.css, the one file that may carry --nldesign-*.
-		const themeCss = fs.readFileSync(
-			path.resolve(__dirname, '../../src/assets/nl-design.css'),
-			'utf8',
-		)
-		expect(themeCss).toMatch(
-			/\.cn-decisions-tab__empty\s*\{\s*--nldesign-component-paragraph-font-size: 14px;/,
-		)
+		// The token stays on the component: host pages never load nl-design.css.
+		expect(sfc).toContain('--nldesign-component-paragraph-font-size: 14px;')
 	})
 
 	it('sets the subtitle and each decision title on a 1.2 line, as the board (header 41px, first row 45px under the title)', () => {

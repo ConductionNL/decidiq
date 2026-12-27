@@ -26,6 +26,11 @@ function styles(path, text) {
 	return [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')
 }
 
+// The one --nldesign-* declaration allowed outside nl-design.css, with its reason:
+// the decisions tab is mounted on other apps' pages that never load nl-design.css.
+const EXEMPT_LINE = /^--nldesign-component-paragraph-font-size: 14px;$/
+const EXEMPT_FILE = 'integrations/CnDecisionsTab.vue'
+
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|--nldesign-/
 
 describe('colour audit', () => {
@@ -34,7 +39,7 @@ describe('colour audit', () => {
 		for (const path of files(SRC)) {
 			const css = styles(path, readFileSync(path, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
 			css.split('\n').forEach((line) => {
-				if (COLOUR.test(line)) found.push(`${relative(SRC, path)}: ${line.trim()}`)
+				if (COLOUR.test(line) && !(relative(SRC, path) === EXEMPT_FILE && EXEMPT_LINE.test(line.trim()))) found.push(`${relative(SRC, path)}: ${line.trim()}`)
 			})
 		}
 		expect(found).toEqual([])
