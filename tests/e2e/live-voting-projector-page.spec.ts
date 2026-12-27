@@ -11,19 +11,18 @@
  * @spec openspec/specs/live-voting-projection/spec.md
  */
 
+import type { Actor } from './support/api-actors.ts'
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import {
 	adminActor,
 	createObject,
 	disposeActors,
-	newRunId,
 	ObjectLedger,
 	uuidOf,
 } from './support/api-actors.ts'
-import type { Actor } from './support/api-actors.ts'
 
-const RUN = newRunId()
 const ledger = new ObjectLedger(['voting-round'])
 const PAGE = `${BASE}/index.php/apps/decidiq/projection`
 
