@@ -502,6 +502,8 @@ unproven — a check that never ran would look identical.
 decidiq MUST build a simple structure and a full structure from the same manifest and the same fragments. The full structure MUST be exactly what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`. Neither structure may add or remove a page or a route.
 
 #### Scenario: The full structure is unchanged
+@e2e exclude A build of the manifest, not a screen; proven by tests/vitest/structureProfile.spec.js (is exactly what buildManifest made before profiles existed) (vitest)
+
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
 - **THEN** it MUST equal what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`
@@ -518,12 +520,16 @@ decidiq MUST build a simple structure and a full structure from the same manifes
 In the simple structure the main menu MUST be flat and MUST show, in this order: a first group without a caption with Dashboard and My actions (board DcDashboard draws that group with an empty title); the caption Decision making with Proposals, Meetings, Decisions and Commitments; the caption Your organisation with Bodies and members and Registers. Settings and the footer MUST hold what they hold in the full structure.
 
 #### Scenario: Somebody opens decidiq on a new instance
+@e2e exclude The order of entries is asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (shows eight entries under two captions, in the order of the design) (vitest)
+
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** somebody opens decidiq
 - **THEN** the main menu MUST show the two captions and the eight entries, in that order
 - **AND** no entry the full structure nests under a parent MUST be in the main menu
 
 #### Scenario: The menu reads in Dutch as the design writes it
+@e2e exclude The labels are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (reads in Dutch as the design writes it) (vitest)
+
 - **GIVEN** the simple structure and a Dutch reader
 - **WHEN** the menu is drawn
 - **THEN** it MUST read Start, Dashboard, Mijn acties, Besluitvorming, Voorstellen, Vergaderingen, Besluiten, Toezeggingen, Organisatie, Organen en leden, Registers
@@ -540,18 +546,24 @@ In the simple structure the main menu MUST be flat and MUST show, in this order:
 Every entry the full menu offers MUST, in the simple structure, be in the menu, in settings or in the footer, or be linked from a page the simple menu opens.
 
 #### Scenario: A list that left the menu is one link away
+@e2e exclude Header links are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (reaches the consultation lists and the urgent decisions from Proposals) (vitest)
+
 - **GIVEN** the simple structure
 - **WHEN** somebody opens Proposals
 - **THEN** the page MUST offer links to Consultations, Works-council consultations, Public consultations and Urgent decisions
 - **AND** each of those pages MUST still open by its own address
 
 #### Scenario: Meetings and bodies link to what was nested under them
+@e2e exclude Header links are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (loses nothing: every entry of the full menu is shown, or a page the simple menu opens links to it) (vitest)
+
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** Meetings MUST link to Long-term agenda and P&C cycles
 - **AND** Bodies and members MUST link to Position holders
 
 #### Scenario: The links exist in the simple structure only
+@e2e exclude Header links are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (adds the links in the simple profile only, with a label in Dutch and an icon the app registers) (vitest)
+
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** Motions, Meetings and Governance bodies MUST have no header links
@@ -598,6 +610,8 @@ A structure profile MAY overlay a page by id: replace config keys, patch list it
 The Registers entry of the simple menu MUST open a page that shows one tile per register: governing documents, delegations and mandates, the confidentiality register, gifts, other positions, proxy authorizations, onboarding, offboarding, audit statements, goals and the archive. Each tile MUST show how many records that register holds and MUST open its list.
 
 #### Scenario: Registers opens a page with a tile for each register
+@e2e exclude The page and its tiles are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (gives Registers a page: one tile for each register, each opening a list that exists) (vitest)
+
 - **GIVEN** the simple structure
 - **WHEN** somebody chooses Registers
 - **THEN** the page at `/registers` MUST open
@@ -613,17 +627,23 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and a primary button that opens the proposals list. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a municipality. A value the instance does not answer MUST stay empty. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
+@e2e exclude The brand block is asserted on the built navigation; proven by tests/vitest/structureProfile.spec.js (opens with the brand block, named after the instance) (vitest)
+
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 - **AND** `nav.primaryAction` MUST open the Proposals page
 
 #### Scenario: The instance has no theming answer
+@e2e exclude The brand block is asserted on the built navigation; proven by tests/vitest/structureProfile.spec.js (leaves a value the instance does not answer empty, never a guess) (vitest)
+
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
+@e2e exclude The brand block is asserted on the built navigation; proven by tests/vitest/structureProfile.spec.js (shows the emblem, not the whole wordmark, when the set ships one) (vitest)
+
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem
