@@ -25,7 +25,9 @@ namespace OCA\Decidiq\Controller;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
+use OCA\Decidiq\Service\GovernanceScopeGuard;
 use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
@@ -70,6 +72,7 @@ class VotingBehaviourController extends Controller {
 	 * @param IGroupManager $groupManager The group manager
 	 * @param ObjectServiceInterface $objectService OpenRegister object service for participant lookup
 	 * @param RegisterSlugResolverInterface $slugResolver Which slug the decidiq register answers to on THIS
+	 * @param GovernanceScopeGuardInterface $scopeGuard Whether the caller presides over the governance body
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *                         instance. Not nullable: the only fallback a null would
 	 *                         leave is a literal, and both literals are wrong on half
@@ -86,6 +89,7 @@ class VotingBehaviourController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterSlugResolverInterface $slugResolver,
+		private readonly GovernanceScopeGuardInterface $scopeGuard,
 		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -96,7 +100,7 @@ class VotingBehaviourController extends Controller {
 	 * Get voting behaviour statistics for a participant.
 	 *
 	 * Requires authentication. Current user may only access own stats unless they
-	 * hold chair, secretary, or admin role.
+	 * are an admin or a chair or secretary of the governance body asked for.
 	 *
 	 * @param string $participantId The participant UUID
 	 * @param string $governanceBodyId The governance body UUID (required in query params)
@@ -117,7 +121,11 @@ class VotingBehaviourController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
-		$refusal = $this->accessRefusal(participantId: $participantId, uid: $user->getUID());
+		$refusal = $this->accessRefusal(
+			participantId: $participantId,
+			uid: $user->getUID(),
+			governanceBodyId: $governanceBodyId
+		);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -133,14 +141,15 @@ class VotingBehaviourController extends Controller {
 	 * The refusal when the participant register is unavailable or the caller may not
 	 * see this participant's statistics (not theirs and not an admin), else null.
 	 *
-	 * @param string $participantId The participant.
-	 * @param string $uid           The caller.
+	 * @param string $participantId    The participant.
+	 * @param string $uid              The caller.
+	 * @param string $governanceBodyId The body the statistics are asked for; its chair or secretary may look.
 	 *
 	 * @return JSONResponse|null
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
-	private function accessRefusal(string $participantId, string $uid): ?JSONResponse {
+	private function accessRefusal(string $participantId, string $uid, string $governanceBodyId=''): ?JSONResponse {
 		// Which slug the participant register carries HERE, resolved once for
 		// the request. An absence is NOT "not your stats": answering 403 for a
 		// register that is not on the instance is exactly the silent recolouring
@@ -167,7 +176,7 @@ class VotingBehaviourController extends Controller {
 			participantId: $participantId,
 			uid: $uid,
 			registerSlug: $slug
-		) || $this->groupManager->isAdmin($uid);
+		) || $this->groupManager->isAdmin($uid) || $this->presidesOver(uid: $uid, governanceBodyId: $governanceBodyId);
 
 		if ($canViewOther === false) {
 			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], self::STATUS_FORBIDDEN);
@@ -175,6 +184,26 @@ class VotingBehaviourController extends Controller {
 
 		return null;
 	}//end accessRefusal()
+
+	/**
+	 * Whether the caller is the chair or secretary of the governance body.
+	 *
+	 * The signatory scope holds the chair, vice-chair and secretary of the body.
+	 * An empty body id never matches, so a caller who is not the participant is
+	 * refused until they name the body they preside over.
+	 *
+	 * @param string $uid              The caller.
+	 * @param string $governanceBodyId The governance body UUID from the request.
+	 *
+	 * @return bool
+	 */
+	private function presidesOver(string $uid, string $governanceBodyId): bool {
+		return $this->scopeGuard->isInBodyScope(
+			userId: $uid,
+			bodyId: $governanceBodyId,
+			scope: GovernanceScopeGuard::SCOPE_SIGNATORY
+		);
+	}//end presidesOver()
 
 	/**
 	 * The refusal for a participant register that is not on this instance.

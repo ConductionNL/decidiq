@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\VotingBehaviourController;
+use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
+use OCA\Decidiq\Service\GovernanceScopeGuard;
 use OCA\Decidiq\Service\VotingBehaviourService;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\Decidiq\Tests\Unit\Support\FakeSlugResolver;
@@ -91,6 +93,13 @@ class VotingBehaviourControllerTest extends TestCase {
 	private IUser&MockObject $user;
 
 	/**
+	 * Mock governance scope guard (is the caller chair or secretary of a body).
+	 *
+	 * @var GovernanceScopeGuardInterface&MockObject
+	 */
+	private GovernanceScopeGuardInterface&MockObject $scopeGuard;
+
+	/**
 	 * Set up test fixtures.
 	 *
 	 * @return void
@@ -104,6 +113,7 @@ class VotingBehaviourControllerTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->user = $this->createMock(IUser::class);
+		$this->scopeGuard = $this->createMock(GovernanceScopeGuardInterface::class);
 
 		$this->user->method('getUID')->willReturn('user-1');
 		$this->userSession->method('getUser')->willReturn($this->user);
@@ -117,6 +127,7 @@ class VotingBehaviourControllerTest extends TestCase {
 			// A MIGRATED instance, which is what these tests always assumed without
 			// saying so. RegisterSlugResolutionTest tells the two states apart.
 			slugResolver: new FakeSlugResolver(['decidiq']),
+			scopeGuard: $this->scopeGuard,
 		);
 
 	}//end setUp()
@@ -162,6 +173,7 @@ class VotingBehaviourControllerTest extends TestCase {
 			// A MIGRATED instance, which is what these tests always assumed without
 			// saying so. RegisterSlugResolutionTest tells the two states apart.
 			slugResolver: new FakeSlugResolver(['decidiq']),
+			scopeGuard: $this->scopeGuard,
 		);
 
 		$this->behaviourService->expects($this->never())->method('getStats');
@@ -313,6 +325,70 @@ class VotingBehaviourControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $result->getStatus());
 
 	}//end testGetStatsAdminCanAccessOtherParticipantStats()
+
+	/**
+	 * A chair or secretary of the body who is not an admin sees another member's statistics.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsChairOfTheBodyCanAccessOtherParticipantStats(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->scopeGuard->expects($this->once())
+			->method('isInBodyScope')
+			->with('user-1', 'gb1', GovernanceScopeGuard::SCOPE_SIGNATORY)
+			->willReturn(true);
+
+		$this->behaviourService
+			->expects($this->once())
+			->method('getStats')
+			->with(participantId: 'other-participant', governanceBodyId: 'gb1')
+			->willReturn(['participantId' => 'other-participant', 'totalRounds' => 2]);
+
+		$result = $this->controller->getStats(participantId: 'other-participant', governanceBodyId: 'gb1');
+
+		self::assertSame(Http::STATUS_OK, $result->getStatus());
+		self::assertSame(['participantId' => 'other-participant', 'totalRounds' => 2], $result->getData());
+
+	}//end testGetStatsChairOfTheBodyCanAccessOtherParticipantStats()
+
+	/**
+	 * A chair of another body is refused: the guard answers for the body named in the request.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsChairOfAnotherBodyIsForbidden(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->scopeGuard->method('isInBodyScope')->willReturnCallback(
+			static fn (string $userId, string $bodyId, string $scope): bool => $bodyId === 'own-body'
+		);
+
+		$this->behaviourService->expects($this->never())->method('getStats');
+
+		$result = $this->controller->getStats(participantId: 'other-participant', governanceBodyId: 'foreign-body');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+
+	}//end testGetStatsChairOfAnotherBodyIsForbidden()
+
+	/**
+	 * Without a body in the request nobody can claim to preside, so a non-owner is refused.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsOtherParticipantWithoutBodyIsForbiddenEvenForAChair(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->scopeGuard->method('isInBodyScope')->willReturnCallback(
+			static fn (string $userId, string $bodyId, string $scope): bool => $bodyId !== ''
+		);
+
+		$result = $this->controller->getStats(participantId: 'other-participant');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+
+	}//end testGetStatsOtherParticipantWithoutBodyIsForbiddenEvenForAChair()
 
 	/**
 	 * getStats() answers 400 with the service's message when it refuses an argument.
