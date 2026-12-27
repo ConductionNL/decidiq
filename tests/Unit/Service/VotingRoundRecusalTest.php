@@ -22,18 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
-use OCA\Decidiq\Service\MotionService;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\RecusalGuard;
-use OCA\Decidiq\Service\VotingOpenedNotifier;
-use OCA\Decidiq\Service\VotingRoundOpener;
-use OCA\Decidiq\Service\VotingRoundPreflight;
-use OCA\Decidiq\Service\VotingRoundRequest;
+use OCA\Decidiq\Service\VotingGroupResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use ReflectionMethod;
 use RuntimeException;
 
 /**
@@ -44,48 +38,32 @@ use RuntimeException;
 class VotingRoundRecusalTest extends TestCase {
 
 	/**
-	 * The opener with the given guard, over doubles.
+	 * The voting group resolver with the given guard, over doubles.
 	 *
 	 * @param RecusalGuard|null $recusals The guard, or null for none
 	 *
-	 * @return VotingRoundOpener
+	 * @return VotingGroupResolver
 	 */
-	private function opener(?RecusalGuard $recusals): VotingRoundOpener {
+	private function resolver(?RecusalGuard $recusals): VotingGroupResolver {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
-		$logger        = new NullLogger();
-		$motionService = $this->createMock(MotionService::class);
-		$resolver      = new ParticipantResolver(logger: $logger, objectService: $objectService);
-		$container     = $this->createMock(ContainerInterface::class);
 
-		return new VotingRoundOpener(
-			motionService: $motionService,
-			participantResolver: $resolver,
-			preflight: new VotingRoundPreflight(
-				logger: $logger,
-				motionService: $motionService,
-				participantResolver: $resolver,
-				templateService: $this->createMock(\OCA\Decidiq\Service\ProcessTemplateService::class),
-				objectService: $objectService,
-			),
-			notifier: new VotingOpenedNotifier(logger: $logger, participantResolver: $resolver, container: $container),
+		return new VotingGroupResolver(
+			participants: new ParticipantResolver(logger: new NullLogger(), objectService: $objectService),
 			objectService: $objectService,
 			recusals: $recusals,
 		);
-	}//end opener()
+	}//end resolver()
 
 	/**
-	 * Run the opener's step that leaves recused members out.
+	 * Run the step that leaves recused members out, for motion M-12.
 	 *
-	 * @param VotingRoundOpener                 $opener The opener
-	 * @param array<string, array<int, string>> $split  The preset participants split into eligible and excluded
+	 * @param VotingGroupResolver               $resolver The resolver
+	 * @param array<string, array<int, string>> $split    The preset participants split into eligible and excluded
 	 *
 	 * @return array<string, array<int, string>>
 	 */
-	private function without(VotingRoundOpener $opener, array $split): array {
-		$request = new VotingRoundRequest(motionId: 'M-12', meetingId: 'meeting-1', votingMethod: 'for-against-abstain', isSecret: false);
-		$method  = new ReflectionMethod(VotingRoundOpener::class, 'withoutRecused');
-
-		return $method->invoke($opener, $request, $split);
+	private function without(VotingGroupResolver $resolver, array $split): array {
+		return $resolver->withoutRecused(subject: ['type' => 'motion', 'id' => 'M-12'], split: $split);
 	}//end without()
 
 	/**
@@ -99,7 +77,7 @@ class VotingRoundRecusalTest extends TestCase {
 			->with(['relations' => [['schema' => 'motion', 'id' => 'M-12']]], ['P-anna', 'P-bert'])
 			->willReturn(['P-anna']);
 
-		$split = $this->without($this->opener($guard), ['eligible' => ['P-anna', 'P-bert'], 'excluded' => ['P-gone']]);
+		$split = $this->without($this->resolver($guard), ['eligible' => ['P-anna', 'P-bert'], 'excluded' => ['P-gone']]);
 
 		$this->assertSame(['eligible' => ['P-bert'], 'excluded' => ['P-gone', 'P-anna']], $split);
 	}//end testARecusedMemberMovesFromEligibleToExcluded()
@@ -114,13 +92,13 @@ class VotingRoundRecusalTest extends TestCase {
 		$guard->method('recusedAmong')->willReturn([]);
 		$split = ['eligible' => ['P-bert'], 'excluded' => []];
 
-		$this->assertSame($split, $this->without($this->opener($guard), $split));
-		$this->assertSame($split, $this->without($this->opener(null), $split));
+		$this->assertSame($split, $this->without($this->resolver($guard), $split));
+		$this->assertSame($split, $this->without($this->resolver(null), $split));
 
 		$none = $this->createMock(RecusalGuard::class);
 		$none->expects($this->never())->method('recusedAmong');
 		$empty = ['eligible' => [], 'excluded' => ['P-gone']];
-		$this->assertSame($empty, $this->without($this->opener($none), $empty));
+		$this->assertSame($empty, $this->without($this->resolver($none), $empty));
 	}//end testTheSplitStaysWhenNobodyIsRecused()
 
 	/**
@@ -133,6 +111,6 @@ class VotingRoundRecusalTest extends TestCase {
 		$guard->method('recusedAmong')->willThrowException(new RuntimeException('unavailable'));
 
 		$this->expectException(RuntimeException::class);
-		$this->without($this->opener($guard), ['eligible' => ['P-anna'], 'excluded' => []]);
+		$this->without($this->resolver($guard), ['eligible' => ['P-anna'], 'excluded' => []]);
 	}//end testARoundDoesNotOpenWhenTheDeclarationsCannotBeRead()
 }//end class
