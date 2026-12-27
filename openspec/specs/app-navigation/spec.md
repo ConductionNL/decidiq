@@ -561,17 +561,23 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 decidiq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
+@e2e exclude the stored word and the page it reads are asserted below the UI; proven by tests/vitest/structureProfile.spec.js (is saved under its own key, through the settings write) and tests/Unit/Service/Settings/MenuStructureTest.php (testTheWordFullBringsTheFullStructureBack, testTheSettingsWriteStoresTheKey) (vitest, phpunit)
+
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
 - **AND** the next time somebody opens decidiq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
+@e2e exclude a stored-value fallback with no page of its own; proven by tests/Unit/Service/Settings/MenuStructureTest.php (testAnythingThatIsNotFullReadsAsSimple) and tests/Unit/Settings/AdminSettingsMenuStructureTest.php (testAMistypedValueIsShownAsSimple) (phpunit)
+
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens decidiq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
+@e2e exclude a refusal of the settings write; proven by tests/vitest/structureProfile.spec.js (does not report a refused save as saved, does not report a save the server dropped as saved) (vitest)
+
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
