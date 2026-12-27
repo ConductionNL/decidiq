@@ -644,6 +644,24 @@ class RegisterJsonTest extends TestCase {
 	}//end testDecisionSupertypeSchema()
 
 	/**
+	 * Scenario "Fail to create a decision without a title": the Decision schema
+	 * requires a non-empty string title, so OpenRegister refuses an untitled
+	 * decision and creates no object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function testDecisionWithoutTitleIsRefusedBySchema(): void {
+		$schema = $this->schemas['Decision'];
+
+		self::assertContains(needle: 'title', haystack: $schema['required']);
+		self::assertSame(expected: 'string', actual: $schema['properties']['title']['type']);
+		self::assertNotEmpty(actual: $schema['properties']['title']['description'] ?? '');
+
+	}//end testDecisionWithoutTitleIsRefusedBySchema()
+
+	/**
 	 * Test VotingRound has votingMethod enum and isSecret boolean.
 	 *
 	 * @return void
