@@ -52,3 +52,12 @@ export function reviseAgendaPath(meetingId) {
 export function isAgendaPublished(meeting) {
 	return Boolean(meeting?.agendaPublishedAt) && meeting?.agendaUnderRevision !== true
 }
+
+/**
+ * @param {string} meetingId Meeting uuid
+ * @return {string} The path that downloads the agenda as CSV
+ * @spec openspec/specs/agenda-publication/spec.md
+ */
+export function exportAgendaPath(meetingId) {
+	return `/apps/decidiq/api/agendas/${meetingId}/export`
+}

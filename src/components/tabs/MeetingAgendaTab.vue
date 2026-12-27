@@ -50,6 +50,12 @@
 					{{ t('decidiq', 'Revise agenda') }}
 				</NcButton>
 				<NcButton
+					v-if="canManage"
+					data-testid="agenda-export-csv"
+					:href="exportCsvUrl">
+					{{ t('decidiq', 'Export') }} (CSV)
+				</NcButton>
+				<NcButton
 					data-testid="agenda-assemble-package"
 					:disabled="assembling"
 					:aria-label="t('decidiq', 'Assemble meeting package')"
@@ -323,7 +329,7 @@ import {
 	missingRequiredTypeFields,
 	typeFieldInputs,
 } from '../../utils/agendaItemTypeFields.js'
-import { isAgendaPublished, publishAgendaPath, publishedOn, reviseAgendaPath } from '../../utils/agendaPublication.js'
+import { exportAgendaPath, isAgendaPublished, publishAgendaPath, publishedOn, reviseAgendaPath } from '../../utils/agendaPublication.js'
 import { countOf } from '../../utils/annotations.js'
 import {
 	isClosedPlaceholder,
@@ -518,6 +524,15 @@ export default {
 		 */
 		agendaPublishedOn() {
 			return publishedOn(this.meeting)
+		},
+
+		/**
+		 * Where the agenda downloads as CSV.
+		 *
+		 * @spec openspec/specs/agenda-publication/spec.md
+		 */
+		exportCsvUrl() {
+			return generateUrl(exportAgendaPath(this.objectId))
 		},
 
 		/**

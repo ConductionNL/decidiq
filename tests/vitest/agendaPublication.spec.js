@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { isAgendaPublished, publishAgendaPath, publishedOn, reviseAgendaPath } from '../../src/utils/agendaPublication.js'
+import { exportAgendaPath, isAgendaPublished, publishAgendaPath, publishedOn, reviseAgendaPath } from '../../src/utils/agendaPublication.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -86,5 +86,11 @@ describe('Agenda herzien', () => {
 		)
 		expect(button).toMatch(/v-if="canManage && agendaIsPublished"/)
 		expect(source).toMatch(/putJson\(reviseAgendaPath\(this\.objectId\)\)/)
+	})
+})
+
+describe('Agenda export', () => {
+	it('downloads the agenda of the meeting as CSV', () => {
+		expect(exportAgendaPath('m-1')).toBe('/apps/decidiq/api/agendas/m-1/export')
 	})
 })
