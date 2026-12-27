@@ -141,6 +141,7 @@ export function motionRoute(motionId) {
 
 /**
  * @return {object} The headers of a request to the app's API.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
  */
 function apiHeaders() {
 	return {
@@ -184,9 +185,18 @@ export async function postForward(motionId, request) {
 			headers: apiHeaders(),
 			body: JSON.stringify(request),
 		})
-		const payload = await response.json().catch(() => ({}))
-		return response.ok ? null : payload?.message || ''
+		return response.ok ? null : await refusalOf(response)
 	} catch (e) {
 		return e?.message || ''
 	}
+}
+
+/**
+ * @param {Response} response A refused forward
+ * @return {Promise<string>} The server's message, or '' when it gave none.
+ * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-003-motionservice-forwardmotion-enforces-role-check-on-the-backend
+ */
+async function refusalOf(response) {
+	const payload = await response.json().catch(() => ({}))
+	return payload?.message || ''
 }

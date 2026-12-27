@@ -118,7 +118,11 @@ export default {
 			}
 		},
 
-		/** Read the switch from the app settings. */
+		/**
+		 * Read the section from the app settings.
+		 *
+		 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+		 */
 		async load() {
 			try {
 				const { data } = await axios.get(generateUrl(SETTINGS_PATH))
