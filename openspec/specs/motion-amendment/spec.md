@@ -45,6 +45,8 @@ rejected server-side. Motions MUST be stored as OpenRegister `decision` objects 
 
 #### Scenario: Reject motion below minimum co-signer threshold
 
+@e2e exclude a lifecycle guard with no screen of its own; proven by tests/Unit/Lifecycle/MotionCoSignerThresholdTest.php (testAMotionShortOfCoSignersCannotProceedToDebate: the move to deliberating is refused with the minimum, the current count and the shortfall, and nothing is saved) and tests/Unit/Service/MotionServiceCosignerThresholdTest.php (testBelowThresholdRejected) (phpunit); adding a co-signer and resubmitting is the generic co-sign action
+
 - GIVEN a governing body requiring 2 co-signers for motions (`motion_min_cosigners` = 2)
 - WHEN the chair attempts to move a motion with only 1 co-signer from `proposed` to `deliberating`
 - THEN the system MUST reject the transition with a message naming the minimum co-signer requirement, the current count, and the shortfall
@@ -167,11 +169,17 @@ A meeting SHALL carry an optional `submissionOpensAt` beside `submissionDeadline
 The app SHALL refuse, with HTTP 422 and a message naming the opening time, the creation of a motion or an amendment for a meeting whose `submissionOpensAt` lies in the future. Without an opening time, submission SHALL be open until the deadline, as before.
 
 #### Scenario: A member is too early
+
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/MotionSubmissionWindowTest.php (testMotionBeforeTheWindowOpensIsRefused: the save is stopped with the message naming the opening time) (phpunit)
+
 - GIVEN submission for the council meeting of 14 October opens on 4 October at 09:00
 - WHEN council member Pieter submits a motion on 2 October
 - THEN the motion is refused with "Submission of motions and amendments for this meeting opens on 4 October 2026 09:00."
 
 #### Scenario: Inside the window
+
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/MotionSubmissionWindowTest.php (testMotionInsideTheWindowIsAllowed: the save is let through) (phpunit)
+
 - GIVEN the same meeting
 - WHEN Pieter submits the motion on 6 October
 - THEN the motion is created
@@ -181,6 +189,9 @@ The app SHALL refuse, with HTTP 422 and a message naming the opening time, the c
 The app SHALL refuse to save a meeting whose `submissionOpensAt` is not before its `submissionDeadline`.
 
 #### Scenario: A typo in the dates
+
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/MotionSubmissionWindowTest.php (testInvertedWindowIsRefusedOnCreate and testInvertedWindowIsRefusedOnUpdate: the save is refused with 'The submission window opens after it closes.') (phpunit)
+
 - GIVEN the griffier sets submission to open on 14 October and close on 13 October
 - WHEN she saves the meeting
 - THEN the save is refused with "The submission window opens after it closes."
