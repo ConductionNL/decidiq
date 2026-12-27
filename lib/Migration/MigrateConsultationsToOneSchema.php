@@ -303,15 +303,14 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 
 		foreach (self::ANSWERS as $schema => $mapping) {
 			foreach ($this->readRows(objectService: $objectService, schema: $schema, limit: 10000) as $source) {
-				$origin = $this->identifierOf(object: $source);
-				if ($origin === '' || isset($existing[$origin]) === true) {
-					continue;
-				}
-
-				$parent = $this->parentFor(objectService: $objectService, source: $source, mapping: $mapping, asks: $asks);
-				$answer = ['source' => $source, 'mapping' => $mapping, 'origin' => $origin, 'consultation' => $parent];
-				if ($parent !== '' && $this->saveAnswer(objectService: $objectService, output: $output, answer: $answer) === true) {
-					$existing[$origin] = $parent;
+				$answer = $this->pendingAnswer(
+					objectService: $objectService,
+					source: ['row' => $source, 'mapping' => $mapping],
+					asks: $asks,
+					existing: $existing
+				);
+				if ($answer !== null && $this->saveAnswer(objectService: $objectService, output: $output, answer: $answer) === true) {
+					$existing[$answer['origin']] = $answer['consultation'];
 					$copied++;
 				}
 			}//end foreach
@@ -320,6 +319,30 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 		return $copied;
 
 	}//end copyAnswers()
+
+	/**
+	 * The answer a source row still needs copying as, or null when it is copied already or has no consultation.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $source        The source `row` and its `mapping`.
+	 * @param array<string, mixed> $asks          The consultations copied so far, by source reference.
+	 * @param array<string, mixed> $existing      The origins that are copied already.
+	 *
+	 * @return array<string, mixed>|null The answer descriptor `saveAnswer()` takes.
+	 */
+	private function pendingAnswer(object $objectService, array $source, array $asks, array $existing): ?array {
+		$origin = $this->identifierOf(object: $source['row']);
+		if ($origin === '' || isset($existing[$origin]) === true) {
+			return null;
+		}
+
+		$parent = $this->parentFor(objectService: $objectService, source: $source['row'], mapping: $source['mapping'], asks: $asks);
+		if ($parent === '') {
+			return null;
+		}
+
+		return ['source' => $source['row'], 'mapping' => $source['mapping'], 'origin' => $origin, 'consultation' => $parent];
+	}//end pendingAnswer()
 
 	/**
 	 * Save one answer, bound to its consultation; a failure is reported, not thrown.
@@ -581,7 +604,7 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 		}
 
 		$value = ($source[$key] ?? null);
-		if ($value === null || $value === '' || $value === []) {
+		if ($this->isEmpty(value: $value) === true) {
 			return null;
 		}
 
@@ -593,6 +616,17 @@ class MigrateConsultationsToOneSchema extends SystemRepairStep {
 		return $value;
 
 	}//end answerValue()
+
+	/**
+	 * Whether a source value records nothing worth keeping.
+	 *
+	 * @param mixed $value The source value.
+	 *
+	 * @return bool
+	 */
+	private function isEmpty(mixed $value): bool {
+		return $value === null || $value === '' || $value === [];
+	}//end isEmpty()
 
 	/**
 	 * The generic property one mapped answer field is written to.
