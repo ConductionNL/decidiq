@@ -111,19 +111,8 @@ class AgendaCsvExport {
 	 * @return array<int, string>
 	 */
 	private function attachmentNames(string $itemId): array {
-		if ($itemId === '') {
-			return [];
-		}
-
-		try {
-			$nodes = (array)$this->container->get('OCA\OpenRegister\Service\FileService')->getFiles($itemId);
-		} catch (Throwable $e) {
-			$this->logger->warning('Decidiq: papers not listed for the export', ['agendaItem' => $itemId, 'error' => $e->getMessage()]);
-			return [];
-		}
-
 		$names = [];
-		foreach ($nodes as $node) {
+		foreach ($this->papersOf(itemId: $itemId) as $node) {
 			if (is_object($node) === true && method_exists($node, 'getName') === true) {
 				$names[] = (string)$node->getName();
 			}
@@ -131,4 +120,24 @@ class AgendaCsvExport {
 
 		return $names;
 	}//end attachmentNames()
+
+	/**
+	 * The papers of an agenda item; none when the item has no id or the files cannot be listed.
+	 *
+	 * @param string $itemId The agenda item UUID
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function papersOf(string $itemId): array {
+		$listed = [];
+		try {
+			if ($itemId !== '') {
+				$listed = $this->container->get('OCA\OpenRegister\Service\FileService')->getFiles($itemId);
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq: papers not listed for the export', ['agendaItem' => $itemId, 'error' => $e->getMessage()]);
+		}
+
+		return (array)$listed;
+	}//end papersOf()
 }//end class
