@@ -32,6 +32,7 @@ Each `DecisionStage` SHALL declare HOW it is resolved via a `method` enum with t
 A `DecisionStage` SHALL carry the mechanism relation required by its `method`: `method=vote` requires `votingRound`, `method=chair-register` requires `registeredBy`, `method=signature` requires `signedDocument`; `method=advice` and `method=manual` require no mechanism relation. This integrity rule SHALL be recorded as a declarative validation note on the schema.
 
 #### Scenario: A vote stage without a voting round is incomplete
+@e2e exclude a property of the register, not a screen; proven by tests/Unit/Settings/DecisionMethodsStageRegisterTest.php::testAVoteStageNamesItsRequiredMechanismInTheValidationNote (phpunit: the method's validation note names vote⇒votingRound, chair-register⇒registeredBy and signature⇒signedDocument and the stage carries the votingRound relation); the register makes the relation a note, not a required property, so no code flags the stage, which is what the requirement asks for
 
 - **GIVEN** a DecisionStage with `method=vote` and no `votingRound` relation
 - **WHEN** the stage's completeness is evaluated against the validation note
