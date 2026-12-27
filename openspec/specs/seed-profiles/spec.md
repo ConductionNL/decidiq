@@ -23,6 +23,9 @@ Installing or upgrading the app SHALL therefore create registers and schemas and
 
 #### Scenario: The seeds still ship
 
+@e2e exclude covered in part by tests/Unit/Service/SeedProfileServiceTest.php::testTheAssociationSetIsOfferedAndFillsTheAppWithBodiesMeetingsAndDecisions (phpunit): the shipped sets are read from lib/Settings/profiles/ and the association set carries governance-body, meeting and decision objects, counted in its offer. Not asserted: that every object a register fragment formerly seeded is in some set, because no list of those objects is kept to compare against
+
+
 - **WHEN** the example sets are read from `lib/Settings/profiles/`
 - **THEN** every object formerly seeded by a register fragment is present in at least one set
 
@@ -100,6 +103,9 @@ Running the action with no set chosen SHALL be refused with 400 rather than defa
 - **THEN** the response names a non-zero object count
 
 #### Scenario: Loading twice adds nothing
+
+@e2e exclude not asserted: a second load skipping what exists is OpenRegister's import matching seeds by slug, which needs a running OpenRegister. The unit tests run an install once; tests/Unit/Controller/SetupControllerTest.php::testTheSameSetTickedTwiceIsImportedOnce (phpunit) only shows a set ticked twice is stored once, which is the selection, not a second load
+
 
 - **WHEN** the action runs a second time
 - **THEN** it succeeds and the object count in the register is unchanged
