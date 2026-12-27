@@ -418,47 +418,88 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @return string|null Rejection message, or null when the transition is permitted
 	 */
 	private function resolveRejection(DecisionTransitionRun $run, array $decision): ?string {
-		$currentLifecycle = $run->currentLifecycle();
 		if ($run->startsFromAllowedState() === false) {
-			$allowed = $this->transitionGuard->getAvailableActions(currentLifecycle: $currentLifecycle);
-			return "Cannot '{$run->action}' a decision in '$currentLifecycle' state. "
-				. 'Allowed transitions from this state: ' . implode(', ', $allowed) . '.';
+			return $this->wrongStateRejection(run: $run);
 		}
 
-		$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
+		$run = $this->inContext(run: $run, decision: $decision);
 
-		// Process-configuration: a body's assigned process template drives the
-		// guard policy when present; null falls back to the hardcoded domain policy.
-		$run = $run->within(
+		return ($this->resolveDomainRejection(run: $run, decision: $decision)
+			?? $this->resolveChairRejection(run: $run)
+			?? $this->resolveStateGateRejection(decision: $decision, run: $run));
+
+	}//end resolveRejection()
+
+	/**
+	 * The refusal for an action the decision's current state does not allow.
+	 *
+	 * @param DecisionTransitionRun $run The transition.
+	 *
+	 * @return string
+	 */
+	private function wrongStateRejection(DecisionTransitionRun $run): string {
+		$currentLifecycle = $run->currentLifecycle();
+		$allowed          = $this->transitionGuard->getAvailableActions(currentLifecycle: $currentLifecycle);
+		return "Cannot '{$run->action}' a decision in '$currentLifecycle' state. "
+			. 'Allowed transitions from this state: ' . implode(', ', $allowed) . '.';
+	}//end wrongStateRejection()
+
+	/**
+	 * The run with its linked meeting, governance domain and process-template policy.
+	 *
+	 * A body's assigned process template drives the guard policy when present;
+	 * null falls back to the hardcoded domain policy.
+	 *
+	 * @param DecisionTransitionRun $run      The transition.
+	 * @param array<string, mixed>  $decision Decision object array
+	 *
+	 * @return DecisionTransitionRun
+	 */
+	private function inContext(DecisionTransitionRun $run, array $decision): DecisionTransitionRun {
+		$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
+		return $run->within(
 			meeting: $meeting,
 			domain: $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting),
 			policyOverride: $this->resolvePolicyOverride(decision: $decision, meeting: $meeting)
 		);
+	}//end inContext()
 
-		// Domain-level transition validation (default-deny for unknown domains).
-		$isAllowed = $this->transitionGuard->isTransitionAllowed(
+	/**
+	 * Domain-level transition validation (default-deny for unknown domains).
+	 *
+	 * @param DecisionTransitionRun $run      The transition, already in its context.
+	 * @param array<string, mixed>  $decision Decision object array
+	 *
+	 * @return string|null Refusal message, or null when the domain allows it
+	 */
+	private function resolveDomainRejection(DecisionTransitionRun $run, array $decision): ?string {
+		if ($this->domainAllows(run: $run) === true) {
+			return null;
+		}
+
+		return $this->contextResolver->domainRefusal(
+			action: $run->action,
 			domain: $run->domain(),
-			fromState: $currentLifecycle,
+			decision: $decision,
+			meeting: $run->meeting()
+		);
+	}//end resolveDomainRejection()
+
+	/**
+	 * Whether the governance domain's policy allows the transition.
+	 *
+	 * @param DecisionTransitionRun $run The transition, already in its context.
+	 *
+	 * @return bool
+	 */
+	private function domainAllows(DecisionTransitionRun $run): bool {
+		return $this->transitionGuard->isTransitionAllowed(
+			domain: $run->domain(),
+			fromState: $run->currentLifecycle(),
 			toState: $run->newState(),
 			policyOverride: $run->policyOverride()
 		);
-		if ($isAllowed === false) {
-			return $this->contextResolver->domainRefusal(
-				action: $run->action,
-				domain: $run->domain(),
-				decision: $decision,
-				meeting: $meeting
-			);
-		}
-
-		$chairRejection = $this->resolveChairRejection(run: $run);
-		if ($chairRejection !== null) {
-			return $chairRejection;
-		}
-
-		return $this->resolveStateGateRejection(decision: $decision, run: $run);
-
-	}//end resolveRejection()
+	}//end domainAllows()
 
 	/**
 	 * Enforce the chair-only gate for a decision entering a lifecycle state
