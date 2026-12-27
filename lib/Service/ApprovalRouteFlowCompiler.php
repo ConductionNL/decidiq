@@ -291,6 +291,24 @@ class ApprovalRouteFlowCompiler {
 			values: ['approvalRouteStatus' => self::STATUS_RUNNING, 'approvalCurrentOrder' => $order->number]
 		);
 
+		$stepIds = $this->compileSteps(order: $order, nodes: $nodes);
+		$this->addEdge(edges: $edges, from: $entry, to: $stepIds);
+		$onward = $this->compileOnward(order: $order, nodes: $nodes, edges: $edges, parallel: (count($stepIds) > 1));
+
+		foreach ($stepIds as $stepId) {
+			$this->compileStepExits(order: $order, stepId: $stepId, onward: $onward, edges: $edges);
+		}
+	}//end compileOrder()
+
+	/**
+	 * Append the task node of every step of an order, shaped for its committee and intake.
+	 *
+	 * @param ApprovalFlowOrder                $order The order
+	 * @param array<int, array<string, mixed>> $nodes The flow's nodes, appended to
+	 *
+	 * @return array<int, string> The step node ids
+	 */
+	private function compileSteps(ApprovalFlowOrder $order, array &$nodes): array {
 		$stepIds = [];
 		foreach (array_values($order->steps) as $offset => $step) {
 			$slot      = ($offset + 1);
@@ -301,27 +319,49 @@ class ApprovalRouteFlowCompiler {
 			);
 		}
 
-		$this->addEdge(edges: $edges, from: $entry, to: $stepIds);
+		return $stepIds;
+	}//end compileSteps()
 
-		// Approving moves on; for a parallel order, through a join that waits for every branch.
-		$onward = $order->next;
-		if (count($stepIds) > 1) {
-			$join    = sprintf('order-%d-join', $order->number);
-			$nodes[] = ['id' => $join, 'type' => self::TYPE_MERGE, 'join' => true, 'config' => []];
-			$this->addEdge(edges: $edges, from: $join, to: [$order->next]);
-			$onward = $join;
+	/**
+	 * Where approving a step moves on to: the next order, or for a parallel order a join that waits for every branch.
+	 *
+	 * @param ApprovalFlowOrder                $order    The order
+	 * @param array<int, array<string, mixed>> $nodes    The flow's nodes, appended to
+	 * @param array<int, array<string, mixed>> $edges    The flow's edges, appended to
+	 * @param bool                             $parallel Whether the order has more than one step
+	 *
+	 * @return string The node id approval leads to
+	 */
+	private function compileOnward(ApprovalFlowOrder $order, array &$nodes, array &$edges, bool $parallel): string {
+		if ($parallel === false) {
+			return $order->next;
 		}
 
-		foreach ($stepIds as $stepId) {
-			$this->addEdge(edges: $edges, from: $stepId, to: [$onward], exit: self::OUTCOME_APPROVED);
-			$this->addEdge(edges: $edges, from: $stepId, to: ['route-rejected'], exit: self::OUTCOME_REJECTED);
-			foreach ($order->earlier as $target) {
-				$this->addEdge(edges: $edges, from: $stepId, to: [self::orderEntry(order: $target)], exit: self::returnExit(order: $target));
-			}
+		$join    = sprintf('order-%d-join', $order->number);
+		$nodes[] = ['id' => $join, 'type' => self::TYPE_MERGE, 'join' => true, 'config' => []];
+		$this->addEdge(edges: $edges, from: $join, to: [$order->next]);
+		return $join;
+	}//end compileOnward()
 
-			$this->addEdge(edges: $edges, from: $stepId, to: ['route-returned'], exit: self::OUTCOME_RETURNED);
+	/**
+	 * Add the exits of one step: approved, rejected, back to an earlier order, returned.
+	 *
+	 * @param ApprovalFlowOrder                $order  The order
+	 * @param string                           $stepId The step node id
+	 * @param string                           $onward The node id approval leads to
+	 * @param array<int, array<string, mixed>> $edges  The flow's edges, appended to
+	 *
+	 * @return void
+	 */
+	private function compileStepExits(ApprovalFlowOrder $order, string $stepId, string $onward, array &$edges): void {
+		$this->addEdge(edges: $edges, from: $stepId, to: [$onward], exit: self::OUTCOME_APPROVED);
+		$this->addEdge(edges: $edges, from: $stepId, to: ['route-rejected'], exit: self::OUTCOME_REJECTED);
+		foreach ($order->earlier as $target) {
+			$this->addEdge(edges: $edges, from: $stepId, to: [self::orderEntry(order: $target)], exit: self::returnExit(order: $target));
 		}
-	}//end compileOrder()
+
+		$this->addEdge(edges: $edges, from: $stepId, to: ['route-returned'], exit: self::OUTCOME_RETURNED);
+	}//end compileStepExits()
 
 	/**
 	 * One step as a user-task node.
