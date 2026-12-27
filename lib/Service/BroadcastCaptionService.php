@@ -150,36 +150,74 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	public function release(string $broadcastId, string $language): array {
 		$this->requireLanguage(language: $language);
 		$broadcast = $this->load(broadcastId: $broadcastId);
-		$meetingId = (string)($broadcast['meeting'] ?? '');
 		$node      = $this->releasableFile(broadcast: $broadcast, language: $language);
 
-		$user  = $this->userSession->getUser();
+		$user = $this->userSession->getUser();
+		$url  = $this->shareReadOnly(node: $node, sharedBy: (string)$user?->getUID());
+
+		$tracks   = self::otherTracks(broadcast: $broadcast, language: $language);
+		$tracks[] = $this->releasedTrack(language: $language, node: $node, url: $url, reviewer: ($user?->getDisplayName() ?? ''));
+		$broadcast['captionTracks'] = $tracks;
+		$stored = $this->write(broadcast: $broadcast);
+		$stored['attachedToRecording'] = $this->attachRelease(broadcast: $broadcast, language: $language, url: $url);
+
+		return $stored;
+	}//end release()
+
+	/**
+	 * The caption track recorded for a released language.
+	 *
+	 * @param string $language The language code
+	 * @param File   $node     The caption file
+	 * @param string $url      The read-only share link
+	 * @param string $reviewer The releasing user's display name
+	 *
+	 * @return array<string, string>
+	 */
+	private function releasedTrack(string $language, File $node, string $url, string $reviewer): array {
+		return [
+			'language'   => $language,
+			'filePath'   => $node->getPath(),
+			'shareUrl'   => $url,
+			'reviewedBy' => $reviewer,
+			'releasedAt' => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
+		];
+	}//end releasedTrack()
+
+	/**
+	 * Attach the released track to the meeting's recording.
+	 *
+	 * @param array<string, mixed> $broadcast The broadcast
+	 * @param string               $language  The language code
+	 * @param string               $url       The read-only share link
+	 *
+	 * @return bool Whether the track was attached
+	 */
+	private function attachRelease(array $broadcast, string $language, string $url): bool {
+		return $this->attach(
+			track: ['language' => $language, 'url' => $url],
+			meetingId: (string)($broadcast['meeting'] ?? ''),
+			recordingUrl: (string)($broadcast['recordingUrl'] ?? '')
+		);
+	}//end attachRelease()
+
+	/**
+	 * Share the caption file as a read-only public link and answer its absolute URL.
+	 *
+	 * @param File   $node     The caption file
+	 * @param string $sharedBy The releasing user's id
+	 *
+	 * @return string The link to the share
+	 */
+	private function shareReadOnly(File $node, string $sharedBy): string {
 		$share = $this->shares->newShare();
 		$share->setNode($node)
 			->setShareType(IShare::TYPE_LINK)
 			->setPermissions(self::READ_ONLY)
-			->setSharedBy((string)$user?->getUID());
+			->setSharedBy($sharedBy);
 		$share = $this->shares->createShare($share);
-		$url   = $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
-
-		$tracks   = self::otherTracks(broadcast: $broadcast, language: $language);
-		$tracks[] = [
-			'language'   => $language,
-			'filePath'   => $node->getPath(),
-			'shareUrl'   => $url,
-			'reviewedBy' => $user?->getDisplayName() ?? '',
-			'releasedAt' => $this->time->getDateTime()->format(DateTimeInterface::ATOM),
-		];
-		$broadcast['captionTracks'] = $tracks;
-		$stored = $this->write(broadcast: $broadcast);
-		$stored['attachedToRecording'] = $this->attach(
-			track: ['language' => $language, 'url' => $url],
-			meetingId: $meetingId,
-			recordingUrl: (string)($broadcast['recordingUrl'] ?? '')
-		);
-
-		return $stored;
-	}//end release()
+		return $this->urls->linkToRouteAbsolute('files_sharing.sharecontroller.showShare', ['token' => $share->getToken()]);
+	}//end shareReadOnly()
 
 	/**
 	 * The caption file of an ended broadcast of a public meeting, ready to release.
