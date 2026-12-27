@@ -102,7 +102,6 @@ class ObjectListenerRegistrar {
 			dispatcher: $dispatcher,
 			event: ObjectUpdatedEvent::class,
 			listener: MinutesApprovedListener::class,
-			registers: null,
 			schemas: [MinutesApprovedListener::SCHEMA_MINUTES]
 		);
 
@@ -128,7 +127,6 @@ class ObjectListenerRegistrar {
 				dispatcher: $dispatcher,
 				event: $subscription['event'],
 				listener: $subscription['listener'],
-				registers: null,
 				schemas: $subscription['schemas']
 			);
 		}
@@ -152,7 +150,6 @@ class ObjectListenerRegistrar {
 				dispatcher: $dispatcher,
 				event: $event,
 				listener: RoomSystemFeedListener::class,
-				registers: null,
 				schemas: array_keys(RoomSystemFeedListener::HANDLERS)
 			);
 		}
@@ -172,7 +169,6 @@ class ObjectListenerRegistrar {
 				dispatcher: $dispatcher,
 				event: $goalEvent,
 				listener: GoalProgressRefreshListener::class,
-				registers: null,
 				schemas: array_keys(GoalProgressRefreshListener::CONTRIBUTORS)
 			);
 			// A track re-saves its topic so the topic's track counts are materialised (REQ-LTAT-001).
@@ -180,7 +176,6 @@ class ObjectListenerRegistrar {
 				dispatcher: $dispatcher,
 				event: $goalEvent,
 				listener: PlannedAgendaTopicRefreshListener::class,
-				registers: null,
 				schemas: [PlannedAgendaTopicRefreshListener::SCHEMA]
 			);
 		}
@@ -199,7 +194,6 @@ class ObjectListenerRegistrar {
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
 	 * @param string $event OpenRegister event class name
 	 * @param string $listener Listener class name
-	 * @param array<int,string>|null $registers Register slugs the listener reacts to, or null for all
 	 * @param array<int,string>|null $schemas Schema slugs the listener reacts to, or null for all
 	 *
 	 * @return void
@@ -210,7 +204,6 @@ class ObjectListenerRegistrar {
 		IEventDispatcher $dispatcher,
 		string $event,
 		string $listener,
-		?array $registers,
 		?array $schemas,
 	): void {
 		$subscription = self::SUBSCRIPTION;
@@ -219,7 +212,7 @@ class ObjectListenerRegistrar {
 				dispatcher: $dispatcher,
 				event: $event,
 				listener: $listener,
-				registers: $registers,
+				registers: null,
 				schemas: $schemas
 			);
 			return;

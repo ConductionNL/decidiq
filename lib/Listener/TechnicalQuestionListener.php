@@ -109,7 +109,11 @@ class TechnicalQuestionListener implements IEventListener {
 			$question = trim((string)($fields['question'] ?? ($row['title'] ?? '')));
 
 			$this->tellAssignee(fields: $fields, oldFields: $oldFields, question: $question, link: $link);
-			$this->tellAsker(fields: $fields, oldFields: $oldFields, asker: (string)($entity->getOwner() ?? ''), question: $question, link: $link);
+			$this->tellAsker(
+			fields: $fields,
+			oldFields: $oldFields,
+			item: ['asker' => (string)($entity->getOwner() ?? ''), 'question' => $question, 'link' => $link]
+		);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: technical question notice failed', ['exception' => $e->getMessage()]);
 		}//end try
@@ -145,13 +149,12 @@ class TechnicalQuestionListener implements IEventListener {
 	 *
 	 * @param array<string, mixed> $fields    The new type field values.
 	 * @param array<string, mixed> $oldFields The previous type field values.
-	 * @param string               $asker     The item's owner.
-	 * @param string               $question  The question text.
-	 * @param string               $link      The agenda item link.
+	 * @param array<string, string> $item      The agenda item's `asker` (its owner), `question` text and `link`.
 	 *
 	 * @return void
 	 */
-	private function tellAsker(array $fields, array $oldFields, string $asker, string $question, string $link): void {
+	private function tellAsker(array $fields, array $oldFields, array $item): void {
+		['asker' => $asker, 'question' => $question, 'link' => $link] = $item;
 		$answer = trim((string)($fields['answer'] ?? ''));
 		if ($answer === '' || $asker === '' || trim((string)($oldFields['answer'] ?? '')) !== '') {
 			return;

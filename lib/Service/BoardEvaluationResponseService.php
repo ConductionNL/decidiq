@@ -182,48 +182,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		}
 
 		try {
-			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
-			if ($entity === null) {
-				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
-			}
-
-			$evaluation = $entity->jsonSerialize();
-			$refusal = $this->evaluationRefusal(evaluation: $evaluation, participantId: $participantId);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-
-			$responseToken = $this->responseToken(participantId: $participantId, evaluationId: $evaluationId);
-
-			$sanitisedAnswers = $this->sanitiseAnswers(answers: $answers);
-
-			$objectService->setRegister('decidiq');
-			$objectService->setSchema('evaluation-response');
-
-			// Idempotent upsert keyed on the opaque token (never the participant
-			// id) — a resubmission overwrites rather than creating a second row,
-			// mirroring VotingService's secret-round vote dedup.
-			$response = [
-				'@self' => ['slug' => $responseToken],
-				'answers' => $sanitisedAnswers,
-				'submittedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-				'responseToken' => $responseToken,
-				'relations' => [
-					['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => $evaluationId],
-				],
-			];
-
-			$saved = $objectService->saveObject(
-				object: $response,
-				options: (new RegisterOptions())->save(schema: 'evaluation-response')
-			);
-
-			// Completion tracking lives on the BoardEvaluation roster, entirely
-			// separate from the response content saved above.
-			$this->recordCompletion(evaluation: $evaluation, evaluationId: $evaluationId, participantId: $participantId);
-
-			return ['success' => true, 'response' => $this->normaliseSaved(saved: $saved, fallback: $response)];
+			return $this->submitToOpenEvaluation(evaluationId: $evaluationId, participantId: $participantId, answers: $answers);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: submitting board evaluation response failed',
@@ -233,6 +192,119 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		}//end try
 
 	}//end submitResponse()
+
+	/**
+	 * Submit a checked response: refused unless the evaluation is open to the
+	 * participant, then saved anonymously and ticked off on the roster.
+	 *
+	 * @param string                           $evaluationId  UUID of the BoardEvaluation
+	 * @param string                           $participantId UUID of the responding participant
+	 * @param array<int, array<string, mixed>> $answers       The submitted answers
+	 *
+	 * @return array<string, mixed> Keys: success (bool), and message or response.
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 */
+	private function submitToOpenEvaluation(string $evaluationId, string $participantId, array $answers): array {
+		$objectService = $this->objectService();
+		$loaded = $this->openEvaluationFor(objectService: $objectService, evaluationId: $evaluationId, participantId: $participantId);
+		if ($loaded['refusal'] !== null) {
+			return $loaded['refusal'];
+		}
+
+		$response = $this->saveAnonymousResponse(
+			objectService: $objectService,
+			evaluationId: $evaluationId,
+			participantId: $participantId,
+			answers: $answers
+		);
+
+		// Completion tracking lives on the BoardEvaluation roster, entirely
+		// separate from the response content saved above.
+		$this->recordCompletion(evaluation: $loaded['evaluation'], evaluationId: $evaluationId, participantId: $participantId);
+
+		return ['success' => true, 'response' => $response];
+	}//end submitToOpenEvaluation()
+
+	/**
+	 * The evaluation, or the refusal when it is missing, not open or the
+	 * participant is not on its roster.
+	 *
+	 * @param object $objectService The OpenRegister object service
+	 * @param string $evaluationId  UUID of the BoardEvaluation
+	 * @param string $participantId UUID of the responding participant
+	 *
+	 * @return array{evaluation: array<string, mixed>, refusal: array<string, mixed>|null}
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 */
+	private function openEvaluationFor(object $objectService, string $evaluationId, string $participantId): array {
+		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
+		if ($entity === null) {
+			return ['evaluation' => [], 'refusal' => ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."]];
+		}
+
+		$evaluation = $entity->jsonSerialize();
+
+		return ['evaluation' => $evaluation, 'refusal' => $this->evaluationRefusal(evaluation: $evaluation, participantId: $participantId)];
+	}//end openEvaluationFor()
+
+	/**
+	 * Save one member's response under its opaque token and answer it as an array.
+	 *
+	 * Idempotent upsert keyed on the opaque token (never the participant id):
+	 * a resubmission overwrites rather than creating a second row, mirroring
+	 * VotingService's secret-round vote dedup.
+	 *
+	 * @param object                           $objectService The OpenRegister object service
+	 * @param string                           $evaluationId  UUID of the BoardEvaluation
+	 * @param string                           $participantId UUID of the responding participant (only hashed)
+	 * @param array<int, array<string, mixed>> $answers       The submitted answers
+	 *
+	 * @return array<string, mixed> The saved response
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 */
+	private function saveAnonymousResponse(object $objectService, string $evaluationId, string $participantId, array $answers): array {
+		$responseToken = $this->responseToken(participantId: $participantId, evaluationId: $evaluationId);
+
+		$sanitisedAnswers = $this->sanitiseAnswers(answers: $answers);
+
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('evaluation-response');
+
+		$response = self::responsePayload(responseToken: $responseToken, answers: $sanitisedAnswers, evaluationId: $evaluationId);
+
+		$saved = $objectService->saveObject(
+			object: $response,
+			options: (new RegisterOptions())->save(schema: 'evaluation-response')
+		);
+
+		return $this->normaliseSaved(saved: $saved, fallback: $response);
+	}//end saveAnonymousResponse()
+
+	/**
+	 * The response object: the answers under the opaque token, never the participant.
+	 *
+	 * @param string                           $responseToken The opaque HMAC token
+	 * @param array<int, array<string, mixed>> $answers       The sanitised answers
+	 * @param string                           $evaluationId  UUID of the BoardEvaluation
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 */
+	private static function responsePayload(string $responseToken, array $answers, string $evaluationId): array {
+		return [
+			'@self' => ['slug' => $responseToken],
+			'answers' => $answers,
+			'submittedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'responseToken' => $responseToken,
+			'relations' => [
+				['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => $evaluationId],
+			],
+		];
+	}//end responsePayload()
 
 	/**
 	 * The failure when the evaluation id, participant id or answers are missing, else null.

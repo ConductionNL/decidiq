@@ -247,11 +247,7 @@ class MigrateDocumentsToAgendaItems extends SystemRepairStep {
 					alreadyResolved: ['type', 'parentItem'],
 					payload: $this->mapItem(
 						objectService: $objectService,
-						row: $copy['row'],
-						mapping: $copy['mapping'],
-						typeId: $copy['typeId'],
-						origin: $copy['origin'],
-						order: $copy['order'],
+						copy: $copy,
 						copiedIds: $copiedIds
 					),
 				),
@@ -321,24 +317,18 @@ class MigrateDocumentsToAgendaItems extends SystemRepairStep {
 	 * Map one document onto a generic agenda item.
 	 *
 	 * @param object               $objectService The OR ObjectService.
-	 * @param array<string,mixed>  $row           The legacy row.
-	 * @param array<string,mixed>  $mapping       The source's mapping entry.
-	 * @param string               $typeId        The resolved agenda-item type.
-	 * @param string               $origin        The source identifier.
-	 * @param int                  $order         The order to use when the row names none.
+	 * @param array<string,mixed>  $copy          The row to copy: `row` (the legacy row), `mapping`, `typeId`, `origin` and `order`.
 	 * @param array<string,string> $copiedIds     Source identifier to new identifier.
 	 *
 	 * @return array<string,mixed> The generic payload.
 	 */
-	private function mapItem(
-		object $objectService,
-		array $row,
-		array $mapping,
-		string $typeId,
-		string $origin,
-		int $order,
-		array $copiedIds,
-	): array {
+	private function mapItem(object $objectService, array $copy, array $copiedIds): array {
+		$row     = $copy['row'];
+		$mapping = $copy['mapping'];
+		$typeId  = $copy['typeId'];
+		$origin  = $copy['origin'];
+		$order   = $copy['order'];
+
 		$title = trim((string)($row[(string)$mapping['title']] ?? ''));
 		if ($title === '') {
 			$title = 'Untitled';

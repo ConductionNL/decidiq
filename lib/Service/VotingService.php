@@ -48,6 +48,7 @@ class VotingService implements VotingServiceInterface {
 	 */
 	public const VOTE_THRESHOLDS = [
 		'simple-majority',
+		'absolute-majority',
 		'qualified-majority-two-thirds',
 		'qualified-majority-three-quarters',
 		'unanimous',

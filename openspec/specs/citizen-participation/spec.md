@@ -73,6 +73,8 @@ The system SHALL accept `ConsultationReaction` submissions on open consultations
 
 #### Scenario: Submission rejected after deadline
 
+@e2e exclude a refusal of the intake route with no screen of its own; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testFeedbackAfterTheDeadlineIsRefusedAndNothingIsCreated: the window-closed message and no object saved) (phpunit)
+
 - **GIVEN** a consultation whose `submissionDeadline` has passed or whose status is not `open`
 - **WHEN** any reaction submission is attempted
 - **THEN** the submission is rejected with a static deadline-closed message and no object is created
@@ -141,6 +143,8 @@ Authenticated citizens SHALL submit `BudgetProposal` objects to a round during i
 
 #### Scenario: Oversized proposal rejected
 
+@e2e exclude a validation refusal with no screen of its own; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAnOversizedProposalNamesRequestedAmountAndCreatesNothing: the error names requestedAmount and nothing is saved; testAProposalOfExactlyTheTotalIsAccepted for the edge) (phpunit)
+
 - **WHEN** a proposal is submitted with `requestedAmount` exceeding the round's `totalAmount`
 - **THEN** the submission is rejected with a validation error on the `requestedAmount` field and no object is created
 
@@ -192,6 +196,8 @@ When staff transition a consultation to `results-published`, or set `resultsPubl
 - **THEN** the summary ranks proposals by `votesFor` and marks proposals as funded greedily within `totalAmount`, and the summary carries `publicatiedatum`
 
 #### Scenario: OpenCatalogi absent degrades gracefully
+
+@e2e exclude a server-side publication step with no screen of its own; proven by tests/Unit/Service/ParticipationPublicationServiceTest.php (testPublishConsultationDegradesWithoutOpenCatalogi: the publication date is set in the past, the catalog step is skipped and a warning is returned) (phpunit)
 
 - **GIVEN** OpenCatalogi is not installed
 - **WHEN** staff publish results
@@ -281,6 +287,9 @@ A motion SHALL carry `citizenVotingStatus` (not open, open, closed). The secreta
 - THEN the motion's advisory vote is open
 
 #### Scenario: A motion that residents cannot read
+
+@e2e exclude a refusal of the advisory vote open step with no screen of its own; proven by tests/Unit/Service/CitizenAdviceServiceTest.php (testOpenIsRefusedWithAReason: the motion must be published before residents can give their advice, and nothing is written) (phpunit)
+
 - GIVEN a motion that is not published
 - WHEN the griffier tries to open an advisory vote
 - THEN she is told the motion must be published first

@@ -697,7 +697,9 @@
         "Transcript": "Přepis",
         "Oral question": "Ústní dotaz",
         "Technical question": "Technický dotaz",
-        "Video call: %s": "Videohovor: %s"
+        "Video call: %s": "Videohovor: %s",
+        "A proxy you held to vote for another member was revoked": "Plná moc hlasovat za jiného člena, kterou jste měli, byla odvolána",
+        "There is already an open voting round for this item.": "Pro tento bod už probíhá otevřené hlasování."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

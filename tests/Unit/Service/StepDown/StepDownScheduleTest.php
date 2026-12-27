@@ -75,10 +75,12 @@ class StepDownScheduleTest extends TestCase {
 		$now     = new DateTimeImmutable($fixture['now']);
 		$schedule = new StepDownSchedule();
 		$lines   = $schedule->lines(
-			memberships: $fixture['memberships'],
-			holds: $fixture['holds'],
-			personsById: $fixture['personsById'],
-			positionTypesById: $fixture['positionTypesById'],
+			source: [
+				'memberships'   => $fixture['memberships'],
+				'holds'         => $fixture['holds'],
+				'persons'       => $fixture['personsById'],
+				'positionTypes' => $fixture['positionTypesById'],
+			],
 			until: $schedule->windowUntil(window: $window, body: $fixture['body'], now: $now),
 			now: $now,
 		);
@@ -337,13 +339,15 @@ class StepDownScheduleTest extends TestCase {
 		self::assertSame('yes', $schedule->holdReappointable(hold: [], positionType: null));
 
 		$lines = $schedule->lines(
-			memberships: [
+			source: [
+				'memberships'   => [
 				['id' => 'm-1', 'person' => 'p-1', 'endDate' => 'not a date at all'],
 				['id' => 'm-2', 'person' => 'p-1', 'endDate' => '2027-02-01'],
 			],
-			holds: [],
-			personsById: ['p-1' => ['name' => 'Piet']],
-			positionTypesById: [],
+				'holds'         => [],
+				'persons'       => ['p-1' => ['name' => 'Piet']],
+				'positionTypes' => [],
+			],
 			until: null,
 			now: new DateTimeImmutable('2027-01-10T12:00:00Z'),
 		);
@@ -360,15 +364,17 @@ class StepDownScheduleTest extends TestCase {
 		$now   = new DateTimeImmutable('2027-01-10T12:00:00Z');
 		$until = (new DateTimeImmutable('2027-03-01T00:00:00Z'))->getTimestamp();
 		$lines = (new StepDownSchedule())->lines(
-			memberships: [
+			source: [
+				'memberships'   => [
 				['id' => 'yesterday', 'person' => 'p-1', 'endDate' => '2027-01-09'],
 				['id' => 'today', 'person' => 'p-1', 'endDate' => '2027-01-10'],
 				['id' => 'last', 'person' => 'p-1', 'endDate' => '2027-03-01'],
 				['id' => 'after', 'person' => 'p-1', 'endDate' => '2027-03-02'],
 			],
-			holds: [],
-			personsById: ['p-1' => ['name' => 'Piet']],
-			positionTypesById: [],
+				'holds'         => [],
+				'persons'       => ['p-1' => ['name' => 'Piet']],
+				'positionTypes' => [],
+			],
 			until: $until,
 			now: $now,
 		);
@@ -382,10 +388,12 @@ class StepDownScheduleTest extends TestCase {
 	 */
 	public function testHoldLineCarriesPersonAndPosition(): void {
 		$lines = (new StepDownSchedule())->lines(
-			memberships: [['id' => 'm-1', 'person' => 'p-1', 'endDate' => '2030-01-01']],
-			holds: [['id' => 'h-1', 'membership' => 'm-1', 'position' => 't-1', 'termNumber' => 2, 'endDate' => '2027-02-01']],
-			personsById: ['p-1' => ['name' => 'Piet']],
-			positionTypesById: ['t-1' => ['name' => 'Voorzitter', 'maxConsecutiveTerms' => 2]],
+			source: [
+				'memberships'   => [['id' => 'm-1', 'person' => 'p-1', 'endDate' => '2030-01-01']],
+				'holds'         => [['id' => 'h-1', 'membership' => 'm-1', 'position' => 't-1', 'termNumber' => 2, 'endDate' => '2027-02-01']],
+				'persons'       => ['p-1' => ['name' => 'Piet']],
+				'positionTypes' => ['t-1' => ['name' => 'Voorzitter', 'maxConsecutiveTerms' => 2]],
+			],
 			until: null,
 			now: new DateTimeImmutable('2027-01-10T12:00:00Z'),
 		);
