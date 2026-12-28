@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Date de excepție",
         "Expired": "Expirat",
         "Export": "Exportă",
+        "Export (CSV)": "Exportă (CSV)",
         "Export agenda": "Exportă agenda",
         "Extend 10 min": "Prelungește 10 min",
         "Extend 10 minutes": "Prelungește 10 minute",

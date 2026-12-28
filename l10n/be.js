@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Кампенсацыя выдаткаў",
         "Expired": "Тэрмін мінуў",
         "Export": "Экспарт",
+        "Export (CSV)": "Экспарт (CSV)",
         "Export agenda": "Экспартаваць парадак дня",
         "Export all data": "Экспартаваць усе даныя",
         "Accessibility": "Даступнасць",

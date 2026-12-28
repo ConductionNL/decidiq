@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Daty wyjątków",
         "Expired": "Wygasłe",
         "Export": "Eksport",
+        "Export (CSV)": "Eksport (CSV)",
         "Export agenda": "Eksportuj porządek obrad",
         "Extend 10 min": "Przedłuż o 10 min",
         "Extend 10 minutes": "Przedłuż o 10 minut",

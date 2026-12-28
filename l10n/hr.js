@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Datumi iznimaka",
         "Expired": "Isteklo",
         "Export": "Izvezi",
+        "Export (CSV)": "Izvezi (CSV)",
         "Export agenda": "Izvezi dnevni red",
         "Extend 10 min": "Produži za 10 min",
         "Extend 10 minutes": "Produži za 10 minuta",

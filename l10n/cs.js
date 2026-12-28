@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Náhrada výdajů",
         "Expired": "Vypršelo",
         "Export": "Exportovat",
+        "Export (CSV)": "Exportovat (CSV)",
         "Export agenda": "Exportovat program",
         "Export all data": "Exportovat všechna data",
         "Accessibility": "Přístupnost",

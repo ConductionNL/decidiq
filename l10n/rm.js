@@ -858,6 +858,7 @@ OC.L10N.register(
         "Expense allowance": "Indemnisaziun da spesas",
         "Expired": "Scadì",
         "Export": "Exportar",
+        "Export (CSV)": "Exportar (CSV)",
         "Export agenda": "Exportar las tractandas",
         "Export all data": "Exportar tut las datas",
         "Accessibility": "Accessibladad",

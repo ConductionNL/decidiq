@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Undantekningardagsetningar",
         "Expired": "Útrunnið",
         "Export": "Flytja út",
+        "Export (CSV)": "Flytja út (CSV)",
         "Export agenda": "Flytja út dagskrá",
         "Extend 10 min": "Framlengja um 10 mín",
         "Extend 10 minutes": "Framlengja um 10 mínútur",
