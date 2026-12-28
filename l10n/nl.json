@@ -241,6 +241,7 @@
         "votes": "stemmen",
         "weekly": "wekelijks",
         "yes": "ja",
+        "positions": "functies",
         "Depublication date": "Depublicatiedatum",
         "No streaming service is connected": "Er is geen streamingdienst gekoppeld",
         "Broadcast": "Uitzending",
@@ -698,7 +699,10 @@
         "Live vote": "Live stemming",
         "Tie": "Gelijkstand",
         "Voting closed": "Stemming gesloten",
-        "Elapsed": "Verstreken tijd"
+        "Elapsed": "Verstreken tijd",
+        "Motion \"%1$s\" was forwarded to %2$s": "Motie \"%1$s\" doorgestuurd naar %2$s",
+        "Motion {object} was forwarded to %1$s": "Motie {object} doorgestuurd naar %1$s",
+        "File type not allowed": "Bestandstype niet toegestaan"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

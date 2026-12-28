@@ -15,7 +15,7 @@
   `objectId` prop, so the fetch does not depend on which body-widget render
   path mounts it.
 
-  @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+  @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
 -->
 <template>
 	<div
@@ -85,7 +85,7 @@ export default {
 		 * The current meeting's object id. Prefers an explicit `objectId`
 		 * prop; falls back to the CnDetailPage-provided `cnObjectContext`.
 		 *
-		 * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+		 * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
 		 * @return {string}
 		 */
 		resolvedObjectId() {
@@ -96,7 +96,7 @@ export default {
 			return (value && value.objectId) || ''
 		},
 
-		/** @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
+		/** @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
 		columns() {
 			return [
 				{
@@ -117,7 +117,7 @@ export default {
 	watch: {
 		resolvedObjectId: {
 			immediate: true,
-			/** @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
+			/** @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
 			handler() {
 				this.refresh()
 			},
@@ -125,7 +125,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
+		/** @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
 		async refresh() {
 			if (!this.resolvedObjectId) return
 			this.loading = true
@@ -159,7 +159,7 @@ export default {
 		 * Open the agenda item a row stands for.
 		 *
 		 * @param {object} row The row (carries `id`).
-		 * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+		 * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
 		 */
 		openDetail(row) {
 			if (!row?.id) return

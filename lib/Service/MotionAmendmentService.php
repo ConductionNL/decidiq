@@ -329,14 +329,7 @@ class MotionAmendmentService {
 	 * @return void
 	 */
 	public function detectConflicts(string $motionId, string $newAmendmentId): void {
-		$objectService = $this->getObjectService();
-
-		// Fetch the new amendment. ADR-005: a `decision` lookup by id no longer
-		// proves the object is an amendment, so the discriminator is re-checked.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$newAmendment = $objectService->find($newAmendmentId);
-		$newData = ($newAmendment?->getObject() ?? []);
+		$newData = $this->findDecisionData(id: $newAmendmentId);
 
 		// A missing object and a decision of the wrong type are the same answer:
 		// this id is not an amendment, so there is nothing to conflict with.
@@ -344,43 +337,91 @@ class MotionAmendmentService {
 			return;
 		}
 
-		$conflictFound = $this->hasTextOverlap(
+		if ($this->overlapsAnother(newData: $newData, newAmendmentId: $newAmendmentId, motionId: $motionId) === false) {
+			return;
+		}
+
+		$this->storeConflictNote(newData: $newData, newAmendmentId: $newAmendmentId);
+
+		$this->logger->info("Decidiq: Amendment conflict detected for amendment $newAmendmentId on motion $motionId");
+
+	}//end detectConflicts()
+
+	/**
+	 * Whether the new amendment's text overlaps another live amendment of the motion.
+	 *
+	 * @param array<string, mixed> $newData The new amendment's stored data
+	 * @param string $newAmendmentId UUID of the new amendment
+	 * @param string $motionId UUID of the parent Motion
+	 *
+	 * @return bool
+	 */
+	private function overlapsAnother(array $newData, string $newAmendmentId, string $motionId): bool {
+		return $this->hasTextOverlap(
 			newText: strtolower($newData['text'] ?? ''),
 			newAmendmentId: $newAmendmentId,
 			existing: $this->getAmendmentsForMotion(motionId: $motionId)
 		);
+	}//end overlapsAnother()
 
-		if ($conflictFound === false) {
-			return;
-		}
-
-		// Store conflict note on the new amendment.
+	/**
+	 * The stored data of a decision, or an empty array when there is none.
+	 *
+	 * ADR-005: a `decision` lookup by id no longer proves the object is an
+	 * amendment, so callers re-check the discriminator.
+	 *
+	 * @param string $id UUID of the decision
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function findDecisionData(string $id): array {
+		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
 		$objectService->setSchema('decision');
-		$notes = ($newData['notes'] ?? []);
-		$notes[] = [
-			'title' => 'Conflict:',
-			'body' => 'Mogelijk tekstconflict gedetecteerd met een ander amendement. Raadpleeg de griffier.',
-		];
+		return ($objectService->find($id)?->getObject() ?? []);
+	}//end findDecisionData()
+
+	/**
+	 * Write the conflict note onto the new amendment.
+	 *
+	 * Extracted from detectConflicts() so the detection reads as detect, note, log.
+	 *
+	 * @param array<string, mixed> $newData The new amendment's stored data
+	 * @param string $newAmendmentId UUID of the new amendment
+	 *
+	 * @return void
+	 */
+	private function storeConflictNote(array $newData, string $newAmendmentId): void {
+		$objectService = $this->getObjectService();
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
 		$objectService->saveObject(
-			object: array_merge(
-				$newData,
-				[
-					'notes' => $notes,
-					// Required on the Decision schema; a write that dropped it
-					// would fall back to the `meeting-outcome` default.
-					'decisionType' => 'amendment',
-				]
-			),
+			object: $this->withConflictNote(newData: $newData),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
 				uuid: $newAmendmentId
 			)
 		);
+	}//end storeConflictNote()
 
-		$this->logger->info("Decidiq: Amendment conflict detected for amendment $newAmendmentId on motion $motionId");
+	/**
+	 * The amendment's data with the conflict note appended.
+	 *
+	 * @param array<string, mixed> $newData The new amendment's stored data
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withConflictNote(array $newData): array {
+		$notes   = ($newData['notes'] ?? []);
+		$notes[] = [
+			'title' => 'Conflict:',
+			'body' => 'Mogelijk tekstconflict gedetecteerd met een ander amendement. Raadpleeg de griffier.',
+		];
 
-	}//end detectConflicts()
+		// `decisionType` is required on the Decision schema; a write that dropped
+		// it would fall back to the `meeting-outcome` default.
+		return array_merge($newData, ['notes' => $notes, 'decisionType' => 'amendment']);
+	}//end withConflictNote()
 
 	/**
 	 * Naive text-overlap check against a motion's other live amendments.

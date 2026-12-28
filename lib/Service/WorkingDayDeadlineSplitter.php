@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use DateTimeImmutable;
 /**
  * Divides one deadline over a route's steps, in working days.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
  */
 final class WorkingDayDeadlineSplitter {
 	/**
@@ -56,7 +56,7 @@ final class WorkingDayDeadlineSplitter {
 	 * @return array<int, string> One ISO-8601 instant per step, in order. Empty
 	 *         when there is nothing to divide.
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
 	 */
 	public function split(DateTimeImmutable $from, DateTimeImmutable $deadline, int $steps): array {
 		if ($steps < 1) {
@@ -102,7 +102,7 @@ final class WorkingDayDeadlineSplitter {
 	 *
 	 * @return int The count, never negative.
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
 	 */
 	public function workingDaysBetween(DateTimeImmutable $from, DateTimeImmutable $to): int {
 		if ($to <= $from) {
@@ -131,7 +131,7 @@ final class WorkingDayDeadlineSplitter {
 	 *
 	 * @return DateTimeImmutable The result.
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-009)
 	 */
 	public function addWorkingDays(DateTimeImmutable $to, int $days): DateTimeImmutable {
 		$cursor = $to;

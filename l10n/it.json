@@ -284,6 +284,7 @@
         "Response date": "Data di risposta",
         "Consent": "Consenso",
         "unanimous": "all'unanimità",
+        "positions": "incarichi",
         "Term end date": "Data di fine del mandato",
         "Period": "Periodo",
         "No terms end in this period.": "Nessun mandato termina in questo periodo.",
@@ -698,7 +699,9 @@
         "Technical question": "Domanda tecnica",
         "Video call: %s": "Videochiamata: %s",
         "A proxy you held to vote for another member was revoked": "La delega che avevi per votare per un altro membro è stata revocata",
-        "There is already an open voting round for this item.": "C'è già una votazione aperta per questo punto."
+        "There is already an open voting round for this item.": "C'è già una votazione aperta per questo punto.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La mozione \"%1$s\" è stata inoltrata a %2$s",
+        "Motion {object} was forwarded to %1$s": "La mozione {object} è stata inoltrata a %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

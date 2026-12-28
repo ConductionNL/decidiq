@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+ * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  * secretary of the motion's own meeting. Anyone else gets 403 before the
  * motion is read.
  *
- * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+ * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
  */
 class CitizenAdviceController extends Controller {
 	use TranslatesText;
@@ -77,7 +77,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	public function __construct(
 		IRequest $request,
@@ -101,7 +101,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the motion, 403, 404, or 422 with the reason.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	#[NoAdminRequired]
 	public function open(string $id): JSONResponse {
@@ -122,7 +122,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the motion, 403, 404, or 422 with the reason.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 */
 	#[NoAdminRequired]
 	public function close(string $id): JSONResponse {
@@ -142,7 +142,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse|null A 401 or 403, or null when the caller may proceed.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	private function requireMotionManager(string $motionId): ?JSONResponse {
 		$user = $this->userSession->getUser();
@@ -179,7 +179,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse 200, 404, 422 or 500.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	private function respond(callable $operation): JSONResponse {
 		try {

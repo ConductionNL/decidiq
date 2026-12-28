@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Override;
 /**
  * Competence writes behind the guard.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  */
 class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	/**
@@ -62,7 +62,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @param CompetenceConfirmationGuard $guard         The write rules
 	 * @param IUserSession                $userSession   The signed-in account
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -84,7 +84,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws AccessDeniedException      When the caller is not a signatory of the body
 	 * @throws CompetenceRefusedException When the name is empty or fewer than one holder is required
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
 	#[Override]
 	public function saveCompetence(array $data, ?string $id): array {
@@ -121,7 +121,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws AccessDeniedException      When the caller is neither the member nor a signatory of the body
 	 * @throws CompetenceRefusedException When the level is unknown or the competence belongs to another body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	#[Override]
 	public function record(array $data, ?string $id): array {
@@ -176,7 +176,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws MissingObjectException When it or its membership does not exist
 	 * @throws AccessDeniedException  When the caller is the holder or not a signatory of the body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	#[Override]
 	public function confirm(string $id): array {
@@ -201,7 +201,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws MissingObjectException     When the membership or the competence does not exist
 	 * @throws CompetenceRefusedException When the competence belongs to another body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function seat(array $held): array {
 		$membership = $this->existing(schema: 'membership', id: (string)($held['membership'] ?? ''));
@@ -224,7 +224,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @throws CompetenceRefusedException When it has no name or fewer than one required holder
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
 	private function checkedCompetence(array $competence): array {
 		$competence['name'] = trim((string)($competence['name'] ?? ''));
@@ -281,7 +281,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @throws AccessDeniedException When nobody is signed in
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function uid(): string {
 		$uid = $this->userSession->getUser()?->getUID() ?? '';
@@ -302,7 +302,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @throws MissingObjectException When it does not
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function existing(string $schema, string $id): array {
 		$object = $this->read(schema: $schema, id: $id);
@@ -321,7 +321,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function read(string $schema, string $id): ?array {
 		return (new SystemObjectStore())->readData(objectService: $this->objectService, schema: $schema, id: $id);
@@ -336,7 +336,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored object, with its id
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function write(string $schema, array $object, ?string $id): array {
 		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: $schema, object: $object, uuid: $id);

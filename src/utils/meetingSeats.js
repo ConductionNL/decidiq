@@ -7,7 +7,7 @@
  * and its end go through MandateSubstitutionController, which checks that the
  * caller presides and that no vote is open.
  *
- * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+ * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
  */
 
 import { generateUrl } from '@nextcloud/router'
@@ -36,7 +36,7 @@ class SeatHolding {
  * @param {object} seats The seats read: { participants, substitutions }.
  * @return {Array<object>} Rows { seat, id, name, party, role, substitution, substituteFor, canSwap }.
  *
- * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+ * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
  */
 export function seatRows(seats) {
 	const participants = seats?.participants ?? []
@@ -145,7 +145,7 @@ function bySeatThenName(a, b) {
  * @param {object} seats The seats read: { participants, substitutions }.
  * @return {Array<object>} Options { id, label }.
  *
- * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+ * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
  */
 export function substituteOptions(seats) {
 	const holding = new Set(
@@ -170,7 +170,7 @@ export function substituteOptions(seats) {
  * @param {object|null} body The JSON body.
  * @return {Promise<object>} The response body.
  *
- * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
+ * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
  */
 export async function seatsRequest(method, meetingId, tail, body = null) {
 	const response = await fetch(

@@ -5468,7 +5468,19 @@ OC.L10N.register(
         "Eligible voters": "Membri cu drept de vot",
         "Members who could vote when the round opened.": "Membrii care puteau vota la deschiderea rundei.",
         "A proxy you held to vote for another member was revoked": "Împuternicirea pe care o aveați de a vota pentru alt membru a fost revocată",
-        "There is already an open voting round for this item.": "Există deja o rundă de vot deschisă pentru acest punct."
+        "There is already an open voting round for this item.": "Există deja o rundă de vot deschisă pentru acest punct.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Moțiunea „%1$s” a fost transmisă către %2$s",
+        "Motion {object} was forwarded to %1$s": "Moțiunea {object} a fost transmisă către %1$s",
+        "Who may forward a motion": "Cine poate transmite o moțiune",
+        "Comes from": "Provine de la",
+        "Forwarded to": "Transmisă către",
+        "This motion has not been forwarded.": "Această moțiune nu a fost transmisă.",
+        "Forward motion": "Transmite moțiunea",
+        "Receiving body": "Organ destinatar",
+        "Reason for forwarding": "Motivul transmiterii",
+        "Forward": "Transmite",
+        "The motion could not be forwarded.": "Moțiunea nu a putut fi transmisă.",
+        "Forwarding": "Transmitere"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

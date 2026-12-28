@@ -281,6 +281,7 @@
         "Response date": "Svarsdatum",
         "Consent": "Samtycke",
         "unanimous": "enhälligt",
+        "positions": "uppdrag",
         "Term end date": "Mandatperiodens slutdatum",
         "No terms end in this period.": "Inga mandatperioder slutar under den här perioden.",
         "Step-down schedule": "Avgångsschema",
@@ -694,7 +695,9 @@
         "Technical question": "Teknisk fråga",
         "Video call: %s": "Videosamtal: %s",
         "A proxy you held to vote for another member was revoked": "En fullmakt du hade att rösta för en annan medlem har återkallats",
-        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten."
+        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Motionen \"%1$s\" vidarebefordrades till %2$s",
+        "Motion {object} was forwarded to %1$s": "Motionen {object} vidarebefordrades till %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

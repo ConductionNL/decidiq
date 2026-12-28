@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 /**
  * The checklist walk of MemberOnboarding and MemberOffboarding records.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 class OnboardingChecklistService {
 
@@ -75,7 +75,7 @@ class OnboardingChecklistService {
 	 *
 	 * @throws OnboardingStepRefusedException When the kind is unknown (400) or the record does not exist (404).
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function record(string $kind, string $id): array {
 		$schema = (self::SCHEMAS[$kind] ?? null);
@@ -99,7 +99,7 @@ class OnboardingChecklistService {
 	 *
 	 * @return string The body uuid, or '' when the record names none.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function bodyOf(string $kind, array $record): string {
 		$body = $record['targetBody'] ?? null;
@@ -126,7 +126,7 @@ class OnboardingChecklistService {
 	 *
 	 * @throws OnboardingStepRefusedException When the step cannot be marked so.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function completeStep(string $kind, string $id, int $index, string $outcome): array {
 		if (in_array($outcome, self::OUTCOMES, true) === false) {

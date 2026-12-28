@@ -135,7 +135,7 @@ class DecisionRequestedListener implements IEventListener {
 	 *
 	 * @return array<string, mixed> The service result
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
 	private function createdDecision(array $decisionData, string $actorId): array {
 		$create = fn (): array => $this->integrationService->createDecision($decisionData, $actorId);
@@ -199,7 +199,7 @@ class DecisionRequestedListener implements IEventListener {
 	 * @param DecisionRequestedEvent $event The request event
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return array<string, mixed>
 	 */

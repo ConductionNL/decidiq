@@ -26,7 +26,7 @@
  * object sidebar installed, which this CI has not; the registry entry is the
  * part decidiq owns.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md
  * @e2e document-approval-chain-leaf/requirement-req-ar-011-the-decisions-leaf-names-its-tab/the-sidebar-shows-the-decidiq-label
  * @e2e approval-routes::the-sidebar-shows-the-decidiq-label
  */

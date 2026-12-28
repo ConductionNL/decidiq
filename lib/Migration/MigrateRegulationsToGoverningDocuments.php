@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Copies regulations onto the generic governing-document schemas.
  *
- * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md
+ * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md
  */
 class MigrateRegulationsToGoverningDocuments extends SystemRepairStep {
 	use ReadsLegacyRows;
@@ -80,7 +80,7 @@ class MigrateRegulationsToGoverningDocuments extends SystemRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	#[Override]
 	protected function migrateAll(object $objectService, IOutput $output): void {
@@ -101,7 +101,7 @@ class MigrateRegulationsToGoverningDocuments extends SystemRepairStep {
 	 *
 	 * @return array<string,string> Source identifier to new document identifier.
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	private function copyDocuments(object $objectService, IOutput $output): array {
 		$existing = $this->originIndex(objectService: $objectService, schema: 'governing-document');
@@ -153,7 +153,7 @@ class MigrateRegulationsToGoverningDocuments extends SystemRepairStep {
 	 *
 	 * @return int How many versions were copied.
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	private function copyVersions(object $objectService, IOutput $output, array $documents): int {
 		$existing = $this->originIndex(objectService: $objectService, schema: 'governing-document-versie');

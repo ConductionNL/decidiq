@@ -359,4 +359,21 @@ class MotionService implements MotionServiceInterface {
 		);
 
 	}//end forwardMotion()
+
+	/**
+	 * Where a motion was forwarded to and came from, and the bodies it can go to.
+	 *
+	 * @param string $motionId The motion's id.
+	 *
+	 * @return array<string, mixed> forwardedTo, forwardedFrom, bodyId and targets.
+	 *
+	 * @throws RuntimeException When the motion cannot be read by the caller.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-004-forwarded-motions-are-linked-to-their-source-and-marked-as-forwarded
+	 */
+	#[Override]
+	public function forwardingOverview(string $motionId): array {
+		return $this->container->get(MotionForwardingLineage::class)->overview(motionId: $motionId);
+
+	}//end forwardingOverview()
 }//end class

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
+ * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * present these tests exercise the DI container resolution, the full
  * startMeeting round-trip, and the sources payload shape.
  *
- * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
+ * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
  */
 class DecidiqToolProviderIntegrationTest extends TestCase {
 
@@ -52,7 +52,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -104,7 +104,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-001
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-001
 	 */
 	public function testContainerResolvesAliasToDecidiqToolProvider(): void {
 		// @phpstan-ignore-next-line — OC is a Nextcloud runtime class, available when NC is installed.
@@ -136,7 +136,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-005
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-005
 	 */
 	public function testStartMeeting_roundTrip_mutatesStateAndReturnsSources(): void {
 		if ($this->provider === null) {
@@ -172,7 +172,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
 	 */
 	public function testListRecentMeetings_fixtureRoundTrip_returnsSourcesArray(): void {
 		if ($this->provider === null) {
@@ -209,7 +209,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
 	 */
 	public function testAddActionItem_persistenceVerification(): void {
 		if ($this->provider === null) {

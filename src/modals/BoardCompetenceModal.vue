@@ -7,7 +7,7 @@
  Only a signatory of the body or an administrator may: the route refuses
  anyone else and the dialog shows its message.
 
- @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+ @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 -->
 <template>
 	<CnDialog
@@ -83,7 +83,7 @@ export default {
 		 * Add the competence through the guarded route.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 		 */
 		async save() {
 			this.saving = true

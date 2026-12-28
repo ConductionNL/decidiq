@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SettingsService.
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 class SettingsServiceTest extends TestCase {
 
@@ -288,6 +288,34 @@ class SettingsServiceTest extends TestCase {
 		$this->service->updateSettings(['motion_forwarding_requires_approval' => 'true']);
 
 	}//end testForwardingApprovalIsOffByDefaultAndCanBeTurnedOn()
+
+	/**
+	 * Scenario: Admin permits all members to forward motions. The setting
+	 * defaults to chair and secretary and stores the list the section sends.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-permits-all-members-to-forward-motions
+	 *
+	 * @return void
+	 */
+	public function testForwardingRolesDefaultAndStoreAsJson(): void {
+		$writes = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$writes): bool {
+				$writes[$key] = $value;
+				return true;
+			}
+		);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appManager->method('isEnabledForAnyone')->willReturn(true);
+
+		$settings = $this->service->getSettings();
+		self::assertSame(expected: '["chair","secretary"]', actual: $settings['motion_forwarding_roles']);
+
+		$this->service->updateSettings(['motion_forwarding_roles' => '["chair","secretary","member"]']);
+		self::assertSame(expected: ['motion_forwarding_roles' => '["chair","secretary","member"]'], actual: $writes);
+
+	}//end testForwardingRolesDefaultAndStoreAsJson()
 
 	/**
 	 * Test that loadConfiguration returns failure when OpenRegister is not available.

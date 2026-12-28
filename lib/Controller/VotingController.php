@@ -329,19 +329,9 @@ class VotingController extends Controller {
 		$params = $this->request->getParams();
 		$anonymise = isset($params['anonymise']) && $params['anonymise'] === true;
 
-		$chairCasting = null;
-		if (isset($params['chairCasting']) === true && $params['chairCasting'] !== '') {
-			// The casting vote is the chair's personal prerogative — require the
-			// chair role specifically (fail closed; secretary may close, not cast).
-			$chairGuard = $this->guard->requireChair(meetingId: $meetingId);
-			if ($chairGuard !== null) {
-				return $chairGuard;
-			}
-
-			$chairCasting = (string)$params['chairCasting'];
-			if (in_array($chairCasting, ['for', 'against'], true) === false) {
-				return new JSONResponse(['message' => 'chairCasting must be for or against'], self::STATUS_BAD_REQUEST);
-			}
+		$chairCasting = $this->chairCastingOf(params: $params, meetingId: $meetingId);
+		if ($chairCasting instanceof JSONResponse) {
+			return $chairCasting;
 		}
 
 		// Casting-vote refusals are client errors; a missing round is a 404.
@@ -350,6 +340,34 @@ class VotingController extends Controller {
 		);
 
 	}//end close()
+
+	/**
+	 * The chair's casting vote asked for on a close, or the answer that refuses it.
+	 *
+	 * @param array<string, mixed> $params    The request parameters.
+	 * @param string               $meetingId The meeting the round belongs to.
+	 *
+	 * @return JSONResponse|string|null The refusal, the side ('for' or 'against'), or null when none was asked.
+	 */
+	private function chairCastingOf(array $params, string $meetingId): JSONResponse|string|null {
+		if (isset($params['chairCasting']) === false || $params['chairCasting'] === '') {
+			return null;
+		}
+
+		// The casting vote is the chair's personal prerogative — require the
+		// chair role specifically (fail closed; secretary may close, not cast).
+		$chairGuard = $this->guard->requireChair(meetingId: $meetingId);
+		if ($chairGuard !== null) {
+			return $chairGuard;
+		}
+
+		$chairCasting = (string)$params['chairCasting'];
+		if (in_array($chairCasting, ['for', 'against'], true) === false) {
+			return new JSONResponse(['message' => 'chairCasting must be for or against'], self::STATUS_BAD_REQUEST);
+		}
+
+		return $chairCasting;
+	}//end chairCastingOf()
 
 	/**
 	 * Publish VotingRound result to ORI.

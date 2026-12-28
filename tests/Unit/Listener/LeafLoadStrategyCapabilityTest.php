@@ -256,7 +256,7 @@ class LeafLoadStrategyCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
 	public function testTheApprovalChainLeafSurvivesAnOpenRegisterWithoutTheLoadStrategy(): void {
 		$listener = new class($this->l10n(), $this->logger()) extends RegisterApprovalChainLeafListener {

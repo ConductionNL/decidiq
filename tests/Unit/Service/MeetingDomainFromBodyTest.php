@@ -116,6 +116,15 @@ class MeetingDomainFromBodyTest extends TestCase {
 			'operations domain neither' => [['domain' => 'operations', 'bodyType' => 'legislative'], ['close']],
 			'a body naming no preset is restricted' => [['domain' => 'municipality', 'bodyType' => 'advisory-body'], ['close']],
 			'an unreadable body is restricted' => [null, ['close']],
+			'the workflowTemplate wins over the domain' => [['domain' => 'legislative', 'workflowTemplate' => 'association'], ['adjourn', 'close']],
+			'the workflowTemplate wins over the body type' => [
+				['domain' => 'municipality', 'bodyType' => 'legislative', 'workflowTemplate' => 'corporate'],
+				['close'],
+			],
+			'a workflowTemplate that is no preset falls back to the domain' => [
+				['domain' => 'legislative', 'workflowTemplate' => 'custom'],
+				['pause', 'adjourn', 'close'],
+			],
 		];
 
 	}//end bodies()
@@ -151,4 +160,31 @@ class MeetingDomainFromBodyTest extends TestCase {
 		);
 
 	}//end testAMeetingWithoutABodyOrWithItsOwnDomain()
+
+	/**
+	 * A body without a workflowTemplate gets the template its domain names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md#scenario-req-gbd-001-s1-set-workflowtemplate-on-body-creation
+	 */
+	public function testABodyWithoutATemplateFollowsItsDomain(): void {
+		self::assertSame(expected: ['pause', 'adjourn', 'close'], actual: $this->actionsFor(body: ['domain' => 'legislative']));
+
+	}//end testABodyWithoutATemplateFollowsItsDomain()
+
+	/**
+	 * A meeting of a body whose template was changed to association follows the association preset.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md#scenario-req-gbd-001-s2-custom-workflowtemplate-override
+	 */
+	public function testAMeetingFollowsItsBodysChangedTemplate(): void {
+		self::assertSame(
+			expected: ['adjourn', 'close'],
+			actual: $this->actionsFor(body: ['domain' => 'legislative', 'workflowTemplate' => 'association'])
+		);
+
+	}//end testAMeetingFollowsItsBodysChangedTemplate()
 }//end class

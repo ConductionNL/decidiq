@@ -9,7 +9,7 @@
  * holds and is never stored (REQ-CTM-008, REQ-TOS-002). Kept out of the
  * widget's .vue so Vitest can run it without an SFC transform.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md
  */
 
 import { startOfDay } from './bodyMembership.js'
@@ -54,7 +54,7 @@ function startOfLocalDay(now) {
  * @param {Date} [now] Today.
  * @return {Date} The date the form starts on.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
  */
 export function defaultTermStart(body, now = new Date()) {
 	const start = timeOf(body?.termStart)
@@ -73,7 +73,7 @@ export function defaultTermStart(body, now = new Date()) {
  * @param {Date} [now] Today.
  * @return {number|null} Epoch ms, or null for no upper bound.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
  */
 export function windowUntil(window, body, now = new Date()) {
 	if (window === 'all') return null
@@ -96,7 +96,7 @@ export function windowUntil(window, body, now = new Date()) {
  * @param {object|null} positionType Its PositionType.
  * @return {string} One of REAPPOINTABLE.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
  */
 export function holdReappointable(hold, positionType) {
 	if (positionType?.reappointable === false || hold?.reappointable === false) {
@@ -175,7 +175,7 @@ function holdLine(hold, { membershipsById, personsById, positionTypesById }) {
  * @param {Date} [options.now] Today.
  * @return {Array<object>} The schedule lines.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
  */
 export function stepDownLines(
 	{ memberships = [], holds = [], personsById = {}, positionTypesById = {} },
@@ -238,7 +238,7 @@ function isInWindow(time, from, until) {
  * @param {string} endIso The end, ISO ('' for none).
  * @return {{startDate: string, endDate: string, valid: boolean}} The term.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
  */
 export function membershipTerm(startIso, endIso) {
 	const start = timeOf(startIso)
@@ -256,7 +256,7 @@ export function membershipTerm(startIso, endIso) {
  * @param {(type: string) => object} storeFor The relation store of a type (ensureRelationType).
  * @return {Promise<{body: ?object, memberships: Array<object>, holds: Array<object>, positionTypesById: object, personsById: object}>}
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
  */
 export async function loadStepDownData(bodyId, storeFor) {
 	const scope = (limit) => ({ governanceBody: bodyId, _limit: limit })
@@ -294,7 +294,7 @@ export async function loadStepDownData(bodyId, storeFor) {
  * @param {?Date} endDate The picked end.
  * @return {{startDate: string, endDate: string, valid: boolean}} The term.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
  */
 export function pickedTerm(startDate, endDate) {
 	return membershipTerm(startOfDay(startDate), startOfDay(endDate))
@@ -306,7 +306,7 @@ export function pickedTerm(startDate, endDate) {
  * @param {?string} value An ISO date or date-time.
  * @return {string} The date, or '' when there is none or it does not parse.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
  */
 export function shortDate(value) {
 	const time = value ? new Date(value).getTime() : NaN

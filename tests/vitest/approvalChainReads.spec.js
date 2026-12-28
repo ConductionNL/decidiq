@@ -7,7 +7,7 @@
  * in, and when a step renders overdue. Pinned before the helpers were split
  * into smaller steps.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md
  */
 
 import axios from '@nextcloud/axios'

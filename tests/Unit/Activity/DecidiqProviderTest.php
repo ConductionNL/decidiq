@@ -141,6 +141,8 @@ class DecidiqProviderTest extends TestCase {
 			[DecidiqProvider::SUBJECT_MEETING_TRANSITION, 'Meeting "Budget" moved to "opened"'],
 			[DecidiqProvider::SUBJECT_VOTE_INITIATED, 'Voting opened on "Budget"'],
 			[DecidiqProvider::SUBJECT_RESOLUTION_ADOPTED, 'Resolution "Budget" was adopted'],
+			// The status parameter carries the target body's name.
+			[DecidiqProvider::SUBJECT_MOTION_FORWARDED, 'Motion "Budget" was forwarded to opened'],
 		];
 
 		foreach ($cases as [$subject, $expectedPlain]) {

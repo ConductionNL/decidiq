@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-4.3
+ * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-4.3
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests the legacy-Comment migration repair step.
  *
- * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-4.3
+ * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-4.3
  */
 class MigrateCommentsToTalkLeafTest extends TestCase {
 
@@ -109,7 +109,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 */
 	public function testGetNameReturnsDescription(): void {
 		$name = $this->migration->getName();
@@ -123,7 +123,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 */
 	public function testRunSkipsWhenOpenRegisterUnavailable(): void {
 		$this->settingsService->expects($this->once())
@@ -143,7 +143,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
 	public function testRunNoOpWhenLegacySchemaAbsent(): void {
 		$this->settingsService->expects($this->any())
@@ -171,7 +171,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
 	public function testRunSkipsAlreadyMigratedComment(): void {
 		$this->settingsService->expects($this->any())
@@ -210,7 +210,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.3
 	 */
 	public function testRunArchivesCommentWhenTalkAbsent(): void {
 		$this->settingsService->expects($this->any())
@@ -254,7 +254,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
 	public function testRunSummaryCountsMigratedAndSkippedComments(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -289,7 +289,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 */
 	public function testRunExitsGracefullyWhenObjectServiceUnavailable(): void {
 		$this->settingsService->expects($this->any())

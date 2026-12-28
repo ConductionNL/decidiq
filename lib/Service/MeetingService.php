@@ -230,7 +230,7 @@ class MeetingService implements MeetingServiceInterface {
 	 * (REQ-MWF-002: "a meeting belongs to a GovernanceBody with domain X").
 	 *
 	 * The Meeting schema has no domain of its own, so the meeting's governance
-	 * body answers: its `domain` when that is a preset key, otherwise the preset
+	 * body answers: its `workflowTemplate` or `domain` when that is a preset key, otherwise the preset
 	 * its `bodyType` names (a council is legislative, a board corporate). A body
 	 * that is linked but unreadable or names neither gets the restricted
 	 * default-deny preset. A `domain` on the meeting itself still wins, and a
@@ -278,20 +278,28 @@ class MeetingService implements MeetingServiceInterface {
 	}//end bodyData()
 
 	/**
-	 * The workflow preset a body's own domain or its body type names, else 'restricted'.
+	 * The workflow preset of a body, else 'restricted'.
+	 *
+	 * The body's own `workflowTemplate` wins when it is a preset key; without
+	 * one, the template follows from its `domain` when that is a preset key,
+	 * and otherwise from the preset its `bodyType` names.
 	 *
 	 * @param array<string, mixed>|null $body The body's data, or null when unreadable.
 	 *
 	 * @return string The preset key.
+	 *
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-gbd-001-governance-body-workflowtemplate-property
 	 */
 	private static function bodyDomain(?array $body): string {
 		if ($body === null) {
 			return self::RESTRICTED_DOMAIN;
 		}
 
-		$domain = ($body['domain'] ?? null);
-		if (is_string($domain) === true && in_array($domain, self::PRESET_DOMAINS, true) === true) {
-			return $domain;
+		foreach (['workflowTemplate', 'domain'] as $key) {
+			$preset = ($body[$key] ?? null);
+			if (is_string($preset) === true && in_array($preset, self::PRESET_DOMAINS, true) === true) {
+				return $preset;
+			}
 		}
 
 		return (self::BODY_TYPE_DOMAINS[(string)($body['bodyType'] ?? '')] ?? self::RESTRICTED_DOMAIN);

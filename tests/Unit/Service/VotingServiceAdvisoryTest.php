@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Tests advisory tally reuse: value enum, duplicate rejection (shared dedup
  * path), and atomic recount onto the BudgetProposal.
  *
- * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
  */
 class VotingServiceAdvisoryTest extends TestCase {
 
@@ -83,7 +83,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testInvalidAdvisoryValueRejected(): void {
 		$this->expectException(\InvalidArgumentException::class);
@@ -96,7 +96,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testFirstAdvisoryVoteTallies(): void {
 		$voteRecord = $this->entity(
@@ -119,7 +119,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testTheStoredVoteCountsOnceUnderAPerVoterSlug(): void {
 		$voteRecord = $this->entity(['voteValue' => 'tegen', 'voterId' => 'alice', 'relations' => [['schema' => 'budget-proposal', 'id' => 'p1']]]);
@@ -148,7 +148,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testDuplicateAdvisoryVoteRejected(): void {
 		$existing = $this->entity(
@@ -168,7 +168,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testAdvisoryRecount(): void {
 		$votes = [

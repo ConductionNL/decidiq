@@ -49,7 +49,7 @@ use PHPUnit\Framework\TestCase;
  * only "is this user a chair anywhere" would pass every status assertion below
  * except the one that pins the meeting id it was asked about.
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
  */
 class LiveMeetingControllerTest extends TestCase {
 
@@ -157,7 +157,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionWithoutSessionIs401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -175,7 +175,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionWithoutChairRoleIs403(): void {
 		$this->signIn(uid: 'raadslid');
@@ -196,7 +196,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionAdminBypassesRoleCheck(): void {
 		$this->signIn(uid: 'admin', isAdmin: true);
@@ -221,7 +221,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 * @return void
 	 *
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	#[DataProvider('incompleteBodies')]
 	public function testRecordLiveDecisionIncompleteBodyIs400(?string $title, ?string $text, ?string $outcome): void {
@@ -265,7 +265,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionReturnsSlug(): void {
 		$this->signIn(uid: 'voorzitter');
@@ -299,7 +299,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionUnknownMeetingIs404(): void {
 		$this->signIn();
@@ -322,7 +322,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionOnClosedMeetingIs409(): void {
 		$this->signIn();
@@ -387,7 +387,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionUnexpectedFailureIs500WithoutLeakingDetail(): void {
 		$this->signIn();

@@ -269,7 +269,7 @@ export default {
 	computed: {
 		/**
 		 * @spec openspec/specs/admin-settings/spec.md
-		 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
+		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
 		 */
 		columns() {
 			const columns = [
