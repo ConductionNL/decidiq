@@ -5545,7 +5545,8 @@
         "Reason for forwarding": "Reason for forwarding",
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
-        "Forwarding": "Forwarding"
+        "Forwarding": "Forwarding",
+        "File type not allowed": "File type not allowed"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -283,7 +283,9 @@ class VotingRoundOpener {
 		$meetingId = $request->meetingId;
 		$group = $this->writer->groupParticipants(request: $request, governanceBodyId: $request->rules()->governanceBodyId);
 		$presetIds = $this->presetIdsFor(request: $request, group: $group);
-		$resolution['presets'] = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$split = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$subject = ['type' => $request->rules()->subjectType, 'id' => $request->motionId];
+		$resolution['presets'] = $this->writer->withoutRecused(subject: $subject, split: $split);
 		$resolution['eligibleVoters'] = $this->ruleSource->eligibleVoters(meetingId: $meetingId, resolution: $resolution);
 
 		return $this->writer->save(resolution: $resolution, request: $request, excludedGroupMembers: ($group['excluded'] ?? []));
