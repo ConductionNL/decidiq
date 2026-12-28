@@ -324,7 +324,7 @@ class OnboardingProvisioningService {
 	/**
 	 * Complete the open groups step of a pathway.
 	 *
-	 * @param array{schema: string, uuid: string, steps: list<array<string,mixed>>, index: int} $open The open step.
+	 * @param array{schema: string, uuid: string, steps: list<array<string,mixed>>, index: int, ...} $open The open step.
 	 * @param array{by: string, note: string, reference?: string}                             $done Who completed it, and the note.
 	 *
 	 * @return void
