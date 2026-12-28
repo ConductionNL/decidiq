@@ -221,9 +221,9 @@
 
 		<!-- Active or closed round -->
 		<template v-else>
-			<!-- The chair shows the round on the public projector page (REQ-LVP-001) -->
+			<!-- The chair shows the round on the public projector page (REQ-LVP-005) -->
 			<NcButton
-				v-if="isRoundOpen && roundId && permissions.canClose && !projectionShown"
+				v-if="isRoundOpen && roundId && permissions.canClose && !projectionShown && currentRound.projectionPublished !== true"
 				variant="tertiary"
 				data-testid="show-on-projector"
 				@click="showOnProjector">
