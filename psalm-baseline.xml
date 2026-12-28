@@ -526,10 +526,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/BoardEvaluationScoreService.php">
-    <InvalidOperand>
-      <code><![CDATA[$sum / $counts[$dimension]]]></code>
-      <code><![CDATA[array_sum($dimensionScores) / count($dimensionScores)]]></code>
-    </InvalidOperand>
     <UnusedMethod>
       <code><![CDATA[answersOf]]></code>
       <code><![CDATA[closeLoaded]]></code>
@@ -559,11 +555,6 @@
       <code><![CDATA[tally]]></code>
       <code><![CDATA[zeroedPoints]]></code>
     </UnusedMethod>
-  </file>
-  <file src="lib/Service/BroadcastCaptionService.php">
-    <InvalidOperand>
-      <code><![CDATA[max(0.0, $seconds) * 1000]]></code>
-    </InvalidOperand>
   </file>
   <file src="lib/Service/BudgetVotingService.php">
     <UnusedMethod>
@@ -1240,9 +1231,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MeetingCostService.php">
-    <InvalidOperand>
-      <code><![CDATA[($seconds / 3600) * $attendees]]></code>
-    </InvalidOperand>
     <UnusedMethod>
       <code><![CDATA[bodyHourlyRate]]></code>
       <code><![CDATA[countAttendees]]></code>
@@ -2414,9 +2402,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingBehaviourService.php">
-    <InvalidOperand>
-      <code><![CDATA[($participated / $totalRounds) * 100]]></code>
-    </InvalidOperand>
     <UnusedMethod>
       <code><![CDATA[accumulateRound]]></code>
       <code><![CDATA[accumulateVote]]></code>

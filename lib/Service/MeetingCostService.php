@@ -84,7 +84,7 @@ class MeetingCostService {
 		$seconds = max(0, $elapsedSeconds);
 		$attendees = max(0, $attendeeCount);
 		$rate = max(0.0, $hourlyRate);
-		$cost = ($seconds / 3600) * $attendees * $rate;
+		$cost = ((float)$seconds / 3600.0) * (float)$attendees * $rate;
 		return round($cost, 2);
 	}//end computeCost()
 
