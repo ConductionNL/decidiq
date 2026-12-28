@@ -62,6 +62,20 @@ class VotingBehaviourController extends Controller {
 	private const PARTICIPANT_REGISTER = 'decidiq';
 
 	/**
+	 * The body scope that holds its chair, vice-chair and secretary.
+	 *
+	 * @var string
+	 */
+	private const PRESIDING_SCOPE = 'signatory';
+
+	/**
+	 * Prefix of the per-body scope groups, as GovernanceScopeGuard::scopeGroupId() builds them.
+	 *
+	 * @var string
+	 */
+	private const SCOPE_GROUP_PREFIX = 'decidesk:body:';
+
+	/**
 	 * Constructor for VotingBehaviourController.
 	 *
 	 * @param IRequest $request The request object
@@ -86,7 +100,7 @@ class VotingBehaviourController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterSlugResolverInterface $slugResolver,
-		private readonly ?IL10N $l10n=null,
+		protected readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -96,7 +110,7 @@ class VotingBehaviourController extends Controller {
 	 * Get voting behaviour statistics for a participant.
 	 *
 	 * Requires authentication. Current user may only access own stats unless they
-	 * hold chair, secretary, or admin role.
+	 * are an admin or a chair or secretary of the governance body asked for.
 	 *
 	 * @param string $participantId The participant UUID
 	 * @param string $governanceBodyId The governance body UUID (required in query params)
@@ -167,7 +181,7 @@ class VotingBehaviourController extends Controller {
 			participantId: $participantId,
 			uid: $uid,
 			registerSlug: $slug
-		) || $this->groupManager->isAdmin($uid);
+		) || $this->isAdminOrPresiding(uid: $uid);
 
 		if ($canViewOther === false) {
 			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], self::STATUS_FORBIDDEN);
@@ -175,6 +189,30 @@ class VotingBehaviourController extends Controller {
 
 		return null;
 	}//end accessRefusal()
+
+	/**
+	 * Whether the caller is an admin, or the chair or secretary of the governance body in the request.
+	 *
+	 * The signatory scope holds the chair, vice-chair and secretary of the body.
+	 * A request that names no body never matches, so a caller who is not the
+	 * participant is refused until they name the body they preside over.
+	 *
+	 * @param string $uid The caller.
+	 *
+	 * @return bool
+	 */
+	private function isAdminOrPresiding(string $uid): bool {
+		if ($this->groupManager->isAdmin($uid) === true) {
+			return true;
+		}
+
+		$bodyId = (string) $this->request->getParam('governanceBodyId', '');
+		if ($bodyId === '') {
+			return false;
+		}
+
+		return $this->groupManager->isInGroup($uid, self::SCOPE_GROUP_PREFIX . $bodyId . ':' . self::PRESIDING_SCOPE) === true;
+	}//end isAdminOrPresiding()
 
 	/**
 	 * The refusal for a participant register that is not on this instance.
