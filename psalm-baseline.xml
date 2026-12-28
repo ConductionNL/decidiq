@@ -297,9 +297,6 @@
       <code><![CDATA[stickyNote]]></code>
       <code><![CDATA[withItemMeeting]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/AnnotationService.php">
     <UnusedMethod>
@@ -567,9 +564,6 @@
       <code><![CDATA[patch]]></code>
       <code><![CDATA[status]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ClosedAgendaItemNumbers.php">
     <UnusedMethod>
@@ -586,9 +580,6 @@
       <code><![CDATA[rowData]]></code>
       <code><![CDATA[scalarString]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ClosedPaperReads.php">
     <UnusedMethod>
@@ -755,9 +746,6 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/CurrentAgendaItemService.php">
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/DecisionAuthority.php">
     <UnusedMethod>
@@ -893,9 +881,6 @@
       <code><![CDATA[rows]]></code>
       <code><![CDATA[votingRounds]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/EIDASSignatureService.php">
     <PossiblyUnusedReturnValue>
@@ -1327,9 +1312,6 @@
       <code><![CDATA[firstRelation]]></code>
       <code><![CDATA[objectService]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/MinutesGenerationService.php">
     <UnusedMethod>
@@ -1487,9 +1469,6 @@
       <code><![CDATA[endMembership]]></code>
       <code><![CDATA[membershipData]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/OnboardingStepRules.php">
     <UnusedMethod>
@@ -1500,9 +1479,6 @@
     <UnusedMethod>
       <code><![CDATA[isOpen]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedMethod>
@@ -1656,9 +1632,6 @@
       <code><![CDATA[belongsToBody]]></code>
       <code><![CDATA[firstUuidInBody]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ParticipationLifecycleService.php">
     <UnusedMethod>
@@ -1765,9 +1738,6 @@
       <code><![CDATA[openSteps]]></code>
       <code><![CDATA[saveTo]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/PersonParticipantLookup.php">
     <UnusedMethod>
@@ -1775,9 +1745,6 @@
       <code><![CDATA[participantIdsWhere]]></code>
       <code><![CDATA[personIdWhere]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/PlannedAgendaReportRenderer.php">
     <UnusedMethod>
@@ -2498,9 +2465,6 @@
       <code><![CDATA[motionTitle]]></code>
       <code><![CDATA[preselectedOption]]></code>
     </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundRequest.php">
     <UnusedProperty>
@@ -2555,21 +2519,6 @@
     <UnusedProperty>
       <code><![CDATA[$preflight]]></code>
       <code><![CDATA[$votingGroups]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/VotingService.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string,mixed>]]></code>
-    </PossiblyUnusedReturnValue>
-    <UnusedMethod>
-      <code><![CDATA[closeRound]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$closer]]></code>
-      <code><![CDATA[$opener]]></code>
-      <code><![CDATA[$participants]]></code>
-      <code><![CDATA[$projection]]></code>
-      <code><![CDATA[$results]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/WatermarkCache.php">
