@@ -2491,17 +2491,6 @@
       <code><![CDATA[$templateService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/VotingRoundProjection.php">
-    <UnusedMethod>
-      <code><![CDATA[findObject]]></code>
-      <code><![CDATA[isPubliclyVisible]]></code>
-      <code><![CDATA[motionTitle]]></code>
-      <code><![CDATA[preselectedOption]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/VotingRoundRequest.php">
     <UnusedProperty>
       <code><![CDATA[$presetParticipantIds]]></code>
