@@ -32,8 +32,6 @@ The dashboard MUST use the `CnDashboardPage` component to render a configurable 
 @e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
 
 
-@e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
-
 
 @e2e annotate REQ-dashboard-layout-default-grid
 
