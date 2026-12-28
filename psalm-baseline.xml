@@ -243,6 +243,30 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Service/AgendaCsv.php">
+    <UnusedProperty>
+      <code><![CDATA[$cells]]></code>
+    </UnusedProperty>
+      <UnusedMethod>
+      <code><![CDATA[line]]></code>
+      <code><![CDATA[row]]></code>
+      <code><![CDATA[spokesperson]]></code>
+    </UnusedMethod>
+</file>
+  <file src="lib/Service/AgendaCsvExport.php">
+    <UnusedProperty>
+      <code><![CDATA[$container]]></code>
+      <code><![CDATA[$csv]]></code>
+      <code><![CDATA[$logger]]></code>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
+      <UnusedMethod>
+      <code><![CDATA[asArray]]></code>
+      <code><![CDATA[attachmentNames]]></code>
+      <code><![CDATA[itemsOf]]></code>
+      <code><![CDATA[papersOf]]></code>
+    </UnusedMethod>
+</file>
   <file src="lib/Service/AgendaService.php">
     <UnusedMethod>
       <code><![CDATA[adoptFormalities]]></code>
@@ -266,8 +290,10 @@
       <code><![CDATA[assertAmendmentIsNext]]></code>
       <code><![CDATA[assertAmendmentsDecided]]></code>
       <code><![CDATA[compareOrder]]></code>
+      <code><![CDATA[findAmendment]]></code>
       <code><![CDATA[firstUndecided]]></code>
       <code><![CDATA[orderRank]]></code>
+      <code><![CDATA[orderViolation]]></code>
       <code><![CDATA[orderedSiblings]]></code>
     </UnusedMethod>
     <UnusedProperty>
@@ -353,10 +379,12 @@
     <UnusedMethod>
       <code><![CDATA[assertCloseable]]></code>
       <code><![CDATA[closedDossier]]></code>
+      <code><![CDATA[existingDossier]]></code>
       <code><![CDATA[formingDossier]]></code>
       <code><![CDATA[gapList]]></code>
       <code><![CDATA[gathered]]></code>
       <code><![CDATA[linkMeeting]]></code>
+      <code><![CDATA[newDossier]]></code>
       <code><![CDATA[read]]></code>
       <code><![CDATA[requireAuthority]]></code>
       <code><![CDATA[write]]></code>
@@ -782,10 +810,18 @@
   <file src="lib/Service/DecisionLifecycleService.php">
     <UnusedMethod>
       <code><![CDATA[actionsFor]]></code>
+      <code><![CDATA[appendTransitionAudit]]></code>
+      <code><![CDATA[applyEnactEffects]]></code>
       <code><![CDATA[attemptTransition]]></code>
+      <code><![CDATA[auditPayload]]></code>
+      <code><![CDATA[commitTransition]]></code>
       <code><![CDATA[describeAction]]></code>
+      <code><![CDATA[domainAllows]]></code>
+      <code><![CDATA[inContext]]></code>
       <code><![CDATA[noTransitions]]></code>
+      <code><![CDATA[refused]]></code>
       <code><![CDATA[resolveChairRejection]]></code>
+      <code><![CDATA[resolveDomainRejection]]></code>
       <code><![CDATA[resolveEnactRejection]]></code>
       <code><![CDATA[resolvePolicyOverride]]></code>
       <code><![CDATA[resolvePostPairingRejection]]></code>
@@ -794,7 +830,9 @@
       <code><![CDATA[resolveStateGateRejection]]></code>
       <code><![CDATA[resolveTerminalCompletenessRejection]]></code>
       <code><![CDATA[transitionContext]]></code>
+      <code><![CDATA[transitionPatch]]></code>
       <code><![CDATA[transitionsOf]]></code>
+      <code><![CDATA[wrongStateRejection]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$appointments]]></code>
@@ -1326,6 +1364,8 @@
   <file src="lib/Service/MinutesService.php">
     <UnusedMethod>
       <code><![CDATA[approverUids]]></code>
+      <code><![CDATA[notifyApprovers]]></code>
+      <code><![CDATA[submittedMinutes]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$context]]></code>
@@ -1352,12 +1392,16 @@
       <code><![CDATA[amendmentsMatching]]></code>
       <code><![CDATA[assertOrderRequest]]></code>
       <code><![CDATA[decisionOfType]]></code>
+      <code><![CDATA[findDecisionData]]></code>
       <code><![CDATA[getLinkResolver]]></code>
       <code><![CDATA[getObjectService]]></code>
       <code><![CDATA[hasTextOverlap]]></code>
       <code><![CDATA[indexById]]></code>
+      <code><![CDATA[overlapsAnother]]></code>
       <code><![CDATA[saveOrderedAmendment]]></code>
       <code><![CDATA[significantWords]]></code>
+      <code><![CDATA[storeConflictNote]]></code>
+      <code><![CDATA[withConflictNote]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
@@ -1819,6 +1863,7 @@
       <code><![CDATA[assertBelowProxyCap]]></code>
       <code><![CDATA[delegateUserId]]></code>
       <code><![CDATA[eligibleDelegate]]></code>
+      <code><![CDATA[findRound]]></code>
       <code><![CDATA[heldProxies]]></code>
       <code><![CDATA[holdersOfProxyFrom]]></code>
       <code><![CDATA[isProxyFrom]]></code>
@@ -1827,6 +1872,9 @@
       <code><![CDATA[notifyDelegate]]></code>
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[proxyGrantorTo]]></code>
+      <code><![CDATA[proxyRecord]]></code>
+      <code><![CDATA[recordProxy]]></code>
+      <code><![CDATA[saveProxyNote]]></code>
       <code><![CDATA[siblingNotes]]></code>
       <code><![CDATA[tellHolders]]></code>
       <code><![CDATA[unopenedRound]]></code>
@@ -1915,8 +1963,12 @@
       <code><![CDATA[consultationIdOf]]></code>
       <code><![CDATA[incrementConsultationSubmissionCount]]></code>
       <code><![CDATA[isConsultationRelation]]></code>
+      <code><![CDATA[loadConsultation]]></code>
+      <code><![CDATA[reactionRecord]]></code>
       <code><![CDATA[resolveModerationStatus]]></code>
       <code><![CDATA[resolveSubmitterId]]></code>
+      <code><![CDATA[storeReaction]]></code>
+      <code><![CDATA[submitterIdOf]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$lifecycleService]]></code>
@@ -2015,10 +2067,13 @@
       <code><![CDATA[buildExport]]></code>
       <code><![CDATA[collect]]></code>
       <code><![CDATA[collectRows]]></code>
+      <code><![CDATA[emptyListing]]></code>
       <code><![CDATA[exportRecordFor]]></code>
+      <code><![CDATA[exportRows]]></code>
       <code><![CDATA[failure]]></code>
       <code><![CDATA[failureDownload]]></code>
       <code><![CDATA[generateFor]]></code>
+      <code><![CDATA[listingOf]]></code>
       <code><![CDATA[loadExport]]></code>
       <code><![CDATA[normalize]]></code>
       <code><![CDATA[persistExportRecord]]></code>
@@ -2487,7 +2542,9 @@
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[persistOutcome]]></code>
       <code><![CDATA[rankedCount]]></code>
+      <code><![CDATA[rankedSummary]]></code>
       <code><![CDATA[rankedTally]]></code>
+      <code><![CDATA[saveRankedRound]]></code>
       <code><![CDATA[storedTotals]]></code>
       <code><![CDATA[withOutcome]]></code>
     </UnusedMethod>
