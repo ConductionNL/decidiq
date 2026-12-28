@@ -231,18 +231,6 @@
       <code><![CDATA[$rules]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/AgendaAuthorizationGuard.php">
-    <UnusedMethod>
-      <code><![CDATA[mayRunMeeting]]></code>
-      <code><![CDATA[meetingOf]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$participantResolver]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/AgendaCsv.php">
     <UnusedProperty>
       <code><![CDATA[$cells]]></code>
