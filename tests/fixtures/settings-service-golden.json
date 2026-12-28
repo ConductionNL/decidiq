@@ -21,6 +21,7 @@
             "participation_anon_rate_limit": "",
             "convert_office_papers": "true",
             "motion_forwarding_requires_approval": "false",
+            "motion_forwarding_roles": "[\"chair\",\"secretary\"]",
             "accessibility_enforcement_mode": "warn",
             "accessibility_scan_on_upload": "true",
             "member_provisioning_groups": "",
@@ -175,6 +176,13 @@
             {
                 "getValueString": [
                     "decidiq",
+                    "motion_forwarding_roles",
+                    ""
+                ]
+            },
+            {
+                "getValueString": [
+                    "decidiq",
                     "accessibility_enforcement_mode",
                     ""
                 ]
@@ -247,6 +255,7 @@
             "participation_anon_rate_limit": "",
             "convert_office_papers": "false",
             "motion_forwarding_requires_approval": "false",
+            "motion_forwarding_roles": "[\"chair\",\"secretary\"]",
             "accessibility_enforcement_mode": "warn",
             "accessibility_scan_on_upload": "true",
             "member_provisioning_groups": "",
@@ -401,6 +410,13 @@
             {
                 "getValueString": [
                     "decidiq",
+                    "motion_forwarding_roles",
+                    ""
+                ]
+            },
+            {
+                "getValueString": [
+                    "decidiq",
                     "accessibility_enforcement_mode",
                     ""
                 ]
@@ -473,6 +489,7 @@
             "participation_anon_rate_limit": "",
             "convert_office_papers": "false",
             "motion_forwarding_requires_approval": "false",
+            "motion_forwarding_roles": "[\"chair\",\"secretary\"]",
             "accessibility_enforcement_mode": "warn",
             "accessibility_scan_on_upload": "true",
             "member_provisioning_groups": "",
@@ -627,6 +644,13 @@
             {
                 "getValueString": [
                     "decidiq",
+                    "motion_forwarding_roles",
+                    ""
+                ]
+            },
+            {
+                "getValueString": [
+                    "decidiq",
                     "accessibility_enforcement_mode",
                     ""
                 ]
@@ -702,6 +726,7 @@
             "participation_anon_rate_limit": "",
             "convert_office_papers": "true",
             "motion_forwarding_requires_approval": "false",
+            "motion_forwarding_roles": "[\"chair\",\"secretary\"]",
             "accessibility_enforcement_mode": "warn",
             "accessibility_scan_on_upload": "true",
             "member_provisioning_groups": "",
@@ -891,6 +916,13 @@
             {
                 "getValueString": [
                     "decidiq",
+                    "motion_forwarding_roles",
+                    ""
+                ]
+            },
+            {
+                "getValueString": [
+                    "decidiq",
                     "accessibility_enforcement_mode",
                     ""
                 ]
@@ -963,6 +995,7 @@
             "participation_anon_rate_limit": "",
             "convert_office_papers": "true",
             "motion_forwarding_requires_approval": "false",
+            "motion_forwarding_roles": "[\"chair\",\"secretary\"]",
             "accessibility_enforcement_mode": "warn",
             "accessibility_scan_on_upload": "true",
             "member_provisioning_groups": "",
@@ -1111,6 +1144,13 @@
                 "getValueString": [
                     "decidiq",
                     "motion_forwarding_requires_approval",
+                    ""
+                ]
+            },
+            {
+                "getValueString": [
+                    "decidiq",
+                    "motion_forwarding_roles",
                     ""
                 ]
             },

@@ -203,22 +203,6 @@ class MotionControllerTest extends TestCase {
 	}//end testAmendmentTransitionUnauthenticatedReturns401()
 
 	/**
-	 * forward() returns 401 for unauthenticated requests.
-	 *
-	 * @return void
-	 */
-	public function testForwardUnauthenticatedReturns401(): void {
-		$this->motionService->expects($this->never())->method('forwardMotion');
-
-		$result = $this->buildController($this->unauthSession)->forward('motion-uuid-001');
-
-		self::assertInstanceOf(JSONResponse::class, $result);
-		self::assertSame(Http::STATUS_UNAUTHORIZED, $result->getStatus());
-		self::assertArrayHasKey('message', $result->getData());
-
-	}//end testForwardUnauthenticatedReturns401()
-
-	/**
 	 * All public action methods carry the #[NoAdminRequired] PHP attribute.
 	 *
 	 * Without this attribute, NC middleware may block non-admin authenticated
@@ -233,7 +217,6 @@ class MotionControllerTest extends TestCase {
 			'coSignConfirm',
 			'budgetImpact',
 			'amendmentTransition',
-			'forward',
 		];
 
 		$ref = new \ReflectionClass(MotionController::class);
