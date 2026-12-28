@@ -96,10 +96,10 @@ describe('the confidentiality KPIs (REQ-EMB-006)', () => {
 			})
 			expect(w.content.route.name).toBe(register.id)
 			// DcDashboard does not draw these counters, so the default layout
-			// leaves them out; the widget stays declared so a reader can add it.
+			// keeps them hidden; a reader shows them in the Arrange page panel.
 			expect(
-				dashboard.config.layout.filter((l) => l.widgetId === w.id),
-			).toHaveLength(0)
+				dashboard.config.layout.filter((l) => l.widgetId === w.id).map((l) => l.hidden),
+			).toEqual([true])
 		}
 	})
 

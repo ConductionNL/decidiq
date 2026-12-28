@@ -77,9 +77,9 @@ describe('joining and leaving on the dashboard', () => {
 		}
 	})
 
-	it('leaves the default layout, which follows board DcDashboard', () => {
-		// The board has no joining-and-leaving counters: the widgets stay declared
-		// so a reader can add them, and the default layout does not place them.
+	it('keeps the widgets hidden in the default layout, which follows board DcDashboard', () => {
+		// The board has no joining-and-leaving counters: the default layout places
+		// them hidden, and a reader shows them in the Arrange page panel.
 		const placed = dashboard.config.layout.filter((cell) =>
 			[
 				'onboarding-open',
@@ -88,6 +88,8 @@ describe('joining and leaving on the dashboard', () => {
 			].includes(cell.widgetId),
 		)
 
-		expect(placed).toHaveLength(0)
+		expect(placed).toHaveLength(3)
+		expect(placed.every((cell) => cell.hidden === true)).toBe(true)
+		expect(dashboard.config.layoutPanel).toBe(true)
 	})
 })

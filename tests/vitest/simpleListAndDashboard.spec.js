@@ -167,10 +167,14 @@ describe('the dashboard in the simple structure', () => {
 				.map((item) => item.widgetId),
 		)
 		expect(counters.size).toBe(4)
+		// A card the full dashboard keeps hidden (shown from Arrange page) has no
+		// drawn order to keep, so only the drawn ones are compared.
 		const rest = before.layout
 			.filter(
 				(item) =>
-					!columns.has(item.widgetId) && !counters.has(item.widgetId),
+					item.hidden !== true &&
+					!columns.has(item.widgetId) &&
+					!counters.has(item.widgetId),
 			)
 			.sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
 		const bottom = Math.max(

@@ -176,11 +176,12 @@ describe('Put on agenda', () => {
 			dashboard.config.widgets.find((w) => w.id === 'incoming-documents')
 				?.type,
 		).toBe('custom')
-		// The board DcDashboard has no incoming-documents block: the widget stays
-		// declared for a reader to add, and the default layout leaves it out.
+		// The board DcDashboard has no incoming-documents block: the default
+		// layout keeps it hidden, and a reader shows it in the Arrange page panel.
+		expect(dashboard.config.layoutPanel).toBe(true)
 		expect(
-			dashboard.config.layout.some((l) => l.widgetId === 'incoming-documents'),
-		).toBe(false)
+			dashboard.config.layout.filter((l) => l.widgetId === 'incoming-documents').map((l) => l.hidden),
+		).toEqual([true])
 		expect(source('src/registry.js')).toContain(
 			'IncomingDocumentsWidget: widget(IncomingDocumentsWidget',
 		)

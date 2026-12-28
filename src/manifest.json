@@ -621,8 +621,116 @@
 						"gridHeight": 2,
 						"showTitle": false,
 						"dateChip": false
+					},
+					{
+						"id": "11",
+						"widgetId": "governance-health",
+						"gridX": 0,
+						"gridY": 18,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"showTitle": true,
+						"hidden": true
+					},
+					{
+						"id": "13",
+						"widgetId": "incoming-documents",
+						"gridX": 0,
+						"gridY": 22,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"showTitle": true,
+						"hidden": true
+					},
+					{
+						"id": "urgency-kpi",
+						"widgetId": "awaiting-ratification-kpi",
+						"gridX": 0,
+						"gridY": 28,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false,
+						"dateChip": false,
+						"hidden": true
+					},
+					{
+						"id": "18",
+						"widgetId": "onboarding-open",
+						"gridX": 0,
+						"gridY": 32,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false,
+						"dateChip": false,
+						"hidden": true
+					},
+					{
+						"id": "19",
+						"widgetId": "offboarding-open",
+						"gridX": 3,
+						"gridY": 32,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false,
+						"dateChip": false,
+						"hidden": true
+					},
+					{
+						"id": "20",
+						"widgetId": "member-pathways-by-status",
+						"gridX": 6,
+						"gridY": 32,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"hidden": true
+					},
+					{
+						"id": "21",
+						"widgetId": "confidentiality-in-force",
+						"gridX": 0,
+						"gridY": 30,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false,
+						"dateChip": false,
+						"hidden": true
+					},
+					{
+						"id": "22",
+						"widgetId": "confidentiality-awaiting-ratification",
+						"gridX": 3,
+						"gridY": 30,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false,
+						"dateChip": false,
+						"hidden": true
+					},
+					{
+						"id": "23",
+						"widgetId": "confidentiality-ratification-overdue",
+						"gridX": 6,
+						"gridY": 30,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false,
+						"dateChip": false,
+						"hidden": true
+					},
+					{
+						"id": "24",
+						"widgetId": "confidentiality-lifted-awaiting-publication",
+						"gridX": 9,
+						"gridY": 30,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false,
+						"dateChip": false,
+						"hidden": true
 					}
 				],
+				"layoutPanel": true,
 				"headerMeta": "{today}",
 				"documentationUrl": "https://decidiq.conduction.nl"
 			},
