@@ -608,8 +608,8 @@ export default {
 	border-radius: 10px;
 	/* The board's light success ground (DqCaseDecisions), the theme's
 	   green-light token as the success badge reads it. */
-	background: var(--nl-color-green-light, #e7f3ea);
-	color: var(--nl-color-green-text, var(--color-success-text, #1e6b2a));
+	background: var(--nl-color-green-light, var(--color-background-hover));
+	color: var(--nl-color-green-text, var(--color-success-text));
 	font-size: 13px;
 }
 
