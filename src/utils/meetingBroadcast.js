@@ -9,7 +9,7 @@
  * (lib/Settings/register.d/120-meeting-broadcast.json), so a button offered
  * here is always a move OpenRegister accepts.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
  */
 import { generateUrl } from '@nextcloud/router'
 
@@ -36,7 +36,7 @@ const PATHS = {
  *
  * @param {string} meetingId The meeting.
  * @return {string} The URL.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
  */
 export function statusUrl(meetingId) {
 	return generateUrl(`/apps/decidiq/api/meetings/${meetingId}/broadcast`)
@@ -47,7 +47,7 @@ export function statusUrl(meetingId) {
  *
  * @param {string} meetingId The meeting.
  * @return {string} The URL.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
  */
 export function testUrl(meetingId) {
 	return generateUrl(`/apps/decidiq/api/meetings/${meetingId}/broadcast/test`)
@@ -59,7 +59,7 @@ export function testUrl(meetingId) {
  * @param {string} broadcastId The broadcast.
  * @param {string} action testResult, start, pause, resume or stop.
  * @return {string} The URL.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
  */
 export function actionUrl(broadcastId, action) {
 	return generateUrl(
@@ -73,7 +73,7 @@ export function actionUrl(broadcastId, action) {
  * @param {object|null} broadcast The meeting's broadcast, or null.
  * @param {boolean} connected Whether a streaming service is connected.
  * @return {Array<string>} The actions.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
  */
 export function actionsFor(broadcast, connected) {
 	if (!connected) return []
@@ -85,7 +85,7 @@ export function actionsFor(broadcast, connected) {
  *
  * @param {object|null} broadcast The broadcast.
  * @return {{ok: boolean, note: string, by: string, at: string}|null} The result.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
  */
 export function testResultOf(broadcast) {
 	if (!broadcast?.testResult) return null
@@ -102,7 +102,7 @@ export function testResultOf(broadcast) {
  *
  * @param {object|null} broadcast The broadcast.
  * @return {string} requested, unavailable or an empty string.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
  */
 export function captionsNotice(broadcast) {
 	if (!['live', 'paused'].includes(broadcast?.lifecycle)) return ''
@@ -114,7 +114,7 @@ export function captionsNotice(broadcast) {
  *
  * @param {string} broadcastId The broadcast.
  * @return {string} The URL.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
  */
 export function subtitlesUrl(broadcastId) {
 	return generateUrl(
@@ -128,7 +128,7 @@ export function subtitlesUrl(broadcastId) {
  * @param {string} broadcastId The broadcast.
  * @param {string} language The track's language code.
  * @return {string} The URL.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
  */
 export function releaseUrl(broadcastId, language) {
 	return generateUrl(
@@ -141,7 +141,7 @@ export function releaseUrl(broadcastId, language) {
  *
  * @param {object|null} broadcast The broadcast.
  * @return {string[]} The subtitle actions.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
  */
 export function subtitleActions(broadcast) {
 	return broadcast?.lifecycle === 'ended'
@@ -154,7 +154,7 @@ export function subtitleActions(broadcast) {
  *
  * @param {object|null} broadcast The broadcast.
  * @return {Array<{language: string, url: string, by: string, at: string}>} The tracks.
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
  */
 export function captionTracksOf(broadcast) {
 	return (broadcast?.captionTracks || [])

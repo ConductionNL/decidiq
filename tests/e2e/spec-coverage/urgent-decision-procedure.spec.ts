@@ -4,13 +4,13 @@
  *
  * Gate-19 e2e coverage — urgent-decision-procedure spec
  *
- * @e2e openspec/changes/ux-debt-rendering/specs/index-page-rendering-quality/spec.md#requirement-req-005-quick-filter-chipdropdown-labels-render-intact
+ * @e2e openspec/changes/archive/2026-08-19-ux-debt-rendering/specs/index-page-rendering-quality/spec.md#requirement-req-005-quick-filter-chipdropdown-labels-render-intact
  */
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 
-// @e2e openspec/changes/ux-debt-rendering/specs/index-page-rendering-quality/spec.md#requirement-req-005-quick-filter-chipdropdown-labels-render-intact
+// @e2e openspec/changes/archive/2026-08-19-ux-debt-rendering/specs/index-page-rendering-quality/spec.md#requirement-req-005-quick-filter-chipdropdown-labels-render-intact
 //
 // Regression guard, not a fix — see design.md Decision 5. The "All urgent"
 // symptom reported by the live audit ("All u rgent", split mid-word) did not

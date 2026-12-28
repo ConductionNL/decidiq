@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use OCP\IUserSession;
 /**
  * Marks checklist steps for the body's secretariat.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
 class OnboardingController extends Controller {
 	use TranslatesText;
@@ -66,7 +66,7 @@ class OnboardingController extends Controller {
 	 * @param OnboardingChecklistService    $checklist    Marks the step.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function __construct(
 		IRequest $request,
@@ -88,7 +88,7 @@ class OnboardingController extends Controller {
 	 *
 	 * @return JSONResponse The record as saved, or the refusal.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	#[NoAdminRequired]
 	public function updateStep(string $kind, string $id, int $index): JSONResponse {

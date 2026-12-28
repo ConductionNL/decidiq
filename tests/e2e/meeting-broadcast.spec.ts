@@ -14,7 +14,7 @@
  * service skip with a named reason on an instance without one linked to the
  * integriq connection `streaming`, and the reverse.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md
  */
 
 import { expect, test } from '@playwright/test'

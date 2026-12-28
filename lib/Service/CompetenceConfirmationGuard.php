@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCP\IGroupManager;
 /**
  * The competence write rules.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  */
 class CompetenceConfirmationGuard {
 	/**
@@ -44,7 +44,7 @@ class CompetenceConfirmationGuard {
 	 * @param GovernanceScopeGuard $scopeGuard   The per-body scope groups
 	 * @param IGroupManager        $groupManager Nextcloud groups (administrators)
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function __construct(
 		private readonly GovernanceScopeGuard $scopeGuard,
@@ -63,7 +63,7 @@ class CompetenceConfirmationGuard {
 	 *
 	 * @throws AccessDeniedException When the caller may not
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
 	public function requireBodyManager(string $userId, string $bodyId): void {
 		if ($this->isAdmin(userId: $userId) === true || $this->isSignatory(userId: $userId, bodyId: $bodyId) === true) {
@@ -86,7 +86,7 @@ class CompetenceConfirmationGuard {
 	 *
 	 * @throws AccessDeniedException When the caller may not
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function requireRecorder(string $userId, string $bodyId, string $holderUser): void {
 		if ($holderUser !== '' && $holderUser === $userId) {
@@ -109,7 +109,7 @@ class CompetenceConfirmationGuard {
 	 *
 	 * @throws AccessDeniedException When the caller may not
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function requireConfirmer(string $userId, string $bodyId, string $holderUser): void {
 		if ($holderUser !== '' && $holderUser === $userId) {
@@ -129,7 +129,7 @@ class CompetenceConfirmationGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function isSignatory(string $userId, string $bodyId): bool {
 		return $this->scopeGuard->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: GovernanceScopeGuard::SCOPE_SIGNATORY);
@@ -142,7 +142,7 @@ class CompetenceConfirmationGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
 	private function isAdmin(string $userId): bool {
 		return $userId !== '' && $this->groupManager->isAdmin($userId) === true;

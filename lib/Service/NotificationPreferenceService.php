@@ -156,7 +156,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @return mixed The findAll() result
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.1
 	 */
 	private function queryPreferenceRows(string $personId): mixed {
 		$objectService = $this->getObjectService();
@@ -183,7 +183,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.1
 	 */
 	private function firstPreferenceRow(mixed $results): ?array {
 		foreach ($results as $entity) {
@@ -206,7 +206,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.1
 	 */
 	private function isObjectEntity(mixed $entity): bool {
 		return is_object($entity) === true && method_exists($entity, 'getObject') === true;

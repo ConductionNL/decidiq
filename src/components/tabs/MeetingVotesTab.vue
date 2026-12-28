@@ -90,7 +90,7 @@ function roundTally(round) {
  *
  * @param {object} round The voting round
  * @return {{votesFor: number, votesAgainst: number, votesAbstain: number}} The counts.
- * @spec openspec/changes/refactor-decidesk-ia-alignment/specs.md#scenario-listing-voting-rounds-for-the-meeting
+ * @spec openspec/changes/archive/2026-06-10-refactor-decidesk-ia-alignment/specs.md#scenario-listing-voting-rounds-for-the-meeting
  */
 function voteCounts(round) {
 	return {

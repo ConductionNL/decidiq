@@ -18,8 +18,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,8 +43,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Tests the deny-list, eligibility matrix per type, the flow-owned guard, and
  * the structural schema/file deny-list helpers.
  *
- * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  */
 class PublicationEligibilityServiceTest extends TestCase {
 
@@ -253,7 +253,7 @@ class PublicationEligibilityServiceTest extends TestCase {
 	/**
 	 * Test that the Transcript schema is structurally denied.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -267,7 +267,7 @@ class PublicationEligibilityServiceTest extends TestCase {
 	/**
 	 * Test that recording/transcript files are denied.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -283,7 +283,7 @@ class PublicationEligibilityServiceTest extends TestCase {
 	/**
 	 * Test that assertPublishable throws on a denied schema.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -298,7 +298,7 @@ class PublicationEligibilityServiceTest extends TestCase {
 	/**
 	 * Test that assertPublishable throws on a recording file.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -312,7 +312,7 @@ class PublicationEligibilityServiceTest extends TestCase {
 	/**
 	 * Test that a non-denied schema + file is allowed (no exception).
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */

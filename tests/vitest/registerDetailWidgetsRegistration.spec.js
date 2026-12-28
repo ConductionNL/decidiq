@@ -6,7 +6,7 @@
  * (src/components/widgets/registerDetailWidgets.js): which widget keys are
  * registered and that the timeline and header widgets draw their own title.
  *
- * @spec openspec/changes/register-detail-optimisation/tasks.md
+ * @spec openspec/changes/archive/2026-08-19-register-detail-optimisation/tasks.md
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

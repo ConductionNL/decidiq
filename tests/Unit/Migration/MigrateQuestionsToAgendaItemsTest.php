@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The copy from the three question schemas onto `agenda-item`.
  *
- * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md
+ * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md
  */
 class MigrateQuestionsToAgendaItemsTest extends TestCase {
 
@@ -68,7 +68,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	public function testAnOralQuestionBecomesATypedAgendaItem(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -170,7 +170,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -194,7 +194,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	public function testADuplicateIdentifierInOneRunIsCopiedOnce(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -221,7 +221,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	public function testOneBodyGetsOneTypePerKind(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -250,7 +250,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	public function testARowWithNoIdentifierIsSkipped(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -276,7 +276,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	public function testAnUntitledRowSavesWithoutAWarning(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -317,7 +317,7 @@ class MigrateQuestionsToAgendaItemsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-the-question-hour-configuration-moves-onto-the-type
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-the-question-hour-configuration-moves-onto-the-type
 	 */
 	public function testTheQuestionHourConfigurationMovesOntoTheTypes(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

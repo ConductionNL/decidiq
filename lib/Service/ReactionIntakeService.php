@@ -132,54 +132,86 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {
 		$body = $this->validBody(body: $body);
 
-		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, options: (new RegisterOptions())->find(schema: 'public-consultation'));
-		if ($entity === null) {
-			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
-		}
-
-		$consultation = $entity->jsonSerialize();
+		$consultation = $this->loadConsultation(consultationId: $consultationId);
 
 		// Server-side window guard (open + future deadline), independent of stored status.
 		$this->lifecycleService->assertConsultationAcceptsSubmissions(consultation: $consultation);
 
 		$isAnonymous = $this->anonymousAllowedOrRefused(consultation: $consultation, ncUid: $ncUid);
 
-		$policy = (string)($consultation['moderationPolicy'] ?? 'pre-moderation');
-
-		$submitterId = $this->resolveSubmitterId(
-			consultationId: $consultationId,
-			ncUid: $ncUid,
-			isAnonymous: $isAnonymous,
-			clientSeed: $clientSeed
+		return $this->storeReaction(
+			reaction: $this->reactionRecord(
+				consultationId: $consultationId,
+				body: $body,
+				consultation: $consultation,
+				submitter: ['ncUid' => $ncUid, 'isAnonymous' => $isAnonymous, 'clientSeed' => $clientSeed]
+			)
 		);
-		$moderationStatus = $this->resolveModerationStatus(isAnonymous: $isAnonymous, policy: $policy);
+	}//end submitReaction()
 
-		$reaction = [
+	/**
+	 * The reaction record: its body, who sent it and the moderation status that follows from the policy.
+	 *
+	 * @param string               $consultationId The consultation UUID
+	 * @param string               $body         The validated body
+	 * @param array<string, mixed> $consultation The consultation reacted to
+	 * @param array{ncUid: string|null, isAnonymous: bool, clientSeed: string|null} $submitter The sender
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function reactionRecord(string $consultationId, string $body, array $consultation, array $submitter): array {
+		$policy         = (string)($consultation['moderationPolicy'] ?? 'pre-moderation');
+
+		return [
 			'body' => $body,
-			'moderationStatus' => $moderationStatus,
-			'submitterId' => $submitterId,
+			'moderationStatus' => $this->resolveModerationStatus(isAnonymous: $submitter['isAnonymous'], policy: $policy),
+			'submitterId' => $this->submitterIdOf(consultationId: $consultationId, submitter: $submitter),
 			'submittedAt' => date(DATE_ATOM),
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
 			],
 		];
+	}//end reactionRecord()
 
-		// The checks above are the intake's guard (open window, anonymous gate,
-		// pending moderation), so the reaction is stored past OpenRegister's
-		// per-user create rule: ConsultationReaction grants citizens no create on
-		// the object API (a direct POST there would skip moderation), and without
-		// this every citizen and anonymous reaction failed with 409.
-		$saved = $objectService->saveObject(
+	/**
+	 * The consultation as an array, refused when it does not exist.
+	 *
+	 * @param string $consultationId UUID of the consultation
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the consultation was not found
+	 */
+	private function loadConsultation(string $consultationId): array {
+		$entity = $this->objectService()->find(id: $consultationId, options: (new RegisterOptions())->find(schema: 'public-consultation'));
+		if ($entity === null) {
+			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
+		}
+
+		return $entity->jsonSerialize();
+	}//end loadConsultation()
+
+	/**
+	 * Store the reaction past OpenRegister's per-user create rule.
+	 *
+	 * The intake's checks (open window, anonymous gate, pending moderation) are
+	 * the guard: ConsultationReaction grants citizens no create on the object API
+	 * (a direct POST there would skip moderation), and without this every citizen
+	 * and anonymous reaction failed with 409.
+	 *
+	 * @param array<string, mixed> $reaction The reaction record
+	 *
+	 * @return array<string, mixed> The saved reaction
+	 */
+	private function storeReaction(array $reaction): array {
+		$saved = $this->objectService()->saveObject(
 			object: $reaction,
 			options: (new RegisterOptions())->save(schema: 'consultation-reaction'),
 			_rbac: false,
 			_multitenancy: false
 		);
-		$result = $this->normaliseSaved(saved: $saved, fallback: $reaction);
-
-		return $result;
-	}//end submitReaction()
+		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
+	}//end storeReaction()
 
 	/**
 	 * Import one response of the consultation's intake form as a reaction.
@@ -515,6 +547,25 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
 	}//end rejectReaction()
+
+	/**
+	 * The submitter id recorded on a reaction, from the sender as reactionRecord() receives it.
+	 *
+	 * @param string                                                                 $consultationId The consultation UUID.
+	 * @param array{ncUid: string|null, isAnonymous: bool, clientSeed: string|null} $submitter      The sender.
+	 *
+	 * @return string|null The submitter id to persist.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function submitterIdOf(string $consultationId, array $submitter): ?string {
+		return $this->resolveSubmitterId(
+			consultationId: $consultationId,
+			ncUid: $submitter['ncUid'],
+			isAnonymous: $submitter['isAnonymous'],
+			clientSeed: $submitter['clientSeed']
+		);
+	}//end submitterIdOf()
 
 	/**
 	 * Resolve the submitter id recorded on a reaction.

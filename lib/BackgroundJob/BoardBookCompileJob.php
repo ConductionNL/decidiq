@@ -81,11 +81,7 @@ class BoardBookCompileJob extends QueuedJob {
 		$uid = (string)($argument['uid'] ?? '');
 		$user = $this->users->get($uid);
 		if ($meetingId === '' || $user === null) {
-			$this->logger->warning('Decidiq: meeting pack job without a meeting or a known user', ['meetingId' => $meetingId]);
-			if ($meetingId !== '') {
-				$this->state->set(meetingId: $meetingId, state: 'failed', outcome: ['message' => 'The user who asked for the pack no longer exists.']);
-			}
-
+			$this->recordUnusableRequest(meetingId: $meetingId);
 			return;
 		}
 
@@ -99,11 +95,35 @@ class BoardBookCompileJob extends QueuedJob {
 			return;
 		}
 
-		$state = 'failed';
+		$this->state->set(meetingId: $meetingId, state: $this->stateOf(outcome: $outcome), outcome: $outcome);
+	}//end run()
+
+	/**
+	 * Log a job that names no meeting or no known user, and fail the pack when it names a meeting.
+	 *
+	 * @param string $meetingId The meeting the job names, empty when it names none.
+	 *
+	 * @return void
+	 */
+	private function recordUnusableRequest(string $meetingId): void {
+		$this->logger->warning('Decidiq: meeting pack job without a meeting or a known user', ['meetingId' => $meetingId]);
+		if ($meetingId !== '') {
+			$this->state->set(meetingId: $meetingId, state: 'failed', outcome: ['message' => 'The user who asked for the pack no longer exists.']);
+		}
+	}//end recordUnusableRequest()
+
+	/**
+	 * The pack state a compile outcome stands for.
+	 *
+	 * @param array<string, mixed> $outcome The compile outcome.
+	 *
+	 * @return string `done` for a successful compile, else `failed`.
+	 */
+	private function stateOf(array $outcome): string {
 		if (($outcome['success'] ?? false) === true) {
-			$state = 'done';
+			return 'done';
 		}
 
-		$this->state->set(meetingId: $meetingId, state: $state, outcome: $outcome);
-	}//end run()
+		return 'failed';
+	}//end stateOf()
 }//end class

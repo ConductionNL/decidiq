@@ -9,7 +9,7 @@
  *   - every number is a plain-equality filter on a field the schema has;
  *   - a number and the list it opens ask the same question.
  *
- * @spec openspec/changes/simple-list-and-dashboard/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-list-and-dashboard/specs/dashboard/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+ * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -64,7 +64,7 @@ use ReflectionMethod;
  *            real signatures rather than by a happy-path call, because the
  *            absence of a parameter cannot be observed by exercising one.
  *
- * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+ * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
  */
 class ParticipationCitizenActionAuthorizationTest extends TestCase {
 
@@ -153,7 +153,7 @@ class ParticipationCitizenActionAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function testSubmitReactionAllowedForAnyAuthenticatedUserAndRecordsTheSessionUid(): void {
 		$this->staffGuard->method('currentUid')->willReturn('alice');
@@ -186,7 +186,7 @@ class ParticipationCitizenActionAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function testSubmitReactionRefusedWithoutASession(): void {
 		$this->staffGuard->method('currentUid')->willReturn(null);
@@ -203,7 +203,7 @@ class ParticipationCitizenActionAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function testSubmitProposalAllowedForAnyAuthenticatedUserAndRecordsTheSessionUid(): void {
 		$this->staffGuard->method('currentUid')->willReturn('bob');
@@ -243,7 +243,7 @@ class ParticipationCitizenActionAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function testSubmitProposalRefusedWithoutASession(): void {
 		$this->staffGuard->method('currentUid')->willReturn(null);
@@ -260,7 +260,7 @@ class ParticipationCitizenActionAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function testCastAdvisoryVoteAllowedForAnyAuthenticatedUserAndRecordsTheSessionUid(): void {
 		$this->staffGuard->method('currentUid')->willReturn('carol');
@@ -293,7 +293,7 @@ class ParticipationCitizenActionAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function testCastAdvisoryVoteRefusedWithoutASession(): void {
 		$this->staffGuard->method('currentUid')->willReturn(null);
@@ -315,7 +315,7 @@ class ParticipationCitizenActionAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function testNoIntakeEndpointAcceptsAnActorIdentityParameter(): void {
 		$routed = [

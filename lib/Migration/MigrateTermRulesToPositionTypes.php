@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Copies term rules onto the positions they are rules about.
  *
- * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md
+ * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md
  */
 class MigrateTermRulesToPositionTypes extends SystemRepairStep {
 	use ReadsLegacyRows;
@@ -102,7 +102,7 @@ class MigrateTermRulesToPositionTypes extends SystemRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
 	 */
 	#[Override]
 	protected function migrateAll(object $objectService, IOutput $output): void {

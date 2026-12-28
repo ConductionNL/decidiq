@@ -87,7 +87,7 @@ class ProcessTemplateStore {
 		);
 
 		$out = [];
-		foreach ((array)$rows as $row) {
+		foreach ($rows as $row) {
 			$out[] = $this->toArray(row: $row);
 		}
 
@@ -217,7 +217,7 @@ class ProcessTemplateStore {
 			]
 		);
 
-		foreach ((array)$rows as $row) {
+		foreach ($rows as $row) {
 			return $this->toArray(row: $row);
 		}
 

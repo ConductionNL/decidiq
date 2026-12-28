@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/tasks.md
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/tasks.md
  */
 
 declare(strict_types=1);

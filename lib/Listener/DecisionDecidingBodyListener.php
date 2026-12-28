@@ -161,7 +161,7 @@ class DecisionDecidingBodyListener implements IEventListener {
 			return null;
 		}
 
-		return self::referenceId(value: (((array)$meeting->getObject())['governanceBody'] ?? null));
+		return self::referenceId(value: (($meeting->getObject())['governanceBody'] ?? null));
 	}//end meetingBody()
 
 	/**

@@ -12,7 +12,7 @@
  * 23:00) with the sessions Commissie Ruimte, Commissie Bestuur and Commissie
  * Samenleving. Runs as the administrator.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md
  */
 
 import { expect, test } from '@playwright/test'

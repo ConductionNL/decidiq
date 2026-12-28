@@ -339,7 +339,7 @@ class EngagementService implements EngagementServiceInterface {
 		$questions = $this->countOf(record: $record, key: 'questionsRaised');
 		$topics = $this->countOf(record: $record, key: 'topicsSuggested');
 
-		$score = (int)min(100, ($speakingMinutes * 2) + ($speeches * 5) + ($questions * 4) + ($topics * 6));
+		$score = (int)min(100, ((float)$speakingMinutes * 2.0) + ((float)$speeches * 5.0) + ((float)$questions * 4.0) + ((float)$topics * 6.0));
 		return max(0, $score);
 	}//end calculateScore()
 

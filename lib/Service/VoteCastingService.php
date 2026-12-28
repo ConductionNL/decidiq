@@ -64,7 +64,7 @@ class VoteCastingService {
 	 * @param IL10N|null $l10n Translates the guards' refusals
 	 *
 	 * @return void
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	public function __construct(
 		LoggerInterface $logger,
@@ -107,7 +107,7 @@ class VoteCastingService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	public function castVote(VoteCast $cast, ?string $callerUid = null): array {
 		$round = $this->parts->guard->loadOpenRound(votingRoundId: $cast->votingRoundId);
@@ -120,6 +120,21 @@ class VoteCastingService {
 			isSecret: (bool)($round['isSecret'] ?? false)
 		);
 
+		$this->assertMayCast(round: $round, cast: $cast, callerUid: $callerUid);
+
+		return $this->persistVote(round: $round, cast: $cast);
+	}//end castVote()
+
+	/**
+	 * Refuse a ballot the caster may not cast: not a member, no seat, recused, or a proxy without a grant.
+	 *
+	 * @param array<string, mixed> $round     The open voting round.
+	 * @param VoteCast             $cast      The ballot.
+	 * @param string|null          $callerUid The signed-in user, for the proxy grant check.
+	 *
+	 * @return void
+	 */
+	private function assertMayCast(array $round, VoteCast $cast, ?string $callerUid): void {
 		$this->parts->guard->assertMeetingMembership(round: $round, participantId: $cast->participantId);
 		$this->parts->seats->assertHoldsSeat(round: $round, participantId: $cast->participantId);
 
@@ -127,20 +142,38 @@ class VoteCastingService {
 		// otherwise; a member recused on the matter does not vote (bod-10).
 		$this->recusal->assertNotRecused(round: $round, participantId: $cast->ballotOwner());
 
-		if ($cast->isDelegated() === true) {
-			$this->parts->guard->assertGrant(
-				round: $round,
-				participantId: $cast->participantId,
-				delegatorId: (string)$cast->delegatorId(),
-				callerUid: $callerUid
-			);
-			$this->parts->guard->assertNotAlreadyRegistered(
-				votingRoundId: $cast->votingRoundId,
-				delegatorId: (string)$cast->delegatorId(),
-				isSecret: $cast->isSecret()
-			);
+		$this->assertProxyGrant(round: $round, cast: $cast, callerUid: $callerUid);
+	}//end assertMayCast()
+
+	/**
+	 * For a proxy ballot: the delegator granted the caster the vote and has not voted already.
+	 *
+	 * @param array<string, mixed> $round     The open voting round.
+	 * @param VoteCast             $cast      The ballot.
+	 * @param string|null          $callerUid The signed-in user.
+	 *
+	 * @return void
+	 */
+	private function assertProxyGrant(array $round, VoteCast $cast, ?string $callerUid): void {
+		if ($cast->isDelegated() === false) {
+			return;
 		}
 
+		$delegatorId = (string)$cast->delegatorId();
+		$guard       = $this->parts->guard;
+		$guard->assertGrant(round: $round, participantId: $cast->participantId, delegatorId: $delegatorId, callerUid: $callerUid);
+		$guard->assertNotAlreadyRegistered(votingRoundId: $cast->votingRoundId, delegatorId: $delegatorId, isSecret: $cast->isSecret());
+	}//end assertProxyGrant()
+
+	/**
+	 * Build the vote record and save it.
+	 *
+	 * @param array<string, mixed> $round The open voting round.
+	 * @param VoteCast             $cast  The ballot, already fitted to the round.
+	 *
+	 * @return array<string, mixed> The saved vote
+	 */
+	private function persistVote(array $round, VoteCast $cast): array {
 		$vote = $this->parts->ballots->buildVote(
 			cast: $cast,
 			existingVote: $this->existingOwnVote(cast: $cast),
@@ -154,7 +187,7 @@ class VoteCastingService {
 
 		// The saveObject() call returns an ObjectEntity; normalise to satisfy the `: array` return type.
 		return $this->normaliseSaved(saved: $saved, fallback: $vote);
-	}//end castVote()
+	}//end persistVote()
 
 	/**
 	 * The ballot this cast overwrites, when there is one.

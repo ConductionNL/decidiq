@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  * folding it into the generic 422 makes an anti-SSRF failure look like a typo
  * in the request body.
  *
- * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+ * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
  */
 class IntegrationControllerTest extends TestCase {
 
@@ -281,7 +281,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testGetOutcomeWithoutSessionIs401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -300,7 +300,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testGetOutcomeReturnsEnvelope(): void {
 		$this->signIn();
@@ -345,7 +345,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testGetOutcomeUnknownDecisionIs404(): void {
 		$this->signIn();
@@ -364,7 +364,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testGetOutcomeServiceFailureIs500WithoutLeakingDetail(): void {
 		$this->signIn();
@@ -383,7 +383,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testSubscribeWithoutSessionIs401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -401,7 +401,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testSubscribeWithoutCallbackUrlIs400(): void {
 		$this->signIn();
@@ -421,7 +421,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testSubscribeReturns201WithSubscriptionId(): void {
 		$this->signIn(uid: 'pipelinq');
@@ -450,7 +450,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testSubscribeRejectsUnregisteredCallbackWith403(): void {
 		$this->signIn();
@@ -476,7 +476,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testSubscribeUnknownDecisionIs404(): void {
 		$this->signIn();
@@ -499,7 +499,7 @@ class IntegrationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	public function testSubscribeOtherRejectionIs422(): void {
 		$this->signIn();
