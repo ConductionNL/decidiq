@@ -1228,12 +1228,6 @@
       <code><![CDATA[$meetingCostService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MeetingRoleGate.php">
-    <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$participantResolver]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/MeetingRuleSource.php">
     <UnusedMethod>
       <code><![CDATA[findBody]]></code>

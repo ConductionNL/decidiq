@@ -40,6 +40,8 @@ use Override;
  * Resolves the chair/secretary authorization decision for a meeting.
  *
  * @spec openspec/specs/resolution-minutes/spec.md
+ *
+ * @psalm-api Bound to MeetingRoleGateInterface in ContractBindings and built by the container, which psalm cannot see.
  */
 class MeetingRoleGate implements MeetingRoleGateInterface {
 
