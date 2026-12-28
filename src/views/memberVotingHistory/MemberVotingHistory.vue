@@ -13,26 +13,63 @@
 	<div class="decidiq-voting-history" data-testid="member-voting-history">
 		<h2>{{ t('decidiq', 'Voting history') }}</h2>
 
-		<CnNoteCard v-if="!bodyId" type="warning" :title="t('decidiq', 'No governance body chosen')">
-			{{ t('decidiq', 'Open the voting history from a governance body to see how a member voted there.') }}
+		<CnNoteCard
+			v-if="!bodyId"
+			type="warning"
+			:title="t('decidiq', 'No governance body chosen')">
+			{{
+				t(
+					'decidiq',
+					'Open the voting history from a governance body to see how a member voted there.',
+				)
+			}}
 		</CnNoteCard>
 
-		<CnNoteCard v-else-if="error" type="error" :title="t('decidiq', 'Could not load the voting history')">
+		<CnNoteCard
+			v-else-if="error"
+			type="error"
+			:title="t('decidiq', 'Could not load the voting history')">
 			{{ error }}
 		</CnNoteCard>
 
 		<template v-else>
-			<ul v-if="stats" class="decidiq-voting-history__stats" data-testid="voting-history-stats">
-				<li>{{ t('decidiq', 'Participation') }}: <strong>{{ participation }}</strong></li>
-				<li>{{ t('decidiq', 'For') }}: <strong>{{ stats.votesFor }}</strong></li>
-				<li>{{ t('decidiq', 'Against') }}: <strong>{{ stats.votesAgainst }}</strong></li>
-				<li>{{ t('decidiq', 'Abstain') }}: <strong>{{ stats.votesAbstain }}</strong></li>
-				<li>{{ t('decidiq', 'Proxies given') }}: <strong>{{ stats.proxiesGiven }}</strong></li>
-				<li>{{ t('decidiq', 'Proxies received') }}: <strong>{{ stats.proxiesReceived }}</strong></li>
+			<ul
+				v-if="stats"
+				class="decidiq-voting-history__stats"
+				data-testid="voting-history-stats">
+				<li>
+					{{ t('decidiq', 'Participation') }}:
+					<strong>{{ participation }}</strong>
+				</li>
+				<li>
+					{{ t('decidiq', 'For') }}: <strong>{{ stats.votesFor }}</strong>
+				</li>
+				<li>
+					{{ t('decidiq', 'Against') }}:
+					<strong>{{ stats.votesAgainst }}</strong>
+				</li>
+				<li>
+					{{ t('decidiq', 'Abstain') }}:
+					<strong>{{ stats.votesAbstain }}</strong>
+				</li>
+				<li>
+					{{ t('decidiq', 'Proxies given') }}:
+					<strong>{{ stats.proxiesGiven }}</strong>
+				</li>
+				<li>
+					{{ t('decidiq', 'Proxies received') }}:
+					<strong>{{ stats.proxiesReceived }}</strong>
+				</li>
 			</ul>
 
-			<figure v-if="stats" class="decidiq-voting-history__donut" data-testid="voting-history-donut">
-				<svg viewBox="0 0 42 42" role="img" :aria-label="t('decidiq', 'Vote distribution')">
+			<figure
+				v-if="stats"
+				class="decidiq-voting-history__donut"
+				data-testid="voting-history-donut">
+				<svg
+					viewBox="0 0 42 42"
+					role="img"
+					:aria-label="t('decidiq', 'Vote distribution')">
 					<circle
 						v-for="segment in drawnSegments"
 						:key="segment.key"
@@ -48,15 +85,23 @@
 				<figcaption>
 					<ul>
 						<li v-for="segment in segments" :key="segment.key">
-							<span class="decidiq-voting-history__swatch" :style="{ background: colors[segment.key] }" />
-							{{ choiceLabel(segment.key) }}: {{ segment.count }} ({{ segment.percent }}%)
+							<span
+								class="decidiq-voting-history__swatch"
+								:style="{ background: colors[segment.key] }" />
+							{{ choiceLabel(segment.key) }}: {{ segment.count }} ({{
+								segment.percent
+							}}%)
 						</li>
 					</ul>
 				</figcaption>
 			</figure>
 
 			<div class="decidiq-voting-history__actions">
-				<NcButton type="secondary" data-testid="voting-history-export" :disabled="!rows.length" @click="exportCsv">
+				<NcButton
+					variant="secondary"
+					data-testid="voting-history-export"
+					:disabled="!rows.length"
+					@click="exportCsv">
 					{{ t('decidiq', 'Export as CSV') }}
 				</NcButton>
 			</div>
@@ -65,29 +110,40 @@
 				:columns="columns"
 				:rows="visibleRows"
 				:loading="loading"
-				row-key="rowKey"
-				:empty-text="t('decidiq', 'No recorded votes.')"
-				:loading-text="t('decidiq', 'Loading the voting history…')">
+				rowKey="rowKey"
+				:emptyText="t('decidiq', 'No recorded votes.')"
+				:loadingText="t('decidiq', 'Loading the voting history…')">
 				<template #column-round_date="{ value }">
 					{{ dateLabel(value) }}
 				</template>
 				<template #column-motion_title="{ row, value }">
-					<router-link v-if="row.motion_id" :to="{ path: `/motions/${row.motion_id}` }">
+					<router-link
+						v-if="row.motion_id"
+						:to="{ path: `/motions/${row.motion_id}` }">
 						{{ value }}
 					</router-link>
 					<span v-else>{{ value }}</span>
 				</template>
 				<template #column-vote_value="{ row, value }">
 					{{ choiceLabel(value) }}
-					<span v-if="row.is_proxy" class="decidiq-voting-history__badge">{{ t('decidiq', 'Proxy') }}</span>
+					<span
+						v-if="row.is_proxy"
+						class="decidiq-voting-history__badge"
+						>{{ t('decidiq', 'Proxy') }}</span
+					>
 				</template>
 			</CnDataTable>
 
-			<nav v-if="pages > 1" class="decidiq-voting-history__pager" :aria-label="t('decidiq', 'Pages of the voting history')">
+			<nav
+				v-if="pages > 1"
+				class="decidiq-voting-history__pager"
+				:aria-label="t('decidiq', 'Pages of the voting history')">
 				<NcButton :disabled="page <= 1" @click="page -= 1">
 					{{ t('decidiq', 'Previous') }}
 				</NcButton>
-				<span>{{ t('decidiq', 'Page {page} of {pages}', { page, pages }) }}</span>
+				<span>{{
+					t('decidiq', 'Page {page} of {pages}', { page, pages })
+				}}</span>
 				<NcButton :disabled="page >= pages" @click="page += 1">
 					{{ t('decidiq', 'Next') }}
 				</NcButton>
@@ -98,8 +154,8 @@
 
 <script>
 import { CnDataTable, CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton } from '@nextcloud/vue'
 import { generateUrl } from '@nextcloud/router'
+import { NcButton } from '@nextcloud/vue'
 import {
 	donutSegments,
 	historyUrl,
@@ -134,15 +190,19 @@ export default {
 		participantId() {
 			return String(this.$route?.params?.id || '')
 		},
+
 		bodyId() {
 			return String(this.$route?.query?.body || '')
 		},
+
 		participation() {
 			return participationLine(this.stats)
 		},
+
 		segments() {
 			return donutSegments(this.stats)
 		},
+
 		/** The donut's arcs, each starting where the one before ends. */
 		drawnSegments() {
 			let offset = 25
@@ -158,12 +218,15 @@ export default {
 				return drawn
 			})
 		},
+
 		pages() {
 			return pageCount(this.rows.length)
 		},
+
 		visibleRows() {
 			return pageOf(this.rows, this.page)
 		},
+
 		columns() {
 			return [
 				{ key: 'round_date', label: this.t('decidiq', 'Date') },
@@ -197,17 +260,28 @@ export default {
 			try {
 				const headers = { requesttoken: window.OC?.requestToken }
 				const [stats, history] = await Promise.all([
-					fetch(generateUrl(statsUrl(this.participantId, this.bodyId)), { headers }),
-					fetch(generateUrl(historyUrl(this.participantId, this.bodyId)), { headers }),
+					fetch(generateUrl(statsUrl(this.participantId, this.bodyId)), {
+						headers,
+					}),
+					fetch(generateUrl(historyUrl(this.participantId, this.bodyId)), {
+						headers,
+					}),
 				])
 				if (!stats.ok || !history.ok) {
-					throw new Error(this.t('decidiq', 'The voting history could not be read.'))
+					throw new Error(
+						this.t('decidiq', 'The voting history could not be read.'),
+					)
 				}
 				this.stats = await stats.json()
 				const body = await history.json()
-				this.rows = (body.results || []).map((row, index) => ({ ...row, rowKey: `${row.motion_id}-${index}` }))
+				this.rows = (body.results || []).map((row, index) => ({
+					...row,
+					rowKey: `${row.motion_id}-${index}`,
+				}))
 			} catch (e) {
-				this.error = e?.message || this.t('decidiq', 'The voting history could not be read.')
+				this.error =
+					e?.message
+					|| this.t('decidiq', 'The voting history could not be read.')
 			} finally {
 				this.loading = false
 			}
@@ -220,7 +294,9 @@ export default {
 		 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
 		 */
 		exportCsv() {
-			window.location.assign(generateUrl(historyUrl(this.participantId, this.bodyId, 'csv')))
+			window.location.assign(
+				generateUrl(historyUrl(this.participantId, this.bodyId, 'csv')),
+			)
 		},
 
 		/**
@@ -231,7 +307,9 @@ export default {
 		 */
 		dateLabel(value) {
 			const date = new Date(value)
-			return value && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : ''
+			return value && !Number.isNaN(date.getTime())
+				? date.toLocaleDateString()
+				: ''
 		},
 
 		/**
@@ -282,11 +360,11 @@ export default {
 	width: 12px;
 	height: 12px;
 	border-radius: 50%;
-	margin-right: 6px;
+	margin-inline-end: 6px;
 }
 
 .decidiq-voting-history__badge {
-	margin-left: 8px;
+	margin-inline-start: 8px;
 	padding: 2px 8px;
 	border-radius: var(--border-radius-pill);
 	background: var(--color-background-dark);
