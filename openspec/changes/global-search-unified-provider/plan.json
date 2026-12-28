@@ -1,0 +1,14 @@
+{
+  "change": "global-search-unified-provider",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3314,
+  "feature_branch": "feature/3314/global-search-spec-matches-provider",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1. OpenSpec change rewriting global-search around the unified search provider", "status": "done"},
+    {"id": 2, "title": "2. Decide and build the short-query rule", "status": "done"},
+    {"id": 3, "title": "3. Link every scenario to its test or a reasoned exclusion", "status": "done"}
+  ]
+}

@@ -246,6 +246,56 @@ class RecusalGuardTest extends TestCase {
 	}//end testAMemberRecusedOnTheMotionCannotVote()
 
 	/**
+	 * A round counts a recused member out of its eligible voters: Anna is named, Bert is not.
+	 *
+	 * @return void
+	 */
+	public function testARecusedMemberIsNamedAmongTheEligibleVoters(): void {
+		$this->declare(member: 'M-anna', subject: 'M-12', action: 'recused-from-vote');
+
+		$recused = $this->guard()->recusedAmong(round: $this->objects['round-1'], participantIds: ['P-bert', 'P-anna', 'P-carol']);
+
+		$this->assertSame(['P-anna'], $recused);
+	}//end testARecusedMemberIsNamedAmongTheEligibleVoters()
+
+	/**
+	 * A declaration that is not a recusal, or one on another matter, leaves the member eligible.
+	 *
+	 * @return void
+	 */
+	public function testOnlyARecusalOnThisMatterTakesAMemberOutOfTheEligibleVoters(): void {
+		$this->declare(member: 'M-anna', subject: 'M-12', action: 'disclosed-only');
+		$this->declare(member: 'M-bert', subject: 'M-99', action: 'recused-from-vote');
+
+		$this->assertSame([], $this->guard()->recusedAmong(round: $this->objects['round-1'], participantIds: ['P-anna', 'P-bert']));
+	}//end testOnlyARecusalOnThisMatterTakesAMemberOutOfTheEligibleVoters()
+
+	/**
+	 * A recusal on the agenda item or the parent motion counts for the round too, and a declaration keyed on the Participant itself still counts.
+	 *
+	 * @return void
+	 */
+	public function testARecusalOnTheAgendaItemOrTheParentMotionTakesAMemberOut(): void {
+		$this->declare(member: 'M-anna', subject: 'item-7', action: 'recused-from-discussion');
+		$this->declare(member: 'P-bert', subject: 'M-12', action: 'recused-from-vote');
+
+		$this->assertSame(['P-anna'], $this->guard()->recusedAmong(round: $this->objects['round-1'], participantIds: ['P-anna', 'P-carol']));
+		$this->assertSame(['P-anna', 'P-bert'], $this->guard()->recusedAmong(round: $this->objects['round-2'], participantIds: ['P-anna', 'P-bert', 'P-carol']));
+	}//end testARecusalOnTheAgendaItemOrTheParentMotionTakesAMemberOut()
+
+	/**
+	 * Eligible voters cannot be counted when the declarations cannot be read.
+	 *
+	 * @return void
+	 */
+	public function testEligibleVotersAreRefusedWhenTheDeclarationsCannotBeRead(): void {
+		$this->readFails = true;
+
+		$this->expectException(RuntimeException::class);
+		$this->guard()->recusedAmong(round: $this->objects['round-1'], participantIds: ['P-anna']);
+	}//end testEligibleVotersAreRefusedWhenTheDeclarationsCannotBeRead()
+
+	/**
 	 * A recusal on the agenda item the motion is tabled under counts too.
 	 *
 	 * @return void

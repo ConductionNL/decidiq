@@ -23,9 +23,10 @@ The app SHALL allow any active Participant to cast a vote (for, against, or abst
 - **THEN** `VotingService::castVote()` finds the existing Vote for that Participant and updates `value` to "for" and `castAt` to now
 
 #### Scenario: Vote is rejected after round closes
+@e2e exclude a server-side refusal with no screen of its own; proven by tests/Unit/Service/VoteCastGuardTest.php::testAVoteOnAClosedRoundIsAnswered400WithTheTranslatedRefusal (phpunit: the cast path answers 400 with the catalogue's "The voting round is closed.", read in Dutch as "De stemronde is gesloten.", and nothing is saved)
 - **GIVEN** a VotingRound with `closedAt` set in the past
 - **WHEN** a Participant attempts to cast a vote
-- **THEN** the system returns a `400 Bad Request` with message "De stemronde is gesloten" and the vote is not recorded
+- **THEN** the system returns a `400 Bad Request` with the message "The voting round is closed." in the reader's language (in Dutch: "De stemronde is gesloten.") and the vote is not recorded
 
 ---
 
@@ -197,6 +198,8 @@ Closing a `roll-call` round SHALL compute `votesFor`, `votesAgainst`, `votesAbst
 Closing a `show-of-hands` round SHALL keep the `votesFor`, `votesAgainst` and `votesAbstain` saved through the tally endpoint and SHALL compute the result from them. It MUST NOT replace them with a count of `vote` objects, which a show-of-hands round does not have.
 
 #### Scenario: Totals survive the close
+
+@e2e exclude a server-side tally with no screen of its own; proven by tests/Unit/Service/VotingRoundShowOfHandsCloseTest.php (testTotalsSurviveTheClose: 14 for, 9 against and 2 abstain are kept and the result is adopted, not invalid) (phpunit)
 
 - GIVEN a show-of-hands round where `chair1` saved 14 for, 9 against and 2 abstain
 - WHEN `chair1` closes the round

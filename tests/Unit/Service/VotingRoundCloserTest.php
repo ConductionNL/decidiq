@@ -617,6 +617,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * Anonymisation nulls the value and ranking of every vote that references the round.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secret-ballot/spec.md#scenario-secretary-tries-to-read-votes-on-a-secret-round
 	 */
 	public function testAnonymiseNullsMatchingVotes(): void {
 		$closer = $this->closer(objects: ['round-1' => ['id' => 'round-1', 'closedAt' => '2026-01-01T00:00:00+00:00']]);

@@ -153,7 +153,6 @@ mapping exists, and pass the result to `t('decidiq', …)`. The navigation
 structure SHALL NOT branch per mode — only the displayed label SHALL change.
 
 #### Scenario: Bodies item relabels by mode
-@e2e exclude a label lookup in a static map, not a page; proven by tests/vitest/modeLabels.spec.js (relabels the Bodies entry by mode) (vitest)
 
 - GIVEN `organisatie_modus` is `gov`
 - WHEN the navigation renders the Bodies item
@@ -162,14 +161,12 @@ structure SHALL NOT branch per mode — only the displayed label SHALL change.
 - AND WHEN `organisatie_modus` is `ops` THEN the same item's label resolves to "Teams"
 
 #### Scenario: Unmapped label falls back to canonical
-@e2e exclude a label lookup in a static map, not a page; proven by tests/vitest/modeLabels.spec.js (falls back to the canonical label when the mode has no row for it) (vitest)
 
 - GIVEN a menu item whose canonical label has no entry in the active mode's map
 - WHEN the navigation renders that item
 - THEN the canonical label is passed to `t('decidiq', …)` unchanged
 
 #### Scenario: Default mode keeps governance labels
-@e2e exclude a label lookup in a static map, not a page; proven by tests/vitest/modeLabels.spec.js (defaults to the governance mode, which rewords nothing) (vitest)
 
 - GIVEN no `organisatie_modus` is configured
 - WHEN the navigation renders
@@ -520,7 +517,6 @@ decidiq MUST build a simple structure and a full structure from the same manifes
 In the simple structure the main menu MUST be flat and MUST show, in this order: a first group without a caption with Dashboard and My actions (board DcDashboard draws that group with an empty title); the caption Decision making with Proposals, Meetings, Decisions and Commitments; the caption Your organisation with Bodies and members and Registers. Settings and the footer MUST hold what they hold in the full structure.
 
 #### Scenario: Somebody opens decidiq on a new instance
-@e2e exclude The order of entries is asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (shows eight entries under two captions, in the order of the design) (vitest)
 
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** somebody opens decidiq
@@ -546,7 +542,6 @@ In the simple structure the main menu MUST be flat and MUST show, in this order:
 Every entry the full menu offers MUST, in the simple structure, be in the menu, in settings or in the footer, or be linked from a page the simple menu opens.
 
 #### Scenario: A list that left the menu is one link away
-@e2e exclude Header links are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (reaches the consultation lists and the urgent decisions from Proposals) (vitest)
 
 - **GIVEN** the simple structure
 - **WHEN** somebody opens Proposals
@@ -554,7 +549,6 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 - **AND** each of those pages MUST still open by its own address
 
 #### Scenario: Meetings and bodies link to what was nested under them
-@e2e exclude Header links are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (loses nothing: every entry of the full menu is shown, or a page the simple menu opens links to it) (vitest)
 
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
@@ -562,7 +556,6 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 - **AND** Bodies and members MUST link to Position holders
 
 #### Scenario: The links exist in the simple structure only
-@e2e exclude Header links are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (adds the links in the simple profile only, with a label in Dutch and an icon the app registers) (vitest)
 
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
@@ -573,7 +566,6 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 decidiq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
-@e2e exclude the stored word and the page it reads are asserted below the UI; proven by tests/vitest/structureProfile.spec.js (is saved under its own key, through the settings write) and tests/Unit/Service/Settings/MenuStructureTest.php (testTheWordFullBringsTheFullStructureBack, testTheSettingsWriteStoresTheKey) (vitest, phpunit)
 
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
@@ -581,14 +573,12 @@ decidiq MUST show the simple structure unless the app setting `menu_structure` h
 - **AND** the next time somebody opens decidiq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
-@e2e exclude a stored-value fallback with no page of its own; proven by tests/Unit/Service/Settings/MenuStructureTest.php (testAnythingThatIsNotFullReadsAsSimple) and tests/Unit/Settings/AdminSettingsMenuStructureTest.php (testAMistypedValueIsShownAsSimple) (phpunit)
 
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens decidiq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
-@e2e exclude a refusal of the settings write; proven by tests/vitest/structureProfile.spec.js (does not report a refused save as saved, does not report a save the server dropped as saved) (vitest)
 
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
@@ -610,7 +600,6 @@ A structure profile MAY overlay a page by id: replace config keys, patch list it
 The Registers entry of the simple menu MUST open a page that shows one tile per register: governing documents, delegations and mandates, the confidentiality register, gifts, other positions, proxy authorizations, onboarding, offboarding, audit statements, goals and the archive. Each tile MUST show how many records that register holds and MUST open its list.
 
 #### Scenario: Registers opens a page with a tile for each register
-@e2e exclude The page and its tiles are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (gives Registers a page: one tile for each register, each opening a list that exists) (vitest)
 
 - **GIVEN** the simple structure
 - **WHEN** somebody chooses Registers
@@ -627,7 +616,6 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and a primary button that opens the proposals list. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a municipality. A value the instance does not answer MUST stay empty. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
-@e2e exclude The brand block is asserted on the built navigation; proven by tests/vitest/structureProfile.spec.js (opens with the brand block, named after the instance) (vitest)
 
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
@@ -635,14 +623,12 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 - **AND** `nav.primaryAction` MUST open the Proposals page
 
 #### Scenario: The instance has no theming answer
-@e2e exclude The brand block is asserted on the built navigation; proven by tests/vitest/structureProfile.spec.js (leaves a value the instance does not answer empty, never a guess) (vitest)
 
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
-@e2e exclude The brand block is asserted on the built navigation; proven by tests/vitest/structureProfile.spec.js (shows the emblem, not the whole wordmark, when the set ships one) (vitest)
 
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
