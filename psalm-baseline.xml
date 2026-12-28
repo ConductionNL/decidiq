@@ -729,9 +729,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ConsultationResponseDocumentService.php">
-    <InvalidArgument>
-      <code><![CDATA[$file]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[baseName]]></code>
       <code><![CDATA[html]]></code>
@@ -1079,9 +1076,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/InductionPackService.php">
-    <InvalidArgument>
-      <code><![CDATA[$open]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[completeStep]]></code>
       <code><![CDATA[copyAll]]></code>
@@ -1454,10 +1448,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/OnboardingProvisioningService.php">
-    <InvalidArgument>
-      <code><![CDATA[$open]]></code>
-      <code><![CDATA[$open]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[applyRevokePlan]]></code>
       <code><![CDATA[completeStep]]></code>
@@ -2094,10 +2084,6 @@
     </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Service/RosterTurnoverService.php">
-    <InvalidArgument>
-      <code><![CDATA[$members]]></code>
-      <code><![CDATA[$roster['people']]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[activeMembers]]></code>
       <code><![CDATA[asPlainRow]]></code>
