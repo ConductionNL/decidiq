@@ -46,6 +46,8 @@ The system MUST support creating meetings with a title, date/time, location (phy
 - AND both `location` (physical) and `virtualLocation` (video link) MUST be stored
 
 #### Scenario: Schedule a recurring monthly meeting
+@e2e exclude proven in part by tests/Unit/Service/MeetingSeriesServiceTest.php (testMonthlyExpansionProducesNineInstances, testMonthlyExpansionStopsBeforeAnOccurrencePastUntil: a monthly pattern expands to individual instances up to its end) (phpunit); the pattern 'every 2nd Tuesday at 14:00' is not asserted
+
 
 
 - GIVEN a user with meeting management access
@@ -54,6 +56,8 @@ The system MUST support creating meetings with a title, date/time, location (phy
 - AND each instance MUST be independently editable
 
 #### Scenario: Generate a meeting series from a recurrence pattern
+@e2e exclude the expansion is proven by tests/Unit/Service/MeetingSeriesServiceTest.php (testMonthlyExpansionProducesNineInstances, testExpansionCapsAtFiftyTwoInstances, testExpansionValidatesPattern) (phpunit); the Series tab, the preview and the trigger are drawn by components the vitest environment cannot render
+
 
 
 - GIVEN a meeting detail page with the Series tab open
@@ -127,6 +131,8 @@ The system MUST track attendance for each meeting and automatically calculate qu
 **Legal reference**: BW 2:38 (ALV quorum), Gemeentewet 20 (council quorum)
 
 #### Scenario: Register attendance and verify quorum is met
+@e2e exclude the threshold and the answer are proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testTenOfFifteenMeetAMajorityQuorum: a majority of fifteen is eight, and eight present with two by proxy meet it) (phpunit); the '10/15 (67%)' display and enabling the voting button are drawn by components the vitest environment cannot render
+
 
 
 - GIVEN a meeting for a body with 15 members and quorum requirement of 50%+1 (8 members)
@@ -144,6 +150,8 @@ The system MUST track attendance for each meeting and automatically calculate qu
 - AND the chair MUST be offered the option to adjourn or wait
 
 #### Scenario: Track proxy votes toward quorum
+@e2e exclude proven by tests/Unit/Service/MeetingManagementQuorumTest.php (testAProxyCountsTowardTheQuorum: seven present miss the majority of fifteen, seven present and one represented by proxy make it) (phpunit)
+
 
 
 - GIVEN a member who has granted a digital proxy (volmacht) to another member

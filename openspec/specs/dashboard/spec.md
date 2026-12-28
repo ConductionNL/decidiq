@@ -29,6 +29,8 @@ The dashboard MUST use the `CnDashboardPage` component to render a configurable 
 **Feature tier**: MVP
 
 #### Scenario: Default grid layout on first load
+@e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
+
 
 @e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
 
@@ -65,6 +67,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 **Feature tier**: MVP
 
 #### Scenario: Display active decisions count
+@e2e exclude the card is placed at column 0, row 0, three wide and two high and drawn by ActiveDecisionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the count of decisions whose outcome is null is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-active-decisions
@@ -74,6 +78,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 - AND the widget SHALL display the count of decisions whose `outcome` is null (not yet adopted or rejected — see REQ-013 in the widgets change for the component specification)
 
 #### Scenario: Display upcoming meetings KPI
+@e2e exclude the card is placed at column 3, row 0, three wide and two high and drawn by UpcomingMeetingsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-upcoming-meetings
@@ -82,6 +88,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 - THEN the "Upcoming meetings" KPI card (id: `upcoming-meetings-kpi`, type: `custom`, slot: `UpcomingMeetingsKpiWidget`) MUST be rendered in the grid at gridX=3, gridY=0, gridWidth=3, gridHeight=2
 
 #### Scenario: Display pending votes KPI
+@e2e exclude the card is placed at column 6, row 0, three wide and two high and drawn by PendingVotesKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-pending-votes
@@ -90,6 +98,8 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 - THEN the "Pending votes" KPI card (id: `pending-votes-kpi`, type: `custom`, slot: `PendingVotesKpiWidget`) MUST be rendered in the grid at gridX=6, gridY=0, gridWidth=3, gridHeight=2
 
 #### Scenario: Display overdue actions KPI
+@e2e exclude the card is placed at column 9, row 0, three wide and two high and drawn by OverdueActionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 
 @e2e annotate REQ-kpi-overdue-actions
@@ -106,6 +116,8 @@ The dashboard MUST include a widget showing decisions awaiting the current user'
 **Feature tier**: MVP
 
 #### Scenario: Show pending votes with urgency indicators
+@e2e exclude the list of rounds the user has not voted in is proven by tests/vitest/dashboard/widgetLogic.spec.js (pendingVotingRounds returns open rounds the participant has not voted in) (vitest); the title, body and time remaining and the under-24-hours mark are drawn by the widget, which the vitest environment cannot render
+
 
 
 - GIVEN the user has 3 decisions pending their vote
@@ -457,6 +469,7 @@ The dashboard MUST include an `ActiveDecisionsKpiWidget` component showing the c
 In the simple structure the dashboard MUST show, from the top: a greeting, an attention card when decisions are open for voting, the four counters on one row, and then two columns as the board draws them: a main column (eight of twelve) with the proposals per step, the pending votes and the reader's action items, and a side column (four) with the upcoming meetings and the commitments with a deadline. It MUST keep every widget of the full dashboard; the widgets the board does not show MUST follow below at full width, in the order they had. The full structure MUST keep the dashboard as the manifest declares it.
 
 #### Scenario: Nothing is open for voting
+@e2e exclude the card's condition is met on a total count and the count itself is a request; proven by tests/vitest/dashboardCountRequests.spec.js (is met on the total, not on the one row a _limit=1 read returns: a count of zero leaves the condition unmet) (vitest)
 - **GIVEN** no decision has the lifecycle `voting`
 - **WHEN** somebody opens the dashboard
 - **THEN** the attention card MUST NOT show
@@ -469,6 +482,7 @@ In the simple structure the dashboard MUST show, from the top: a greeting, an at
 - **AND** every widget MUST be laid out once, and no two cards MUST share a cell
 
 #### Scenario: Two columns under the counters
+@e2e exclude the layout and the card configuration are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (lays every old card out once, in two columns as the board draws them; makes opening the decisions the primary action of the attention card, drawn last; fits the commitments into the side column: the text wraps, the date keeps a fixed width) (vitest)
 - **GIVEN** the simple dashboard
 - **WHEN** its layout is read
 - **THEN** the proposals per step, the pending votes and my action items MUST sit in a column eight wide at the left
@@ -481,12 +495,14 @@ In the simple structure the dashboard MUST show, from the top: a greeting, an at
 Every number the simple dashboard adds MUST be a plain-equality filter on stored fields of its schema. A link from a number MUST carry the same filter to a list of the same schema.
 
 #### Scenario: The attention card and the Voting view
+@e2e exclude the link and the counted view are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (opens, from the attention card, the list that counts the same decisions) (vitest)
 - **GIVEN** the attention card counts decisions with lifecycle `voting`
 - **WHEN** its link is read
 - **THEN** it MUST open Decisions with `lifecycle=voting`
 - **AND** the Decisions list MUST have a counted view with that filter
 
 #### Scenario: Open commitments
+@e2e exclude the list, its order and the view it opens are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (lists open commitments by deadline, and "view all" opens the same ones) (vitest)
 - **GIVEN** the commitments list shows lifecycle `open`, earliest deadline first
 - **WHEN** "view all" is chosen
 - **THEN** Commitments MUST open with `lifecycle=open`

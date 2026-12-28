@@ -63,6 +63,8 @@ The system MUST track speaking time per participant during discussions. The chai
 - AND the chair MUST be able to grant an extension or move to the next speaker
 
 #### Scenario: Manage speaker queue
+@e2e exclude the queue's ordering rules, not a page state; proven by tests/vitest/speakerQueue.spec.js (addSpeaker keeps request order, moveSpeaker lets the chair move a speaker up or down, startSpeaker marks the one current speaker) (vitest); the panel renders in tests/e2e/spec-coverage/meeting-efficiency.spec.ts
+
 
 - GIVEN a discussion in progress on an agenda item
 - WHEN 4 participants request to speak
@@ -77,6 +79,8 @@ The system MUST calculate and display the running cost of a meeting based on par
 **Feature tier**: V1
 
 #### Scenario: Display running meeting cost
+@e2e exclude the running figure's arithmetic, not a page state; proven by tests/vitest/meetingCost.spec.js (matches the spec worked example: 45 min, 12 attendees, EUR 75 is EUR 675; linear in elapsed time, so the figure grows as the meeting runs; formatEur writes whole amounts) (vitest); the live panel itself renders in tests/e2e/spec-coverage/meeting-efficiency.spec.ts (cost panel toggles its running figure)
+
 
 - GIVEN a meeting with 12 participants and an average hourly rate of EUR 75
 - WHEN the meeting has been running for 45 minutes
@@ -84,6 +88,8 @@ The system MUST calculate and display the running cost of a meeting based on par
 - AND the cost MUST update in real-time as the meeting progresses
 
 #### Scenario: Show cost per agenda item in analytics
+@e2e exclude an analytics calculation, not a page state; proven by tests/vitest/meetingAnalytics.spec.js (agendaItemCostBreakdown: costs each item from its actual minutes, sorts most expensive first and flags it) (vitest); the Efficiency tab renders in tests/e2e/spec-coverage/meeting-efficiency.spec.ts
+
 
 - GIVEN a completed meeting with 5 agenda items and tracked time per item
 - WHEN the user views meeting analytics
@@ -97,6 +103,8 @@ The system MUST provide analytics on meeting efficiency including: average meeti
 **Feature tier**: V1
 
 #### Scenario: View meeting duration trends
+@e2e exclude an analytics calculation, not a page state; proven by tests/vitest/meetingAnalytics.spec.js (meetingDurationStats: actual against scheduled duration per meeting in date order, the average, and the meetings that overran) (vitest); the Efficiency tab renders in tests/e2e/spec-coverage/meeting-efficiency.spec.ts
+
 
 - GIVEN a body with 12 meetings in the past year
 - WHEN the administrator views the efficiency analytics
@@ -105,6 +113,8 @@ The system MUST provide analytics on meeting efficiency including: average meeti
 - AND meetings exceeding the scheduled duration MUST be highlighted
 
 #### Scenario: Compare allocated vs. actual time per item type
+@e2e exclude an analytics calculation, not a page state; proven by tests/vitest/meetingAnalytics.spec.js (timeAllocationAccuracy: average estimated against actual minutes per item type, over-running types get an increase recommendation, accurate types none) (vitest)
+
 
 - GIVEN analytics data from multiple meetings
 - WHEN the user views the "Time Allocation Accuracy" report

@@ -207,6 +207,8 @@ The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` w
 - THEN the bekrachtiging stage shows the ratification date and a link to the ratification Decision
 
 #### Scenario: Overdue bekrachtiging is visually distinguished
+@e2e exclude tests/e2e/spec-coverage/register-detail-widgets.spec.ts asserts the ground resolves to its citation text ("Geheimhouding raadsstukken") via `confidentiality-ground`, but the seeded fixture it uses is not confirmed to carry a `legacyCitation`, so the "both citations render together" half of this scenario is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+
 - GIVEN a `geheimhouding` with `lifecycle: "imposed"` and `ratificationDeadline` in the past
 - WHEN the user views the timeline
 - THEN the bekrachtiging stage renders an overdue indicator distinct from a not-yet-due pending stage

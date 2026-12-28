@@ -145,7 +145,6 @@ test('a restriction that was only imposed shows ratification and lifting as pend
 	await expect(page.getByTestId('confidentiality-stage-overdue')).toHaveCount(0)
 })
 
-// @e2e embargo-geheimhouding::overdue-bekrachtiging-is-visually-distinguished
 test('a ratification deadline in the past reads Overdue, one in the future reads Pending', async ({
 	page,
 }) => {

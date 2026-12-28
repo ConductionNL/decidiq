@@ -65,6 +65,8 @@ The system MUST support drag-and-drop reordering of agenda items. The system MUS
 - AND the new order MUST persist immediately
 
 #### Scenario: Enforce legally required ALV agenda items
+@e2e exclude the rule is a function with no screen of its own; proven by tests/vitest/agendaRules.spec.js (reports all eight statutory items for an empty ALV agenda; matches case-insensitively on en + nl synonyms; reports only the genuinely missing items; returns nothing for non-ALV meeting types) (vitest); the prompt and warning styling in the builder need the builder on a provisioned instance
+
 
 - GIVEN a meeting of type "general_assembly" for an association
 - WHEN the user creates the agenda
@@ -94,6 +96,8 @@ The system MUST calculate total meeting duration from individual item allocation
 **Feature tier**: MVP
 
 #### Scenario: Calculate total agenda duration
+@e2e exclude the builder shows 'Total duration: N min' and does not format hours, compare with the scheduled duration or warn when the agenda is too long, so '1 hour 20 minutes' and the 20-minute warning are not built; the sum itself is proven by tests/vitest/agendaBuilderDuration.spec.js (vitest) once that spec is merged
+
 
 - GIVEN agenda items with allocated times of 10, 20, 15, 30, and 5 minutes
 - WHEN the user views the agenda summary
