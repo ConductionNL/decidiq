@@ -103,11 +103,78 @@ class RecusalGuard {
 	 * @throws RuntimeException When the member is recused.
 	 */
 	private function assertSubjectNotRecused(string $memberKey, string $subjectId): void {
-		$conflict = $this->readConflict(memberKey: $memberKey, subjectId: $subjectId);
-		if ($conflict !== null && in_array(($conflict['actionTaken'] ?? ''), self::RECUSALS, true) === true) {
+		$conflict = $this->recusalOf(memberKey: $memberKey, subjectId: $subjectId);
+		if ($conflict !== null) {
 			throw new RuntimeException($this->refusal(conflict: $conflict));
 		}
 	}//end assertSubjectNotRecused()
+
+	/**
+	 * The member's recusing declaration on one subject, or null when there is none.
+	 *
+	 * @param string $memberKey The Membership or Participant id
+	 * @param string $subjectId The motion, amendment or agenda item id
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @throws RuntimeException When the declarations cannot be read.
+	 */
+	private function recusalOf(string $memberKey, string $subjectId): ?array {
+		$conflict = $this->readConflict(memberKey: $memberKey, subjectId: $subjectId);
+		if ($conflict !== null && in_array(($conflict['actionTaken'] ?? ''), self::RECUSALS, true) === true) {
+			return $conflict;
+		}
+
+		return null;
+	}//end recusalOf()
+
+	/**
+	 * The participants among `$participantIds` that are recused on the round's matter.
+	 *
+	 * A round counts these out of its eligible voters (REQ-COIR-002). A read that
+	 * fails raises, as at the ballot: without the declarations a recused member
+	 * cannot be told from one who may vote.
+	 *
+	 * @param array<string, mixed> $round          The round, or its `relations` naming the voted motion or amendment
+	 * @param array<int, string>   $participantIds The Participant ids to check
+	 *
+	 * @return array<int, string> The recused ones, in the order given
+	 *
+	 * @throws RuntimeException When the declarations cannot be read.
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function recusedAmong(array $round, array $participantIds): array {
+		$subjects = $this->subjectsOf(round: $round);
+		$recused  = [];
+		foreach ($participantIds as $participantId) {
+			if ($this->isRecused(participantId: (string)$participantId, subjects: $subjects) === true) {
+				$recused[] = (string)$participantId;
+			}
+		}
+
+		return $recused;
+	}//end recusedAmong()
+
+	/**
+	 * Whether the participant, by any of its member keys, is recused on any of the subjects.
+	 *
+	 * @param string             $participantId The Participant UUID
+	 * @param array<int, string> $subjects      The subject ids a declaration can name
+	 *
+	 * @return bool
+	 */
+	private function isRecused(string $participantId, array $subjects): bool {
+		foreach ($this->memberKeys(participantId: $participantId) as $memberKey) {
+			foreach ($subjects as $subjectId) {
+				if ($this->recusalOf(memberKey: $memberKey, subjectId: $subjectId) !== null) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end isRecused()
 
 	/**
 	 * Read the member's active declaration on one subject. A read that fails
