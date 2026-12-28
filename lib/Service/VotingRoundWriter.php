@@ -127,6 +127,20 @@ class VotingRoundWriter {
 	}//end withExcludedPresets()
 
 	/**
+	 * The preset split without the members recused on the round's matter (REQ-COIR-002).
+	 *
+	 * @param array{type: string, id: string}   $subject The voted motion or amendment
+	 * @param array<string, array<int, string>> $split   The preset participants split into `eligible` and `excluded`
+	 *
+	 * @return array<string, array<int, string>>
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function withoutRecused(array $subject, array $split): array {
+		return $this->votingGroups->withoutRecused(subject: $subject, split: $split);
+	}//end withoutRecused()
+
+	/**
 	 * The participants and left-out members of the round's voting group, or null when it names none.
 	 *
 	 * @param VotingRoundRequest $request          The request.
