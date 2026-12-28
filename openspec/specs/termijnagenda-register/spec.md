@@ -19,7 +19,6 @@ The system SHALL define a `TermijnagendaItem` schema in the decidesk register vi
 
 #### Scenario: Portefeuillehouder owner requires a person reference
 
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/PlannedAgendaItemRulesGuardListenerTest.php (testAPortfolioHolderWithoutAPersonIsRefused) (phpunit)
 
 - GIVEN a new termijnagenda item with ownerType `portefeuillehouder`
 - WHEN it is saved without an `owner` Person reference
@@ -38,7 +37,6 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Month and quarter items sort chronologically together
 
-@e2e exclude the sort key is a pure function; proven by tests/vitest/plannedAgenda.spec.js (sorts mixed granularity chronologically, month before its quarter on a tie) (vitest)
 
 - GIVEN items planned in `2026-11`, `2026-Q4`, and `2027-Q1`
 - WHEN the board or list orders by period
@@ -46,7 +44,6 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Invalid period rejected
 
-@e2e exclude a schema pattern refusal with no screen; proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAFreeFormPeriodDoesNotMatchThePattern: november 2026 and other free forms do not match) and tests/vitest/plannedAgenda.spec.js (accepts quarters and months only) (phpunit, vitest)
 
 - GIVEN a termijnagenda item being saved with plannedPeriod `november 2026`
 - WHEN OpenRegister validates the object
@@ -55,7 +52,6 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Overdue definition
 
-@e2e exclude the overdue rule is a pure function of the item and the date; proven by tests/vitest/plannedAgenda.spec.js (is overdue when the period ended, it is open and nothing realised it) (vitest)
 
 - GIVEN today is 2027-01-15 and an item planned `2026-Q4` in lifecycle `gepland` with no realisation link
 - WHEN overdue status is evaluated
@@ -68,7 +64,6 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Item is shifted and later realised
 
-@e2e exclude the declared transition map is asserted on the schema; proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAShiftedItemCanLaterBeRealisedAndEndsTerminal) (phpunit)
 
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN the griffier reschedules it (per REQ-LTA-004) and later marks it `gerealiseerd` with a link to the actual agenda item
@@ -77,7 +72,6 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Dropping an item requires a reason
 
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/PlannedAgendaItemRulesGuardListenerTest.php (testLapsingNeedsAReason: refused without a reason, accepted with "Onderwerp opgegaan in omgevingsvisie") (phpunit)
 
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN a user sets it to `vervallen` without `redenVervallen`
@@ -86,7 +80,6 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 
 #### Scenario: Terminal states are final
 
-@e2e exclude the declared transition map is asserted on the schema; proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testNoTransitionLeavesARealisedOrLapsedItem) (phpunit)
 
 - GIVEN a TermijnagendaItem in lifecycle `gerealiseerd`
 - WHEN any user attempts to set the lifecycle back to `gepland`
@@ -99,7 +92,6 @@ Rescheduling a TermijnagendaItem SHALL (a) set the lifecycle to `verschoven`, (b
 
 #### Scenario: Reschedule appends to history
 
-@e2e exclude the reschedule is a pure function of the item; proven by tests/vitest/plannedAgenda.spec.js (postpones, moves the period and appends one history entry) (vitest)
 
 - GIVEN an item planned `2026-Q4` in lifecycle `gepland` with an empty shift history
 - WHEN the griffier reschedules it to `2027-Q1` with reason "Wacht op uitkomst regionale samenwerking"
@@ -108,7 +100,6 @@ Rescheduling a TermijnagendaItem SHALL (a) set the lifecycle to `verschoven`, (b
 
 #### Scenario: Second shift preserves the first
 
-@e2e exclude the reschedule is a pure function of the item; proven by tests/vitest/plannedAgenda.spec.js (keeps the first entry unchanged on a second shift) (vitest)
 
 - GIVEN the item from the previous scenario
 - WHEN it is rescheduled again to `2027-Q2` with a reason

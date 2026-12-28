@@ -343,6 +343,8 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 *
 	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
+	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-the-clerk-checks-picture-and-sound-before-the-meeting
+	 *
 	 * @return void
 	 */
 	public function testATestBroadcastRunsOnTheStaffPreviewOnly(): void {
@@ -407,6 +409,8 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 *
 	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
+	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-the-clerk-records-what-the-test-showed
+	 *
 	 * @return void
 	 */
 	public function testTheClerkRecordsWhatTheTestShowed(): void {
@@ -455,6 +459,8 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * one open window that starts at the second the meeting is at.
 	 *
 	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 *
+	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-going-live-makes-the-stream-public
 	 *
 	 * @return void
 	 */
@@ -526,6 +532,8 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * recording address the service reports. An ended broadcast stays ended.
 	 *
 	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 *
+	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-stopping-ends-the-broadcast
 	 *
 	 * @return void
 	 */

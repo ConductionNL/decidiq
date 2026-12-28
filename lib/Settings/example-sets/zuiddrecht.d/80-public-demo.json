@@ -1,0 +1,11 @@
+{
+	"$comment": "The public Zuiddrecht demo opens on Decidiq's own pages, not on its setup wizard or a donation request. The set brings the example data, so the wizard's example-set step is dealt with (demo_data_decided = installed, what the wizard itself writes after loading data); with every step done the wizard does not open. The demo logins of the cast (pieter, marieke and sanne) have already seen the Support Decidiq note: CnAppRoot's support dialog keeps that flag through /api/preferences, which Decidiq stores as pref_support-dialog-seen. Removing the set puts the old values back.",
+	"appConfig": [
+		{"key": "demo_data_decided", "value": "installed"}
+	],
+	"userPreferences": [
+		{"user": "{{cast:pieter.uid}}", "key": "pref_support-dialog-seen", "value": "1"},
+		{"user": "{{cast:mariekejansen.uid}}", "key": "pref_support-dialog-seen", "value": "1"},
+		{"user": "{{cast:sannecollega.uid}}", "key": "pref_support-dialog-seen", "value": "1"}
+	]
+}

@@ -1448,6 +1448,17 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Service/MotionForwardingPermission.php">
+    <UnusedMethod>
+      <code><![CDATA[hasGlobalChairAuthority]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$appConfig]]></code>
+      <code><![CDATA[$groupManager]]></code>
+      <code><![CDATA[$motionService]]></code>
+      <code><![CDATA[$participantResolver]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/MotionService.php">
     <UnusedMethod>
       <code><![CDATA[getLinkResolver]]></code>
@@ -2077,6 +2088,11 @@
       <code><![CDATA[ownCategory]]></code>
     </UnusedMethod>
   </file>
+  <file src="lib/Service/RecusalGuard.php">
+    <UnusedMethod>
+      <code><![CDATA[isRecused]]></code>
+    </UnusedMethod>
+  </file>
   <file src="lib/Service/RegulatorExportRenderer.php">
     <UnusedMethod>
       <code><![CDATA[askDocudesk]]></code>
@@ -2542,6 +2558,11 @@
       <code><![CDATA[$participantResolver]]></code>
       <code><![CDATA[$subjects]]></code>
       <code><![CDATA[$userSession]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/VotingGroupResolver.php">
+    <UnusedProperty>
+      <code><![CDATA[$recusals]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundOpener.php">

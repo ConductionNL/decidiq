@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener\Registrar;
 
 use OCA\Decidiq\Listener\DocumentScanOnUploadListener;
+use OCA\Decidiq\Listener\ExecutableFileGuardListener;
 use OCA\Decidiq\Listener\FileWriteEvent;
 use OCA\Decidiq\Listener\OfficePaperAddedListener;
 use OCA\Decidiq\Listener\SealedObjectFileWriteListener;
@@ -63,6 +64,10 @@ final class FilesEventRegistrar {
 		// @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
 		$context->registerEventListener(event: NodeCreatedEvent::class, listener: DocumentScanOnUploadListener::class);
 		$context->registerEventListener(event: NodeWrittenEvent::class, listener: DocumentScanOnUploadListener::class);
+		// @spec openspec/specs/agenda-publication/spec.md
+		foreach (ExecutableFileGuardListener::EVENTS as $before) {
+			$context->registerEventListener(event: $before, listener: ExecutableFileGuardListener::class);
+		}
 		// @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 		foreach (FileWriteEvent::EVENTS as $before) {
 			$context->registerEventListener(event: $before, listener: SealedObjectFileWriteListener::class);

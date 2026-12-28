@@ -16,6 +16,7 @@ publish. Closes the missing half of matrix row pla-16.
 be able to set it on the meeting type page without supplier help.
 
 #### Scenario: The administrator marks an information evening for residents
+@e2e exclude partly covered by tests/Unit/Settings/MeetingTypeAudiencesRegisterTest.php::testAMeetingTypeHoldsResidentsAndCouncilAsAudiences and ::testNoAudiencesIsValidAndTheAudiencesAreTheCalendarsFive (phpunit: the meeting type schema accepts `residents` and `council` as audiences and offers exactly the calendar's five); not asserted: the settings page itself, ticking the boxes and saving, which needs a running Nextcloud
 
 - GIVEN the meeting type "Informatieavond" without audiences
 - WHEN an administrator opens it under meeting types in the settings, ticks "Residents" and "Council" and saves
@@ -64,7 +65,7 @@ only title, body name, date, meeting type, location and audiences, and SHALL be
 withdrawable like any publication.
 
 #### Scenario: The clerk publishes an information evening
-@e2e exclude the published payload, not a page state; proven by tests/Unit/Service/ActivityPublicationTest.php (testAPublicMeetingWithoutAnAgendaIsPublishedAsAnActivity: a Vergadering payload with its date, location and audiences, valid against the publication schemas) (phpunit)
+@e2e exclude partly covered by tests/Unit/Service/ActivityPublicationTest.php::testAPublicMeetingWithoutAnAgendaIsPublishedAsAnActivity (phpunit: the public meeting without an agenda is written as a `Vergadering` payload with its date, location and audiences, and the payload and record pass their schemas); not asserted: the Publication widget's button and its published state, which needs a running Nextcloud
 
 - GIVEN the public meeting "Informatieavond windpark Noord" on 8 April, without an agenda
 - WHEN the secretary presses "Publish to the public calendar" in the Publication widget
@@ -79,6 +80,7 @@ whitelist holds only `title`, `bodyName`, `meetingDate`, `meetingType`,
 `location`, `audiences` and `oriType`.
 
 #### Scenario: A resident finds the information evening
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testThePublicCalendarIsAnonymousWithCalendarFieldsOnly (phpunit: the anonymous `publicCalendar` collection reads `Vergadering` payloads with title, date, location and audiences only); not asserted: portaliq drawing the "Council calendar" page, which needs portaliq installed
 
 - GIVEN the published entry for "Informatieavond windpark Noord" and portaliq installed
 - WHEN a resident without an account opens the portal's "Council calendar" page

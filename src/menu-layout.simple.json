@@ -1718,6 +1718,11 @@
 									"overflow": true
 								},
 								{
+									"widgetId": "motion-forwarding",
+									"label": "Forwarding",
+									"overflow": true
+								},
+								{
 									"widgetId": "motion-implementation",
 									"label": "Implementation",
 									"visibleWhen": {
@@ -1736,6 +1741,9 @@
 				"widgets": {
 					"motion-stage": {
 						"type": "MotionStageTab"
+					},
+					"motion-forwarding": {
+						"type": "MotionForwardingTab"
 					},
 					"motion-amendments": {
 						"type": "MotionAmendmentsTab"

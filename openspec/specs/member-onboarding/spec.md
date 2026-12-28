@@ -10,11 +10,15 @@ A member's onboarding or offboarding record holds a checklist that the secretary
 The secretary SHALL be able to mark each open step done or skipped on the record page, and the record SHALL move to completed once no step is open.
 
 #### Scenario: the last open step is marked done
+
+
 - GIVEN secretary Anna opens the onboarding of Pieter with one open step
 - WHEN she presses Mark as done on it
 - THEN the step reads Done and the record status reads Completed
 
 #### Scenario: a plain member cannot tick steps
+
+
 - GIVEN member Kees opens the same record
 - WHEN he sends the step update
 - THEN the answer is 403 and the step is unchanged
@@ -24,11 +28,15 @@ The secretary SHALL be able to mark each open step done or skipped on the record
 Completing the installation step SHALL create the membership; completing the end step of an offboarding SHALL set the membership end date.
 
 #### Scenario: installation creates the membership
+
+
 - GIVEN an onboarding for Pieter in the council as member, installed on 1 October
 - WHEN the installation step is marked done
 - THEN the council's Members widget lists Pieter from 1 October
 
 #### Scenario: offboarding ends it
+
+
 - GIVEN an offboarding for Pieter with end date 31 December
 - WHEN the end step is marked done
 - THEN his membership has end date 31 December
@@ -54,6 +62,8 @@ The system SHALL define an `OffboardingTraject` schema in the same fragment, ann
 - AND its checklist contains the membership end-date, group/scope revocation, personal-data note, and exit-confirmation steps
 
 #### Scenario: Personal-data step points at the annotations export, not a bespoke one
+
+
 - GIVEN an OffboardingTraject's personal-data step
 - WHEN the griffie opens it
 - THEN it links to the member's own-annotations export capability (`document-annotations`)
@@ -110,7 +120,6 @@ The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be execut
 
 #### Scenario: Provisioning an incoming member
 
-@e2e exclude the provisioning step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionAddsTheRoleGroupsAndCompletesOnlyThatStep: the member is added to the groups mapped for the role and the step records the verified list as note and reference while the other steps stay as they were) (phpunit); the RBAC scopes that follow are OpenRegister's projection
 
 - GIVEN an OnboardingTraject with ncAccount linked and targetRole `member` on body "Gemeenteraad Delft"
 - WHEN the griffie confirms the groepen-toewijzen step
@@ -120,7 +129,6 @@ The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be execut
 
 #### Scenario: Failed group write leaves the step open
 
-@e2e exclude the provisioning step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionRefusesAMissingGroupBeforeWritingAny: the missing group is named and nothing is written; testProvisionFailsClosedAndUndoesWhenAWriteDoesNotHold: a failed write names the group, takes back the groups added in the run and leaves the step open) (phpunit)
 
 - GIVEN a body-role→group mapping that resolves to a non-existent group
 - WHEN the griffie confirms the provisioning step
@@ -149,7 +157,6 @@ The `groepen-intrekken` offboarding step SHALL remove the member's body-role-der
 
 #### Scenario: Revocation removes access
 
-@e2e exclude the revocation step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testRevokeRemovesTheBodyGroupsEndsTheMembershipAndCompletesTheStep: the mapped groups are left, unrelated groups are untouched, the membership gets its end date and the step records the verified state; testRevokeFailsClosedWhileTheMemberIsStillInAGroup: a member still in a group keeps the step open) (phpunit)
 
 - GIVEN a departing member in the mapped groups of "Gemeenteraad Delft" and an active Membership
 - WHEN the griffie confirms the groepen-intrekken step

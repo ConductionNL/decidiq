@@ -26,6 +26,7 @@ The app SHALL store every AI summary or comparison as a `PaperSummary` object ca
 On the agenda item page, a member of the secretariat SHALL be able to ask for a summary of a paper attached to that item, or for the main differences between it and a second paper. The app SHALL schedule a Nextcloud TaskProcessing task and record the request. When no TaskProcessing provider is installed the actions SHALL not be shown and the endpoint SHALL answer 503.
 
 #### Scenario: The griffier asks for a summary
+@e2e exclude the request the page sends, not the page; the test proves the task scheduled and the summary saved with status requested, which the widget lists; covered by tests/Unit/Service/PaperSummaryServiceTest.php::testTheGriffierAsksForASummary (phpunit)
 - GIVEN the agenda item Begroting 2027 has the paper Programmabegroting 2027 attached
 - WHEN the griffier chooses Summarise on that paper
 - THEN a summary with status requested appears in the widget
@@ -37,6 +38,7 @@ On the agenda item page, a member of the secretariat SHALL be able to ask for a 
 - THEN a comparison with status requested appears, naming both papers
 
 #### Scenario: No AI provider installed
+@e2e exclude covered in part: with no provider the availability says so and a request answers 503; the widget's wording is not drawn in a browser; covered by tests/Unit/Service/PaperSummaryServiceTest.php::testWithoutAProviderTheRequestAnswers503 (phpunit)
 - GIVEN an installation without any TaskProcessing provider
 - WHEN the griffier opens the agenda item
 - THEN no Summarise or Compare with action is shown and the widget says no AI provider is installed
