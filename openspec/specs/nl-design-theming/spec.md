@@ -10,7 +10,7 @@ Enforces government NL Design System theming across Decidiq by requiring every c
 ## Requirements
 
 ### Requirement: REQ-THM-001 All colours use Nextcloud CSS custom properties
-Every component in Decidiq SHALL reference only Nextcloud CSS variables (e.g. `var(--color-primary)`, `var(--color-main-background)`, `var(--color-text-maxcontrast)`). No hexadecimal, RGB, or named colour values SHALL appear in component `<style>` blocks. No `--nldesign-*` tokens SHALL be referenced directly in components.
+Every component in Decidiq SHALL reference only Nextcloud CSS variables (e.g. `var(--color-primary)`, `var(--color-main-background)`, `var(--color-text-maxcontrast)`). No hexadecimal, RGB, or named colour values SHALL appear in component `<style>` blocks. No `--nldesign-*` tokens SHALL be referenced directly in components. The one exception is the decisions tab leaf (`src/integrations/CnDecisionsTab.vue`), which renders inside other apps' pages where `nl-design.css` is not loaded: it sets `--nldesign-component-paragraph-font-size` itself and reads `--nl-color-green-*` through a Nextcloud variable fallback.
 
 #### Scenario: Colour audit passes
 - **WHEN** a CSS linting rule scans all `*.vue` and `*.css` files
@@ -19,7 +19,7 @@ Every component in Decidiq SHALL reference only Nextcloud CSS variables (e.g. `v
 ---
 
 ### Requirement: REQ-THM-002 NL Design System token mapping file
-A single `src/assets/nl-design.css` file SHALL map government NL Design System token names to their Nextcloud CSS variable equivalents. This file is the ONLY place where `--nldesign-*` tokens may appear.
+A single `src/assets/nl-design.css` file SHALL map government NL Design System token names to their Nextcloud CSS variable equivalents. This file is the ONLY place where `--nldesign-*` tokens may appear, apart from the decisions tab leaf named in REQ-THM-001.
 
 #### Scenario: Token file exists and maps primary colour
 - **WHEN** `src/assets/nl-design.css` is loaded
