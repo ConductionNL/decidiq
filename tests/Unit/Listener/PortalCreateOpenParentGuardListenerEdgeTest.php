@@ -230,6 +230,22 @@ class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 	}//end testAnEventWithoutAnEntityIsLetThrough()
 
 	/**
+	 * A creating event that carries no object is let through without any lookup.
+	 *
+	 * @return void
+	 */
+	public function testACreatingEventWithoutAnObjectIsLetThrough(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+		$event = new ObjectCreatingEvent(null);
+
+		(new PortalCreateOpenParentGuardListener($container, $this->createMock(LoggerInterface::class)))->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getErrors());
+	}//end testACreatingEventWithoutAnObjectIsLetThrough()
+
+	/**
 	 * A reaction named by its schema slug but without any parent reference is refused with the constraint spelled out.
 	 *
 	 * @return void
