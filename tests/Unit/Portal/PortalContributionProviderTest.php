@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use ReflectionClass;
 /**
  * Pin the declarative portal contribution manifest.
  *
- * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
  */
 final class PortalContributionProviderTest extends TestCase {
 
@@ -253,7 +253,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * Residents see live and recent broadcasts without an account, and the
 	 * whitelist never holds a staff field (REQ-LSTR-008).
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-008-residents-see-live-and-recent-broadcasts-through-portaliq
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-008-residents-see-live-and-recent-broadcasts-through-portaliq
 	 *
 	 * @return void
 	 */
@@ -289,7 +289,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 */
 	public function testMotionsOpenForAdviceAreAnonymousWithTheirCounts(): void {
 		$byId = $this->collectionsById();
@@ -399,7 +399,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
 	 */
 	public function testCastMotionAdviceActionShape(): void {
 		$actions = $this->actionsById();

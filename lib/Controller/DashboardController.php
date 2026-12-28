@@ -254,11 +254,28 @@ class DashboardController extends Controller {
 		$values = [];
 		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $stored) {
 			$value = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: $stored, default: '');
-			if (str_starts_with($stored, 'pref_') === true && strlen($stored) > 5 && $value !== '') {
-				$values[substr($stored, offset: 5)] = $value;
+			$name = $this->preferenceName(stored: $stored, value: $value);
+			if ($name !== null) {
+				$values[$name] = $value;
 			}
 		}
 
 		return ['values' => (object)$values];
 	}//end userPreferences()
+
+	/**
+	 * The preference a stored user key and value stand for.
+	 *
+	 * @param string $stored The stored key, `pref_` followed by the preference name.
+	 * @param string $value  The stored value.
+	 *
+	 * @return string|null The name, or null for a key that is no preference or has no value.
+	 */
+	private function preferenceName(string $stored, string $value): ?string {
+		if (str_starts_with($stored, 'pref_') === false || strlen($stored) <= 5 || $value === '') {
+			return null;
+		}
+
+		return substr($stored, offset: 5);
+	}//end preferenceName()
 }//end class

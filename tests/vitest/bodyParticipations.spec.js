@@ -6,7 +6,7 @@
  * the participations of a shared body, and each organisation shows how many
  * of its seats are filled by members sitting on its behalf.
  *
- * @spec openspec/changes/bodies-shared-body-participations/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
+ * @spec openspec/changes/archive/2026-10-09-bodies-shared-body-participations/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

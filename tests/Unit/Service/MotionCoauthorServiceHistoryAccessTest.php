@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p4-collaboration/tasks.md#task-9.2
+ * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * that a thrown exception maps to 403 — it cannot prove anything throws. The
  * guard lives here, so the test that proves it lives here too.
  *
- * @spec openspec/changes/p4-collaboration/tasks.md#task-9.2
+ * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
  */
 class MotionCoauthorServiceHistoryAccessTest extends TestCase {
 
@@ -169,7 +169,7 @@ class MotionCoauthorServiceHistoryAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.2
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
 	public function testHistoryIsRefusedToAStranger(): void {
 		$this->seedMotion(owner: 'raadslid');
@@ -199,7 +199,7 @@ class MotionCoauthorServiceHistoryAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.2
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
 	public function testHistoryIsReturnedToTheProposer(): void {
 		$this->seedMotion(owner: 'raadslid');
@@ -217,7 +217,7 @@ class MotionCoauthorServiceHistoryAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.2
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
 	public function testHistoryIsReturnedToACoAuthor(): void {
 		$this->seedMotion(
@@ -240,7 +240,7 @@ class MotionCoauthorServiceHistoryAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.2
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
 	public function testHistoryWithNullCallerUidSkipsTheCheck(): void {
 		$this->seedMotion(owner: 'raadslid');

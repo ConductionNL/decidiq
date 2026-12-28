@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * Runs over the register exactly as it is imported, base file and every
  * register.d fragment merged.
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
  */
 class TermOfOfficeRemindersRegisterTest extends TestCase {
 
@@ -49,7 +49,7 @@ class TermOfOfficeRemindersRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
 	 */
 	public function testABodyCarriesItsReminderDays(): void {
 		$property = (MergedRegisterSchema::forSlug(slug: 'governance-body')['properties']['termReminderDays'] ?? null);
@@ -71,7 +71,7 @@ class TermOfOfficeRemindersRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
 	 */
 	#[DataProvider('reminderProvider')]
 	public function testTheReminderFiresNinetyDaysBeforeTheEndDate(string $slug, string $key): void {
@@ -94,7 +94,7 @@ class TermOfOfficeRemindersRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
 	 */
 	#[DataProvider('reminderProvider')]
 	public function testTheReminderNamesExistingProperties(string $slug, string $key): void {
@@ -126,7 +126,7 @@ class TermOfOfficeRemindersRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-004-the-secretary-is-reminded-before-a-term-ends
 	 */
 	#[DataProvider('reminderProvider')]
 	public function testTheReminderGoesToTheSecretariat(string $slug, string $key): void {
@@ -142,7 +142,7 @@ class TermOfOfficeRemindersRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
 	 */
 	public function testTheScheduleIsNotStored(): void {
 		$term = ['role' => 'member', 'startDate' => '2026-03-30T00:00:00+02:00', 'endDate' => '2030-03-29T00:00:00+02:00'];

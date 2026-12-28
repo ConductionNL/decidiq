@@ -122,7 +122,7 @@ final class PathwaySteps {
 		}
 
 		$steps[$index] = $step;
-		return array_values($steps);
+		return $steps;
 	}//end complete()
 
 	/**

@@ -249,10 +249,10 @@ class VotingResultCalculator {
 		}
 
 		return match ($threshold) {
-			'qualified-majority-two-thirds' => (3 * $forWeight) >= (2 * $base),
-			'qualified-majority-three-quarters' => (4 * $forWeight) >= (3 * $base),
+			'qualified-majority-two-thirds' => (3.0 * $forWeight) >= (2.0 * $base),
+			'qualified-majority-three-quarters' => (4.0 * $forWeight) >= (3.0 * $base),
 			'unanimous' => $forWeight >= $base,
-			default => (2 * $forWeight) > $base,
+			default => (2.0 * $forWeight) > $base,
 		};
 	}//end meetsWrittenThreshold()
 

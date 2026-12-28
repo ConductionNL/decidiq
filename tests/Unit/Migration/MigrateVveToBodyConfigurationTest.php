@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The copy from `vve-configuration` onto `body-governance-configuration`.
  *
- * @spec openspec/changes/generic-body-configuration/specs/generic-body-configuration/spec.md
+ * @spec openspec/changes/archive/2026-10-07-generic-body-configuration/specs/generic-body-configuration/spec.md
  */
 class MigrateVveToBodyConfigurationTest extends TestCase {
 

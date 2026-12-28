@@ -172,12 +172,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 */
 	private function respond(callable $operation, ?string $key, int $status): JSONResponse {
 		try {
-			$payload = $operation();
-			if ($key !== null) {
-				$payload = [$key => $payload];
-			}
-
-			return new JSONResponse($payload, $status);
+			return new JSONResponse(self::enveloped(payload: $operation(), key: $key), $status);
 		} catch (DoesNotExistException $e) {
 			// OpenRegister throws for an unknown id: the caller named a record
 			// that does not exist, which is a 404, not a failed action.
@@ -191,6 +186,22 @@ class ParticipationResponder implements ParticipationResponderInterface {
 		}
 
 	}//end respond()
+
+	/**
+	 * The payload under its envelope key, or as it is when there is no key.
+	 *
+	 * @param mixed       $payload What the service call returned.
+	 * @param string|null $key     Envelope key, or null to return the raw payload.
+	 *
+	 * @return mixed
+	 */
+	private static function enveloped(mixed $payload, ?string $key): mixed {
+		if ($key !== null) {
+			return [$key => $payload];
+		}
+
+		return $payload;
+	}//end enveloped()
 
 	/**
 	 * Run an anonymous reaction submission and map its outcome to a response.

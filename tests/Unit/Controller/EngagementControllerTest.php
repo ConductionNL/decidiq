@@ -367,7 +367,7 @@ class EngagementControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
 	 */
 	public function testIndexUnauthenticatedReturns401(): void {
 		$this->engagementService->expects($this->never())->method('findEngagementForMeeting');
@@ -388,7 +388,7 @@ class EngagementControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/meeting-efficiency/spec.md
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
 	 */
 	public function testIndexReturnsTheWholeMeetingForTheChair(): void {
 		$this->stubIndexParams('m-uuid');
@@ -413,7 +413,7 @@ class EngagementControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
 	 */
 	public function testIndexReturnsTheWholeMeetingForAnAdmin(): void {
 		$this->stubIndexParams('m-uuid');
@@ -439,7 +439,7 @@ class EngagementControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
 	 */
 	public function testIndexNarrowsAPlainParticipantToTheirOwnRecord(): void {
 		$this->stubIndexParams('m-uuid');
@@ -471,7 +471,7 @@ class EngagementControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
 	 */
 	public function testIndexReturnsNothingForACallerWithNoParticipantRecord(): void {
 		$this->stubIndexParams('m-uuid');
@@ -493,7 +493,7 @@ class EngagementControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
+	 * @spec openspec/changes/archive/2026-10-07-participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-eng-101-engagement-records-are-listed-only-within-the-callers-authority
 	 */
 	public function testIndexWithoutAMeetingParameterIsRejected(): void {
 		$this->stubIndexParams('');

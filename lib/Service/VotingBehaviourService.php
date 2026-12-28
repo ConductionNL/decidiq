@@ -229,7 +229,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 			return 0.0;
 		}
 
-		return round((($participated / $totalRounds) * 100), 1);
+		return round((((float)$participated / (float)$totalRounds) * 100.0), 1);
 	}//end participationRate()
 
 	/**

@@ -792,7 +792,7 @@ class RegisterAuthorizationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
 	public function testARenamedSchemaKeepsItsPredecessorsReadRule(): void {
 		// Every rename this programme has made where the SOURCE carried its own

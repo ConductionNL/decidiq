@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

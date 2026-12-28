@@ -50,7 +50,7 @@ interface CitizenAdviceServiceInterface {
 	 * @throws NotFoundException When no motion has this id.
 	 * @throws ParticipationValidationException When the advisory vote is not open.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 */
 	public function close(string $motionId): array;
 
@@ -67,7 +67,7 @@ interface CitizenAdviceServiceInterface {
 	 * @throws NotFoundException When no motion has this id.
 	 * @throws ParticipationValidationException When the motion cannot be opened, with the reason.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	public function open(string $motionId): array;
 }//end interface

@@ -10,7 +10,7 @@
  future; once it has passed the member shows under past members, and
  nothing is written when that happens.
 
- @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
+ @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
 -->
 <template>
 	<CnDialog
@@ -91,7 +91,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added */
 		memberName() {
 			return this.member.displayName || this.member.name || this.member.id
 		},
@@ -102,7 +102,7 @@ export default {
 		 * Save the term onto the Membership, keeping what it already says.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
+		 * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
 		 */
 		async save() {
 			const term = pickedTerm(this.startDate, this.endDate)

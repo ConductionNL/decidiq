@@ -123,42 +123,63 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	public function assemble(string $meetingId, string $generatedBy): array {
 		$objectService = $this->getObjectService();
 
-		$meetingEntity = $objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-		if ($meetingEntity === null) {
-			throw new MissingObjectException(
-				message: 'Meeting not found.'
-			);
-		}
-
-		$meeting = $meetingEntity->jsonSerialize();
+		$meeting = $this->findMeeting(objectService: $objectService, meetingId: $meetingId);
 
 		$package = $this->buildPackage(objectService: $objectService, meeting: $meeting, meetingId: $meetingId);
 
 		$generatedAt = (new DateTimeImmutable())->format(DATE_ATOM);
-		$canonical = $this->canonicalJson(data: $package);
-		$sha256 = hash('sha256', $canonical);
-
-		$envelope = [
-			'package' => $package,
-			'integrity' => [
-				'algorithm' => 'sha256',
-				'hash' => $sha256,
-				'canonical' => 'JSON, recursively key-sorted, no whitespace, UTF-8',
-				'verification' => 'Recompute sha256 over the canonical JSON of the "package" member and compare.',
-			],
-			'generatedAt' => $generatedAt,
-			'generatedBy' => $generatedBy,
-		];
+		$sha256      = hash('sha256', $this->canonicalJson(data: $package));
+		$envelope    = $this->envelopeOf(
+			package: $package,
+			integrity: ['hash' => $sha256, 'generatedAt' => $generatedAt, 'generatedBy' => $generatedBy]
+		);
 
 		$files = $this->writePackageFiles(meeting: $meeting, envelope: $envelope);
 
-		return [
-			'files' => $files,
-			'sha256' => $sha256,
-			'generatedAt' => $generatedAt,
-		];
+		return ['files' => $files, 'sha256' => $sha256, 'generatedAt' => $generatedAt];
 
 	}//end assemble()
+
+	/**
+	 * The meeting as an array, refused when it does not exist.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $meetingId     The meeting UUID
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws MissingObjectException When the meeting was not found
+	 */
+	private function findMeeting(object $objectService, string $meetingId): array {
+		$meetingEntity = $objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+		if ($meetingEntity === null) {
+			throw new MissingObjectException(message: 'Meeting not found.');
+		}
+
+		return $meetingEntity->jsonSerialize();
+	}//end findMeeting()
+
+	/**
+	 * The package wrapped with its integrity block.
+	 *
+	 * @param array<string, mixed>  $package   The proof package
+	 * @param array<string, string> $integrity The `hash`, `generatedAt` and `generatedBy`
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function envelopeOf(array $package, array $integrity): array {
+		return [
+			'package' => $package,
+			'integrity' => [
+				'algorithm' => 'sha256',
+				'hash' => $integrity['hash'],
+				'canonical' => 'JSON, recursively key-sorted, no whitespace, UTF-8',
+				'verification' => 'Recompute sha256 over the canonical JSON of the "package" member and compare.',
+			],
+			'generatedAt' => $integrity['generatedAt'],
+			'generatedBy' => $integrity['generatedBy'],
+		];
+	}//end envelopeOf()
 
 	/**
 	 * Gather the evidence members of the proof package for a meeting.

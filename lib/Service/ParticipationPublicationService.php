@@ -264,7 +264,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		// still answered 200 with `publishedPredicateSet: false` and the evaluation
 		// was never touched (`lifecycle` stayed `closed`, `publicatiedatum` absent).
 		// Restore the declared shape before the save.
-		if (isset($evaluation['scoreSummary']) === true && is_array($evaluation['scoreSummary']) === true) {
+		if (is_array($evaluation['scoreSummary'] ?? null) === true) {
 			$evaluation['scoreSummary'] = json_encode($evaluation['scoreSummary']);
 		}
 
@@ -381,7 +381,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		}
 
 		$decoded = null;
-		if (is_string($rawSummary) === true && $rawSummary !== '') {
+		if (is_string($rawSummary) === true) {
 			$decoded = json_decode($rawSummary, true);
 		}
 

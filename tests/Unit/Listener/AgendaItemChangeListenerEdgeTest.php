@@ -46,7 +46,7 @@ use RuntimeException;
  * as that user; and a failing announcement is logged.
  *
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
  */
 #[CoversClass(\OCA\Decidiq\Listener\AgendaItemChangeListener::class)]
 #[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]

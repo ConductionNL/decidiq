@@ -166,7 +166,7 @@ class DocumentAccessibilityScanService {
 		if ($node !== null) {
 			$result = $this->evaluate(
 				fileName: (string)$node->getName(),
-				mimeType: (string)$node->getMimetype(),
+				mimeType: $node->getMimetype(),
 				size: (int)$node->getSize(),
 				content: static fn (): string => (string)$node->getContent()
 			);
@@ -204,36 +204,69 @@ class DocumentAccessibilityScanService {
 		$file = ['fileName' => $fileName, 'mimeType' => $mimeType, 'fileSize' => $size];
 		if ($this->isPdf(fileName: $fileName, mimeType: $mimeType) === false) {
 			$note = sprintf('%s, %d bytes; content checks apply to PDF only', ($mimeType ?? 'unknown type'), $size);
-			return $this->result(
-				file: $file,
-				outcome: ['status' => 'not-scanned', 'findings' => [$this->finding(code: 'unsupported-format', evidence: $note)]]
-			);
+			return $this->notScanned(file: $file, code: 'unsupported-format', evidence: $note);
 		}
 
 		if ($size > self::SIZE_CAP) {
 			$evidence = sprintf('%d bytes, above the %d byte limit', $size, self::SIZE_CAP);
-			return $this->result(file: $file, outcome: ['status' => 'not-scanned', 'findings' => [$this->finding(code: 'too-large', evidence: $evidence)]]);
+			return $this->notScanned(file: $file, code: 'too-large', evidence: $evidence);
 		}
 
+		return $this->scanPdf(file: $file, content: $content);
+	}//end evaluate()
+
+	/**
+	 * The result for a file the scan does not read, with the one finding that says why.
+	 *
+	 * @param array<string, mixed> $file     The file's name, type and size
+	 * @param string               $code     The finding code
+	 * @param string               $evidence What was found
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function notScanned(array $file, string $code, string $evidence): array {
+		return $this->result(
+			file: $file,
+			outcome: ['status' => 'not-scanned', 'findings' => [$this->finding(code: $code, evidence: $evidence)]]
+		);
+	}//end notScanned()
+
+	/**
+	 * Read the PDF and run its accessibility checks, or report that it could not be read.
+	 *
+	 * @param array<string, mixed> $file    The file's name, type and size
+	 * @param callable             $content Returns the file's bytes
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function scanPdf(array $file, callable $content): array {
 		try {
 			$facts = $this->inspector->inspect(bytes: (string)$content());
 		} catch (Throwable $e) {
-			$context = ['file' => $fileName, 'error' => $e->getMessage()];
+			$context = ['file' => $file['fileName'], 'error' => $e->getMessage()];
 			$this->logger->info('Decidiq: a document could not be read for the accessibility scan', $context);
 			return $this->unreadable(file: $file, evidence: $e->getMessage());
 		}
 
+		return $this->result(file: $file, outcome: $this->pdfOutcome(facts: $facts));
+	}//end scanPdf()
+
+	/**
+	 * The outcome of the PDF checks over what the inspector found.
+	 *
+	 * @param array<string, mixed> $facts What the inspector read from the PDF
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pdfOutcome(array $facts): array {
 		$findings = $this->pdfFindings(facts: $facts);
-		return $this->result(
-			file: $file,
-			outcome: [
-				'status' => self::statusOf(findings: $findings),
-				'findings' => $findings,
-				'checks' => self::PDF_CHECKS,
-				'pageCount' => $facts['pages'],
-			]
-		);
-	}//end evaluate()
+		return [
+			'status' => self::statusOf(findings: $findings),
+			'findings' => $findings,
+			'checks' => self::PDF_CHECKS,
+			'pageCount' => $facts['pages'],
+		];
+	}//end pdfOutcome()
 
 	/**
 	 * The current report for a file, or null when it was never scanned.

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use Override;
  * because the decision schema grants update to administrators only and a
  * griffier who is allowed to open the vote is not one.
  *
- * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
  */
 class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	use TranslatesText;
@@ -95,7 +95,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -116,7 +116,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 * @throws NotFoundException When no motion has this id.
 	 * @throws ParticipationValidationException When the motion cannot be opened, with the reason.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	#[Override]
 	public function open(string $motionId): array {
@@ -182,7 +182,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 * @throws NotFoundException When no motion has this id.
 	 * @throws ParticipationValidationException When the advisory vote is not open.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 */
 	#[Override]
 	public function close(string $motionId): array {
@@ -214,7 +214,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @return array{voor: int, tegen: int, onthoud: int} The counts.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 */
 	public function tally(string $motionId): array {
 		$tally = ['voor' => 0, 'tegen' => 0, 'onthoud' => 0];
@@ -255,7 +255,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @throws NotFoundException When no motion has this id.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	private function motion(string $motionId): array {
 		$entity = $this->objectService->find(
@@ -283,7 +283,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @return string The status.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	private function status(array $motion): string {
 		$status = (string)($motion['citizenVotingStatus'] ?? '');
@@ -302,7 +302,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @return array<string, mixed> The motion after the change.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	private function patch(string $motionId, array $data): array {
 		$stored = $this->objectService->patchObject(
@@ -325,7 +325,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @return array<string, mixed> The array form.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
 	 */
 	private function normalise(mixed $row): array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {

@@ -568,6 +568,18 @@ class EIDASSignatureService implements IEIDASSignatureService {
 			return;
 		}
 
+		$this->saveStage(stage: array_merge($current, $this->decisionPatch(signing: $signing)), stageId: $stageId);
+		$this->auditStageDecision(signing: $signing, stageId: $stageId);
+	}//end decideStage()
+
+	/**
+	 * The fields recording the decision on the stage; a signing reference adds the signed outcome.
+	 *
+	 * @param array<string, mixed> $signing The signing: `decidedAt`, `signingReference` and `minutesId`
+	 *
+	 * @return array<string, string>
+	 */
+	private function decisionPatch(array $signing): array {
 		$patch = [
 			'outcome' => 'adopted',
 			'decidedAt' => $signing['decidedAt'],
@@ -578,8 +590,18 @@ class EIDASSignatureService implements IEIDASSignatureService {
 			$patch['signingOutcome']   = 'signed';
 		}
 
-		$this->saveStage(stage: array_merge($current, $patch), stageId: $stageId);
+		return $patch;
+	}//end decisionPatch()
 
+	/**
+	 * Append the signature audit entry for the decided stage.
+	 *
+	 * @param array<string, mixed> $signing The signing: `decidedAt`, `signingReference` and `minutesId`
+	 * @param string               $stageId The stage UUID
+	 *
+	 * @return void
+	 */
+	private function auditStageDecision(array $signing, string $stageId): void {
 		$this->auditLogService->append(
 			actor: 'system',
 			action: 'signature',
@@ -590,7 +612,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 				'decidedAt' => $signing['decidedAt'],
 			]
 		);
-	}//end decideStage()
+	}//end auditStageDecision()
 
 	/**
 	 * Save a DecisionStage.

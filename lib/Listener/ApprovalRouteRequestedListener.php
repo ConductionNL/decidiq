@@ -180,7 +180,7 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
 	private function handleAdhoc(ApprovalRouteRequestedEvent $event): void {
 		if ($this->flows === null) {

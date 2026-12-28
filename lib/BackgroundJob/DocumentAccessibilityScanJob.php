@@ -154,6 +154,6 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 			return '';
 		}
 
-		return (string)(((array)($meeting?->getObject() ?? []))['governanceBody'] ?? '');
+		return (string)((($meeting?->getObject() ?? []))['governanceBody'] ?? '');
 	}//end meetingBody()
 }//end class

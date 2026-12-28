@@ -83,6 +83,37 @@ class PaperConversionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function convert(string $schema, string $objectId, int $fileId): JSONResponse {
+		$denied = $this->refusalFor(schema: $schema);
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		$data = $this->readObject(schema: $schema, objectId: $objectId);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
+		$denied = $this->guard->requireChairOrAdmin(meetingId: $this->meetingIdOf(schema: $schema, objectId: $objectId, data: $data));
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		if ($this->recordsPaper(data: $data, fileId: $fileId) === false) {
+			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this page.')], Http::STATUS_NOT_FOUND);
+		}
+
+		$this->jobList->add(ConvertPaperToPdfJob::class, ['fileId' => $fileId, 'objectId' => $objectId, 'schema' => $schema]);
+		return new JSONResponse(['queued' => true], Http::STATUS_ACCEPTED);
+	}//end convert()
+
+	/**
+	 * The answer that refuses the request before the object is read, or null.
+	 *
+	 * @param string $schema The object's schema slug.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusalFor(string $schema): ?JSONResponse {
 		$denied = $this->guard->requireUser();
 		if ($denied !== null) {
 			return $denied;
@@ -95,28 +126,25 @@ class PaperConversionController extends Controller {
 			);
 		}
 
-		$data = $this->readObject(schema: $schema, objectId: $objectId);
-		if ($data instanceof JSONResponse) {
-			return $data;
-		}
+		return null;
+	}//end refusalFor()
 
-		$meetingId = $objectId;
+	/**
+	 * The meeting the paper's object belongs to.
+	 *
+	 * @param string               $schema   The object's schema slug.
+	 * @param string               $objectId The object's id.
+	 * @param array<string, mixed> $data     The object's data.
+	 *
+	 * @return string
+	 */
+	private function meetingIdOf(string $schema, string $objectId, array $data): string {
 		if ($schema === 'agenda-item') {
-			$meetingId = (string)($data['meeting'] ?? '');
+			return (string)($data['meeting'] ?? '');
 		}
 
-		$denied = $this->guard->requireChairOrAdmin(meetingId: $meetingId);
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		if ($this->recordsPaper(data: $data, fileId: $fileId) === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this page.')], Http::STATUS_NOT_FOUND);
-		}
-
-		$this->jobList->add(ConvertPaperToPdfJob::class, ['fileId' => $fileId, 'objectId' => $objectId, 'schema' => $schema]);
-		return new JSONResponse(['queued' => true], Http::STATUS_ACCEPTED);
-	}//end convert()
+		return $objectId;
+	}//end meetingIdOf()
 
 	/**
 	 * Read the meeting or agenda item, or the response that refuses it.

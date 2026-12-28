@@ -9,7 +9,7 @@
  * uses is checked against what it names: the declared widgets, the schema,
  * the registry and the Dutch catalogue.
  *
- * @spec openspec/changes/simple-decision-page/specs/decision-management/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-decision-page/specs/decision-management/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'

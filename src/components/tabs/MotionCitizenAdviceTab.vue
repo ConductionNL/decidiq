@@ -15,7 +15,7 @@
  the secretariat, an admin, or the chair or secretary of the motion's
  meeting); the refusal is shown as it comes back.
 
- @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+ @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 -->
 <template>
 	<div
@@ -118,7 +118,7 @@ export default {
 		 * fallback because a manifest custom widget does not receive the
 		 * object id (see MotionVotingRoundTab).
 		 *
-		 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+		 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 		 * @return {string} The motion uuid, or '' when unresolvable
 		 */
 		motionId() {
@@ -126,7 +126,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+		 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 		 * @return {string} not-open, open or closed
 		 */
 		status() {
@@ -134,7 +134,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+		 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 		 * @return {string} The status in words
 		 */
 		statusLabel() {
@@ -151,7 +151,7 @@ export default {
 	watch: {
 		motionId: {
 			immediate: true,
-			/** @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote */
+			/** @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote */
 			handler() {
 				this.refresh()
 			},
@@ -159,7 +159,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote */
+		/** @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote */
 		async refresh() {
 			if (!this.motionId) return
 			this.loading = true
@@ -177,7 +177,7 @@ export default {
 		/**
 		 * Open or close the advisory vote.
 		 *
-		 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+		 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 		 * @param {string} action open or close
 		 */
 		async change(action) {

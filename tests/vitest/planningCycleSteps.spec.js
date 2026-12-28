@@ -5,7 +5,7 @@
  * planning-cycle-generate-from-template (matrix row pla-12): the cycle page
  * lists the steps in order with an Overdue marker.
  *
- * @spec openspec/changes/planning-cycle-generate-from-template/specs/planning-cycle/spec.md#requirement-req-pcg-001-a-cycle-made-from-a-template-gets-its-steps
+ * @spec openspec/changes/archive/2026-10-09-planning-cycle-generate-from-template/specs/planning-cycle/spec.md#requirement-req-pcg-001-a-cycle-made-from-a-template-gets-its-steps
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
