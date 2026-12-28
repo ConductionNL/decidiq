@@ -298,7 +298,8 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 */
 	#[Override]
 	public function getHistory(string $participantId, string $governanceBodyId): array {
-		$rows = [];
+		$builder = new VotingHistoryRows();
+		$rows    = [];
 		foreach ($this->motionsForBody(governanceBodyId: $governanceBodyId) as $motion) {
 			foreach ($this->closedRoundsForMotion(motionId: $motion['id']) as $round) {
 				$roundId = ($round['id'] ?? ($round['uuid'] ?? null));
@@ -307,12 +308,12 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 				}
 
 				foreach ($this->participantVotes(roundId: (string)$roundId, participantId: $participantId) as $vote) {
-					$rows[] = VotingHistoryRows::row(round: $round, motion: $motion, vote: $vote);
+					$rows[] = $builder->row(round: $round, motion: $motion, vote: $vote);
 				}
 			}
 		}
 
-		return VotingHistoryRows::newestFirst(rows: $rows);
+		return $builder->newestFirst(rows: $rows);
 	}//end getHistory()
 
 	/**

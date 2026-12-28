@@ -26,7 +26,6 @@ namespace OCA\Decidiq\Controller;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
-use OCA\Decidiq\Service\VotingHistoryRows;
 use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
@@ -34,7 +33,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -97,8 +95,8 @@ class VotingBehaviourController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly VotingBehaviourServiceInterface $behaviourService,
-		private readonly IUserSession $userSession,
+		protected readonly VotingBehaviourServiceInterface $behaviourService,
+		protected readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterSlugResolverInterface $slugResolver,
@@ -146,54 +144,6 @@ class VotingBehaviourController extends Controller {
 	}//end getStats()
 
 	/**
-	 * The votes a participant cast in the closed rounds of a governance body, as JSON or, with
-	 * `format=csv`, as a CSV download. Same access rule as getStats.
-	 *
-	 * @param string $participantId    The participant UUID
-	 * @param string $governanceBodyId The governance body UUID (query parameter)
-	 * @param string $format           `json` (default) or `csv`
-	 *
-	 * @return JSONResponse|DataDisplayResponse The rows, the CSV text, or a refusal.
-	 *
-	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
-	 */
-	#[NoAdminRequired]
-	public function getHistory(string $participantId, string $governanceBodyId='', string $format='json'): JSONResponse|DataDisplayResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
-		}
-
-		$refusal = $this->accessRefusal(participantId: $participantId, uid: $user->getUID());
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		if ($governanceBodyId === '') {
-			return new JSONResponse(['message' => 'governanceBodyId required'], self::STATUS_BAD_REQUEST);
-		}
-
-		try {
-			$rows = $this->behaviourService->getHistory(participantId: $participantId, governanceBodyId: $governanceBodyId);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(
-				['message' => $this->translate(text: 'Governance body or participant not found.')],
-				self::STATUS_NOT_FOUND
-			);
-		}
-
-		if ($format === 'csv') {
-			return new DataDisplayResponse(
-				VotingHistoryRows::toCsv(rows: $rows),
-				self::STATUS_OK,
-				['Content-Type' => 'text/csv; charset=utf-8', 'Content-Disposition' => 'attachment; filename="voting-history.csv"']
-			);
-		}
-
-		return new JSONResponse(['results' => $rows, 'total' => count($rows)]);
-	}//end getHistory()
-
-	/**
 	 * The refusal when the participant register is unavailable or the caller may not
 	 * see this participant's statistics (not theirs and not an admin), else null.
 	 *
@@ -204,7 +154,7 @@ class VotingBehaviourController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
-	private function accessRefusal(string $participantId, string $uid): ?JSONResponse {
+	protected function accessRefusal(string $participantId, string $uid): ?JSONResponse {
 		// Which slug the participant register carries HERE, resolved once for
 		// the request. An absence is NOT "not your stats": answering 403 for a
 		// register that is not on the instance is exactly the silent recolouring
@@ -282,6 +232,20 @@ class VotingBehaviourController extends Controller {
 	}//end registerUnavailable()
 
 	/**
+	 * The 404 answer for an unknown governance body or participant.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 */
+	protected function notFoundRefusal(): JSONResponse {
+		return new JSONResponse(
+			['message' => $this->translate(text: 'Governance body or participant not found.')],
+			self::STATUS_NOT_FOUND
+		);
+	}//end notFoundRefusal()
+
+	/**
 	 * The participant's statistics in the body, or the 404/400 the service's errors map to.
 	 *
 	 * @param string $participantId    The participant.
@@ -302,10 +266,7 @@ class VotingBehaviourController extends Controller {
 				governanceBodyId: $governanceBodyId,
 			);
 		} catch (DoesNotExistException) {
-			return new JSONResponse(
-				['message' => $this->translate(text: 'Governance body or participant not found.')],
-				self::STATUS_NOT_FOUND
-			);
+			return $this->notFoundRefusal();
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_BAD_REQUEST);
 		}

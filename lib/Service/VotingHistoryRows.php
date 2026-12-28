@@ -48,11 +48,11 @@ final class VotingHistoryRows {
 	 *
 	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
 	 */
-	public static function row(array $round, array $motion, array $vote): array {
+	public function row(array $round, array $motion, array $vote): array {
 		$isProxy   = (bool)($vote['isProxy'] ?? false);
 		$delegator = '';
 		if ($isProxy === true) {
-			$delegator = self::delegatorName(relations: ($vote['relations'] ?? []));
+			$delegator = $this->delegatorName(relations: ($vote['relations'] ?? []));
 		}
 
 		return [
@@ -75,7 +75,7 @@ final class VotingHistoryRows {
 	 *
 	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
 	 */
-	public static function newestFirst(array $rows): array {
+	public function newestFirst(array $rows): array {
 		usort($rows, static fn (array $a, array $b): int => strcmp((string)$b['round_date'], (string)$a['round_date']));
 
 		return $rows;
@@ -90,12 +90,12 @@ final class VotingHistoryRows {
 	 *
 	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
 	 */
-	public static function toCsv(array $rows): string {
+	public function toCsv(array $rows): string {
 		$lines = [implode(',', self::COLUMNS)];
 		foreach ($rows as $row) {
 			$fields = [];
 			foreach (self::COLUMNS as $column) {
-				$fields[] = self::field(value: self::text(value: ($row[$column] ?? '')));
+				$fields[] = $this->field(value: $this->text(value: ($row[$column] ?? '')));
 			}
 
 			$lines[] = implode(',', $fields);
@@ -111,7 +111,7 @@ final class VotingHistoryRows {
 	 *
 	 * @return string The text.
 	 */
-	private static function text(mixed $value): string {
+	private function text(mixed $value): string {
 		if (is_bool($value) === true) {
 			if ($value === true) {
 				return 'true';
@@ -130,7 +130,7 @@ final class VotingHistoryRows {
 	 *
 	 * @return string The field as written to the CSV.
 	 */
-	private static function field(string $value): string {
+	private function field(string $value): string {
 		// A leading = + - @ is read as a formula by spreadsheets; a leading quote makes it text.
 		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
 			$value = "'".$value;
@@ -150,7 +150,7 @@ final class VotingHistoryRows {
 	 *
 	 * @return string The delegator's name, or an empty string when none is named.
 	 */
-	private static function delegatorName(mixed $relations): string {
+	private function delegatorName(mixed $relations): string {
 		foreach (($relations ?? []) as $relation) {
 			if (is_array($relation) === true && ($relation['type'] ?? '') === 'delegator') {
 				return (string)($relation['name'] ?? ($relation['title'] ?? ''));

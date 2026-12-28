@@ -21,13 +21,21 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(VotingHistoryRows::class)]
 class VotingHistoryRowsTest extends TestCase {
 
+	private VotingHistoryRows $rows;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->rows = new VotingHistoryRows();
+
+	}//end setUp()
+
 	/**
 	 * A plain vote becomes a row without a delegator.
 	 *
 	 * @return void
 	 */
 	public function testARowCarriesTheRoundMotionAndVote(): void {
-		$row = VotingHistoryRows::row(
+		$row = $this->rows->row(
 			round: ['closedAt' => '2026-03-01'],
 			motion: ['id' => 'm1', 'title' => 'Budget', 'motionType' => 'standard'],
 			vote: ['value' => 'for', 'isProxy' => false, 'relations' => [['type' => 'delegator', 'name' => 'Not shown']]]
@@ -46,7 +54,7 @@ class VotingHistoryRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAProxyVoteNamesItsDelegator(): void {
-		$row = VotingHistoryRows::row(
+		$row = $this->rows->row(
 			round: ['closedAt' => '2026-03-01'],
 			motion: ['uuid' => 'm2', 'title' => 'Roads'],
 			vote: ['value' => 'abstain', 'isProxy' => true, 'relations' => [['type' => 'other'], ['type' => 'delegator', 'name' => 'Sanne Mulder']]]
@@ -64,7 +72,7 @@ class VotingHistoryRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowsAreOrderedNewestRoundFirst(): void {
-		$sorted = VotingHistoryRows::newestFirst(rows: [['round_date' => '2026-01-01'], ['round_date' => '2026-03-01'], ['round_date' => '2026-02-01']]);
+		$sorted = $this->rows->newestFirst(rows: [['round_date' => '2026-01-01'], ['round_date' => '2026-03-01'], ['round_date' => '2026-02-01']]);
 
 		$this->assertSame(['2026-03-01', '2026-02-01', '2026-01-01'], array_column($sorted, 'round_date'));
 
@@ -76,7 +84,7 @@ class VotingHistoryRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCsvHasTheSixColumnsAndQuotesWhatNeedsIt(): void {
-		$csv = VotingHistoryRows::toCsv(
+		$csv = $this->rows->toCsv(
 			rows: [
 				['round_date' => '2026-03-01', 'motion_title' => 'Budget, "final"', 'motion_type' => 'standard', 'vote_value' => 'for', 'is_proxy' => true, 'delegator_name' => 'Sanne'],
 			]
@@ -95,7 +103,7 @@ class VotingHistoryRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFormulaShapedTitleIsDefused(): void {
-		$csv = VotingHistoryRows::toCsv(rows: [['round_date' => '2026-03-01', 'motion_title' => '=SUM(A1)', 'motion_type' => '', 'vote_value' => 'for', 'is_proxy' => false, 'delegator_name' => '']]);
+		$csv = $this->rows->toCsv(rows: [['round_date' => '2026-03-01', 'motion_title' => '=SUM(A1)', 'motion_type' => '', 'vote_value' => 'for', 'is_proxy' => false, 'delegator_name' => '']]);
 
 		$this->assertStringContainsString("2026-03-01,'=SUM(A1),,for,false,", $csv);
 
@@ -107,7 +115,7 @@ class VotingHistoryRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRowsGiveTheHeaderOnly(): void {
-		$this->assertSame("round_date,motion_title,motion_type,vote_value,is_proxy,delegator_name\r\n", VotingHistoryRows::toCsv(rows: []));
+		$this->assertSame("round_date,motion_title,motion_type,vote_value,is_proxy,delegator_name\r\n", $this->rows->toCsv(rows: []));
 
 	}//end testNoRowsGiveTheHeaderOnly()
 
