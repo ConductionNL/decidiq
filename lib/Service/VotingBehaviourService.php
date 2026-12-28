@@ -233,22 +233,33 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	}//end participationRate()
 
 	/**
-	 * Collect every closed voting round of a governance body.
-	 *
-	 * Walks governance-body -> motion -> voting-round, keeping only rounds that
-	 * carry a closedAt.
+	 * The closed voting rounds of every motion of a governance body.
 	 *
 	 * @param string $governanceBodyId The governance body UUID
 	 *
-	 * @return array<int, array<string,mixed>> The closed rounds.
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @return array<int,array<string,mixed>> The closed rounds.
 	 */
 	private function closedRoundsForBody(string $governanceBodyId): array {
-		$objectService = $this->objectService();
+		$closedRounds = [];
+		foreach ($this->motionsForBody(governanceBodyId: $governanceBodyId) as $motion) {
+			$closedRounds = array_merge(
+				$closedRounds,
+				$this->closedRoundsForMotion(motionId: $motion['id'])
+			);
+		}
 
-		// Step 1: Fetch all motions for this governance body. ADR-005: motions
-		// are `decision` objects selected by the decisionType discriminator.
+		return $closedRounds;
+	}//end closedRoundsForBody()
+
+	/**
+	 * The motions of a governance body that carry an id, as `decision` objects (ADR-005).
+	 *
+	 * @param string $governanceBodyId The governance body UUID
+	 *
+	 * @return array<int,array<string,mixed>> Each motion, with its id under `id`.
+	 */
+	private function motionsForBody(string $governanceBodyId): array {
+		$objectService = $this->objectService();
 		$objectService->setRegister($this->registerSlug());
 		$objectService->setSchema('decision');
 		$motionEntities = $objectService->findAll(
@@ -260,23 +271,50 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 			]
 		);
 
-		// Step 2: For each motion, collect all closed voting-rounds.
-		$closedRounds = [];
+		$motions = [];
 		foreach ($motionEntities as $motionEntity) {
-			$motion = $motionEntity->jsonSerialize();
+			$motion   = $motionEntity->jsonSerialize();
 			$motionId = ($motion['id'] ?? ($motion['uuid'] ?? null));
 			if ($motionId === null) {
 				continue;
 			}
 
-			$closedRounds = array_merge(
-				$closedRounds,
-				$this->closedRoundsForMotion(motionId: (string)$motionId)
-			);
+			$motion['id'] = (string)$motionId;
+			$motions[]    = $motion;
 		}
 
-		return $closedRounds;
-	}//end closedRoundsForBody()
+		return $motions;
+	}//end motionsForBody()
+
+	/**
+	 * The votes a participant cast in the closed rounds of a governance body, newest round first.
+	 *
+	 * @param string $participantId    The participant UUID
+	 * @param string $governanceBodyId The governance body UUID
+	 *
+	 * @return array<int,array<string,mixed>> One row per vote, see VotingHistoryRows::row()
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 */
+	#[Override]
+	public function getHistory(string $participantId, string $governanceBodyId): array {
+		$builder = new VotingHistoryRows();
+		$rows    = [];
+		foreach ($this->motionsForBody(governanceBodyId: $governanceBodyId) as $motion) {
+			foreach ($this->closedRoundsForMotion(motionId: $motion['id']) as $round) {
+				$roundId = ($round['id'] ?? ($round['uuid'] ?? null));
+				if ($roundId === null) {
+					continue;
+				}
+
+				foreach ($this->participantVotes(roundId: (string)$roundId, participantId: $participantId) as $vote) {
+					$rows[] = $builder->row(round: $round, motion: $motion, vote: $vote);
+				}
+			}
+		}
+
+		return $builder->newestFirst(rows: $rows);
+	}//end getHistory()
 
 	/**
 	 * The closed voting rounds of one motion.

@@ -1,0 +1,14 @@
+{
+ "$schema": "https://github.com/ConductionNL/nextcloud-vue/raw/main/src/schemas/app-manifest-v2.schema.json",
+ "_note": "A member's voting history page (member-voting-behaviour-tracking, REQ-MVB-001, 003, 004). No menu entry: it is reached from a member's profile and from a body's member list, with the governance body in the `body` query parameter.",
+ "_spec": "openspec/specs/member-voting-behaviour-tracking/spec.md",
+ "pages": [
+  {
+   "id": "MemberVotingHistory",
+   "route": "/members/:id/voting-history",
+   "type": "custom",
+   "title": "Voting history",
+   "component": "MemberVotingHistory"
+  }
+ ]
+}

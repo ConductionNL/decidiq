@@ -106,6 +106,54 @@ class VotingBehaviourServiceTest extends TestCase {
 	}//end respondPerSchema()
 
 	/**
+	 * The history lists the votes the participant cast, newest round first, with the motion's title and type.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetHistoryListsTheCastVotesNewestRoundFirst(): void {
+		$this->respondPerSchema(
+			[
+				'decision'     => [$this->makeEntity(['id' => 'm1', 'title' => 'Budget', 'motionType' => 'standard'])],
+				'voting-round' => [
+					$this->makeEntity(['id' => 'r1', 'closedAt' => '2026-02-01T10:00:00+00:00']),
+					$this->makeEntity(['id' => 'r2', 'closedAt' => '2026-03-01T10:00:00+00:00']),
+					$this->makeEntity(['id' => 'r3']),
+				],
+				'vote'         => [$this->makeEntity(['value' => 'against', 'isProxy' => false])],
+			]
+		);
+		$service = new VotingBehaviourService($this->objectService, new FakeSlugResolver(['decidiq']));
+
+		$rows = $service->getHistory('participant-1', 'body-1');
+
+		$this->assertCount(2, $rows, 'The round that is not closed has no row.');
+		$this->assertSame('2026-03-01T10:00:00+00:00', $rows[0]['round_date']);
+		$this->assertSame('2026-02-01T10:00:00+00:00', $rows[1]['round_date']);
+		$this->assertSame('Budget', $rows[0]['motion_title']);
+		$this->assertSame('standard', $rows[0]['motion_type']);
+		$this->assertSame('against', $rows[0]['vote_value']);
+		$this->assertSame('m1', $rows[0]['motion_id']);
+
+	}//end testGetHistoryListsTheCastVotesNewestRoundFirst()
+
+	/**
+	 * A body without motions has an empty history.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetHistoryOfABodyWithoutMotionsIsEmpty(): void {
+		$this->respondPerSchema([]);
+		$service = new VotingBehaviourService($this->objectService, new FakeSlugResolver(['decidiq']));
+
+		$this->assertSame([], $service->getHistory('participant-1', 'body-1'));
+
+	}//end testGetHistoryOfABodyWithoutMotionsIsEmpty()
+
+	/**
 	 * A governance body with no motions yields a zeroed, well-formed report.
 	 *
 	 * The shape matters as much as the numbers: callers render every key, and a

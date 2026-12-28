@@ -18,6 +18,8 @@ The app SHALL compute per-Participant voting statistics across all closed Voting
 - **THEN** the view shows: Deelname 38/40 (95%), Voor 24, Tegen 10, Onthouding 4, Volmacht gegeven 2, Volmacht ontvangen 1
 
 #### Scenario: Chair views another member's voting history
+
+@e2e exclude the page draws the same figures for any member; the chair's right to read another member's statistics is proven by tests/Unit/Controller/VotingBehaviourControllerTest.php (testGetStatsChairOfTheBodyCanAccessOtherParticipantStats) and tests/Unit/Controller/VotingHistoryControllerTest.php (testGetHistoryChairOfTheBodyCanReadAnotherMembersHistory and testGetHistoryIsForbiddenForAnotherMembersHistory) (phpunit)
 - **GIVEN** a user with role `chair` viewing the voting history of Participant "F. el-Amrani"
 - **WHEN** the chair opens the history view
 - **THEN** the full statistics are displayed; no data is hidden from the chair role

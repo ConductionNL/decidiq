@@ -2322,6 +2322,7 @@
       <code><![CDATA[closedRoundsForBody]]></code>
       <code><![CDATA[closedRoundsForMotion]]></code>
       <code><![CDATA[isDelegatorRelation]]></code>
+      <code><![CDATA[motionsForBody]]></code>
       <code><![CDATA[namesDelegator]]></code>
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[participantVotes]]></code>

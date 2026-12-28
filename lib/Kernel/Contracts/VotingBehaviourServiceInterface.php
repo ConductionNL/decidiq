@@ -58,4 +58,17 @@ interface VotingBehaviourServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function getStats(string $participantId, string $governanceBodyId): array;
+
+	/**
+	 * The votes a participant cast in the closed rounds of a governance body, newest round first.
+	 *
+	 * @param string $participantId    The participant UUID
+	 * @param string $governanceBodyId The governance body UUID
+	 *
+	 * @return array<int,array<string,mixed>> One row per vote: round_date, motion_title, motion_type,
+	 *                                        vote_value, is_proxy, delegator_name and motion_id
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 */
+	public function getHistory(string $participantId, string $governanceBodyId): array;
 }//end interface
