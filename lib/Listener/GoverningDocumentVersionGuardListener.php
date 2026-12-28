@@ -143,6 +143,6 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 			return false;
 		}
 
-		return strtolower((string) reset($slugs)) !== GoverningDocumentConsolidationService::VERSION_SCHEMA;
+		return strtolower(reset($slugs)) !== GoverningDocumentConsolidationService::VERSION_SCHEMA;
 	}//end isAnotherSchema()
 }//end class
