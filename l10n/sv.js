@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Kostnadsersättning",
         "Expired": "Utgången",
         "Export": "Exportera",
+        "Export (CSV)": "Exportera (CSV)",
         "Export agenda": "Exportera dagordning",
         "Export all data": "Exportera alla data",
         "Accessibility": "Tillgänglighet",

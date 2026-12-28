@@ -12,8 +12,9 @@
 import { describe, expect, it } from 'vitest'
 import { diffWords } from '../../src/utils/textDiff.js'
 
-const only = (segments, type) =>
-	segments.filter((segment) => segment.type === type).map((s) => s.text)
+function only (segments, type) {
+  return segments.filter((segment) => segment.type === type).map((s) => s.text)
+}
 
 describe('amendment diff: the date change from the spec', () => {
 	const original =

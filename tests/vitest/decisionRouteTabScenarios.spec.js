@@ -87,7 +87,7 @@ describe('decision-route: the route tab', () => {
 	})
 
 	it('scenario: a stageless decision has no stages, so the empty state shows and no error occurs', async () => {
-		const { component, vm } = tab({ id: 'd-1', lifecycle: 'draft' }, [])
+		const { vm } = tab({ id: 'd-1', lifecycle: 'draft' }, [])
 		await vm.refresh()
 
 		expect(vm.stages).toEqual([])

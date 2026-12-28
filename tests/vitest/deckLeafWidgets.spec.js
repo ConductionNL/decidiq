@@ -18,10 +18,12 @@ const manifest = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
 )
 const page = (id) => manifest.pages.find((candidate) => candidate.id === id)
-const widget = (pageId, widgetId) =>
-	page(pageId).config.widgets.find((candidate) => candidate.id === widgetId)
-const placed = (pageId, widgetId) =>
-	page(pageId).config.layout.some((cell) => cell.widgetId === widgetId)
+function widget (pageId, widgetId) {
+  return page(pageId).config.widgets.find((candidate) => candidate.id === widgetId)
+}
+function placed (pageId, widgetId) {
+  return page(pageId).config.layout.some((cell) => cell.widgetId === widgetId)
+}
 
 describe('the Deck board is the registry leaf on a meeting and a decision', () => {
 	it.each([

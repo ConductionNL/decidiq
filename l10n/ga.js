@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Dátaí eisceachta",
         "Expired": "Éagtha",
         "Export": "Easpórtáil",
+        "Export (CSV)": "Easpórtáil (CSV)",
         "Export agenda": "Easpórtáil clár oibre",
         "Extend 10 min": "Síneadh 10 nóim",
         "Extend 10 minutes": "Síneadh 10 nóiméad",

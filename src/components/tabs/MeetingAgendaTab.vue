@@ -53,7 +53,7 @@
 					v-if="canManage"
 					data-testid="agenda-export-csv"
 					:href="exportCsvUrl">
-					{{ t('decidiq', 'Export') }} (CSV)
+					{{ t('decidiq', 'Export (CSV)') }}
 				</NcButton>
 				<NcButton
 					data-testid="agenda-assemble-package"
