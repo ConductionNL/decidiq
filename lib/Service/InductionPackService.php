@@ -157,7 +157,7 @@ class InductionPackService {
 	/**
 	 * Complete the induction pack step.
 	 *
-	 * @param array{uuid: string, steps: list<array<string,mixed>>, index: int} $open The open step.
+	 * @param array{uuid: string, steps: list<array<string,mixed>>, index: int, ...} $open The open step.
 	 * @param array{by: string, note: string, reference: string}              $done Who completed it, the note and the folder.
 	 *
 	 * @return void

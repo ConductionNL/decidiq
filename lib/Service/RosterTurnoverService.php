@@ -367,7 +367,7 @@ class RosterTurnoverService {
 	/**
 	 * The existing Person records the roster people match, keyed by match key.
 	 *
-	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string}> $roster The roster people.
+	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string, ...}> $roster The roster people.
 	 *
 	 * @return array<string, string> Match key => person uuid.
 	 *
@@ -392,7 +392,7 @@ class RosterTurnoverService {
 	/**
 	 * The person rows the roster's user ids and e-mail addresses match.
 	 *
-	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string}> $roster The roster people.
+	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string, ...}> $roster The roster people.
 	 *
 	 * @return list<array<string, mixed>> The matching person rows.
 	 */

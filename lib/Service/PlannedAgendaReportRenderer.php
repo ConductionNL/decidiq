@@ -77,6 +77,8 @@ class PlannedAgendaReportRenderer {
 	 * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-004-the-filtered-list-downloads-as-a-formatted-report
 	 *
 	 * @return list<array{heading:string,rows:list<array<string,mixed>>}>
+	 *
+	 * @psalm-suppress RedundantCast A numeric row id arrives as an int key.
 	 */
 	public function group(array $rows, array $topics=[]): array {
 		$byId = [];
@@ -95,6 +97,7 @@ class PlannedAgendaReportRenderer {
 		}
 
 		foreach ($groups as $key => $group) {
+			// PHP turns a numeric string key (a numeric row id) into an int, and strict_types refuses it for a string parameter.
 			$groups[$key]['rows'] = self::ordered(rows: $group['rows'], topicId: (string)$key);
 		}
 

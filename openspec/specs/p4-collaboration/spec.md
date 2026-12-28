@@ -10,6 +10,8 @@ Supports collaborative governance work through task creation and delegation with
 ## Requirements
 
 ### Requirement: REQ-TD-001 Create governance task with delegation
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow any authenticated governance participant to create a Task object
 in OpenRegister containing a title, description, assignee (Person reference), delegator
 (Person reference), due date, and initial `taskStatus` of `pending`. The Task SHALL be
@@ -17,17 +19,25 @@ stored as an OpenRegister object with full audit trail. The system SHALL notify 
 assignee per their NotificationPreference when a task is assigned to them.
 
 #### Scenario: Task created and assignee notified
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** an authenticated user with edit rights on the governance body
 - **WHEN** they submit a new Task with a valid assignee, title, and due date
 - **THEN** the Task object is persisted in OpenRegister with `taskStatus: pending`
 - **THEN** the assignee receives a notification (in-app or email) based on their NotificationPreference
 
 #### Scenario: Task creation rejected when required fields missing
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **WHEN** a user submits a Task without a title or assignee
 - **THEN** the system returns HTTP 422 with validation errors for the missing fields
 - **THEN** no Task object is created
 
 ### Requirement: REQ-TD-002 Substitute delegation during absence
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow a delegator to create a Delegation object that specifies a
 substitute Person and an optional `expiresAt` date, enabling time-bound absence coverage.
 While a Delegation with `status: active` exists, the substitute SHALL receive task
@@ -36,28 +46,42 @@ original assignee. The delegation SHALL automatically transition to `status: exp
 the current date exceeds `expiresAt`.
 
 #### Scenario: Tasks routed to substitute during active delegation
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Delegation with `status: active` linking a delegator to a substitute with a future `expiresAt`
 - **WHEN** a new Task is assigned to the delegator
 - **THEN** the substitute also receives an assignment notification
 - **THEN** the substitute can view and update the Task
 
 #### Scenario: Delegation expires automatically
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Delegation with `expiresAt` set to a past timestamp
 - **WHEN** the system evaluates the delegation status
 - **THEN** `status` is set to `expired`
 - **THEN** new task assignments no longer route to the former substitute
 
 #### Scenario: Delegation revoked manually
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **WHEN** the delegator sets the Delegation `status` to `revoked`
 - **THEN** the substitute immediately loses routing rights for subsequent tasks
 - **THEN** existing in-progress tasks assigned via the delegation are unaffected
 
 ### Requirement: REQ-TD-003 Reclaim delegated task
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow the original delegator to reclaim a Task from its current
 assignee at any time by invoking the reclaim action. After reclaim, `taskStatus` SHALL
 be set to `pending` and the assignee SHALL revert to the delegator.
 
 #### Scenario: Delegator reclaims in-progress task
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Task with `taskStatus: in-progress` assigned to a delegate
 - **WHEN** the original delegator invokes the reclaim action on the task
 - **THEN** the Task `assignee` is updated to the delegator
@@ -65,6 +89,9 @@ be set to `pending` and the assignee SHALL revert to the delegator.
 - **THEN** the former delegate receives a notification that the task was reclaimed
 
 #### Scenario: Non-delegator cannot reclaim
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Task assigned via delegation
 - **WHEN** a user who is neither the delegator nor an admin attempts the reclaim action
 - **THEN** the system returns HTTP 403
@@ -75,23 +102,33 @@ be set to `pending` and the assignee SHALL revert to the delegator.
 <!-- ============================================================ -->
 
 ### Requirement: REQ-TT-001 Track task status lifecycle
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL enforce the Task lifecycle state machine:
 `pending → in-progress → completed`. Any state SHALL be reclaimed back to `pending` by
 the delegator. Invalid state transitions (e.g. `completed → in-progress`) SHALL be
 rejected with HTTP 422.
 
 #### Scenario: Valid status transition accepted
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Task with `taskStatus: pending`
 - **WHEN** the assignee updates `taskStatus` to `in-progress`
 - **THEN** the change is persisted and the audit trail records the transition
 
 #### Scenario: Invalid status transition rejected
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Task with `taskStatus: completed`
 - **WHEN** a user attempts to set `taskStatus` to `in-progress` via the API
 - **THEN** the system returns HTTP 422
 - **THEN** `taskStatus` remains `completed`
 
 ### Requirement: REQ-TT-002 Task progress visibility for assignee, delegator, and team
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL provide a "My Tasks" dashboard widget showing tasks where the current
 user is assignee or delegator, grouped by status (overdue, due this week, other). The
 widget SHALL display task count, overdue count, and delegated-by-me count as KPI cards
@@ -99,11 +136,17 @@ using `CnStatsBlock`. The task list page SHALL support filtering by `assignedToM
 `delegatedByMe`, status, and due date range.
 
 #### Scenario: Dashboard widget shows correct task counts
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a user with 2 assigned tasks (1 overdue, 1 pending) and 3 tasks delegated by them
 - **WHEN** the user opens the dashboard
 - **THEN** the "My Tasks" widget shows assigned count: 2, delegated count: 3, overdue count: 1
 
 #### Scenario: Task list filtered by assignee
+
+@e2e exclude superseded by action-item-board-via-deck-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **WHEN** a user applies the filter `assignedToMe` on the task list page
 - **THEN** only Tasks where `assignee` matches the current user's Person UUID are returned
 
@@ -112,6 +155,8 @@ using `CnStatsBlock`. The task list page SHALL support filtering by `assignedToM
 <!-- ============================================================ -->
 
 ### Requirement: REQ-CW-001 Create a bounded collaboration workspace
+> Superseded: The in-app CollaborationWorkspace object was retired; a faction or committee workspace is a Nextcloud Collective. See `openspec/specs/faction-workspace-via-collectives-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow an authorized user to create a CollaborationWorkspace with a
 name, type (faction, committee, or task-group), purpose description, and access level
 (private, restricted, or public). The creator SHALL be assigned the `owner` role.
@@ -119,17 +164,25 @@ name, type (faction, committee, or task-group), purpose description, and access 
 OpenRegister with full audit trail.
 
 #### Scenario: Faction workspace created with private access
+
+@e2e exclude superseded by faction-workspace-via-collectives-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** an authenticated user with governance body edit rights
 - **WHEN** they create a CollaborationWorkspace with `type: faction`, `accessLevel: private`
 - **THEN** the workspace is persisted in OpenRegister with the creator as `owner`
 - **THEN** the workspace is only visible to the owner until members are added
 
 #### Scenario: Workspace creation requires name and type
+
+@e2e exclude superseded by faction-workspace-via-collectives-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **WHEN** a user submits a workspace without `name` or `type`
 - **THEN** the system returns HTTP 422 with validation errors
 - **THEN** no workspace is created
 
 ### Requirement: REQ-CW-002 Workspace member access control
+> Superseded: The in-app CollaborationWorkspace object was retired; a faction or committee workspace is a Nextcloud Collective. See `openspec/specs/faction-workspace-via-collectives-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL enforce role-based access within a CollaborationWorkspace:
 - `owner`: full read/write/admin and member management
 - `editor`: read/write on workspace content; cannot manage members
@@ -140,16 +193,24 @@ The owner SHALL be able to add and remove members and assign roles via the works
 members endpoint.
 
 #### Scenario: Non-member cannot access private workspace
+
+@e2e exclude superseded by faction-workspace-via-collectives-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a CollaborationWorkspace with `accessLevel: private`
 - **WHEN** an authenticated user who is not a member requests the workspace detail
 - **THEN** the system returns HTTP 403
 
 #### Scenario: Editor can add content but not manage members
+
+@e2e exclude superseded by faction-workspace-via-collectives-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a workspace where user A has the `editor` role
 - **WHEN** user A attempts to add a new member to the workspace
 - **THEN** the system returns HTTP 403
 
 ### Requirement: REQ-CW-003 Scope tasks and agenda items within workspace
+> Superseded: The in-app CollaborationWorkspace object was retired; a faction or committee workspace is a Nextcloud Collective. See `openspec/specs/faction-workspace-via-collectives-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow tasks to be associated with a CollaborationWorkspace by setting
 a workspace reference on the Task. Tasks scoped to a workspace SHALL be visible to all
 workspace members with at least `viewer` role. The workspace detail page SHALL display
@@ -157,11 +218,17 @@ a task list filtered to workspace-scoped tasks and SHALL show the workspace's re
 agenda items from the current meeting cycle.
 
 #### Scenario: Task scoped to workspace visible to members
+
+@e2e exclude superseded by faction-workspace-via-collectives-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Task with a workspace reference set to workspace W
 - **WHEN** a member of workspace W with `viewer` role requests the workspace detail page
 - **THEN** the task appears in the workspace task list
 
 #### Scenario: Task scoped to workspace hidden from non-members
+
+@e2e exclude superseded by faction-workspace-via-collectives-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Task with a workspace reference set to workspace W with `accessLevel: private`
 - **WHEN** a user who is not a member of W requests the task list
 - **THEN** the task does not appear in the results
@@ -171,6 +238,8 @@ agenda items from the current meeting cycle.
 <!-- ============================================================ -->
 
 ### Requirement: REQ-DC-001 Threaded comments on governance artifacts
+> Superseded: The in-app Comment object was retired; discussion is a Talk conversation bound to the artifact. See `openspec/specs/discussion-via-talk-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow authenticated users to post Comment objects on AgendaItems,
 Motions, Amendments, and Decisions via an OpenRegister relation reference encoded as
 `{register}:{schema}:{uuid}` in the Comment `target` field. Comments SHALL support
@@ -178,48 +247,73 @@ threaded replies via a `parentComment` reference. The target object SHALL be val
 to exist before the Comment is persisted.
 
 #### Scenario: Comment posted on motion
+
+@e2e exclude superseded by discussion-via-talk-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Motion object with a known UUID
 - **WHEN** an authenticated user posts a Comment with `target` referencing that Motion
 - **THEN** the Comment is persisted in OpenRegister
 - **THEN** the comment appears in the CommentThread on the MotionDetailPage
 
 #### Scenario: Reply creates thread
+
+@e2e exclude superseded by discussion-via-talk-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** an existing Comment C on an AgendaItem
 - **WHEN** a user posts a Comment with `parentComment` referencing C
 - **THEN** the reply is rendered nested below C in the CommentThread component
 
 #### Scenario: Comment on non-existent target rejected
+
+@e2e exclude superseded by discussion-via-talk-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **WHEN** a user posts a Comment with a `target` UUID that does not exist in OpenRegister
 - **THEN** the system returns HTTP 422
 - **THEN** no Comment is persisted
 
 ### Requirement: REQ-DC-002 @mention in comment triggers notification
+> Superseded: The in-app Comment object was retired; discussion is a Talk conversation bound to the artifact. See `openspec/specs/discussion-via-talk-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL parse Comment text for `@{name}` patterns during save. Each resolved
 Person reference in the `mentions` array SHALL trigger a notification to the mentioned
 person, respecting their NotificationPreference (`commentMention` flag and `deliveryMethod`).
 
 #### Scenario: Mentioned person receives notification
+
+@e2e exclude superseded by discussion-via-talk-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Comment containing `@Maaike` that resolves to a Person with `commentMention: true`
 - **WHEN** the Comment is saved
 - **THEN** Maaike receives a notification via her preferred delivery method
 
 #### Scenario: No notification when mention preference disabled
+
+@e2e exclude superseded by discussion-via-talk-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Person with NotificationPreference `commentMention: false`
 - **WHEN** a Comment mentioning that person is saved
 - **THEN** no notification is dispatched to that person
 
 ### Requirement: REQ-DC-003 Comment author can edit and delete own comment
+> Superseded: The in-app Comment object was retired; discussion is a Talk conversation bound to the artifact. See `openspec/specs/discussion-via-talk-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow a Comment author to update the `text` field of their own Comment
 and to delete it. The `updatedAt` field SHALL be set on edit. Other users SHALL NOT be
 able to edit another user's Comment. Governance body admins MAY delete any comment.
 Deleted comments SHALL be removed from the thread display.
 
 #### Scenario: Author edits own comment
+
+@e2e exclude superseded by discussion-via-talk-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Comment authored by user U
 - **WHEN** user U submits an edit with new `text`
 - **THEN** the Comment `text` is updated and `updatedAt` reflects the edit time
 
 #### Scenario: Non-author cannot edit comment
+
+@e2e exclude superseded by discussion-via-talk-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Comment authored by user U
 - **WHEN** user V (not an admin) attempts to update the comment text
 - **THEN** the system returns HTTP 403
@@ -229,6 +323,8 @@ Deleted comments SHALL be removed from the thread display.
 <!-- ============================================================ -->
 
 ### Requirement: REQ-EI-001 Link email to decision dossier
+> Superseded: The in-app EmailLink object was retired; emails are linked through the Email leaf. See `openspec/specs/email-linking-via-email-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow an authenticated user to create an EmailLink object associating
 a Nextcloud Mail email (identified by `emailUid` and `mailboxId`) with a Decision or
 AgendaItem via an OpenRegister relation. The system SHALL store the email `subject`,
@@ -237,6 +333,9 @@ the OpenRegister `_mail` metadata field on the target object to enable reverse l
 visible in the Nextcloud Mail app sidebar.
 
 #### Scenario: Email linked to decision
+
+@e2e exclude superseded by email-linking-via-email-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Decision object and an email visible in Nextcloud Mail
 - **WHEN** an authenticated user creates an EmailLink with the email UID and a reference to the Decision
 - **THEN** the EmailLink is persisted in OpenRegister
@@ -244,28 +343,41 @@ visible in the Nextcloud Mail app sidebar.
 - **THEN** the linked email appears in the Nextcloud Mail sidebar when the Decision is open
 
 #### Scenario: Email integration degrades gracefully when Mail app absent
+
+@e2e exclude superseded by email-linking-via-email-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** the Nextcloud Mail app is not installed
 - **WHEN** a user opens a Decision detail page
 - **THEN** the EmailDossierCard shows an empty state explaining that the Mail app is required
 - **THEN** the "Link Email" button is disabled
 
 ### Requirement: REQ-EI-002 Linked emails visible in decision detail
+> Superseded: The in-app EmailLink object was retired; emails are linked through the Email leaf. See `openspec/specs/email-linking-via-email-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL render a dedicated EmailDossierCard on the DecisionDetailPage and
 AgendaItemDetailPage displaying all EmailLinks associated with the object. Each row
 SHALL show sender, subject, received date, and a text snippet. Clicking a row SHALL
 open the email in the Nextcloud Mail app.
 
 #### Scenario: Email dossier card shows linked emails
+
+@e2e exclude superseded by email-linking-via-email-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Decision with 3 linked EmailLink objects
 - **WHEN** a user opens the Decision detail page
 - **THEN** the EmailDossierCard displays all 3 linked emails with sender, subject, and date
 
 ### Requirement: REQ-EI-003 Auto-suggest email linking by decision reference
+> Superseded: The in-app EmailLink object was retired; emails are linked through the Email leaf. See `openspec/specs/email-linking-via-email-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL provide an email picker that surfaces emails whose subject or body
 contains a recognized decision reference pattern (e.g., `B-YYYY-NNN`, `Besluit-YYYY-NNN`)
 as suggestions when a user opens the "Link Email" picker for a Decision.
 
 #### Scenario: Email with matching reference surfaced as suggestion
+
+@e2e exclude superseded by email-linking-via-email-leaf: the in-app behaviour this scenario describes was retired, and its tests belong to that spec
+
 - **GIVEN** a Decision with identifier `B-2026-042`
 - **WHEN** a user opens the "Link Email" picker for that Decision
 - **THEN** emails in the inbox whose subject contains `B-2026-042` appear at the top of the picker

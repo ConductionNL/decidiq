@@ -337,14 +337,14 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		$dimensionScores = [];
 		foreach ($sums as $dimension => $sum) {
-			$dimensionScores[$dimension] = round($sum / $counts[$dimension], 2);
+			$dimensionScores[$dimension] = round($sum / (float)$counts[$dimension], 2);
 		}
 
 		if (empty($dimensionScores) === true) {
 			return [$dimensionScores, null];
 		}
 
-		$overallScore = round(array_sum($dimensionScores) / count($dimensionScores), 2);
+		$overallScore = round((float)array_sum($dimensionScores) / (float)count($dimensionScores), 2);
 
 		return [$dimensionScores, $overallScore];
 	}//end computeDimensionScores()
