@@ -376,7 +376,8 @@ final class RiskScoreEvaluator {
 	 */
 	private static function asText(mixed $value): string {
 		return match (true) {
-			is_bool($value)   => ($value === true) ? 'true' : 'false',
+			$value === true   => 'true',
+			$value === false  => 'false',
 			is_scalar($value) => trim((string)$value),
 			default           => '',
 		};

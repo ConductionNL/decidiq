@@ -165,7 +165,12 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		return [
 			'body' => $body,
 			'moderationStatus' => $this->resolveModerationStatus(isAnonymous: $submitter['isAnonymous'], policy: $policy),
-			'submitterId' => $this->resolveSubmitterId(consultationId: $consultationId, ncUid: $submitter['ncUid'], isAnonymous: $submitter['isAnonymous'], clientSeed: $submitter['clientSeed']),
+			'submitterId' => $this->resolveSubmitterId(
+				consultationId: $consultationId,
+				ncUid: $submitter['ncUid'],
+				isAnonymous: $submitter['isAnonymous'],
+				clientSeed: $submitter['clientSeed']
+			),
 			'submittedAt' => date(DATE_ATOM),
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
