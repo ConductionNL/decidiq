@@ -34,3 +34,4 @@ All UI elements SHALL remain readable and correctly themed when the Nextcloud us
 #### Scenario: Dark mode active
 - **WHEN** a user enables dark mode in Nextcloud personal settings
 - **THEN** all Decidiq pages adapt their background and text colours without custom JavaScript
+- **Proof:** `tests/vitest/colourRuleNlDesignTheming.spec.js` asserts that no style carries a literal colour, so every colour comes from a Nextcloud variable that dark mode switches; the switch itself is Nextcloud's and not re-tested here
