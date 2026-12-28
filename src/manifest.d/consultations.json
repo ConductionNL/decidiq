@@ -19,7 +19,51 @@
 			"title": "Consultations",
 			"_note": "Every ask, whatever it is called locally. Quick filters follow the two axes that actually differ between the folded schemas: where the consultation is in its course, and whether the answers bind.",
 			"config": {
-				"pageTabs": [{"label": "Governance consultations", "route": "GovernanceConsultations", "countFrom": {"register": "decidiq", "schema": "governance-consultation"}}, {"label": "Works-council consultations", "route": "WorksCouncilConsultations", "countFrom": {"register": "decidiq", "schema": "consultation-request"}}, {"label": "Public consultations", "route": "Consultations", "countFrom": {"register": "decidiq", "schema": "public-consultation"}}, {"label": "Participatory budgets", "route": "BudgetRounds", "countFrom": {"register": "decidiq", "schema": "participatory-budget"}}, {"label": "Moderation", "route": "ModerationQueue", "countFrom": {"register": "decidiq", "schema": "consultation-reaction", "filter": {"moderationStatus": "pending"}}}],
+				"pageTabs": [
+					{
+						"label": "Governance consultations",
+						"route": "GovernanceConsultations",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "governance-consultation"
+						}
+					},
+					{
+						"label": "Works-council consultations",
+						"route": "WorksCouncilConsultations",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "consultation-request"
+						}
+					},
+					{
+						"label": "Public consultations",
+						"route": "Consultations",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "public-consultation"
+						}
+					},
+					{
+						"label": "Participatory budgets",
+						"route": "BudgetRounds",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "participatory-budget"
+						}
+					},
+					{
+						"label": "Moderation",
+						"route": "ModerationQueue",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "consultation-reaction",
+							"filter": {
+								"moderationStatus": "pending"
+							}
+						}
+					}
+				],
 				"register": "decidiq",
 				"schema": "governance-consultation",
 				"sortKey": "deadline",
@@ -114,19 +158,38 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "governance-consultation",
-				"widgets": [
-					{
-						"id": "consultation-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "consultation-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 7,
+					"props": {
 						"title": "Consultation",
 						"icon": "CommentQuestionOutline",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "consultation-responses",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "consultation-responses",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
 						"title": "Responses",
 						"icon": "CommentCheckOutline",
 						"content": {
@@ -169,58 +232,31 @@
 							"allowCreate": true,
 							"emptyText": "No responses recorded yet."
 						}
-					},
-					{
-						"id": "consultation-related",
-						"type": "related",
+					}
+				},
+				{
+					"id": "consultation-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "consultation-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 7
-					},
-					{
-						"id": "2",
-						"widgetId": "consultation-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 7
-					},
-					{
-						"id": "3",
-						"widgetId": "consultation-responses",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 12,
-						"gridHeight": 6
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "GovernanceConsultationResponses",

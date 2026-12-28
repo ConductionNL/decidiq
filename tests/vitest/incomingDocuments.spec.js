@@ -23,6 +23,7 @@ import {
 	putOnAgendaPayload,
 	waitingItems,
 } from '../../src/utils/incomingDocuments.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 function source(path) {
@@ -173,11 +174,11 @@ describe('Put on agenda', () => {
 			'IncomingDocumentsWidget',
 		)
 		expect(
-			dashboard.config.widgets.find((w) => w.id === 'incoming-documents')
+			widgetsOf(dashboard).find((w) => w.id === 'incoming-documents')
 				?.type,
 		).toBe('custom')
 		expect(
-			dashboard.config.layout.some((l) => l.widgetId === 'incoming-documents'),
+			layoutOf(dashboard).some((l) => l.widgetId === 'incoming-documents'),
 		).toBe(true)
 		expect(source('src/registry.js')).toContain(
 			'IncomingDocumentsWidget: widget(IncomingDocumentsWidget',

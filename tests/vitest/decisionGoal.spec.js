@@ -14,6 +14,7 @@ import {
 	goalLocation,
 	OFFERED_GOAL_STATES,
 } from '../../src/utils/decisionGoal.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const root = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
@@ -64,17 +65,17 @@ describe('decision goal wiring', () => {
 		const page = read('src/manifest.json').pages.find(
 			(p) => p.id === 'DecisionDetail',
 		)
-		const governance = page.config.widgets.find(
+		const governance = widgetsOf(page).find(
 			(w) => w.id === 'decision-governance',
 		)
 		expect(governance.content.include).toContain('goal')
-		const widget = page.config.widgets.find((w) => w.id === 'decision-goal')
+		const widget = widgetsOf(page).find((w) => w.id === 'decision-goal')
 		expect(widget).toMatchObject({
 			type: 'custom',
 			component: 'DecisionGoalWidget',
 		})
 		expect(page.slots['widget-decision-goal']).toBe('DecisionGoalWidget')
-		expect(page.config.layout.some((l) => l.widgetId === 'decision-goal')).toBe(
+		expect(layoutOf(page).some((l) => l.widgetId === 'decision-goal')).toBe(
 			true,
 		)
 		const goalPage = read('src/manifest.d/organisation-goals.json').pages.find(

@@ -26,6 +26,7 @@ import {
 	technicalQuestionRows,
 	technicalQuestionStatus,
 } from '../../src/utils/technicalQuestions.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 function read(path) {
 	return readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
@@ -152,11 +153,11 @@ describe('the meeting list of technical questions', () => {
 	it('is a widget on the meeting page', () => {
 		const manifest = JSON.parse(read('../../src/manifest.json'))
 		const page = manifest.pages.find((p) => p.id === 'MeetingDetail')
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(w) => w.component === 'MeetingTechnicalQuestionsTab',
 		)
 		expect(widget).toBeTruthy()
-		expect(page.config.layout.some((cell) => cell.widgetId === widget.id)).toBe(
+		expect(layoutOf(page).some((cell) => cell.widgetId === widget.id)).toBe(
 			true,
 		)
 		expect(read('../../src/registry.js')).toContain(

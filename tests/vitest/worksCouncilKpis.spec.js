@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 function read(path) {
@@ -19,7 +20,7 @@ function read(path) {
 }
 
 const dashboard = read('src/manifest.json').pages.find((p) => p.id === 'Dashboard')
-const widget = (id) => dashboard.config.widgets.find((w) => w.id === id)
+const widget = (id) => widgetsOf(dashboard).find((w) => w.id === id)
 const lifecycle = read('lib/Settings/register.d/47-works-council-consultation.json')
 	.components.schemas.ConsultationRequest['x-openregister-lifecycle']
 const seeds = read('lib/Settings/profiles/works-council.json')['x-openregister']
@@ -60,7 +61,7 @@ describe('the WOR KPIs (REQ-WCC-008)', () => {
 				via: 'list',
 			})
 			expect(needsListEndpoint(w.content.source.filter)).toBe(true)
-			expect(dashboard.config.layout.some((l) => l.widgetId === w.id)).toBe(
+			expect(layoutOf(dashboard).some((l) => l.widgetId === w.id)).toBe(
 				true,
 			)
 			expect(w.content.route.name).toBe('WorksCouncilConsultations')

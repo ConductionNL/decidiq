@@ -18,6 +18,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -91,8 +92,9 @@ function asQuery(filter) {
 
 describe('the dashboard in the simple structure', () => {
 	const before = pageOf(full, 'Dashboard').config
-	const config = pageOf(simple, 'Dashboard').config
-	const widgets = new Map(config.widgets.map((item) => [item.id, item]))
+	const configPage = pageOf(simple, 'Dashboard')
+	const config = configPage.config
+	const widgets = new Map(widgetsOf(configPage).map((item) => [item.id, item]))
 
 	it('is unchanged in the full structure', () => {
 		expect(pageOf(full, 'Dashboard')).toEqual(
@@ -119,7 +121,7 @@ describe('the dashboard in the simple structure', () => {
 			title: old.title,
 			content: { ...now.content, label: old.content.label },
 		}).toEqual(old)
-		expect(config.widgets).toHaveLength(before.widgets.length + 6)
+		expect(widgetsOf(configPage)).toHaveLength(before.widgets.length + 6)
 	})
 
 	it('lays every old card out once, in two columns as the board draws them', () => {
@@ -128,7 +130,7 @@ describe('the dashboard in the simple structure', () => {
 		// column four wide (upcoming meetings, commitments with a deadline).
 		// The widgets the board does not show follow below at full width, in
 		// the order they had.
-		const placed = (id) => config.layout.find((item) => item.widgetId === id)
+		const placed = (id) => layoutOf(configPage).find((item) => item.widgetId === id)
 		for (const old of before.layout) {
 			expect(placed(old.widgetId), old.widgetId).toBeDefined()
 		}
@@ -204,7 +206,7 @@ describe('the dashboard in the simple structure', () => {
 
 	it('puts no two cards on one cell, and every card on a widget that exists', () => {
 		const cells = new Set()
-		for (const item of config.layout) {
+		for (const item of layoutOf(configPage)) {
 			expect(widgets.has(item.widgetId), item.widgetId).toBe(true)
 			expect(item.gridX + item.gridWidth).toBeLessThanOrEqual(12)
 			for (let x = item.gridX; x < item.gridX + item.gridWidth; x++) {
@@ -217,12 +219,12 @@ describe('the dashboard in the simple structure', () => {
 				}
 			}
 		}
-		const ids = config.layout.map((item) => item.id)
+		const ids = layoutOf(configPage).map((item) => item.id)
 		expect(new Set(ids).size).toBe(ids.length)
 	})
 
 	it('opens with the greeting, the attention card and the four counters side by side', () => {
-		const top = [...config.layout].sort(
+		const top = [...layoutOf(configPage)].sort(
 			(a, b) => a.gridY - b.gridY || a.gridX - b.gridX,
 		)
 		expect(top.slice(0, 8).map((item) => item.widgetId)).toEqual([
@@ -264,7 +266,7 @@ describe('the dashboard in the simple structure', () => {
 		// "Commitments over de" in the live check, and the first version of
 		// this spec only looked at the tiles it had added. So: EVERY stat
 		// widget the page declares, old or new.
-		const tiles = config.widgets.filter((widget) => widget.type === 'stat')
+		const tiles = widgetsOf(configPage).filter((widget) => widget.type === 'stat')
 		expect(tiles.length).toBeGreaterThan(0)
 		for (const tile of tiles) {
 			const label = tile.content.label
@@ -280,7 +282,7 @@ describe('the dashboard in the simple structure', () => {
 	})
 
 	it('gives the proposals bar room for its legend and the counts under it', () => {
-		const bar = config.layout.find(
+		const bar = layoutOf(configPage).find(
 			(item) => item.widgetId === 'simple-proposals-per-step',
 		)
 		expect(bar.gridHeight).toBeGreaterThanOrEqual(3)
@@ -408,8 +410,8 @@ describe.each([
 	['Decisions', 'the decisions list'],
 ])('%s: %s in the simple structure', (id) => {
 	const before = pageOf(full, id).config
-	const config = pageOf(simple, id).config
-
+	const configPage = pageOf(simple, id)
+	const config = configPage.config
 	it('keeps every view the full structure has', () => {
 		for (const view of before.quickFilters ?? []) {
 			const kept = config.quickFilters.find(

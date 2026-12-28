@@ -20,6 +20,7 @@ import {
 	recordRows,
 	votingRecordUrl,
 } from '../../src/utils/memberProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, '../../', path), 'utf8')
@@ -157,21 +158,21 @@ describe('the profile page is declared and reachable', () => {
 	it('declares /people/:id on the person schema with its four widgets', () => {
 		expect(page.route).toBe('/people/:id')
 		expect(page.config.schema).toBe('person')
-		const ids = page.config.widgets.map((w) => w.id)
+		const ids = widgetsOf(page).map((w) => w.id)
 		expect([...ids].sort()).toEqual([
 			'person-data',
 			'person-memberships',
 			'person-outside-positions',
 			'person-voting-record',
 		])
-		const cells = page.config.layout.map((cell) => cell.widgetId)
+		const cells = layoutOf(page).map((cell) => cell.widgetId)
 		for (const id of ids) expect(cells).toContain(id)
-		for (const widget of page.config.widgets.filter(
+		for (const widget of widgetsOf(page).filter(
 			(w) => w.type === 'custom',
 		)) {
 			expect(Object.values(page.slots)).toContain(widget.component)
 		}
-		const positions = page.config.widgets.find(
+		const positions = widgetsOf(page).find(
 			(w) => w.id === 'person-outside-positions',
 		)
 		expect(positions.content).toMatchObject({
@@ -199,7 +200,7 @@ describe('the profile page is declared and reachable', () => {
 	it('offers the profile from the participant page', () => {
 		const manifest = JSON.parse(read('src/manifest.json'))
 		const participant = manifest.pages.find((p) => p.id === 'ParticipantDetail')
-		expect(participant.config.widgets.map((w) => w.component)).toContain(
+		expect(widgetsOf(participant).map((w) => w.component)).toContain(
 			'ParticipantProfileLink',
 		)
 		expect(read('src/registry.js')).toMatch(

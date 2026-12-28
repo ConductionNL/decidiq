@@ -19,6 +19,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -78,8 +79,9 @@ const registrySource = read('src', 'registry.js')
 const dutch = readJson('l10n', 'source', 'nl.json').translations
 const properties = decisionProperties()
 
-const config = pageOf(simple, 'MotionDetail').config
-const widgets = new Map(config.widgets.map((widget) => [widget.id, widget]))
+const configPage = pageOf(simple, 'MotionDetail')
+const config = configPage.config
+const widgets = new Map(widgetsOf(configPage).map((widget) => [widget.id, widget]))
 const strip = widgets.get('motion-panels')
 const tabs = strip?.content?.tabs ?? []
 
@@ -110,7 +112,7 @@ function sideWidgets() {
 describe('the motion page in the simple structure', () => {
 	it('lays out one tab strip and nothing else in the body', () => {
 		expect(strip?.type).toBe('tabs')
-		expect(config.layout.map((item) => item.widgetId)).toEqual(['motion-panels'])
+		expect(layoutOf(configPage).map((item) => item.widgetId)).toEqual(['motion-panels'])
 	})
 
 	it('shows the board tabs in the board order, History last', () => {
@@ -146,7 +148,7 @@ describe('the motion page in the simple structure', () => {
 	})
 
 	it('loses no block, and shows none twice', () => {
-		const declared = pageOf(full, 'MotionDetail').config.widgets.map(
+		const declared = widgetsOf(pageOf(full, 'MotionDetail')).map(
 			(widget) => widget.id,
 		)
 		const shown = [
@@ -175,7 +177,7 @@ describe('the motion page in the simple structure', () => {
 		// A custom block is named by the component the full structure's slot
 		// map gives it, so both structures render the same component.
 		const slots = pageOf(full, 'MotionDetail').slots
-		for (const widget of pageOf(full, 'MotionDetail').config.widgets) {
+		for (const widget of widgetsOf(pageOf(full, 'MotionDetail'))) {
 			if (widget.type === 'custom') {
 				expect(widgets.get(widget.id).type, widget.id).toBe(
 					slots[`widget-${widget.id}`],
@@ -207,7 +209,7 @@ describe('the motion page in the simple structure', () => {
 			strip.content.ariaLabel,
 			strip.content.moreLabel,
 			...tabs.map((tab) => tab.label),
-			...config.widgets
+			...widgetsOf(configPage)
 				.filter((widget) => widget.type === 'detail-sections')
 				.flatMap((panel) =>
 					panel.content.sections.map((section) => section.label),

@@ -9,11 +9,51 @@
 			"title": "Document accessibility",
 			"_note": "spec: openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-005-aggregate-accessibility-report-per-body-and-period. The body picker and the period range write the page workspace (governanceBody, dateFrom, dateTo); every tile, its share caption and the override count read it, so the report is per body and period. Overrides are counted from accessibility-override records, one per publication past the gate. The CSV export is the one custom widget: the shared export has no room for the heuristic-scan statement the CSV must carry. Every status is a heuristic check result, not a PDF/UA conformance claim; the chart, the table and the export say so.",
 			"config": {
-				"widgets": [
-					{
-						"id": "a11y-body",
+				"dateRange": {
+					"enabled": true,
+					"persistKey": "decidiq.accessibility-report.range",
+					"default": {
+						"preset": "all"
+					},
+					"presets": [
+						{
+							"id": "last-30",
+							"label": "30d",
+							"days": 30
+						},
+						{
+							"id": "last-90",
+							"label": "90d",
+							"days": 90
+						},
+						{
+							"id": "last-365",
+							"label": "1y",
+							"days": 365
+						},
+						{
+							"id": "all",
+							"label": "All",
+							"days": null
+						},
+						{
+							"id": "custom",
+							"label": "Custom range"
+						}
+					]
+				}
+			},
+			"widgets": [
+				{
+					"id": "a11y-body",
+					"widgetKey": "workspace-filter",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"props": {
 						"title": "Governance body",
-						"type": "workspace-filter",
 						"content": {
 							"writes": "@workspace.governanceBody",
 							"label": "Governance body",
@@ -25,12 +65,20 @@
 								"placeholder": "All bodies",
 								"ariaLabel": "Governance body"
 							}
-						}
-					},
-					{
-						"id": "a11y-pass",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "a11y-pass",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Passed",
-						"type": "stat",
 						"content": {
 							"label": "Passed",
 							"icon": "CheckCircleOutline",
@@ -68,12 +116,20 @@
 								},
 								"decimals": 0
 							}
-						}
-					},
-					{
-						"id": "a11y-warnings",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "a11y-warnings",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 3,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "With warnings",
-						"type": "stat",
 						"content": {
 							"label": "With warnings",
 							"icon": "AlertOutline",
@@ -111,12 +167,20 @@
 								},
 								"decimals": 0
 							}
-						}
-					},
-					{
-						"id": "a11y-fail",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "a11y-fail",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Failed",
-						"type": "stat",
 						"content": {
 							"label": "Failed",
 							"icon": "AlertOctagonOutline",
@@ -154,12 +218,20 @@
 								},
 								"decimals": 0
 							}
-						}
-					},
-					{
-						"id": "a11y-not-scanned",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "a11y-not-scanned",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 9,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Not checked",
-						"type": "stat",
 						"content": {
 							"label": "Not checked",
 							"icon": "FileDocumentOutline",
@@ -197,12 +269,20 @@
 								},
 								"decimals": 0
 							}
-						}
-					},
-					{
-						"id": "a11y-overrides",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "a11y-overrides",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 0,
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"props": {
 						"title": "Published past the check",
-						"type": "stat",
 						"content": {
 							"label": "Published past the check",
 							"icon": "ShieldAlertOutline",
@@ -222,12 +302,21 @@
 									}
 								}
 							}
-						}
-					},
-					{
-						"id": "a11y-by-status",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "a11y-by-status",
+					"widgetKey": "chart",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"_note": "Per body, over all time: the grouped aggregation applies equality filters only, so a period bound would be silently ignored here. The tiles above carry the period.",
+					"props": {
 						"title": "By result of the heuristic check",
-						"type": "chart",
 						"content": {
 							"chartKind": "donut",
 							"legendPosition": "bottom",
@@ -244,12 +333,19 @@
 								}
 							}
 						},
-						"_note": "Per body, over all time: the grouped aggregation applies equality filters only, so a period bound would be silently ignored here. The tiles above carry the period."
-					},
-					{
-						"id": "a11y-failing",
+						"showTitle": true
+					}
+				},
+				{
+					"id": "a11y-failing",
+					"widgetKey": "object-table",
+					"slot": "body",
+					"gridX": 4,
+					"gridY": 4,
+					"gridWidth": 8,
+					"gridHeight": 4,
+					"props": {
 						"title": "Documents that failed the heuristic check",
-						"type": "object-table",
 						"content": {
 							"register": "decidiq",
 							"schema": "accessibility-scan-report",
@@ -281,12 +377,20 @@
 									"label": "Scanned at"
 								}
 							]
-						}
-					},
-					{
-						"id": "a11y-export",
+						},
+						"showTitle": true
+					}
+				},
+				{
+					"id": "a11y-export",
+					"widgetKey": "accessibility-report-export",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"props": {
 						"title": "Export",
-						"type": "accessibility-report-export",
 						"content": {
 							"register": "decidiq",
 							"schema": "accessibility-scan-report",
@@ -309,126 +413,11 @@
 							},
 							"bodySchema": "governance-body",
 							"fileName": "accessibility-report.csv"
-						}
-					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "a11y-body",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 6,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "2",
-						"widgetId": "a11y-overrides",
-						"gridX": 6,
-						"gridY": 0,
-						"gridWidth": 6,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "3",
-						"widgetId": "a11y-pass",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "4",
-						"widgetId": "a11y-warnings",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "5",
-						"widgetId": "a11y-fail",
-						"gridX": 6,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "6",
-						"widgetId": "a11y-not-scanned",
-						"gridX": 9,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "7",
-						"widgetId": "a11y-by-status",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 4,
-						"gridHeight": 4,
-						"showTitle": true
-					},
-					{
-						"id": "8",
-						"widgetId": "a11y-failing",
-						"gridX": 4,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 4,
-						"showTitle": true
-					},
-					{
-						"id": "9",
-						"widgetId": "a11y-export",
-						"gridX": 0,
-						"gridY": 8,
-						"gridWidth": 12,
-						"gridHeight": 2,
+						},
 						"showTitle": true
 					}
-				],
-				"dateRange": {
-					"enabled": true,
-					"persistKey": "decidiq.accessibility-report.range",
-					"default": {
-						"preset": "all"
-					},
-					"presets": [
-						{
-							"id": "last-30",
-							"label": "30d",
-							"days": 30
-						},
-						{
-							"id": "last-90",
-							"label": "90d",
-							"days": 90
-						},
-						{
-							"id": "last-365",
-							"label": "1y",
-							"days": 365
-						},
-						{
-							"id": "all",
-							"label": "All",
-							"days": null
-						},
-						{
-							"id": "custom",
-							"label": "Custom range"
-						}
-					]
 				}
-			}
+			]
 		},
 		{
 			"id": "AccessibilityScanReports",
@@ -528,10 +517,22 @@
 				"register": "decidiq",
 				"schema": "accessibility-scan-report",
 				"readOnly": true,
-				"widgets": [
-					{
-						"id": "a11y-report-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "a11y-report-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
 						"title": "Data",
 						"icon": "FileDocumentCheckOutline",
 						"content": {
@@ -550,35 +551,17 @@
 							]
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "a11y-report-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 6
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

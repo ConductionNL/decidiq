@@ -13,6 +13,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -43,7 +44,7 @@ describe.each(['menu-layout.simple.json', 'menu-layout.json'])(
 		)
 		const page = built.pages.find((item) => item.id === 'DocumentDetail')
 		const widgets = new Map(
-			(page?.config.widgets ?? []).map((widget) => [widget.id, widget]),
+			(widgetsOf(page) ?? []).map((widget) => [widget.id, widget]),
 		)
 
 		it('is the detail page of a digital document at /documents/:id', () => {
@@ -54,7 +55,7 @@ describe.each(['menu-layout.simple.json', 'menu-layout.json'])(
 
 		it('draws Overview, Notes and History as tabs, with the file in the overview', () => {
 			const strip = widgets.get('document-panels')
-			expect(page.config.layout.map((item) => item.widgetId)).toEqual([
+			expect(layoutOf(page).map((item) => item.widgetId)).toEqual([
 				'document-panels',
 			])
 			expect(strip.content.tabs.map((tab) => dutch[tab.label])).toEqual([

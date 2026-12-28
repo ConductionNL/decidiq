@@ -31,18 +31,59 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Concept", "filter": { "status": "draft" } },
-					{ "label": "In force", "filter": { "status": "effective" } },
-					{ "label": "Revoked", "filter": { "status": "withdrawn" } },
-					{ "label": "Lapsed", "filter": { "status": "lapsed" } },
-					{ "label": "Delegatie", "filter": { "type": "delegation" } },
-					{ "label": "Mandaat", "filter": { "type": "mandate" } },
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Concept",
+						"filter": {
+							"status": "draft"
+						}
+					},
+					{
+						"label": "In force",
+						"filter": {
+							"status": "effective"
+						}
+					},
+					{
+						"label": "Revoked",
+						"filter": {
+							"status": "withdrawn"
+						}
+					},
+					{
+						"label": "Lapsed",
+						"filter": {
+							"status": "lapsed"
+						}
+					},
+					{
+						"label": "Delegatie",
+						"filter": {
+							"type": "delegation"
+						}
+					},
+					{
+						"label": "Mandaat",
+						"filter": {
+							"type": "mandate"
+						}
+					},
 					{
 						"label": "Volmacht",
-						"filter": { "type": "power-of-attorney" }
+						"filter": {
+							"type": "power-of-attorney"
+						}
 					},
-					{ "label": "Machtiging", "filter": { "type": "authorisation" } },
+					{
+						"label": "Machtiging",
+						"filter": {
+							"type": "authorisation"
+						}
+					},
 					{
 						"label": "In force today",
 						"_note": "REQ-DMR-004 'geldig op' for today as one OR list query: in force, valid from today or earlier, and valid until today or later or open-ended (validTo[orNull]). Any other date: the In force on date choice above the list (InForceOnDateFilter) writes the same four keys for that day.",
@@ -55,13 +96,43 @@
 					}
 				],
 				"columns": [
-					{ "key": "type", "label": "Type", "widget": "badge" },
-					{ "key": "delegatingBody", "label": "Delegans", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "delegateRole", "label": "Delegataris" },
-					{ "key": "subject", "label": "Subject", "widget": "link" },
-					{ "key": "validFrom", "label": "Valid from" },
-					{ "key": "validTo", "label": "Valid until" },
-					{ "key": "status", "label": "Status", "widget": "badge" }
+					{
+						"key": "type",
+						"label": "Type",
+						"widget": "badge"
+					},
+					{
+						"key": "delegatingBody",
+						"label": "Delegans",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "delegateRole",
+						"label": "Delegataris"
+					},
+					{
+						"key": "subject",
+						"label": "Subject",
+						"widget": "link"
+					},
+					{
+						"key": "validFrom",
+						"label": "Valid from"
+					},
+					{
+						"key": "validTo",
+						"label": "Valid until"
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"widget": "badge"
+					}
 				],
 				"actions": [
 					{
@@ -82,7 +153,10 @@
 					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -96,7 +170,9 @@
 				"register": "decidiq",
 				"schema": "authority-delegation",
 				"actionsFrom": "openregister",
-				"actionsInclude": [ "revoke" ],
+				"actionsInclude": [
+					"revoke"
+				],
 				"_note": "BevoegdheidstoedelingDetail (REQ-DMR-003/004/005/006). Toedeling data leads 8-wide, publication stacked right; the linked delegans/delegatarisBody/delegatarisPersoon/besluit/ingetrokkenDoor/parentToedeling render as resolved references in the data + Related widgets. The Related widget also surfaces the ondermandaat chain (parent link + list of ondermandaten, keyboard-navigable, depth walked from the loaded chain, never stored) and the reverse lookup of decisions referencing this toedeling as bevoegdheidsgrondslag (REQ-DMR-006). Files leaf for the scanned mandaatbesluit PDF. Audit trail is a sidebar tab. The publish/withdraw header actions PATCH publicationDate/depublicationDate on the live object (REQ-DMR-005); the decisions list is the REQ-DMR-006 reverse lookup. Revoke (REQ-DMR-002) is the OpenRegister action `revoke` (register fragment 148): offered while the delegation is in force, it asks for the revoking decision and saves status withdrawn with withdrawnBy in one write.",
 				"headerActions": [
 					{
@@ -106,13 +182,27 @@
 						"icon": "Earth",
 						"method": "PATCH",
 						"url": "/apps/openregister/api/objects/decidiq/authority-delegation/@objectId",
-						"payload": { "publicationDate": "@now", "depublicationDate": null },
+						"payload": {
+							"publicationDate": "@now",
+							"depublicationDate": null
+						},
 						"confirm": true,
 						"confirmTitle": "Publish this delegation or mandate?",
 						"confirmMessage": "Anyone can then read it on the public register, including later changes such as a withdrawal.",
 						"successMessage": "Published on the public register.",
 						"errorMessage": "Could not publish it.",
-						"visibleWhen": { "any": [ { "field": "publicationDate", "op": "empty" }, { "field": "depublicationDate", "op": "notEmpty" } ] }
+						"visibleWhen": {
+							"any": [
+								{
+									"field": "publicationDate",
+									"op": "empty"
+								},
+								{
+									"field": "depublicationDate",
+									"op": "notEmpty"
+								}
+							]
+						}
 					},
 					{
 						"id": "withdraw-publication",
@@ -121,42 +211,90 @@
 						"icon": "EarthOff",
 						"method": "PATCH",
 						"url": "/apps/openregister/api/objects/decidiq/authority-delegation/@objectId",
-						"payload": { "depublicationDate": "@now" },
+						"payload": {
+							"depublicationDate": "@now"
+						},
 						"confirm": true,
 						"confirmTitle": "Withdraw it from the public register?",
 						"confirmMessage": "The public can no longer read it. Its record and status stay as they are.",
 						"successMessage": "Withdrawn from the public register.",
 						"errorMessage": "Could not withdraw it.",
-						"visibleWhen": { "all": [ { "field": "publicationDate", "op": "notEmpty" }, { "field": "depublicationDate", "op": "empty" } ] }
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "publicationDate",
+									"op": "notEmpty"
+								},
+								{
+									"field": "depublicationDate",
+									"op": "empty"
+								}
+							]
+						}
 					}
 				],
-				"widgets": [
-					{
-						"id": "toedeling-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "toedeling-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Delegation / mandate",
 						"icon": "ShieldCheckOutline",
-						"content": { "columns": 2 }
-					},
-					{
-						"id": "toedeling-files",
-						"type": "integration",
-						"integrationId": "files",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "toedeling-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Documents",
-						"icon": "FolderOutline"
-					},
-					{
-						"id": "toedeling-related",
-						"type": "related",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "toedeling-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
-					},
-					{
-						"id": "toedeling-chain",
-						"type": "delegation-chain",
+					}
+				},
+				{
+					"id": "toedeling-chain",
+					"widgetKey": "delegation-chain",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"_note": "register-detail-optimisation REQ-DMR-008: ancestor breadcrumb walked up via parentAllocation, direct-child ondermandaten walked down, plus the source decision link and resolved delegans/delegataris display.",
+					"props": {
 						"title": "Ondermandaat chain",
 						"icon": "Sitemap",
-						"_note": "register-detail-optimisation REQ-DMR-008: ancestor breadcrumb walked up via parentAllocation, direct-child ondermandaten walked down, plus the source decision link and resolved delegans/delegataris display.",
 						"content": {
 							"title": "Ondermandaat chain",
 							"icon": "Sitemap",
@@ -169,85 +307,63 @@
 							"detailRoute": "AuthorityDelegationDetail",
 							"decisionRoute": "DecisionDetail"
 						}
-					},
-					{
-						"id": "toedeling-decisions",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "toedeling-decisions",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 13,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"_note": "REQ-DMR-006 reverse lookup: the decisions that name this delegation or mandate as their authorityBasis ('genomen krachtens'). Documentation only.",
+					"props": {
 						"title": "Decisions taken under it",
 						"icon": "Gavel",
-						"_note": "REQ-DMR-006 reverse lookup: the decisions that name this delegation or mandate as their authorityBasis ('genomen krachtens'). Documentation only.",
 						"content": {
 							"register": "decidiq",
 							"schema": "decision",
-							"filter": { "authorityBasis": "@objectId" },
-							"sort": { "field": "decisionDate", "dir": "desc" },
+							"filter": {
+								"authorityBasis": "@objectId"
+							},
+							"sort": {
+								"field": "decisionDate",
+								"dir": "desc"
+							},
 							"columns": [
-								{ "key": "title", "label": "Title", "widget": "link" },
-								{ "key": "decisionDate", "label": "Date", "widget": "date" },
-								{ "key": "lifecycle", "label": "Status", "widget": "badge" }
+								{
+									"key": "title",
+									"label": "Title",
+									"widget": "link"
+								},
+								{
+									"key": "decisionDate",
+									"label": "Date",
+									"widget": "date"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status",
+									"widget": "badge"
+								}
 							],
 							"limit": 10,
 							"emptyText": "No decision names this delegation or mandate as the authority it was taken under.",
 							"rowRoute": "DecisionDetail"
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "toedeling-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "toedeling-files",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					},
-					{
-						"id": "3",
-						"widgetId": "toedeling-related",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 3
-					},
-					{
-						"id": "4",
-						"widgetId": "toedeling-chain",
-						"gridX": 0,
-						"gridY": 9,
-						"gridWidth": 12,
-						"gridHeight": 4
-					},
-					{
-						"id": "5",
-						"widgetId": "toedeling-decisions",
-						"gridX": 0,
-						"gridY": 13,
-						"gridWidth": 12,
-						"gridHeight": 4
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [{ "type": "audit" }]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

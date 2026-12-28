@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 function read(path) {
@@ -52,7 +53,7 @@ describe('the WOR-trajecten list (REQ-WCC-008)', () => {
 
 describe('the WOR-traject page (REQ-WCC-006, REQ-WCC-008)', () => {
 	const detail = page('WorksCouncilConsultationDetail')
-	const suspension = detail.config.widgets.find(
+	const suspension = widgetsOf(detail).find(
 		(w) => w.id === 'wor-traject-suspension',
 	)
 
@@ -72,14 +73,14 @@ describe('the WOR-traject page (REQ-WCC-006, REQ-WCC-008)', () => {
 		).toBe(false)
 		expect(evaluateVisibleWhenLocal(suspension.visibleWhen, {})).toBe(false)
 		expect(
-			detail.config.layout.some(
+			layoutOf(detail).some(
 				(l) => l.widgetId === 'wor-traject-suspension',
 			),
 		).toBe(true)
 	})
 
 	it('keeps the documents and the related references', () => {
-		const types = detail.config.widgets.map(
+		const types = widgetsOf(detail).map(
 			(w) => `${w.type}:${w.integrationId ?? ''}`,
 		)
 		expect(types).toEqual(

@@ -8,10 +8,18 @@
 			"type": "dashboard",
 			"title": "Registers",
 			"config": {
-				"widgets": [
-					{
-						"id": "registers-governing-documents",
-						"type": "stat",
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "registers-governing-documents",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Governing documents",
 						"content": {
 							"label": "Governing documents",
@@ -28,11 +36,19 @@
 								"schema": "governing-document",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-delegations",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-delegations",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 3,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Delegations & mandates",
 						"content": {
 							"label": "Delegations & mandates",
@@ -49,11 +65,19 @@
 								"schema": "authority-delegation",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-confidentiality",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-confidentiality",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Confidentiality register",
 						"content": {
 							"label": "Confidentiality register",
@@ -70,11 +94,19 @@
 								"schema": "confidentiality-restriction",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-gifts",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-gifts",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 9,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Gifts",
 						"content": {
 							"label": "Gifts",
@@ -91,11 +123,19 @@
 								"schema": "declared-gift",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-other-positions",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-other-positions",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Other positions",
 						"content": {
 							"label": "Other positions",
@@ -112,11 +152,19 @@
 								"schema": "ancillary-position",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-proxy-authorizations",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-proxy-authorizations",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 3,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Proxy authorizations",
 						"content": {
 							"label": "Proxy authorizations",
@@ -133,11 +181,19 @@
 								"schema": "proxy-authorization",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-onboarding",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-onboarding",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Onboarding",
 						"content": {
 							"label": "Onboarding",
@@ -154,11 +210,19 @@
 								"schema": "member-onboarding",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-offboarding",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-offboarding",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 9,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Offboarding",
 						"content": {
 							"label": "Offboarding",
@@ -175,11 +239,19 @@
 								"schema": "member-offboarding",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-audit-statements",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-audit-statements",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Audit statements",
 						"content": {
 							"label": "Audit statements",
@@ -196,11 +268,19 @@
 								"schema": "audit-statement",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-goals",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-goals",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 3,
+					"gridY": 4,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Goals",
 						"content": {
 							"label": "Goals",
@@ -217,11 +297,19 @@
 								"schema": "goal",
 								"metric": "count"
 							}
-						}
-					},
-					{
-						"id": "registers-archive",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "registers-archive",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 4,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Archive",
 						"content": {
 							"label": "Archive",
@@ -238,112 +326,11 @@
 								"schema": "archival-dossier",
 								"metric": "count"
 							}
-						}
-					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "registers-governing-documents",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "2",
-						"widgetId": "registers-delegations",
-						"gridX": 3,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "3",
-						"widgetId": "registers-confidentiality",
-						"gridX": 6,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "4",
-						"widgetId": "registers-gifts",
-						"gridX": 9,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "5",
-						"widgetId": "registers-other-positions",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "6",
-						"widgetId": "registers-proxy-authorizations",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "7",
-						"widgetId": "registers-onboarding",
-						"gridX": 6,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "8",
-						"widgetId": "registers-offboarding",
-						"gridX": 9,
-						"gridY": 2,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "9",
-						"widgetId": "registers-audit-statements",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "10",
-						"widgetId": "registers-goals",
-						"gridX": 3,
-						"gridY": 4,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": "11",
-						"widgetId": "registers-archive",
-						"gridX": 6,
-						"gridY": 4,
-						"gridWidth": 3,
-						"gridHeight": 2,
+						},
 						"showTitle": false
 					}
-				],
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				}
+			]
 		}
 	]
 }

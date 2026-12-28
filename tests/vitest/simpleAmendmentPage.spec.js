@@ -41,6 +41,7 @@ import {
 	buildAmendmentSteps,
 } from '../../src/utils/amendmentSteps.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { getCurrentUser } from './stubs/nextcloud-auth.js'
 
 /** Every request the count of a view makes, as the library hands it to axios. */
@@ -226,9 +227,10 @@ describe('the full structure', () => {
 
 describe('the amendment page in the simple structure', () => {
 	const page = pageOf(simple, 'AmendmentDetail')
-	const config = page.config
+	const configPage = page
+	const config = configPage.config
 	const actions = new Map(config.headerActions.map((item) => [item.id, item]))
-	const widgets = new Map(config.widgets.map((item) => [item.id, item]))
+	const widgets = new Map(widgetsOf(configPage).map((item) => [item.id, item]))
 	const transitions = serverTransitions()
 	const moves = config.headerActions.filter((item) =>
 		item.url?.endsWith('/transition'),
@@ -476,7 +478,7 @@ describe('the amendment page in the simple structure', () => {
 		for (const word of ['Done', 'Now', 'Next']) {
 			expect(shared).toContain(`this.t('decidiq', '${word}')`)
 		}
-		const entry = config.layout.find((item) => item.widgetId === 'amend-steps')
+		const entry = layoutOf(configPage).find((item) => item.widgetId === 'amend-steps')
 		expect(entry.sizeToContent).toBe(true)
 		expect(entry.gridHeight).toBe(2)
 	})
@@ -541,7 +543,7 @@ describe('the amendment page in the simple structure', () => {
 	})
 
 	it('loses no block: every widget the manifest declares is in exactly one tab', () => {
-		const declared = pageOf(full, 'AmendmentDetail').config.widgets.map(
+		const declared = widgetsOf(pageOf(full, 'AmendmentDetail')).map(
 			(item) => item.id,
 		)
 		expect(declared).toHaveLength(4)
@@ -573,11 +575,11 @@ describe('the amendment page in the simple structure', () => {
 			expect(resolves, `${widget.id}: ${widget.type}`).toBe(true)
 		}
 		const before = pageOf(full, 'AmendmentDetail')
-		const custom = before.config.widgets.filter(
+		const custom = widgetsOf(before).filter(
 			(widget) => widget.type === 'custom',
 		)
 		expect(custom).toHaveLength(3)
-		for (const widget of before.config.widgets) {
+		for (const widget of widgetsOf(before)) {
 			const { type: was, ...rest } = widget
 			const { type: now, ...kept } = widgets.get(widget.id)
 			expect(kept, widget.id).toEqual(rest)
@@ -588,7 +590,7 @@ describe('the amendment page in the simple structure', () => {
 				expect(now, widget.id).toBe(was)
 			}
 		}
-		for (const panel of config.widgets.filter(
+		for (const panel of widgetsOf(configPage).filter(
 			(item) => item.type === 'detail-sections',
 		)) {
 			for (const section of panel.content.sections) {
@@ -600,7 +602,7 @@ describe('the amendment page in the simple structure', () => {
 	})
 
 	it('lays out the step bar and the tabs, and keeps the edit dialog and the History sidebar', () => {
-		expect(config.layout.map((item) => item.widgetId)).toEqual([
+		expect(layoutOf(configPage).map((item) => item.widgetId)).toEqual([
 			'amend-steps',
 			'amend-panels',
 		])
@@ -613,7 +615,8 @@ describe('the amendment page in the simple structure', () => {
 
 describe('My actions in the simple structure', () => {
 	const page = pageOf(simple, 'ActionItems')
-	const config = page.config
+	const configPage = page
+	const config = configPage.config
 	const [mine, everyone] = config.quickFilters
 
 	beforeEach(() => {
@@ -629,7 +632,7 @@ describe('My actions in the simple structure', () => {
 		expect(entry.route).toBe('MyActions')
 		expect(page.route).toBe('/action-items')
 		const work = pageOf(simple, 'MyActions')
-		const card = work.config.widgets.find(
+		const card = widgetsOf(work).find(
 			(widget) => widget.id === 'my-action-items',
 		)
 		expect(card.content.filter.assignee).toBe('@me')
@@ -749,8 +752,8 @@ describe('My actions in the simple structure', () => {
 		// board's tabs, which simpleCommitmentTabs.spec.js checks; its blocks
 		// and their filters stay the manifest's.
 		expect(pageOf(simple, 'Commitments')).toEqual(pageOf(full, 'Commitments'))
-		const declared = pageOf(full, 'CommitmentDetail').config.widgets
-		const built = pageOf(simple, 'CommitmentDetail').config.widgets
+		const declared = widgetsOf(pageOf(full, 'CommitmentDetail'))
+		const built = widgetsOf(pageOf(simple, 'CommitmentDetail'))
 		for (const widget of declared) {
 			expect(
 				built.find((item) => item.id === widget.id).content,

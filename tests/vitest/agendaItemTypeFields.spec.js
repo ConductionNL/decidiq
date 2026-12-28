@@ -26,6 +26,7 @@ import {
 	setTypeFieldValue,
 	typeFieldInputs,
 } from '../../src/utils/agendaItemTypeFields.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 /**
  * Read a repo file relative to this spec.
@@ -222,11 +223,11 @@ describe('the declared fields are wired into the screens', () => {
 	it('the agenda item detail page has a widget for them', () => {
 		const manifest = JSON.parse(read('../../src/manifest.json'))
 		const page = manifest.pages.find((p) => p.id === 'AgendaItemDetail')
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(w) => w.component === 'AgendaItemTypeFieldsTab',
 		)
 		expect(widget).toBeDefined()
-		expect(page.config.layout.some((l) => l.widgetId === widget.id)).toBe(true)
+		expect(layoutOf(page).some((l) => l.widgetId === widget.id)).toBe(true)
 		expect(Object.values(page.slots)).toContain('AgendaItemTypeFieldsTab')
 		expect(read('../../src/registry.js')).toMatch(
 			/AgendaItemTypeFieldsTab: page\(AgendaItemTypeFieldsTab\)/,

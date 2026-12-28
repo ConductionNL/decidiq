@@ -14,6 +14,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { CONTRIBUTION_KINDS } from '../../src/utils/goalPage.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -32,8 +33,9 @@ const simple = buildProfiledManifest(
 	readJson('src', 'menu-layout.simple.json'),
 )
 const pageOf = (id) => simple.pages.find((page) => page.id === id)
-const config = pageOf('GoalDetail').config
-const widgets = new Map(config.widgets.map((widget) => [widget.id, widget]))
+const configPage = pageOf('GoalDetail')
+const config = configPage.config
+const widgets = new Map(widgetsOf(configPage).map((widget) => [widget.id, widget]))
 const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /**

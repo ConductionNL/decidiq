@@ -41,6 +41,7 @@ import {
 	STRUCTURE_SETTING,
 	STRUCTURE_SIMPLE,
 } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -106,7 +107,7 @@ function linksOf(page) {
 			out.push(action.target)
 		}
 	}
-	for (const widget of page.config?.widgets ?? []) {
+	for (const widget of widgetsOf(page) ?? []) {
 		if (widget.content?.route?.name) {
 			out.push(widget.content.route.name)
 		}
@@ -328,7 +329,7 @@ describe('the simple profile', () => {
 		const hub = built.pages.find((page) => page.id === 'RegistersHub')
 		const pagesById = new Map(built.pages.map((page) => [page.id, page]))
 		expect(
-			hub.config.widgets.map((widget) => widget.content.route.name),
+			widgetsOf(hub).map((widget) => widget.content.route.name),
 		).toEqual([
 			'GoverningDocuments',
 			'AuthorityDelegations',
@@ -342,7 +343,7 @@ describe('the simple profile', () => {
 			'Goals',
 			'ArchiveDashboard',
 		])
-		for (const widget of hub.config.widgets) {
+		for (const widget of widgetsOf(hub)) {
 			const target = pagesById.get(widget.content.route.name)
 			expect(target, widget.id).toBeDefined()
 			// A tile counts the records of the list it opens, with no filter:
@@ -359,9 +360,9 @@ describe('the simple profile', () => {
 
 		// Every tile has a place on the grid, and no two share a cell.
 		const cells = new Set()
-		for (const item of hub.config.layout) {
+		for (const item of layoutOf(hub)) {
 			expect(
-				hub.config.widgets.some((widget) => widget.id === item.widgetId),
+				widgetsOf(hub).some((widget) => widget.id === item.widgetId),
 				item.widgetId,
 			).toBe(true)
 			for (let x = item.gridX; x < item.gridX + item.gridWidth; x++) {
@@ -375,7 +376,7 @@ describe('the simple profile', () => {
 			}
 			expect(item.gridX + item.gridWidth).toBeLessThanOrEqual(12)
 		}
-		expect(hub.config.layout).toHaveLength(hub.config.widgets.length)
+		expect(layoutOf(hub)).toHaveLength(widgetsOf(hub).length)
 	})
 
 	it('keeps settings and the footer exactly as the full profile has them', () => {

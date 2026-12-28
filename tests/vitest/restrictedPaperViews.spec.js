@@ -15,6 +15,7 @@ import {
 	viewsUrl,
 	viewTime,
 } from '../../src/utils/restrictedPaperViews.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
@@ -96,12 +97,12 @@ describe('restricted paper views', () => {
 		const page = manifest.pages.find(
 			(one) => one.id === 'ConfidentialityRestrictionDetail',
 		)
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(one) => one.component === 'RestrictedPaperViewsTab',
 		)
 		expect(widget).toBeDefined()
 		expect(widget.type).toBe('custom')
-		expect(page.config.layout.some((cell) => cell.widgetId === widget.id)).toBe(
+		expect(layoutOf(page).some((cell) => cell.widgetId === widget.id)).toBe(
 			true,
 		)
 

@@ -26,25 +26,88 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Draft", "filter": { "status": "draft" } },
-					{ "label": "Active", "filter": { "status": "active" } },
-					{ "label": "At risk", "filter": { "status": "at-risk" } },
-					{ "label": "Achieved", "filter": { "status": "achieved" } },
-					{ "label": "Abandoned", "filter": { "status": "abandoned" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Draft",
+						"filter": {
+							"status": "draft"
+						}
+					},
+					{
+						"label": "Active",
+						"filter": {
+							"status": "active"
+						}
+					},
+					{
+						"label": "At risk",
+						"filter": {
+							"status": "at-risk"
+						}
+					},
+					{
+						"label": "Achieved",
+						"filter": {
+							"status": "achieved"
+						}
+					},
+					{
+						"label": "Abandoned",
+						"filter": {
+							"status": "abandoned"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "title", "label": "Title", "widget": "link" },
-					{ "key": "body", "label": "Governance body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "horizon", "label": "Horizon", "widget": "badge" },
-					{ "key": "deadline", "label": "Deadline" },
-					{ "key": "status", "label": "Status", "widget": "badge" }
+					{
+						"key": "title",
+						"label": "Title",
+						"widget": "link"
+					},
+					{
+						"key": "body",
+						"label": "Governance body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "horizon",
+						"label": "Horizon",
+						"widget": "badge"
+					},
+					{
+						"key": "deadline",
+						"label": "Deadline"
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "GoalDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "GoalDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -64,33 +127,159 @@
 				"register": "decidiq",
 				"schema": "goal",
 				"_note": "GoalDetail (REQ-001/002/004/005/009). Goal data (title/description/horizon/body/owner/startDate/deadline/status/targetValue/currentValue/unit) plus the declarative rollup fields (linkedCommitmentCount/settledCommitmentCount/commitmentSettlementRate, linkedActionItemCount/completedActionItemCount/actionItemCompletionRate, childGoalCount/achievedChildGoalCount/childGoalAchievedRate) render as plain fields in the data widget, same posture as the Meeting quorum aggregation display — no custom progress-visualisation widget (design.md Non-Goals). parentGoal/owner/body render as resolved references in the Related widget.",
-				"widgets": [
-					{ "id": "goal-steps", "type": "custom", "component": "GoalStepBar", "title": "Steps", "icon": "Timeline", "_note": "goals-linked-to-decisions REQ-014: Draft, Active and Achieved with their dates (created, startDate, deadline)." },
-					{ "id": "goal-progress", "type": "custom", "component": "GoalProgressWidget", "title": "Progress", "icon": "Gauge", "_note": "goals-linked-to-decisions REQ-012: target value, commitments settled, action items done and sub-goals reached as \"x of y\"; a line whose total is zero is hidden. Custom because a stats tile shows one number, not a count against a total over three schemas." },
-					{ "id": "goal-parent", "type": "custom", "component": "GoalParentWidget", "title": "Parent goal", "icon": "Sitemap", "_note": "goals-linked-to-decisions REQ-014: the parent's title as a link and how many of its sub-goals are reached." },
-					{ "id": "goal-data", "type": "data", "title": "Goal", "icon": "TargetVariant", "content": { "columns": 2 } },
-					{ "id": "goal-subgoals", "type": "object-list", "title": "Sub-goals", "icon": "FileSign", "_note": "goals-linked-to-decisions REQ-014: the goals whose parentGoal is this one. Add sub-goal opens the goal form; the list seeds parentGoal from its filter.", "content": { "register": "decidiq", "schema": "goal", "filter": { "parentGoal": "@objectId" }, "sort": { "field": "deadline", "dir": "asc" }, "columns": [ { "key": "title", "label": "Sub-goal" }, { "key": "owner", "label": "Owner" }, { "key": "deadline", "label": "Deadline" }, { "key": "status", "label": "Status", "widget": "badge" } ], "limit": 10, "rowRoute": "GoalDetail", "addLabel": "Add sub-goal" } },
-					{ "id": "goal-contributions", "type": "custom", "component": "GoalContributionsWidget", "title": "Contributions", "icon": "LinkVariant", "_note": "goals-linked-to-decisions REQ-011: every commitment, action item, planned agenda item and decision that names this goal, with the total and View all n. Custom because it joins four schemas into one list." },
-					{ "id": "goal-related", "type": "related", "title": "Related", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "goal-steps", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 2 },
-					{ "id": "2", "widgetId": "goal-progress", "gridX": 0, "gridY": 2, "gridWidth": 8, "gridHeight": 4 },
-					{ "id": "3", "widgetId": "goal-parent", "gridX": 8, "gridY": 2, "gridWidth": 4, "gridHeight": 4 },
-					{ "id": "4", "widgetId": "goal-data", "gridX": 0, "gridY": 6, "gridWidth": 12, "gridHeight": 6 },
-					{ "id": "5", "widgetId": "goal-subgoals", "gridX": 0, "gridY": 12, "gridWidth": 12, "gridHeight": 5 },
-					{ "id": "6", "widgetId": "goal-contributions", "gridX": 0, "gridY": 17, "gridWidth": 12, "gridHeight": 5 },
-					{ "id": "7", "widgetId": "goal-related", "gridX": 0, "gridY": 22, "gridWidth": 12, "gridHeight": 3 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "goal-steps",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"_note": "goals-linked-to-decisions REQ-014: Draft, Active and Achieved with their dates (created, startDate, deadline).",
+					"props": {
+						"title": "Steps",
+						"component": "GoalStepBar",
+						"icon": "Timeline"
+					}
+				},
+				{
+					"id": "goal-progress",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 8,
+					"gridHeight": 4,
+					"_note": "goals-linked-to-decisions REQ-012: target value, commitments settled, action items done and sub-goals reached as \"x of y\"; a line whose total is zero is hidden. Custom because a stats tile shows one number, not a count against a total over three schemas.",
+					"props": {
+						"title": "Progress",
+						"component": "GoalProgressWidget",
+						"icon": "Gauge"
+					}
+				},
+				{
+					"id": "goal-parent",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"_note": "goals-linked-to-decisions REQ-014: the parent's title as a link and how many of its sub-goals are reached.",
+					"props": {
+						"title": "Parent goal",
+						"component": "GoalParentWidget",
+						"icon": "Sitemap"
+					}
+				},
+				{
+					"id": "goal-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
+						"title": "Goal",
+						"icon": "TargetVariant",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "goal-subgoals",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 12,
+					"gridHeight": 5,
+					"_note": "goals-linked-to-decisions REQ-014: the goals whose parentGoal is this one. Add sub-goal opens the goal form; the list seeds parentGoal from its filter.",
+					"props": {
+						"title": "Sub-goals",
+						"icon": "FileSign",
+						"content": {
+							"register": "decidiq",
+							"schema": "goal",
+							"filter": {
+								"parentGoal": "@objectId"
+							},
+							"sort": {
+								"field": "deadline",
+								"dir": "asc"
+							},
+							"columns": [
+								{
+									"key": "title",
+									"label": "Sub-goal"
+								},
+								{
+									"key": "owner",
+									"label": "Owner"
+								},
+								{
+									"key": "deadline",
+									"label": "Deadline"
+								},
+								{
+									"key": "status",
+									"label": "Status",
+									"widget": "badge"
+								}
+							],
+							"limit": 10,
+							"rowRoute": "GoalDetail",
+							"addLabel": "Add sub-goal"
+						}
+					}
+				},
+				{
+					"id": "goal-contributions",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 17,
+					"gridWidth": 12,
+					"gridHeight": 5,
+					"_note": "goals-linked-to-decisions REQ-011: every commitment, action item, planned agenda item and decision that names this goal, with the total and View all n. Custom because it joins four schemas into one list.",
+					"props": {
+						"title": "Contributions",
+						"component": "GoalContributionsWidget",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"id": "goal-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 22,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

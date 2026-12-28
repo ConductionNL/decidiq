@@ -20,6 +20,7 @@ import {
 	newestFirst,
 	toFetch,
 } from '../../src/utils/caseSystem.js'
+import { widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -127,7 +128,7 @@ describe('the case system exchange (REQ-CSDX-001 to 006)', () => {
 		const manifest = JSON.parse(read('src/manifest.json'))
 		const page = (id) => manifest.pages.find((p) => p.id === id)
 		const widget = (id, component) =>
-			page(id).config.widgets.find((w) => w.component === component)
+			widgetsOf(page(id)).find((w) => w.component === component)
 		expect(widget('AgendaItemDetail', 'AgendaItemCaseTab')).toBeTruthy()
 		expect(widget('MeetingDetail', 'MeetingCaseSystemTab')).toBeTruthy()
 		const registry = read('src/registry.js')

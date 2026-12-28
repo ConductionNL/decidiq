@@ -18,6 +18,7 @@ import {
 	plainObject,
 	sortVersionsByEffectiveDate,
 } from '../../src/components/widgets/registerDetailWidgets.js'
+import { widgetsOf } from './helpers/pageWidgets.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 const ROOT = path.resolve(__dirname, '../..')
@@ -113,7 +114,7 @@ describe('version timeline link to the consolidated text (REQ-GDR-006)', () => {
 	it('points the governing-document timeline at the version page', () => {
 		const fragment = JSON.parse(fs.readFileSync(FRAGMENT, 'utf8'))
 		const detail = fragment.pages.find((p) => p.id === 'GoverningDocumentDetail')
-		const timeline = detail.config.widgets.find(
+		const timeline = widgetsOf(detail).find(
 			(w) => w.type === 'version-timeline',
 		)
 		const route = timeline.content.versionRoute
@@ -121,7 +122,7 @@ describe('version timeline link to the consolidated text (REQ-GDR-006)', () => {
 		const versionPage = fragment.pages.find((p) => p.id === route)
 		expect(versionPage.config.schema).toBe(timeline.content.versionSchema)
 		expect(
-			versionPage.config.widgets.some((w) => w.integrationId === 'files'),
+			widgetsOf(versionPage).some((w) => w.integrationId === 'files'),
 		).toBe(true)
 	})
 })

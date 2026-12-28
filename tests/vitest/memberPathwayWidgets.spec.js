@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -28,7 +29,7 @@ function readJson(...parts) {
 const dashboard = readJson('src', 'manifest.json').pages.find(
 	(page) => page.id === 'Dashboard',
 )
-const widget = (id) => dashboard.config.widgets.find((w) => w.id === id)
+const widget = (id) => widgetsOf(dashboard).find((w) => w.id === id)
 const pages = readJson('src', 'manifest.d', 'member-onboarding.json').pages
 const fragment = readJson(
 	'lib',
@@ -78,7 +79,7 @@ describe('joining and leaving on the dashboard', () => {
 	})
 
 	it('places each widget once, below the existing bands', () => {
-		const layout = dashboard.config.layout
+		const layout = layoutOf(dashboard)
 		const placed = layout.filter((cell) =>
 			[
 				'onboarding-open',

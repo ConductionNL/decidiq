@@ -46,44 +46,38 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "agenda-template",
-				"widgets": [
-					{
-						"id": "agenda-template-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				}
+			},
+			"widgets": [
+				{
+					"id": "agenda-template-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 8,
+					"props": {
 						"title": "Agenda template",
 						"icon": "FileDocumentMultipleOutline",
 						"content": {
 							"columns": 2
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "agenda-template-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 8
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
 				}
-			}
+			]
 		}
 	]
 }

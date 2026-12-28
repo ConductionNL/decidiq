@@ -18,6 +18,7 @@ import {
 	transitionsPath,
 	withThemeVocabulary,
 } from '../../src/utils/motionStages.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, '../../', path), 'utf8')
@@ -116,9 +117,9 @@ describe('manifest', () => {
 	it('puts the stage widget on the motion page', () => {
 		const detail = page('MotionDetail')
 		expect(
-			detail.config.widgets.find((w) => w.id === 'motion-stage'),
+			widgetsOf(detail).find((w) => w.id === 'motion-stage'),
 		).toMatchObject({ type: 'custom', component: 'MotionStageTab' })
-		expect(detail.config.layout.some((l) => l.widgetId === 'motion-stage')).toBe(
+		expect(layoutOf(detail).some((l) => l.widgetId === 'motion-stage')).toBe(
 			true,
 		)
 		expect(detail.slots['widget-motion-stage']).toBe('MotionStageTab')
@@ -132,7 +133,7 @@ describe('manifest', () => {
 		expect(columns).toEqual(
 			expect.arrayContaining(['lifecycle', 'outcome', 'themes']),
 		)
-		expect(page('MotionDetail').config.widgets[0].content.include).toContain(
+		expect(widgetsOf(page('MotionDetail'))[0].content.include).toContain(
 			'themes',
 		)
 	})

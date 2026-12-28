@@ -18,6 +18,7 @@ import {
 	noteIsValid,
 	progressPath,
 } from '../../src/utils/commitmentProgress.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -97,7 +98,7 @@ describe('a commitment carries dated progress entries (REQ-FPP-002)', () => {
 			read('src/manifest.d/toezeggingen-ingekomen-stukken.json'),
 		)
 		const page = fragment.pages.find((p) => p.id === 'CommitmentDetail')
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(w) => w.id === 'commitment-progress',
 		)
 		expect(widget).toMatchObject({
@@ -105,7 +106,7 @@ describe('a commitment carries dated progress entries (REQ-FPP-002)', () => {
 			component: 'CommitmentProgressTab',
 		})
 		expect(
-			page.config.layout.some((l) => l.widgetId === 'commitment-progress'),
+			layoutOf(page).some((l) => l.widgetId === 'commitment-progress'),
 		).toBe(true)
 		expect(read('src/registry.js')).toMatch(
 			/CommitmentProgressTab: page\(CommitmentProgressTab\)/,

@@ -19,6 +19,7 @@ import {
 	responseDocumentPath,
 	suspensionUntil,
 } from '../../src/utils/worksCouncilResponse.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -177,13 +178,13 @@ describe('what the traject page offers (REQ-WCC-003, REQ-WCC-005)', () => {
 			(p) => p.id === 'WorksCouncilConsultationDetail',
 		)
 		expect(
-			page.config.widgets.find((w) => w.id === 'wor-traject-next-step'),
+			widgetsOf(page).find((w) => w.id === 'wor-traject-next-step'),
 		).toMatchObject({ type: 'custom', component: 'WorksCouncilResponseTab' })
 		expect(page.slots['widget-wor-traject-next-step']).toBe(
 			'WorksCouncilResponseTab',
 		)
 		expect(
-			page.config.layout.some((l) => l.widgetId === 'wor-traject-next-step'),
+			layoutOf(page).some((l) => l.widgetId === 'wor-traject-next-step'),
 		).toBe(true)
 		expect(read('src/registry.js')).toMatch(
 			/WorksCouncilResponseTab: page\(WorksCouncilResponseTab\)/,

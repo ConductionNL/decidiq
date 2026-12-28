@@ -22,6 +22,7 @@ import {
 	phaseStageId,
 	phaseStageIndex,
 } from '../../src/utils/agendaPhase.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 function read(path) {
 	return readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
@@ -107,14 +108,14 @@ describe('the wiring', () => {
 		const page = readJson('../../src/manifest.json').pages.find(
 			(p) => p.id === 'AgendaItemDetail',
 		)
-		const widget = page.config.widgets.find((w) => w.id === 'agenda-phase')
+		const widget = widgetsOf(page).find((w) => w.id === 'agenda-phase')
 		expect(widget).toMatchObject({
 			type: 'custom',
 			component: 'AgendaItemPhaseTab',
 		})
-		const slot = page.config.layout.find((l) => l.widgetId === 'agenda-phase')
+		const slot = layoutOf(page).find((l) => l.widgetId === 'agenda-phase')
 		expect(slot).toMatchObject({ gridX: 0, gridY: 0, gridWidth: 12 })
-		for (const other of page.config.layout.filter(
+		for (const other of layoutOf(page).filter(
 			(l) => l.widgetId !== 'agenda-phase',
 		)) {
 			expect(other.gridY).toBeGreaterThanOrEqual(slot.gridY + slot.gridHeight)

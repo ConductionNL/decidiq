@@ -156,74 +156,66 @@
 				"register": "decidiq",
 				"schema": "speaking-request",
 				"_note": "The request with its topic, outcome, written contribution and transcript segment; the meeting and agenda item render as resolved references in the Related widget. The Files leaf holds attachments to the contribution; the audit trail is a sidebar tab.",
-				"widgets": [
-					{
-						"id": "request-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "request-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Speaking request",
 						"icon": "AccountVoice",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "request-files",
-						"type": "integration",
-						"integrationId": "files",
+					}
+				},
+				{
+					"id": "request-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Contribution files",
-						"icon": "FolderOutline"
-					},
-					{
-						"id": "request-related",
-						"type": "related",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "request-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "request-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "request-files",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					},
-					{
-						"id": "3",
-						"widgetId": "request-related",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 3
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "SpeakingPolicies",

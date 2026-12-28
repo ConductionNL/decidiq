@@ -23,6 +23,7 @@ import {
 	progressLines,
 	shortDate,
 } from '../../src/utils/goalPage.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -270,9 +271,9 @@ describe('the goal page in the full structure', () => {
 
 	it('declares the four blocks by their registry components and lays each out', () => {
 		const widgets = new Map(
-			page.config.widgets.map((widget) => [widget.id, widget]),
+			widgetsOf(page).map((widget) => [widget.id, widget]),
 		)
-		const laid = page.config.layout.map((item) => item.widgetId)
+		const laid = layoutOf(page).map((item) => item.widgetId)
 		for (const [id, component] of [
 			['goal-steps', 'GoalStepBar'],
 			['goal-progress', 'GoalProgressWidget'],
@@ -287,13 +288,13 @@ describe('the goal page in the full structure', () => {
 			expect(laid, id).toContain(id)
 		}
 		expect(new Set(laid).size).toBe(laid.length)
-		expect(page.config.widgets.map((widget) => widget.id).sort()).toEqual(
+		expect(widgetsOf(page).map((widget) => widget.id).sort()).toEqual(
 			[...laid].sort(),
 		)
 	})
 
 	it('adds a sub-goal from the list, which seeds the parent from its filter', () => {
-		const list = page.config.widgets.find(
+		const list = widgetsOf(page).find(
 			(widget) => widget.id === 'goal-subgoals',
 		).content
 		expect(list.filter).toEqual({ parentGoal: '@objectId' })

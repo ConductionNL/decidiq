@@ -33,6 +33,7 @@ import {
 	targetResults,
 } from '../../src/utils/boardComposition.js'
 import { competencePath } from '../../src/utils/competenceApi.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 function read(path) {
 	return readFileSync(
@@ -310,10 +311,10 @@ describe('the composition widget wiring', () => {
 
 	it('is a widget with a slot and a layout cell on the body page', () => {
 		const page = manifest.pages.find((p) => p.id === 'GovernanceBodyDetail')
-		const widgets = page.config.widgets.map((w) => w.id)
+		const widgets = widgetsOf(page).map((w) => w.id)
 		expect(widgets).toContain('body-composition')
 		expect(
-			page.config.layout.some((cell) => cell.widgetId === 'body-composition'),
+			layoutOf(page).some((cell) => cell.widgetId === 'body-composition'),
 		).toBe(true)
 		expect(page.slots['widget-body-composition']).toBe(
 			'GovernanceBodyCompositionTab',

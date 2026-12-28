@@ -24,6 +24,7 @@ import {
 	statusBadge,
 	STATUSES,
 } from '../../src/utils/documentAccessibility.js'
+import { widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -165,7 +166,7 @@ describe('the accessibility tab', () => {
 	it('sits on the meeting and agenda item pages and in the simple structure', () => {
 		const manifest = JSON.parse(read('src', 'manifest.json'))
 		const widgets = manifest.pages
-			.flatMap((page) => page.config?.widgets || [])
+			.flatMap((page) => widgetsOf(page) || [])
 			.filter((widget) => widget.component === 'DocumentAccessibilityTab')
 			.map((widget) => widget.id)
 		expect(widgets.sort()).toEqual([

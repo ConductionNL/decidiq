@@ -14,6 +14,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 function readJson(...parts) {
@@ -73,7 +74,7 @@ describe('list widgets that read one object by its identifier', () => {
 	it('the decision\'s "Taken under" list reads the delegation it names by uuid', () => {
 		const [, manifest] = sources[0]
 		const widget = manifest.pages
-			.flatMap((page) => page.config?.widgets ?? [])
+			.flatMap((page) => widgetsOf(page) ?? [])
 			.find((w) => w.id === 'decision-authority-basis')
 		expect(widget.content.filter).toEqual({ uuid: '@object.authorityBasis' })
 	})

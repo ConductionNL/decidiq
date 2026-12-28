@@ -12,6 +12,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { isOverdue, stepRows } from '../../src/utils/planningCycleSteps.js'
+import { widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, '../../', path), 'utf8')
@@ -83,7 +84,7 @@ describe('an overdue step is marked (REQ-PCG-001)', () => {
 		const list = Array.isArray(pages) ? pages : pages.pages
 		const detail = list.find((p) => p.id === 'PlanningCycleDetail')
 		expect(
-			detail.config.widgets.find((w) => w.id === 'cyclus-steps'),
+			widgetsOf(detail).find((w) => w.id === 'cyclus-steps'),
 		).toMatchObject({
 			type: 'custom',
 			component: 'PlanningCycleStepsTab',

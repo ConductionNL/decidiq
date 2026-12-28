@@ -25,6 +25,7 @@ import {
 	timelineUrl,
 	withLink,
 } from '../../src/utils/themes.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 function source(path) {
@@ -210,10 +211,10 @@ describe('the wiring', () => {
 		).toBe('governance-theme')
 		expect(detail.config.schema).toBe('governance-theme')
 		expect(
-			detail.config.widgets.map((widget) => widget.component).filter(Boolean),
+			widgetsOf(detail).map((widget) => widget.component).filter(Boolean),
 		).toEqual(['ThemeTimelineTab', 'ThemePublicationTab'])
-		for (const item of detail.config.layout) {
-			expect(detail.config.widgets.map((widget) => widget.id)).toContain(
+		for (const item of layoutOf(detail)) {
+			expect(widgetsOf(detail).map((widget) => widget.id)).toContain(
 				item.widgetId,
 			)
 		}
@@ -225,10 +226,11 @@ describe('the wiring', () => {
 			['AgendaItemDetail', 'AgendaItemThemesTab'],
 			['DecisionDetail', 'DecisionThemesTab'],
 		]) {
-			const config = manifest.pages.find((p) => p.id === page).config
-			const widget = config.widgets.find((w) => w.component === component)
+			const configPage = manifest.pages.find((p) => p.id === page)
+			const config = configPage.config
+			const widget = widgetsOf(configPage).find((w) => w.component === component)
 			expect(widget, page).toBeTruthy()
-			expect(config.layout.map((l) => l.widgetId)).toContain(widget.id)
+			expect(layoutOf(configPage).map((l) => l.widgetId)).toContain(widget.id)
 		}
 	})
 

@@ -13,6 +13,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -30,9 +31,10 @@ const simple = buildProfiledManifest(
 	fragments,
 	readJson('src', 'menu-layout.simple.json'),
 )
-const config = simple.pages.find((page) => page.id === 'MyActions').config
-const widgets = new Map(config.widgets.map((widget) => [widget.id, widget]))
-const placed = (id) => config.layout.find((item) => item.widgetId === id)
+const configPage = simple.pages.find((page) => page.id === 'MyActions')
+const config = configPage.config
+const widgets = new Map(widgetsOf(configPage).map((widget) => [widget.id, widget]))
+const placed = (id) => layoutOf(configPage).find((item) => item.widgetId === id)
 const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 describe('My actions', () => {

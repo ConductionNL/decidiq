@@ -25,12 +25,35 @@
 				"sortOrder": "asc",
 				"_note": "Sorted by name, not @self.created: an operator picking a template reads a list of names, and creation order is meaningless to them.",
 				"columns": [
-					{ "key": "name", "label": "Name", "widget": "link" },
-					{ "key": "context", "label": "Context", "widget": "badge" },
-					{ "key": "decisionType", "label": "Decision type", "widget": "badge" },
-					{ "key": "templateCategory", "label": "Category" },
-					{ "key": "quorumRequired", "label": "Quorum required", "widget": "badge" },
-					{ "key": "builtIn", "label": "Built-in", "widget": "badge" }
+					{
+						"key": "name",
+						"label": "Name",
+						"widget": "link"
+					},
+					{
+						"key": "context",
+						"label": "Context",
+						"widget": "badge"
+					},
+					{
+						"key": "decisionType",
+						"label": "Decision type",
+						"widget": "badge"
+					},
+					{
+						"key": "templateCategory",
+						"label": "Category"
+					},
+					{
+						"key": "quorumRequired",
+						"label": "Quorum required",
+						"widget": "badge"
+					},
+					{
+						"key": "builtIn",
+						"label": "Built-in",
+						"widget": "badge"
+					}
 				],
 				"actions": [
 					{
@@ -42,7 +65,10 @@
 						"primary": true
 					}
 				],
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -55,29 +81,52 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "decision-template",
-				"widgets": [
-					{
-						"id": "template-data",
-						"type": "data",
-						"title": "Decision template",
-						"icon": "Gavel",
-						"content": { "columns": 2 }
-					},
-					{ "id": "template-related", "type": "related", "title": "Related", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "template-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 8 },
-					{ "id": "2", "widgetId": "template-related", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 8 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [{ "type": "audit" }] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "template-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 8,
+					"props": {
+						"title": "Decision template",
+						"icon": "Gavel",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "template-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

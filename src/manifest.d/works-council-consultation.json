@@ -19,7 +19,51 @@
 			"title": "Works-council consultations",
 			"_note": "spec: openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md — WOR-trajecten index (REQ-WCC-008). Columns subject/type/worArticle/bestuurder/receivedDate/requestedResponseDate/lifecycle; quick filters on type, lifecycle and governance body. The dashboard KPI deep-links target this page pre-filtered (non-terminal lifecycle / overdue set); the KPI widgets themselves are a deferred base-manifest edit (see top _note).",
 			"config": {
-				"pageTabs": [{"label": "Governance consultations", "route": "GovernanceConsultations", "countFrom": {"register": "decidiq", "schema": "governance-consultation"}}, {"label": "Works-council consultations", "route": "WorksCouncilConsultations", "countFrom": {"register": "decidiq", "schema": "consultation-request"}}, {"label": "Public consultations", "route": "Consultations", "countFrom": {"register": "decidiq", "schema": "public-consultation"}}, {"label": "Participatory budgets", "route": "BudgetRounds", "countFrom": {"register": "decidiq", "schema": "participatory-budget"}}, {"label": "Moderation", "route": "ModerationQueue", "countFrom": {"register": "decidiq", "schema": "consultation-reaction", "filter": {"moderationStatus": "pending"}}}],
+				"pageTabs": [
+					{
+						"label": "Governance consultations",
+						"route": "GovernanceConsultations",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "governance-consultation"
+						}
+					},
+					{
+						"label": "Works-council consultations",
+						"route": "WorksCouncilConsultations",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "consultation-request"
+						}
+					},
+					{
+						"label": "Public consultations",
+						"route": "Consultations",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "public-consultation"
+						}
+					},
+					{
+						"label": "Participatory budgets",
+						"route": "BudgetRounds",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "participatory-budget"
+						}
+					},
+					{
+						"label": "Moderation",
+						"route": "ModerationQueue",
+						"countFrom": {
+							"register": "decidiq",
+							"schema": "consultation-reaction",
+							"filter": {
+								"moderationStatus": "pending"
+							}
+						}
+					}
+				],
 				"register": "decidiq",
 				"schema": "consultation-request",
 				"sortKey": "@self.created",
@@ -28,34 +72,142 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Advice request", "filter": { "type": "adviceRequest" } },
-					{ "label": "Consent request", "filter": { "type": "consent-request" } },
-					{ "label": "Received", "filter": { "lifecycle": "received" } },
-					{ "label": "In treatment", "filter": { "lifecycle": "in-progress" } },
-					{ "label": "Constituency consultation", "filter": { "lifecycle": "constituencyConsultation" } },
-					{ "label": "Overlegvergadering", "filter": { "lifecycle": "consultationMeeting" } },
-					{ "label": "Adopted", "filter": { "lifecycle": "adopted" } },
-					{ "label": "Sent", "filter": { "lifecycle": "sent" } },
-					{ "label": "Decision received", "filter": { "lifecycle": "decision-received" } },
-					{ "label": "Completed", "filter": { "lifecycle": "completed" } },
-					{ "label": "Withdrawn", "filter": { "lifecycle": "withdrawn" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Advice request",
+						"filter": {
+							"type": "adviceRequest"
+						}
+					},
+					{
+						"label": "Consent request",
+						"filter": {
+							"type": "consent-request"
+						}
+					},
+					{
+						"label": "Received",
+						"filter": {
+							"lifecycle": "received"
+						}
+					},
+					{
+						"label": "In treatment",
+						"filter": {
+							"lifecycle": "in-progress"
+						}
+					},
+					{
+						"label": "Constituency consultation",
+						"filter": {
+							"lifecycle": "constituencyConsultation"
+						}
+					},
+					{
+						"label": "Overlegvergadering",
+						"filter": {
+							"lifecycle": "consultationMeeting"
+						}
+					},
+					{
+						"label": "Adopted",
+						"filter": {
+							"lifecycle": "adopted"
+						}
+					},
+					{
+						"label": "Sent",
+						"filter": {
+							"lifecycle": "sent"
+						}
+					},
+					{
+						"label": "Decision received",
+						"filter": {
+							"lifecycle": "decision-received"
+						}
+					},
+					{
+						"label": "Completed",
+						"filter": {
+							"lifecycle": "completed"
+						}
+					},
+					{
+						"label": "Withdrawn",
+						"filter": {
+							"lifecycle": "withdrawn"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "subject", "label": "Subject", "widget": "link" },
-					{ "key": "type", "label": "Type", "widget": "badge" },
-					{ "key": "worArticle", "label": "WOR article" },
-					{ "key": "director", "label": "Bestuurder", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "person", "labelField": "name" } },
-					{ "key": "governanceBody", "label": "Works council", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "receivedDate", "label": "Received" },
-					{ "key": "requestedResponseDate", "label": "Requested response" },
-					{ "key": "lifecycle", "label": "Status", "widget": "badge" }
+					{
+						"key": "subject",
+						"label": "Subject",
+						"widget": "link"
+					},
+					{
+						"key": "type",
+						"label": "Type",
+						"widget": "badge"
+					},
+					{
+						"key": "worArticle",
+						"label": "WOR article"
+					},
+					{
+						"key": "director",
+						"label": "Bestuurder",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "person",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "governanceBody",
+						"label": "Works council",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "receivedDate",
+						"label": "Received"
+					},
+					{
+						"key": "requestedResponseDate",
+						"label": "Requested response"
+					},
+					{
+						"key": "lifecycle",
+						"label": "Status",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "WorksCouncilConsultationDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "WorksCouncilConsultationDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -63,36 +215,116 @@
 			"id": "WorksCouncilConsultationDetail",
 			"route": "/works-council-consultations/:id",
 			"type": "detail",
-			"slots": { "widget-wor-traject-next-step": "WorksCouncilResponseTab" },
+			"slots": {
+				"widget-wor-traject-next-step": "WorksCouncilResponseTab"
+			},
 			"title": "Works-council consultation",
 			"_note": "spec: openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md — WorksCouncilConsultationDetail (REQ-WCC-008). Shows all fields and the linked overlegvergadering/agendaItem/achterbanraadpleging/relatedDecision/responseDocument as navigable references, plus the Files leaf for submitted documents. The running opschortingstermijn shows in its own card while suspensionTo is set; the besluit-recording dialog and the 'Generate response document' action are wired when ConsultationResponseDocumentService + the besluit dialog land.",
 			"config": {
 				"register": "decidiq",
 				"schema": "consultation-request",
 				"_note": "WorksCouncilConsultationDetail (REQ-WCC-008). Traject data leads 8-wide, Files stacked right; the linked bestuurder/governanceBody/overlegvergadering/agendaItem/achterbanraadpleging/relatedDecision/responseDocument render as resolved references in the data + Related widgets. Files leaf for the adviesaanvraag-brief / concept-regeling / generated advies document. Audit trail is a sidebar tab. No comms leaf: the schema declares no email/calendar linkedType.",
-				"widgets": [
-					{ "id": "wor-traject-data", "type": "data", "title": "Works-council consultation", "icon": "ClipboardList", "content": { "columns": 2 } },
-					{ "id": "wor-traject-files", "type": "integration", "integrationId": "files", "title": "Documents", "icon": "FolderOutline" },
-					{ "id": "wor-traject-next-step", "type": "custom", "component": "WorksCouncilResponseTab", "title": "Next step", "icon": "HandshakeOutline", "_note": "works-council-consultation task 6 (REQ-WCC-003/005/006): write the response document once it is adopted, record the director's decision once it is sent, and open the constituency consultation and the related decision's advisory stage." },
-					{ "id": "wor-traject-suspension", "type": "data", "title": "Suspension term (art. 25 lid 6 WOR)", "icon": "CalendarClockOutline", "visibleWhen": { "field": "suspensionTo", "op": "notEmpty" }, "content": { "columns": 1, "include": ["decisionOutcome", "decisionDate", "suspensionTo"] }, "_note": "works-council-consultation task 3 (REQ-WCC-006): shown only while a decision contrary to the advice has set the derived suspensionTo; the bestuurder may not carry the decision out before that date." },
-					{ "id": "wor-traject-related", "type": "related", "title": "Related", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "wor-traject-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 6 },
-					{ "id": "2", "widgetId": "wor-traject-files", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 3 },
-					{ "id": "4", "widgetId": "wor-traject-suspension", "gridX": 8, "gridY": 3, "gridWidth": 4, "gridHeight": 3 },
-					{ "id": "5", "widgetId": "wor-traject-next-step", "gridX": 0, "gridY": 6, "gridWidth": 12, "gridHeight": 2 },
-					{ "id": "3", "widgetId": "wor-traject-related", "gridX": 0, "gridY": 8, "gridWidth": 12, "gridHeight": 3 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "wor-traject-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
+						"title": "Works-council consultation",
+						"icon": "ClipboardList",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "wor-traject-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"props": {
+						"title": "Documents",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "wor-traject-next-step",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"_note": "works-council-consultation task 6 (REQ-WCC-003/005/006): write the response document once it is adopted, record the director's decision once it is sent, and open the constituency consultation and the related decision's advisory stage.",
+					"props": {
+						"title": "Next step",
+						"component": "WorksCouncilResponseTab",
+						"icon": "HandshakeOutline"
+					}
+				},
+				{
+					"id": "wor-traject-suspension",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"visibleWhen": {
+						"field": "suspensionTo",
+						"op": "notEmpty"
+					},
+					"_note": "works-council-consultation task 3 (REQ-WCC-006): shown only while a decision contrary to the advice has set the derived suspensionTo; the bestuurder may not carry the decision out before that date.",
+					"props": {
+						"title": "Suspension term (art. 25 lid 6 WOR)",
+						"icon": "CalendarClockOutline",
+						"content": {
+							"columns": 1,
+							"include": [
+								"decisionOutcome",
+								"decisionDate",
+								"suspensionTo"
+							]
+						}
+					}
+				},
+				{
+					"id": "wor-traject-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

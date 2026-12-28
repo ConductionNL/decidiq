@@ -78,59 +78,52 @@
 				"register": "decidiq",
 				"schema": "body-governance-configuration",
 				"_note": "Schema ref by slug (body-governance-configuration), never PascalCase.",
-				"widgets": [
-					{
-						"id": "config-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "config-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Body configuration",
 						"icon": "OfficeBuilding",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "config-related",
-						"type": "related",
+					}
+				},
+				{
+					"id": "config-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "config-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "config-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "AuditStatements",
@@ -221,74 +214,66 @@
 				"register": "decidiq",
 				"schema": "audit-statement",
 				"_note": "Schema ref by slug (audit-statement), never PascalCase.",
-				"widgets": [
-					{
-						"id": "verklaring-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "verklaring-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Audit statement",
 						"icon": "ClipboardCheckOutline",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "verklaring-files",
-						"type": "integration",
-						"integrationId": "files",
+					}
+				},
+				{
+					"id": "verklaring-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Verslag",
-						"icon": "FolderOutline"
-					},
-					{
-						"id": "verklaring-related",
-						"type": "related",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "verklaring-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "verklaring-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "verklaring-files",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					},
-					{
-						"id": "3",
-						"widgetId": "verklaring-related",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 3
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

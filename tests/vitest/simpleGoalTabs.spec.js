@@ -16,6 +16,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const PAGE = 'GoalDetail'
 const SCHEMA = 'goal'
@@ -92,8 +93,9 @@ const detailWidgetsSource = read(
 const dutch = readJson('l10n', 'source', 'nl.json').translations
 const properties = schemaProperties(SCHEMA)
 
-const config = pageOf(simple, PAGE).config
-const widgets = new Map(config.widgets.map((widget) => [widget.id, widget]))
+const configPage = pageOf(simple, PAGE)
+const config = configPage.config
+const widgets = new Map(widgetsOf(configPage).map((widget) => [widget.id, widget]))
 const strip = widgets.get(STRIP)
 const tabs = strip?.content?.tabs ?? []
 
@@ -124,8 +126,8 @@ function sideWidgets() {
 describe(`${PAGE} in the simple structure`, () => {
 	it('lays out the step bar and one tab strip and nothing else in the body', () => {
 		expect(strip?.type).toBe('tabs')
-		expect(config.layout.map((item) => item.widgetId)).toEqual([...ABOVE, STRIP])
-		for (const item of config.layout) {
+		expect(layoutOf(configPage).map((item) => item.widgetId)).toEqual([...ABOVE, STRIP])
+		for (const item of layoutOf(configPage)) {
 			expect(item.gridWidth, item.widgetId).toBe(12)
 		}
 	})
@@ -149,7 +151,7 @@ describe(`${PAGE} in the simple structure`, () => {
 	)
 
 	it('loses no block, and shows none twice', () => {
-		const declared = pageOf(full, PAGE).config.widgets.map((widget) => widget.id)
+		const declared = widgetsOf(pageOf(full, PAGE)).map((widget) => widget.id)
 		const shown = [
 			...tabs.flatMap((tab) => blocksOf(tab).map((widget) => widget.id)),
 			...sideWidgets().map((widget) => widget.id),
@@ -180,7 +182,7 @@ describe(`${PAGE} in the simple structure`, () => {
 		// A custom block is named by the component the full structure's slot
 		// map gives it, so both structures render the same component.
 		const slots = pageOf(full, PAGE).slots ?? {}
-		for (const widget of pageOf(full, PAGE).config.widgets) {
+		for (const widget of widgetsOf(pageOf(full, PAGE))) {
 			if (widget.type === 'custom') {
 				expect(widgets.get(widget.id).type, widget.id).toBe(
 					slots[`widget-${widget.id}`] ?? widget.component,
@@ -211,7 +213,7 @@ describe(`${PAGE} in the simple structure`, () => {
 			strip.content.ariaLabel,
 			strip.content.moreLabel,
 			...tabs.map((tab) => tab.label),
-			...config.widgets
+			...widgetsOf(configPage)
 				.filter((widget) => widget.type === 'detail-sections')
 				.flatMap((panel) =>
 					panel.content.sections.map((section) => section.label),
@@ -227,7 +229,7 @@ describe(`${PAGE} in the simple structure`, () => {
 			...readJson('src', 'manifest.json').pages,
 			...fragments.flatMap((fragment) => fragment.pages ?? []),
 		].find((page) => page.id === PAGE)
-		expect(pageOf(full, PAGE).config.widgets).toEqual(declared.config.widgets)
+		expect(widgetsOf(pageOf(full, PAGE))).toEqual(widgetsOf(declared))
 	})
 
 	it('builds into a manifest the library accepts', () => {

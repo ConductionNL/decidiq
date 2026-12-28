@@ -14,6 +14,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as compliance from '../../src/utils/integrityCompliance.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { instanceOf, loadSfcScript, recordingStores } from './helpers/sfcScript.js'
 
 const {
@@ -455,12 +456,12 @@ describe('manifest wiring', () => {
 
 	it('puts the KPI on the dashboard as a self-fetching custom widget', () => {
 		const dashboard = manifest.pages.find((p) => p.id === 'Dashboard')
-		const widget = dashboard.config.widgets.find(
+		const widget = widgetsOf(dashboard).find(
 			(w) => w.id === 'overdue-reviews-kpi',
 		)
 		expect(widget.type).toBe('custom')
 		expect(
-			dashboard.config.layout.some(
+			layoutOf(dashboard).some(
 				(l) => l.widgetId === 'overdue-reviews-kpi',
 			),
 		).toBe(true)

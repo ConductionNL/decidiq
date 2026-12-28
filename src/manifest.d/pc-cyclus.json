@@ -27,23 +27,74 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "2026", "filter": { "year": 2026 } },
-					{ "label": "2027", "filter": { "year": 2027 } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "2026",
+						"filter": {
+							"year": 2026
+						}
+					},
+					{
+						"label": "2027",
+						"filter": {
+							"year": 2027
+						}
+					}
 				],
 				"columns": [
-					{ "key": "name", "label": "Name", "widget": "link" },
-					{ "key": "year", "label": "Year", "formatter": "plainYear" },
-					{ "key": "governanceBody", "label": "Governance body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "completedStepCount", "label": "Completed" },
-					{ "key": "stepCount", "label": "Steps" },
-					{ "key": "overdueStepCount", "label": "Overdue", "widget": "badge" }
+					{
+						"key": "name",
+						"label": "Name",
+						"widget": "link"
+					},
+					{
+						"key": "year",
+						"label": "Year",
+						"formatter": "plainYear"
+					},
+					{
+						"key": "governanceBody",
+						"label": "Governance body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "completedStepCount",
+						"label": "Completed"
+					},
+					{
+						"key": "stepCount",
+						"label": "Steps"
+					},
+					{
+						"key": "overdueStepCount",
+						"label": "Overdue",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "PlanningCycleDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "PlanningCycleDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -60,23 +111,53 @@
 				"register": "decidiq",
 				"schema": "planning-cycle",
 				"_note": "PlanningCycleDetail (REQ-PCC-009). The year-view timeline is a custom widget shipped in src/ (design D7); the Steps widget (PlanningCycleStepsTab, planning-cycle-generate-from-template) lists the steps in sequence order with an Overdue badge. Progress (completedStepCount of stepCount) and overdueStepCount read from the REQ-PCC-001 declarative aggregations, never recomputed. No meeting/agenda/decision is created here.",
-				"widgets": [
-					{ "id": "cyclus-data", "type": "data", "title": "P&C cycle", "icon": "Calendar", "content": { "columns": 2 } },
-					{ "id": "cyclus-steps", "type": "custom", "component": "PlanningCycleStepsTab", "title": "Steps", "icon": "ClipboardCheckOutline" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "cyclus-data", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 4 },
-					{ "id": "2", "widgetId": "cyclus-steps", "gridX": 0, "gridY": 4, "gridWidth": 12, "gridHeight": 6 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "cyclus-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"props": {
+						"title": "P&C cycle",
+						"icon": "Calendar",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "cyclus-steps",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
+						"title": "Steps",
+						"component": "PlanningCycleStepsTab",
+						"icon": "ClipboardCheckOutline"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "PlanningCycleStepDetail",
@@ -88,25 +169,66 @@
 				"register": "decidiq",
 				"schema": "planning-cycle-step",
 				"_note": "PlanningCycleStepDetail (REQ-PCC-003/007/009). Step data leads 8-wide; document slots and their delivered FileService files in the Files leaf; the linked cyclus/agendaItem/decision/besluitvormendOrgaan/behandelendeCommissie render as resolved references in the data + Related widgets. Status is declared in x-openregister-lifecycle. Audit trail is a sidebar tab.",
-				"widgets": [
-					{ "id": "stap-data", "type": "data", "title": "P&C step", "icon": "ClipboardCheckOutline", "content": { "columns": 2 } },
-					{ "id": "stap-files", "type": "integration", "integrationId": "files", "title": "Documents", "icon": "FolderOutline" },
-					{ "id": "stap-related", "type": "related", "title": "Related", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "stap-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 6 },
-					{ "id": "2", "widgetId": "stap-files", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 6 },
-					{ "id": "3", "widgetId": "stap-related", "gridX": 0, "gridY": 6, "gridWidth": 12, "gridHeight": 3 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "stap-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
+						"title": "P&C step",
+						"icon": "ClipboardCheckOutline",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "stap-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
+						"title": "Documents",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "stap-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

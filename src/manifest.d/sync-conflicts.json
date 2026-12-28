@@ -115,60 +115,53 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "sync-conflict",
-				"widgets": [
-					{
-						"id": "sync-conflict-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "sync-conflict-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 7,
+					"gridHeight": 8,
+					"props": {
 						"title": "Sync conflict",
 						"icon": "SwapHorizontal",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "sync-conflict-resolve",
-						"type": "custom",
-						"component": "SyncConflictResolvePanel",
+					}
+				},
+				{
+					"id": "sync-conflict-resolve",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 7,
+					"gridY": 0,
+					"gridWidth": 5,
+					"gridHeight": 8,
+					"props": {
 						"title": "Resolve",
+						"component": "SyncConflictResolvePanel",
 						"icon": "CheckCircleOutline"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "sync-conflict-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 7,
-						"gridHeight": 8
-					},
-					{
-						"id": "2",
-						"widgetId": "sync-conflict-resolve",
-						"gridX": 7,
-						"gridY": 0,
-						"gridWidth": 5,
-						"gridHeight": 8
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

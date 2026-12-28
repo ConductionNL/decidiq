@@ -23,6 +23,7 @@ import {
 	sendAlongRoute,
 	sortRoutes,
 } from '../../src/services/approvalRouteStart.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 vi.mock('@nextcloud/axios', () => ({
 	default: { get: vi.fn(), post: vi.fn() },
@@ -154,7 +155,7 @@ describe('send for approval', () => {
 		const page = manifest.pages.find(
 			(candidate) => candidate.id === 'DecisionDetail',
 		)
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(candidate) => candidate.id === 'decision-approval',
 		)
 
@@ -165,9 +166,9 @@ describe('send for approval', () => {
 		})
 		expect(page.slots['widget-decision-approval']).toBe('DecisionApprovalTab')
 		expect(
-			page.config.layout.some((row) => row.widgetId === 'decision-approval'),
+			layoutOf(page).some((row) => row.widgetId === 'decision-approval'),
 		).toBe(true)
-		const ids = page.config.layout.map((row) => row.id)
+		const ids = layoutOf(page).map((row) => row.id)
 		expect(new Set(ids).size).toBe(ids.length)
 		expect(read('../../src/registry.js')).toContain(
 			'DecisionApprovalTab: page(DecisionApprovalTab)',

@@ -19,6 +19,7 @@ import {
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const manifest = JSON.parse(
 	readFileSync(
@@ -27,7 +28,7 @@ const manifest = JSON.parse(
 	),
 )
 const page = manifest.pages.find((p) => p.id === 'DecisionsReport')
-const widgets = page.config.widgets
+const widgets = widgetsOf(page)
 const byId = (id) => widgets.find((w) => w.id === id)
 
 const college = '7f1e2d3c-0000-4000-8000-00000000c011'
@@ -169,7 +170,7 @@ describe('DecisionsReport body picker', () => {
 			schema: 'governance-body',
 			labelField: 'name',
 		})
-		expect(page.config.layout.some((l) => l.widgetId === 'dec-by-body')).toBe(
+		expect(layoutOf(page).some((l) => l.widgetId === 'dec-by-body')).toBe(
 			true,
 		)
 	})

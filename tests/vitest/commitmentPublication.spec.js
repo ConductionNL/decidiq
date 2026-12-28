@@ -25,6 +25,7 @@ import {
 	settlementNoteIsValid,
 	withdrawn,
 } from '../../src/utils/commitmentPublication.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -199,13 +200,13 @@ describe('the commitment page carries the publication widget', () => {
 		)
 		const page = fragment.pages.find((p) => p.id === 'CommitmentDetail')
 		expect(
-			page.config.widgets.find((w) => w.id === 'commitment-publication'),
+			widgetsOf(page).find((w) => w.id === 'commitment-publication'),
 		).toMatchObject({
 			type: 'custom',
 			component: 'CommitmentPublicationTab',
 		})
 		expect(
-			page.config.layout.some((l) => l.widgetId === 'commitment-publication'),
+			layoutOf(page).some((l) => l.widgetId === 'commitment-publication'),
 		).toBe(true)
 		expect(page.slots['widget-commitment-publication']).toBe(
 			'CommitmentPublicationTab',

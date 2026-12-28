@@ -144,37 +144,70 @@
 				"register": "decidiq",
 				"schema": "governing-document",
 				"_note": "GoverningDocumentDetail (REQ-GDR-003/004/005/006). Document metadata leads 8-wide; the linked governingBody renders as a resolved reference in the data + Related widgets. The Related widget surfaces the full version timeline (each GoverningDocumentVersie with versienummer, inwerkingtreding, state, its enacting-decision link where present — navigating to the existing Decision detail page — and notarial-deed metadata where present), the 'geldend op' date control driving the REQ-GDR-004 resolution, and the reverse lookup of decisions citing this document via citesGoverningDocuments (REQ-GDR-005) — all wired imperatively by the page/service tasks; keyboard-navigable, WCAG 2.1 AA. Files leaf for the consolidated-text PDF per sealed version (OR file abstraction). Audit trail is a sidebar tab.",
-				"widgets": [
-					{
-						"id": "document-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "document-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Governing document",
 						"icon": "FileDocument",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "document-files",
-						"type": "integration",
-						"integrationId": "files",
+					}
+				},
+				{
+					"id": "document-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Consolidated text",
-						"icon": "FolderOutline"
-					},
-					{
-						"id": "document-cited-by",
-						"type": "custom",
-						"component": "GoverningDocumentCitedByTab",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "document-cited-by",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"_note": "REQ-GDR-005: the decisions whose citesGoverningDocuments names this document, with the articles they cite, from GET /api/governing-documents/{id}/cited-by (read with the user's own rights).",
+					"props": {
 						"title": "Citing decisions",
-						"icon": "LinkVariant",
-						"_note": "REQ-GDR-005: the decisions whose citesGoverningDocuments names this document, with the articles they cite, from GET /api/governing-documents/{id}/cited-by (read with the user's own rights)."
-					},
-					{
-						"id": "document-versions",
-						"type": "version-timeline",
+						"component": "GoverningDocumentCitedByTab",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"id": "document-versions",
+					"widgetKey": "version-timeline",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"_note": "register-detail-optimisation REQ-GDR-009: every governing-document-versie whose document ref points at this document, ordered by effectiveDate, each linking to its enacting Decision (determinedBy) where set, with notarial-deed metadata (deedDate/notary) when present.",
+					"props": {
 						"title": "Version timeline",
 						"icon": "Timeline",
-						"_note": "register-detail-optimisation REQ-GDR-009: every governing-document-versie whose document ref points at this document, ordered by effectiveDate, each linking to its enacting Decision (determinedBy) where set, with notarial-deed metadata (deedDate/notary) when present.",
 						"content": {
 							"title": "Version timeline",
 							"icon": "Timeline",
@@ -202,59 +235,17 @@
 							]
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "document-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "document-files",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					},
-					{
-						"id": "3",
-						"widgetId": "document-cited-by",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 3
-					},
-					{
-						"id": "4",
-						"widgetId": "document-versions",
-						"gridX": 0,
-						"gridY": 9,
-						"gridWidth": 12,
-						"gridHeight": 4
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "GoverningDocumentVersieDetail",
@@ -266,74 +257,66 @@
 				"register": "decidiq",
 				"schema": "governing-document-versie",
 				"_note": "Version detail. Ported from the retired RegelingVersieDetail by fold-regulations-into-governing-documents, which found the same page had no generic counterpart: deleting the fragment would have removed a working surface rather than a duplicated one. Version metadata leads 8-wide; the parent document and the enacting decision render as resolved references in the data and Related widgets. The consolidated text is the Files leaf, attached through the OpenRegister file abstraction rather than a schema property. Once a version is in force it is sealed and immutable, enforced server-side, independent of this UI.",
-				"widgets": [
-					{
-						"id": "versie-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "versie-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Document version",
 						"icon": "FileDocument",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "versie-files",
-						"type": "integration",
-						"integrationId": "files",
+					}
+				},
+				{
+					"id": "versie-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Consolidated text",
-						"icon": "FolderOutline"
-					},
-					{
-						"id": "versie-related",
-						"type": "related",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "versie-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "versie-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "versie-files",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					},
-					{
-						"id": "3",
-						"widgetId": "versie-related",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 3
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

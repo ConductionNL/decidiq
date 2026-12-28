@@ -23,9 +23,28 @@
 				"showTitleIcon": false,
 				"countSubtitle": "{total} commitments",
 				"headerButtons": [
-					{ "action": "export" },
-					{ "action": "actions-menu", "items": ["import", "separator", {"heading": "Selection"}, "copy-selected", "delete-selected", "separator", "refresh", "documentation"] },
-					{ "action": "add", "variant": "primary" }
+					{
+						"action": "export"
+					},
+					{
+						"action": "actions-menu",
+						"items": [
+							"import",
+							"separator",
+							{
+								"heading": "Selection"
+							},
+							"copy-selected",
+							"delete-selected",
+							"separator",
+							"refresh",
+							"documentation"
+						]
+					},
+					{
+						"action": "add",
+						"variant": "primary"
+					}
 				],
 				"register": "decidiq",
 				"schema": "governance-commitment",
@@ -37,12 +56,51 @@
 				"footerNote": "click a column header to sort",
 				"quickFilterMaxVisible": 5,
 				"quickFilters": [
-					{ "label": "All commitments", "filter": {}, "default": true, "showCount": true },
-					{ "label": "Still open", "filter": { "lifecycle": "open" }, "showCount": true },
-					{ "label": "In execution", "filter": { "lifecycle": "in-execution" }, "showCount": true },
-					{ "label": "Over the deadline", "filter": { "deadline[lt]": "@today", "lifecycle": ["open", "in-execution"] }, "showCount": true },
-					{ "label": "Completed", "filter": { "lifecycle": "disposed" }, "showCount": true },
-					{ "label": "Lapsed", "filter": { "lifecycle": "lapsed" }, "showCount": true }
+					{
+						"label": "All commitments",
+						"filter": {},
+						"default": true,
+						"showCount": true
+					},
+					{
+						"label": "Still open",
+						"filter": {
+							"lifecycle": "open"
+						},
+						"showCount": true
+					},
+					{
+						"label": "In execution",
+						"filter": {
+							"lifecycle": "in-execution"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Over the deadline",
+						"filter": {
+							"deadline[lt]": "@today",
+							"lifecycle": [
+								"open",
+								"in-execution"
+							]
+						},
+						"showCount": true
+					},
+					{
+						"label": "Completed",
+						"filter": {
+							"lifecycle": "disposed"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Lapsed",
+						"filter": {
+							"lifecycle": "lapsed"
+						},
+						"showCount": true
+					}
 				],
 				"columns": [
 					{
@@ -74,7 +132,15 @@
 						"key": "deadline",
 						"label": "Term",
 						"widget": "date",
-						"widgetProps": { "variantWhen": [{ "op": "lte", "value": 0, "variant": "error" }] }
+						"widgetProps": {
+							"variantWhen": [
+								{
+									"op": "lte",
+									"value": 0,
+									"variant": "error"
+								}
+							]
+						}
 					},
 					{
 						"key": "lifecycle",
@@ -114,106 +180,96 @@
 				"register": "decidiq",
 				"schema": "governance-commitment",
 				"_note": "ToezeggingDetail (REQ-006). Commitment data leads 8-wide, publication + evidence stacked right; the linked meeting/agendaItem/madeBy/directedTo/relatedMotion render as resolved references in the data widget and the Related widget. Files leaf for the raadsbrief/evidence. Audit trail is a sidebar tab (REQ-006). No comms leaf: the toezegging schema declares no email/calendar linkedType.",
-				"widgets": [
-					{
-						"id": "toezegging-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "toezegging-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Commitment",
 						"icon": "HandshakeOutline",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "commitment-progress",
-						"type": "custom",
-						"component": "CommitmentProgressTab",
+					}
+				},
+				{
+					"id": "commitment-progress",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 5,
+					"_note": "followup-public-progress (REQ-FPP-002, fol-06): dated progress entries, newest first; the chair or secretary of the meeting adds one. Public on the ORI commitments resource from the publication date on.",
+					"props": {
 						"title": "Progress",
-						"icon": "Timeline",
-						"_note": "followup-public-progress (REQ-FPP-002, fol-06): dated progress entries, newest first; the chair or secretary of the meeting adds one. Public on the ORI commitments resource from the publication date on."
-					},
-					{
-						"id": "commitment-publication",
-						"type": "custom",
-						"component": "CommitmentPublicationTab",
+						"component": "CommitmentProgressTab",
+						"icon": "Timeline"
+					}
+				},
+				{
+					"id": "commitment-publication",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"_note": "toezeggingen-ingekomen-stukken Task 7 (REQ-005, REQ-002): publish and withdraw on the public list through explicit dialogs, and Record settlement (note + evidence) from in-execution. Saves the whole object; OpenRegister access rules decide who may.",
+					"props": {
 						"title": "Publication",
-						"icon": "Earth",
-						"_note": "toezeggingen-ingekomen-stukken Task 7 (REQ-005, REQ-002): publish and withdraw on the public list through explicit dialogs, and Record settlement (note + evidence) from in-execution. Saves the whole object; OpenRegister access rules decide who may."
-					},
-					{
-						"id": "toezegging-files",
-						"type": "integration",
-						"integrationId": "files",
+						"component": "CommitmentPublicationTab",
+						"icon": "Earth"
+					}
+				},
+				{
+					"id": "toezegging-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"props": {
 						"title": "Documents",
-						"icon": "FolderOutline"
-					},
-					{
-						"id": "toezegging-related",
-						"type": "related",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "toezegging-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "toezegging-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "toezegging-files",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 3
-					},
-					{
-						"id": "5",
-						"widgetId": "commitment-publication",
-						"gridX": 8,
-						"gridY": 3,
-						"gridWidth": 4,
-						"gridHeight": 3
-					},
-					{
-						"id": "4",
-						"widgetId": "commitment-progress",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 5
-					},
-					{
-						"id": "3",
-						"widgetId": "toezegging-related",
-						"gridX": 0,
-						"gridY": 11,
-						"gridWidth": 12,
-						"gridHeight": 3
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

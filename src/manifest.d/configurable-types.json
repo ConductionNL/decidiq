@@ -120,59 +120,52 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "meeting-type",
-				"widgets": [
-					{
-						"id": "meeting-type-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "meeting-type-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 7,
+					"props": {
 						"title": "Meeting type",
 						"icon": "CalendarTextOutline",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "meeting-type-related",
-						"type": "related",
+					}
+				},
+				{
+					"id": "meeting-type-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "meeting-type-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 7
-					},
-					{
-						"id": "2",
-						"widgetId": "meeting-type-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 7
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "AgendaItemTypes",
@@ -249,19 +242,38 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "agenda-item-type",
-				"widgets": [
-					{
-						"id": "agenda-item-type-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "agenda-item-type-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 7,
+					"props": {
 						"title": "Agenda item type",
 						"icon": "FormatListNumbered",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "agenda-item-type-items",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "agenda-item-type-items",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
 						"title": "Items of this kind",
 						"icon": "FormatListBulleted",
 						"content": {
@@ -293,58 +305,31 @@
 							"allowCreate": false,
 							"emptyText": "No agenda items use this kind yet."
 						}
-					},
-					{
-						"id": "agenda-item-type-related",
-						"type": "related",
+					}
+				},
+				{
+					"id": "agenda-item-type-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "agenda-item-type-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 7
-					},
-					{
-						"id": "2",
-						"widgetId": "agenda-item-type-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 7
-					},
-					{
-						"id": "3",
-						"widgetId": "agenda-item-type-items",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 12,
-						"gridHeight": 6
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "DocumentTypes",
@@ -400,19 +385,38 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "document-type",
-				"widgets": [
-					{
-						"id": "document-type-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "document-type-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 7,
+					"props": {
 						"title": "Document type",
 						"icon": "FileCogOutline",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "document-type-documents",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "document-type-documents",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
 						"title": "Documents of this type",
 						"icon": "FileDocumentOutline",
 						"content": {
@@ -444,43 +448,17 @@
 							"emptyText": "No documents of this type yet."
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "document-type-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 7
-					},
-					{
-						"id": "2",
-						"widgetId": "document-type-documents",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 12,
-						"gridHeight": 6
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "PositionTypes",
@@ -550,19 +528,38 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "position-type",
-				"widgets": [
-					{
-						"id": "position-type-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "position-type-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 7,
+					"props": {
 						"title": "Position type",
 						"icon": "AccountBoxOutline",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "position-type-holds",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "position-type-holds",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
 						"title": "Who holds it",
 						"icon": "AccountGroupOutline",
 						"content": {
@@ -600,58 +597,31 @@
 							"allowCreate": true,
 							"emptyText": "Nobody holds this position yet."
 						}
-					},
-					{
-						"id": "position-type-related",
-						"type": "related",
+					}
+				},
+				{
+					"id": "position-type-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "position-type-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 7
-					},
-					{
-						"id": "2",
-						"widgetId": "position-type-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 7
-					},
-					{
-						"id": "3",
-						"widgetId": "position-type-holds",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 12,
-						"gridHeight": 6
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "BodyCompositions",
@@ -697,59 +667,52 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "governance-body-composition",
-				"widgets": [
-					{
-						"id": "body-composition-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "body-composition-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Body composition",
 						"icon": "AccountGroupOutline",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "body-composition-related",
-						"type": "related",
+					}
+				},
+				{
+					"id": "body-composition-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "body-composition-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "body-composition-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "PositionHolds",
@@ -819,25 +782,51 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "position-hold",
-				"widgets": [
-					{
-						"id": "position-hold-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "position-hold-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Position holder",
 						"icon": "AccountGroup",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "position-hold-related",
-						"type": "related",
+					}
+				},
+				{
+					"id": "position-hold-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
-					},
-					{
-						"id": "hold-remuneration",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "hold-remuneration",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 5,
+					"props": {
 						"title": "Remuneration",
 						"icon": "CashMultiple",
 						"content": {
@@ -882,51 +871,17 @@
 							"emptyText": "No remuneration recorded, or none you can read."
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "position-hold-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "position-hold-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					},
-					{
-						"id": "3",
-						"widgetId": "hold-remuneration",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 5
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

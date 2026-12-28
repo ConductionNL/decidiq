@@ -30,7 +30,9 @@
 			"route": "/my-declarations",
 			"type": "index",
 			"title": "My declarations",
-			"slots": { "below-header": "MyDeclarationsPanel" },
+			"slots": {
+				"below-header": "MyDeclarationsPanel"
+			},
 			"_note": "spec: openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-010. Self-service page (REQ-INT-010) — stable deep-link target for member-onboarding's nevenfuncties-intake step. Declarative index shell over the current user's own nevenfuncties; The MyDeclarationsPanel slot lists the member's own positions and gifts and carries the declare, register-gift, end-position and annual-confirm actions, each a plain saveObject of the whole object (Task 4). Members see and edit only their own objects via OR per-object RBAC (owner scope).",
 			"config": {
 				"register": "decidiq",
@@ -41,24 +43,85 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Declared", "filter": { "lifecycle": "reported" } },
-					{ "label": "Public", "filter": { "lifecycle": "public" } },
-					{ "label": "Internal", "filter": { "lifecycle": "internal" } },
-					{ "label": "Ended", "filter": { "lifecycle": "ended" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Declared",
+						"filter": {
+							"lifecycle": "reported"
+						}
+					},
+					{
+						"label": "Public",
+						"filter": {
+							"lifecycle": "public"
+						}
+					},
+					{
+						"label": "Internal",
+						"filter": {
+							"lifecycle": "internal"
+						}
+					},
+					{
+						"label": "Ended",
+						"filter": {
+							"lifecycle": "ended"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "organisation", "label": "Organisation", "widget": "link" },
-					{ "key": "role", "label": "Function" },
-					{ "key": "governanceBody", "label": "Governance body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "remunerated", "label": "Remunerated", "widget": "badge" },
-					{ "key": "reviewedAt", "label": "Reviewed" },
-					{ "key": "lifecycle", "label": "Status", "widget": "badge" }
+					{
+						"key": "organisation",
+						"label": "Organisation",
+						"widget": "link"
+					},
+					{
+						"key": "role",
+						"label": "Function"
+					},
+					{
+						"key": "governanceBody",
+						"label": "Governance body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "remunerated",
+						"label": "Remunerated",
+						"widget": "badge"
+					},
+					{
+						"key": "reviewedAt",
+						"label": "Reviewed"
+					},
+					{
+						"key": "lifecycle",
+						"label": "Status",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "AncillaryPositionDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "AncillaryPositionDetail",
+						"primary": true
+					}
 				],
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -68,7 +131,9 @@
 			"type": "index",
 			"title": "Other positions",
 			"_note": "spec: openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-010. Per-body nevenfunctiesregister (REQ-INT-001/REQ-INT-010). Columns person/organisatie/functie/remunerated/qualitateQua/governanceBody/lifecycle; quick filters on lifecycle; per-body filtering via the index facet on governanceBody. CSV export via ExportService + CnMassExportDialog. The overdue-review KPI deep-link (Dashboard, base manifest) targets this page pre-filtered; the per-body compliance panel (client-side join of memberships × nevenfuncties, AncillaryCompliancePanel) renders in the below-header slot.",
-			"slots": { "below-header": "AncillaryCompliancePanel" },
+			"slots": {
+				"below-header": "AncillaryCompliancePanel"
+			},
 			"config": {
 				"register": "decidiq",
 				"schema": "ancillary-position",
@@ -77,26 +142,96 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Declared", "filter": { "lifecycle": "reported" } },
-					{ "label": "Public", "filter": { "lifecycle": "public" } },
-					{ "label": "Internal", "filter": { "lifecycle": "internal" } },
-					{ "label": "Ended", "filter": { "lifecycle": "ended" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Declared",
+						"filter": {
+							"lifecycle": "reported"
+						}
+					},
+					{
+						"label": "Public",
+						"filter": {
+							"lifecycle": "public"
+						}
+					},
+					{
+						"label": "Internal",
+						"filter": {
+							"lifecycle": "internal"
+						}
+					},
+					{
+						"label": "Ended",
+						"filter": {
+							"lifecycle": "ended"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "person", "label": "Person", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "person", "labelField": "name" } },
-					{ "key": "organisation", "label": "Organisation" },
-					{ "key": "role", "label": "Function" },
-					{ "key": "remunerated", "label": "Remunerated", "widget": "badge" },
-					{ "key": "qualitateQua", "label": "Ex officio", "widget": "badge" },
-					{ "key": "governanceBody", "label": "Governance body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "lifecycle", "label": "Status", "widget": "badge" }
+					{
+						"key": "person",
+						"label": "Person",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "person",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "organisation",
+						"label": "Organisation"
+					},
+					{
+						"key": "role",
+						"label": "Function"
+					},
+					{
+						"key": "remunerated",
+						"label": "Remunerated",
+						"widget": "badge"
+					},
+					{
+						"key": "qualitateQua",
+						"label": "Ex officio",
+						"widget": "badge"
+					},
+					{
+						"key": "governanceBody",
+						"label": "Governance body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "lifecycle",
+						"label": "Status",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "AncillaryPositionDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "AncillaryPositionDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -117,13 +252,27 @@
 						"icon": "Earth",
 						"method": "PATCH",
 						"url": "/apps/openregister/api/objects/decidiq/ancillary-position/@objectId",
-						"payload": { "publicationDate": "@now", "depublicationDate": null },
+						"payload": {
+							"publicationDate": "@now",
+							"depublicationDate": null
+						},
 						"confirm": true,
 						"confirmTitle": "Publish this other position?",
 						"confirmMessage": "Anyone can then read it on the public register, including later changes such as its end.",
 						"successMessage": "Published on the public register.",
 						"errorMessage": "Could not publish it.",
-						"visibleWhen": { "any": [ { "field": "publicationDate", "op": "empty" }, { "field": "depublicationDate", "op": "notEmpty" } ] }
+						"visibleWhen": {
+							"any": [
+								{
+									"field": "publicationDate",
+									"op": "empty"
+								},
+								{
+									"field": "depublicationDate",
+									"op": "notEmpty"
+								}
+							]
+						}
 					},
 					{
 						"id": "withdraw-publication",
@@ -132,32 +281,74 @@
 						"icon": "EarthOff",
 						"method": "PATCH",
 						"url": "/apps/openregister/api/objects/decidiq/ancillary-position/@objectId",
-						"payload": { "depublicationDate": "@now" },
+						"payload": {
+							"depublicationDate": "@now"
+						},
 						"confirm": true,
 						"confirmTitle": "Withdraw it from the public register?",
 						"confirmMessage": "The public can no longer read it. Its record stays as it is.",
 						"successMessage": "Withdrawn from the public register.",
 						"errorMessage": "Could not withdraw it.",
-						"visibleWhen": { "all": [ { "field": "publicationDate", "op": "notEmpty" }, { "field": "depublicationDate", "op": "empty" } ] }
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "publicationDate",
+									"op": "notEmpty"
+								},
+								{
+									"field": "depublicationDate",
+									"op": "empty"
+								}
+							]
+						}
 					}
-				],
-				"widgets": [
-					{ "id": "nevenfunctie-data", "type": "data", "title": "Other position", "icon": "Briefcase", "content": { "columns": 2 } },
-					{ "id": "nevenfunctie-related", "type": "related", "title": "Related", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "nevenfunctie-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 6 },
-					{ "id": "2", "widgetId": "nevenfunctie-related", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 6 }
 				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "nevenfunctie-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
+						"title": "Other position",
+						"icon": "Briefcase",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "nevenfunctie-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "DeclaredGifts",
@@ -173,26 +364,91 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Gifts", "filter": { "type": "gift" } },
-					{ "label": "Invitations", "filter": { "type": "invitation" } },
-					{ "label": "Accepted", "filter": { "decision": "accepted" } },
-					{ "label": "Refused", "filter": { "decision": "refused" } },
-					{ "label": "Handed over", "filter": { "decision": "transferred" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Gifts",
+						"filter": {
+							"type": "gift"
+						}
+					},
+					{
+						"label": "Invitations",
+						"filter": {
+							"type": "invitation"
+						}
+					},
+					{
+						"label": "Accepted",
+						"filter": {
+							"decision": "accepted"
+						}
+					},
+					{
+						"label": "Refused",
+						"filter": {
+							"decision": "refused"
+						}
+					},
+					{
+						"label": "Handed over",
+						"filter": {
+							"decision": "transferred"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "recipient", "label": "Recipient", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "person", "labelField": "name" } },
-					{ "key": "type", "label": "Type", "widget": "badge" },
-					{ "key": "giver", "label": "Giver" },
-					{ "key": "description", "label": "Description" },
-					{ "key": "estimatedValue", "label": "Value (EUR)" },
-					{ "key": "decision", "label": "Decision", "widget": "badge" }
+					{
+						"key": "recipient",
+						"label": "Recipient",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "person",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "type",
+						"label": "Type",
+						"widget": "badge"
+					},
+					{
+						"key": "giver",
+						"label": "Giver"
+					},
+					{
+						"key": "description",
+						"label": "Description"
+					},
+					{
+						"key": "estimatedValue",
+						"label": "Value (EUR)"
+					},
+					{
+						"key": "decision",
+						"label": "Decision",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "DeclaredGiftDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "DeclaredGiftDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -213,13 +469,27 @@
 						"icon": "Earth",
 						"method": "PATCH",
 						"url": "/apps/openregister/api/objects/decidiq/declared-gift/@objectId",
-						"payload": { "publicationDate": "@now", "depublicationDate": null },
+						"payload": {
+							"publicationDate": "@now",
+							"depublicationDate": null
+						},
 						"confirm": true,
 						"confirmTitle": "Publish this gift?",
 						"confirmMessage": "Anyone can then read it on the public register, including later changes such as its end.",
 						"successMessage": "Published on the public register.",
 						"errorMessage": "Could not publish it.",
-						"visibleWhen": { "any": [ { "field": "publicationDate", "op": "empty" }, { "field": "depublicationDate", "op": "notEmpty" } ] }
+						"visibleWhen": {
+							"any": [
+								{
+									"field": "publicationDate",
+									"op": "empty"
+								},
+								{
+									"field": "depublicationDate",
+									"op": "notEmpty"
+								}
+							]
+						}
 					},
 					{
 						"id": "withdraw-publication",
@@ -228,32 +498,74 @@
 						"icon": "EarthOff",
 						"method": "PATCH",
 						"url": "/apps/openregister/api/objects/decidiq/declared-gift/@objectId",
-						"payload": { "depublicationDate": "@now" },
+						"payload": {
+							"depublicationDate": "@now"
+						},
 						"confirm": true,
 						"confirmTitle": "Withdraw it from the public register?",
 						"confirmMessage": "The public can no longer read it. Its record stays as it is.",
 						"successMessage": "Withdrawn from the public register.",
 						"errorMessage": "Could not withdraw it.",
-						"visibleWhen": { "all": [ { "field": "publicationDate", "op": "notEmpty" }, { "field": "depublicationDate", "op": "empty" } ] }
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "publicationDate",
+									"op": "notEmpty"
+								},
+								{
+									"field": "depublicationDate",
+									"op": "empty"
+								}
+							]
+						}
 					}
-				],
-				"widgets": [
-					{ "id": "geschenk-data", "type": "data", "title": "Gift", "icon": "Package", "content": { "columns": 2 } },
-					{ "id": "geschenk-related", "type": "related", "title": "Related", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "geschenk-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 6 },
-					{ "id": "2", "widgetId": "geschenk-related", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 6 }
 				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "geschenk-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
+						"title": "Gift",
+						"icon": "Package",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "geschenk-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

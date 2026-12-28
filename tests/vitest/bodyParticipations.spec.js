@@ -31,6 +31,7 @@ import {
 	participationQuery,
 	participationRows,
 } from '../../src/utils/bodyParticipations.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -262,7 +263,7 @@ describe('the widget is wired into the shared body page (REQ-SGBP-001)', () => {
 	it('GovernanceBodyDetail renders the participations widget instead of the read-only list', () => {
 		const manifest = JSON.parse(read('src/manifest.json'))
 		const page = manifest.pages.find((p) => p.id === 'GovernanceBodyDetail')
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(w) => w.id === 'body-participating-orgs',
 		)
 		expect(widget).toMatchObject({
@@ -270,7 +271,7 @@ describe('the widget is wired into the shared body page (REQ-SGBP-001)', () => {
 			component: 'BodyParticipationsTab',
 		})
 		expect(
-			page.config.layout.some((l) => l.widgetId === 'body-participating-orgs'),
+			layoutOf(page).some((l) => l.widgetId === 'body-participating-orgs'),
 		).toBe(true)
 	})
 

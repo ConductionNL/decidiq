@@ -17,6 +17,7 @@ import {
 	kindOf,
 	stepPath,
 } from '../../src/utils/onboardingChecklist.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, '../../', path), 'utf8')
@@ -170,10 +171,10 @@ describe('the onboarding checklist (REQ-MOBW-001)', () => {
 			['MemberOffboardingDetail', 'offboarding-checklist'],
 		]) {
 			const page = fragment.pages.find((p) => p.id === pageId)
-			expect(page.config.widgets.find((w) => w.id === widgetId)).toMatchObject(
+			expect(widgetsOf(page).find((w) => w.id === widgetId)).toMatchObject(
 				{ type: 'custom', component: 'OnboardingChecklistTab' },
 			)
-			expect(page.config.layout.some((l) => l.widgetId === widgetId)).toBe(
+			expect(layoutOf(page).some((l) => l.widgetId === widgetId)).toBe(
 				true,
 			)
 			expect(page.slots[`widget-${widgetId}`]).toBe('OnboardingChecklistTab')

@@ -28,22 +28,82 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Unsigned", "filter": { "signatureStatus": "unsigned" } },
-					{ "label": "Signed", "filter": { "signatureStatus": "signed" } },
-					{ "label": "Refused", "filter": { "signatureStatus": "refused" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Unsigned",
+						"filter": {
+							"signatureStatus": "unsigned"
+						}
+					},
+					{
+						"label": "Signed",
+						"filter": {
+							"signatureStatus": "signed"
+						}
+					},
+					{
+						"label": "Refused",
+						"filter": {
+							"signatureStatus": "refused"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "grantor", "label": "Grantor", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "person", "labelField": "name" } },
-					{ "key": "holder", "label": "Holder", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "person", "labelField": "name" } },
-					{ "key": "meeting", "label": "Meeting", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "meeting", "labelField": "title" } },
-					{ "key": "signatureStatus", "label": "Signature", "widget": "badge" }
+					{
+						"key": "grantor",
+						"label": "Grantor",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "person",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "holder",
+						"label": "Holder",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "person",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "meeting",
+						"label": "Meeting",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "meeting",
+							"labelField": "title"
+						}
+					},
+					{
+						"key": "signatureStatus",
+						"label": "Signature",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "ProxyAuthorizationDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "ProxyAuthorizationDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -57,25 +117,66 @@
 				"register": "decidiq",
 				"schema": "proxy-authorization",
 				"_note": "ProxyAuthorizationDetail (REQ-MPA-001/003/004/007). The data widget leads 8-wide with grantor/holder/meeting/signatureStatus and, where present, countersignStatus and the revocation act (revokedAt + revocationSignatureStatus). The sign (grantor-only) and countersign (holder-only) actions ride the existing REQ-BPV guard on the ProxyVoteController surface and are wired imperatively by the page/service tasks — getekend is reachable only from a signing-provider completion (REQ-MPA-003, no signature theatre), never from this UI. The Related widget surfaces the linked proxy row on the vote schema (authorizationRef back-reference); the machtiging document (REQ-MPA-002 honest markdown fallback) attaches via the Files leaf. Audit trail is a sidebar tab.",
-				"widgets": [
-					{ "id": "authorization-data", "type": "data", "title": "Proxy authorization", "icon": "FileSign", "content": { "columns": 2 } },
-					{ "id": "authorization-files", "type": "integration", "integrationId": "files", "title": "Machtiging document", "icon": "FolderOutline" },
-					{ "id": "authorization-related", "type": "related", "title": "Proxy row & meeting", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "authorization-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 6 },
-					{ "id": "2", "widgetId": "authorization-files", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 6 },
-					{ "id": "3", "widgetId": "authorization-related", "gridX": 0, "gridY": 6, "gridWidth": 12, "gridHeight": 3 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "authorization-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
+						"title": "Proxy authorization",
+						"icon": "FileSign",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "authorization-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
+						"title": "Machtiging document",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "authorization-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
+						"title": "Proxy row & meeting",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

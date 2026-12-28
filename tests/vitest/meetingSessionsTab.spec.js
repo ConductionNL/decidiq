@@ -19,6 +19,7 @@ import {
 	sessionColumns,
 	siblingsOf,
 } from '../../src/utils/meetingSessions.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 function source(path) {
 	return readFileSync(
@@ -148,14 +149,14 @@ describe('the meeting page', () => {
 	it('mounts the sessions widget on the meeting detail page', () => {
 		const manifest = JSON.parse(source('src/manifest.json'))
 		const detail = manifest.pages.find((p) => p.id === 'MeetingDetail')
-		const widget = detail.config.widgets.find((w) => w.id === 'meeting-sessions')
+		const widget = widgetsOf(detail).find((w) => w.id === 'meeting-sessions')
 
 		expect(widget).toMatchObject({
 			type: 'custom',
 			component: 'MeetingSessionsTab',
 		})
 		expect(
-			detail.config.layout.some((l) => l.widgetId === 'meeting-sessions'),
+			layoutOf(detail).some((l) => l.widgetId === 'meeting-sessions'),
 		).toBe(true)
 		expect(source('src/registry.js')).toMatch(
 			/MeetingSessionsTab: page\(MeetingSessionsTab\)/,

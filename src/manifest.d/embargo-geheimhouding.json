@@ -33,25 +33,84 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Imposed", "filter": { "lifecycle": "imposed" } },
-					{ "label": "Confirmed", "filter": { "lifecycle": "ratified" } },
-					{ "label": "Lifted", "filter": { "lifecycle": "dissolved" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Imposed",
+						"filter": {
+							"lifecycle": "imposed"
+						}
+					},
+					{
+						"label": "Confirmed",
+						"filter": {
+							"lifecycle": "ratified"
+						}
+					},
+					{
+						"label": "Lifted",
+						"filter": {
+							"lifecycle": "dissolved"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "scope", "label": "Scope", "widget": "badge" },
-					{ "key": "ground", "label": "Ground", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "confidentiality-ground", "labelField": "name" } },
-					{ "key": "imposedBy", "label": "Imposed by" },
-					{ "key": "imposedByBody", "label": "Body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "imposedAt", "label": "Imposed at" },
+					{
+						"key": "scope",
+						"label": "Scope",
+						"widget": "badge"
+					},
+					{
+						"key": "ground",
+						"label": "Ground",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "confidentiality-ground",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "imposedBy",
+						"label": "Imposed by"
+					},
+					{
+						"key": "imposedByBody",
+						"label": "Body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "imposedAt",
+						"label": "Imposed at"
+					},
 					{
 						"key": "ratificationDeadline",
 						"label": "Bekrachtiging deadline",
 						"format": "date"
 					},
-					{ "key": "lifecycle", "label": "Status", "widget": "badge" },
-					{ "key": "liftBy", "label": "Lift by", "format": "date" },
-					{ "key": "liftStatus", "label": "Lifting", "widget": "badge" }
+					{
+						"key": "lifecycle",
+						"label": "Status",
+						"widget": "badge"
+					},
+					{
+						"key": "liftBy",
+						"label": "Lift by",
+						"format": "date"
+					},
+					{
+						"key": "liftStatus",
+						"label": "Lifting",
+						"widget": "badge"
+					}
 				],
 				"actions": [
 					{
@@ -64,7 +123,10 @@
 					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -87,8 +149,14 @@
 						"icon": "ShieldCheckOutline",
 						"type": "open-modal",
 						"target": "ConfidentialityDecisionDialog",
-						"props": { "objectId": "@objectId", "action": "ratify" },
-						"visibleWhen": { "field": "lifecycle", "value": "imposed" }
+						"props": {
+							"objectId": "@objectId",
+							"action": "ratify"
+						},
+						"visibleWhen": {
+							"field": "lifecycle",
+							"value": "imposed"
+						}
 					},
 					{
 						"id": "lift",
@@ -96,140 +164,194 @@
 						"icon": "LockOpenVariantOutline",
 						"type": "open-modal",
 						"target": "ConfidentialityDecisionDialog",
-						"props": { "objectId": "@objectId", "action": "lift" },
-						"visibleWhen": { "any": [ { "field": "lifecycle", "value": "imposed" }, { "field": "lifecycle", "value": "ratified" } ] }
+						"props": {
+							"objectId": "@objectId",
+							"action": "lift"
+						},
+						"visibleWhen": {
+							"any": [
+								{
+									"field": "lifecycle",
+									"value": "imposed"
+								},
+								{
+									"field": "lifecycle",
+									"value": "ratified"
+								}
+							]
+						}
 					}
 				],
 				"statusPill": {
 					"field": "lifecycle",
-					"labels": { "imposed": "Imposed", "ratified": "Ratified", "dissolved": "Lifted", "lapsed": "Lapsed" },
-					"colorMap": { "imposed": "warning", "ratified": "primary", "dissolved": "default", "lapsed": "default" }
+					"labels": {
+						"imposed": "Imposed",
+						"ratified": "Ratified",
+						"dissolved": "Lifted",
+						"lapsed": "Lapsed"
+					},
+					"colorMap": {
+						"imposed": "warning",
+						"ratified": "primary",
+						"dissolved": "default",
+						"lapsed": "default"
+					}
 				},
 				"headerWidget": "geheimhouding-header",
-				"widgets": [
-					{
-						"id": "geheimhouding-header",
-						"type": "confidentiality-header",
-						"title": "Confidentiality steps",
-						"_note": "confidentiality-term-and-lapse REQ-EMB-023: the header line 'Bekrachtiging door <body> uiterlijk <date>' while ratification is open, and the stepper Imposed, Ratified (Lapsed once lapsed), Lifted. Rendered in the header row through headerWidget, so it has no place in the grid."
-					},
-					{
-						"id": "geheimhouding-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "geheimhouding-header",
+					"widgetKey": "confidentiality-header",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"_note": "confidentiality-term-and-lapse REQ-EMB-023: the header line 'Bekrachtiging door <body> uiterlijk <date>' while ratification is open, and the stepper Imposed, Ratified (Lapsed once lapsed), Lifted. Rendered in the header row through headerWidget, so it has no place in the grid.",
+					"props": {
+						"title": "Confidentiality steps"
+					}
+				},
+				{
+					"id": "geheimhouding-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Confidentiality",
 						"icon": "ShieldCheckOutline",
 						"content": {
 							"columns": 2,
-							"include": ["lifecycle", "imposedBy", "imposedByBody", "imposedAt", "imposingDecision", "ratificationDeadline", "ratificationDate", "ratificationDecision", "liftingConditions", "liftBy", "liftingDate", "dissolutionDecision", "lapsedAt", "lapsedAtMeeting"],
+							"include": [
+								"lifecycle",
+								"imposedBy",
+								"imposedByBody",
+								"imposedAt",
+								"imposingDecision",
+								"ratificationDeadline",
+								"ratificationDate",
+								"ratificationDecision",
+								"liftingConditions",
+								"liftBy",
+								"liftingDate",
+								"dissolutionDecision",
+								"lapsedAt",
+								"lapsedAtMeeting"
+							],
 							"hideEmpty": true
 						}
-					},
-					{
-						"id": "geheimhouding-target",
-						"type": "data",
+					}
+				},
+				{
+					"id": "geheimhouding-target",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"props": {
 						"title": "What the confidentiality covers",
 						"icon": "FileLockOutline",
-						"content": { "columns": 1, "include": ["scope", "targetDocument", "targetAgendaItem", "targetDecision"], "hideEmpty": true }
-					},
-					{
-						"id": "geheimhouding-ground",
-						"type": "data",
+						"content": {
+							"columns": 1,
+							"include": [
+								"scope",
+								"targetDocument",
+								"targetAgendaItem",
+								"targetDecision"
+							],
+							"hideEmpty": true
+						}
+					}
+				},
+				{
+					"id": "geheimhouding-ground",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"props": {
 						"title": "Ground",
 						"icon": "ScaleBalance",
-						"content": { "columns": 1, "include": ["ground"], "hideEmpty": true }
-					},
-					{
-						"id": "geheimhouding-related",
-						"type": "related",
+						"content": {
+							"columns": 1,
+							"include": [
+								"ground"
+							],
+							"hideEmpty": true
+						}
+					}
+				},
+				{
+					"id": "geheimhouding-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
-					},
-					{
-						"id": "geheimhouding-timeline",
-						"type": "confidentiality-status-timeline",
+					}
+				},
+				{
+					"id": "geheimhouding-timeline",
+					"widgetKey": "confidentiality-status-timeline",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 10,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"_note": "register-detail-optimisation REQ-EMB-010/011/012: fixed 3-stage lifecycle (imposed / bekrachtiging / opheffing) with pending/overdue states, resolved ground (citation + legacyCitation), and resolved target reference (targetDocument/targetAgendaItem/targetDecision).",
+					"props": {
 						"title": "Confidentiality status timeline",
 						"icon": "ShieldCheckOutline",
-						"_note": "register-detail-optimisation REQ-EMB-010/011/012: fixed 3-stage lifecycle (imposed / bekrachtiging / opheffing) with pending/overdue states, resolved ground (citation + legacyCitation), and resolved target reference (targetDocument/targetAgendaItem/targetDecision).",
 						"content": {
 							"title": "Confidentiality status timeline",
 							"icon": "ShieldCheckOutline",
 							"register": "decidiq",
 							"groundSchema": "geheimhouding-grond"
 						}
-					},
-					{
-						"id": "geheimhouding-views",
-						"type": "custom",
-						"component": "RestrictedPaperViewsTab",
-						"title": "Who opened the papers",
-						"icon": "EyeOutline",
-						"_note": "embargo-geheimhouding REQ-EMB-007: every opening of a paper under this restriction while it is active, newest first (reader, time, paper, agenda item), from GET /api/confidentiality/restrictions/{id}/views. Only the imposing body's staff may read the list; anyone else sees the server's refusal."
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "geheimhouding-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "geheimhouding-related",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 6
-					},
-					{
-						"id": "4",
-						"widgetId": "geheimhouding-target",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 6,
-						"gridHeight": 4
-					},
-					{
-						"id": "5",
-						"widgetId": "geheimhouding-ground",
-						"gridX": 6,
-						"gridY": 6,
-						"gridWidth": 6,
-						"gridHeight": 4
-					},
-					{
-						"id": "3",
-						"widgetId": "geheimhouding-timeline",
-						"gridX": 0,
-						"gridY": 10,
-						"gridWidth": 12,
-						"gridHeight": 4
-					},
-					{
-						"id": "6",
-						"widgetId": "geheimhouding-views",
-						"gridX": 0,
-						"gridY": 14,
-						"gridWidth": 12,
-						"gridHeight": 5
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [{ "type": "audit" }]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				{
+					"id": "geheimhouding-views",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 14,
+					"gridWidth": 12,
+					"gridHeight": 5,
+					"_note": "embargo-geheimhouding REQ-EMB-007: every opening of a paper under this restriction while it is active, newest first (reader, time, paper, agenda item), from GET /api/confidentiality/restrictions/{id}/views. Only the imposing body's staff may read the list; anyone else sees the server's refusal.",
+					"props": {
+						"title": "Who opened the papers",
+						"component": "RestrictedPaperViewsTab",
+						"icon": "EyeOutline"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "ConfidentialityGrounds",
@@ -245,33 +367,71 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Active", "filter": { "active": true } },
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Active",
+						"filter": {
+							"active": true
+						}
+					},
 					{
 						"label": "Gemeentewet",
-						"filter": { "category": "municipalities-act" }
+						"filter": {
+							"category": "municipalities-act"
+						}
 					},
 					{
 						"label": "Woo absolute",
-						"filter": { "category": "woo-absolute" }
+						"filter": {
+							"category": "woo-absolute"
+						}
 					},
 					{
 						"label": "Woo relative",
-						"filter": { "category": "woo-relative" }
+						"filter": {
+							"category": "woo-relative"
+						}
 					},
-					{ "label": "Other", "filter": { "category": "other" } }
+					{
+						"label": "Other",
+						"filter": {
+							"category": "other"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "name", "label": "Name", "widget": "link" },
-					{ "key": "citation", "label": "Citation" },
-					{ "key": "legacyCitation", "label": "Legacy citation" },
-					{ "key": "category", "label": "Category", "widget": "badge" },
+					{
+						"key": "name",
+						"label": "Name",
+						"widget": "link"
+					},
+					{
+						"key": "citation",
+						"label": "Citation"
+					},
+					{
+						"key": "legacyCitation",
+						"label": "Legacy citation"
+					},
+					{
+						"key": "category",
+						"label": "Category",
+						"widget": "badge"
+					},
 					{
 						"key": "requiresBekrachtiging",
 						"label": "Requires confirmation",
 						"widget": "boolean"
 					},
-					{ "key": "active", "label": "Active", "widget": "boolean" }
+					{
+						"key": "active",
+						"label": "Active",
+						"widget": "boolean"
+					}
 				],
 				"actions": [
 					{
@@ -284,7 +444,10 @@
 					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -297,39 +460,39 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "confidentiality-ground",
-				"widgets": [
-					{
-						"id": "geheimhouding-grond-data",
-						"type": "data",
-						"title": "Confidentiality ground",
-						"icon": "ScaleBalance",
-						"content": { "columns": 2 }
-					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "geheimhouding-grond-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 6
-					}
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [{ "type": "audit" }]
-						}
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "geheimhouding-grond-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
+						"title": "Confidentiality ground",
+						"icon": "ScaleBalance",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

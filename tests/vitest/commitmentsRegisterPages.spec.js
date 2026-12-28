@@ -13,6 +13,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { widgetsOf } from './helpers/pageWidgets.js'
 
 const root = path.resolve(__dirname, '../..')
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
@@ -30,7 +31,7 @@ function overdueTile() {
 	const dashboard = readJson('src/manifest.json').pages.find(
 		(p) => p.id === 'Dashboard',
 	)
-	return dashboard.config.widgets.find((w) => w.id === 'open-commitments-overdue')
+	return widgetsOf(dashboard).find((w) => w.id === 'open-commitments-overdue')
 }
 
 describe('commitments pages', () => {
@@ -88,7 +89,7 @@ describe('commitments pages', () => {
 	})
 
 	it('shows files, related objects and the history on the detail page', () => {
-		const types = detailPage.config.widgets.map((w) => w.integrationId || w.type)
+		const types = widgetsOf(detailPage).map((w) => w.integrationId || w.type)
 		expect(types).toEqual(expect.arrayContaining(['data', 'files', 'related']))
 		expect(
 			detailPage.config.sidebar.tabs.flatMap((t) =>

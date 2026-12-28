@@ -14,6 +14,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -66,7 +67,7 @@ describe('the membership page', () => {
 	)
 	const page = built.pages.find((item) => item.id === 'MembershipDetail')
 	const widgets = new Map(
-		(page?.config.widgets ?? []).map((widget) => [widget.id, widget]),
+		(widgetsOf(page) ?? []).map((widget) => [widget.id, widget]),
 	)
 
 	it('is the detail page of a membership at /memberships/:id', () => {
@@ -77,7 +78,7 @@ describe('the membership page', () => {
 
 	it('draws Overview, Onboarding, Offboarding and History as tabs', () => {
 		const strip = widgets.get('membership-panels')
-		expect(page.config.layout.map((item) => item.widgetId)).toEqual([
+		expect(layoutOf(page).map((item) => item.widgetId)).toEqual([
 			'membership-panels',
 		])
 		expect(strip.content.tabs.map((tab) => dutch[tab.label])).toEqual([

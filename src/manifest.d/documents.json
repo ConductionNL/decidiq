@@ -10,50 +10,135 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "digital-document",
-				"widgets": [
-					{
-						"id": "document-panel-overview",
-						"type": "detail-sections",
+				"sideColumn": [
+					"document-related"
+				],
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "document-panel-overview",
+					"widgetKey": "detail-sections",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
 						"title": "Document",
 						"icon": "FileDocumentOutline",
 						"content": {
 							"sections": [
 								{
 									"label": "Document details",
-									"widget": { "id": "document-data", "type": "data", "title": "Document details", "icon": "FileDocumentOutline", "content": { "columns": 2, "include": ["name", "documentType", "type", "description", "meeting", "agendaItem", "encodingFormat", "contentSize", "securityClassification"] } }
+									"widget": {
+										"id": "document-data",
+										"type": "data",
+										"title": "Document details",
+										"icon": "FileDocumentOutline",
+										"content": {
+											"columns": 2,
+											"include": [
+												"name",
+												"documentType",
+												"type",
+												"description",
+												"meeting",
+												"agendaItem",
+												"encodingFormat",
+												"contentSize",
+												"securityClassification"
+											]
+										}
+									}
 								},
 								{
 									"label": "Files",
-									"widget": { "id": "document-files", "type": "integration", "integrationId": "files", "title": "Files", "icon": "FolderOutline" }
+									"widget": {
+										"id": "document-files",
+										"type": "integration",
+										"integrationId": "files",
+										"title": "Files",
+										"icon": "FolderOutline"
+									}
 								}
 							]
 						}
-					},
-					{ "id": "document-notes", "type": "integration", "integrationId": "notes", "title": "Notes", "icon": "NoteTextOutline" },
-					{ "id": "document-history", "type": "audit-trail", "title": "History", "icon": "History" },
-					{ "id": "document-related", "type": "related", "title": "Related", "icon": "LinkVariant" },
-					{
-						"id": "document-panels",
-						"type": "tabs",
+					}
+				},
+				{
+					"id": "document-notes",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
+						"title": "Notes",
+						"icon": "NoteTextOutline",
+						"only": "notes"
+					}
+				},
+				{
+					"id": "document-history",
+					"widgetKey": "audit-trail",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
+						"title": "History",
+						"icon": "History"
+					}
+				},
+				{
+					"id": "document-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"id": "document-panels",
+					"widgetKey": "tabs",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 12,
+					"props": {
 						"title": "Document",
 						"icon": "FileDocumentOutline",
 						"content": {
 							"ariaLabel": "Document",
 							"moreLabel": "More",
 							"tabs": [
-								{ "widgetId": "document-panel-overview", "label": "Overview" },
-								{ "widgetId": "document-notes", "label": "Notes" },
-								{ "widgetId": "document-history", "label": "History" }
+								{
+									"widgetId": "document-panel-overview",
+									"label": "Overview"
+								},
+								{
+									"widgetId": "document-notes",
+									"label": "Notes"
+								},
+								{
+									"widgetId": "document-history",
+									"label": "History"
+								}
 							]
-						}
+						},
+						"showTitle": false
 					}
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "document-panels", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 12, "showTitle": false }
-				],
-				"sideColumn": ["document-related"],
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				}
+			]
 		}
 	]
 }

@@ -10,59 +10,170 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "membership",
-				"widgets": [
-					{ "id": "membership-data", "type": "data", "title": "Membership", "icon": "AccountGroup", "content": { "columns": 2, "include": ["person", "governanceBody", "role", "label", "party", "faction", "startDate", "endDate", "votingWeight", "portfolio"] } },
-					{
-						"id": "membership-onboarding",
-						"type": "object-list",
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"widgets": [
+				{
+					"id": "membership-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
+						"title": "Membership",
+						"icon": "AccountGroup",
+						"content": {
+							"columns": 2,
+							"include": [
+								"person",
+								"governanceBody",
+								"role",
+								"label",
+								"party",
+								"faction",
+								"startDate",
+								"endDate",
+								"votingWeight",
+								"portfolio"
+							]
+						}
+					}
+				},
+				{
+					"id": "membership-onboarding",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
 						"title": "Onboarding",
 						"icon": "AccountPlusOutline",
 						"content": {
 							"register": "decidiq",
 							"schema": "member-onboarding",
-							"filter": { "membership": "@objectId" },
-							"columns": [{ "key": "targetRole", "label": "Role", "widget": "badge" }, { "key": "trigger", "label": "Trigger", "widget": "badge" }, { "key": "installedOn", "label": "Start date" }, { "key": "lifecycle", "label": "Status", "widget": "badge" }],
+							"filter": {
+								"membership": "@objectId"
+							},
+							"columns": [
+								{
+									"key": "targetRole",
+									"label": "Role",
+									"widget": "badge"
+								},
+								{
+									"key": "trigger",
+									"label": "Trigger",
+									"widget": "badge"
+								},
+								{
+									"key": "installedOn",
+									"label": "Start date"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status",
+									"widget": "badge"
+								}
+							],
 							"limit": 10,
 							"rowRoute": "MemberOnboardingDetail"
 						}
-					},
-					{
-						"id": "membership-offboarding",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "membership-offboarding",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
 						"title": "Offboarding",
 						"icon": "AccountGroup",
 						"content": {
 							"register": "decidiq",
 							"schema": "member-offboarding",
-							"filter": { "membership": "@objectId" },
-							"columns": [{ "key": "endReason", "label": "Reason", "widget": "badge" }, { "key": "endDate", "label": "End date" }, { "key": "lifecycle", "label": "Status", "widget": "badge" }],
+							"filter": {
+								"membership": "@objectId"
+							},
+							"columns": [
+								{
+									"key": "endReason",
+									"label": "Reason",
+									"widget": "badge"
+								},
+								{
+									"key": "endDate",
+									"label": "End date"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status",
+									"widget": "badge"
+								}
+							],
 							"limit": 10,
 							"rowRoute": "MemberOffboardingDetail"
 						}
-					},
-					{ "id": "membership-history", "type": "audit-trail", "title": "History", "icon": "History" },
-					{
-						"id": "membership-panels",
-						"type": "tabs",
+					}
+				},
+				{
+					"id": "membership-history",
+					"widgetKey": "audit-trail",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 2,
+					"gridHeight": 2,
+					"props": {
+						"title": "History",
+						"icon": "History"
+					}
+				},
+				{
+					"id": "membership-panels",
+					"widgetKey": "tabs",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 12,
+					"props": {
 						"title": "Membership",
 						"icon": "AccountGroup",
 						"content": {
 							"ariaLabel": "Membership",
 							"moreLabel": "More",
 							"tabs": [
-								{ "widgetId": "membership-data", "label": "Overview" },
-								{ "widgetId": "membership-onboarding", "label": "Onboarding", "countFrom": "widget" },
-								{ "widgetId": "membership-offboarding", "label": "Offboarding", "countFrom": "widget" },
-								{ "widgetId": "membership-history", "label": "History" }
+								{
+									"widgetId": "membership-data",
+									"label": "Overview"
+								},
+								{
+									"widgetId": "membership-onboarding",
+									"label": "Onboarding",
+									"countFrom": "widget"
+								},
+								{
+									"widgetId": "membership-offboarding",
+									"label": "Offboarding",
+									"countFrom": "widget"
+								},
+								{
+									"widgetId": "membership-history",
+									"label": "History"
+								}
 							]
-						}
+						},
+						"showTitle": false
 					}
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "membership-panels", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 12, "showTitle": false }
-				],
-				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+				}
+			]
 		}
 	]
 }

@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 function read(path) {
@@ -20,7 +21,7 @@ function read(path) {
 
 const manifest = read('src/manifest.json')
 const dashboard = manifest.pages.find((p) => p.id === 'Dashboard')
-const widget = (id) => dashboard.config.widgets.find((w) => w.id === id)
+const widget = (id) => widgetsOf(dashboard).find((w) => w.id === id)
 function schemaOf(path) {
 	return read(path).components.schemas.ConfidentialityRestriction[
 		'x-openregister-lifecycle'
@@ -96,7 +97,7 @@ describe('the confidentiality KPIs (REQ-EMB-006)', () => {
 			})
 			expect(w.content.route.name).toBe(register.id)
 			expect(
-				dashboard.config.layout.filter((l) => l.widgetId === w.id),
+				layoutOf(dashboard).filter((l) => l.widgetId === w.id),
 			).toHaveLength(1)
 		}
 	})

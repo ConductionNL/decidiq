@@ -24,20 +24,64 @@
 				"sortOrder": "asc",
 				"quickFilterMode": "dropdown",
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Active", "filter": { "status": "active" } },
-					{ "label": "Concluded", "filter": { "status": "concluded" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Active",
+						"filter": {
+							"status": "active"
+						}
+					},
+					{
+						"label": "Concluded",
+						"filter": {
+							"status": "concluded"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "title", "label": "Title", "widget": "link" },
-					{ "key": "governanceBody", "label": "Responsible body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "status", "label": "Status", "widget": "badge" },
-					{ "key": "isPublic", "label": "Public" }
+					{
+						"key": "title",
+						"label": "Title",
+						"widget": "link"
+					},
+					{
+						"key": "governanceBody",
+						"label": "Responsible body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"widget": "badge"
+					},
+					{
+						"key": "isPublic",
+						"label": "Public"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "TopicThemeDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "TopicThemeDetail",
+						"primary": true
+					}
 				],
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -54,27 +98,80 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "governance-theme",
-				"widgets": [
-					{ "id": "theme-data", "type": "data", "title": "Theme", "icon": "BookOpenVariantOutline", "content": { "columns": 2 } },
-					{ "id": "theme-timeline", "type": "custom", "component": "ThemeTimelineTab", "title": "Timeline", "icon": "Timeline" },
-					{ "id": "theme-publication", "type": "custom", "component": "ThemePublicationTab", "title": "Publication", "icon": "Web" },
-					{ "id": "theme-related", "type": "related", "title": "Linked items", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "theme-data", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 6 },
-					{ "id": "2", "widgetId": "theme-timeline", "gridX": 0, "gridY": 6, "gridWidth": 8, "gridHeight": 6 },
-					{ "id": "3", "widgetId": "theme-publication", "gridX": 8, "gridY": 6, "gridWidth": 4, "gridHeight": 6 },
-					{ "id": "4", "widgetId": "theme-related", "gridX": 0, "gridY": 12, "gridWidth": 12, "gridHeight": 4 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "theme-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"props": {
+						"title": "Theme",
+						"icon": "BookOpenVariantOutline",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "theme-timeline",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
+						"title": "Timeline",
+						"component": "ThemeTimelineTab",
+						"icon": "Timeline"
+					}
+				},
+				{
+					"id": "theme-publication",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
+						"title": "Publication",
+						"component": "ThemePublicationTab",
+						"icon": "Web"
+					}
+				},
+				{
+					"id": "theme-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"props": {
+						"title": "Linked items",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

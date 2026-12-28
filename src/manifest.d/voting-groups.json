@@ -13,13 +13,33 @@
 				"sortKey": "name",
 				"sortOrder": "asc",
 				"columns": [
-					{ "key": "name", "label": "Name", "widget": "link" },
-					{ "key": "governanceBody", "label": "Body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "active", "label": "Active", "widget": "badge" }
+					{
+						"key": "name",
+						"label": "Name",
+						"widget": "link"
+					},
+					{
+						"key": "governanceBody",
+						"label": "Body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "active",
+						"label": "Active",
+						"widget": "badge"
+					}
 				],
 				"rowRoute": "VotingGroupDetail",
 				"allowCreate": true,
-				"sidebar": { "enabled": true, "showMetadata": true }
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				}
 			}
 		},
 		{
@@ -30,17 +50,52 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "voting-group",
-				"widgets": [
-					{ "id": "voting-group-data", "type": "data", "title": "Voting group", "icon": "AccountGroup", "content": { "columns": 2 } },
-					{ "id": "voting-group-related", "type": "related", "title": "Related", "icon": "LinkVariant" }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "voting-group-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 6 },
-					{ "id": "2", "widgetId": "voting-group-related", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 6 }
-				],
-				"sidebar": { "enabled": true, "showMetadata": true, "tabs": [{ "id": "audit", "label": "History", "icon": "History", "widgets": [{ "type": "audit" }] }] },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "voting-group-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
+						"title": "Voting group",
+						"icon": "AccountGroup",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "voting-group-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

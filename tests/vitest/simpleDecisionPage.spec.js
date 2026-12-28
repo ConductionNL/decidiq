@@ -41,6 +41,7 @@ import {
 	buildProfiledManifest,
 	inlineSectionWidgets,
 } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -192,9 +193,10 @@ describe('the full structure', () => {
 
 describe('the decision page in the simple structure', () => {
 	const page = pageOf(simple, 'DecisionDetail')
-	const config = page.config
+	const configPage = page
+	const config = configPage.config
 	const actions = new Map(config.headerActions.map((item) => [item.id, item]))
-	const widgets = new Map(config.widgets.map((item) => [item.id, item]))
+	const widgets = new Map(widgetsOf(configPage).map((item) => [item.id, item]))
 	const transitions = serverTransitions()
 
 	it('reads the stage from the lifecycle field, which the schema has', () => {
@@ -449,7 +451,7 @@ describe('the decision page in the simple structure', () => {
 		const bar = read('src', 'components', 'widgets', 'DecisionStepBar.vue')
 		expect(bar).toContain('grid-template-columns: repeat(7, minmax(0, 1fr));')
 		expect(
-			config.layout.find((item) => item.widgetId === 'decision-steps')
+			layoutOf(configPage).find((item) => item.widgetId === 'decision-steps')
 				.sizeToContent,
 		).toBe(true)
 		// The longest Dutch label still has to be readable in a seventh of a
@@ -509,7 +511,7 @@ describe('the decision page in the simple structure', () => {
 	})
 
 	it('loses no block: every widget the manifest declares is in a tab or in a section of one', () => {
-		const declared = pageOf(full, 'DecisionDetail').config.widgets.map(
+		const declared = widgetsOf(pageOf(full, 'DecisionDetail')).map(
 			(item) => item.id,
 		)
 		// routes-send-proposal-along-route added the approval route block,
@@ -546,7 +548,7 @@ describe('the decision page in the simple structure', () => {
 	})
 
 	it('writes the definition into every section, and it is the one the page declares', () => {
-		for (const panel of config.widgets.filter(
+		for (const panel of widgetsOf(configPage).filter(
 			(item) => item.type === 'detail-sections',
 		)) {
 			for (const section of panel.content.sections) {
@@ -580,7 +582,7 @@ describe('the decision page in the simple structure', () => {
 		// The six custom blocks are named by the component the slot map gives
 		// them in the full structure, so both structures render the same one.
 		const slots = pageOf(full, 'DecisionDetail').slots
-		for (const widget of pageOf(full, 'DecisionDetail').config.widgets) {
+		for (const widget of widgetsOf(pageOf(full, 'DecisionDetail'))) {
 			if (widget.type === 'custom') {
 				expect(widgets.get(widget.id).type, widget.id).toBe(
 					slots[`widget-${widget.id}`],
@@ -593,11 +595,11 @@ describe('the decision page in the simple structure', () => {
 	})
 
 	it('lays out the step bar and the tabs, and nothing a tab already shows', () => {
-		expect(config.layout.map((item) => item.widgetId)).toEqual([
+		expect(layoutOf(configPage).map((item) => item.widgetId)).toEqual([
 			'decision-steps',
 			'decision-panels',
 		])
-		for (const item of config.layout) {
+		for (const item of layoutOf(configPage)) {
 			expect(widgets.has(item.widgetId), item.widgetId).toBe(true)
 			expect(item.gridX + item.gridWidth).toBeLessThanOrEqual(12)
 		}
@@ -615,13 +617,14 @@ describe('the decision page in the simple structure', () => {
 
 describe('the motion page in the simple structure', () => {
 	const page = pageOf(simple, 'MotionDetail')
-	const config = page.config
+	const configPage = page
+	const config = configPage.config
 	const actions = new Map(config.headerActions.map((item) => [item.id, item]))
 
 	it('keeps every block the manifest declares', () => {
 		// Where each block sits (tabs, side column) is simpleMotionTabs.spec.js.
-		const ids = config.widgets.map((widget) => widget.id)
-		for (const widget of pageOf(full, 'MotionDetail').config.widgets) {
+		const ids = widgetsOf(configPage).map((widget) => widget.id)
+		for (const widget of widgetsOf(pageOf(full, 'MotionDetail'))) {
 			expect(ids, widget.id).toContain(widget.id)
 		}
 	})

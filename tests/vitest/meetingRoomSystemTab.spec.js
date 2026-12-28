@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 function source(path) {
 	return readFileSync(
@@ -29,14 +30,14 @@ const tab = source('src/components/tabs/MeetingRoomSystemTab.vue')
 describe('the Room system widget', () => {
 	it('is mounted on the meeting page, laid out and slotted', () => {
 		expect(
-			detail.config.widgets.find((w) => w.id === 'meeting-room-system'),
+			widgetsOf(detail).find((w) => w.id === 'meeting-room-system'),
 		).toMatchObject({
 			type: 'custom',
 			component: 'MeetingRoomSystemTab',
 			title: 'Room system',
 		})
 		expect(
-			detail.config.layout.some((l) => l.widgetId === 'meeting-room-system'),
+			layoutOf(detail).some((l) => l.widgetId === 'meeting-room-system'),
 		).toBe(true)
 		expect(detail.slots['widget-meeting-room-system']).toBe(
 			'MeetingRoomSystemTab',

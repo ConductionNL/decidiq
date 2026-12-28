@@ -24,6 +24,7 @@ import {
 	orderedSigners,
 	signingUrl,
 } from '../../src/utils/signingRound.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 function read(path) {
 	return readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
@@ -116,13 +117,13 @@ describe('send for signature', () => {
 	it('sits on the motion and meeting pages as well as the minutes page', () => {
 		const manifest = JSON.parse(read('../../src/manifest.json'))
 		const page = (id) => manifest.pages.find((p) => p.id === id)
-		const components = (id) => page(id).config.widgets.map((w) => w.component)
+		const components = (id) => widgetsOf(page(id)).map((w) => w.component)
 		expect(components('MinutesDetail')).toContain('MinutesSignersTab')
 		expect(components('MotionDetail')).toContain('MotionSignersTab')
 		expect(components('MeetingDetail')).toContain('DecisionListSignersTab')
 		for (const id of ['MotionDetail', 'MeetingDetail']) {
-			const widgetIds = page(id).config.widgets.map((w) => w.id)
-			const placed = page(id).config.layout.map((l) => l.widgetId)
+			const widgetIds = widgetsOf(page(id)).map((w) => w.id)
+			const placed = layoutOf(page(id)).map((l) => l.widgetId)
 			for (const widgetId of widgetIds) expect(placed).toContain(widgetId)
 		}
 

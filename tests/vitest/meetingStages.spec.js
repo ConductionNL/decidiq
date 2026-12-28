@@ -16,6 +16,7 @@ import {
 	recordedCost,
 	transitionsPath,
 } from '../../src/utils/meetingStages.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, '../../', path), 'utf8')
@@ -80,13 +81,13 @@ describe('manifest', () => {
 
 	it('puts the stage widget on the meeting page', () => {
 		const detail = page('MeetingDetail')
-		const widget = detail.config.widgets.find((w) => w.id === 'meeting-stage')
+		const widget = widgetsOf(detail).find((w) => w.id === 'meeting-stage')
 		expect(widget).toMatchObject({
 			type: 'custom',
 			component: 'MeetingStageTab',
 		})
 		expect(
-			detail.config.layout.some((l) => l.widgetId === 'meeting-stage'),
+			layoutOf(detail).some((l) => l.widgetId === 'meeting-stage'),
 		).toBe(true)
 		expect(detail.slots['widget-meeting-stage']).toBe('MeetingStageTab')
 		expect(read('src/registry.js')).toMatch(

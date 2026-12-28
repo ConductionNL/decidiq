@@ -34,25 +34,94 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Started", "filter": { "lifecycle": "started" } },
-					{ "label": "In progress", "filter": { "lifecycle": "in-execution" } },
-					{ "label": "Completed", "filter": { "lifecycle": "completed" } },
-					{ "label": "Lapsed", "filter": { "lifecycle": "lapsed" } },
-					{ "label": "Bulk turnover", "filter": { "trigger": "council-turnover-batch" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Started",
+						"filter": {
+							"lifecycle": "started"
+						}
+					},
+					{
+						"label": "In progress",
+						"filter": {
+							"lifecycle": "in-execution"
+						}
+					},
+					{
+						"label": "Completed",
+						"filter": {
+							"lifecycle": "completed"
+						}
+					},
+					{
+						"label": "Lapsed",
+						"filter": {
+							"lifecycle": "lapsed"
+						}
+					},
+					{
+						"label": "Bulk turnover",
+						"filter": {
+							"trigger": "council-turnover-batch"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "person", "label": "Person", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "person", "labelField": "name" } },
-					{ "key": "targetBody", "label": "Body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "targetRole", "label": "Role", "widget": "badge" },
-					{ "key": "trigger", "label": "Trigger", "widget": "badge" },
-					{ "key": "lifecycle", "label": "Status", "widget": "badge" }
+					{
+						"key": "person",
+						"label": "Person",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "person",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "targetBody",
+						"label": "Body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "targetRole",
+						"label": "Role",
+						"widget": "badge"
+					},
+					{
+						"key": "trigger",
+						"label": "Trigger",
+						"widget": "badge"
+					},
+					{
+						"key": "lifecycle",
+						"label": "Status",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "MemberOnboardingDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "MemberOnboardingDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -60,32 +129,76 @@
 			"id": "MemberOnboardingDetail",
 			"route": "/member-onboarding/:id",
 			"type": "detail",
-			"slots": { "widget-onboarding-checklist": "OnboardingChecklistTab" },
+			"slots": {
+				"widget-onboarding-checklist": "OnboardingChecklistTab"
+			},
 			"title": "Member onboarding",
 			"_note": "spec: openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md (REQ-MOB-012). Record data leads 8-wide (person/targetBody/targetRole/trigger/installation fields/lifecycle); the checklist steps render inside the data widget; person/targetBody/installationMeeting/membership render as resolved references in the Related widget. Audit trail is a sidebar tab. The Checklist widget marks a step done or skipped (bodies-onboarding-checklist-walkthrough); execute-provisioning and the induction-pack delivery stay DEFERRED (design D3/D6).",
 			"config": {
 				"register": "decidiq",
 				"schema": "member-onboarding",
 				"_note": "MemberOnboardingDetail (REQ-MOB-012). Schema BY SLUG member-onboarding.",
-				"widgets": [
-					{ "id": "onboarding-data", "type": "data", "title": "Member onboarding", "icon": "AccountGroup", "content": { "columns": 2 } },
-					{ "id": "onboarding-related", "type": "related", "title": "Related", "icon": "LinkVariant" },
-					{ "id": "onboarding-checklist", "type": "custom", "component": "OnboardingChecklistTab", "title": "Checklist", "icon": "FormatListChecks", "_note": "bodies-onboarding-checklist-walkthrough (REQ-MOBW-001, bod-08): the steps with their status; the secretary, chair or an administrator marks an open step done or skips an optional one, and the server runs the membership effect." }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "onboarding-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 8 },
-					{ "id": "2", "widgetId": "onboarding-related", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 8 },
-					{ "id": "3", "widgetId": "onboarding-checklist", "gridX": 0, "gridY": 8, "gridWidth": 12, "gridHeight": 6 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "onboarding-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 8,
+					"props": {
+						"title": "Member onboarding",
+						"icon": "AccountGroup",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "onboarding-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"id": "onboarding-checklist",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"_note": "bodies-onboarding-checklist-walkthrough (REQ-MOBW-001, bod-08): the steps with their status; the secretary, chair or an administrator marks an open step done or skips an optional one, and the server runs the membership effect.",
+					"props": {
+						"title": "Checklist",
+						"component": "OnboardingChecklistTab",
+						"icon": "FormatListChecks"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		},
 		{
 			"id": "MemberOffboarding",
@@ -102,25 +215,93 @@
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Started", "filter": { "lifecycle": "started" } },
-					{ "label": "In progress", "filter": { "lifecycle": "in-execution" } },
-					{ "label": "Completed", "filter": { "lifecycle": "completed" } },
-					{ "label": "Lapsed", "filter": { "lifecycle": "lapsed" } },
-					{ "label": "Bulk turnover", "filter": { "trigger": "council-turnover-batch" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Started",
+						"filter": {
+							"lifecycle": "started"
+						}
+					},
+					{
+						"label": "In progress",
+						"filter": {
+							"lifecycle": "in-execution"
+						}
+					},
+					{
+						"label": "Completed",
+						"filter": {
+							"lifecycle": "completed"
+						}
+					},
+					{
+						"label": "Lapsed",
+						"filter": {
+							"lifecycle": "lapsed"
+						}
+					},
+					{
+						"label": "Bulk turnover",
+						"filter": {
+							"trigger": "council-turnover-batch"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "person", "label": "Person", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "person", "labelField": "name" } },
-					{ "key": "body", "label": "Body", "widget": "fkResolve", "widgetProps": { "register": "decidiq", "schema": "governance-body", "labelField": "name" } },
-					{ "key": "endReason", "label": "End reason", "widget": "badge" },
-					{ "key": "endDate", "label": "End date" },
-					{ "key": "lifecycle", "label": "Status", "widget": "badge" }
+					{
+						"key": "person",
+						"label": "Person",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "person",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "body",
+						"label": "Body",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "decidiq",
+							"schema": "governance-body",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "endReason",
+						"label": "End reason",
+						"widget": "badge"
+					},
+					{
+						"key": "endDate",
+						"label": "End date"
+					},
+					{
+						"key": "lifecycle",
+						"label": "Status",
+						"widget": "badge"
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "MemberOffboardingDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "MemberOffboardingDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
 				"documentationUrl": "https://decidiq.conduction.nl"
 			}
 		},
@@ -128,32 +309,76 @@
 			"id": "MemberOffboardingDetail",
 			"route": "/member-offboarding/:id",
 			"type": "detail",
-			"slots": { "widget-offboarding-checklist": "OnboardingChecklistTab" },
+			"slots": {
+				"widget-offboarding-checklist": "OnboardingChecklistTab"
+			},
 			"title": "Member offboarding",
 			"_note": "spec: openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md (REQ-MOB-012). Record data leads 8-wide (person/body/membership/trigger/endDate/endReason/exit-confirmation/lifecycle); the checklist steps render inside the data widget; person/body/membership render as resolved references in the Related widget. Audit trail is a sidebar tab. The per-step revocation/end-date execution is an imperative surface DEFERRED (design D3, out of declarative core).",
 			"config": {
 				"register": "decidiq",
 				"schema": "member-offboarding",
 				"_note": "MemberOffboardingDetail (REQ-MOB-012). Schema BY SLUG member-offboarding.",
-				"widgets": [
-					{ "id": "offboarding-data", "type": "data", "title": "Member offboarding", "icon": "AccountGroup", "content": { "columns": 2 } },
-					{ "id": "offboarding-related", "type": "related", "title": "Related", "icon": "LinkVariant" },
-					{ "id": "offboarding-checklist", "type": "custom", "component": "OnboardingChecklistTab", "title": "Checklist", "icon": "FormatListChecks", "_note": "bodies-onboarding-checklist-walkthrough (REQ-MOBW-001, bod-08): the steps with their status; the secretary, chair or an administrator marks an open step done or skips an optional one, and the server runs the membership effect." }
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "offboarding-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 8 },
-					{ "id": "2", "widgetId": "offboarding-related", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 8 },
-					{ "id": "3", "widgetId": "offboarding-checklist", "gridX": 0, "gridY": 8, "gridWidth": 12, "gridHeight": 6 }
-				],
 				"sidebar": {
 					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{ "id": "audit", "label": "History", "icon": "History", "widgets": [ { "type": "audit" } ] }
-					]
+					"showMetadata": true
 				},
 				"documentationUrl": "https://decidiq.conduction.nl"
-			}
+			},
+			"widgets": [
+				{
+					"id": "offboarding-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 8,
+					"props": {
+						"title": "Member offboarding",
+						"icon": "AccountGroup",
+						"content": {
+							"columns": 2
+						}
+					}
+				},
+				{
+					"id": "offboarding-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"props": {
+						"title": "Related",
+						"icon": "LinkVariant"
+					}
+				},
+				{
+					"id": "offboarding-checklist",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"_note": "bodies-onboarding-checklist-walkthrough (REQ-MOBW-001, bod-08): the steps with their status; the secretary, chair or an administrator marks an open step done or skips an optional one, and the server runs the membership effect.",
+					"props": {
+						"title": "Checklist",
+						"component": "OnboardingChecklistTab",
+						"icon": "FormatListChecks"
+					}
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

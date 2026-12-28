@@ -30,6 +30,7 @@ import {
 	memberRowsFor,
 	startOfDay,
 } from '../../src/utils/bodyMembership.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { validatorFor } from './helpers/registerSchema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -174,10 +175,10 @@ describe('members belong to a faction with its own workspace (REQ-BMT-003)', () 
 	it('the body page shows the Collectives workspace, and a faction lists the members that name it', () => {
 		const manifest = JSON.parse(read('src/manifest.json'))
 		const page = manifest.pages.find((p) => p.id === 'GovernanceBodyDetail')
-		const widget = page.config.widgets.find((w) => w.id === 'body-workspace')
+		const widget = widgetsOf(page).find((w) => w.id === 'body-workspace')
 		expect(widget?.type).toBe('integration')
 		expect(widget?.integrationId).toBe('collectives')
-		expect(page.config.layout.some((l) => l.widgetId === 'body-workspace')).toBe(
+		expect(layoutOf(page).some((l) => l.widgetId === 'body-workspace')).toBe(
 			true,
 		)
 		expect(read('src/components/tabs/GovernanceBodyMembersTab.vue')).toMatch(

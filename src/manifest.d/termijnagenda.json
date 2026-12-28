@@ -179,27 +179,56 @@
 				"register": "decidiq",
 				"schema": "planned-agenda-item",
 				"_note": "TermijnagendaDetail (REQ-LTA-006/007). Plan data leads 8-wide, publication stacked right; governanceBody/owner and the origin links (originToezegging/originMotie/originDecision) and realisation links (realisedAgendaItem/realisedDecision) render as resolved references in the data + Related widgets. verschuifHistorie (shift history) renders in the data widget as an embedded array. Files leaf for a startnotitie. Audit trail is a sidebar tab. Execution narrative for a linked motion stays on that motion's UitvoeringsUpdate log — never duplicated here (REQ-LTA-006).",
-				"widgets": [
-					{
-						"id": "termijnagenda-data",
-						"type": "data",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl"
+			},
+			"slots": {
+				"widget-planned-agenda-actions": "PlannedAgendaActionsTab"
+			},
+			"widgets": [
+				{
+					"id": "termijnagenda-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"props": {
 						"title": "Long-term agenda item",
 						"icon": "Calendar",
 						"content": {
 							"columns": 2
 						}
-					},
-					{
-						"id": "planned-agenda-actions",
-						"type": "custom",
-						"component": "PlannedAgendaActionsTab",
+					}
+				},
+				{
+					"id": "planned-agenda-actions",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"_note": "REQ-LTA-004/006/003: Reschedule (mandatory reason, appends a shift-history entry), Mark as realised (links the agenda item or decision of the same body that realised it; creates nothing), Mark as lapsed (mandatory reason). Hidden once the item is final.",
+					"props": {
 						"title": "Actions",
-						"icon": "CalendarArrowRight",
-						"_note": "REQ-LTA-004/006/003: Reschedule (mandatory reason, appends a shift-history entry), Mark as realised (links the agenda item or decision of the same body that realised it; creates nothing), Mark as lapsed (mandatory reason). Hidden once the item is final."
-					},
-					{
-						"id": "termijnagenda-tracks",
-						"type": "object-list",
+						"component": "PlannedAgendaActionsTab",
+						"icon": "CalendarArrowRight"
+					}
+				},
+				{
+					"id": "termijnagenda-tracks",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"props": {
 						"title": "Tracks",
 						"icon": "Sitemap",
 						"content": {
@@ -241,84 +270,45 @@
 							"rowRoute": "PlannedAgendaDetail",
 							"emptyText": "This item has no tracks. Add one to split the topic into parallel paths."
 						}
-					},
-					{
-						"id": "termijnagenda-files",
-						"type": "integration",
-						"integrationId": "files",
+					}
+				},
+				{
+					"id": "termijnagenda-files",
+					"widgetKey": "integration",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"props": {
 						"title": "Documents",
-						"icon": "FolderOutline"
-					},
-					{
-						"id": "termijnagenda-related",
-						"type": "related",
+						"icon": "FolderOutline",
+						"only": "files"
+					}
+				},
+				{
+					"id": "termijnagenda-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 10,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"props": {
 						"title": "Related",
 						"icon": "LinkVariant"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "termijnagenda-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 6
-					},
-					{
-						"id": "2",
-						"widgetId": "termijnagenda-files",
-						"gridX": 8,
-						"gridY": 3,
-						"gridWidth": 4,
-						"gridHeight": 3
-					},
-					{
-						"id": "3",
-						"widgetId": "termijnagenda-related",
-						"gridX": 0,
-						"gridY": 10,
-						"gridWidth": 12,
-						"gridHeight": 3
-					},
-					{
-						"id": "4",
-						"widgetId": "planned-agenda-actions",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 3
-					},
-					{
-						"id": "5",
-						"widgetId": "termijnagenda-tracks",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 12,
-						"gridHeight": 4
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
 				},
-				"documentationUrl": "https://decidiq.conduction.nl"
-			},
-			"slots": {
-				"widget-planned-agenda-actions": "PlannedAgendaActionsTab"
-			}
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
+				}
+			]
 		}
 	]
 }

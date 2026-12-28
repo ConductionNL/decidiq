@@ -15,6 +15,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import * as relationRows from '../../src/components/tabs/relationRows.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 globalThis.t = (_app, text) => text
@@ -95,7 +96,7 @@ describe('amendments on a proposal', () => {
 			['MotionDetail', 'motion-amendments'],
 		]) {
 			const detail = page(pageId)
-			const widget = detail.config.widgets.find((w) => w.id === widgetId)
+			const widget = widgetsOf(detail).find((w) => w.id === widgetId)
 			expect(widget).toEqual({
 				id: widgetId,
 				type: 'custom',
@@ -104,10 +105,10 @@ describe('amendments on a proposal', () => {
 				icon: 'FileSign',
 			})
 			expect(detail.slots['widget-' + widgetId]).toBe('MotionAmendmentsTab')
-			const cell = detail.config.layout.find((l) => l.widgetId === widgetId)
+			const cell = layoutOf(detail).find((l) => l.widgetId === widgetId)
 			expect(cell.gridWidth).toBe(12)
 		}
-		const layout = page('DecisionDetail').config.layout
+		const layout = layoutOf(page('DecisionDetail'))
 		expect(new Set(layout.map((l) => l.id)).size).toBe(layout.length)
 	})
 

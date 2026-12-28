@@ -23,6 +23,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const FRAGMENT = path.join(ROOT, 'src', 'manifest.d', 'citizen-participation.json')
@@ -37,7 +38,7 @@ describe('ConsultationDetail moderation', () => {
 	it('declares a custom widget that mounts ConsultationReactionsTab', () => {
 		const page = consultationDetail()
 		expect(page).toBeTruthy()
-		const widgets = page.config.widgets.filter(
+		const widgets = widgetsOf(page).filter(
 			(w) => w.component === 'ConsultationReactionsTab',
 		)
 		expect(widgets).toHaveLength(1)
@@ -46,10 +47,10 @@ describe('ConsultationDetail moderation', () => {
 
 	it('places that widget in the layout', () => {
 		const page = consultationDetail()
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(w) => w.component === 'ConsultationReactionsTab',
 		)
-		const placed = page.config.layout.filter(
+		const placed = layoutOf(page).filter(
 			(item) => item.widgetId === widget.id,
 		)
 		expect(placed).toHaveLength(1)
@@ -57,7 +58,7 @@ describe('ConsultationDetail moderation', () => {
 
 	it('renders it through the widget slot, which binds the consultation id', () => {
 		const page = consultationDetail()
-		const widget = page.config.widgets.find(
+		const widget = widgetsOf(page).find(
 			(w) => w.component === 'ConsultationReactionsTab',
 		)
 		expect(page.slots?.[`widget-${widget.id}`]).toBe('ConsultationReactionsTab')

@@ -20,6 +20,7 @@ import {
 	isRecusal,
 	recusedMemberCount,
 } from '../../src/utils/conflicts.js'
+import { layoutOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, '../../', path), 'utf8')
@@ -106,7 +107,7 @@ describe('wiring', () => {
 			'MotionConflictsTab',
 		)
 		expect(
-			page('MotionDetail').config.layout.some(
+			layoutOf(page('MotionDetail')).some(
 				(l) => l.widgetId === 'motion-conflicts',
 			),
 		).toBe(true)
@@ -114,7 +115,7 @@ describe('wiring', () => {
 			'AgendaItemConflictsTab',
 		)
 		expect(
-			page('AgendaItemDetail').config.layout.some(
+			layoutOf(page('AgendaItemDetail')).some(
 				(l) => l.widgetId === 'agenda-conflicts',
 			),
 		).toBe(true)

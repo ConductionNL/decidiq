@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 function read(path) {
@@ -21,7 +22,7 @@ function read(path) {
 const fragment = read('src/manifest.d/records-management.json')
 const dashboard = fragment.pages.find((p) => p.id === 'ArchiveDashboard')
 const index = fragment.pages.find((p) => p.id === 'ArchivalDossiers')
-const widget = (id) => dashboard.config.widgets.find((w) => w.id === id)
+const widget = (id) => widgetsOf(dashboard).find((w) => w.id === id)
 
 /**
  * The query string fetchListTotal sends for a filter, with fetch stubbed.
@@ -54,7 +55,7 @@ describe('the archive retention counters (REQ-RMA-007)', () => {
 				metric: 'count',
 				via: 'list',
 			})
-			expect(dashboard.config.layout.some((l) => l.widgetId === w.id)).toBe(
+			expect(layoutOf(dashboard).some((l) => l.widgetId === w.id)).toBe(
 				true,
 			)
 			expect(w.content.route.name).toBe('ArchivalDossiers')
@@ -63,7 +64,7 @@ describe('the archive retention counters (REQ-RMA-007)', () => {
 
 	it('no two layout cells overlap', () => {
 		const cells = new Set()
-		for (const l of dashboard.config.layout) {
+		for (const l of layoutOf(dashboard)) {
 			for (let x = l.gridX; x < l.gridX + l.gridWidth; x++) {
 				for (let y = l.gridY; y < l.gridY + l.gridHeight; y++) {
 					const key = `${x},${y}`
@@ -124,7 +125,7 @@ describe('the meetings-without-dossier counter (REQ-RMA-007)', () => {
 			metric: 'count',
 			via: 'list',
 		})
-		expect(dashboard.config.layout.some((l) => l.widgetId === gap.id)).toBe(true)
+		expect(layoutOf(dashboard).some((l) => l.widgetId === gap.id)).toBe(true)
 		expect(gap.content.route).toEqual({
 			name: 'Meetings',
 			query: { lifecycle: 'closed', 'archivalDossier[isnull]': 'true' },

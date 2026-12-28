@@ -45,6 +45,7 @@ import {
 	stepOf,
 } from '../../src/utils/meetingSteps.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 /** Every GET the step bar's request makes, as it hands it to the client. */
 const asked = []
@@ -205,9 +206,10 @@ describe('the full structure', () => {
 
 describe('the meeting page in the simple structure', () => {
 	const page = pageOf(simple, 'MeetingDetail')
-	const config = page.config
+	const configPage = page
+	const config = configPage.config
 	const actions = new Map(config.headerActions.map((item) => [item.id, item]))
-	const widgets = new Map(config.widgets.map((item) => [item.id, item]))
+	const widgets = new Map(widgetsOf(configPage).map((item) => [item.id, item]))
 	const transitions = serverTransitions()
 	const moves = config.headerActions.filter((item) =>
 		item.url?.endsWith('/lifecycle'),
@@ -572,7 +574,7 @@ describe('the meeting page in the simple structure', () => {
 			expect(shared).toContain(`this.t('decidiq', '${word}')`)
 			expect(dutch[word], word).toBeTruthy()
 		}
-		const entry = config.layout.find((item) => item.widgetId === 'meeting-steps')
+		const entry = layoutOf(configPage).find((item) => item.widgetId === 'meeting-steps')
 		expect(entry.sizeToContent).toBe(true)
 		expect(entry.gridHeight).toBe(2)
 		for (const state of MEETING_STEPS) {
@@ -692,7 +694,7 @@ describe('the meeting page in the simple structure', () => {
 	})
 
 	it('loses no block: every widget the manifest declares is in exactly one tab', () => {
-		const declared = pageOf(full, 'MeetingDetail').config.widgets.map(
+		const declared = widgetsOf(pageOf(full, 'MeetingDetail')).map(
 			(item) => item.id,
 		)
 		expect(declared).toHaveLength(31)
@@ -709,7 +711,7 @@ describe('the meeting page in the simple structure', () => {
 	})
 
 	it('writes the definition into every section, and it is the one the page declares', () => {
-		const panels = config.widgets.filter(
+		const panels = widgetsOf(configPage).filter(
 			(item) => item.type === 'detail-sections',
 		)
 		expect(panels).toHaveLength(6)
@@ -748,7 +750,7 @@ describe('the meeting page in the simple structure', () => {
 		// The custom blocks are named by the component the full structure
 		// renders them with, so both structures show the same one.
 		const before = pageOf(full, 'MeetingDetail')
-		const custom = before.config.widgets.filter(
+		const custom = widgetsOf(before).filter(
 			(widget) => widget.type === 'custom',
 		)
 		expect(custom).toHaveLength(25)
@@ -761,7 +763,7 @@ describe('the meeting page in the simple structure', () => {
 			}
 		}
 		// And nothing else about a block changes.
-		for (const widget of before.config.widgets) {
+		for (const widget of widgetsOf(before)) {
 			const { type: was, ...rest } = widget
 			const { type: now, ...kept } = widgets.get(widget.id)
 			expect(kept, widget.id).toEqual(rest)
@@ -772,11 +774,11 @@ describe('the meeting page in the simple structure', () => {
 	})
 
 	it('lays out the step bar and the tabs, and nothing a tab already shows', () => {
-		expect(config.layout.map((item) => item.widgetId)).toEqual([
+		expect(layoutOf(configPage).map((item) => item.widgetId)).toEqual([
 			'meeting-steps',
 			'meeting-panels',
 		])
-		for (const item of config.layout) {
+		for (const item of layoutOf(configPage)) {
 			expect(widgets.has(item.widgetId), item.widgetId).toBe(true)
 			expect(item.gridX + item.gridWidth).toBeLessThanOrEqual(12)
 		}

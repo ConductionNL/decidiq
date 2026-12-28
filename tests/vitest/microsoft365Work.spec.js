@@ -30,6 +30,7 @@ import {
 	teamsJoinUrl,
 	teamsMeetingUrl,
 } from '../../src/utils/teamsMeeting.js'
+import { layoutOf, widgetsOf } from './helpers/pageWidgets.js'
 
 const JOIN =
 	'https://teams.microsoft.com/l/meetup-join/00000000-0000-0000-0000-000000000000'
@@ -182,14 +183,14 @@ describe('wiring', () => {
 	it('shows Join in Microsoft Teams on the meeting page and the live meeting page, in a new tab', () => {
 		const manifest = JSON.parse(source('src/manifest.json'))
 		const page = manifest.pages.find((p) => p.id === 'MeetingDetail')
-		const planning = page.config.widgets.find((w) => w.id === 'meeting-planning')
+		const planning = widgetsOf(page).find((w) => w.id === 'meeting-planning')
 		expect(planning.content.include).toContain('teamsMeeting')
 		expect(
-			page.config.widgets.some(
+			widgetsOf(page).some(
 				(w) => w.id === 'meeting-teams' && w.component === 'MeetingTeamsTab',
 			),
 		).toBe(true)
-		expect(page.config.layout.some((l) => l.widgetId === 'meeting-teams')).toBe(
+		expect(layoutOf(page).some((l) => l.widgetId === 'meeting-teams')).toBe(
 			true,
 		)
 		expect(page.slots['widget-meeting-teams']).toBe('MeetingTeamsTab')

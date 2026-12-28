@@ -17,6 +17,7 @@ import { evaluateVisibleWhenLocal } from '@conduction/nextcloud-vue/src/utils/vi
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { widgetsOf } from './helpers/pageWidgets.js'
 
 const manifest = JSON.parse(
 	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
@@ -32,8 +33,8 @@ const meetingProperties = register.components.schemas.Meeting.properties
 const page = (id) => manifest.pages.find((entry) => entry.id === id)
 
 describe('meeting cards', () => {
-	const config = page('Meetings').config
-
+	const configPage = page('Meetings')
+	const config = configPage.config
 	it('names the date, body, location and lifecycle as the card facts', () => {
 		expect(config.cardFields).toEqual([
 			'scheduledDate',
@@ -59,7 +60,7 @@ describe('meeting cards', () => {
 })
 
 describe('meeting Planning widget', () => {
-	const planning = page('MeetingDetail').config.widgets.find(
+	const planning = widgetsOf(page('MeetingDetail')).find(
 		(widget) => widget.id === 'meeting-planning',
 	)
 	const rule = planning.content.overrides.meetingType.visibleWhen
