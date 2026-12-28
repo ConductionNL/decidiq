@@ -145,6 +145,6 @@ class ChangeRecommendationController extends Controller {
 	 * @return string
 	 */
 	private function uid(): string {
-		return (string) ($this->userSession->getUser()?->getUID() ?? '');
+		return $this->userSession->getUser()?->getUID() ?? '';
 	}//end uid()
 }//end class
