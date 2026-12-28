@@ -23,18 +23,57 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
 use OCA\Decidiq\Service\VotingHistoryRows;
+use OCA\Decidiq\Support\TranslatesText;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IGroupManager;
+use OCP\IL10N;
+use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * Same access rule as the statistics: the member, an admin or the body's chair.
  *
  * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
  */
-class VotingHistoryController extends VotingBehaviourController {
+class VotingHistoryController extends Controller {
+	use TranslatesText;
+	use HttpStatuses;
+	use MemberVotingAccess;
+
+	/**
+	 * Constructor for VotingHistoryController.
+	 *
+	 * @param IRequest                         $request          The request
+	 * @param VotingBehaviourServiceInterface  $behaviourService The voting behaviour service
+	 * @param IUserSession                     $userSession      The user session
+	 * @param IGroupManager                    $groupManager     The group manager
+	 * @param ObjectServiceInterface           $objectService    The OpenRegister object service
+	 * @param RegisterSlugResolverInterface    $slugResolver     Resolves the participant register's slug
+	 * @param IL10N|null                       $l10n             Translates the refusals
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 */
+	public function __construct(
+		IRequest $request,
+		private readonly VotingBehaviourServiceInterface $behaviourService,
+		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groupManager,
+		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterSlugResolverInterface $slugResolver,
+		protected readonly ?IL10N $l10n=null,
+	) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+
+	}//end __construct()
 
 	/**
 	 * The votes a participant cast in the closed rounds of a governance body, as JSON or, with

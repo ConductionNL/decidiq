@@ -2418,6 +2418,25 @@
     <InvalidOperand>
       <code><![CDATA[($participated / $totalRounds) * 100]]></code>
     </InvalidOperand>
+    <UnusedMethod>
+      <code><![CDATA[accumulateRound]]></code>
+      <code><![CDATA[accumulateVote]]></code>
+      <code><![CDATA[closedRoundsForBody]]></code>
+      <code><![CDATA[closedRoundsForMotion]]></code>
+      <code><![CDATA[isDelegatorRelation]]></code>
+      <code><![CDATA[motionsForBody]]></code>
+      <code><![CDATA[namesDelegator]]></code>
+      <code><![CDATA[objectService]]></code>
+      <code><![CDATA[participantVotes]]></code>
+      <code><![CDATA[participationRate]]></code>
+      <code><![CDATA[proxiesReceived]]></code>
+      <code><![CDATA[registerSlug]]></code>
+      <code><![CDATA[tallyRounds]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
+      <code><![CDATA[$slugResolver]]></code>
+    </UnusedProperty>
   </file>
   <file src="lib/Service/VotingErrorResponder.php">
     <UnusedMethod>

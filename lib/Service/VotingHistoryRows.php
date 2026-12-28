@@ -131,8 +131,8 @@ final class VotingHistoryRows {
 	 * @return string The field as written to the CSV.
 	 */
 	private function field(string $value): string {
-		// A leading = + - @ is read as a formula by spreadsheets; a leading quote makes it text.
-		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+		// A leading = + - @, tab or carriage return is read as a formula by spreadsheets; a leading quote makes it text.
+		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
 			$value = "'".$value;
 		}
 

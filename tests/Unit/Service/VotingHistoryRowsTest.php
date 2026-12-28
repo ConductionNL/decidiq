@@ -110,6 +110,21 @@ class VotingHistoryRowsTest extends TestCase {
 	}//end testAFormulaShapedTitleIsDefused()
 
 	/**
+	 * A title that starts with a tab or a carriage return is written as text as well.
+	 *
+	 * @return void
+	 */
+	public function testATabOrCarriageReturnTitleIsDefused(): void {
+		$row = ['round_date' => '2026-03-01', 'motion_title' => "\t=1", 'motion_type' => '', 'vote_value' => 'for', 'is_proxy' => false, 'delegator_name' => ''];
+
+		$this->assertStringContainsString("2026-03-01,'\t=1,,for,false,", $this->rows->toCsv(rows: [$row]));
+
+		$row['motion_title'] = "\r=1";
+		$this->assertStringContainsString("2026-03-01,\"'\r=1\",,for,false,", $this->rows->toCsv(rows: [$row]));
+
+	}//end testATabOrCarriageReturnTitleIsDefused()
+
+	/**
 	 * With no rows the CSV is the header alone.
 	 *
 	 * @return void

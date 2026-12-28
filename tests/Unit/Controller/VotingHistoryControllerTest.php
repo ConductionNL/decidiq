@@ -36,21 +36,27 @@ class VotingHistoryControllerTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objectService;
 
+	private IGroupManager&MockObject $groupManager;
+
+	private IRequest&MockObject $request;
+
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->behaviourService = $this->createMock(VotingBehaviourService::class);
 		$this->objectService    = $this->createMock(ObjectServiceInterface::class);
+		$this->groupManager     = $this->createMock(IGroupManager::class);
+		$this->request          = $this->createMock(IRequest::class);
 		$user                   = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('user-1');
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new VotingHistoryController(
-			request: $this->createMock(IRequest::class),
+			request: $this->request,
 			behaviourService: $this->behaviourService,
 			userSession: $userSession,
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->groupManager,
 			objectService: $this->objectService,
 			slugResolver: new FakeSlugResolver(['decidiq']),
 		);
@@ -106,6 +112,33 @@ class VotingHistoryControllerTest extends TestCase {
 		self::assertStringContainsString("round_date,motion_title,motion_type,vote_value,is_proxy,delegator_name\r\n2026-03-01,Budget,standard,for,false,\r\n", $result->render());
 
 	}//end testGetHistoryAsCsvAnswersADownload()
+
+	/**
+	 * The chair of the body reads another member's history.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetHistoryChairOfTheBodyCanReadAnotherMembersHistory(): void {
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->request->method('getParam')->willReturn('gb1');
+		$this->groupManager->expects($this->once())
+			->method('isInGroup')
+			->with('user-1', 'decidesk:body:gb1:signatory')
+			->willReturn(true);
+		$rows = [['round_date' => '2026-03-01', 'motion_title' => 'Budget', 'vote_value' => 'against']];
+		$this->behaviourService->expects($this->once())->method('getHistory')
+			->with(participantId: 'other-participant', governanceBodyId: 'gb1')
+			->willReturn($rows);
+
+		$result = $this->controller->getHistory(participantId: 'other-participant', governanceBodyId: 'gb1');
+
+		self::assertSame(Http::STATUS_OK, $result->getStatus());
+		self::assertSame(['results' => $rows, 'total' => 1], $result->getData());
+
+	}//end testGetHistoryChairOfTheBodyCanReadAnotherMembersHistory()
 
 	/**
 	 * Another member's history is refused for a user who is neither admin nor chair.
