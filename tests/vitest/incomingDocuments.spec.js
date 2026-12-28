@@ -180,7 +180,9 @@ describe('Put on agenda', () => {
 		// layout keeps it hidden, and a reader shows it in the Arrange page panel.
 		expect(dashboard.config.layoutPanel).toBe(true)
 		expect(
-			dashboard.config.layout.filter((l) => l.widgetId === 'incoming-documents').map((l) => l.hidden),
+			dashboard.config.layout
+				.filter((l) => l.widgetId === 'incoming-documents')
+				.map((l) => l.hidden),
 		).toEqual([true])
 		expect(source('src/registry.js')).toContain(
 			'IncomingDocumentsWidget: widget(IncomingDocumentsWidget',

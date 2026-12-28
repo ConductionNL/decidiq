@@ -98,7 +98,9 @@ describe('the confidentiality KPIs (REQ-EMB-006)', () => {
 			// DcDashboard does not draw these counters, so the default layout
 			// keeps them hidden; a reader shows them in the Arrange page panel.
 			expect(
-				dashboard.config.layout.filter((l) => l.widgetId === w.id).map((l) => l.hidden),
+				dashboard.config.layout
+					.filter((l) => l.widgetId === w.id)
+					.map((l) => l.hidden),
 			).toEqual([true])
 		}
 	})

@@ -19,12 +19,15 @@
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import { openRow } from './support/open-row.ts'
+import { showDashboardCard } from './workflows/show-dashboard-card.ts'
 
 // @e2e agenda-management::putting-a-letter-on-the-agenda
 test('IncomingDocumentsWidget: a waiting letter put on a meeting leaves the list and shows on the meeting', async ({
 	page,
 }) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/`)
+	// The default layout keeps this card hidden (board DcDashboard); show it.
+	await showDashboardCard(page, 'incoming-documents')
 	const list = page.getByTestId('incoming-documents')
 	await expect(list).toBeVisible()
 	await expect(

@@ -172,9 +172,9 @@ describe('the dashboard in the simple structure', () => {
 		const rest = before.layout
 			.filter(
 				(item) =>
-					item.hidden !== true &&
-					!columns.has(item.widgetId) &&
-					!counters.has(item.widgetId),
+					item.hidden !== true
+					&& !columns.has(item.widgetId)
+					&& !counters.has(item.widgetId),
 			)
 			.sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
 		const bottom = Math.max(
