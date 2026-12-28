@@ -11,7 +11,6 @@ The secretary SHALL be able to mark each open step done or skipped on the record
 
 #### Scenario: the last open step is marked done
 
-@e2e exclude the button press calls the step route and the resulting record state is asserted below the UI; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testTheLastOpenStepCompletesTheRecordThroughInExecution: the last open step leaves the record completed) (phpunit)
 
 - GIVEN secretary Anna opens the onboarding of Pieter with one open step
 - WHEN she presses Mark as done on it
@@ -19,7 +18,6 @@ The secretary SHALL be able to mark each open step done or skipped on the record
 
 #### Scenario: a plain member cannot tick steps
 
-@e2e exclude a refusal of the step route with no screen; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testAPlainMemberGets403AndTheStepIsUnchanged: 403 and nothing saved) (phpunit)
 
 - GIVEN member Kees opens the same record
 - WHEN he sends the step update
@@ -31,7 +29,6 @@ Completing the installation step SHALL create the membership; completing the end
 
 #### Scenario: installation creates the membership
 
-@e2e exclude a server-side effect of a step with no screen of its own; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testTheInstallationCreatesTheMembershipFromTheInstallationDate: the membership starts on the installation date) (phpunit)
 
 - GIVEN an onboarding for Pieter in the council as member, installed on 1 October
 - WHEN the installation step is marked done
@@ -39,7 +36,6 @@ Completing the installation step SHALL create the membership; completing the end
 
 #### Scenario: offboarding ends it
 
-@e2e exclude a server-side effect of a step with no screen of its own; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testTheEndStepEndDatesTheMembership: the membership gets the end date 2026-12-31) (phpunit)
 
 - GIVEN an offboarding for Pieter with end date 31 December
 - WHEN the end step is marked done
@@ -67,7 +63,6 @@ The system SHALL define an `OffboardingTraject` schema in the same fragment, ann
 
 #### Scenario: Personal-data step points at the annotations export, not a bespoke one
 
-@e2e exclude the link and the absent route are asserted on the checklist rows and the route file; proven by tests/vitest/onboardingChecklist.spec.js (the personal-data step of an offboarding points at the own-annotations export) (vitest)
 
 - GIVEN an OffboardingTraject's personal-data step
 - WHEN the griffie opens it
@@ -100,7 +95,6 @@ The `steps` property on both schemas SHALL be an array of structured step object
 
 #### Scenario: Mandatory step cannot be skipped
 
-@e2e exclude a server-side refusal with no screen; proven by tests/Unit/Service/OnboardingChecklistServiceTest.php (testRevokingGroupsIsNeverSkippableAndAMandatoryStepNeither: 409, nothing saved) (phpunit)
 
 - GIVEN a step with `verplicht: true`
 - WHEN a user attempts to set its status to `overgeslagen`
@@ -126,7 +120,6 @@ The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be execut
 
 #### Scenario: Provisioning an incoming member
 
-@e2e exclude the provisioning step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionAddsTheRoleGroupsAndCompletesOnlyThatStep: the member is added to the groups mapped for the role and the step records the verified list as note and reference while the other steps stay as they were) (phpunit); the RBAC scopes that follow are OpenRegister's projection
 
 - GIVEN an OnboardingTraject with ncAccount linked and targetRole `member` on body "Gemeenteraad Delft"
 - WHEN the griffie confirms the groepen-toewijzen step
@@ -136,7 +129,6 @@ The `account-koppeling` and `groepen-toewijzen` onboarding steps SHALL be execut
 
 #### Scenario: Failed group write leaves the step open
 
-@e2e exclude the provisioning step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testProvisionRefusesAMissingGroupBeforeWritingAny: the missing group is named and nothing is written; testProvisionFailsClosedAndUndoesWhenAWriteDoesNotHold: a failed write names the group, takes back the groups added in the run and leaves the step open) (phpunit)
 
 - GIVEN a body-role→group mapping that resolves to a non-existent group
 - WHEN the griffie confirms the provisioning step
@@ -165,7 +157,6 @@ The `groepen-intrekken` offboarding step SHALL remove the member's body-role-der
 
 #### Scenario: Revocation removes access
 
-@e2e exclude the revocation step is a service action with no screen of its own; proven by tests/Unit/Service/OnboardingProvisioningServiceTest.php (testRevokeRemovesTheBodyGroupsEndsTheMembershipAndCompletesTheStep: the mapped groups are left, unrelated groups are untouched, the membership gets its end date and the step records the verified state; testRevokeFailsClosedWhileTheMemberIsStillInAGroup: a member still in a group keeps the step open) (phpunit)
 
 - GIVEN a departing member in the mapped groups of "Gemeenteraad Delft" and an active Membership
 - WHEN the griffie confirms the groepen-intrekken step
