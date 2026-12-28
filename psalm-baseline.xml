@@ -910,12 +910,6 @@
       <code><![CDATA[$tieBreakRule]]></code>
     </PossiblyUnusedProperty>
   </file>
-  <file src="lib/Service/EngagementService.php">
-    <InvalidOperand>
-      <code><![CDATA[$speakingMinutes * 2]]></code>
-      <code><![CDATA[($speakingMinutes * 2) + ($speeches * 5)]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/ExportBundleService.php">
     <UnusedMethod>
       <code><![CDATA[assertFormat]]></code>
@@ -2398,13 +2392,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingResultCalculator.php">
-    <InvalidOperand>
-      <code><![CDATA[2 * $base]]></code>
-      <code><![CDATA[2 * $forWeight]]></code>
-      <code><![CDATA[3 * $base]]></code>
-      <code><![CDATA[3 * $forWeight]]></code>
-      <code><![CDATA[4 * $forWeight]]></code>
-    </InvalidOperand>
     <UnusedMethod>
       <code><![CDATA[meetsThreshold]]></code>
       <code><![CDATA[resultOf]]></code>
