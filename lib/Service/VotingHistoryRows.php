@@ -132,7 +132,7 @@ final class VotingHistoryRows {
 	 */
 	private static function field(string $value): string {
 		// A leading = + - @ is read as a formula by spreadsheets; a leading quote makes it text.
-		if ($value !== '' && strpos('=+-@', $value[0]) !== false) {
+		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
 			$value = "'".$value;
 		}
 
