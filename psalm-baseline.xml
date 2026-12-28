@@ -553,25 +553,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/CaseDocumentService.php">
-    <UnusedMethod>
-      <code><![CDATA[caseOf]]></code>
-      <code><![CDATA[fetchOne]]></code>
-      <code><![CDATA[fetchedUrls]]></code>
-      <code><![CDATA[item]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$client]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$records]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/CaseExchangeRecords.php">
-    <UnusedMethod>
-      <code><![CDATA[findBy]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/CaseSystemExchangeService.php">
     <UnusedMethod>
       <code><![CDATA[failedLines]]></code>
