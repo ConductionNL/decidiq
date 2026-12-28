@@ -35,6 +35,13 @@ class SeedProfileServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The offered sets include the association set, and it carries bodies, meetings and decisions.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/seed-profiles/spec.md#scenario-the-seeds-still-ship
+	 */
 	public function testTheAssociationSetIsOfferedAndFillsTheAppWithBodiesMeetingsAndDecisions(): void {
 		$this->demoData->method('isAvailable')->willReturn(false);
 

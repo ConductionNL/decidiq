@@ -5411,7 +5411,19 @@ OC.L10N.register(
         "Eligible voters": "Eligible voters",
         "Members who could vote when the round opened.": "Members who could vote when the round opened.",
         "A proxy you held to vote for another member was revoked": "A proxy you held to vote for another member was revoked",
-        "There is already an open voting round for this item.": "There is already an open voting round for this item."
+        "There is already an open voting round for this item.": "There is already an open voting round for this item.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Motion \"%1$s\" was forwarded to %2$s",
+        "Motion {object} was forwarded to %1$s": "Motion {object} was forwarded to %1$s",
+        "Who may forward a motion": "Who may forward a motion",
+        "Comes from": "Comes from",
+        "Forwarded to": "Forwarded to",
+        "This motion has not been forwarded.": "This motion has not been forwarded.",
+        "Forward motion": "Forward motion",
+        "Receiving body": "Receiving body",
+        "Reason for forwarding": "Reason for forwarding",
+        "Forward": "Forward",
+        "The motion could not be forwarded.": "The motion could not be forwarded.",
+        "Forwarding": "Forwarding"
     },
     "nplurals=2; plural=(n != 1);"
 )

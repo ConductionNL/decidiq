@@ -63,6 +63,7 @@ class VotingGroupResolver {
 	 * @param ParticipantResolver    $participants  The meeting's participants and body.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object contract, for the group and its persons.
 	 * @param IL10N|null             $l10n          Translates the refusals.
+	 * @param RecusalGuard|null      $recusals      Names the members recused on a round's matter; null skips that check.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-groups-chosen-when-a-round-opens/specs/voting-group-presets/spec.md#requirement-req-vgp-002-chair-can-select-a-voting-group-preset-when-opening-a-votinground
 	 */
@@ -70,8 +71,39 @@ class VotingGroupResolver {
 		private readonly ParticipantResolver $participants,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?IL10N $l10n=null,
+		private readonly ?RecusalGuard $recusals=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Leave the members recused on the round's matter out of its eligible participants (REQ-COIR-002).
+	 *
+	 * They move to the excluded ones, so quorum and an absolute majority are worked out against the
+	 * people who may vote. A declaration read that fails raises, so the round does not open.
+	 *
+	 * @param array{type: string, id: string}   $subject The voted motion or amendment
+	 * @param array<string, array<int, string>> $split   The preset participants split into `eligible` and `excluded`
+	 *
+	 * @return array<string, array<int, string>>
+	 *
+	 * @throws \RuntimeException When the declarations cannot be read.
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function withoutRecused(array $subject, array $split): array {
+		$eligible = array_values($split['eligible']);
+		if ($this->recusals === null || $eligible === []) {
+			return $split;
+		}
+
+		$round   = ['relations' => [['schema' => $subject['type'], 'id' => $subject['id']]]];
+		$recused = $this->recusals->recusedAmong(round: $round, participantIds: $eligible);
+
+		return [
+			'eligible' => array_values(array_diff($eligible, $recused)),
+			'excluded' => array_merge($split['excluded'], $recused),
+		];
+	}//end withoutRecused()
 
 	/**
 	 * The participants of a meeting a voting group stands for, and the members it left out.

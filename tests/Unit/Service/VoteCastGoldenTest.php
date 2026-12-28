@@ -103,6 +103,10 @@ class VoteCastGoldenTest extends TestCase {
 	 * Every cast matches the recording.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secret-ballot/spec.md#scenario-secretary-tries-to-read-votes-on-a-secret-round
+	 *
+	 * @spec openspec/specs/secret-ballot/spec.md#scenario-member-casts-a-vote-in-a-secret-round
 	 */
 	public function testEveryCastMatchesTheRecording(): void {
 		$actual = [];

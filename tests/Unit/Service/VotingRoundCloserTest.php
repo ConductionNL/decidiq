@@ -622,6 +622,7 @@ class VotingRoundCloserTest extends TestCase {
 	 *
 	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-chair-performs-atomic-close-publish-anonymise-on-a-roll-call-vote
 	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-audit-trail-records-the-anonymisation-event
+	 * @spec openspec/specs/secret-ballot/spec.md#scenario-secretary-tries-to-read-votes-on-a-secret-round
 	 */
 	public function testAnonymiseNullsMatchingVotes(): void {
 		$closer = $this->closer(objects: ['round-1' => ['id' => 'round-1', 'closedAt' => '2026-01-01T00:00:00+00:00']]);

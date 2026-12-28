@@ -29,7 +29,7 @@ The app SHALL allow the secretary or chair to publish the agenda for a Meeting. 
 
 #### Scenario: Meeting already published cannot be re-published
 
-@e2e exclude not built: the agenda builder has no 'Agenda herzien' button or revision action, and no source file renders the 'Revise agenda' text that only the Dutch catalogue carries; no test can prove it until it is built
+@e2e exclude a button swap decided by two meeting fields; proven by tests/vitest/agendaPublication.spec.js (isAgendaPublished: published and not under revision shows Agenda herzien; the tab offers it to the chair and secretary only) (vitest)
 
 - **GIVEN** a Meeting whose agenda has already been published
 - **WHEN** the secretary navigates to the agenda builder
@@ -69,7 +69,7 @@ The app SHALL allow the secretary to attach files (PDF, Word, Excel) to individu
 
 #### Scenario: File type validation
 
-@e2e exclude not built: no code refuses an upload by file type on an agenda item, and the message 'Bestandstype niet toegestaan' is in no catalogue or source file; no test can prove it until it is built
+@e2e exclude a server-side refusal on the file write, with no screen of its own; proven by tests/Unit/Listener/ExecutableFileGuardListenerTest.php (testAnExecutableOnAnAgendaItemIsRefused; testAPdfOnAnAgendaItemIsAccepted) (phpunit)
 
 - **WHEN** the secretary attempts to upload an executable file (.exe, .sh)
 - **THEN** the upload is rejected with an error: "Bestandstype niet toegestaan"
@@ -96,7 +96,7 @@ The app SHALL allow export of the full agenda for a meeting to CSV via `ExportSe
 
 #### Scenario: Secretary exports agenda to CSV
 
-@e2e exclude not built: no agenda export exists: no CSV writer for the agenda columns (Nummer, Titel, Type, Duur (min), Spreker, Bijlagen) and no CnMassExportDialog on the agenda builder; no test can prove it until it is built
+@e2e exclude a file download the browser saves; proven by tests/Unit/Service/AgendaCsvTest.php (testTheHeadingRowHoldsTheExportColumns) and tests/Unit/Controller/AgendaExportControllerTest.php (testAnAuthorisedCallerDownloadsTheCsv) (phpunit)
 
 - **GIVEN** a Meeting with published agenda items
 - **WHEN** the secretary clicks "Exporteren" and selects CSV in `CnMassExportDialog`
@@ -104,7 +104,7 @@ The app SHALL allow export of the full agenda for a meeting to CSV via `ExportSe
 
 #### Scenario: Title exported without numbering
 
-@e2e exclude not built: there is no agenda CSV export to download, so the Titel column cannot be asserted; no test can prove it until it is built
+@e2e exclude a file download the browser saves; proven by tests/Unit/Service/AgendaCsvTest.php (testTheTitleIsExportedWithoutItsOrderNumber) (phpunit)
 
 - **GIVEN** an AgendaItem with `orderNumber: 3` and `title: "Bestemmingsplan Centrum"`
 - **WHEN** the CSV export is downloaded
