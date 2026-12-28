@@ -644,6 +644,37 @@ class RegisterJsonTest extends TestCase {
 	}//end testDecisionSupertypeSchema()
 
 	/**
+	 * Scenarios "Every decision type has a seed" and "Migrated amendment seed links to its motion":
+	 * the example sets demonstrate each of the eight decision types, and the
+	 * municipality amendment amends a seeded motion.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function testEveryDecisionTypeHasASeedAndTheAmendmentLinksToItsMotion(): void {
+		$decisions = $this->profileSeeds()['decision'] ?? [];
+		self::assertNotEmpty(actual: $decisions, message: 'The example sets must seed decisions');
+
+		$seededTypes = array_unique(array: array_column(array: $decisions, column_key: 'decisionType'));
+		foreach (['motion', 'amendment', 'resolution', 'contract', 'appointment', 'management-point', 'policy', 'meeting-outcome'] as $type) {
+			self::assertContains(needle: $type, haystack: $seededTypes, message: 'No decision seed has decisionType ' . $type);
+		}
+
+		$bySlug = [];
+		foreach ($decisions as $decision) {
+			$bySlug[($decision['slug'] ?? '')] = $decision;
+		}
+
+		self::assertArrayHasKey(key: 'amendement-cultuursubsidie', array: $bySlug);
+		$amendment = $bySlug['amendement-cultuursubsidie'];
+		self::assertSame(expected: 'amendment', actual: $amendment['decisionType']);
+		self::assertArrayHasKey(key: $amendment['amends'], array: $bySlug, message: 'The amended decision must be seeded');
+		self::assertSame(expected: 'motion', actual: $bySlug[$amendment['amends']]['decisionType']);
+
+	}//end testEveryDecisionTypeHasASeedAndTheAmendmentLinksToItsMotion()
+
+	/**
 	 * Scenario "Create a standalone decision outside a meeting": a decision
 	 * starts as a draft, references its governance body and needs no meeting or
 	 * agenda item.
