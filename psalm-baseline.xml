@@ -333,7 +333,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-
   <file src="lib/Service/ApprovalRouteFlowStarter.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array{run: string, flow: string}]]></code>
@@ -1478,20 +1477,20 @@
       <code><![CDATA[isSettled]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/OpenVotingRoundGuard.php">
-    <UnusedMethod>
-      <code><![CDATA[isOpen]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedMethod>
       <code><![CDATA[openTaskRow]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/OpenVotingRoundGuard.php">
+    <UnusedMethod>
+      <code><![CDATA[isOpen]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/Ori/OriFeedService.php">
@@ -1731,7 +1730,6 @@
       <code><![CDATA[$store]]></code>
     </UnusedProperty>
   </file>
-
   <file src="lib/Service/Pathway/RosterMatcher.php">
     <UnusedMethod>
       <code><![CDATA[anyKey]]></code>
@@ -2315,6 +2313,11 @@
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Service/VotingGroupResolver.php">
+    <UnusedProperty>
+      <code><![CDATA[$recusals]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/VotingOpenRequestHandler.php">
     <UnusedProperty>
       <code><![CDATA[$parser]]></code>
@@ -2420,11 +2423,6 @@
       <code><![CDATA[$participantResolver]]></code>
       <code><![CDATA[$subjects]]></code>
       <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/VotingGroupResolver.php">
-    <UnusedProperty>
-      <code><![CDATA[$recusals]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundOpener.php">
