@@ -315,6 +315,70 @@ class VotingBehaviourControllerTest extends TestCase {
 	}//end testGetStatsAdminCanAccessOtherParticipantStats()
 
 	/**
+	 * A chair or secretary of the body who is not an admin sees another member's statistics.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsChairOfTheBodyCanAccessOtherParticipantStats(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->request->method('getParam')->willReturn('gb1');
+		$this->groupManager->expects($this->once())
+			->method('isInGroup')
+			->with('user-1', 'decidesk:body:gb1:signatory')
+			->willReturn(true);
+
+		$this->behaviourService
+			->expects($this->once())
+			->method('getStats')
+			->with(participantId: 'other-participant', governanceBodyId: 'gb1')
+			->willReturn(['participantId' => 'other-participant', 'totalRounds' => 2]);
+
+		$result = $this->controller->getStats(participantId: 'other-participant', governanceBodyId: 'gb1');
+
+		self::assertSame(Http::STATUS_OK, $result->getStatus());
+		self::assertSame(['participantId' => 'other-participant', 'totalRounds' => 2], $result->getData());
+
+	}//end testGetStatsChairOfTheBodyCanAccessOtherParticipantStats()
+
+	/**
+	 * A chair of another body is refused: the guard answers for the body named in the request.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsChairOfAnotherBodyIsForbidden(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->request->method('getParam')->willReturn('foreign-body');
+		$this->groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $group): bool => $group === 'decidesk:body:own-body:signatory'
+		);
+
+		$this->behaviourService->expects($this->never())->method('getStats');
+
+		$result = $this->controller->getStats(participantId: 'other-participant', governanceBodyId: 'foreign-body');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+
+	}//end testGetStatsChairOfAnotherBodyIsForbidden()
+
+	/**
+	 * Without a body in the request nobody can claim to preside, so a non-owner is refused.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsOtherParticipantWithoutBodyIsForbiddenEvenForAChair(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(false);
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('other-nc-user'));
+		$this->groupManager->method('isInGroup')->willReturn(true);
+
+		$result = $this->controller->getStats(participantId: 'other-participant');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+
+	}//end testGetStatsOtherParticipantWithoutBodyIsForbiddenEvenForAChair()
+
+	/**
 	 * getStats() answers 400 with the service's message when it refuses an argument.
 	 *
 	 * @return void
