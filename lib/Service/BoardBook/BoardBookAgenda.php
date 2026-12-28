@@ -222,7 +222,7 @@ class BoardBookAgenda {
 		}
 
 		if (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
-			return (array)$entity->getObject();
+			return $entity->getObject();
 		}
 
 		return $this->rowOf(value: $entity);

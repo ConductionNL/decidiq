@@ -369,7 +369,7 @@ class RoomSystemMessageService {
 			_multitenancy: false
 		);
 
-		return ['id' => (string)$saved->getUuid()] + (array)$saved->getObject();
+		return ['id' => (string)$saved->getUuid()] + $saved->getObject();
 	}//end record()
 
 	/**
