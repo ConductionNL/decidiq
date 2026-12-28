@@ -217,6 +217,8 @@ The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` w
 
 `GeheimhoudingDetail` MUST resolve the record's `ground` reference to its `GeheimhoudingGrond` object and display its citation, and its `legacyCitation` when set (pre-2023 Gemeentewet article numbering), alongside the current citation rather than only the raw ground identifier.
 
+@e2e exclude tests/e2e/spec-coverage/register-detail-widgets.spec.ts asserts the ground resolves to its citation text ("Geheimhouding raadsstukken") via `confidentiality-ground`, but the seeded fixture it uses is not confirmed to carry a `legacyCitation`, so the "both citations render together" half of this scenario is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+
 #### Scenario: Ground with a legacy citation shows both citations
 - GIVEN a `geheimhouding` whose resolved `ground` has both `citation` and `legacyCitation` set
 - WHEN the user opens `GeheimhoudingDetail`
