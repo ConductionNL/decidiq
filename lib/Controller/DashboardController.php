@@ -145,6 +145,11 @@ class DashboardController extends Controller {
 		$isAdmin = ($user !== null && $this->groupManager->isAdmin($user->getUID()));
 
 		$this->initialState->provideInitialState('isAdmin', $isAdmin);
+		// Speed: GET /api/setup/status is admin-only, so a non-admin page tells
+		// the nextcloud-vue shell up front instead of letting it ask and get a 403.
+		if ($isAdmin === false) {
+			$this->initialState->provideInitialState(self::SETUP_STATUS_KEY, ['forbidden' => true]);
+		}
 		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
 
 		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
