@@ -63,7 +63,6 @@ The `inspraak-aanmelding` schema SHALL declare its status workflow exclusively v
 The system SHALL define an `inspraak-beleid` schema (same fragment, slug `inspraak-beleid`, annotated `x-schema-org: schema:StructuredValue`) with at most one object per governance body: `governanceBody` (reference, required), `inspraakMogelijk` (boolean, default false), `aanmeldDeadlineUren` (integer, default 24 — hours before the meeting start at which registration closes, generalizing the commissie `inspraak-deadline-uren` setting), `standaardSpreektijdMinuten` (integer, default 5), `niveau` (enum `per-agendapunt` | `vergadering` — whether citizens register on a specific agenda item or on the meeting as a whole), and `publiekeWeergave` (enum `aantal` | `voornaam` | `spreker-naam` — how approved insprekers appear in public views, REQ-INS-008). A body without an `inspraak-beleid` object SHALL be treated as inspraak disabled.
 
 #### Scenario: Body without a policy object refuses registration
-@e2e exclude a server-side refusal: a body with no policy, or with speaking switched off, answers 409 and stores nothing; covered by tests/Unit/Service/SpeakingRequestServiceTest.php::testABodyWithoutSpeakingRightsRefuses (phpunit)
 
 - GIVEN a governance body with no inspraak-beleid object
 - WHEN a registration is submitted for one of its meetings
@@ -81,7 +80,6 @@ The system SHALL define an `inspraak-beleid` schema (same fragment, slug `inspra
 The system SHALL expose a server-side registration endpoint (consumed by portaliq/the public portal — the form itself is out of scope per `portal-contribution`) that validates every registration against the body's `inspraak-beleid`: refuse when `inspraakMogelijk` is false or absent, require an `agendaItem` when `niveau` is `per-agendapunt` (and refuse one when `vergadering`), default the spreektijd request handling from `standaardSpreektijdMinuten`, and refuse registrations after `meeting.start − aanmeldDeadlineUren` (this cross-object datetime comparison is a justified imperative spot per the ADR-031 decision table in design.md). The griffier SHALL be able to register a citizen after the deadline via an explicit override, recorded in the object's audit trail. On acceptance the citizen SHALL receive a confirmation; the confirmation of spreektijd-toewijzing follows at approval (REQ-INS-005).
 
 #### Scenario: Late registration refused
-@e2e exclude a server-side refusal the portal's form sends into; a registration at the deadline is stored and one a minute after is refused with the hours in the message; covered by tests/Unit/Service/SpeakingRequestServiceTest.php::testRegistrationClosesAtTheDeadline (phpunit)
 
 - GIVEN a body whose inspraak-beleid sets aanmeldDeadlineUren to 24 and a raadsvergadering starting in 3 hours
 - WHEN a citizen submits a registration for that meeting
@@ -89,7 +87,6 @@ The system SHALL expose a server-side registration endpoint (consumed by portali
 - AND no inspraak-aanmelding object is created
 
 #### Scenario: Griffier override after the deadline
-@e2e exclude covered in part: the waived deadline registers late and flags the request `registeredAfterDeadline`, an override made in time is not flagged; the audit-trail entry is OpenRegister's and is not asserted here; covered by tests/Unit/Service/SpeakingRequestServiceTest.php::testTheOverrideRegistersLateAndRecordsIt (phpunit)
 
 - GIVEN the same passed deadline
 - WHEN the griffier submits the registration on the citizen's behalf with the explicit override flag
@@ -100,7 +97,6 @@ The system SHALL expose a server-side registration endpoint (consumed by portali
 The system SHALL let the griffier moderate each `aangemeld` registration with three actions, mirroring REQ-CVG-009: **approve** (transition to `goedgekeurd`, setting `spreektijdToegewezenMinuten` — defaulted from the body policy, adjustable — and `volgorde`), **reject** (transition to `afgewezen` with a mandatory `afwijzingsReden`), and **refer** (re-target the still-`aangemeld` registration to a different meeting and/or agenda item — e.g. from the plenary to the responsible commissie — without a status change). Approval and rejection SHALL notify the registrant declaratively (`x-openregister-notifications` on the status update, nl/en); a referral SHALL notify the registrant of the new target.
 
 #### Scenario: Rejection requires a reason
-@e2e exclude a stored state change: the rejected request keeps its trimmed reason and a blank reason is refused with 400; covered by tests/Unit/Service/SpeakingRequestServiceTest.php::testRejectionNeedsAReasonAndARegisteredRequest (phpunit)
 
 - GIVEN an inspraak-aanmelding with status `aangemeld`
 - WHEN the griffier rejects it with afwijzingsReden "Onderwerp staat niet op de agenda van deze vergadering"
@@ -108,7 +104,6 @@ The system SHALL let the griffier moderate each `aangemeld` registration with th
 - AND rejection without a reason is refused
 
 #### Scenario: Referral to a commissievergadering
-@e2e exclude covered in part: the meeting and agenda item are retargeted and the status stays registered, an item not on the new meeting is refused; the registrant's notice is declared in the register, not sent here; covered by tests/Unit/Service/SpeakingRequestServiceTest.php::testAReferralRetargetsAndKeepsTheStatus (phpunit)
 
 - GIVEN an inspraak-aanmelding targeting a plenary raadsvergadering on a topic scheduled for commissie treatment
 - WHEN the griffier refers it to the commissievergadering's agenda item

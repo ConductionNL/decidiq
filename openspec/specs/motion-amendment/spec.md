@@ -36,8 +36,6 @@ rejected server-side. Motions MUST be stored as OpenRegister `decision` objects 
 
 #### Scenario: Submit a motion with co-signers
 
-@e2e exclude proven in part by tests/Unit/Service/MotionSubmissionServiceTest.php (testRequestCoSignatureNotifiesAndStoresPendingSigners: the co-signers are stored as pending and notified) (phpunit); the chair notice and the agenda placement are not asserted by any test
-
 
 - GIVEN a member of a governing body with an active meeting
 - WHEN they submit a motion with title "Sustainability Policy", body text with the proposal, 3 co-signers, and a rationale
@@ -48,16 +46,12 @@ rejected server-side. Motions MUST be stored as OpenRegister `decision` objects 
 
 #### Scenario: Reject motion below minimum co-signer threshold
 
-@e2e exclude a lifecycle guard with no screen of its own; proven by tests/Unit/Lifecycle/MotionCoSignerThresholdTest.php (testAMotionShortOfCoSignersCannotProceedToDebate: the move to deliberating is refused with the minimum, the current count and the shortfall, and nothing is saved) and tests/Unit/Service/MotionServiceCosignerThresholdTest.php (testBelowThresholdRejected) (phpunit); adding a co-signer and resubmitting is the generic co-sign action
-
 - GIVEN a governing body requiring 2 co-signers for motions (`motion_min_cosigners` = 2)
 - WHEN the chair attempts to move a motion with only 1 co-signer from `proposed` to `deliberating`
 - THEN the system MUST reject the transition with a message naming the minimum co-signer requirement, the current count, and the shortfall
 - AND the member MUST be able to add more co-signers and resubmit
 
 #### Scenario: Submit a motion during a live meeting
-
-@e2e exclude not built as written: no test submits a motion from the live meeting interface, and no real-time chair notice or defer action is asserted; no test can prove it until it is built
 
 
 - GIVEN a meeting in progress
@@ -87,8 +81,6 @@ in red, never colour-only). Multiple amendments to the same motion MUST be suppo
 
 #### Scenario: Submit an amendment to a pending motion
 
-@e2e exclude proven in part by tests/vitest/proposalAmendments.spec.js (stores a new amendment with a reference to the proposal; lists the amendments that name the proposal) (vitest); the diff view is proven by tests/vitest/textDiff.spec.js and the amendment's own lifecycle is not asserted
-
 
 - GIVEN a pending motion "Sustainability Policy" with body text
 - WHEN a member submits an amendment that modifies paragraph 2
@@ -98,8 +90,6 @@ in red, never colour-only). Multiple amendments to the same motion MUST be suppo
 
 #### Scenario: View the amendment diff against the parent motion
 
-@e2e exclude the word-level diff is proven by tests/vitest/textDiff.spec.js and tests/vitest/textDiffGolden.spec.js (diffWords: additions and removals as segments; everything marked removed when the proposal is empty) (vitest); the tab with its green, red, underline and strike-through markers is a component the vitest environment cannot render
-
 
 - GIVEN an amendment with `proposedText` linked to a parent motion
 - WHEN a user opens the amendment detail page's diff tab
@@ -108,8 +98,6 @@ in red, never colour-only). Multiple amendments to the same motion MUST be suppo
 - AND when the amendment has no `proposedText`, the amendment text itself MUST be diffed as a fallback
 
 #### Scenario: Submit multiple amendments to the same motion
-
-@e2e exclude proven in part by tests/vitest/proposalAmendments.spec.js (the amendments that name the proposal are listed, each stored with its own reference) (vitest); the conflict check is proven by tests/Unit/Service/MotionAmendmentServiceTest.php (testDetectConflictsNotesAnOverlapWithALiveSibling, testDetectConflictsSkipsVotedSiblingsAndSmallOverlaps: an overlap with a live sibling is noted, voted siblings and small overlaps are skipped) (phpunit)
 
 
 - GIVEN a pending motion with one existing amendment
@@ -133,8 +121,6 @@ out of the configured order MUST be rejected server-side.
 
 #### Scenario: Vote on amendments before the main motion
 
-@e2e exclude proven by tests/Unit/Service/VotingServiceAmendmentOrderTest.php (testMotionRoundRejectedWhileAmendmentUndecided, testMotionRoundOpensWhenAllAmendmentsDecided, testCloseAmendmentRoundAdoptsAndIncorporates: the main round is refused until the amendments are decided and the adopted amendment is worked into the text) (phpunit); no screen test shows the refusal message
-
 
 - GIVEN a motion with 2 amendments
 - WHEN the chair initiates voting on the motion while an amendment is still undecided
@@ -143,8 +129,6 @@ out of the configured order MUST be rejected server-side.
 - AND the final motion text MUST incorporate all adopted amendments
 
 #### Scenario: Chair sets amendment voting order
-
-@e2e exclude the order is proven by tests/Unit/Service/AmendmentOrderServiceTest.php (testAmendmentAbsentFromSiblingsIsNextByOrder, testOutOfOrderAmendmentIsRefused), tests/vitest/amendmentOrderGolden.spec.js (orders by votingOrder) and the most far-reaching first suggestion by tests/vitest/textDiff.spec.js (orders most far-reaching first) (phpunit and vitest); no test asserts that saving the order is restricted to the chair, or drives the tab
 
 
 - GIVEN a motion with 3 amendments
@@ -170,8 +154,6 @@ The system MUST support motion withdrawal by the proposer before voting. Motions
 
 #### Scenario: Withdraw a motion before voting
 
-@e2e exclude proven in part by tests/Unit/Service/DecisionWithdrawFlowTest.php (testWithdrawMovesADecisionInFlightToWithdrawn, testWithdrawAppendsTheAuditEntry, testWithdrawRefusesAnEnactedDecision) (phpunit); the proposer's request from the motion page and the 'withdrawn' mark in the meeting record are not asserted by any test
-
 
 - GIVEN a motion in lifecycle `proposed` or `deliberating`
 - WHEN the proposer requests to withdraw the motion
@@ -194,15 +176,11 @@ The app SHALL refuse, with HTTP 422 and a message naming the opening time, the c
 
 #### Scenario: A member is too early
 
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/MotionSubmissionWindowTest.php (testMotionBeforeTheWindowOpensIsRefused: the save is stopped with the message naming the opening time) (phpunit)
-
 - GIVEN submission for the council meeting of 14 October opens on 4 October at 09:00
 - WHEN council member Pieter submits a motion on 2 October
 - THEN the motion is refused with "Submission of motions and amendments for this meeting opens on 4 October 2026 09:00."
 
 #### Scenario: Inside the window
-
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/MotionSubmissionWindowTest.php (testMotionInsideTheWindowIsAllowed: the save is let through) (phpunit)
 
 - GIVEN the same meeting
 - WHEN Pieter submits the motion on 6 October
@@ -213,8 +191,6 @@ The app SHALL refuse, with HTTP 422 and a message naming the opening time, the c
 The app SHALL refuse to save a meeting whose `submissionOpensAt` is not before its `submissionDeadline`.
 
 #### Scenario: A typo in the dates
-
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/MotionSubmissionWindowTest.php (testInvertedWindowIsRefusedOnCreate and testInvertedWindowIsRefusedOnUpdate: the save is refused with 'The submission window opens after it closes.') (phpunit)
 
 - GIVEN the griffier sets submission to open on 14 October and close on 13 October
 - WHEN she saves the meeting

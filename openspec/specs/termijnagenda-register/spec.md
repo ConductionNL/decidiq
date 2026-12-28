@@ -48,7 +48,6 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 - GIVEN a termijnagenda item being saved with plannedPeriod `november 2026`
 - WHEN OpenRegister validates the object
 - THEN the save is rejected by the schema pattern
-@e2e exclude schema declaration enforced by OpenRegister, no screen of its own; the declared pattern is proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAFreeFormPeriodDoesNotMatchThePattern, seen failing with the pattern loosened) (phpunit)
 
 #### Scenario: Overdue definition
 
@@ -68,7 +67,6 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN the griffier reschedules it (per REQ-LTA-004) and later marks it `gerealiseerd` with a link to the actual agenda item
 - THEN both transitions are accepted per the declared transition map and the object ends terminal
-@e2e exclude lifecycle declared as data and enforced by OpenRegister; the declared transitions are proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAShiftedItemCanLaterBeRealisedAndEndsTerminal, seen failing with postponed to realised removed) (phpunit)
 
 #### Scenario: Dropping an item requires a reason
 
@@ -84,7 +82,6 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 - GIVEN a TermijnagendaItem in lifecycle `gerealiseerd`
 - WHEN any user attempts to set the lifecycle back to `gepland`
 - THEN OpenRegister rejects the transition per the declared transition map (no app-side guard code involved)
-@e2e exclude lifecycle declared as data and enforced by OpenRegister; the map having no way out of a terminal state is proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testNoTransitionLeavesARealisedOrLapsedItem, seen failing with a realised to planned transition added) (phpunit)
 
 ### Requirement: REQ-LTA-004 Every reschedule records a mandatory reason and preserves full shift history
 

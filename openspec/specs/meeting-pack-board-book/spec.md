@@ -52,8 +52,6 @@ Attachment merging SHALL be defensive, following the skip-report contract of `Me
 
 #### Scenario: Word attachment gets a placeholder page
 
-@e2e exclude the composition is a document with no screen of its own; proven by tests/Unit/Service/BoardBook/BoardBookComposerTest.php (testMergeabilityAndPageCount: a non-PDF attachment is not merged; testThePlaceholderNamesTheAttachment: the placeholder page names the file and says it is available under Bestanden at the agenda item) (phpunit)
-
 - GIVEN an AgendaItem with a `.docx` attachment
 - WHEN the pack is compiled
 - THEN the pack contains a placeholder page naming the document and referring to the agenda item's Files tab
@@ -99,8 +97,6 @@ The `AgendaItem` schema SHALL gain an optional `confidentiality` property (enum:
 
 #### Scenario: Confidential item excluded from the compiled pack
 
-@e2e exclude the composition is a document with no screen of its own; proven by tests/Unit/Service/BoardBook/BoardBookComposerTest.php (testAConfidentialSectionCarriesOnlyThePlaceholder: a confidential section carries only the closed-doors text, not the description; testTheFrontMatterListsEveryItemIncludingTheConfidentialOne: the contents still list every item) (phpunit); the Files-tab access rule is OpenRegister's RBAC
-
 - GIVEN a Meeting with 4 AgendaItems of which item 3 has `confidentiality: confidential` and two attachments
 - WHEN the pack is compiled
 - THEN the pack's table of contents lists all 4 items
@@ -125,8 +121,6 @@ After successful compilation the system SHALL deliver the pack PDF to each activ
 - AND marking it for offline availability in the Nextcloud mobile client syncs it locally
 
 #### Scenario: One failing delivery does not block the others
-
-@e2e exclude the delivery is a background step with no screen of its own; proven by tests/Unit/Service/BoardBook/BoardBookDeliveryTest.php (testEveryReachableAttendeeGetsAReadOnlyShare: attendees with an account get a read-only share, a missing account and a failing share are reported as failures, and the rest still receive it) (phpunit)
 
 - GIVEN a Meeting with 5 attendees of which one has no resolvable Nextcloud account
 - WHEN delivery runs

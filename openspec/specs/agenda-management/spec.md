@@ -66,8 +66,6 @@ The system MUST support drag-and-drop reordering of agenda items. The system MUS
 
 #### Scenario: Enforce legally required ALV agenda items
 
-@e2e exclude the rule is a function with no screen of its own; proven by tests/vitest/agendaRules.spec.js (reports all eight statutory items for an empty ALV agenda; matches case-insensitively on en + nl synonyms; reports only the genuinely missing items; returns nothing for non-ALV meeting types) (vitest); the prompt and warning styling in the builder need the builder on a provisioned instance
-
 - GIVEN a meeting of type "general_assembly" for an association
 - WHEN the user creates the agenda
 - THEN the system MUST prompt to include required items: opening, approval of previous minutes, annual report, financial statements, kascommissie report, board elections, any other business, closing
@@ -96,8 +94,6 @@ The system MUST calculate total meeting duration from individual item allocation
 **Feature tier**: MVP
 
 #### Scenario: Calculate total agenda duration
-
-@e2e exclude the builder shows 'Total duration: N min' and does not format hours, compare with the scheduled duration or warn when the agenda is too long, so '1 hour 20 minutes' and the 20-minute warning are not built; the sum itself is proven by tests/vitest/agendaBuilderDuration.spec.js (vitest) once that spec is merged
 
 - GIVEN agenda items with allocated times of 10, 20, 15, 30, and 5 minutes
 - WHEN the user views the agenda summary
@@ -141,13 +137,11 @@ The system MUST support assembling all agenda item documents into a single meeti
 The app SHALL expose `GET /api/meetings/{meetingId}/my-roles`, answering `chair`, `secretary` and `admin` as booleans for the signed-in caller only. It SHALL read the roles through `ParticipantResolver::hasRole()`, the same resolver `AgendaAuthorizationGuard::requireChairOrAdmin()` uses, so the page shows a control exactly when the server would accept the call behind it.
 
 #### Scenario: A secretary is recognised on the meeting page
-@e2e exclude the roles endpoint answers JSON with no screen of its own; proven by tests/unit/Controller/MeetingControllerTest.php (testMyRolesAnswersSecretary: 200 with chair false, secretary true, admin false) (phpunit)
 - GIVEN Sanne is a participant of the council meeting of 14 October with role secretary
 - WHEN her browser calls `GET /api/meetings/{meetingId}/my-roles`
 - THEN the response is 200 with `chair: false`, `secretary: true`, `admin: false`
 
 #### Scenario: Nobody is answered for someone else
-@e2e exclude the roles endpoint answers JSON with no screen of its own; proven by tests/unit/Controller/MeetingControllerTest.php (testMyRolesReturnsUnauthorizedWhenNotAuthenticated: 401 and no role in the answer) (phpunit)
 - GIVEN no signed-in session
 - WHEN the endpoint is called
 - THEN the response is 401 and names no roles
