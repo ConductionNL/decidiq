@@ -9874,7 +9874,8 @@ OC.L10N.register(
         "Reason for forwarding": "Reden voor doorsturen",
         "Forward": "Doorsturen",
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
-        "Forwarding": "Doorzending"
+        "Forwarding": "Doorzending",
+        "File type not allowed": "Bestandstype niet toegestaan"
     },
     "nplurals=2; plural=(n != 1);"
 )
