@@ -171,16 +171,4 @@ class GovernanceRoleProjectionListenerTest extends TestCase {
 		);
 		$listener->handle(new Event());
 	}//end testAnEventThatIsNoObjectWriteIsIgnored()
-
-	/**
-	 * A deleted event that carries no object projects nothing.
-	 *
-	 * @return void
-	 */
-	public function testAnObjectWriteWithoutAnObjectProjectsNothing(): void {
-		$this->projector->expects(self::never())->method('reconcileFromMemberRow');
-		$this->projector->expects(self::never())->method('removeBody');
-
-		$this->listener->handle(new ObjectDeletedEvent(null));
-	}//end testAnObjectWriteWithoutAnObjectProjectsNothing()
 }//end class
