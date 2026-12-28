@@ -73,14 +73,6 @@
       <code><![CDATA[class_exists($subscription) === true]]></code>
     </TypeDoesNotContainType>
   </file>
-  <file src="lib/Listener/UrgencyFieldGuardListener.php">
-    <InvalidReturnStatement>
-      <code><![CDATA[[$event->getObject(), []]]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[array{0: object, 1: array<string, mixed>}]]></code>
-    </InvalidReturnType>
-  </file>
   <file src="lib/Mcp/McpArgumentValidator.php">
     <UnusedMethod>
       <code><![CDATA[validateDueDate]]></code>
@@ -2062,13 +2054,6 @@
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/RiskScoreEvaluator.php">
-    <InvalidOperand>
-      <code><![CDATA[$min + 0]]></code>
-      <code><![CDATA[$points + 0]]></code>
-      <code><![CDATA[$score  += $checked['points']]]></code>
-    </InvalidOperand>
   </file>
   <file src="lib/Service/RoleGroupMapping.php">
     <UnusedMethod>
