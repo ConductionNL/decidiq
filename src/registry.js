@@ -551,6 +551,10 @@ const LiveMeetingView = lazyComponent(
 	() => import('./views/LiveMeeting.vue'),
 	'LiveMeetingView',
 )
+const MemberVotingHistory = lazyComponent(
+	() => import('./views/memberVotingHistory/MemberVotingHistory.vue'),
+	'MemberVotingHistory',
+)
 const AdhocMeetingPage = lazyComponent(
 	() => import('./views/meetings/AdhocMeetingPage.vue'),
 	'AdhocMeetingPage',
@@ -669,6 +673,7 @@ export default {
 	// between the two pages, leaving the table surface untouched.
 	MeetingCalendarView: page(MeetingCalendarView),
 	AdhocMeetingPage: page(AdhocMeetingPage),
+	MemberVotingHistory: page(MemberVotingHistory),
 	MeetingViewToggle: page(MeetingViewToggle),
 
 	// --- Integration-registry surfaces (ADR-019 / ADR-022). ---

@@ -5546,7 +5546,21 @@
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
         "Forwarding": "Forwarding",
-        "File type not allowed": "File type not allowed"
+        "File type not allowed": "File type not allowed",
+        "Could not load the voting history": "Could not load the voting history",
+        "Export as CSV": "Export as CSV",
+        "Loading the voting history…": "Loading the voting history…",
+        "No governance body chosen": "No governance body chosen",
+        "Open the voting history from a governance body to see how a member voted there.": "Open the voting history from a governance body to see how a member voted there.",
+        "Page {page} of {pages}": "Page {page} of {pages}",
+        "Pages of the voting history": "Pages of the voting history",
+        "Previous": "Previous",
+        "Proxies given": "Proxies given",
+        "Proxies received": "Proxies received",
+        "Proxy": "Proxy",
+        "The voting history could not be read.": "The voting history could not be read.",
+        "Vote distribution": "Vote distribution",
+        "Voting history": "Voting history"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

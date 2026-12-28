@@ -691,7 +691,6 @@ OC.L10N.register(
         "Parent schemas:": "Bovenliggende schema's:",
         "Password": "Wachtwoord",
         "Pattern (regex)": "Patroon (regex)",
-        "Previous": "Vorige",
         "Progress stages": "Voortgangsfasen",
         "Properties have been modified. Changes will only take effect after the schema is saved.": "Eigenschappen zijn gewijzigd. Wijzigingen worden pas van kracht nadat het schema is opgeslagen.",
         "Property has been modified. Changes will only take effect after the schema is saved.": "Eigenschap is gewijzigd. Wijzigingen worden pas van kracht nadat het schema is opgeslagen.",
@@ -3096,7 +3095,6 @@ OC.L10N.register(
         "Connect a register": "Een register verbinden",
         "Not reachable": "Niet bereikbaar",
         "Only administrators install for the whole organisation.": "Alleen beheerders installeren voor de hele organisatie.",
-        "Page {page} of {pages}": "Pagina {page} van {pages}",
         "The administrator has not set a start date field.": "De beheerder heeft geen veld voor de begindatum ingesteld.",
         "Starts {weekday}": "begint {weekday}",
         "People by filter": "Mensen op filter",
@@ -9875,7 +9873,21 @@ OC.L10N.register(
         "Forward": "Doorsturen",
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
         "Forwarding": "Doorzending",
-        "File type not allowed": "Bestandstype niet toegestaan"
+        "File type not allowed": "Bestandstype niet toegestaan",
+        "Could not load the voting history": "Het stemgedrag kon niet worden geladen",
+        "Export as CSV": "Exporteren als CSV",
+        "Loading the voting history…": "Stemgedrag laden…",
+        "No governance body chosen": "Geen bestuursorgaan gekozen",
+        "Open the voting history from a governance body to see how a member voted there.": "Open het stemgedrag vanuit een bestuursorgaan om te zien hoe een lid daar stemde.",
+        "Page {page} of {pages}": "Pagina {page} van {pages}",
+        "Pages of the voting history": "Pagina's van het stemgedrag",
+        "Previous": "Vorige",
+        "Proxies given": "Volmacht gegeven",
+        "Proxies received": "Volmacht ontvangen",
+        "Proxy": "Volmacht",
+        "The voting history could not be read.": "Het stemgedrag kon niet worden gelezen.",
+        "Vote distribution": "Verdeling van de stemmen",
+        "Voting history": "Stemgedrag"
     },
     "nplurals=2; plural=(n != 1);"
 )
