@@ -10,6 +10,8 @@ Supports collaborative governance work through task creation and delegation with
 ## Requirements
 
 ### Requirement: REQ-TD-001 Create governance task with delegation
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow any authenticated governance participant to create a Task object
 in OpenRegister containing a title, description, assignee (Person reference), delegator
 (Person reference), due date, and initial `taskStatus` of `pending`. The Task SHALL be
@@ -28,6 +30,8 @@ assignee per their NotificationPreference when a task is assigned to them.
 - **THEN** no Task object is created
 
 ### Requirement: REQ-TD-002 Substitute delegation during absence
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow a delegator to create a Delegation object that specifies a
 substitute Person and an optional `expiresAt` date, enabling time-bound absence coverage.
 While a Delegation with `status: active` exists, the substitute SHALL receive task
@@ -53,6 +57,8 @@ the current date exceeds `expiresAt`.
 - **THEN** existing in-progress tasks assigned via the delegation are unaffected
 
 ### Requirement: REQ-TD-003 Reclaim delegated task
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow the original delegator to reclaim a Task from its current
 assignee at any time by invoking the reclaim action. After reclaim, `taskStatus` SHALL
 be set to `pending` and the assignee SHALL revert to the delegator.
@@ -75,6 +81,8 @@ be set to `pending` and the assignee SHALL revert to the delegator.
 <!-- ============================================================ -->
 
 ### Requirement: REQ-TT-001 Track task status lifecycle
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL enforce the Task lifecycle state machine:
 `pending → in-progress → completed`. Any state SHALL be reclaimed back to `pending` by
 the delegator. Invalid state transitions (e.g. `completed → in-progress`) SHALL be
@@ -92,6 +100,8 @@ rejected with HTTP 422.
 - **THEN** `taskStatus` remains `completed`
 
 ### Requirement: REQ-TT-002 Task progress visibility for assignee, delegator, and team
+> Superseded: The in-app Task and Delegation objects were retired; action items live as CalDAV VTODOs shown on a Deck board. See `openspec/specs/action-item-board-via-deck-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL provide a "My Tasks" dashboard widget showing tasks where the current
 user is assignee or delegator, grouped by status (overdue, due this week, other). The
 widget SHALL display task count, overdue count, and delegated-by-me count as KPI cards
@@ -112,6 +122,8 @@ using `CnStatsBlock`. The task list page SHALL support filtering by `assignedToM
 <!-- ============================================================ -->
 
 ### Requirement: REQ-CW-001 Create a bounded collaboration workspace
+> Superseded: The in-app CollaborationWorkspace object was retired; a faction or committee workspace is a Nextcloud Collective. See `openspec/specs/faction-workspace-via-collectives-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow an authorized user to create a CollaborationWorkspace with a
 name, type (faction, committee, or task-group), purpose description, and access level
 (private, restricted, or public). The creator SHALL be assigned the `owner` role.
@@ -130,6 +142,8 @@ OpenRegister with full audit trail.
 - **THEN** no workspace is created
 
 ### Requirement: REQ-CW-002 Workspace member access control
+> Superseded: The in-app CollaborationWorkspace object was retired; a faction or committee workspace is a Nextcloud Collective. See `openspec/specs/faction-workspace-via-collectives-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL enforce role-based access within a CollaborationWorkspace:
 - `owner`: full read/write/admin and member management
 - `editor`: read/write on workspace content; cannot manage members
@@ -150,6 +164,8 @@ members endpoint.
 - **THEN** the system returns HTTP 403
 
 ### Requirement: REQ-CW-003 Scope tasks and agenda items within workspace
+> Superseded: The in-app CollaborationWorkspace object was retired; a faction or committee workspace is a Nextcloud Collective. See `openspec/specs/faction-workspace-via-collectives-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow tasks to be associated with a CollaborationWorkspace by setting
 a workspace reference on the Task. Tasks scoped to a workspace SHALL be visible to all
 workspace members with at least `viewer` role. The workspace detail page SHALL display
@@ -171,6 +187,8 @@ agenda items from the current meeting cycle.
 <!-- ============================================================ -->
 
 ### Requirement: REQ-DC-001 Threaded comments on governance artifacts
+> Superseded: The in-app Comment object was retired; discussion is a Talk conversation bound to the artifact. See `openspec/specs/discussion-via-talk-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow authenticated users to post Comment objects on AgendaItems,
 Motions, Amendments, and Decisions via an OpenRegister relation reference encoded as
 `{register}:{schema}:{uuid}` in the Comment `target` field. Comments SHALL support
@@ -194,6 +212,8 @@ to exist before the Comment is persisted.
 - **THEN** no Comment is persisted
 
 ### Requirement: REQ-DC-002 @mention in comment triggers notification
+> Superseded: The in-app Comment object was retired; discussion is a Talk conversation bound to the artifact. See `openspec/specs/discussion-via-talk-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL parse Comment text for `@{name}` patterns during save. Each resolved
 Person reference in the `mentions` array SHALL trigger a notification to the mentioned
 person, respecting their NotificationPreference (`commentMention` flag and `deliveryMethod`).
@@ -209,6 +229,8 @@ person, respecting their NotificationPreference (`commentMention` flag and `deli
 - **THEN** no notification is dispatched to that person
 
 ### Requirement: REQ-DC-003 Comment author can edit and delete own comment
+> Superseded: The in-app Comment object was retired; discussion is a Talk conversation bound to the artifact. See `openspec/specs/discussion-via-talk-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow a Comment author to update the `text` field of their own Comment
 and to delete it. The `updatedAt` field SHALL be set on edit. Other users SHALL NOT be
 able to edit another user's Comment. Governance body admins MAY delete any comment.
@@ -229,6 +251,8 @@ Deleted comments SHALL be removed from the thread display.
 <!-- ============================================================ -->
 
 ### Requirement: REQ-EI-001 Link email to decision dossier
+> Superseded: The in-app EmailLink object was retired; emails are linked through the Email leaf. See `openspec/specs/email-linking-via-email-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL allow an authenticated user to create an EmailLink object associating
 a Nextcloud Mail email (identified by `emailUid` and `mailboxId`) with a Decision or
 AgendaItem via an OpenRegister relation. The system SHALL store the email `subject`,
@@ -250,6 +274,8 @@ visible in the Nextcloud Mail app sidebar.
 - **THEN** the "Link Email" button is disabled
 
 ### Requirement: REQ-EI-002 Linked emails visible in decision detail
+> Superseded: The in-app EmailLink object was retired; emails are linked through the Email leaf. See `openspec/specs/email-linking-via-email-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL render a dedicated EmailDossierCard on the DecisionDetailPage and
 AgendaItemDetailPage displaying all EmailLinks associated with the object. Each row
 SHALL show sender, subject, received date, and a text snippet. Clicking a row SHALL
@@ -261,6 +287,8 @@ open the email in the Nextcloud Mail app.
 - **THEN** the EmailDossierCard displays all 3 linked emails with sender, subject, and date
 
 ### Requirement: REQ-EI-003 Auto-suggest email linking by decision reference
+> Superseded: The in-app EmailLink object was retired; emails are linked through the Email leaf. See `openspec/specs/email-linking-via-email-leaf/spec.md`. The text below describes the retired in-app behaviour and is kept for history.
+
 The system SHALL provide an email picker that surfaces emails whose subject or body
 contains a recognized decision reference pattern (e.g., `B-YYYY-NNN`, `Besluit-YYYY-NNN`)
 as suggestions when a user opens the "Link Email" picker for a Decision.
