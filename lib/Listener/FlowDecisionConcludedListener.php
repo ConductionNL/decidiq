@@ -87,11 +87,7 @@ class FlowDecisionConcludedListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof DecisionConcludedEvent) === false) {
-			return;
-		}
-
-		if ($event->getSourceApp() !== FlowDecisionServiceInterface::SOURCE_APP) {
+		if (($event instanceof DecisionConcludedEvent) === false || $this->isFlowDecision(event: $event) === false) {
 			return;
 		}
 
@@ -111,6 +107,30 @@ class FlowDecisionConcludedListener implements IEventListener {
 			return;
 		}
 
+		$this->wakeAwaitingRun(candidates: $candidates, decisionRef: $decisionRef, event: $event);
+	}//end handle()
+
+	/**
+	 * Whether the event is a decision this app's flows asked for.
+	 *
+	 * @param DecisionConcludedEvent $event The event to check.
+	 *
+	 * @return bool
+	 */
+	private function isFlowDecision(DecisionConcludedEvent $event): bool {
+		return $event->getSourceApp() === FlowDecisionServiceInterface::SOURCE_APP;
+	}//end isFlowDecision()
+
+	/**
+	 * Wake the first candidate run that waits on the decision.
+	 *
+	 * @param array<int, FlowRun>    $candidates  The runs that might wait on it.
+	 * @param string                 $decisionRef The concluded decision.
+	 * @param DecisionConcludedEvent $event       The concluded event.
+	 *
+	 * @return void
+	 */
+	private function wakeAwaitingRun(array $candidates, string $decisionRef, DecisionConcludedEvent $event): void {
 		foreach ($candidates as $run) {
 			$nodeId = $this->nodeAwaiting(run: $run, decisionRef: $decisionRef);
 			if ($nodeId === null) {
@@ -121,7 +141,7 @@ class FlowDecisionConcludedListener implements IEventListener {
 
 			return;
 		}
-	}//end handle()
+	}//end wakeAwaitingRun()
 
 	/**
 	 * The runs that might be waiting: the one the reference names, or, for a

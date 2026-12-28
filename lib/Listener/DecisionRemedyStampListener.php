@@ -221,7 +221,7 @@ class DecisionRemedyStampListener implements IEventListener {
 			return null;
 		}
 
-		return (array)$found->getObject();
+		return $found->getObject();
 	}//end typeOf()
 
 	/**

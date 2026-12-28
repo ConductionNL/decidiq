@@ -8,7 +8,7 @@
  * presets the evening, its date and its body. This repo's vitest cannot mount
  * a `.vue` file, so the widget's wiring is asserted against the sources.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
  */
 
 import { readFileSync } from 'node:fs'

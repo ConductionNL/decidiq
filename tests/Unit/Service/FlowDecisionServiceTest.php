@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
+ * @spec openspec/changes/archive/2026-10-07-flow-request-decision-node/specs/flow-request-decision/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use RuntimeException;
  * is the state the HTTP outcome endpoint would report.
  *
  *
- * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
+ * @spec openspec/changes/archive/2026-10-07-flow-request-decision-node/specs/flow-request-decision/spec.md
  */
 #[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 #[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]

@@ -282,8 +282,8 @@ class TranscriptRetentionJob extends TimedJob {
 		$deleted = [];
 
 		// Delete the source recording (both deleting policies).
-		$recordingPath = (string)($transcript['sourceFilePath'] ?? '');
-		if ($recordingPath !== '' && $state === 'active' && $this->deleteFile(path: $recordingPath) === true) {
+		$recordingPath = $this->deletedPath(transcript: $transcript, field: 'sourceFilePath', allowed: $state === 'active');
+		if ($recordingPath !== '') {
 			$deleted[] = $recordingPath;
 			$transcript['sourceFilePath'] = '';
 			$state = 'recording-deleted';
@@ -294,14 +294,32 @@ class TranscriptRetentionJob extends TimedJob {
 		}
 
 		// Delete-both also removes the raw transcript text file.
-		$transcriptPath = (string)($transcript['transcriptFilePath'] ?? '');
-		if ($transcriptPath !== '' && $this->deleteFile(path: $transcriptPath) === true) {
+		$transcriptPath = $this->deletedPath(transcript: $transcript, field: 'transcriptFilePath', allowed: true);
+		if ($transcriptPath !== '') {
 			$deleted[] = $transcriptPath;
 			$transcript['transcriptFilePath'] = '';
 		}
 
 		return [$transcript, 'purged', $deleted];
 	}//end applyDeletions()
+
+	/**
+	 * Delete the file a transcript field points at, when that is allowed.
+	 *
+	 * @param array<string, mixed> $transcript The transcript row.
+	 * @param string               $field      The field that holds the file path.
+	 * @param bool                 $allowed    Whether the transcript's state allows the deletion.
+	 *
+	 * @return string The deleted path, or an empty string when nothing was deleted.
+	 */
+	private function deletedPath(array $transcript, string $field, bool $allowed): string {
+		$path = (string)($transcript[$field] ?? '');
+		if ($path === '' || $allowed === false || $this->deleteFile(path: $path) === false) {
+			return '';
+		}
+
+		return $path;
+	}//end deletedPath()
 
 	/**
 	 * Resolve the per-body retention policy and window (days).

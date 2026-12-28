@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The council meeting of 19 March, opened at 19:30, broadcast through the
  * organisation's streaming service.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
  */
 #[UsesClass(\OCA\Decidiq\Service\StreamingClient::class)]
 #[UsesClass(\OCA\Decidiq\Service\BroadcastWindows::class)]
@@ -261,7 +261,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * Without a linked source every broadcast action answers 409 and nothing
 	 * reaches a streaming service.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return void
 	 */
@@ -323,7 +323,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * The streaming source is found through integriq's connection rows, never
 	 * through integriq's retired source mapper.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return void
 	 */
@@ -341,7 +341,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * The clerk checks picture and sound before the meeting: the preview is
 	 * staff-only, so the broadcast gets no player address and no publication date.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-the-clerk-checks-picture-and-sound-before-the-meeting
 	 *
@@ -373,7 +373,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * A session's broadcast carries the title of its evening, so residents find
 	 * the evening's sessions together (planning-parallel-sessions).
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-004-each-sessions-broadcast-names-its-evening-for-residents
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-004-each-sessions-broadcast-names-its-evening-for-residents
 	 *
 	 * @return void
 	 */
@@ -407,7 +407,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	/**
 	 * The clerk records what the test showed, and the broadcast is back in planned.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-the-clerk-records-what-the-test-showed
 	 *
@@ -441,7 +441,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	/**
 	 * A meeting that is not public cannot go live, and the service is not asked.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return void
 	 */
@@ -458,7 +458,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * Going live makes the stream public: player address, publication date and
 	 * one open window that starts at the second the meeting is at.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-going-live-makes-the-stream-public
 	 *
@@ -484,7 +484,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * say where the second part starts in the recording, it is the sum of the
 	 * earlier windows (the service cut the paused time).
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @return void
 	 */
@@ -511,7 +511,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * A service that keeps the paused time in its recording reports where the
 	 * resumed part begins, and that second is kept.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @return void
 	 */
@@ -531,7 +531,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * Stopping closes the last window, ends the broadcast and keeps the
 	 * recording address the service reports. An ended broadcast stays ended.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @spec openspec/specs/meeting-broadcast/spec.md#scenario-stopping-ends-the-broadcast
 	 *
@@ -557,7 +557,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * Stopping during a closed session keeps the closed window as it was, and a
 	 * service that has no recording address yet leaves recordingUrl empty.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @return void
 	 */
@@ -580,7 +580,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	/**
 	 * A move the lifecycle does not declare is refused before the service is asked.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @return void
 	 */
@@ -597,7 +597,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * When the broadcast goes live decidiq asks the service for live captions
 	 * and records that it asked.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
 	 *
 	 * @return void
 	 */
@@ -615,7 +615,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * liveCaptions reads unavailable. A service that answers with an error is
 	 * the same as one that says no.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
 	 *
 	 * @return void
 	 */
@@ -637,7 +637,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * A streaming service that refuses to start leaves the broadcast as it was,
 	 * and the refusal names the service's own message.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return void
 	 */
@@ -657,7 +657,7 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	 * The status the widget reads: whether a service is connected and the
 	 * meeting's broadcast, if it has one.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return void
 	 */

@@ -37,7 +37,7 @@ use Psr\Container\ContainerInterface;
  * preflight first. The endpoint's whole contract is 200 + the CORS header
  * triple; without them the probe never gets to send its GET.
  *
- * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
  */
 class HealthControllerStatusOptionsTest extends TestCase {
 
@@ -106,7 +106,7 @@ class HealthControllerStatusOptionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
 	 */
 	public function testStatusOptionsReturnsCorsHeaders(): void {
 		$this->config->method('getSystemValueString')->willReturn('https://raad.example');
@@ -129,7 +129,7 @@ class HealthControllerStatusOptionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
 	 */
 	public function testStatusOptionsFallsBackToWildcardOrigin(): void {
 		$this->config->method('getSystemValueString')->willReturn('');
@@ -146,7 +146,7 @@ class HealthControllerStatusOptionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.5
 	 * @spec openspec/specs/p4-integration/spec.md#scenario-health-check-shows-degraded-state
 	 */
 	public function testDegradedBodyReportsTheInstalledVersion(): void {

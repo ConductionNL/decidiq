@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+ * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * and the anonymity invariant (no member identity recoverable from response
  * content; completion tracking is independent of content).
  *
- * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+ * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
  */
 class BoardEvaluationScoreServiceTest extends TestCase {
 
@@ -93,7 +93,7 @@ class BoardEvaluationScoreServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	public function testPerDimensionMean(): void {
 		$responses = [
@@ -115,7 +115,7 @@ class BoardEvaluationScoreServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	public function testOverallWeightedScore(): void {
 		$responses = [
@@ -141,7 +141,7 @@ class BoardEvaluationScoreServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	public function testThresholdSuppressionBelowBoundary(): void {
 		$responses = [
@@ -167,7 +167,7 @@ class BoardEvaluationScoreServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	public function testThresholdBoundaryAtAndAboveShowsBreakdown(): void {
 		$responses = [
@@ -198,7 +198,7 @@ class BoardEvaluationScoreServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+	 * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
 	public function testFreeTextThemeGrouping(): void {
 		$responses = [
@@ -225,7 +225,7 @@ class BoardEvaluationScoreServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 * @spec openspec/changes/archive/2026-07-07-board-self-evaluation/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
 	public function testAnonymityNoMemberIdentityRecoverable(): void {
 		$responses = [

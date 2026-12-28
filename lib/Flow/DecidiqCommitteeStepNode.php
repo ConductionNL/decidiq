@@ -216,33 +216,68 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @throws RuntimeException When the run carries no subject.
 	 */
 	private function place(array $items, array $config, FlowNodeResumeState $resume): void {
-		$json = [];
-		if (is_array($items[0] ?? null) === true) {
-			$json = (array)($items[0]['json'] ?? []);
+		$json    = $this->itemJson(items: $items);
+		$subject = $this->subjectOf(json: $json);
+
+		$meeting = $this->nextMeetingOrWait(body: (new ObjectRef())->idOf(value: $config['committeeBody']), subject: $subject, resume: $resume);
+		if ($meeting === null) {
+			return;
 		}
 
-		$self    = (array)($json['@self'] ?? []);
-		$subject = (new ObjectRef())->idOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
-		if ($subject === '') {
-			throw new RuntimeException(self::NODE_ID.' had no subject to put on the agenda');
-		}
+		$description = trim((string)($config['title'] ?? ''));
+		$placed      = $this->agenda->placeOn(meeting: $meeting, title: $this->agendaTitle(json: $json, fallback: $description), description: $description);
+		$this->recordPlacement(resume: $resume, placed: $placed, meeting: $meeting, subject: $subject);
+	}//end place()
 
-		$body    = (new ObjectRef())->idOf(value: $config['committeeBody']);
+	/**
+	 * The committee's next meeting that takes items, or null (logged) when there is none yet.
+	 *
+	 * @param string              $body    The committee body's id
+	 * @param string              $subject The subject's id
+	 * @param FlowNodeResumeState $resume  The node's resume state
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function nextMeetingOrWait(string $body, string $subject, FlowNodeResumeState $resume): ?array {
 		$meeting = $this->agenda->nextMeeting(bodyId: $body);
 		if ($meeting === null) {
 			$this->logger->info(
 				'Decidiq committee step: the committee has no meeting that takes items yet; trying again next heartbeat',
 				['body' => $body, 'subject' => $subject, 'node' => $resume->nodeId()]
 			);
-			return;
 		}
 
+		return $meeting;
+	}//end nextMeetingOrWait()
+
+	/**
+	 * The agenda item's title: the subject's own title, else the step's.
+	 *
+	 * @param array<string, mixed> $json     The first item's JSON
+	 * @param string               $fallback The step's configured title
+	 *
+	 * @return string
+	 */
+	private function agendaTitle(array $json, string $fallback): string {
 		$title = trim((string)($json['title'] ?? ''));
 		if ($title === '') {
-			$title = trim((string)($config['title'] ?? ''));
+			return $fallback;
 		}
 
-		$placed = $this->agenda->placeOn(meeting: $meeting, title: $title, description: trim((string)($config['title'] ?? '')));
+		return $title;
+	}//end agendaTitle()
+
+	/**
+	 * Remember where the subject was placed, for the steps after this one.
+	 *
+	 * @param FlowNodeResumeState  $resume  The node's resume state
+	 * @param array<string, mixed> $placed  The agenda item that was created
+	 * @param array<string, mixed> $meeting The meeting it was placed on
+	 * @param string               $subject The subject's id
+	 *
+	 * @return void
+	 */
+	private function recordPlacement(FlowNodeResumeState $resume, array $placed, array $meeting, string $subject): void {
 		$resume->merge(
 			values: [
 				'agendaItem' => (new ObjectRef())->idOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
@@ -251,7 +286,41 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 				'placedAt'   => (new DateTime())->format('c'),
 			]
 		);
-	}//end place()
+	}//end recordPlacement()
+
+	/**
+	 * The first item's JSON, or an empty array when there is none.
+	 *
+	 * @param array<int, mixed> $items The items the node received
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function itemJson(array $items): array {
+		if (is_array($items[0] ?? null) === false) {
+			return [];
+		}
+
+		return (array)($items[0]['json'] ?? []);
+	}//end itemJson()
+
+	/**
+	 * The id of the subject to put on the agenda, refused when the item has none.
+	 *
+	 * @param array<string, mixed> $json The first item's JSON
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the item carries no id
+	 */
+	private function subjectOf(array $json): string {
+		$self    = (array)($json['@self'] ?? []);
+		$subject = (new ObjectRef())->idOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
+		if ($subject === '') {
+			throw new RuntimeException(self::NODE_ID.' had no subject to put on the agenda');
+		}
+
+		return $subject;
+	}//end subjectOf()
 
 	/**
 	 * What the paused run waits for, for the suspension's reason.

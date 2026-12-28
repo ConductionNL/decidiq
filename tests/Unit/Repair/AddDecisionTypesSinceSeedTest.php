@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * administrator's later removal of it sticks.
  *
  *
- * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
  */
 #[CoversClass(\OCA\Decidiq\Repair\AddDecisionTypesSinceSeed::class)]
 class AddDecisionTypesSinceSeedTest extends TestCase {
@@ -78,7 +78,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	/**
 	 * A stored vocabulary without the new type gains it, keeping its own entries.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -120,7 +120,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	/**
 	 * An administrator who removes the type after the step ran keeps that removal.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -137,7 +137,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	/**
 	 * With no stored vocabulary the step leaves the row to the seed, and marks the type.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -151,7 +151,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	/**
 	 * Every type the step adds is in the shipped seed, so fresh and upgraded instances agree.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */

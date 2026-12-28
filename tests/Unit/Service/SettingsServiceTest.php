@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SettingsService.
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 class SettingsServiceTest extends TestCase {
 

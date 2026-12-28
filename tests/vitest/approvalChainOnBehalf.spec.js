@@ -12,7 +12,7 @@
  * mandates the leaf offers. The widget itself cannot be mounted here (no SFC
  * transform), so the logic lives in approvalChainLink.js.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md
  */
 
 import axios from '@nextcloud/axios'

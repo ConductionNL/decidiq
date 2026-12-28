@@ -104,18 +104,7 @@ class BudgetProposalTallyGuardListener implements IEventListener {
 			return;
 		}
 
-		$reader = new EntityPayloadReader();
-		$row    = $reader->payloadOf(entity: $event->getNewObject());
-		if ($this->isProposal(row: $row) === false) {
-			return;
-		}
-
-		$old = $event->getOldObject();
-		if ($old === null) {
-			return;
-		}
-
-		$changed = self::changedFields(new: $row, old: $reader->payloadOf(entity: $old));
+		$changed = $this->changedProposalFields(event: $event);
 		if ($changed === [] || $this->isTrustedActor() === true) {
 			return;
 		}
@@ -129,6 +118,24 @@ class BudgetProposalTallyGuardListener implements IEventListener {
 		);
 
 	}//end handle()
+
+	/**
+	 * The guarded fields an update changes on a budget proposal.
+	 *
+	 * @param ObjectUpdatingEvent $event The updating event.
+	 *
+	 * @return array<int, string> Empty when the object is no proposal or has no stored version to compare with.
+	 */
+	private function changedProposalFields(ObjectUpdatingEvent $event): array {
+		$reader = new EntityPayloadReader();
+		$row    = $reader->payloadOf(entity: $event->getNewObject());
+		$old    = $event->getOldObject();
+		if ($old === null || $this->isProposal(row: $row) === false) {
+			return [];
+		}
+
+		return self::changedFields(new: $row, old: $reader->payloadOf(entity: $old));
+	}//end changedProposalFields()
 
 	/**
 	 * Whether the row is a budget proposal.

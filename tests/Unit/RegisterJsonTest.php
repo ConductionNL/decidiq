@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for decidesk_register.json schema definitions.
  *
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
  */
 #[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class RegisterJsonTest extends TestCase {
@@ -315,7 +315,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testRegisterIsValidOpenApi(): void {
 		self::assertSame(expected: '3.0.0', actual: $this->register['openapi']);
@@ -455,7 +455,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testSchemaOrgTypeAnnotations(): void {
 		$expectedTypes = [
@@ -496,7 +496,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testGovernanceBodySchema(): void {
 		$schema = $this->schemas['GovernanceBody'];
@@ -534,7 +534,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testMeetingLifecycleEnum(): void {
 		$lifecycle = $this->schemas['Meeting']['properties']['lifecycle']['enum'];
@@ -718,7 +718,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testVotingRoundSchema(): void {
 		$schema = $this->schemas['VotingRound'];
@@ -739,7 +739,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testDecisionMailEnabled(): void {
 		$schema = $this->schemas['Decision'];
@@ -764,7 +764,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-2
 	 */
 	public function testSeedDataPresent(): void {
 		// Seed data lives under the top-level `x-openregister.seedData.objects` map, keyed by
@@ -1035,7 +1035,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fix-inert-seeds/specs/register-seed-data/spec.md
+	 * @spec openspec/changes/archive/2026-07-16-fix-inert-seeds/specs/register-seed-data/spec.md
 	 */
 	public function testNoOutOfVocabularySeedAnnotation(): void {
 		$encoded = json_encode($this->register);
@@ -1128,7 +1128,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testSchemasHaveSlugsAndVersions(): void {
 		foreach ($this->schemas as $name => $schema) {
@@ -1154,7 +1154,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testParticipantRoleEnum(): void {
 		$roles = $this->schemas['Participant']['properties']['role']['enum'];
@@ -1168,7 +1168,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
 	 */
 	public function testEngagementRecordSchemaExists(): void {
 		$schema = $this->schemas['EngagementRecord'];
@@ -1221,7 +1221,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/done-spec-fixes/specs/declarative-dialect-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-07-16-done-spec-fixes/specs/declarative-dialect-integrity/spec.md
 	 */
 	public function testNotificationTriggersUseCanonicalVocabulary(): void {
 		$validTriggers = ['created', 'updated', 'transition', 'scheduled', 'threshold', 'calculatedChange'];
@@ -1249,7 +1249,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
 	 */
 	public function testMeetingSchemaHasAnalyticsLeafAggregations(): void {
 		$aggs = ($this->schemas['Meeting']['x-openregister-aggregations'] ?? []);
@@ -1285,7 +1285,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
 	 */
 	public function testEngagementRecordHasSeedData(): void {
 		// Keyed by schema slug under the seedData map — the location the importer reads.
@@ -1325,7 +1325,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
 	 */
 	public function testNoExampleSetSeedsARetiredSchema(): void {
 		$settingsDir = __DIR__ . '/../../lib/Settings';
@@ -1411,7 +1411,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
 	 */
 	public function testExampleSetsCountTheirOwnObjects(): void {
 		$files = glob(__DIR__ . '/../../lib/Settings/profiles/*.json');

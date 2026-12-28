@@ -85,17 +85,7 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$reader = new EntityPayloadReader();
-		$new    = null;
-		$old    = null;
-		if ($event instanceof ObjectUpdatedEvent === true) {
-			$new = $reader->payloadOf(entity: $event->getNewObject());
-			$old = $this->payloadOrNull(reader: $reader, entity: $event->getOldObject());
-		} else if ($event instanceof ObjectCreatedEvent === true) {
-			$new = $this->payloadOrNull(reader: $reader, entity: $event->getObject());
-		} else if ($event instanceof ObjectDeletedEvent === true) {
-			$old = $this->payloadOrNull(reader: $reader, entity: $event->getObject());
-		}
+		['new' => $new, 'old' => $old] = $this->payloadsOf(event: $event);
 
 		$entity = $this->entityOf(event: $event);
 		if ($entity === null
@@ -211,6 +201,33 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 
 		return trim($value);
 	}//end topicOf()
+
+	/**
+	 * The payload the track has after the event and the one it had before.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return array{new: array<string, mixed>|null, old: array<string, mixed>|null} Null where the event has no such side.
+	 */
+	private function payloadsOf(Event $event): array {
+		$reader = new EntityPayloadReader();
+		if ($event instanceof ObjectUpdatedEvent === true) {
+			return [
+				'new' => $reader->payloadOf(entity: $event->getNewObject()),
+				'old' => $this->payloadOrNull(reader: $reader, entity: $event->getOldObject()),
+			];
+		}
+
+		if ($event instanceof ObjectCreatedEvent === true) {
+			return ['new' => $this->payloadOrNull(reader: $reader, entity: $event->getObject()), 'old' => null];
+		}
+
+		if ($event instanceof ObjectDeletedEvent === true) {
+			return ['new' => null, 'old' => $this->payloadOrNull(reader: $reader, entity: $event->getObject())];
+		}
+
+		return ['new' => null, 'old' => null];
+	}//end payloadsOf()
 
 	/**
 	 * The payload of an entity, or null without one.

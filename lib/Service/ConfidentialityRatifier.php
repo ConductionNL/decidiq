@@ -175,6 +175,36 @@ class ConfidentialityRatifier {
 	public function ratify(string $userId, string $restrictionId, array $params): array {
 		$restriction = $this->readable(id: $restrictionId);
 
+		$this->assertMayRatify(userId: $userId, restriction: $restriction);
+
+		$decision = $this->ratifyingDecisionOf(params: $params);
+
+		$this->assertRatifiable(restriction: $restriction);
+
+		if ($this->load(id: $decision, schema: 'decision', asCaller: true) === null) {
+			throw new ConfidentialityImposeRefusedException(message: 'The ratifying decision was not found.');
+		}
+
+		$ratified = [
+			'lifecycle'            => 'ratified',
+			'ratificationDecision' => $decision,
+			'ratificationDate'     => $this->time->getDateTime()->format(DATE_ATOM),
+		];
+
+		return $this->save(restriction: array_merge($restriction, $ratified));
+	}//end ratify()
+
+	/**
+	 * Refuse a ratification by someone who is not the chair, vice-chair, secretary, secretariat or an administrator.
+	 *
+	 * @param string               $userId      The user recording the ratification
+	 * @param array<string, mixed> $restriction The restriction being ratified
+	 *
+	 * @return void
+	 *
+	 * @throws ConfidentialityImposeRefusedException When the user may not ratify
+	 */
+	private function assertMayRatify(string $userId, array $restriction): void {
 		if ($this->mayRatify(userId: $userId, restriction: $restriction) === false) {
 			throw new ConfidentialityImposeRefusedException(
 				message: 'Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator '
@@ -182,7 +212,18 @@ class ConfidentialityRatifier {
 				status: Http::STATUS_FORBIDDEN
 			);
 		}
+	}//end assertMayRatify()
 
+	/**
+	 * The ratifying decision a ratification names, refused when there is none.
+	 *
+	 * @param array<string, mixed> $params The request parameters
+	 *
+	 * @return string The decision UUID
+	 *
+	 * @throws ConfidentialityImposeRefusedException When no decision is named
+	 */
+	private function ratifyingDecisionOf(array $params): string {
 		$decision = self::text(value: ($params['ratificationDecision'] ?? null));
 		if ($decision === null) {
 			throw new ConfidentialityImposeRefusedException(
@@ -191,23 +232,8 @@ class ConfidentialityRatifier {
 			);
 		}
 
-		$this->assertRatifiable(restriction: $restriction);
-
-		if ($this->load(id: $decision, schema: 'decision', asCaller: true) === null) {
-			throw new ConfidentialityImposeRefusedException(message: 'The ratifying decision was not found.');
-		}
-
-		return $this->save(
-			restriction: array_merge(
-				$restriction,
-				[
-					'lifecycle'            => 'ratified',
-					'ratificationDecision' => $decision,
-					'ratificationDate'     => $this->time->getDateTime()->format(DATE_ATOM),
-				]
-			)
-		);
-	}//end ratify()
+		return $decision;
+	}//end ratifyingDecisionOf()
 
 	/**
 	 * Refuse a restriction that is not imposed, or whose ground needs no ratification.

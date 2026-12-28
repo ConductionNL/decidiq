@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The fold of three ask/answer pairs onto one.
  *
- * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md
+ * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md
  */
 class MigrateConsultationsToOneSchemaTest extends TestCase {
 
@@ -68,7 +68,7 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	public function testAnAdviceRequestBecomesABindingConsultation(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -158,7 +158,7 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-binding-is-a-field-not-a-schema-boundary
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-binding-is-a-field-not-a-schema-boundary
 	 */
 	public function testAMemberPollKeepsItsAudienceAndIsNotBinding(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -196,7 +196,7 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	public function testBothWaysOfDecliningBecomeOneValue(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -261,7 +261,7 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	public function testAnOrphanAnswerIsNotWritten(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -282,7 +282,7 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

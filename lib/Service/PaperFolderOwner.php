@@ -81,7 +81,7 @@ class PaperFolderOwner {
 			return null;
 		}
 
-		$object = (array)$found->getObject();
+		$object = $found->getObject();
 		$slug   = $this->schemaResolver->schemaSlug(entity: $found, row: $object);
 		if (in_array($slug, self::SCHEMAS, true) === false) {
 			return null;

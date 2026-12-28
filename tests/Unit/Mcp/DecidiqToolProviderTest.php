@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
+ * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * Meeting read now goes through ObjectService::find() (ADR-022: no pass-through
  * CRUD in MeetingService). Tests mock the container/ObjectService accordingly.
  *
- * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
+ * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-010
  */
 class DecidiqToolProviderTest extends TestCase {
 
@@ -318,7 +318,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-001
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-001
 	 */
 	public function testGetAppId(): void {
 		self::assertSame('decidesk', $this->provider->getAppId());
@@ -330,7 +330,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-002
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-002
 	 */
 	public function testGetToolsReturnsFiveCanonicalIds(): void {
 		$tools = $this->provider->getTools();
@@ -355,7 +355,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-002
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-002
 	 */
 	public function testGetToolsAllIdsNamespacedAndHaveRequiredKeys(): void {
 		$tools = $this->provider->getTools();
@@ -386,7 +386,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
 	 */
 	public function testInvokeUnknownToolReturnsStructuredError(): void {
 		$result = $this->provider->invokeTool('decidesk.doesNotExist', []);
@@ -407,7 +407,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testInvalidUuidStartMeetingReturnsInvalidArguments(): void {
 		$this->meetingService->expects(self::never())->method('transition');
@@ -424,7 +424,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testInvalidUuidGetMeetingDetailsReturnsInvalidArguments(): void {
 		$result = $this->provider->invokeTool('decidesk.getMeetingDetails', ['meetingUuid' => 'abc']);
@@ -482,7 +482,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testInvalidUuidAddActionItemReturnsInvalidArguments(): void {
 		// Argument validation runs before any ObjectService resolution, so a
@@ -506,7 +506,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
 	 */
 	public function testListOpenActionItems_happyPath(): void {
 		$this->setCurrentUser('alice');
@@ -538,7 +538,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
 	 */
 	public function testListOpenActionItems_invalidScope_returnsInvalidArguments(): void {
 		$result = $this->provider->invokeTool('decidesk.listOpenActionItems', ['scope' => 'unknown']);
@@ -553,7 +553,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
 	 */
 	public function testListOpenActionItems_invalidLimit_returnsInvalidArguments(): void {
 		$result = $this->provider->invokeTool('decidesk.listOpenActionItems', ['limit' => 99]);
@@ -568,7 +568,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
 	 */
 	public function testListRecentMeetings_happyPath(): void {
 		// Use admin so getCallerMeetingUuids returns null (unrestricted) and
@@ -602,7 +602,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
 	 */
 	public function testGetMeetingDetails_happyPath(): void {
 		$this->setCurrentUser('alice');
@@ -659,7 +659,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-005
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-005
 	 */
 	public function testStartMeeting_happyPath(): void {
 		$this->setCurrentUser('alice');
@@ -691,7 +691,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
 	 */
 	public function testAddActionItem_happyPath(): void {
 		$this->setCurrentUser('alice');
@@ -754,7 +754,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
 	 */
 	public function testGetMeetingDetails_nonParticipant_returnsForbidden(): void {
 		$this->setCurrentUser('carol');
@@ -781,7 +781,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
 	 */
 	public function testStartMeeting_nonChair_returnsForbidden(): void {
 		$this->setCurrentUser('bob');
@@ -809,7 +809,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
 	 */
 	public function testAddActionItem_nonParticipant_returnsForbidden(): void {
 		$this->setCurrentUser('carol');
@@ -840,7 +840,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-005
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-005
 	 */
 	public function testStartMeeting_alreadyInProgress_returnsInvalidState(): void {
 		$this->setCurrentUser('alice');
@@ -874,7 +874,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-006
 	 */
 	public function testSourcesTruncationAtCap(): void {
 		$this->setCurrentUser('alice');
@@ -941,7 +941,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testNotFound_getMeetingDetails_returnsNotFoundEnvelope(): void {
 		$this->setAdminUser('admin');
@@ -962,7 +962,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testNotFound_startMeeting_returnsNotFoundEnvelope(): void {
 		$this->setAdminUser('admin');
@@ -983,7 +983,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testNotFound_addActionItem_returnsNotFoundEnvelope(): void {
 		$this->setAdminUser('admin');
@@ -1008,7 +1008,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-004
 	 */
 	public function testAdmin_canStartMeetingAsNonChair(): void {
 		$this->setAdminUser('admin');
@@ -1119,7 +1119,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-003
 	 */
 	public function testAddActionItem_titleTooShort_returnsInvalidArguments(): void {
 		$result = $this->provider->invokeTool(
@@ -1141,7 +1141,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testNullUuidIsValidSyntax(): void {
 		$this->setAdminUser('admin');
@@ -1163,7 +1163,7 @@ class DecidiqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
+	 * @spec openspec/changes/archive/2026-05-11-decidesk-mcp-tools/specs/mcp-tools/spec.md#REQ-DMCP-007
 	 */
 	public function testShortStringsAreInvalidUuids(): void {
 		$result1 = $this->provider->invokeTool(

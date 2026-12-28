@@ -114,7 +114,7 @@ export function ensureRelationType(type) {
  * @param {object} membership A Membership object
  * @return {boolean} True when the membership has no endDate or it lies ahead
  * @spec openspec/specs/admin-settings/spec.md
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
  */
 export function isActiveMembership(membership) {
 	return isActiveMembershipAt(membership, new Date())
@@ -127,7 +127,7 @@ export function isActiveMembership(membership) {
  * @param {object} membership A Membership object
  * @param {Date|number|string} now The moment to judge at
  * @return {boolean} True when the membership has not ended at `now`
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-005-ended-memberships-show-as-former-members-without-a-write
  */
 export function isActiveMembershipAt(membership, now) {
 	if (!membership?.endDate) return true

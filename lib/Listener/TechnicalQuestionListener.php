@@ -88,7 +88,7 @@ class TechnicalQuestionListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {
+		if ($this->isItemWrite(event: $event) === false) {
 			return;
 		}
 
@@ -99,10 +99,7 @@ class TechnicalQuestionListener implements IEventListener {
 				return;
 			}
 
-			$oldFields = [];
-			if ($event instanceof ObjectUpdatedEvent && $event->getOldObject() !== null) {
-				$oldFields = $this->typeFields(row: $this->extractRow(entity: $event->getOldObject()));
-			}
+			$oldFields = $this->previousTypeFields(event: $event);
 
 			$fields = $this->typeFields(row: $row);
 			$link = '/agenda-items/' . (string)$entity->getUuid();
@@ -118,6 +115,34 @@ class TechnicalQuestionListener implements IEventListener {
 			$this->logger->warning('Decidiq: technical question notice failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Whether the event is the creation or an update of an object.
+	 *
+	 * @param Event $event The event to check.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true ObjectCreatedEvent|ObjectUpdatedEvent $event
+	 */
+	private function isItemWrite(Event $event): bool {
+		return ($event instanceof ObjectCreatedEvent) || ($event instanceof ObjectUpdatedEvent);
+	}//end isItemWrite()
+
+	/**
+	 * The type field values the item had before an update, empty on a creation.
+	 *
+	 * @param Event $event The create or update event.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function previousTypeFields(Event $event): array {
+		if (($event instanceof ObjectUpdatedEvent) === false || $event->getOldObject() === null) {
+			return [];
+		}
+
+		return $this->typeFields(row: $this->extractRow(entity: $event->getOldObject()));
+	}//end previousTypeFields()
 
 	/**
 	 * Tell the official a question was assigned to them, once per assignment.

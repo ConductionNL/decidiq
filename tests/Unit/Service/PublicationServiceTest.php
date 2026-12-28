@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+ * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests publish/withdraw/rectify flow + catalog-retraction failure branch.
  *
- * @spec openspec/changes/publish-decisions-via-opencatalogi/specs/public-publication/spec.md
+ * @spec openspec/changes/archive/2026-06-15-publish-decisions-via-opencatalogi/specs/public-publication/spec.md
  */
 class PublicationServiceTest extends TestCase {
 

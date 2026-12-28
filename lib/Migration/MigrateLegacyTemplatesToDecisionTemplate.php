@@ -277,27 +277,36 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 		}
 
 		foreach ($existing as $entity) {
-			$object = $this->toArray(entity: $entity);
-			if ($object === null) {
-				continue;
+			$key = $this->migratedKey(entity: $entity);
+			if ($key !== null) {
+				$index[$key] = true;
 			}
-
-			$migratedFrom = ($object['migratedFrom'] ?? null);
-			if (is_array($migratedFrom) === false) {
-				continue;
-			}
-
-			$sourceSchema = (string)($migratedFrom['sourceSchema'] ?? '');
-			$sourceUuid = (string)($migratedFrom['sourceUuid'] ?? '');
-			if ($sourceSchema === '' || $sourceUuid === '') {
-				continue;
-			}
-
-			$index[$sourceSchema . '|' . $sourceUuid] = true;
 		}//end foreach
 
 		return $index;
 	}//end buildMigratedIndex()
+
+	/**
+	 * The index key of the legacy record a decision template was migrated from.
+	 *
+	 * @param mixed $entity A stored decision template.
+	 *
+	 * @return string|null The `sourceSchema|sourceUuid` key, or null when the template is no migration.
+	 */
+	private function migratedKey(mixed $entity): ?string {
+		$object = $this->toArray(entity: $entity);
+		if ($object === null || is_array(($object['migratedFrom'] ?? null)) === false) {
+			return null;
+		}
+
+		$sourceSchema = (string)($object['migratedFrom']['sourceSchema'] ?? '');
+		$sourceUuid   = (string)($object['migratedFrom']['sourceUuid'] ?? '');
+		if ($sourceSchema === '' || $sourceUuid === '') {
+			return null;
+		}
+
+		return $sourceSchema . '|' . $sourceUuid;
+	}//end migratedKey()
 
 	/**
 	 * Whether this legacy row is already represented in `decision-template`.

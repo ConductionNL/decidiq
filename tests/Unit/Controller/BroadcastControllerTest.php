@@ -53,7 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The broadcast routes: only the meeting's chair or secretary acts, and a
  * refused caller sends nothing to the streaming service.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
  */
 #[UsesClass(\OCA\Decidiq\Service\MeetingBroadcastService::class)]
 #[UsesClass(\OCA\Decidiq\Service\BroadcastWindows::class)]
@@ -207,7 +207,7 @@ final class BroadcastControllerTest extends TestCase {
 	 * A member who is neither chair nor secretary gets 403 on every route,
 	 * and nothing is sent to the streaming service or written.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @return void
 	 */
@@ -227,7 +227,7 @@ final class BroadcastControllerTest extends TestCase {
 	 * Without a session every route answers 401; a broadcast id that resolves
 	 * to no meeting is refused, not looked up further.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @return void
 	 */
@@ -245,7 +245,7 @@ final class BroadcastControllerTest extends TestCase {
 	 * The secretary runs a test, records its result and goes live; the
 	 * service's refusals come back with their status.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return void
 	 */
@@ -278,7 +278,7 @@ final class BroadcastControllerTest extends TestCase {
 	/**
 	 * A meeting that is not public answers 422 to the chair's start.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return void
 	 */
@@ -315,7 +315,7 @@ final class BroadcastControllerTest extends TestCase {
 	 * The secretary's subtitle requests reach the caption service, and its
 	 * refusals come back with their status and message.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 *
 	 * @return void
 	 */
@@ -340,7 +340,7 @@ final class BroadcastControllerTest extends TestCase {
 	/**
 	 * Every broadcast route is registered, so none is unreachable.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @return void
 	 */
