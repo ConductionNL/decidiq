@@ -1717,24 +1717,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ParticipationResponder.php">
-    <UnusedMethod>
-      <code><![CDATA[enveloped]]></code>
-      <code><![CDATA[requireStaff]]></code>
-      <code><![CDATA[respond]]></code>
-      <code><![CDATA[statusForException]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$staffGuard]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/ParticipationStaffGuard.php">
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/Pathway/MemberGroupChanges.php">
     <UnusedProperty>
       <code><![CDATA[$logger]]></code>
