@@ -225,6 +225,27 @@ describe('the dashboard in the simple structure', () => {
 		expect(new Set(ids).size).toBe(ids.length)
 	})
 
+	it('keeps the cards DcDashboard does not draw hidden, to be shown from Arrange page', () => {
+		const notOnTheBoard = [
+			'governance-health',
+			'incoming-documents',
+			'awaiting-ratification-kpi',
+			'onboarding-open',
+			'offboarding-open',
+			'member-pathways-by-status',
+			'confidentiality-in-force',
+			'confidentiality-awaiting-ratification',
+			'confidentiality-ratification-overdue',
+			'confidentiality-lifted-awaiting-publication',
+		]
+		const hidden = config.layout
+			.filter((item) => item.hidden === true)
+			.map((item) => item.widgetId)
+		expect(hidden.sort()).toEqual([...notOnTheBoard].sort())
+		// The cards stay in the layout, so a reader can show them again.
+		expect(config.layoutPanel).not.toBe(false)
+	})
+
 	it('opens with the greeting, the attention card and the four counters side by side', () => {
 		const top = [...config.layout].sort(
 			(a, b) => a.gridY - b.gridY || a.gridX - b.gridX,

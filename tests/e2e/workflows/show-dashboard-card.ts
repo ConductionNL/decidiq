@@ -23,7 +23,14 @@ export async function showDashboardCard(
 	page: Page,
 	widgetId: string,
 ): Promise<void> {
-	await page.getByTestId('cn-dashboard-page-layout-panel-button').click()
+	// The library draws a button, or an item of the page's actions menu.
+	const button = page.getByTestId('cn-dashboard-page-layout-panel-button')
+	if ((await button.count()) > 0) {
+		await button.click()
+	} else {
+		await page.getByRole('button', { name: 'Actions' }).first().click()
+		await page.getByTestId('cn-dashboard-page-layout-panel-item').click()
+	}
 	const panel = page.getByTestId('cn-dashboard-layout-panel')
 	await expect(panel).toBeVisible()
 	const check = panel.getByTestId(`cn-dashboard-layout-panel-check-${widgetId}`)
