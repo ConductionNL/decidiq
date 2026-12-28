@@ -26,6 +26,7 @@ use OCA\Decidiq\Tests\Unit\Support\FakeSlugResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -497,5 +498,79 @@ class VotingBehaviourControllerTest extends TestCase {
 		$this->controller->getStats(participantId: 'p1', governanceBodyId: 'gb1');
 
 	}//end testGetStatsLetsANonNotFoundFailurePropagate()
+
+	/**
+	 * A member's own history answers the rows and their count as JSON.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetHistoryAnswersTheRowsOfTheMembersOwnHistory(): void {
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('user-1'));
+		$rows = [['round_date' => '2026-03-01', 'motion_title' => 'Budget', 'vote_value' => 'for']];
+		$this->behaviourService->expects($this->once())->method('getHistory')
+			->with(participantId: 'p1', governanceBodyId: 'gb1')
+			->willReturn($rows);
+
+		$result = $this->controller->getHistory(participantId: 'p1', governanceBodyId: 'gb1');
+
+		self::assertInstanceOf(JSONResponse::class, $result);
+		self::assertSame(['results' => $rows, 'total' => 1], $result->getData());
+
+	}//end testGetHistoryAnswersTheRowsOfTheMembersOwnHistory()
+
+	/**
+	 * Asking for `csv` answers a download whose text is the CSV of the rows.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetHistoryAsCsvAnswersADownload(): void {
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('user-1'));
+		$this->behaviourService->method('getHistory')->willReturn(
+			[['round_date' => '2026-03-01', 'motion_title' => 'Budget', 'motion_type' => 'standard', 'vote_value' => 'for', 'is_proxy' => false, 'delegator_name' => '']]
+		);
+
+		$result = $this->controller->getHistory(participantId: 'p1', governanceBodyId: 'gb1', format: 'csv');
+
+		self::assertInstanceOf(DataDisplayResponse::class, $result);
+		self::assertStringContainsString("round_date,motion_title,motion_type,vote_value,is_proxy,delegator_name\r\n2026-03-01,Budget,standard,for,false,\r\n", $result->render());
+
+	}//end testGetHistoryAsCsvAnswersADownload()
+
+	/**
+	 * Another member's history is refused for a user who is neither admin nor chair.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetHistoryIsForbiddenForAnotherMembersHistory(): void {
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('someone-else'));
+		$this->behaviourService->expects($this->never())->method('getHistory');
+
+		$result = $this->controller->getHistory(participantId: 'p2', governanceBodyId: 'gb1');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+
+	}//end testGetHistoryIsForbiddenForAnotherMembersHistory()
+
+	/**
+	 * The history needs the governance body, as the statistics do.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetHistoryWithoutAGovernanceBodyIsABadRequest(): void {
+		$this->objectService->method('find')->willReturn($this->makeParticipantEntity('user-1'));
+
+		$result = $this->controller->getHistory(participantId: 'p1');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+
+	}//end testGetHistoryWithoutAGovernanceBodyIsABadRequest()
 
 }//end class

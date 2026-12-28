@@ -340,6 +340,7 @@ $extra = [
 
         // Voting behaviour (stats) routes — @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
         ['name' => 'votingBehaviour#getStats', 'url' => '/api/voting-behaviour/{participantId}', 'verb' => 'GET'],
+        ['name' => 'votingBehaviour#getHistory', 'url' => '/api/voting-behaviour/{participantId}/history', 'verb' => 'GET'],
 
         // Projection public-state routes — @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
         ['name' => 'projection#publicState', 'url' => '/api/voting-rounds/{id}/public-state', 'verb' => 'GET'],

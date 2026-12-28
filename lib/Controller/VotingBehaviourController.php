@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Controller;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
+use OCA\Decidiq\Service\VotingHistoryRows;
 use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
@@ -33,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -142,6 +144,54 @@ class VotingBehaviourController extends Controller {
 
 		return $this->statsResponse(participantId: $participantId, governanceBodyId: $governanceBodyId);
 	}//end getStats()
+
+	/**
+	 * The votes a participant cast in the closed rounds of a governance body, as JSON or, with
+	 * `format=csv`, as a CSV download. Same access rule as getStats.
+	 *
+	 * @param string $participantId    The participant UUID
+	 * @param string $governanceBodyId The governance body UUID (query parameter)
+	 * @param string $format           `json` (default) or `csv`
+	 *
+	 * @return JSONResponse|DataDisplayResponse The rows, the CSV text, or a refusal.
+	 *
+	 * @spec openspec/specs/member-voting-behaviour-tracking/spec.md
+	 */
+	#[NoAdminRequired]
+	public function getHistory(string $participantId, string $governanceBodyId='', string $format='json'): JSONResponse|DataDisplayResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
+		}
+
+		$refusal = $this->accessRefusal(participantId: $participantId, uid: $user->getUID());
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		if ($governanceBodyId === '') {
+			return new JSONResponse(['message' => 'governanceBodyId required'], self::STATUS_BAD_REQUEST);
+		}
+
+		try {
+			$rows = $this->behaviourService->getHistory(participantId: $participantId, governanceBodyId: $governanceBodyId);
+		} catch (DoesNotExistException) {
+			return new JSONResponse(
+				['message' => $this->translate(text: 'Governance body or participant not found.')],
+				self::STATUS_NOT_FOUND
+			);
+		}
+
+		if ($format === 'csv') {
+			return new DataDisplayResponse(
+				VotingHistoryRows::toCsv(rows: $rows),
+				self::STATUS_OK,
+				['Content-Type' => 'text/csv; charset=utf-8', 'Content-Disposition' => 'attachment; filename="voting-history.csv"']
+			);
+		}
+
+		return new JSONResponse(['results' => $rows, 'total' => count($rows)]);
+	}//end getHistory()
 
 	/**
 	 * The refusal when the participant register is unavailable or the caller may not
