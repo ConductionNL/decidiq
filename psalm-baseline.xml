@@ -1344,16 +1344,6 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MinutesContextResolver.php">
-    <UnusedMethod>
-      <code><![CDATA[findObject]]></code>
-      <code><![CDATA[firstRelation]]></code>
-      <code><![CDATA[objectService]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/MinutesGenerationService.php">
     <UnusedMethod>
       <code><![CDATA[getObjectService]]></code>
