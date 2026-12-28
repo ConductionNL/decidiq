@@ -341,11 +341,7 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ApprovalRouteFlowCompiler.php">
-    <RedundantFunctionCall>
-      <code><![CDATA[array_values]]></code>
-    </RedundantFunctionCall>
-  </file>
+
   <file src="lib/Service/ApprovalRouteFlowStarter.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array{run: string, flow: string}]]></code>
@@ -1759,11 +1755,7 @@
       <code><![CDATA[$store]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/Pathway/PathwaySteps.php">
-    <RedundantFunctionCall>
-      <code><![CDATA[array_values]]></code>
-    </RedundantFunctionCall>
-  </file>
+
   <file src="lib/Service/Pathway/RosterMatcher.php">
     <UnusedMethod>
       <code><![CDATA[anyKey]]></code>
@@ -2083,13 +2075,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/RiskScoreEvaluator.php">
-    <FalsableReturnStatement>
-      <code><![CDATA[match (true) {
-			is_bool($value)   => json_encode($value),
-			is_scalar($value) => trim((string)$value),
-			default           => '',
-		}]]></code>
-    </FalsableReturnStatement>
     <InvalidOperand>
       <code><![CDATA[$min + 0]]></code>
       <code><![CDATA[$points + 0]]></code>
