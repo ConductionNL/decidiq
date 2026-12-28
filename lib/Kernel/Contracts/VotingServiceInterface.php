@@ -121,17 +121,6 @@ interface VotingServiceInterface {
 	public function getPublicState(string $votingRoundId): ?array;
 
 	/**
-	 * Show a round on the public projector page; false for an unknown or secret round.
-	 *
-	 * @param string $votingRoundId The voting round UUID
-	 *
-	 * @return bool Whether the round is now shown
-	 *
-	 * @spec openspec/specs/live-voting-projection/spec.md
-	 */
-	public function publishForProjection(string $votingRoundId): bool;
-
-	/**
 	 * Resolve the OpenRegister participant UUID for a given Nextcloud user ID.
 	 *
 	 * @param string $nextcloudUid The Nextcloud user login name (UID)

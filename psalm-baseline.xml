@@ -2498,6 +2498,9 @@
       <code><![CDATA[motionTitle]]></code>
       <code><![CDATA[preselectedOption]]></code>
     </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundRequest.php">
     <UnusedProperty>
@@ -2552,6 +2555,21 @@
     <UnusedProperty>
       <code><![CDATA[$preflight]]></code>
       <code><![CDATA[$votingGroups]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/VotingService.php">
+    <PossiblyUnusedReturnValue>
+      <code><![CDATA[array<string,mixed>]]></code>
+    </PossiblyUnusedReturnValue>
+    <UnusedMethod>
+      <code><![CDATA[closeRound]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$closer]]></code>
+      <code><![CDATA[$opener]]></code>
+      <code><![CDATA[$participants]]></code>
+      <code><![CDATA[$projection]]></code>
+      <code><![CDATA[$results]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/WatermarkCache.php">
