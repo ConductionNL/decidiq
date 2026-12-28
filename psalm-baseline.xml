@@ -1848,6 +1848,9 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/PlannedAgendaReportRenderer.php">
+    <RedundantCast>
+      <code><![CDATA[(string)$key]]></code>
+    </RedundantCast>
     <UnusedMethod>
       <code><![CDATA[comparePeriods]]></code>
       <code><![CDATA[describeFilter]]></code>

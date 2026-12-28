@@ -95,7 +95,7 @@ class PlannedAgendaReportRenderer {
 		}
 
 		foreach ($groups as $key => $group) {
-			$groups[$key]['rows'] = self::ordered(rows: $group['rows'], topicId: $key);
+			$groups[$key]['rows'] = self::ordered(rows: $group['rows'], topicId: (string)$key);
 		}
 
 		$groups = array_values($groups);
