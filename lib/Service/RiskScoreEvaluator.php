@@ -98,7 +98,7 @@ final class RiskScoreEvaluator {
 				continue;
 			}
 
-			$score  += $checked['points'];
+			$score   = self::add(left: $score, right: $checked['points']);
 			$basis[] = ['property' => $checked['property'], 'value' => self::asText(value: $value), 'points' => $checked['points']];
 		}
 
@@ -187,7 +187,7 @@ final class RiskScoreEvaluator {
 			throw new InvalidArgumentException('Risk band ' . ((int)$index + 1) . ' needs a name and a numeric minimum.');
 		}
 
-		return ['band' => $name, 'min' => ($min + 0)];
+		return ['band' => $name, 'min' => self::numberOf(value: $min)];
 	}//end validBand()
 
 	/**
@@ -250,7 +250,7 @@ final class RiskScoreEvaluator {
 			throw new InvalidArgumentException($label . ' needs a property, a known operator and numeric points.');
 		}
 
-		return ['property' => $property, 'operator' => $operator, 'points' => $points + 0];
+		return ['property' => $property, 'operator' => $operator, 'points' => self::numberOf(value: $points)];
 	}//end checkedHead()
 
 	/**
@@ -398,4 +398,49 @@ final class RiskScoreEvaluator {
 
 		return $expression[$key];
 	}//end listOf()
+
+	/**
+	 * Add two points values the way PHP adds numbers: two integers give an
+	 * integer, anything with a float gives a float.
+	 *
+	 * @param float|int $left  The running score.
+	 * @param float|int $right The points to add.
+	 *
+	 * @return float|int The sum.
+	 */
+	private static function add(float|int $left, float|int $right): float|int {
+		if (is_int($left) === true && is_int($right) === true) {
+			return $left + $right;
+		}
+
+		return (float)$left + (float)$right;
+	}//end add()
+
+	/**
+	 * A declared number as PHP reads it when adding zero: an integer string
+	 * within the integer range gives an integer, every other number a float.
+	 *
+	 * @param float|int|string $value A value that passed is_numeric().
+	 *
+	 * @return float|int The number.
+	 */
+	private static function numberOf(float|int|string $value): float|int {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$trimmed = trim($value);
+		if (preg_match('/^([+-]?)0*(\d+)$/', $trimmed, $parts) === 1) {
+			$canonical = $parts[2];
+			if ($parts[1] === '-' && $canonical !== '0') {
+				$canonical = '-'.$canonical;
+			}
+
+			if ((string)(int)$canonical === $canonical) {
+				return (int)$canonical;
+			}
+		}
+
+		return (float)$trimmed;
+	}//end numberOf()
 }//end class
