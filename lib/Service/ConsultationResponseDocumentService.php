@@ -275,7 +275,7 @@ class ConsultationResponseDocumentService {
 	 * Record the stored file as a DigitalDocument.
 	 *
 	 * @param array<string, mixed>                                      $traject The traject.
-	 * @param array{fileName: string, mime: string, fileId: int|null} $file    The stored file.
+	 * @param array{fileName: string, mime: string, fileId: int|null, ...} $file    The stored file.
 	 *
 	 * @return string The document record's uuid.
 	 */

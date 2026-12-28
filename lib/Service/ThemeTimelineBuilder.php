@@ -178,7 +178,7 @@ class ThemeTimelineBuilder {
 		return [
 			'date' => $this->dates->sortable(value: $date),
 			'kind' => $link['kind'],
-			'title' => self::firstString(object: $object, keys: $link['title']) ?? '',
+			'title' => (self::firstString(object: $object, keys: $link['title']) ?? ''),
 			'objectId' => $objectId,
 			'published' => ($publication !== null),
 			'publication' => $publication,

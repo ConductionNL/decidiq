@@ -1560,20 +1560,20 @@
       <code><![CDATA[isSettled]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/OpenVotingRoundGuard.php">
-    <UnusedMethod>
-      <code><![CDATA[isOpen]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedMethod>
       <code><![CDATA[openTaskRow]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/OpenVotingRoundGuard.php">
+    <UnusedMethod>
+      <code><![CDATA[isOpen]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/Ori/OriFeedService.php">
@@ -2080,6 +2080,11 @@
       <code><![CDATA[ownCategory]]></code>
     </UnusedMethod>
   </file>
+  <file src="lib/Service/RecusalGuard.php">
+    <UnusedMethod>
+      <code><![CDATA[isRecused]]></code>
+    </UnusedMethod>
+  </file>
   <file src="lib/Service/RegulatorExportRenderer.php">
     <UnusedMethod>
       <code><![CDATA[askDocudesk]]></code>
@@ -2424,6 +2429,11 @@
     <UnusedProperty>
       <code><![CDATA[$l10n]]></code>
       <code><![CDATA[$logger]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/VotingGroupResolver.php">
+    <UnusedProperty>
+      <code><![CDATA[$recusals]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingOpenRequestHandler.php">

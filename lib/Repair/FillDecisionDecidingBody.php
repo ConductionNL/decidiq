@@ -245,6 +245,6 @@ class FillDecisionDecidingBody implements IRepairStep {
 			return null;
 		}
 
-		return (new ObjectRef())->uuidOrNull(value: (((array)$meeting->getObject())['governanceBody'] ?? null));
+		return (new ObjectRef())->uuidOrNull(value: (($meeting->getObject())['governanceBody'] ?? null));
 	}//end bodyOf()
 }//end class

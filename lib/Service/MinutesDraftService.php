@@ -175,7 +175,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 		return $this->buildSections(
 			agendaItems: $agendaItems,
 			run: new MinutesDraftRun(
-				segments: $segments,
+				segments: array_values($segments),
 				outcomes: new MinutesOutcomes(votingRounds: $votingRounds, decisions: $decisions),
 				provenance: new DraftProvenance(providerId: $provenance['providerId'], generatedAt: $provenance['generatedAt']),
 				runner: fn (string $prompt): string => $this->runPrompt(prompt: $prompt)

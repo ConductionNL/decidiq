@@ -84,7 +84,7 @@ class ChecklistSaveListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
-			$this->check(event: $event, record: (array)($event->getObject()?->getObject() ?? []), stored: null);
+			$this->check(event: $event, record: (array)($event->getObject()->getObject() ?? []), stored: null);
 			return;
 		}
 

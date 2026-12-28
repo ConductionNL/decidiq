@@ -165,7 +165,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		return [
 			'body' => $body,
 			'moderationStatus' => $this->resolveModerationStatus(isAnonymous: $submitter['isAnonymous'], policy: $policy),
-			'submitterId' => $this->resolveSubmitterId(consultationId: $consultationId, ncUid: $submitter['ncUid'], isAnonymous: $submitter['isAnonymous'], clientSeed: $submitter['clientSeed']),
+			'submitterId' => $this->submitterIdOf(consultationId: $consultationId, submitter: $submitter),
 			'submittedAt' => date(DATE_ATOM),
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
@@ -547,6 +547,25 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
 	}//end rejectReaction()
+
+	/**
+	 * The submitter id recorded on a reaction, from the sender as reactionRecord() receives it.
+	 *
+	 * @param string                                                                 $consultationId The consultation UUID.
+	 * @param array{ncUid: string|null, isAnonymous: bool, clientSeed: string|null} $submitter      The sender.
+	 *
+	 * @return string|null The submitter id to persist.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function submitterIdOf(string $consultationId, array $submitter): ?string {
+		return $this->resolveSubmitterId(
+			consultationId: $consultationId,
+			ncUid: $submitter['ncUid'],
+			isAnonymous: $submitter['isAnonymous'],
+			clientSeed: $submitter['clientSeed']
+		);
+	}//end submitterIdOf()
 
 	/**
 	 * Resolve the submitter id recorded on a reaction.

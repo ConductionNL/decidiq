@@ -410,7 +410,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @return string
 	 */
 	private function clock(float $seconds): string {
-		$millis = (int)round(max(0.0, $seconds) * 1000);
+		$millis = (int)round(max(0.0, $seconds) * 1000.0);
 		return sprintf('%02d:%02d:%02d.%03d', intdiv($millis, 3600000), (intdiv($millis, 60000) % 60), (intdiv($millis, 1000) % 60), ($millis % 1000));
 	}//end clock()
 

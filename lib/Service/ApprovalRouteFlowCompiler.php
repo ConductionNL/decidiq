@@ -310,7 +310,7 @@ class ApprovalRouteFlowCompiler {
 	 */
 	private function compileSteps(ApprovalFlowOrder $order, array &$nodes): array {
 		$stepIds = [];
-		foreach (array_values($order->steps) as $offset => $step) {
+		foreach ($order->steps as $offset => $step) {
 			$slot      = ($offset + 1);
 			$stepIds[] = self::stepNode(order: $order->number, slot: $slot);
 			$nodes[]   = $this->committee->shaped(

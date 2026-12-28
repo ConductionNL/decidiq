@@ -176,7 +176,7 @@ class AccessibilityController extends Controller {
 			return null;
 		}
 
-		$object = (array)$found->getObject();
+		$object = $found->getObject();
 		$schema = $this->schemaResolver->schemaSlug(entity: $found, row: $object);
 		if (in_array($schema, PaperFolderOwner::SCHEMAS, true) === false) {
 			return null;
@@ -270,7 +270,7 @@ class AccessibilityController extends Controller {
 			return [];
 		}
 
-		return (array)$found->getObject();
+		return $found->getObject();
 	}//end meeting()
 
 	/**

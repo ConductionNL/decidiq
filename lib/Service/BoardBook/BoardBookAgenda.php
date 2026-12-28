@@ -243,7 +243,7 @@ class BoardBookAgenda {
 			// OpenRegister reads the register and schema from `filters` only;
 			// at the top level they were ignored and the read was not scoped.
 			$query = ['filters' => ['register' => self::REGISTER, 'schema' => $schema, 'meeting' => $meetingId], 'limit' => 500];
-			$found = (array)$this->objectService->findAll($query);
+			$found = $this->objectService->findAll($query);
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: board book lookup failed', ['schema' => $schema, 'meetingId' => $meetingId, 'exception' => $e->getMessage()]);
 			return [];
