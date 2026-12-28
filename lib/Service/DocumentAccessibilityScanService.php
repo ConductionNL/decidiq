@@ -166,7 +166,7 @@ class DocumentAccessibilityScanService {
 		if ($node !== null) {
 			$result = $this->evaluate(
 				fileName: (string)$node->getName(),
-				mimeType: (string)$node->getMimetype(),
+				mimeType: $node->getMimetype(),
 				size: (int)$node->getSize(),
 				content: static fn (): string => (string)$node->getContent()
 			);

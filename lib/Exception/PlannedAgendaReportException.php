@@ -54,6 +54,6 @@ class PlannedAgendaReportException extends RuntimeException {
 	 * @return int
 	 */
 	public function getStatus(): int {
-		return (int) $this->getCode();
+		return $this->getCode();
 	}//end getStatus()
 }//end class

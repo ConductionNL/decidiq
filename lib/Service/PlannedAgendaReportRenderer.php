@@ -95,6 +95,8 @@ class PlannedAgendaReportRenderer {
 		}
 
 		foreach ($groups as $key => $group) {
+			// PHP turns a numeric string key (a numeric row id) into an int, and strict_types refuses it for a string parameter.
+			/** @psalm-suppress RedundantCast */
 			$groups[$key]['rows'] = self::ordered(rows: $group['rows'], topicId: (string)$key);
 		}
 
