@@ -457,6 +457,8 @@ export default {
 
 .cn-decisions-tab__subtitle,
 .cn-decisions-tab__empty {
+	/* A theme sizes every paragraph through this token with !important. */
+	--nldesign-component-paragraph-font-size: 14px;
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.2;
@@ -606,7 +608,7 @@ export default {
 	border-radius: 10px;
 	/* The board's light success ground (DqCaseDecisions), the theme's
 	   green-light token as the success badge reads it. */
-	background: var(--nl-color-green-light);
+	background: var(--nl-color-green-light, var(--color-background-hover));
 	color: var(--nl-color-green-text, var(--color-success-text));
 	font-size: 13px;
 }

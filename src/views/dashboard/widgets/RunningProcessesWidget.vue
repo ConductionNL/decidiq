@@ -194,7 +194,7 @@ export default {
 	padding: 0 6px;
 	border-radius: 10px;
 	background: var(--color-primary-light);
-	color: var(--color-primary-text-dark);
+	color: var(--color-primary-element-light-text);
 	font-size: 0.8em;
 }
 

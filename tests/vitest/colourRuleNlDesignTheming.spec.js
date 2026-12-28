@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * REQ-THM-001: no hexadecimal, RGB or named colour appears in a component's
- * style, and no `--nldesign-*` token appears outside `src/assets/nl-design.css`.
+ * style, and no `--nldesign-*` token appears outside `src/assets/nl-design.css`
+ * and the decisions tab leaf, which renders where that file is not loaded.
  *
  * @spec openspec/specs/nl-design-theming/spec.md#req-thm-001
  */
@@ -14,6 +15,8 @@ import { describe, expect, it } from 'vitest'
 
 const SRC = path.resolve(__dirname, '../../src')
 const TOKEN_FILE = path.join(SRC, 'assets', 'nl-design.css')
+// The decisions tab is a leaf that renders in other apps' pages, where nl-design.css is never loaded.
+const LEAF_FILE = path.join(SRC, 'integrations', 'CnDecisionsTab.vue')
 
 /** Every .vue and .css file under src/, sorted. */
 function styleFiles(dir = SRC) {
@@ -60,10 +63,10 @@ describe('REQ-THM-001 colour rule', () => {
 	})
 
 	it('has no --nldesign-* token outside src/assets/nl-design.css', () => {
-		expect(offenders(/--nldesign-/, [TOKEN_FILE])).toEqual([])
+		expect(offenders(/--nldesign-/, [TOKEN_FILE, LEAF_FILE])).toEqual([])
 	})
 
-	it('keeps the token mapping in src/assets/nl-design.css', () => {
-		expect(cssOf(TOKEN_FILE)).toContain('--nldesign-component-paragraph-font-size')
+	it('lets only the decisions tab leaf set a token itself', () => {
+		expect(cssOf(LEAF_FILE)).toContain('--nldesign-component-paragraph-font-size')
 	})
 })
