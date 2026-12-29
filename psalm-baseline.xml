@@ -2228,32 +2228,6 @@
       <code><![CDATA[seatSides]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/TeamsMeetingService.php">
-    <TypeDoesNotContainType>
-      <code><![CDATA[$name === '']]></code>
-    </TypeDoesNotContainType>
-    <UnusedMethod>
-      <code><![CDATA[assertCanCarryTeams]]></code>
-      <code><![CDATA[author]]></code>
-      <code><![CDATA[call]]></code>
-      <code><![CDATA[dateOf]]></code>
-      <code><![CDATA[decode]]></code>
-      <code><![CDATA[externalIdOf]]></code>
-      <code><![CDATA[meeting]]></code>
-      <code><![CDATA[period]]></code>
-      <code><![CDATA[requestTeams]]></code>
-      <code><![CDATA[saveMeeting]]></code>
-      <code><![CDATA[teamsFrom]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$answers]]></code>
-      <code><![CDATA[$connection]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$time]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/TranscriptionQueue.php">
     <UnusedProperty>
       <code><![CDATA[$jobList]]></code>
