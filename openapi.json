@@ -618,6 +618,51 @@
                 }
             }
         },
+        "/agendas/{meetingId}/export": {
+            "get": {
+                "operationId": "agenda-export-csv",
+                "summary": "Export a meeting's agenda as CSV",
+                "description": "Export the agenda of a meeting, with the file names of its papers, as a CSV file offered as a download named agenda-{meetingId}.csv; nothing is stored. Only the meeting's chair or secretary, or an administrator, may export it. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "agenda"
+                ],
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the Meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The agenda as CSV.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/agendas/{meetingId}/hamerstukken": {
             "post": {
                 "operationId": "agenda-process-hamerstukken",
