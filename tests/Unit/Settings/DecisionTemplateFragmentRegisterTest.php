@@ -79,16 +79,37 @@ final class DecisionTemplateFragmentRegisterTest extends TestCase {
 	}//end testTheSupersededSchemasAreInactiveButKept()
 
 	/**
-	 * Without the fragment the base register leaves the old schemas untouched, so removing it restores them.
+	 * Without the fragment nothing else sets the inactive flag, so removing it restores the old schemas.
+	 *
+	 * The three schemas are defined by earlier fragments, not by the base register, so the
+	 * check reads the base register and every fragment but this one, requires each schema to
+	 * be defined there, and requires that none of them switches it off.
 	 *
 	 * @return void
 	 */
-	public function testTheBaseRegisterNeverSetsTheInactiveFlag(): void {
-		$base = json_decode((string)file_get_contents(dirname(__DIR__, 3).'/lib/Settings/decidesk_register.json'), true);
-		$this->assertIsArray(actual: $base);
-		foreach (['ProcessTemplate', 'VveDecisionTemplate', 'ModelreglementPreset'] as $key) {
-			$flag = ($base['components']['schemas'][$key]['x-openregister']['active'] ?? null);
-			$this->assertNotFalse(condition: $flag, message: $key.' must not be inactive in the base register, so a rollback reactivates it');
+	public function testNothingButTheFragmentSetsTheInactiveFlag(): void {
+		$root      = dirname(__DIR__, 3).'/lib/Settings';
+		$fragments = glob($root.'/register.d/*.json');
+		$this->assertIsArray(actual: $fragments);
+		$files = array_merge([$root.'/decidesk_register.json'], $fragments);
+		$flags = [];
+		foreach ($files as $file) {
+			if (basename($file) === '68-unified-decision-templates.json') {
+				continue;
+			}
+
+			$data = json_decode((string)file_get_contents($file), true);
+			$this->assertIsArray(actual: $data, message: basename($file).' must parse');
+			foreach (['ProcessTemplate', 'VveDecisionTemplate', 'ModelreglementPreset'] as $key) {
+				if (isset($data['components']['schemas'][$key]) === true) {
+					$flags[$key][basename($file)] = ($data['components']['schemas'][$key]['x-openregister']['active'] ?? null);
+				}
+			}
 		}
-	}//end testTheBaseRegisterNeverSetsTheInactiveFlag()
+
+		foreach (['ProcessTemplate', 'VveDecisionTemplate', 'ModelreglementPreset'] as $key) {
+			$this->assertArrayHasKey(key: $key, array: $flags, message: $key.' must be defined without the fragment, or a rollback has nothing to restore');
+			$this->assertNotContains(needle: false, haystack: $flags[$key], message: $key.' must not be inactive without the fragment');
+		}
+	}//end testNothingButTheFragmentSetsTheInactiveFlag()
 }//end class

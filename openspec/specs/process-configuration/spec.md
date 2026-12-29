@@ -295,7 +295,7 @@ requirement.
   `::resolvePolicyForBody()` behave identically to before this change
 
 #### Scenario: Rollback restores ProcessTemplate to active
-@e2e exclude a register-shape property with no browser flow; proven by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testTheBaseRegisterNeverSetsTheInactiveFlag (phpunit): the base register never sets the flag, so dropping the fragment leaves the schema active
+@e2e exclude a register-shape property with no browser flow; proven by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testNothingButTheFragmentSetsTheInactiveFlag (phpunit): no other fragment sets the flag, so dropping this one leaves the schema active
 
 - **GIVEN** the `68-unified-decision-templates.json` fragment is removed
   (rollback)
