@@ -22,3 +22,13 @@
 
 - Confirm the template configuration key the engine reads from an app register (see hermiq `literacy-report-on-engine` and pipelinq#5722 for shipped examples).
 - The parity fixture is a JSON fixture used by both the old helpers (vitest) and the template render (PHPUnit against the engine stubs, as hermiq's `EngineFiguresTest` does).
+
+## Built so far
+
+The template `meeting-kpis` is in `components.objects` of `lib/Settings/decidesk_register.json` (register 0.17.0), with a required `date` parameter `today` that the widget passes. Its first three sections:
+
+- `active-decisions`: Decision with `outcome` empty.
+- `upcoming-meetings`: Meeting with `scheduledDate >= today`.
+- `overdue-actions`: ActionItem with `dueDate < today` and `taskStatus` in `open`, `in-progress` or `overdue`. The schema's enum has no `cancelled`, so this matches the old "not completed or cancelled" for every stored value. **Deliberate difference:** an item with no `taskStatus` at all counted as open in the old helper, and the engine's `in` leaves it out. The parity test pins this.
+
+Still to come: `overdue-planned-agenda` (point 3), `pending-votes` (point 4), and `overdue-reviews`. "Reviewed more than 12 months ago, or declared more than 12 months ago when never reviewed, or neither date set, and not ended" is an OR across two fields. The engine's filters are AND, so it needs three sections added up through an expression section (`docs/Features/report-template-expressions.md` in OpenRegister), or one stored `lastReviewedAt`.
