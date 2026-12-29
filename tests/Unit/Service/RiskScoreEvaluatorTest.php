@@ -94,6 +94,38 @@ class RiskScoreEvaluatorTest extends TestCase {
 	}//end testStringPointsAreNumbersAndListedValuesAreText()
 
 	/**
+	 * Points read as PHP reads a number: whole points stay integers, so the
+	 * score of whole points is an integer, and one decimal point makes the
+	 * score a float. A band minimum written as a string counts the same way.
+	 *
+	 * @return void
+	 */
+	public function testWholePointsGiveAnIntegerScoreAndDecimalPointsAFloat(): void {
+		$evaluator = new RiskScoreEvaluator();
+		$whole     = [
+			'rules' => [
+				['property' => 'a', 'operator' => 'eq', 'value' => 'x', 'points' => ' 007 '],
+				['property' => 'b', 'operator' => 'eq', 'value' => 'x', 'points' => 3],
+			],
+			'bands' => [['band' => 'low', 'min' => '0'], ['band' => 'high', 'min' => '10']],
+		];
+		$result    = $evaluator->evaluate(expression: $whole, subject: ['a' => 'x', 'b' => 'x']);
+		self::assertSame(expected: 10, actual: $result['score']);
+		self::assertSame(expected: 7, actual: $result['basis'][0]['points']);
+		self::assertSame(expected: 'high', actual: $result['band']);
+
+		$decimal         = $whole;
+		$decimal['rules'][0]['points'] = '1.5';
+		$result          = $evaluator->evaluate(expression: $decimal, subject: ['a' => 'x', 'b' => 'x']);
+		self::assertSame(expected: 4.5, actual: $result['score']);
+		self::assertSame(expected: 'low', actual: $result['band']);
+
+		$exponent        = $whole;
+		$exponent['rules'][0]['points'] = '1e1';
+		self::assertSame(expected: 13.0, actual: $evaluator->evaluate(expression: $exponent, subject: ['a' => 'x', 'b' => 'x'])['score']);
+	}//end testWholePointsGiveAnIntegerScoreAndDecimalPointsAFloat()
+
+	/**
 	 * The band is the one with the highest minimum the score reaches, whatever
 	 * order the bands are declared in.
 	 *
