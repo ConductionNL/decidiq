@@ -91,7 +91,7 @@
     "@playwright/test": "^1.66.1",
     "@typescript-eslint/parser": "^8.75.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "@vue/compiler-sfc": "^3.5.45",
+    "@vue/compiler-sfc": "^3.5.48",
     "axe-core": "^4.14.1",
     "css-loader": "~7.1.5",
     "eslint": "^10.17.0",
