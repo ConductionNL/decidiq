@@ -234,10 +234,39 @@
 		{
 			"id": "ModerationQueue",
 			"route": "/moderation-queue",
-			"type": "custom",
+			"type": "index",
 			"title": "Moderation queue",
-			"_note": "Cross-consultation staff surface: mounts the shared ConsultationReactionsTab unscoped so one queue shows pending ConsultationReaction objects across ALL consultations, with the same approve/reject controls the per-consultation Reactions tab uses. A type:'index' page renders a read-oriented object table for one register+schema and cannot host that moderation interaction, so decomposition into a standard type was not feasible. Spec: openspec/changes/consultations-engagement-hub/specs/p3-citizen-participation/spec.md",
-			"component": "ModerationQueuePage"
+			"config": {
+				"pageTabs": [{"label": "Governance consultations", "route": "GovernanceConsultations", "countFrom": {"register": "decidiq", "schema": "governance-consultation"}}, {"label": "Works-council consultations", "route": "WorksCouncilConsultations", "countFrom": {"register": "decidiq", "schema": "consultation-request"}}, {"label": "Public consultations", "route": "Consultations", "countFrom": {"register": "decidiq", "schema": "public-consultation"}}, {"label": "Participatory budgets", "route": "BudgetRounds", "countFrom": {"register": "decidiq", "schema": "participatory-budget"}}, {"label": "Moderation", "route": "ModerationQueue", "countFrom": {"register": "decidiq", "schema": "consultation-reaction", "filter": {"moderationStatus": "pending"}}}],
+				"register": "decidiq",
+				"schema": "consultation-reaction",
+				"sortKey": "@self.created",
+				"sortOrder": "asc",
+				"defaultFilters": { "moderationStatus": "pending" },
+				"heldDefaultFilters": ["moderationStatus"],
+				"columns": [
+					"body",
+					"proposalTitle",
+					"submittedAt",
+					"moderationStatus"
+				],
+				"actions": [
+					{
+						"id": "approve",
+						"label": "Approve",
+						"icon": "Check",
+						"handler": "approveReaction",
+						"primary": true
+					},
+					{
+						"id": "reject",
+						"label": "Reject",
+						"icon": "Close",
+						"handler": "rejectReaction"
+					}
+				],
+				"documentationUrl": "https://decidiq.conduction.nl"
+			}
 		}
 	]
 }
