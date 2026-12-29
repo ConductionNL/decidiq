@@ -92,8 +92,9 @@ import { createConnectionHandlers } from './utils/connectionRegistry.js'
 import { createExportBundleHandlers } from './utils/exportBundle.js'
 import { createPlannedAgendaReportHandlers } from './utils/plannedAgendaReport.js'
 import {
-	createReactionModerationHandlers,
 	moderateReaction,
+	reactionModerationHandlers,
+	reactionModerationState,
 } from './utils/reactionModeration.js'
 
 /**
@@ -209,12 +210,8 @@ export default {
 			selectedIds: [],
 		})
 
-		// The moderation queue dialog's state; the row action handlers fill it.
-		const reactionModerationState = reactive({ kind: null, reaction: null })
-
 		return {
 			exportBundleState,
-			reactionModerationState,
 
 			/**
 			 * Cell-formatter registry passed to CnAppRoot's `formatters`
@@ -249,9 +246,6 @@ export default {
 
 				// Bulk actions resolve their handler name the same way.
 				...createExportBundleHandlers(exportBundleState),
-
-				// The moderation queue's Approve and Reject row actions.
-				...createReactionModerationHandlers(reactionModerationState),
 
 				// The long-term agenda's Download report (REQ-LTAT-004).
 				...createPlannedAgendaReportHandlers({
@@ -291,6 +285,16 @@ export default {
 
 	computed: {
 		/**
+		 * The moderation dialog state the row action handlers fill.
+		 *
+		 * @return {object} `kind` and `reaction`.
+		 * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
+		 */
+		reactionModerationState() {
+			return reactionModerationState
+		},
+
+		/**
 		 * Active organisatie_modus from the settings store.
 		 * Defaults to DEFAULT_MODE ('gov') when not yet configured.
 		 *
@@ -312,6 +316,16 @@ export default {
 	},
 
 	/** @spec openspec/specs/user-settings/spec.md */
+	/**
+	 * Register the moderation queue's row action handlers beside the others.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
+	 */
+	created() {
+		Object.assign(this.headerActionHandlers, reactionModerationHandlers)
+	},
+
 	mounted() {
 		window.addEventListener('hashchange', this.openUserSettingsFromHash)
 		this.openUserSettingsFromHash()
@@ -335,9 +349,11 @@ export default {
 		async moderateReaction(kind, text) {
 			const reaction = this.reactionModerationState.reaction
 			this.reactionModerationState.kind = null
-			const ok = await moderateReaction(kind, reaction, text, {
-				approve: approveReaction,
-				reject: rejectReaction,
+			const ok = await moderateReaction({
+				kind,
+				id: reaction.id,
+				text,
+				api: { approve: approveReaction, reject: rejectReaction },
 			})
 			if (ok) {
 				window.location.reload()

@@ -82,7 +82,12 @@ describe('reaction moderation handlers', () => {
 describe('moderateReaction', () => {
 	it('sends the reason to the reject call and reports success', async () => {
 		const api = { approve: vi.fn(), reject: vi.fn().mockResolvedValue({}) }
-		const ok = await moderateReaction('reject', { id: 'r1' }, 'Off-topic', api)
+		const ok = await moderateReaction({
+			kind: 'reject',
+			id: 'r1',
+			text: 'Off-topic',
+			api,
+		})
 		expect(ok).toBe(true)
 		expect(api.reject).toHaveBeenCalledWith('r1', 'Off-topic')
 		expect(api.approve).not.toHaveBeenCalled()
@@ -94,7 +99,12 @@ describe('moderateReaction', () => {
 			approve: vi.fn().mockRejectedValue(new Error('no')),
 			reject: vi.fn(),
 		}
-		const ok = await moderateReaction('approve', { id: 'r2' }, '', api)
+		const ok = await moderateReaction({
+			kind: 'approve',
+			id: 'r2',
+			text: '',
+			api,
+		})
 		expect(ok).toBe(false)
 		expect(showError).toHaveBeenCalledWith('Could not approve the reaction')
 	})

@@ -3,6 +3,7 @@
 
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
+import { reactive } from 'vue'
 
 /**
  * Approve and reject row actions of the moderation queue (index page over
@@ -12,11 +13,15 @@ import { translate as t } from '@nextcloud/l10n'
  * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
  */
 
+/** The dialog state the row actions fill and App.vue renders from: `kind` and `reaction`. */
+export const reactionModerationState = reactive({ kind: null, reaction: null })
+
 /**
  * The row action handlers, keyed by the name the manifest gives them.
  *
- * @param {object} state The reactive dialog state App.vue renders from: `kind` (`approve`, `reject` or null) and `reaction`.
+ * @param {object} state The reactive dialog state: `kind` (`approve`, `reject` or null) and `reaction`.
  * @return {object} `approveReaction` and `rejectReaction`.
+ * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
  */
 export function createReactionModerationHandlers(state) {
 	/**
@@ -39,18 +44,18 @@ export function createReactionModerationHandlers(state) {
 	}
 }
 
+export const reactionModerationHandlers = createReactionModerationHandlers(
+	reactionModerationState,
+)
+
 /**
- * Send the moderation to its endpoint and tell the user how it went.
+ * The messages shown after an approval or a rejection: done, then failed.
  *
- * @param {string} kind `approve` or `reject`.
- * @param {object} reaction The reaction the dialog was opened for.
- * @param {string} text The approval note or the rejection reason.
- * @param {object} api The `approve` and `reject` calls.
- * @return {Promise<boolean>} Whether it was saved.
+ * @return {object} Messages by kind.
  * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
  */
-export async function moderateReaction(kind, reaction, text, api) {
-	const messages = {
+function messagesByKind() {
+	return {
 		approve: [
 			t('decidiq', 'Reaction approved'),
 			t('decidiq', 'Could not approve the reaction'),
@@ -59,13 +64,28 @@ export async function moderateReaction(kind, reaction, text, api) {
 			t('decidiq', 'Reaction rejected'),
 			t('decidiq', 'Could not reject the reaction'),
 		],
-	}[kind]
+	}
+}
+
+/**
+ * Send the moderation to its endpoint and tell the user how it went.
+ *
+ * @param {object} moderation What to send.
+ * @param {string} moderation.kind `approve` or `reject`.
+ * @param {string} moderation.id The reaction id.
+ * @param {string} moderation.text The approval note or the rejection reason.
+ * @param {object} moderation.api The `approve` and `reject` calls.
+ * @return {Promise<boolean>} Whether it was saved.
+ * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
+ */
+export async function moderateReaction({ kind, id, text, api }) {
+	const [done, failed] = messagesByKind()[kind]
 	try {
-		await api[kind](reaction.id, text)
-		showSuccess(messages[0])
+		await api[kind](id, text)
+		showSuccess(done)
 		return true
 	} catch {
-		showError(messages[1])
+		showError(failed)
 		return false
 	}
 }
