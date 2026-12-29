@@ -63,6 +63,7 @@ function rows(page: Page): Locator {
 	return page.locator('tbody tr')
 }
 
+// @e2e governance-body-crud::user-views-governance-body-list
 test('the list shows the seeded bodies with name, type and domain', async ({
 	page,
 }) => {
@@ -84,6 +85,7 @@ test('the list shows the seeded bodies with name, type and domain', async ({
 	)
 })
 
+// @e2e governance-body-crud::user-filters-by-body-type
 test('the Committees lens keeps only the advisory bodies', async ({ page }) => {
 	await openBodies(page)
 	await expect(rows(page)).toHaveCount(2, { timeout: 60_000 })
@@ -97,6 +99,9 @@ test('the Committees lens keeps only the advisory bodies', async ({ page }) => {
 	await expect(page.getByText(`${tag} Gemeenteraad`)).toHaveCount(0)
 })
 
+// @e2e governance-body-crud::user-opens-create-dialog
+// @e2e governance-body-crud::validation-prevents-save-without-required-fields
+// @e2e governance-body-crud::governance-body-is-saved-successfully
 test('the create dialog refuses a save until the required fields are filled', async ({
 	page,
 }) => {
