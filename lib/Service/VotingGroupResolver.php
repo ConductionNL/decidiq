@@ -96,14 +96,38 @@ class VotingGroupResolver {
 			return $split;
 		}
 
-		$round   = ['relations' => [['schema' => $subject['type'], 'id' => $subject['id']]]];
-		$recused = $this->recusals->recusedAmong(round: $round, participantIds: $eligible);
+		$recused = $this->recusedOf(subject: $subject, participantIds: $eligible);
 
 		return [
 			'eligible' => array_values(array_diff($eligible, $recused)),
 			'excluded' => array_merge($split['excluded'], $recused),
 		];
 	}//end withoutRecused()
+
+	/**
+	 * The participants among `$participantIds` that are recused on the round's matter (REQ-COIR-002).
+	 *
+	 * Empty without a guard or without participants. A declaration read that fails raises, so the
+	 * round does not open.
+	 *
+	 * @param array{type: string, id: string} $subject        The voted motion or amendment
+	 * @param array<int, string>              $participantIds The Participant ids to check
+	 *
+	 * @return array<int, string> The recused ones, in the order given
+	 *
+	 * @throws \RuntimeException When the declarations cannot be read.
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function recusedOf(array $subject, array $participantIds): array {
+		if ($this->recusals === null || $participantIds === []) {
+			return [];
+		}
+
+		$round = ['relations' => [['schema' => $subject['type'], 'id' => $subject['id']]]];
+
+		return $this->recusals->recusedAmong(round: $round, participantIds: array_values($participantIds));
+	}//end recusedOf()
 
 	/**
 	 * The participants of a meeting a voting group stands for, and the members it left out.

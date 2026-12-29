@@ -1236,10 +1236,11 @@
   </file>
   <file src="lib/Service/MeetingRuleSource.php">
     <UnusedMethod>
+      <code><![CDATA[currentMembers]]></code>
       <code><![CDATA[findBody]]></code>
+      <code><![CDATA[idOf]]></code>
       <code><![CDATA[loadBody]]></code>
       <code><![CDATA[meetingTypeOf]]></code>
-      <code><![CDATA[memberCount]]></code>
       <code><![CDATA[thresholdOf]]></code>
       <code><![CDATA[typeIdOf]]></code>
     </UnusedMethod>
