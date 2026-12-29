@@ -32,14 +32,17 @@ use OCA\Decidiq\Service\ApprovalFlowGateway;
 use OCA\Decidiq\Service\ApprovalRouteCommandService;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCA\Decidiq\Service\ApprovalRouteService;
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Re-sending a template without a subject updates the template only.
  */
 #[CoversClass(ApprovalRouteCommandService::class)]
+#[UsesClass(ObjectRef::class)]
 class ApprovalRouteTemplateEditInFlightTest extends TestCase {
 
 	/**

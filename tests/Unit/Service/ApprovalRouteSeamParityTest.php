@@ -37,14 +37,17 @@ use OCA\Decidiq\Event\ApprovalActionRequestedEvent;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Listener\ApprovalActionRequestedListener;
 use OCA\Decidiq\Service\ApprovalFlowGateway;
+use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteCommandService;
 use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\MandateDirectory;
 use OCA\Decidiq\Service\RegisterObjectStore;
+use OCA\Decidiq\Service\RouteActionRules;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,6 +58,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ApprovalActionRequestedListener::class)]
 #[CoversClass(ApprovalRouteController::class)]
 #[CoversClass(ApprovalRouteCommandService::class)]
+#[UsesClass(ApprovalFlowSubject::class)]
+#[UsesClass(RouteActionRules::class)]
+#[UsesClass(ApprovalActionRequestedEvent::class)]
 class ApprovalRouteSeamParityTest extends TestCase {
 
 	/**

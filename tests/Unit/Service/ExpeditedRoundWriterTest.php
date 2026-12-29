@@ -27,14 +27,19 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTime;
 use JsonSerializable;
 use OCA\Decidiq\Service\ExpeditedRoundWriter;
+use OCA\Decidiq\Service\RatificationRows;
+use OCA\Decidiq\Service\UrgentRatificationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The round opens now, closes after the given hours, and the stage switches to a vote on it.
  */
 #[CoversClass(ExpeditedRoundWriter::class)]
+#[UsesClass(RatificationRows::class)]
+#[UsesClass(UrgentRatificationService::class)]
 class ExpeditedRoundWriterTest extends TestCase {
 
 	/**
