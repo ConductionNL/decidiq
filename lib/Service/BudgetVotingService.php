@@ -292,6 +292,22 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			throw new RuntimeException($this->translate(text: 'Only validated proposals can be voted on'));
 		}
 
+		$this->assertVotingWindowOpen(objectService: $objectService, proposal: $proposal);
+
+		return $this->advisoryVoteService->applyAdvisoryTally(proposalId: $proposalId, voterId: $voterId, value: $value);
+	}//end castAdvisoryVote()
+
+	/**
+	 * Refuse a vote unless the proposal's budget round can be found and accepts votes.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $proposal      The budget proposal.
+	 *
+	 * @return void
+	 *
+	 * @throws ParticipationWindowClosedException When the round cannot be established or is not in its voting window.
+	 */
+	private function assertVotingWindowOpen(object $objectService, array $proposal): void {
 		// The voting-window guard FAILS CLOSED. Both of these used to be silent
 		// `if (... !== null)` skips, which made the window guard conditional on
 		// the very data an attacker would be probing: a proposal whose round
@@ -314,9 +330,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		if ($this->lifecycleService->budgetAcceptsVotes(round: $round) === false) {
 			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
 		}
-
-		return $this->advisoryVoteService->applyAdvisoryTally(proposalId: $proposalId, voterId: $voterId, value: $value);
-	}//end castAdvisoryVote()
+	}//end assertVotingWindowOpen()
 
 	/**
 	 * Compute the greedy allocation result for a closed budget round.

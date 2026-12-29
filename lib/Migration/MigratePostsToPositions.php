@@ -223,30 +223,17 @@ class MigratePostsToPositions extends SystemRepairStep {
 		$written  = 0;
 
 		foreach ($this->readRows(objectService: $objectService, schema: 'membership', limit: self::LIMIT) as $membership) {
-			$postId = $this->postIdentifier(
+			$planned = $this->plannedHold(
 				objectService: $objectService,
-				posts: $posts,
-				reference: (string)($membership['post'] ?? '')
-			);
-			$membershipId = $this->identifierOf(object: $membership);
-			$position     = ($positions[$postId] ?? '');
-			if ($membershipId === '' || $position === '' || isset($existing[$membershipId . '|' . $position]) === true) {
-				continue;
-			}
-
-			$hold = self::holdPayload(
 				membership: $membership,
-				membershipId: $membershipId,
-				post: ($posts[$postId] ?? []),
-				position: $position,
-				body: $this->resolveBody(objectService: $objectService, reference: (string)($membership['governanceBody'] ?? ''))
+				lookups: ['posts' => $posts, 'positions' => $positions, 'existing' => $existing]
 			);
-			if ($hold === null) {
+			if ($planned === null) {
 				continue;
 			}
 
-			if ($this->save(objectService: $objectService, output: $output, write: ['schema' => 'position-hold', 'payload' => $hold]) !== '') {
-				$existing[$membershipId . '|' . $position] = true;
+			if ($this->save(objectService: $objectService, output: $output, write: ['schema' => 'position-hold', 'payload' => $planned['payload']]) !== '') {
+				$existing[$planned['key']] = true;
 				$written++;
 			}
 		}//end foreach
@@ -254,6 +241,41 @@ class MigratePostsToPositions extends SystemRepairStep {
 		return $written;
 
 	}//end copyHolds()
+
+	/**
+	 * The position hold a membership still needs, with the key that marks it as written.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $membership    The membership row.
+	 * @param array<string, mixed> $lookups       The `posts` by id, the `positions` by post id and the `existing` hold keys.
+	 *
+	 * @return array{key: string, payload: array<string, mixed>}|null Null when the membership needs no hold.
+	 */
+	private function plannedHold(object $objectService, array $membership, array $lookups): ?array {
+		$postId = $this->postIdentifier(
+			objectService: $objectService,
+			posts: $lookups['posts'],
+			reference: (string)($membership['post'] ?? '')
+		);
+		$membershipId = $this->identifierOf(object: $membership);
+		$position     = ($lookups['positions'][$postId] ?? '');
+		if ($membershipId === '' || $position === '' || isset($lookups['existing'][$membershipId . '|' . $position]) === true) {
+			return null;
+		}
+
+		$hold = self::holdPayload(
+			membership: $membership,
+			membershipId: $membershipId,
+			post: ($lookups['posts'][$postId] ?? []),
+			position: $position,
+			body: $this->resolveBody(objectService: $objectService, reference: (string)($membership['governanceBody'] ?? ''))
+		);
+		if ($hold === null) {
+			return null;
+		}
+
+		return ['key' => $membershipId . '|' . $position, 'payload' => $hold];
+	}//end plannedHold()
 
 	/**
 	 * The identifier of the post a stored reference names.

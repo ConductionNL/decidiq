@@ -303,7 +303,10 @@ class SeedProfileServiceTest extends TestCase {
 		//     and is what it does today.
 		// Either way, whatever the script names must exist in the controller.
 		$script     = (string)file_get_contents(dirname(__DIR__, 3) . '/tests/e2e/ci-seed.sh');
-		$controller = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupController.php');
+		// The controller names its config key through SetupStatusReport::PROFILE_KEY,
+		// so the key is read from the controller together with that report.
+		$controller = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupController.php')
+			. (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupStatusReport.php');
 
 		$this->assertMatchesRegularExpression(
 			'#api/setup/(action/|config)#',

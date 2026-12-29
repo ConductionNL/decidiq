@@ -342,6 +342,7 @@
         "Exception dates": "Dates d'exception",
         "Expired": "Expiré",
         "Export": "Exporter",
+        "Export (CSV)": "Exporter (CSV)",
         "Export agenda": "Exporter l'ordre du jour",
         "Extend 10 min": "Prolonger de 10 min",
         "Extend 10 minutes": "Prolonger de 10 minutes",
@@ -5533,7 +5534,19 @@
         "Eligible voters": "Votants habilités",
         "Members who could vote when the round opened.": "Membres qui pouvaient voter à l'ouverture du tour.",
         "A proxy you held to vote for another member was revoked": "La procuration que vous déteniez pour voter au nom d'un autre membre a été révoquée",
-        "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point."
+        "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La motion « %1$s » a été transmise à %2$s",
+        "Motion {object} was forwarded to %1$s": "La motion {object} a été transmise à %1$s",
+        "Who may forward a motion": "Qui peut transmettre une motion",
+        "Comes from": "Provient de",
+        "Forwarded to": "Transmise à",
+        "This motion has not been forwarded.": "Cette motion n'a pas été transmise.",
+        "Forward motion": "Transmettre la motion",
+        "Receiving body": "Organe destinataire",
+        "Reason for forwarding": "Motif de la transmission",
+        "Forward": "Transmettre",
+        "The motion could not be forwarded.": "La motion n'a pas pu être transmise.",
+        "Forwarding": "Transmission"
     },
     "plurals": null
 }

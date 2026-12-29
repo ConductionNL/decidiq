@@ -455,43 +455,72 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	#[Override]
 	public function listExports(string $boardId): array {
 		if ($boardId === '') {
-			return [
-				'success' => false,
-				'exports' => [],
-				'count' => 0,
-			];
+			return $this->emptyListing();
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$rows = $objectService->findAll(
-				[
-					'register' => 'decidiq',
-					'schema' => self::SCHEMA,
-					'filters' => ['boardIntegration' => $boardId],
-					'limit' => 500,
-				]
-			);
+			$rows = $this->exportRows(boardId: $boardId);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService::listExports failed',
-				['exception' => $e->getMessage()]
-			);
-			return [
-				'success' => false,
-				'exports' => [],
-				'count' => 0,
-			];
+			$this->logger->error('Decidiq: RegulatorExportService::listExports failed', ['exception' => $e->getMessage()]);
+			return $this->emptyListing();
 		}//end try
 
-		$out = $this->normalize(rows: $rows);
-		return [
-			'success' => true,
-			'exports' => $out,
-			'count' => count($out),
-		];
+		return $this->listingOf(exports: $this->normalize(rows: $rows));
 
 	}//end listExports()
+
+	/**
+	 * The listing answered for the exports found.
+	 *
+	 * @param array<int, mixed> $exports The normalised export rows
+	 *
+	 * @return array{success: bool, exports: array<int, mixed>, count: int}
+	 */
+	private function listingOf(array $exports): array {
+		return [
+			'success' => true,
+			'exports' => $exports,
+			'count' => count($exports),
+		];
+	}//end listingOf()
+
+	/**
+	 * The listing answered when there is nothing to list or the lookup failed.
+	 *
+	 * @return array{success: bool, exports: array<int, mixed>, count: int}
+	 */
+	private function emptyListing(): array {
+		return [
+			'success' => false,
+			'exports' => [],
+			'count' => 0,
+		];
+	}//end emptyListing()
+
+	/**
+	 * The stored export records of a board, at most 500.
+	 *
+	 * @param string $boardId The board integration UUID
+	 *
+	 * @return mixed The rows as OpenRegister answers them
+	 *
+	 * @throws RuntimeException When OpenRegister is not available.
+	 */
+	private function exportRows(string $boardId): mixed {
+		$objectService = $this->resolveObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available.');
+		}
+
+		return $objectService->findAll(
+			[
+				'register' => 'decidiq',
+				'schema' => self::SCHEMA,
+				'filters' => ['boardIntegration' => $boardId],
+				'limit' => 500,
+			]
+		);
+	}//end exportRows()
 
 	/**
 	 * Collect raw rows for a scope.

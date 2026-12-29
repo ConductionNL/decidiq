@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Изключения по дати",
         "Expired": "Изтекло",
         "Export": "Експортиране",
+        "Export (CSV)": "Експортиране (CSV)",
         "Export agenda": "Експортиране на дневния ред",
         "Extend 10 min": "Удължаване с 10 мин",
         "Extend 10 minutes": "Удължаване с 10 минути",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Членове с право на глас",
         "Members who could vote when the round opened.": "Членове, които можеха да гласуват при отварянето на гласуването.",
         "A proxy you held to vote for another member was revoked": "Пълномощното, което имахте да гласувате за друг член, е оттеглено",
-        "There is already an open voting round for this item.": "За този въпрос вече има открит кръг на гласуване."
+        "There is already an open voting round for this item.": "За този въпрос вече има открит кръг на гласуване.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Предложението „%1$s“ е препратено към %2$s",
+        "Motion {object} was forwarded to %1$s": "Предложението {object} е препратено към %1$s",
+        "Who may forward a motion": "Кой може да препраща предложение",
+        "Comes from": "Произхожда от",
+        "Forwarded to": "Препратено към",
+        "This motion has not been forwarded.": "Това предложение не е препратено.",
+        "Forward motion": "Препращане на предложението",
+        "Receiving body": "Получаващ орган",
+        "Reason for forwarding": "Причина за препращане",
+        "Forward": "Препрати",
+        "The motion could not be forwarded.": "Предложението не можа да бъде препратено.",
+        "Forwarding": "Препращане"
     },
     "nplurals=2; plural=(n != 1);"
 )

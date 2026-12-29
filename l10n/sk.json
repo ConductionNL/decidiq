@@ -285,6 +285,7 @@
         "Response date": "Dátum odpovede",
         "Consent": "Súhlas",
         "unanimous": "jednomyseľne",
+        "positions": "funkcií",
         "Term end date": "Dátum konca obdobia",
         "Period": "Obdobie",
         "No terms end in this period.": "V tomto období sa neskončí žiadne funkčné obdobie.",
@@ -699,7 +700,9 @@
         "Technical question": "Technická otázka",
         "Video call: %s": "Videohovor: %s",
         "A proxy you held to vote for another member was revoked": "Splnomocnenie hlasovať za iného člena, ktoré ste mali, bolo odvolané",
-        "There is already an open voting round for this item.": "Pre tento bod už prebieha otvorené hlasovanie."
+        "There is already an open voting round for this item.": "Pre tento bod už prebieha otvorené hlasovanie.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Návrh „%1$s“ bol postúpený orgánu %2$s",
+        "Motion {object} was forwarded to %1$s": "Návrh {object} bol postúpený orgánu %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

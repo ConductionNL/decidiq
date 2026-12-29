@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Datumi iznimaka",
         "Expired": "Isteklo",
         "Export": "Izvezi",
+        "Export (CSV)": "Izvezi (CSV)",
         "Export agenda": "Izvezi dnevni red",
         "Extend 10 min": "Produži za 10 min",
         "Extend 10 minutes": "Produži za 10 minuta",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Članovi s pravom glasa",
         "Members who could vote when the round opened.": "Članovi koji su mogli glasati kada je krug otvoren.",
         "A proxy you held to vote for another member was revoked": "Punomoć koju ste imali za glasovanje umjesto drugog člana je povučena",
-        "There is already an open voting round for this item.": "Za ovu točku već postoji otvoren krug glasovanja."
+        "There is already an open voting round for this item.": "Za ovu točku već postoji otvoren krug glasovanja.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Prijedlog \"%1$s\" proslijeđen je tijelu %2$s",
+        "Motion {object} was forwarded to %1$s": "Prijedlog {object} proslijeđen je tijelu %1$s",
+        "Who may forward a motion": "Tko smije proslijediti prijedlog",
+        "Comes from": "Potječe iz",
+        "Forwarded to": "Proslijeđeno",
+        "This motion has not been forwarded.": "Ovaj prijedlog nije proslijeđen.",
+        "Forward motion": "Proslijedi prijedlog",
+        "Receiving body": "Tijelo primatelj",
+        "Reason for forwarding": "Razlog prosljeđivanja",
+        "Forward": "Proslijedi",
+        "The motion could not be forwarded.": "Prijedlog nije bilo moguće proslijediti.",
+        "Forwarding": "Prosljeđivanje"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

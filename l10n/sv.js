@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Kostnadsersättning",
         "Expired": "Utgången",
         "Export": "Exportera",
+        "Export (CSV)": "Exportera (CSV)",
         "Export agenda": "Exportera dagordning",
         "Export all data": "Exportera alla data",
         "Accessibility": "Tillgänglighet",
@@ -5462,7 +5463,19 @@ OC.L10N.register(
         "Eligible voters": "Röstberättigade",
         "Members who could vote when the round opened.": "Medlemmar som kunde rösta när omgången öppnades.",
         "A proxy you held to vote for another member was revoked": "En fullmakt du hade att rösta för en annan medlem har återkallats",
-        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten."
+        "There is already an open voting round for this item.": "Det finns redan en öppen omröstningsomgång för den här punkten.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Motionen \"%1$s\" vidarebefordrades till %2$s",
+        "Motion {object} was forwarded to %1$s": "Motionen {object} vidarebefordrades till %1$s",
+        "Who may forward a motion": "Vem får vidarebefordra en motion",
+        "Comes from": "Kommer från",
+        "Forwarded to": "Vidarebefordrad till",
+        "This motion has not been forwarded.": "Den här motionen har inte vidarebefordrats.",
+        "Forward motion": "Vidarebefordra motion",
+        "Receiving body": "Mottagande organ",
+        "Reason for forwarding": "Skäl för vidarebefordran",
+        "Forward": "Vidarebefordra",
+        "The motion could not be forwarded.": "Motionen kunde inte vidarebefordras.",
+        "Forwarding": "Vidarebefordran"
     },
     "nplurals=2; plural=(n != 1);"
 )

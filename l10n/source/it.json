@@ -342,6 +342,7 @@
         "Exception dates": "Date di eccezione",
         "Expired": "Scaduto",
         "Export": "Esporta",
+        "Export (CSV)": "Esporta (CSV)",
         "Export agenda": "Esporta ordine del giorno",
         "Extend 10 min": "Estendi 10 min",
         "Extend 10 minutes": "Estendi 10 minuti",
@@ -5533,7 +5534,19 @@
         "Eligible voters": "Aventi diritto al voto",
         "Members who could vote when the round opened.": "Membri che potevano votare all'apertura del turno.",
         "A proxy you held to vote for another member was revoked": "La delega che avevi per votare per un altro membro è stata revocata",
-        "There is already an open voting round for this item.": "C'è già una votazione aperta per questo punto."
+        "There is already an open voting round for this item.": "C'è già una votazione aperta per questo punto.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La mozione \"%1$s\" è stata inoltrata a %2$s",
+        "Motion {object} was forwarded to %1$s": "La mozione {object} è stata inoltrata a %1$s",
+        "Who may forward a motion": "Chi può inoltrare una mozione",
+        "Comes from": "Proviene da",
+        "Forwarded to": "Inoltrata a",
+        "This motion has not been forwarded.": "Questa mozione non è stata inoltrata.",
+        "Forward motion": "Inoltra mozione",
+        "Receiving body": "Organo ricevente",
+        "Reason for forwarding": "Motivo dell'inoltro",
+        "Forward": "Inoltra",
+        "The motion could not be forwarded.": "Non è stato possibile inoltrare la mozione.",
+        "Forwarding": "Inoltro"
     },
     "plurals": null
 }

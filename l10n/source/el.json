@@ -342,6 +342,7 @@
         "Exception dates": "Εξαιρετικές ημερομηνίες",
         "Expired": "Έληξε",
         "Export": "Εξαγωγή",
+        "Export (CSV)": "Εξαγωγή (CSV)",
         "Export agenda": "Εξαγωγή ημερήσιας διάταξης",
         "Extend 10 min": "Επέκταση 10 λεπτά",
         "Extend 10 minutes": "Επέκταση 10 λεπτών",
@@ -5533,7 +5534,19 @@
         "Eligible voters": "Μέλη με δικαίωμα ψήφου",
         "Members who could vote when the round opened.": "Μέλη που μπορούσαν να ψηφίσουν όταν άνοιξε ο γύρος.",
         "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος",
-        "There is already an open voting round for this item.": "Υπάρχει ήδη ανοιχτός γύρος ψηφοφορίας για αυτό το θέμα."
+        "There is already an open voting round for this item.": "Υπάρχει ήδη ανοιχτός γύρος ψηφοφορίας για αυτό το θέμα.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Η πρόταση «%1$s» διαβιβάστηκε στο %2$s",
+        "Motion {object} was forwarded to %1$s": "Η πρόταση {object} διαβιβάστηκε στο %1$s",
+        "Who may forward a motion": "Ποιος μπορεί να διαβιβάσει μια πρόταση",
+        "Comes from": "Προέρχεται από",
+        "Forwarded to": "Διαβιβάστηκε στο",
+        "This motion has not been forwarded.": "Αυτή η πρόταση δεν έχει διαβιβαστεί.",
+        "Forward motion": "Διαβίβαση πρότασης",
+        "Receiving body": "Όργανο παραλαβής",
+        "Reason for forwarding": "Λόγος διαβίβασης",
+        "Forward": "Διαβίβαση",
+        "The motion could not be forwarded.": "Δεν ήταν δυνατή η διαβίβαση της πρότασης.",
+        "Forwarding": "Διαβίβαση"
     },
     "plurals": null
 }

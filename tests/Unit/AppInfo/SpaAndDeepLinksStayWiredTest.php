@@ -76,7 +76,9 @@ class SpaAndDeepLinksStayWiredTest extends TestCase {
 		$last = $routes[(count($routes) - 1)];
 		self::assertSame('dashboard#catchAll', $last['name']);
 		self::assertSame('/{path}', $last['url']);
-		self::assertSame(['path' => '.+'], $last['requirements']);
+		// OpenRegister's Routes::standard() keeps api/ out of the catch-all; the
+		// local fallback used without OpenRegister matches every path.
+		self::assertContains(needle: $last['requirements']['path'] ?? null, haystack: ['(?!api/).+', '.+']);
 	}//end testTheSpaIsServedByThePageAndTheCatchAllComesLast()
 
 	/**

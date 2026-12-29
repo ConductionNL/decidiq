@@ -111,33 +111,62 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 
 		$this->requireAuthority(meetingId: $meetingId);
 
+		$existing = $this->existingDossier(meetingId: $meetingId);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		$dossier = $this->gathered(dossier: $this->newDossier(meeting: $meeting, meetingId: $meetingId), meeting: $meeting);
+		$saved   = $this->write(dossier: $dossier, uuid: null);
+		$this->linkMeeting(meetingId: $meetingId, dossierId: (string)$saved['id']);
+
+		return $saved;
+	}//end formForMeeting()
+
+	/**
+	 * The meeting's dossier when one was formed already, linking the meeting to it.
+	 *
+	 * @param string $meetingId The meeting UUID
+	 *
+	 * @return array<string, mixed>|null The dossier with its id, or null when none exists
+	 */
+	private function existingDossier(string $meetingId): ?array {
 		$existing = $this->objectService->findAll(
 			config: ['filters' => ['register' => 'decidiq', 'schema' => self::SCHEMA, 'meeting' => $meetingId], 'limit' => 1],
 			_rbac: false,
 			_multitenancy: false
 		);
-		if ($existing !== []) {
-			$dossierId = (string)$existing[0]->getUuid();
-			$this->linkMeeting(meetingId: $meetingId, dossierId: $dossierId);
-			return ['id' => $dossierId] + $existing[0]->jsonSerialize();
+		if ($existing === []) {
+			return null;
 		}
 
+		$dossierId = (string)$existing[0]->getUuid();
+		$this->linkMeeting(meetingId: $meetingId, dossierId: $dossierId);
+		return ['id' => $dossierId] + $existing[0]->jsonSerialize();
+	}//end existingDossier()
+
+	/**
+	 * The dossier a meeting starts with: title, meeting, forming lifecycle, classification and governance body.
+	 *
+	 * @param array<string, mixed> $meeting   The meeting
+	 * @param string               $meetingId The meeting UUID
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function newDossier(array $meeting, string $meetingId): array {
 		$dossier = [
 			'title' => (string)($meeting['title'] ?? $meetingId),
 			'meeting' => $meetingId,
 			'lifecycle' => self::FORMING,
 			'securityClassification' => (string)($meeting['securityClassification'] ?? 'openbaar'),
 		];
-		$body = ($meeting['governanceBody'] ?? null);
+		$body    = ($meeting['governanceBody'] ?? null);
 		if (is_string($body) === true && $body !== '') {
 			$dossier['governanceBody'] = $body;
 		}
 
-		$saved = $this->write(dossier: $this->gathered(dossier: $dossier, meeting: $meeting), uuid: null);
-		$this->linkMeeting(meetingId: $meetingId, dossierId: (string)$saved['id']);
-
-		return $saved;
-	}//end formForMeeting()
+		return $dossier;
+	}//end newDossier()
 
 	/**
 	 * Gather a forming dossier's records again.

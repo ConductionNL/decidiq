@@ -90,40 +90,69 @@ class MinutesService {
 	 */
 	public function notifyApproversOnSubmit(string $minutesId): int {
 		try {
-			$minutes = $this->context->findMinutes(minutesId: $minutesId);
-			if ($minutes === null) {
-				$this->logger->warning("Minutes not found: $minutesId");
+			$found = $this->submittedMinutes(minutesId: $minutesId);
+			if ($found === null) {
 				return 0;
 			}
 
-			// Minutes with no meeting have no body and so no approver to tell:
-			// a no-op, not a failure.
-			$meetingId = $this->context->linkedMeetingId(minutes: $minutes);
-			if ($meetingId === null) {
-				$this->logger->info("No meeting linked to Minutes $minutesId");
-				return 0;
-			}
-
-			$title = $this->l10n->t('Minutes wait for your approval: %s', [(string)($minutes['title'] ?? $minutesId)]);
-			$message = $this->l10n->t('The minutes were submitted for approval.');
-			$sent = 0;
-			foreach ($this->approverUids(meetingId: $meetingId) as $uid) {
-				$sent += $this->preferences->dispatch(
-					personId: $uid,
-					eventType: self::EVENT_TYPE,
-					title: $title,
-					message: $message,
-					deepLink: '/minutes/' . $minutesId
-				);
-			}
-
-			return $sent;
+			return $this->notifyApprovers(minutes: $found['minutes'], meetingId: $found['meetingId'], minutesId: $minutesId);
 		} catch (Throwable $e) {
 			$this->logger->error('MinutesService::notifyApproversOnSubmit failed: ' . $e->getMessage());
 			return 0;
 		}//end try
 
 	}//end notifyApproversOnSubmit()
+
+	/**
+	 * The minutes and their linked meeting, or null (logged) when there is nobody to notify.
+	 *
+	 * Minutes with no meeting have no body and so no approver to tell: a no-op, not a failure.
+	 *
+	 * @param string $minutesId The minutes UUID
+	 *
+	 * @return array{minutes: array<string, mixed>, meetingId: string}|null
+	 */
+	private function submittedMinutes(string $minutesId): ?array {
+		$minutes = $this->context->findMinutes(minutesId: $minutesId);
+		if ($minutes === null) {
+			$this->logger->warning("Minutes not found: $minutesId");
+			return null;
+		}
+
+		$meetingId = $this->context->linkedMeetingId(minutes: $minutes);
+		if ($meetingId === null) {
+			$this->logger->info("No meeting linked to Minutes $minutesId");
+			return null;
+		}
+
+		return ['minutes' => $minutes, 'meetingId' => $meetingId];
+	}//end submittedMinutes()
+
+	/**
+	 * Tell every approver of the meeting's body that the minutes wait for them.
+	 *
+	 * @param array<string, mixed> $minutes   The minutes
+	 * @param string               $meetingId The linked meeting UUID
+	 * @param string               $minutesId The minutes UUID
+	 *
+	 * @return int How many notifications were dispatched
+	 */
+	private function notifyApprovers(array $minutes, string $meetingId, string $minutesId): int {
+		$title   = $this->l10n->t('Minutes wait for your approval: %s', [(string)($minutes['title'] ?? $minutesId)]);
+		$message = $this->l10n->t('The minutes were submitted for approval.');
+		$sent    = 0;
+		foreach ($this->approverUids(meetingId: $meetingId) as $uid) {
+			$sent += $this->preferences->dispatch(
+				personId: $uid,
+				eventType: self::EVENT_TYPE,
+				title: $title,
+				message: $message,
+				deepLink: '/minutes/' . $minutesId
+			);
+		}
+
+		return $sent;
+	}//end notifyApprovers()
 
 	/**
 	 * The Nextcloud user ids of the current chair and secretary of the

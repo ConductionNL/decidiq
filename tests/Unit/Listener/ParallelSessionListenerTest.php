@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
  * its evening. Drives the listener through OpenRegister's pre-save events, and
  * validates the seeded evening against the merged Meeting fields with Opis.
  *
- * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+ * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
  */
 class ParallelSessionListenerTest extends TestCase {
 
@@ -152,7 +152,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * A session inside its evening saves, and a meeting without an evening is
 	 * not looked at.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -171,7 +171,7 @@ class ParallelSessionListenerTest extends TestCase {
 	/**
 	 * A session of a session is refused.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -191,7 +191,7 @@ class ParallelSessionListenerTest extends TestCase {
 	/**
 	 * An evening that has sessions cannot itself become a session.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -209,7 +209,7 @@ class ParallelSessionListenerTest extends TestCase {
 	/**
 	 * A meeting that points at itself is refused.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -227,7 +227,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * A session at 23:30 of an evening that ends at 23:00 is refused with a
 	 * message naming the evening's times, on create and on update.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -256,7 +256,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * OpenRegister hands the evening back in UTC; the refusal still names the
 	 * evening's times as the reader keeps them.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -277,7 +277,7 @@ class ParallelSessionListenerTest extends TestCase {
 	/**
 	 * A session that points at an evening that does not exist is refused.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -295,7 +295,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * and an object of another schema that happens to carry parentMeeting,
 	 * pass untouched without a lookup.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -319,7 +319,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * A parentMeeting stored as an expanded object is read by its id, so the
 	 * window check still applies.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -338,7 +338,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * An evening without a start, or a session with an unreadable start, has no
 	 * window to check: the session saves.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -359,7 +359,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * When the evening cannot be loaded (the store throws), the check is
 	 * skipped with a warning instead of breaking the save.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -403,7 +403,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * A new session without a body takes the evening's body, publicity and
 	 * mode; an update does not.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -428,7 +428,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * The listener is subscribed to meeting creates and updates: a guard with
 	 * tests and no subscription never runs.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */
@@ -454,7 +454,7 @@ class ParallelSessionListenerTest extends TestCase {
 	 * municipality example carries the evening with three sessions of two
 	 * agenda items each, and the seeded sessions validate with Opis.
 	 *
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-001-an-evening-holds-parallel-sessions-and-each-session-is-a-meeting
 	 *
 	 * @return void
 	 */

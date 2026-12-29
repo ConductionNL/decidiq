@@ -247,6 +247,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * An open round gets closedAt stamped; an unknown round closes to an empty array.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-chair-performs-atomic-close-publish-anonymise-on-a-roll-call-vote
 	 */
 	public function testCloseStampsClosedAtAndReturnsEmptyForUnknownRound(): void {
 		$closer = $this->closer(['round-1' => ['id' => 'round-1']]);
@@ -618,6 +620,8 @@ class VotingRoundCloserTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-chair-performs-atomic-close-publish-anonymise-on-a-roll-call-vote
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-audit-trail-records-the-anonymisation-event
 	 * @spec openspec/specs/secret-ballot/spec.md#scenario-secretary-tries-to-read-votes-on-a-secret-round
 	 */
 	public function testAnonymiseNullsMatchingVotes(): void {

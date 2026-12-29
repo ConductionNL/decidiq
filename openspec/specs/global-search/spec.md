@@ -5,78 +5,74 @@ status: done
 # global-search Specification
 
 ## Purpose
-Provides a global search bar in the navigation header that runs a single full-text query across Meetings, Motions, Decisions, AgendaItems, and Participants via OpenRegister's IndexService. Up to ten matches appear in a floating dropdown showing each result's entity type, title, and status badge, and clicking a result navigates to its detail page. The search is fully keyboard accessible and ignores queries shorter than three characters.
+Decidiq's search is Nextcloud's unified search, fed by Decidiq's search provider (`lib/Search/DecidiqSearchProvider.php`). A person types in Nextcloud's own search; the provider answers with decisions, meetings and minutes they may read, each labelled by type, and a click opens the item's page in Decidiq. The search box, its dropdown and its keyboard behaviour belong to Nextcloud core.
 
 ## Requirements
 
-### Requirement: REQ-SRC-001 Global search bar in navigation header
-The app SHALL provide a search input accessible from the navigation area that submits a full-text query to OpenRegister's `IndexService` across the following schemas: Meeting, Motion, Decision, AgendaItem, Participant.
+### Requirement: REQ-SRC-001 Decidiq answers Nextcloud's unified search
+The provider SHALL search the decision, meeting and minutes schemas of the Decidiq register for the typed term, each schema once and in that order, and return at most 5 results per schema. It SHALL refuse only an empty term (blank or whitespace): a term of one or two characters is searched like any other. The section header SHALL be the translated name "Decidiq governance".
 
-#### Scenario: User enters a search query
+#### Scenario: A term is searched in every schema
+@e2e exclude the search is Nextcloud core's search box answered by a provider, not a Decidiq page; proven by tests/Unit/Search/DecidiqSearchProviderBehaviourTest.php (testQueriesEverySchemaWithTheTrimmedTerm: each of the three schemas is asked once with the trimmed term and a limit of 5) (phpunit)
+- **WHEN** a user searches Nextcloud for `woningbouw`
+- **THEN** the provider asks OpenRegister once per schema (decision, meeting, minutes) for that term with a limit of 5
 
-@e2e exclude not built as written: the app has no search bar of its own; the search is Nextcloud's unified search, which asks DecidiqSearchProvider for the decision, meeting and minutes schemas (not motion, agenda item or participant) with `search` set to the term; proven in part by tests/Unit/Search/DecidiqSearchProviderTest.php (testMapsRowsAcrossSchemas: rows from several schemas map, a retired schema is never queried; testSearchKeepsOpenRegisterReadRules) (phpunit)
+#### Scenario: A short term is searched
+@e2e exclude the search is Nextcloud core's search box answered by a provider, not a Decidiq page; proven by tests/Unit/Search/DecidiqSearchProviderBehaviourTest.php (testAShortTermIsSearched: one and two character terms reach every schema) (phpunit)
+- **WHEN** a user searches for a term of one or two characters
+- **THEN** the provider searches every schema for it, as for a longer term
 
-- **WHEN** a user types at least 3 characters in the global search bar and presses Enter or waits 400 ms
-- **THEN** a search request is sent to OpenRegister with `_search=<query>` across all configured schemas
-
-#### Scenario: Short query is ignored
-
-@e2e exclude not built as written: the provider has no 3-character rule, it answers an empty term with no entries (proven by tests/Unit/Search/DecidiqSearchProviderTest.php testEmptyTermShortCircuits) (phpunit) and the length and dropdown are Nextcloud's own search dialog, which no test drives
-
-- **WHEN** a user enters fewer than 3 characters
-- **THEN** no search request is sent and the results dropdown remains closed
+#### Scenario: An empty term is refused
+@e2e exclude the search is Nextcloud core's search box answered by a provider, not a Decidiq page; proven by tests/Unit/Search/DecidiqSearchProviderBehaviourTest.php (testEmptyTermAsksNothing) and tests/Unit/Search/DecidiqSearchProviderTest.php (testEmptyTermShortCircuits) (phpunit)
+- **WHEN** the term is empty or only whitespace
+- **THEN** OpenRegister is not asked and the result is empty
 
 ---
 
-### Requirement: REQ-SRC-002 Search results displayed in floating dropdown
-The system SHALL display up to 10 search results in a floating dropdown below the search input. Each result SHALL show: entity type icon, title, and lifecycle/status badge. Clicking a result SHALL navigate to the entity's detail route.
+### Requirement: REQ-SRC-002 Each result shows its type and opens its page
+Each result SHALL carry the object's title and a subline that starts with its translated type (Decision, Meeting or Minutes), followed by its status or lifecycle and its date when it has them. Opening a result SHALL go to the item's page in Decidiq: `/decisions/<id>`, `/meetings/<id>` or `/minutes/<id>` under the app's route. A row without an id or a title SHALL be left out.
 
-#### Scenario: Results returned
+#### Scenario: A result shows type, status and date and opens its page
+@e2e exclude the result is an entry in Nextcloud's search results, not a Decidiq page; proven by tests/Unit/Search/DecidiqSearchProviderBehaviourTest.php (testDecisionEntryFields, testStatusFallbacksAndBareSubline) and tests/Unit/Search/DecidiqSearchProviderTest.php (testMinutesAreFoundAndOpenTheMinutesPage, testEveryHitOpensItsPageWithoutAnEmDash) (phpunit)
+- **WHEN** the provider returns a decision, a meeting or a minutes record
+- **THEN** its subline starts with its type, then its status and date when it has them, and its link is the item's page in Decidiq
 
-@e2e exclude the unified search dialog draws the dropdown; the provider fetches at most 5 rows per schema, not 10 in all, and maps each to a title and a subline with its type; proven in part by tests/Unit/Search/DecidiqSearchProviderTest.php (testMapsRowsAcrossSchemas) (phpunit); no test opens the dialog
-
-- **WHEN** the search returns one or more matches
-- **THEN** the dropdown shows up to 10 results with title, entity type, and status badge
-
-#### Scenario: No results found
-
-@e2e exclude the empty-state message is Nextcloud's unified search dialog, not the app; the provider's empty answer is proven by tests/Unit/Search/DecidiqSearchProviderTest.php (testEmptyTermShortCircuits) (phpunit)
-
-- **WHEN** the search returns zero matches
-- **THEN** the dropdown shows a "Geen resultaten gevonden" message
-
-#### Scenario: User clicks a search result
-
-@e2e exclude the click is handled by Nextcloud's search dialog; the target it is given is proven by tests/Unit/Search/DecidiqSearchProviderTest.php (testEveryHitOpensItsPageWithoutAnEmDash: a meeting opens /apps/decidiq/meetings/<id>, a decision /apps/decidiq/decisions/<id>) (phpunit)
-
-- **WHEN** a user clicks a result row for a Meeting with id `abc-123`
-- **THEN** the router navigates to `/meetings/abc-123`
+#### Scenario: A row that cannot be shown is left out
+@e2e exclude the result list is Nextcloud core's; proven by tests/Unit/Search/DecidiqSearchProviderBehaviourTest.php (testUnusableRowsAreSkipped) and tests/Unit/Search/DecidiqSearchProviderTest.php (testMapsRowsAcrossSchemas) (phpunit)
+- **WHEN** OpenRegister returns a row without an id or without a title
+- **THEN** the row is not in the results
 
 ---
 
 ### Requirement: REQ-SRC-003 Search across all council information
-The search capability SHALL support discovery across all governance data — Meetings, Motions, Decisions, AgendaItems, and Participants — in a single query, satisfying the highest-demand feature (demand: 814).
+A single query SHALL return results from more than one type at once, each labelled by its type.
 
 #### Scenario: Cross-entity results returned
 @e2e exclude the search provider's answer, not a page; proven by tests/Unit/Search/DecidiqSearchProviderTest.php (testCrossEntityResultsAreLabelledByType: a query matching a meeting and a decision returns both, each subline starting with its type) (phpunit)
-- **WHEN** a query matches objects from multiple entity types (e.g. both a Meeting and a Motion)
-- **THEN** results from all matching types are shown, grouped or labelled by type
+- **WHEN** a query matches objects from multiple entity types (e.g. both a Meeting and a Decision)
+- **THEN** results from all matching types are shown, labelled by type
 
 ---
 
-### Requirement: REQ-SRC-004 Search is keyboard accessible
-The search input and results dropdown SHALL be fully operable via keyboard: Tab to focus the input, type to search, arrow keys to navigate results, Enter to select, Escape to close the dropdown.
+### Requirement: REQ-SRC-004 A searcher only gets what they may read
+The provider SHALL leave OpenRegister's read rules on, so a searcher only gets objects they may read, and a failing register SHALL give an empty or partial result and a log entry, never an error in Nextcloud's search.
 
-#### Scenario: Keyboard navigation through results
+#### Scenario: Read rules stay on
+@e2e exclude the read rules are applied by OpenRegister inside findAll; proven by tests/Unit/Search/DecidiqSearchProviderTest.php (testSearchKeepsOpenRegisterReadRules) (phpunit)
+- **WHEN** the provider asks OpenRegister for results
+- **THEN** it passes only its search config, so OpenRegister's default read rules apply
 
-@e2e exclude the dropdown and its keys belong to Nextcloud's unified search dialog, not the app; no test can drive it here
+#### Scenario: A failing register does not break search
+@e2e exclude the failure is logged and Nextcloud's search keeps working; proven by tests/Unit/Search/DecidiqSearchProviderTest.php (testFailsSoftOnBrokenRegister) and tests/Unit/Search/DecidiqSearchProviderBehaviourTest.php (testFailureIsLoggedAndEarlierHitsKept) (phpunit)
+- **WHEN** OpenRegister fails while a schema is searched
+- **THEN** the failure is logged and the results found so far are returned
 
-- **WHEN** the results dropdown is open and the user presses the down arrow key
-- **THEN** focus moves to the first result item
+---
 
-#### Scenario: Escape closes dropdown
+### Requirement: REQ-SRC-005 The search box and its keyboard behaviour are Nextcloud's
+Decidiq SHALL NOT draw its own search bar, dropdown or keyboard handling. Typing, the results dropdown, arrow keys, Enter and Escape are Nextcloud core's unified search.
 
-@e2e exclude the dropdown and its keys belong to Nextcloud's unified search dialog, not the app; no test can drive it here
-
-- **WHEN** the results dropdown is open and the user presses Escape
-- **THEN** the dropdown closes and focus returns to the search input
+#### Scenario: Keyboard use belongs to Nextcloud
+@e2e exclude Decidiq draws no search box; the dropdown, arrow keys, Enter and Escape are Nextcloud core's unified search and are tested there
+- **WHEN** a user opens the search, moves through the results with the arrow keys and presses Escape
+- **THEN** Nextcloud core handles every key, and Decidiq's provider is asked only for results

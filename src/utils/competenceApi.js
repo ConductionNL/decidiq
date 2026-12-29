@@ -7,7 +7,7 @@
  * every write goes through MemberCompetenceController, which checks the
  * body's signatory scope.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  */
 
 import { generateUrl } from '@nextcloud/router'
@@ -20,7 +20,7 @@ import { generateUrl } from '@nextcloud/router'
  * @param {string} action A trailing action such as confirm, '' for none.
  * @return {string} The app-relative path.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  */
 export function competencePath(kind, id = '', action = '') {
 	return ['/apps/decidiq/api', kind, id, action].filter(Boolean).join('/')
@@ -34,7 +34,7 @@ export function competencePath(kind, id = '', action = '') {
  * @param {object|null} body The JSON body.
  * @return {Promise<object>} The response body.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  */
 export async function competenceRequest(method, path, body = null) {
 	const response = await fetch(generateUrl(path), {

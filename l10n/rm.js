@@ -858,6 +858,7 @@ OC.L10N.register(
         "Expense allowance": "Indemnisaziun da spesas",
         "Expired": "Scadì",
         "Export": "Exportar",
+        "Export (CSV)": "Exportar (CSV)",
         "Export agenda": "Exportar las tractandas",
         "Export all data": "Exportar tut las datas",
         "Accessibility": "Accessibladad",
@@ -5438,7 +5439,19 @@ OC.L10N.register(
         "Eligible voters": "Commembers cun dretg da votar",
         "Members who could vote when the round opened.": "Commembers che pudevan votar cura che la runda è vegnida averta.",
         "A proxy you held to vote for another member was revoked": "Ina procura che Vus avevas per votar per in auter commember è vegnida revocada",
-        "There is already an open voting round for this item.": "Per quest punct datti gia ina runda da votaziun averta."
+        "There is already an open voting round for this item.": "Per quest punct datti gia ina runda da votaziun averta.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La moziun \"%1$s\" è vegnida transmessa a %2$s",
+        "Motion {object} was forwarded to %1$s": "La moziun {object} è vegnida transmessa a %1$s",
+        "Who may forward a motion": "Tgi che dastga transmetter ina moziun",
+        "Comes from": "Deriva da",
+        "Forwarded to": "Transmess a",
+        "This motion has not been forwarded.": "Questa moziun n'è betg vegnida transmessa.",
+        "Forward motion": "Transmetter la moziun",
+        "Receiving body": "Organ retschavider",
+        "Reason for forwarding": "Motiv da la transmissiun",
+        "Forward": "Transmetter",
+        "The motion could not be forwarded.": "La moziun n'ha betg pudì vegnir transmessa.",
+        "Forwarding": "Transmissiun"
     },
     "nplurals=1; plural=0;"
 )

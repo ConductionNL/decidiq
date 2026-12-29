@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Надоместок за трошоци",
         "Expired": "Истечено",
         "Export": "Извези",
+        "Export (CSV)": "Извези (CSV)",
         "Export agenda": "Извези дневен ред",
         "Export all data": "Извези ги сите податоци",
         "Accessibility": "Пристапност",
@@ -5462,7 +5463,19 @@ OC.L10N.register(
         "Eligible voters": "Членови со право на глас",
         "Members who could vote when the round opened.": "Членови кои можеа да гласаат кога кругот беше отворен.",
         "A proxy you held to vote for another member was revoked": "Полномошното што го имавте да гласате за друг член е повлечено",
-        "There is already an open voting round for this item.": "За оваа точка веќе има отворен круг на гласање."
+        "There is already an open voting round for this item.": "За оваа точка веќе има отворен круг на гласање.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Предлогот „%1$s“ е препратен до %2$s",
+        "Motion {object} was forwarded to %1$s": "Предлогот {object} е препратен до %1$s",
+        "Who may forward a motion": "Кој може да препрати предлог",
+        "Comes from": "Потекнува од",
+        "Forwarded to": "Препратено до",
+        "This motion has not been forwarded.": "Овој предлог не е препратен.",
+        "Forward motion": "Препрати предлог",
+        "Receiving body": "Тело примач",
+        "Reason for forwarding": "Причина за препраќање",
+        "Forward": "Препрати",
+        "The motion could not be forwarded.": "Предлогот не можеше да се препрати.",
+        "Forwarding": "Препраќање"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

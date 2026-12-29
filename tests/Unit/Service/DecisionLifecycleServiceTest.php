@@ -932,7 +932,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * A mismatched posts/candidates count blocks enactment (design.md D1;
 	 * fail-closed, same pattern as the outcome-before-`enact` gate).
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
 	 *
 	 * @return void
 	 */
@@ -975,7 +975,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * the target role/body and `startDate=enactedAt`, and patches
 	 * `appointedMemberships` onto the decision.
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
 	 *
 	 * @return void
 	 */
@@ -1030,7 +1030,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * A not-yet-registered candidate (only `externalName`, no `person`) is
 	 * materialized by name: the Membership carries `label`, not `person`.
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
 	 *
 	 * @return void
 	 */
@@ -1071,7 +1071,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * Each membership gets a position hold on its own paired position; the
 	 * membership itself no longer carries a `post`.
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 *
 	 * @return void
@@ -1125,7 +1125,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * Exactly one `targetPosts` entry is shared by every candidate — never
 	 * ambiguous, so the pairing guard does not reject it either.
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
 	 *
 	 * @return void
 	 */
@@ -1168,7 +1168,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * demonstrated here via the `archive` transition (also reachable from
 	 * `decided`), which never runs the enact-only materialization branch.
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
 	 *
 	 * @return void
 	 */
@@ -1206,7 +1206,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * non-empty materializes no additional Membership, even though the
 	 * decision is otherwise a fresh, valid appointment adoption.
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-appointment-adoption-materializes-membership-records
 	 *
 	 * @return void
 	 */

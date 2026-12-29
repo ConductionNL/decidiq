@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Fraisentschiedegung",
         "Expired": "Ofgelaf",
         "Export": "Exportéieren",
+        "Export (CSV)": "Exportéieren (CSV)",
         "Export agenda": "Dagesuerdnung exportéieren",
         "Export all data": "All Donnéeën exportéieren",
         "Accessibility": "Accessibilitéit",
@@ -5462,7 +5463,19 @@ OC.L10N.register(
         "Eligible voters": "Stëmmberechtegt",
         "Members who could vote when the round opened.": "Memberen, déi bei der Opmaach vun der Ronn ofstëmme konnten.",
         "A proxy you held to vote for another member was revoked": "Eng Vollmuecht, déi Dir hat fir en anere Member ze stëmmen, gouf zréckgezunn",
-        "There is already an open voting round for this item.": "Fir dëse Punkt gëtt et schonn eng oppe Ofstëmmungsronn."
+        "There is already an open voting round for this item.": "Fir dëse Punkt gëtt et schonn eng oppe Ofstëmmungsronn.",
+        "Motion \"%1$s\" was forwarded to %2$s": "D'Motioun \"%1$s\" gouf un %2$s weidergeleet",
+        "Motion {object} was forwarded to %1$s": "D'Motioun {object} gouf un %1$s weidergeleet",
+        "Who may forward a motion": "Wien eng Motioun weiderleede kann",
+        "Comes from": "Kënnt vun",
+        "Forwarded to": "Weidergeleet un",
+        "This motion has not been forwarded.": "Dës Motioun gouf net weidergeleet.",
+        "Forward motion": "Motioun weiderleeden",
+        "Receiving body": "Empfänkend Gremium",
+        "Reason for forwarding": "Grond fir d'Weiderleedung",
+        "Forward": "Weiderleeden",
+        "The motion could not be forwarded.": "D'Motioun konnt net weidergeleet ginn.",
+        "Forwarding": "Weiderleedung"
     },
     "nplurals=2; plural=(n != 1);"
 )

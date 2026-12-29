@@ -284,6 +284,7 @@
         "Response date": "Yanıt tarihi",
         "Consent": "Onay",
         "unanimous": "oybirliği",
+        "positions": "görev",
         "Term end date": "Dönem bitiş tarihi",
         "Period": "Süre",
         "No terms end in this period.": "Bu sürede biten dönem yok.",
@@ -698,7 +699,9 @@
         "Technical question": "Teknik soru",
         "Video call: %s": "Görüntülü görüşme: %s",
         "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı",
-        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var."
+        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var.",
+        "Motion \"%1$s\" was forwarded to %2$s": "\"%1$s\" önergesi %2$s organına iletildi",
+        "Motion {object} was forwarded to %1$s": "{object} önergesi %1$s organına iletildi"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

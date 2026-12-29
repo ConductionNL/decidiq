@@ -158,7 +158,7 @@ class VotingRoundOpener {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 * @spec openspec/specs/process-configuration/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-001-chair-can-open-a-votinground-with-method-ranked-choice
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 * @spec openspec/changes/archive/2026-11-20-capability-rows-get-requirements/specs/meeting-management/spec.md#requirement-a-body-limits-which-voting-methods-its-meetings-may-use
 	 */
 	public function openVotingRound(VotingRoundRequest $request): array {
@@ -283,7 +283,9 @@ class VotingRoundOpener {
 		$meetingId = $request->meetingId;
 		$group = $this->writer->groupParticipants(request: $request, governanceBodyId: $request->rules()->governanceBodyId);
 		$presetIds = $this->presetIdsFor(request: $request, group: $group);
-		$resolution['presets'] = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$split = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
+		$subject = ['type' => $request->rules()->subjectType, 'id' => $request->motionId];
+		$resolution['presets'] = $this->writer->withoutRecused(subject: $subject, split: $split);
 		$resolution['eligibleVoters'] = $this->ruleSource->eligibleVoters(meetingId: $meetingId, resolution: $resolution);
 
 		return $this->writer->save(resolution: $resolution, request: $request, excludedGroupMembers: ($group['excluded'] ?? []));
@@ -313,7 +315,7 @@ class VotingRoundOpener {
 	 *
 	 * @throws RuntimeException When quorum is not reached.
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	private function quorumOrRefuse(string $meetingId): mixed {
 		$quorumWith = $this->checkQuorum(meetingId: $meetingId);

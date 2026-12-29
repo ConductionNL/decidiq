@@ -149,39 +149,83 @@ class MigrateTheLastTwoDutchNames extends SystemRepairStep {
 					continue;
 				}
 
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema($target);
-					$saved = $objectService->saveObject(
-						object: $this->coerceToTarget(
-							objectService: $objectService,
-							properties: $this->declaredProperties(slug: $target),
-							alreadyResolved: array_column(self::REFERENCES, 'target'),
-							payload: $this->mapRow(
-								objectService: $objectService,
-								row: $row,
-								origin: $origin,
-								copiedIds: $copiedIds
-							),
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $target))
-					);
-					$existing[$origin]  = ($this->toArray(entity: $saved) ?? [self::ORIGIN_KEY => $origin]);
-					$copiedIds[$origin] = $this->identifierOf(object: $this->toArray(entity: $saved));
-					$copied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to migrate a record: ' . $e->getMessage());
-					$this->logger->warning(
-						'Decidiq: final rename migration failed for one row',
-						['error' => $e->getMessage(), 'schema' => $source, 'origin' => $origin]
-					);
-				}//end try
+				$copy = $this->copyRow(
+					objectService: $objectService,
+					output: $output,
+					step: ['source' => $source, 'target' => $target, 'origin' => $origin],
+					row: $row,
+					copiedIds: $copiedIds
+				);
+				if ($copy === null) {
+					continue;
+				}
+
+				$existing[$origin]  = ($copy['saved'] ?? [self::ORIGIN_KEY => $origin]);
+				$copiedIds[$origin] = $this->identifierOf(object: $copy['saved']);
+				$copied++;
 			}//end foreach
 		}//end foreach
 
 		$output->info('Decidiq final rename complete: ' . $copied . ' record(s).');
 
 	}//end migrateAll()
+
+	/**
+	 * Copy one legacy row into its target schema; a failed save is a warning, not an error.
+	 *
+	 * @param object                                              $objectService The OpenRegister object service.
+	 * @param IOutput                                             $output        Migration output, for the warning on a failed save.
+	 * @param array{source: string, target: string, origin: string} $step        The source and target schema slugs and the row's origin id.
+	 * @param array<string, mixed>                                $row           The legacy row.
+	 * @param array<string, string>                               $copiedIds     Source id to new id, for the rows copied so far.
+	 *
+	 * @return array{saved: array<string, mixed>|null}|null The saved copy as an array, or null when the save failed.
+	 */
+	private function copyRow(object $objectService, IOutput $output, array $step, array $row, array $copiedIds): ?array {
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema($step['target']);
+			$saved = $objectService->saveObject(
+				object: $this->targetPayload(objectService: $objectService, step: $step, row: $row, copiedIds: $copiedIds),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $step['target']))
+			);
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a record: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: final rename migration failed for one row',
+				['error' => $e->getMessage(), 'schema' => $step['source'], 'origin' => $step['origin']]
+			);
+			return null;
+		}
+
+		return ['saved' => $this->toArray(entity: $saved)];
+
+	}//end copyRow()
+
+	/**
+	 * The row mapped onto the target schema, its references pointed at the copies made so far.
+	 *
+	 * @param object                                              $objectService The OpenRegister object service.
+	 * @param array{source: string, target: string, origin: string} $step        The source and target schema slugs and the row's origin id.
+	 * @param array<string, mixed>                                $row           The legacy row.
+	 * @param array<string, string>                               $copiedIds     Source id to new id, for the rows copied so far.
+	 *
+	 * @return array<string, mixed> The payload to save.
+	 */
+	private function targetPayload(object $objectService, array $step, array $row, array $copiedIds): array {
+		return $this->coerceToTarget(
+			objectService: $objectService,
+			properties: $this->declaredProperties(slug: $step['target']),
+			alreadyResolved: array_column(self::REFERENCES, 'target'),
+			payload: $this->mapRow(
+				objectService: $objectService,
+				row: $row,
+				origin: $step['origin'],
+				copiedIds: $copiedIds
+			),
+		);
+
+	}//end targetPayload()
 
 	/**
 	 * Records already copied, keyed by the source they came from.

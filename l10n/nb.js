@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Unntaksdatoer",
         "Expired": "Utløpt",
         "Export": "Eksporter",
+        "Export (CSV)": "Eksporter (CSV)",
         "Export agenda": "Eksporter agenda",
         "Extend 10 min": "Forleng 10 min",
         "Extend 10 minutes": "Forleng 10 minutter",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Stemmeberettigede",
         "Members who could vote when the round opened.": "Medlemmer som kunne stemme da runden ble åpnet.",
         "A proxy you held to vote for another member was revoked": "En fullmakt du hadde til å stemme for et annet medlem er trukket tilbake",
-        "There is already an open voting round for this item.": "Det er allerede en åpen avstemningsrunde for dette punktet."
+        "There is already an open voting round for this item.": "Det er allerede en åpen avstemningsrunde for dette punktet.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Forslaget «%1$s» ble videresendt til %2$s",
+        "Motion {object} was forwarded to %1$s": "Forslaget {object} ble videresendt til %1$s",
+        "Who may forward a motion": "Hvem kan videresende et forslag",
+        "Comes from": "Kommer fra",
+        "Forwarded to": "Videresendt til",
+        "This motion has not been forwarded.": "Dette forslaget er ikke videresendt.",
+        "Forward motion": "Videresend forslag",
+        "Receiving body": "Mottakende organ",
+        "Reason for forwarding": "Begrunnelse for videresending",
+        "Forward": "Videresend",
+        "The motion could not be forwarded.": "Forslaget kunne ikke videresendes.",
+        "Forwarding": "Videresending"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -8,7 +8,7 @@
  member. The route refuses anyone else, and a recorded competence stays
  unconfirmed until a signatory confirms it.
 
- @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 -->
 <template>
 	<CnDialog
@@ -94,17 +94,17 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed */
 		seatOptions() {
 			return this.seats.map((row) => ({ id: row.seat, label: row.name }))
 		},
 
-		/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed */
 		competenceOptions() {
 			return this.competences.map((c) => ({ id: c.id, label: c.name }))
 		},
 
-		/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed */
+		/** @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed */
 		levelOptions() {
 			return [
 				{ id: 'basic', label: this.t('decidiq', 'basic') },
@@ -119,7 +119,7 @@ export default {
 		 * Record the competence through the guarded route.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+		 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 		 */
 		async save() {
 			this.saving = true

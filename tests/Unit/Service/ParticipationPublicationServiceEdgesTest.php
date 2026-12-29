@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\Decidiq\Support\RegisterOptions;
  * The paths ParticipationPublicationServiceTest leaves alone: OpenCatalogi
  * present (configured or not), budget results, reactions and refusals.
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 #[CoversClass(ParticipationPublicationService::class)]
 #[UsesClass(ObjectRelationFilter::class)]

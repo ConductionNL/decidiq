@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Dati ta' eċċezzjoni",
         "Expired": "Skadut",
         "Export": "Esporta",
+        "Export (CSV)": "Esporta (CSV)",
         "Export agenda": "Esporta aġenda",
         "Extend 10 min": "Estendi 10 min",
         "Extend 10 minutes": "Estendi 10 minuti",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Membri intitolati jivvutaw",
         "Members who could vote when the round opened.": "Membri li setgħu jivvutaw meta nfetħet ir-rawnd.",
         "A proxy you held to vote for another member was revoked": "Il-prokura li kellek biex tivvota għal membru ieħor ġiet irtirata",
-        "There is already an open voting round for this item.": "Diġà hemm rawnd ta' votazzjoni miftuħ għal din il-partita."
+        "There is already an open voting round for this item.": "Diġà hemm rawnd ta' votazzjoni miftuħ għal din il-partita.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Il-mozzjoni \"%1$s\" ntbagħtet lil %2$s",
+        "Motion {object} was forwarded to %1$s": "Il-mozzjoni {object} ntbagħtet lil %1$s",
+        "Who may forward a motion": "Min jista' jibgħat mozzjoni",
+        "Comes from": "Ġejja minn",
+        "Forwarded to": "Mibgħuta lil",
+        "This motion has not been forwarded.": "Din il-mozzjoni ma ntbagħtitx.",
+        "Forward motion": "Ibgħat il-mozzjoni",
+        "Receiving body": "Korp li jirċievi",
+        "Reason for forwarding": "Raġuni għall-bgħit",
+        "Forward": "Ibgħat",
+        "The motion could not be forwarded.": "Il-mozzjoni ma setgħetx tintbagħat.",
+        "Forwarding": "Bgħit"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

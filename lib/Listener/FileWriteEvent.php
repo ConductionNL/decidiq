@@ -79,12 +79,23 @@ final class FileWriteEvent {
 			return [];
 		}
 
+		return $this->singleNodeOf(event: $event);
+	}//end nodesOf()
+
+	/**
+	 * The node a write, create or delete event is about, none for any other event.
+	 *
+	 * @param Event $event The file event.
+	 *
+	 * @return list<Node>
+	 */
+	private function singleNodeOf(Event $event): array {
 		if ($event instanceof BeforeNodeWrittenEvent || $event instanceof BeforeNodeCreatedEvent || $event instanceof BeforeNodeDeletedEvent) {
 			return [$event->getNode()];
 		}
 
 		return [];
-	}//end nodesOf()
+	}//end singleNodeOf()
 
 	/**
 	 * The exception that stops this event with the refusal.

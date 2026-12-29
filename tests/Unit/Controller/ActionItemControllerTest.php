@@ -101,7 +101,7 @@ class ActionItemControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
 	public function testDestroyWithoutSessionIs401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -121,7 +121,7 @@ class ActionItemControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
 	public function testDestroyUnknownUidIs404(): void {
 		$this->signIn();
@@ -141,7 +141,7 @@ class ActionItemControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
 	public function testDestroyDeletesAndReturnsSuccess(): void {
 		$this->signIn();

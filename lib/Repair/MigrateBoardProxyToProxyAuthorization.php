@@ -365,23 +365,37 @@ class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 
 		$index = [];
 		foreach ($rows as $entity) {
-			$row = $this->toArray(entity: $entity);
-			if ($row === null) {
-				continue;
+			$key = $this->targetKey(entity: $entity);
+			if ($key !== null) {
+				$index[$key] = true;
 			}
-
-			$grantor = (string)($row['grantor'] ?? '');
-			$holder = (string)($row['holder'] ?? '');
-			$meeting = (string)($row['meeting'] ?? '');
-			if ($grantor === '' || $holder === '' || $meeting === '') {
-				continue;
-			}
-
-			$index[$grantor . '|' . $holder . '|' . $meeting] = true;
 		}
 
 		return $index;
 	}//end buildTargetIndex()
+
+	/**
+	 * The index key of a stored proxy authorization.
+	 *
+	 * @param mixed $entity A stored proxy authorization.
+	 *
+	 * @return string|null The `grantor|holder|meeting` key, or null when one of the three is missing.
+	 */
+	private function targetKey(mixed $entity): ?string {
+		$row = $this->toArray(entity: $entity);
+		if ($row === null) {
+			return null;
+		}
+
+		$grantor = (string)($row['grantor'] ?? '');
+		$holder  = (string)($row['holder'] ?? '');
+		$meeting = (string)($row['meeting'] ?? '');
+		if ($grantor === '' || $holder === '' || $meeting === '') {
+			return null;
+		}
+
+		return $grantor . '|' . $holder . '|' . $meeting;
+	}//end targetKey()
 
 	/**
 	 * Whether an id currently resolves to a live object of the given schema.

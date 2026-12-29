@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Kivétel dátumok",
         "Expired": "Lejárt",
         "Export": "Exportálás",
+        "Export (CSV)": "Exportálás (CSV)",
         "Export agenda": "Napirend exportálása",
         "Extend 10 min": "Meghosszabbítás 10 perccel",
         "Extend 10 minutes": "Meghosszabbítás 10 perccel",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Szavazásra jogosultak",
         "Members who could vote when the round opened.": "Tagok, akik szavazhattak a forduló megnyitásakor.",
         "A proxy you held to vote for another member was revoked": "Visszavonták a meghatalmazást, amellyel egy másik tag nevében szavazhatott",
-        "There is already an open voting round for this item.": "Erről a napirendi pontról már folyik nyitott szavazási forduló."
+        "There is already an open voting round for this item.": "Erről a napirendi pontról már folyik nyitott szavazási forduló.",
+        "Motion \"%1$s\" was forwarded to %2$s": "A(z) „%1$s” indítványt továbbították ide: %2$s",
+        "Motion {object} was forwarded to %1$s": "A(z) {object} indítványt továbbították ide: %1$s",
+        "Who may forward a motion": "Ki továbbíthat indítványt",
+        "Comes from": "Származási hely",
+        "Forwarded to": "Továbbítva ide",
+        "This motion has not been forwarded.": "Ezt az indítványt nem továbbították.",
+        "Forward motion": "Indítvány továbbítása",
+        "Receiving body": "Fogadó testület",
+        "Reason for forwarding": "A továbbítás oka",
+        "Forward": "Továbbítás",
+        "The motion could not be forwarded.": "Az indítványt nem sikerült továbbítani.",
+        "Forwarding": "Továbbítás"
     },
     "nplurals=2; plural=(n != 1);"
 )

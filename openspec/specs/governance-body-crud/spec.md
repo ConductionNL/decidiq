@@ -15,7 +15,7 @@ Provides full create, read, update, and delete management of GovernanceBody obje
 ### Requirement: Governance body list view
 The app SHALL display all GovernanceBody objects in a paginated, searchable list using `CnIndexPage` with `useListView`.
 
-@e2e exclude basic list rendering is exercised by tests/e2e/spec-coverage/governance-body.spec.ts ("governance bodies list renders with Add GovernanceBody button" — asserts the "Showing N of N" indicator), but that test is tagged to the admin-settings spec and does not assert the specific columns (bodyType/domain/termEnd) or drive the bodyType filter/pagination controls this spec's scenarios name — no e2e file carries an @e2e tag for these exact scenario ids.
+@e2e exclude basic list rendering is exercised by tests/e2e/spec-coverage/governance-body.spec.ts ("governance bodies list renders with Add GovernanceBody button" — asserts the "Showing N of N" indicator), but that test is tagged to the admin-settings spec and does not assert the specific columns (bodyType/domain/termEnd) or drive the bodyType filter/pagination controls this spec's scenarios name — no e2e file carries an @e2e tag for these exact scenario ids. The list manifest contract (index page at /governance-bodies, columns name, bodyType, domain, termEnd, lens filters only over declared bodyType values) is proven by tests/vitest/governanceBodyListManifest.spec.js (vitest).
 
 #### Scenario: User views governance body list
 - **WHEN** the user navigates to `/governance-bodies`

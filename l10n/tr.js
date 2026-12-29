@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "İstisna tarihleri",
         "Expired": "Süresi doldu",
         "Export": "Dışa Aktar",
+        "Export (CSV)": "Dışa Aktar (CSV)",
         "Export agenda": "Gündem dışa aktar",
         "Extend 10 min": "10 dak uzat",
         "Extend 10 minutes": "10 dakika uzat",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Oy kullanma hakkı olan üyeler",
         "Members who could vote when the round opened.": "Tur açıldığında oy kullanabilen üyeler.",
         "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı",
-        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var."
+        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var.",
+        "Motion \"%1$s\" was forwarded to %2$s": "\"%1$s\" önergesi %2$s organına iletildi",
+        "Motion {object} was forwarded to %1$s": "{object} önergesi %1$s organına iletildi",
+        "Who may forward a motion": "Önergeyi kimler iletebilir",
+        "Comes from": "Geldiği yer",
+        "Forwarded to": "İletildiği yer",
+        "This motion has not been forwarded.": "Bu önerge iletilmedi.",
+        "Forward motion": "Önergeyi ilet",
+        "Receiving body": "Alıcı organ",
+        "Reason for forwarding": "İletme gerekçesi",
+        "Forward": "İlet",
+        "The motion could not be forwarded.": "Önerge iletilemedi.",
+        "Forwarding": "İletme"
     },
     "nplurals=1; plural=0;"
 )

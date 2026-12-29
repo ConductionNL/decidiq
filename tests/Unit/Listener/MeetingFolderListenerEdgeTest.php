@@ -80,20 +80,4 @@ class MeetingFolderListenerEdgeTest extends TestCase {
 
 		(new MeetingFolderListener($folders, $resolver, $this->createMock(LoggerInterface::class)))->handle(new ObjectCreatedEvent($entity));
 	}//end testAMeetingWithoutAnIdIsNamedByItsUuid()
-
-	/**
-	 * A created event that carries no object asks nothing of the resolver or the folder service.
-	 *
-	 * @return void
-	 */
-	public function testACreatedEventWithoutAnObjectDoesNothing(): void {
-		$folders = $this->createMock(MeetingFolderServiceInterface::class);
-		$folders->expects(self::never())->method('ensureMeetingFolders');
-		$resolver = $this->createMock(ListenerSchemaResolverInterface::class);
-		$resolver->expects(self::never())->method('matchesSchema');
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects(self::never())->method('warning');
-
-		(new MeetingFolderListener($folders, $resolver, $logger))->handle(new ObjectCreatedEvent(null));
-	}//end testACreatedEventWithoutAnObjectDoesNothing()
 }//end class

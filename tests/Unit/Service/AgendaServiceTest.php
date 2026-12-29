@@ -14,8 +14,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.5
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.5
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
  */
 
 declare(strict_types=1);
@@ -38,8 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * Tests for AgendaService.
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.5
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.5
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
  */
 class AgendaServiceTest extends TestCase {
 
@@ -132,7 +132,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
 	 */
 	public function testPublishAgendaThrowsWhenNoItems(): void {
 		$this->objectService
@@ -157,7 +157,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
 	 */
 	public function testPublishAgendaNotifiesOnlyActiveParticipants(): void {
 		$meetingId = 'meeting-uuid-1';
@@ -225,7 +225,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
 	 */
 	public function testAdvanceBobPhaseCyclesThroughPhases(): void {
 		$transitions = [
@@ -281,7 +281,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
 	 */
 	public function testAdvanceBobPhaseThrowsWhenItemNotFound(): void {
 		$this->objectService
@@ -299,7 +299,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
 	 */
 	public function testAdvanceBobPhaseThrowsForInformationalItem(): void {
 		$itemId = 'item-info';
@@ -325,7 +325,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
 	 */
 	public function testAdvanceBobPhaseThrowsAtFinalPhase(): void {
 		$itemId = 'item-final';
@@ -477,7 +477,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-9.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-9.1
 	 */
 	public function testReorderItemsAssignsSequentialNumbers(): void {
 		$meetingId = 'meeting-uuid-1';
@@ -555,7 +555,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
 	public function testPublishAgendaRecordsAVersionAndLeavesTheLifecycleAlone(): void {
 		$saved = $this->wirePublishedMeeting(meeting: ['lifecycle' => 'scheduled']);
@@ -579,7 +579,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
 	public function testRepublishAfterRevisionNotifiesARevisedAgenda(): void {
 		$saved = $this->wirePublishedMeeting(
@@ -607,7 +607,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
 	public function testReviseAgendaNotifiesAndKeepsTheLifecycle(): void {
 		$saved = $this->wirePublishedMeeting(
@@ -629,7 +629,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
 	public function testAgendaChangeOnAPublishedMeetingNotifiesAndRecordsAVersion(): void {
 		$saved = $this->wirePublishedMeeting(
@@ -651,7 +651,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
 	public function testAgendaChangeIsSilentWhenUnpublishedOrUnderRevision(): void {
 		foreach ([['lifecycle' => 'scheduled'], ['agendaPublishedAt' => '2026-09-01T10:00:00+00:00', 'agendaUnderRevision' => true]] as $meeting) {
@@ -672,7 +672,7 @@ class AgendaServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
 	public function testReorderOnAPublishedAgendaNotifiesOnce(): void {
 		$saved = $this->wirePublishedMeeting(

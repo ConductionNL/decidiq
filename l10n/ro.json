@@ -283,6 +283,7 @@
         "Response date": "Data răspunsului",
         "Consent": "Acord",
         "unanimous": "unanim",
+        "positions": "funcții",
         "Term end date": "Data încheierii mandatului",
         "Period": "Perioadă",
         "No terms end in this period.": "Niciun mandat nu se încheie în această perioadă.",
@@ -696,7 +697,9 @@
         "Technical question": "Întrebare tehnică",
         "Video call: %s": "Apel video: %s",
         "A proxy you held to vote for another member was revoked": "Împuternicirea pe care o aveați de a vota pentru alt membru a fost revocată",
-        "There is already an open voting round for this item.": "Există deja o rundă de vot deschisă pentru acest punct."
+        "There is already an open voting round for this item.": "Există deja o rundă de vot deschisă pentru acest punct.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Moțiunea „%1$s” a fost transmisă către %2$s",
+        "Motion {object} was forwarded to %1$s": "Moțiunea {object} a fost transmisă către %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

@@ -10,7 +10,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for TranscriptionService.
  *
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  */
 class TranscriptionServiceTest extends TestCase {
 
@@ -123,7 +123,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test that submit() refuses without a recorded consent confirmation.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -144,7 +144,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test that submit() reports unavailable (503) when no STT provider exists.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -180,7 +180,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test isProviderAvailable() false when the STT manager is absent from DI.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -193,7 +193,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test isProviderAvailable() true when a provider is registered.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -208,7 +208,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test that segments parsed from a structured result carry neutral labels.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -236,7 +236,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test plain-text provider output parses into a single neutral segment.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -251,7 +251,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test the alignment matrix: in-window vs out-of-window segments.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -277,7 +277,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test re-alignment after a corrected timeline reassigns without re-transcribing.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -295,7 +295,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test the no-timeline fallback leaves all segments unassigned (flat).
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -314,7 +314,7 @@ class TranscriptionServiceTest extends TestCase {
 	/**
 	 * Test the failure branch: a provider error stores status=failed + reason.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */

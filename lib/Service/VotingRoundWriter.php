@@ -98,7 +98,7 @@ class VotingRoundWriter {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	private function withOptions(array $votingRound, array $options): array {
 		if ($options !== []) {
@@ -116,7 +116,7 @@ class VotingRoundWriter {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	private function withExcludedPresets(array $result, array $excluded): array {
 		if (count($excluded) > 0) {
@@ -125,6 +125,20 @@ class VotingRoundWriter {
 
 		return $result;
 	}//end withExcludedPresets()
+
+	/**
+	 * The preset split without the members recused on the round's matter (REQ-COIR-002).
+	 *
+	 * @param array{type: string, id: string}   $subject The voted motion or amendment
+	 * @param array<string, array<int, string>> $split   The preset participants split into `eligible` and `excluded`
+	 *
+	 * @return array<string, array<int, string>>
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function withoutRecused(array $subject, array $split): array {
+		return $this->votingGroups->withoutRecused(subject: $subject, split: $split);
+	}//end withoutRecused()
 
 	/**
 	 * The participants and left-out members of the round's voting group, or null when it names none.

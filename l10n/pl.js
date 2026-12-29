@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Daty wyjątków",
         "Expired": "Wygasłe",
         "Export": "Eksport",
+        "Export (CSV)": "Eksport (CSV)",
         "Export agenda": "Eksportuj porządek obrad",
         "Extend 10 min": "Przedłuż o 10 min",
         "Extend 10 minutes": "Przedłuż o 10 minut",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Uprawnieni do głosowania",
         "Members who could vote when the round opened.": "Członkowie, którzy mogli głosować w chwili otwarcia rundy.",
         "A proxy you held to vote for another member was revoked": "Pełnomocnictwo do głosowania za innego członka, które miałeś, zostało cofnięte",
-        "There is already an open voting round for this item.": "Dla tego punktu trwa już otwarte głosowanie."
+        "There is already an open voting round for this item.": "Dla tego punktu trwa już otwarte głosowanie.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Wniosek „%1$s” przekazano do: %2$s",
+        "Motion {object} was forwarded to %1$s": "Wniosek {object} przekazano do: %1$s",
+        "Who may forward a motion": "Kto może przekazać wniosek",
+        "Comes from": "Pochodzi z",
+        "Forwarded to": "Przekazano do",
+        "This motion has not been forwarded.": "Ten wniosek nie został przekazany.",
+        "Forward motion": "Przekaż wniosek",
+        "Receiving body": "Organ przyjmujący",
+        "Reason for forwarding": "Powód przekazania",
+        "Forward": "Przekaż",
+        "The motion could not be forwarded.": "Nie udało się przekazać wniosku.",
+        "Forwarding": "Przekazanie"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

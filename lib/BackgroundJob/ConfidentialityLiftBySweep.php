@@ -124,23 +124,40 @@ class ConfidentialityLiftBySweep {
 		$until  = $today->modify('+' . $this->leadDays() . ' days')->format('Y-m-d');
 		$result = ['placed' => 0, 'overdue' => 0];
 		foreach ($this->rows(filters: ['schema' => 'confidentiality-restriction']) as $restriction) {
-			$liftBy = substr((string)($restriction['liftBy'] ?? ''), 0, 10);
-			if ($liftBy === '' || in_array(($restriction['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === false) {
-				continue;
-			}
-
-			if ($liftBy < $day) {
-				$result['overdue'] += (int)$this->mark(restriction: $restriction, status: self::STATUS_OVERDUE);
-				continue;
-			}
-
-			if ($liftBy <= $until && trim((string)($restriction['liftingAgendaItem'] ?? '')) === '') {
-				$result['placed'] += (int)$this->place(restriction: $restriction, window: ['from' => $day, 'until' => $liftBy]);
-			}
+			$step = $this->sweepRestriction(restriction: $restriction, window: ['from' => $day, 'until' => $until]);
+			$result['placed']  += $step['placed'];
+			$result['overdue'] += $step['overdue'];
 		}
 
 		return $result;
 	}//end sweep()
+
+	/**
+	 * Mark one restriction overdue, or place its lifting on an agenda, when it is due.
+	 *
+	 * @param array<string, mixed>  $restriction The restriction row.
+	 * @param array<string, string> $window      The sweep day as `from` and the end of the look-ahead as `until`.
+	 *
+	 * @return array{placed: int, overdue: int} What this restriction added to the sweep's counts.
+	 */
+	private function sweepRestriction(array $restriction, array $window): array {
+		$counts = ['placed' => 0, 'overdue' => 0];
+		$liftBy = substr((string)($restriction['liftBy'] ?? ''), 0, 10);
+		if ($liftBy === '' || in_array(($restriction['lifecycle'] ?? ''), self::ACTIVE_STATES, true) === false) {
+			return $counts;
+		}
+
+		if ($liftBy < $window['from']) {
+			$counts['overdue'] = (int)$this->mark(restriction: $restriction, status: self::STATUS_OVERDUE);
+			return $counts;
+		}
+
+		if ($liftBy <= $window['until'] && trim((string)($restriction['liftingAgendaItem'] ?? '')) === '') {
+			$counts['placed'] = (int)$this->place(restriction: $restriction, window: ['from' => $window['from'], 'until' => $liftBy]);
+		}
+
+		return $counts;
+	}//end sweepRestriction()
 
 	/**
 	 * The lead time in days: the admin setting, else 30.

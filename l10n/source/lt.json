@@ -342,6 +342,7 @@
         "Exception dates": "Išimčių datos",
         "Expired": "Pasibaigė",
         "Export": "Eksportuoti",
+        "Export (CSV)": "Eksportuoti (CSV)",
         "Export agenda": "Eksportuoti darbotvarkę",
         "Extend 10 min": "Pratęsti 10 min",
         "Extend 10 minutes": "Pratęsti 10 minučių",
@@ -5559,7 +5560,19 @@
         "Eligible voters": "Balsavimo teisę turintys nariai",
         "Members who could vote when the round opened.": "Nariai, galėję balsuoti, kai turas buvo atidarytas.",
         "A proxy you held to vote for another member was revoked": "Jūsų turėtas įgaliojimas balsuoti už kitą narį atšauktas",
-        "There is already an open voting round for this item.": "Šiuo klausimu jau vyksta atviras balsavimo turas."
+        "There is already an open voting round for this item.": "Šiuo klausimu jau vyksta atviras balsavimo turas.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Pasiūlymas „%1$s“ perduotas: %2$s",
+        "Motion {object} was forwarded to %1$s": "Pasiūlymas {object} perduotas: %1$s",
+        "Who may forward a motion": "Kas gali perduoti pasiūlymą",
+        "Comes from": "Kilmė",
+        "Forwarded to": "Perduota",
+        "This motion has not been forwarded.": "Šis pasiūlymas neperduotas.",
+        "Forward motion": "Perduoti pasiūlymą",
+        "Receiving body": "Gaunantis organas",
+        "Reason for forwarding": "Perdavimo priežastis",
+        "Forward": "Perduoti",
+        "The motion could not be forwarded.": "Pasiūlymo perduoti nepavyko.",
+        "Forwarding": "Perdavimas"
     },
     "plurals": null
 }

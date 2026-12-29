@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Fechas de excepción",
         "Expired": "Expirado",
         "Export": "Exportar",
+        "Export (CSV)": "Exportar (CSV)",
         "Export agenda": "Exportar orden del día",
         "Extend 10 min": "Ampliar 10 min",
         "Extend 10 minutes": "Ampliar 10 minutos",
@@ -5468,7 +5469,19 @@ OC.L10N.register(
         "Eligible voters": "Miembros con derecho a voto",
         "Members who could vote when the round opened.": "Miembros que podían votar cuando se abrió la ronda.",
         "A proxy you held to vote for another member was revoked": "Se ha revocado la delegación de voto de otro miembro que tenías",
-        "There is already an open voting round for this item.": "Ya hay una ronda de votación abierta para este punto."
+        "There is already an open voting round for this item.": "Ya hay una ronda de votación abierta para este punto.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La moción \"%1$s\" se ha remitido a %2$s",
+        "Motion {object} was forwarded to %1$s": "La moción {object} se ha remitido a %1$s",
+        "Who may forward a motion": "Quién puede remitir una moción",
+        "Comes from": "Procede de",
+        "Forwarded to": "Remitida a",
+        "This motion has not been forwarded.": "Esta moción no se ha remitido.",
+        "Forward motion": "Remitir moción",
+        "Receiving body": "Órgano receptor",
+        "Reason for forwarding": "Motivo de la remisión",
+        "Forward": "Remitir",
+        "The motion could not be forwarded.": "No se ha podido remitir la moción.",
+        "Forwarding": "Remisión"
     },
     "nplurals=2; plural=(n != 1);"
 )

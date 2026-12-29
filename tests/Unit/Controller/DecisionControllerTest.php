@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Controller
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for DecisionController.
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
  */
 class DecisionControllerTest extends TestCase {
 
@@ -143,7 +143,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() for an unauthenticated request returns 401.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -174,7 +174,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() by a non-admin returns 403.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -195,7 +195,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() when OpenRegister is unavailable returns 503.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -217,7 +217,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() when the Decision object is not found returns 404.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -242,7 +242,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() for a decision with a non-adopted outcome returns 422.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -275,7 +275,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() for an already-published decision returns 422.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -308,7 +308,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() happy path returns 200 with the updated Decision.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */
@@ -390,7 +390,7 @@ class DecisionControllerTest extends TestCase {
 	/**
 	 * publish() when saveObject throws returns 503.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 *
 	 * @return void
 	 */

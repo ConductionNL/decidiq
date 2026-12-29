@@ -6,7 +6,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for ALVMinutesService.
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
  */
 class ALVMinutesServiceTest extends TestCase {
 	private ALVMinutesService $service;
@@ -42,7 +42,7 @@ class ALVMinutesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -84,7 +84,7 @@ class ALVMinutesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
 	 */
 	public function testGenerateALVDraftProducesCorrectQuorumStatement(): void {
 		$minutesData = [
@@ -133,7 +133,7 @@ class ALVMinutesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
 	 */
 	public function testGenerateALVDraftReturnsValidationErrorForNonALVMeeting(): void {
 		$minutesData = [
@@ -190,7 +190,7 @@ class ALVMinutesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
 	 */
 	public function testDistributeReturns0ForNoParticipants(): void {
 		$minutesData = [
@@ -232,7 +232,7 @@ class ALVMinutesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.5
 	 */
 	public function testDistributeThrows403ForDraftLifecycle(): void {
 		$minutesData = [
