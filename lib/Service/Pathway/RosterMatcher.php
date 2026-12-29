@@ -30,6 +30,8 @@ namespace OCA\Decidiq\Service\Pathway;
  * member whose keys hit no roster person is leaving. Pure: it reads nothing
  * and writes nothing.
  *
+ * @psalm-type RosterPerson = array{name: string, email: string, nextcloudUserId: string, role: string, keys: list<string>}
+ *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
  */
 final class RosterMatcher {
@@ -39,7 +41,7 @@ final class RosterMatcher {
 	 *
 	 * @param array<int, mixed> $rows The incoming roster.
 	 *
-	 * @return array{people: array<string, array{name: string, email: string, nextcloudUserId: string, role: string, keys: list<string>}>, ignored: list<array<string,mixed>>}
+	 * @return array{people: array<string, RosterPerson>, ignored: list<array<string,mixed>>}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 	 */
@@ -79,7 +81,7 @@ final class RosterMatcher {
 	/**
 	 * Every match key of a list of people or members, as a set.
 	 *
-	 * @param iterable<array{keys: list<string>, ...}> $items The people or members.
+	 * @param iterable<array{keys: list<string>}> $items The people or members.
 	 *
 	 * @return array<string, true>
 	 *
