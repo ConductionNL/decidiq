@@ -16,7 +16,9 @@ import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 // it for the app pages; this entry is a separate bundle.
 const libraryTranslationsReady = registerTranslations({ appId: 'decidiq' })
 
-loadTranslations('decidiq', () => {
+// v4 of @nextcloud/l10n dropped the callback argument; mount after the promise
+// settles, and also when the catalogue fails to load (strings fall back to English).
+const mountAdmin = () => {
 	const app = createApp(AdminRoot)
 	// Vue 3 (ADR-066): t/n install on globalProperties (was Vue.mixin).
 	app.config.globalProperties.t = t
@@ -25,4 +27,6 @@ loadTranslations('decidiq', () => {
 	whenLibraryTranslated(libraryTranslationsReady, () =>
 		app.mount('#decidiq-settings'),
 	)
-})
+}
+
+loadTranslations('decidiq').then(mountAdmin, mountAdmin)
