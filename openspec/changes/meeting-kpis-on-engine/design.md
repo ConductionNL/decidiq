@@ -42,3 +42,18 @@ lifecycle != 'ended' AND ((reviewedAt IS NULL AND declaredAt IS NULL) OR reviewe
 ```
 
 A condition cannot shift `TODAY` by 12 months, so CUTOFF has to be a template parameter (`reviewCutoff`, a date the widget passes as today minus 12 months), if a condition may name a parameter. If it may not, the engine needs a date offset in conditions (`TODAY - P12M`), and that is an engine story in openregister. Once #21335 merges, the three plain sections can also drop the `today` parameter and use `TODAY`.
+
+### Wiring the cards (task 4)
+
+nextcloud-vue's `CnStatsBlockWidget` reads an entry from `endpointSource` plus `valueField` (a dot-path). Entries with the same request share one response (`fetchSharedResponse`). So every card asks for the whole template once, without `section`:
+
+```json
+"endpointSource": {
+  "url": "/apps/openregister/api/reports/generate",
+  "method": "POST",
+  "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } },
+  "responsePath": "sections"
+}
+```
+
+Each card then picks its own section by position, for example `"valueField": "0.groups.0.value"` for `active-decisions`. That is one count per reader per minute for the whole row, through the engine's json cache. The cards keep the data-testids the dashboard e2e asserts (`active-decisions-kpi`, `upcoming-meetings-kpi`, `overdue-actions-kpi`). `@today-365d` exists as a token for the overdue-reviews cutoff.
