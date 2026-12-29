@@ -99,17 +99,26 @@ The system SHALL provide a peer-relation sidebar tab pattern for typed links bet
 
 #### Scenario: Add a typed relation to an existing decision
 
+@e2e exclude genuine gap: no test opens the Related decisions tab, adds a `supersedes` relation and reads it back. tests/vitest/votingAndRelatedRefreshGolden.spec.js drives the tab's refresh only, and the Playwright run has no seeded pair of decisions to link.
+
+
 - **GIVEN** a user with governance-body authority viewing the Related decisions tab on "Programmabegroting 2027"
 - **WHEN** they click "Add relation", search and select the existing decision "Programmabegroting 2026", choose type `supersedes`, and confirm
 - **THEN** the relation is saved on "Programmabegroting 2027" and appears in the tab under the `supersedes` group after refresh
 
 #### Scenario: Incoming relation shown read-only
 
+@e2e exclude partly proven below the page: tests/vitest/votingAndRelatedRefreshGolden.spec.js ("resolves outgoing relations and finds incoming ones") shows an incoming relation is found from the other decision's list. Gap: no test checks that the row has no remove action or that activating it navigates.
+
+
 - **GIVEN** decision B that is superseded by decision A
 - **WHEN** the user opens B's Related decisions tab
 - **THEN** "superseded by A" is listed in the incoming group without a remove action, and activating the row navigates to A
 
 #### Scenario: Server validation surfaced in the dialog
+
+@e2e exclude genuine gap: no test makes the server refuse an add-relation save with a cycle error and checks the dialog stays open with the message. The refused-save path is proven for membership rows (tests/vitest/refusedSavesSurface.spec.js, saveRelationRow), not for this tab.
+
 
 - **GIVEN** the add-relation dialog with a target selection that would create a cycle
 - **WHEN** the user confirms
