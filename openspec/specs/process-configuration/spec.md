@@ -199,6 +199,7 @@ until the consumer-rewrite change lands.
 @e2e exclude register-shape assertions with no browser flow of their own. MigrateLegacyTemplatesToDecisionTemplateTest covers the port: ::testRunMigratesProcessTemplateFieldsVerbatim for a generic default and ::testRunMapsVveDecisionTemplateFields for a VvE template. The schema lives in `lib/Settings/register.d/68-unified-decision-templates.json`. The `/decision-templates` pages added since are only opened by every-index-route-resolves.spec.ts; nothing checks the schema's properties in a browser.
 
 #### Scenario: Fragment adds DecisionTemplate without touching existing schemas
+@e2e exclude register-shape assertions with no browser flow of their own; proven in part by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testTheDecisionTemplateCarriesTheNamedFields and ::testTheSupersededSchemasAreInactiveButKept (phpunit); the claim that three services are byte-for-byte unchanged is a review fact, not a test
 
 - **GIVEN** the register fragment `68-unified-decision-templates.json` is loaded
 - **WHEN** the decidesk register imports
@@ -283,6 +284,7 @@ requirement.
 @e2e exclude schema/register-shape assertions (an `x-openregister.active` flag flip and its ADR-037 deep-merge rollback semantics) — no UI surface; "No PHP or Vue file is edited by this requirement" is explicit in this requirement's own text, and the existing admin `ProcessTemplates.vue` surface it describes as unaffected is already exercised by tests/e2e/spec-coverage/process-configuration.spec.ts's pre-existing (covered) scenarios.
 
 #### Scenario: ProcessTemplate is marked inactive but remains fully functional
+@e2e exclude register-shape assertions with no browser flow of their own; the inactive flag and the named successor are proven by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testTheSupersededSchemasAreInactiveButKept (phpunit); the service reads are covered by tests/Unit/Service/ProcessTemplateServiceTest.php
 
 - **GIVEN** the `68-unified-decision-templates.json` fragment is loaded
 - **WHEN** the `process-template` schema is inspected
@@ -293,6 +295,7 @@ requirement.
   `::resolvePolicyForBody()` behave identically to before this change
 
 #### Scenario: Rollback restores ProcessTemplate to active
+@e2e exclude a register-shape property with no browser flow; proven by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testTheBaseRegisterNeverSetsTheInactiveFlag (phpunit): the base register never sets the flag, so dropping the fragment leaves the schema active
 
 - **GIVEN** the `68-unified-decision-templates.json` fragment is removed
   (rollback)
