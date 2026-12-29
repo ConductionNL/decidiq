@@ -57,6 +57,8 @@ use Throwable;
  * Guards and response-maps citizen-participation service calls.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Bound in ContractBindings and built by the container for the participation controllers, which psalm cannot see.
  */
 class ParticipationResponder implements ParticipationResponderInterface {
 	use TranslatesText;
