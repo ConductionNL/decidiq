@@ -119,11 +119,17 @@ An urgent decision SHALL be provisionally effective from the moment its decisive
 
 #### Scenario: Raad ratifies the spoedbesluit
 
+@e2e exclude a property of the declared register, not of a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage: awaitingRatification ends once every ratifying stage is decided or skipped) and tests/Unit/Service/DecisionRouteScenariosTest.php (testRouteCompleteWhenAllStagesAreResolved) (phpunit)
+
+
 - GIVEN an urgent decision whose ratifying stage (Gemeenteraad) is `active` on the agenda of a regular raadsvergadering
 - WHEN the raad decides the stage with `outcome=adopted`
 - THEN the stage is `decided`, `routeComplete` becomes true, and the decision no longer presents as awaiting ratification
 
 #### Scenario: Ratification refused and decision reversed
+
+@e2e exclude the reversal is derived in the browser, not on a page of its own; proven by tests/vitest/decisionRouteTabGolden.spec.js ("deriveEffectiveStatus", the "repealed wins" case: a decision that another decision repeals reads as repealed). Gap: no test reads both audit trails for the `repeals` relation.
+
 
 - GIVEN an urgent decision whose ratifying stage is decided with `outcome=rejected`
 - WHEN the ratifying body records the reversal decision with a `repeals` relation to the urgent decision
