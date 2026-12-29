@@ -1675,18 +1675,6 @@
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/Pathway/MemberGroupPolicy.php">
-    <UnusedMethod>
-      <code><![CDATA[cleanMapping]]></code>
-      <code><![CDATA[groupNames]]></code>
-      <code><![CDATA[mayAllow]]></code>
-      <code><![CDATA[notAllowed]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$store]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/Pathway/PathwayResult.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$details]]></code>
