@@ -174,4 +174,21 @@ class RegulatorExportServiceCoverageTest extends TestCase {
 			$this->service($objects)->listExports('b-1')
 		);
 	}//end testListExportsReportsFailure()
+
+	/**
+	 * Without OpenRegister the listing is empty and unsuccessful, not an error.
+	 *
+	 * @return void
+	 */
+	public function testListExportsWithoutOpenRegisterReportsFailure(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
+		$service = new RegulatorExportService(
+			container: $container,
+			logger: $this->createMock(LoggerInterface::class),
+			auditLogService: $this->createMock(AuditLogService::class),
+		);
+
+		$this->assertSame(['success' => false, 'exports' => [], 'count' => 0], $service->listExports('b-1'));
+	}//end testListExportsWithoutOpenRegisterReportsFailure()
 }//end class
