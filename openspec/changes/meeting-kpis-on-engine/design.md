@@ -32,3 +32,13 @@ The template `meeting-kpis` is in `components.objects` of `lib/Settings/decidesk
 - `overdue-actions`: ActionItem with `dueDate < today` and `taskStatus` in `open`, `in-progress` or `overdue`. The schema's enum has no `cancelled`, so this matches the old "not completed or cancelled" for every stored value. **Deliberate difference:** an item with no `taskStatus` at all counted as open in the old helper, and the engine's `in` leaves it out. The parity test pins this.
 
 Still to come: `overdue-planned-agenda` (point 3), `pending-votes` (point 4), and `overdue-reviews`. "Reviewed more than 12 months ago, or declared more than 12 months ago when never reviewed, or neither date set, and not ended" is an OR across two fields. The engine's filters are AND, so it needs three sections added up through an expression section (`docs/Features/report-template-expressions.md` in OpenRegister), or one stored `lastReviewedAt`.
+
+### Overdue reviews and the engine's conditions
+
+ConductionNL/openregister#21335 (story openregister#17163, approved, not merged yet) gives a section a `condition` with `OR`, `IS NULL` and `TODAY`. Overdue reviews then reads:
+
+```
+lifecycle != 'ended' AND ((reviewedAt IS NULL AND declaredAt IS NULL) OR reviewedAt < CUTOFF OR (reviewedAt IS NULL AND declaredAt < CUTOFF))
+```
+
+A condition cannot shift `TODAY` by 12 months, so CUTOFF has to be a template parameter (`reviewCutoff`, a date the widget passes as today minus 12 months), if a condition may name a parameter. If it may not, the engine needs a date offset in conditions (`TODAY - P12M`), and that is an engine story in openregister. Once #21335 merges, the three plain sections can also drop the `today` parameter and use `TODAY`.
