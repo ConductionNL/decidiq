@@ -19,14 +19,19 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\BodyQuorum;
+use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
+use OCA\Decidiq\Service\SettingsService;
 use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Scenario tests for the quorum scenarios of meeting-management.
  */
 #[CoversClass(\OCA\Decidiq\Service\BodyQuorum::class)]
+#[UsesClass(SettingsService::class)]
+#[UsesClass(RegisterFragmentMerger::class)]
 class MeetingManagementQuorumTest extends TestCase {
 
 	/**
