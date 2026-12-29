@@ -91,7 +91,10 @@ import cellFormatters from './utils/cellFormatters.js'
 import { createConnectionHandlers } from './utils/connectionRegistry.js'
 import { createExportBundleHandlers } from './utils/exportBundle.js'
 import { createPlannedAgendaReportHandlers } from './utils/plannedAgendaReport.js'
-import { createReactionModerationHandlers } from './utils/reactionModeration.js'
+import {
+	createReactionModerationHandlers,
+	moderateReaction,
+} from './utils/reactionModeration.js'
 
 /**
  * The object sidebar, loaded the first time a detail page opens it.
@@ -332,28 +335,12 @@ export default {
 		async moderateReaction(kind, text) {
 			const reaction = this.reactionModerationState.reaction
 			this.reactionModerationState.kind = null
-			const approving = kind === 'approve'
-			try {
-				await (approving ? approveReaction : rejectReaction)(
-					reaction.id,
-					text,
-				)
-				showSuccess(
-					ncT(
-						'decidiq',
-						approving ? 'Reaction approved' : 'Reaction rejected',
-					),
-				)
+			const ok = await moderateReaction(kind, reaction, text, {
+				approve: approveReaction,
+				reject: rejectReaction,
+			})
+			if (ok) {
 				window.location.reload()
-			} catch {
-				showError(
-					ncT(
-						'decidiq',
-						approving
-							? 'Could not approve the reaction'
-							: 'Could not reject the reaction',
-					),
-				)
 			}
 		},
 

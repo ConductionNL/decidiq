@@ -8,11 +8,20 @@
  * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
  */
 
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
-import { createReactionModerationHandlers } from '../../src/utils/reactionModeration.js'
+import { describe, expect, it, vi } from 'vitest'
+import {
+	createReactionModerationHandlers,
+	moderateReaction,
+} from '../../src/utils/reactionModeration.js'
+
+vi.mock('@nextcloud/dialogs', () => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+}))
 
 const here = dirname(fileURLToPath(import.meta.url))
 const fragment = JSON.parse(
@@ -67,5 +76,26 @@ describe('reaction moderation handlers', () => {
 		handlers.approveReaction({})
 		handlers.rejectReaction()
 		expect(state).toEqual({ kind: null, reaction: null })
+	})
+})
+
+describe('moderateReaction', () => {
+	it('sends the reason to the reject call and reports success', async () => {
+		const api = { approve: vi.fn(), reject: vi.fn().mockResolvedValue({}) }
+		const ok = await moderateReaction('reject', { id: 'r1' }, 'Off-topic', api)
+		expect(ok).toBe(true)
+		expect(api.reject).toHaveBeenCalledWith('r1', 'Off-topic')
+		expect(api.approve).not.toHaveBeenCalled()
+		expect(showSuccess).toHaveBeenCalledWith('Reaction rejected')
+	})
+
+	it('reports a failed approval and saves nothing', async () => {
+		const api = {
+			approve: vi.fn().mockRejectedValue(new Error('no')),
+			reject: vi.fn(),
+		}
+		const ok = await moderateReaction('approve', { id: 'r2' }, '', api)
+		expect(ok).toBe(false)
+		expect(showError).toHaveBeenCalledWith('Could not approve the reaction')
 	})
 })
