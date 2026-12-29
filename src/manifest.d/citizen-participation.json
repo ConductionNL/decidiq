@@ -261,7 +261,7 @@
 					{
 						"id": "reject",
 						"label": "Reject",
-						"icon": "Close",
+						"icon": "CloseCircleOutline",
 						"handler": "rejectReaction"
 					}
 				],
