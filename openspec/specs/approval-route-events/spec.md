@@ -72,6 +72,8 @@ instantiate the route against it through the EXISTING
 
 #### Scenario: Naming a subject materialises its stages
 
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAHeldRouteWithASubjectTravelsAsOneRun: a command naming a subject sends one run for it and answers stageCount 2 for a two-step route) (phpunit)
+
 - **GIVEN** a command naming subject `voorstel-1` and a three-step route
 - **WHEN** it is handled
 - **THEN** three `DecisionStage` rows exist for that subject, the first `active`
@@ -85,6 +87,8 @@ instantiate the route against it through the EXISTING
 - **THEN** the subject still has exactly three stages
 
 #### Scenario: An edited template does not rewrite a sign-off in flight
+
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteTemplateEditInFlightTest.php (testAnEditedTemplateWithoutASubjectTouchesNoRun: a four-step template for a stored three-step route updates that route and sends, reads and completes no run) (phpunit)
 
 - **GIVEN** a subject travelling a three-step route, with step 1 decided
 - **WHEN** a command updates the template to four steps WITHOUT naming that subject
@@ -101,6 +105,8 @@ does, or which actors may act. Those rules live in `ApprovalRouteService` and
 the seam delegates to them.
 
 #### Scenario: An approval advances the route
+
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAnActionCompletesTheActorsStepTask and testTheDirectorTheStepNamesInitialsItAndTheNextStepStaysOpen: the actor's step task is completed and the answer says the run still waits) and tests/Unit/Service/ApprovalRouteSeamParityTest.php (the listener reports what the service answered) (phpunit)
 
 - **GIVEN** a subject on step 1 of three
 - **WHEN** an approval by the named actor is dispatched
@@ -126,6 +132,8 @@ the seam delegates to them.
 
 #### Scenario: A return sends the route back through the same engine
 
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAnActionCompletesTheActorsStepTask: the return is handed to the flow as returnToStep with the step task's completion, and the flow engine re-opens that step) (phpunit)
+
 - **GIVEN** a subject on step 3
 - **WHEN** a `returned` action naming step 2 is dispatched
 - **THEN** step 2 is `active` with its outcome cleared and step 3 is `pending`
@@ -149,6 +157,8 @@ When an action decides the final stage, the listener SHALL dispatch
 subject, and the final outcome.
 
 #### Scenario: The conclusion echoes the correlation
+
+@e2e exclude an event announced at a run's end, with no screen; proven by tests/Unit/Service/ApprovalRunConclusionTest.php (testAnEndedRunIsAnnouncedWithItsRecord: the ApprovalRouteConcludedEvent carries the route's reference voorstel-12 as its correlationId, with subject, outcome and actor) (phpunit)
 
 - **GIVEN** a final approval carrying `correlationId = abc`
 - **WHEN** it is handled
