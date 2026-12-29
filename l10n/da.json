@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "En styrelseshændelse (beslutning, møde, afstemning eller resolution) fandt sted i Decidiq",
         "Aangenomen": "Vedtaget",
+        "Abstain": "Undlad",
         "Accept": "Accepter",
         "Add action item": "Tilføj handlingspunkt",
         "Adopted": "Vedtaget",
@@ -279,6 +280,7 @@
         "Response date": "Svardato",
         "Consent": "Samtykke",
         "unanimous": "enstemmig",
+        "positions": "hverv",
         "Term end date": "Periodens slutdato",
         "Period": "Periode",
         "No terms end in this period.": "Ingen perioder udløber i denne periode.",

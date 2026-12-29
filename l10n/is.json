@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Stjórnunarviðburður (ákvörðun, fundur, atkvæðagreiðsla eða ályktun) átti sér stað í Decidiq",
         "Aangenomen": "Samþykkt",
+        "Abstain": "Sitja hjá",
         "Accept": "Samþykkja",
         "Add action item": "Bæta við aðgerðarlið",
         "Adopted": "Samþykkt",
@@ -287,6 +288,7 @@
         "Response date": "Svardagsetning",
         "Consent": "Samþykki",
         "unanimous": "samhljóða",
+        "positions": "stöður",
         "Term end date": "Lokadagur kjörtímabils",
         "Period": "Tímabil",
         "No terms end in this period.": "Ekkert kjörtímabil endar á þessu tímabili.",

@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Si è verificato un evento di governance (decisione, riunione, votazione o delibera) in Decidiq",
         "Aangenomen": "Approvato",
+        "Abstain": "Astenuto",
         "Accept": "Accetta",
         "Add action item": "Aggiungi azione",
         "Adopted": "Adottato",
@@ -285,6 +286,7 @@
         "Response date": "Data di risposta",
         "Consent": "Consenso",
         "unanimous": "all'unanimità",
+        "positions": "incarichi",
         "Term end date": "Data di fine del mandato",
         "Period": "Periodo",
         "No terms end in this period.": "Nessun mandato termina in questo periodo.",

@@ -1,6 +1,7 @@
 {
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Upravljački događaj (odluka, sastanak, glasanje ili rezolucija) dogodio se u Decidiq",
+        "Abstain": "Suzdržan",
         "Accept": "Prihvati",
         "Add action item": "Dodaj akcijsku točku",
         "Adopted": "Usvojeno",
@@ -284,6 +285,7 @@
         "Response date": "Datum odgovora",
         "Consent": "Suglasnost",
         "unanimous": "jednoglasno",
+        "positions": "funkcije",
         "Term end date": "Datum završetka mandata",
         "Period": "Razdoblje",
         "No terms end in this period.": "U ovom razdoblju ne završava nijedan mandat.",

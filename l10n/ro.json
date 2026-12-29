@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Un eveniment de guvernanță (decizie, ședință, vot sau rezoluție) a avut loc în Decidiq",
         "Aangenomen": "Adoptat",
+        "Abstain": "Abținere",
         "Accept": "Acceptă",
         "Add action item": "Adaugă element de acțiune",
         "Adopted": "Adoptat",
@@ -285,6 +286,7 @@
         "Response date": "Data răspunsului",
         "Consent": "Acord",
         "unanimous": "unanim",
+        "positions": "funcții",
         "Term end date": "Data încheierii mandatului",
         "Period": "Perioadă",
         "No terms end in this period.": "Niciun mandat nu se încheie în această perioadă.",
