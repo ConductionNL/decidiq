@@ -814,32 +814,17 @@
       <code><![CDATA[$transitionGuard]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DecisionOutcomeEffects.php">
-    <UnusedMethod>
-      <code><![CDATA[conclusionEvent]]></code>
-      <code><![CDATA[dispatchConclusion]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$contextResolver]]></code>
-      <code><![CDATA[$eventDispatcher]]></code>
-      <code><![CDATA[$integrationService]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/DecisionTransitionRun.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$action]]></code>
       <code><![CDATA[$comment]]></code>
       <code><![CDATA[$currentUserId]]></code>
-      <code><![CDATA[$decisionId]]></code>
     </PossiblyUnusedProperty>
     <UnusedProperty>
       <code><![CDATA[$allowedFrom]]></code>
       <code><![CDATA[$currentLifecycle]]></code>
       <code><![CDATA[$domain]]></code>
       <code><![CDATA[$meeting]]></code>
-      <code><![CDATA[$newState]]></code>
       <code><![CDATA[$policyOverride]]></code>
     </UnusedProperty>
   </file>
