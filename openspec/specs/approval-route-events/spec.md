@@ -138,6 +138,8 @@ directly.
 
 #### Scenario: Both paths agree
 
+@e2e exclude a typed in-process command against the in-app record path, with no screen of its own; proven by tests/Unit/Service/ApprovalRouteSeamParityTest.php (testBothPathsAgree: the same action through ApprovalActionRequestedListener and through ApprovalRouteController::record makes identical gateway calls and gives the same answer or refusal; the retired stage rows are now the run's step task) (phpunit)
+
 - **GIVEN** two identical subjects each travelling the same route
 - **WHEN** one is advanced through the seam and the other through the service
 - **THEN** their stage rows are identical apart from their ids
