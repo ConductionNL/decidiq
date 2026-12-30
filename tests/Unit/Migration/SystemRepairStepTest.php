@@ -28,12 +28,10 @@ namespace OCA\Decidiq\Tests\Unit\Migration;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Migration\SystemRepairStep;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(SystemRepairStep::class)]
 class SystemRepairStepTest extends TestCase {
 
 	/**
