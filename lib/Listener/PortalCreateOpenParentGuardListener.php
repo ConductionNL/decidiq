@@ -96,6 +96,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/portal-citizen-create-actions/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class PortalCreateOpenParentGuardListener implements IEventListener {
 

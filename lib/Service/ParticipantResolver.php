@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * `@self.relations.meeting` filter is routed through this service instead.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2
+ *
+ * @psalm-api Reached through ParticipantResolverInterface, so psalm sees no caller of its public methods.
  */
 class ParticipantResolver implements ParticipantResolverInterface {
 	/**

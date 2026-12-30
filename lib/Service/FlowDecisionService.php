@@ -44,6 +44,8 @@ use Throwable;
  * Raises and reads back decisions on behalf of a flow run.
  *
  * @spec openspec/specs/flow-request-decision/spec.md
+ *
+ * @psalm-api Reached through FlowDecisionServiceInterface, so psalm sees no caller of its public methods.
  */
 class FlowDecisionService implements FlowDecisionServiceInterface {
 

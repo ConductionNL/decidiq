@@ -62,6 +62,8 @@ use RuntimeException;
  *
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ *
+ * @psalm-api Reached through ApprovalRouteServiceInterface, so psalm sees no caller of its public methods.
  */
 class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	use TranslatesParameterisedText;

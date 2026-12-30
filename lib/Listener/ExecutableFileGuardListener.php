@@ -41,6 +41,8 @@ use Override;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/agenda-publication/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ExecutableFileGuardListener implements IEventListener {
 

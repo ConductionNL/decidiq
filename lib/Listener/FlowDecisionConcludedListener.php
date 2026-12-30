@@ -55,6 +55,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class FlowDecisionConcludedListener implements IEventListener {
 

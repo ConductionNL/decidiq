@@ -48,6 +48,8 @@ use Throwable;
  * Regulator-facing export of resolutions and minutes.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
+ *
+ * @psalm-api Reached through RegulatorExportServiceInterface, so psalm sees no caller of its public methods.
  */
 class RegulatorExportService implements RegulatorExportServiceInterface {
 

@@ -50,6 +50,8 @@ use OCA\Decidiq\Kernel\Contracts\DecisionStageLabelRepairInterface;
  * Backfills derived labels onto stages stored with a NULL label. Idempotent.
  *
  * @spec openspec/specs/parafering-route-runtime/spec.md
+ *
+ * @psalm-api Reached through DecisionStageLabelRepairInterface, so psalm sees no caller of its public methods.
  */
 class DecisionStageLabelRepair implements DecisionStageLabelRepairInterface {
 

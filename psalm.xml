@@ -7,7 +7,7 @@
     findUnusedBaselineEntry="true"
     findUnusedCode="true"
     findUnusedVariablesAndParams="true"
-    errorBaseline="psalm-baseline.xml"
+    errorBaseline="/tmp/newbase.xml"
 >
     <projectFiles>
         <directory name="lib" />

@@ -46,6 +46,8 @@ use Throwable;
  * Computes and materialises the `scoreSummary` on a BoardEvaluation.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+ *
+ * @psalm-api Reached through BoardEvaluationScoreServiceInterface, so psalm sees no caller of its public methods.
  */
 class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterface {
 	use TranslatesText;

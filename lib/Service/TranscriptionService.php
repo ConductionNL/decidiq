@@ -47,6 +47,8 @@ use Throwable;
  * transcribe action with an explanation.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Reached through TranscriptionServiceInterface, so psalm sees no caller of its public methods.
  */
 class TranscriptionService implements TranscriptionServiceInterface {
 

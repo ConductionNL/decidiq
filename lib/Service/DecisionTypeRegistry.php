@@ -55,6 +55,8 @@ use Override;
  * install never fails closed on the whole vocabulary.
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+ *
+ * @psalm-api Reached through DecisionTypeRegistryInterface, so psalm sees no caller of its public methods.
  */
 class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	use TranslatesParameterisedText;

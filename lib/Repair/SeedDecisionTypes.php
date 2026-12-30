@@ -44,6 +44,8 @@ use Override;
  * the only authority, and code stops deciding the vocabulary.
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class SeedDecisionTypes implements IRepairStep {
 

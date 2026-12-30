@@ -69,6 +69,8 @@ use Override;
  * - this guard only refuses earlier, at the action boundary, with a 403 in place of a late 422 or a
  *   swallowed refusal.
  * - `report()` writes no `lifecycle`, so the property-level declaration gates nothing there.
+ *
+ * @psalm-api Reached through BoardEvaluationAccessGuardInterface, so psalm sees no caller of its public methods.
  */
 class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface {
 

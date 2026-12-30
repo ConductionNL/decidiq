@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
+ *
+ * @psalm-api Reached through AgendaServiceInterface, so psalm sees no caller of its public methods.
  */
 class AgendaService implements AgendaServiceInterface {
 	use TranslatesText;

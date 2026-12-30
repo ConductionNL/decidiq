@@ -41,6 +41,8 @@ use Throwable;
  * success — the silent no-op this app keeps meeting.
  *
  * @spec openspec/specs/plain-words-for-groups-and-the-installation-step/spec.md
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class RenameStepTypes implements IRepairStep {
 	use ReadsLegacyRows;
