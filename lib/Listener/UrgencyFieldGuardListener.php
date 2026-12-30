@@ -46,7 +46,7 @@ use Override;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-001-guarded-urgency-declaration
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class UrgencyFieldGuardListener implements IEventListener {

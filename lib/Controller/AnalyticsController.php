@@ -42,7 +42,7 @@ use OCP\IUserSession;
  * the analytics integration leaf (ADR-019, ADR-031).
  *
  * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class AnalyticsController extends Controller {

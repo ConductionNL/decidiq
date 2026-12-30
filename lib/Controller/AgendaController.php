@@ -55,7 +55,7 @@ use Throwable;
  *   PUT  /api/agendas/{meetingId}/items/{itemId}/formality → setFormality
  *
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class AgendaController extends Controller {

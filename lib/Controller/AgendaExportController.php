@@ -36,7 +36,7 @@ use OCP\IRequest;
  * GET /api/agendas/{meetingId}/export gives the agenda as a CSV download.
  *
  * @spec openspec/specs/agenda-publication/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class AgendaExportController extends Controller {

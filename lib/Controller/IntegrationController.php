@@ -66,7 +66,7 @@ use Throwable;
  * write grant — see subscribe()'s docblock.
  *
  * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class IntegrationController extends Controller {

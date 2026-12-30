@@ -42,7 +42,7 @@ use OCP\IRequest;
  * Report and resolve sync conflicts.
  *
  * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class SyncConflictController extends Controller {

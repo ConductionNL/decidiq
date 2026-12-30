@@ -40,7 +40,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class OndermandaatGuardListener implements IEventListener {

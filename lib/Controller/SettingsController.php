@@ -40,7 +40,7 @@ use OCP\IUserSession;
  * Controller for managing Decidiq application settings.
  *
  * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.4
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class SettingsController extends Controller {

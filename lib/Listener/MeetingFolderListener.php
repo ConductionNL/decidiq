@@ -41,7 +41,7 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class MeetingFolderListener implements IEventListener {

@@ -44,7 +44,7 @@ use Throwable;
  * Answers the staff timeline of a theme the caller may read.
  *
  * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-002-a-theme-shows-a-timeline-of-what-belongs-to-it
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ThemeController extends Controller {

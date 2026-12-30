@@ -40,7 +40,7 @@ use RuntimeException;
  * POST /api/motions/{id}/forward and GET /api/motions/{id}/forwarding.
  *
  * @spec openspec/specs/motion-forwarding-controls/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MotionForwardingController extends Controller {

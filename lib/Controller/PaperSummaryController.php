@@ -41,7 +41,7 @@ use OCP\IRequest;
  * Paper summary requests and provider availability.
  *
  * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-002-a-clerk-asks-for-a-summary-or-a-comparison-of-a-paper
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class PaperSummaryController extends Controller {

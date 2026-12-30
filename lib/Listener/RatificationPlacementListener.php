@@ -44,7 +44,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class RatificationPlacementListener implements IEventListener {

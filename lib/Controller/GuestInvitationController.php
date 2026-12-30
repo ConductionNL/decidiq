@@ -39,7 +39,7 @@ use OCP\IUserSession;
  * Guest invitations for ad hoc meetings.
  *
  * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class GuestInvitationController extends Controller {

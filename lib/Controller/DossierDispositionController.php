@@ -47,7 +47,7 @@ use Throwable;
  * Route a closed dossier to OpenRegister and reflect the outcome.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class DossierDispositionController extends Controller {

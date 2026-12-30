@@ -47,7 +47,7 @@ use OCP\IUserSession;
  * Compile (secretary or chair) and status (anyone on the meeting) of a meeting pack.
  *
  * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class BoardBookController extends Controller {

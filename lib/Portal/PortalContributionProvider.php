@@ -80,7 +80,7 @@ use OCP\L10N\IFactory;
  *
  * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/specs/portal-citizen-create-actions/spec.md
-*
+ *
  * @psalm-api Portaliq discovers this class by its conventional class name.
  */
 class PortalContributionProvider {

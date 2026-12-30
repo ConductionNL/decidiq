@@ -48,7 +48,7 @@ use OCP\IRequest;
  * @link     https://github.com/ConductionNL/decidiq
  *
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ConfidentialReaderController extends Controller {

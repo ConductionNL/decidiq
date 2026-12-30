@@ -41,7 +41,7 @@ use Override;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/agenda-publication/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class ExecutableFileGuardListener implements IEventListener {

@@ -40,7 +40,7 @@ use OCP\IUserSession;
  * REST controller for the multilingual reconciliation queue.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MultilingualReconciliationController extends Controller {

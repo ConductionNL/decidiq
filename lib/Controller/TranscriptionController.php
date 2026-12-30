@@ -52,7 +52,7 @@ use OCP\IRequest;
  * CLOSED for non-admins when the meeting cannot be resolved.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class TranscriptionController extends Controller {

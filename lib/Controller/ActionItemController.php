@@ -38,7 +38,7 @@ use OCP\IUserSession;
  * Create / update / delete action items as CalDAV VTODOs.
  *
  * @spec openspec/specs/action-item-board-via-deck-leaf/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ActionItemController extends Controller {

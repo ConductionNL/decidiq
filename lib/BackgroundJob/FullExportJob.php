@@ -37,7 +37,7 @@ use Throwable;
  * for it where to download it, or that it failed.
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
-*
+ *
  * @psalm-api Nextcloud builds this background job from its job list.
  */
 class FullExportJob extends QueuedJob {

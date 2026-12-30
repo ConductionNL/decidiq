@@ -44,7 +44,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
  *
  * @implements IEventListener<Event>
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class DecisionDecidingBodyListener implements IEventListener {

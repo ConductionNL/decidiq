@@ -39,7 +39,7 @@ use OCP\IRequest;
  * Public projection controller (no authentication required).
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ProjectionController extends Controller {

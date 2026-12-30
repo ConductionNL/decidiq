@@ -46,7 +46,7 @@ use Throwable;
  * no route yet, and taking a decision off the agenda is never refused.
  *
  * @implements IEventListener<Event>
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class DecisionAgendaClearanceGuard implements IEventListener {

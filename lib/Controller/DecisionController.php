@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * frontend-only guard bypass described in OWASP A01:2021 / ADR-005.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class DecisionController extends Controller {

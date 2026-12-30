@@ -43,7 +43,7 @@ use OCP\IUserSession;
  * A person's voting record.
  *
  * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class VotingRecordController extends Controller {

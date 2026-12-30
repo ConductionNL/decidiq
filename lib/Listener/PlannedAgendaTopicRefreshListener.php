@@ -49,7 +49,7 @@ use Throwable;
  * Re-saves a track's topic so OpenRegister materialises its track counts.
  *
  * @implements IEventListener<Event>
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class PlannedAgendaTopicRefreshListener implements IEventListener {

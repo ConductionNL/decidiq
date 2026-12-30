@@ -38,7 +38,7 @@ use Throwable;
  * The nightly theme refresh.
  *
  * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
-*
+ *
  * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ThemeRefreshJob extends TimedJob {

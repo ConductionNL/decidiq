@@ -51,7 +51,7 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/decidesk-decision-events/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class DecisionRequestedListener implements IEventListener {

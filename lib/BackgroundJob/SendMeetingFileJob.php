@@ -35,7 +35,7 @@ use Throwable;
  * retried on its own, so a broken mapping does not hammer the case system.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-005-the-meeting-file-goes-back-to-the-case-system-after-approval
-*
+ *
  * @psalm-api Nextcloud builds this background job from its job list.
  */
 class SendMeetingFileJob extends QueuedJob {

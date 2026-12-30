@@ -52,7 +52,7 @@ use OCP\IRequest;
  * the streaming service nor the register.
  *
  * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class BroadcastController extends Controller {

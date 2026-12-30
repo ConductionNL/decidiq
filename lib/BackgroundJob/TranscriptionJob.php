@@ -42,7 +42,7 @@ use Throwable;
  * stored state, not an uncaught exception).
  *
  * @spec openspec/specs/meeting-transcription/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this background job from its job list.
  */
 class TranscriptionJob extends QueuedJob {

@@ -42,7 +42,7 @@ use OCP\IRequest;
  * enforces name the mapped groups.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class RoleRightsController extends Controller {

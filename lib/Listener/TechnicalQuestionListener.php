@@ -47,7 +47,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mtq-001-technical-questions-go-to-an-official-with-a-deadline
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class TechnicalQuestionListener implements IEventListener {

@@ -38,7 +38,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-004-competence-is-enforced-at-the-write-path-not-merely-declared
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class DecisionCompetenceGuardListener implements IEventListener {

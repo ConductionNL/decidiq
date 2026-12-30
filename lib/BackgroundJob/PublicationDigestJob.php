@@ -39,7 +39,7 @@ use Throwable;
  * Runs the publication digest every fifteen minutes.
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
-*
+ *
  * @psalm-api Nextcloud builds this background job from its job list.
  */
 class PublicationDigestJob extends TimedJob {

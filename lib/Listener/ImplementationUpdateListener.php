@@ -50,7 +50,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-followup-implementation-progress/specs/decision-management/spec.md#requirement-req-fup-002-the-decision-shows-its-current-implementation-status
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class ImplementationUpdateListener implements IEventListener {

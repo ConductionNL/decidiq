@@ -40,7 +40,7 @@ use Throwable;
  * Export selected or filtered motions and decisions with their attachments.
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-001-motions-export-as-one-pdf-with-their-attachments
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ExportBundleController extends Controller {

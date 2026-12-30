@@ -50,7 +50,7 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-goals-linked-to-decisions/specs/organisation-goals/spec.md#requirement-req-013-progress-stays-current-when-a-contribution-changes
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class GoalProgressRefreshListener implements IEventListener {

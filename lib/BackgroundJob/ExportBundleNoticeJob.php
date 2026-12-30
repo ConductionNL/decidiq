@@ -45,7 +45,7 @@ use Throwable;
  * the rendered text pages are removed.
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-003-a-large-export-runs-in-the-background-and-says-when-it-is-ready
-*
+ *
  * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ExportBundleNoticeJob extends QueuedJob {

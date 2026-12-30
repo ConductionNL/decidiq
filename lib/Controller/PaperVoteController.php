@@ -40,7 +40,7 @@ use OCP\IUserSession;
  * POST /api/voting-rounds/{id}/recorded-votes.
  *
  * @spec openspec/specs/voting-system/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class PaperVoteController extends Controller {

@@ -47,7 +47,7 @@ use OCP\IUserSession;
  * only the routing surface, which is exactly the part that must not drift.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MinutesController extends Controller {

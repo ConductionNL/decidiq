@@ -46,7 +46,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class ConfidentialityPublishedListener implements IEventListener {

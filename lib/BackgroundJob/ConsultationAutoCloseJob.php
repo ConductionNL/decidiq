@@ -40,7 +40,7 @@ use Throwable;
  * the same state-machine guard applies as a staff-driven transition.
  *
  * @spec openspec/specs/citizen-participation/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ConsultationAutoCloseJob extends TimedJob {

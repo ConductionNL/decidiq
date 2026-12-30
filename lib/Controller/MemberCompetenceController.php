@@ -47,7 +47,7 @@ use Throwable;
  * Save competences and confirm a member competence.
  *
  * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MemberCompetenceController extends Controller {

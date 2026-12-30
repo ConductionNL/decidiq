@@ -44,7 +44,7 @@ use Throwable;
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-004-approving-the-minutes-produces-a-decision-list-document
  *
  * @template-implements IEventListener<Event>
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class MinutesApprovedListener implements IEventListener {

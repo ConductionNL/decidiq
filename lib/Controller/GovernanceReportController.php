@@ -42,7 +42,7 @@ use OCP\IUserSession;
  * REST controller for governance reports.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.4
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class GovernanceReportController extends Controller {

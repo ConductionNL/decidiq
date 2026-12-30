@@ -46,7 +46,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class SigningConcludedListener implements IEventListener {

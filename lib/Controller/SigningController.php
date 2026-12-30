@@ -42,7 +42,7 @@ use OCP\IUserSession;
  * Send for signature and collect the signed copy.
  *
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class SigningController extends Controller {

@@ -44,7 +44,7 @@ use OCP\IRequest;
  * Every action but the status belongs to the meeting's chair or secretary.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class CaseSystemController extends Controller {

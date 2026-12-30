@@ -44,7 +44,7 @@ use OCP\IUserSession;
  * Read-only views of an open voting round for the voting panel.
  *
  * @spec openspec/specs/voting-system/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class VotingRoundLiveController extends Controller {

@@ -57,7 +57,7 @@ use Override;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/api-contract/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this middleware from its registration.
  */
 class ApiContractMiddleware extends Middleware {

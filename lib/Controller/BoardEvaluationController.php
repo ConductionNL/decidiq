@@ -48,7 +48,7 @@ use Throwable;
  * REST controller for the board self-evaluation workflow.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class BoardEvaluationController extends Controller {

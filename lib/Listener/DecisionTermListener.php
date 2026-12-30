@@ -43,7 +43,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-objection-advisory-committee/specs/objection-advisory-committee/spec.md#requirement-req-oac-008-an-objection-runs-as-a-decision-through-its-configured-route
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class DecisionTermListener implements IEventListener {

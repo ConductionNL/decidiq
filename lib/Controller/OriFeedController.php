@@ -41,7 +41,7 @@ use Throwable;
  * empty body rather than a partial feed.
  *
  * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class OriFeedController extends Controller {

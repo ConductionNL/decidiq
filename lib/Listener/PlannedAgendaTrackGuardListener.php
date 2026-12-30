@@ -50,7 +50,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-002-tracks-are-one-level-deep
-*
+ *
  * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class PlannedAgendaTrackGuardListener implements IEventListener {

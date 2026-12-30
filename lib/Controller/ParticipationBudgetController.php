@@ -52,7 +52,7 @@ use OCP\IRequest;
  * actions require an authenticated session. Fail closed.
  *
  * @spec openspec/specs/citizen-participation/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ParticipationBudgetController extends Controller {

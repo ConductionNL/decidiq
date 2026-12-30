@@ -43,7 +43,7 @@ use RuntimeException;
  * Controller for motion co-authoring endpoints.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MotionCoauthorController extends Controller {

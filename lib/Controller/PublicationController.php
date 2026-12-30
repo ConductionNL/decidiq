@@ -46,7 +46,7 @@ use Throwable;
  * the targeted governance object. Unauthenticated => 401, unauthorised => 403.
  *
  * @spec openspec/specs/public-publication/spec.md
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class PublicationController extends Controller {

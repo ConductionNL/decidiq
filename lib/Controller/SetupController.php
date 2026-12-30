@@ -45,7 +45,7 @@ use Throwable;
  * First-time setup wizard endpoints.
  *
  * @spec exclude First-time-setup action dispatch; ADR-042 contract, no per-app behavioural spec.
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class SetupController extends Controller {

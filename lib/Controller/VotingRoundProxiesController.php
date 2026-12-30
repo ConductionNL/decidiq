@@ -41,7 +41,7 @@ use RuntimeException;
  * The proxies a signed-in user holds and has given on a voting round.
  *
  * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
-*
+ *
  * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class VotingRoundProxiesController extends Controller {
