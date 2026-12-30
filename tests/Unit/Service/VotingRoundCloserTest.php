@@ -264,6 +264,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * An adopted motion is decided and gets a dossier folder named after its title.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-adopted-motion-gets-a-dossier-folder
 	 */
 	public function testAdoptedMotionIsDecidedAndGetsADossierFolder(): void {
 		$closer = $this->closer(
@@ -289,6 +291,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * A rejected motion is decided with outcome rejected and gets no folder.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-rejected-motion-does-not-get-a-folder
 	 */
 	public function testRejectedMotionGetsNoDossierFolder(): void {
 		$closer = $this->closer(['round-1' => $this->round('motion', 'mot-1')]);
