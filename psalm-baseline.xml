@@ -399,14 +399,6 @@
       <code><![CDATA[jsonBody]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/BoardBook/BoardBookAgenda.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string, mixed>]]></code>
-    </PossiblyUnusedReturnValue>
-    <RedundantCondition>
-      <code><![CDATA[is_object($entity) === true && method_exists($entity, 'getObject') === true]]></code>
-    </RedundantCondition>
-  </file>
   <file src="lib/Service/BoardEvaluationAccessGuard.php">
     <UnusedMethod>
       <code><![CDATA[currentUid]]></code>
