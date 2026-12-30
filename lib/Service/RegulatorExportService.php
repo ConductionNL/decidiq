@@ -504,14 +504,10 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return mixed The rows as OpenRegister answers them
 	 *
-	 * @throws RuntimeException When OpenRegister is not available.
+	 * @throws RuntimeException When OpenRegister's ObjectService is unavailable
 	 */
 	private function exportRows(string $boardId): mixed {
-		$objectService = $this->resolveObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('OpenRegister is not available.');
-		}
-
+		$objectService = $this->resolveObjectService() ?? throw new RuntimeException('OpenRegister ObjectService is unavailable.');
 		return $objectService->findAll(
 			[
 				'register' => 'decidiq',
