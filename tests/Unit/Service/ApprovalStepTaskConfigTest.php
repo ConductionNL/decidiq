@@ -41,7 +41,7 @@ class ApprovalStepTaskConfigTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFirstRoleStepHasItsTitleOutcomesAndRole(): void {
-		$config = ApprovalStepTaskConfig::of(
+		$config = (new ApprovalStepTaskConfig())->forStep(
 			step: ['label' => ' Legal check ', 'stageType' => 'advisory', 'actorType' => 'role', 'actor' => 'legal'],
 			order: new ApprovalFlowOrder(number: 1, steps: [], next: 'order-2', earlier: []),
 			outcomeKey: 'o1s1'
@@ -65,7 +65,7 @@ class ApprovalStepTaskConfigTest extends TestCase {
 	 * @return void
 	 */
 	public function testALaterPersonStepWithSubstituteDeadlineAndReturnForm(): void {
-		$config = ApprovalStepTaskConfig::of(
+		$config = (new ApprovalStepTaskConfig())->forStep(
 			step: [
 				'actorType'  => 'person',
 				'actor'      => 'alice',
@@ -97,7 +97,7 @@ class ApprovalStepTaskConfigTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPersonAloneIsTheAssigneeAndSilenceNeedsADeadline(): void {
-		$config = ApprovalStepTaskConfig::of(
+		$config = (new ApprovalStepTaskConfig())->forStep(
 			step: ['stageType' => 'endorsement', 'actorType' => 'person', 'actor' => 'alice', 'substitute' => 'alice', 'onSilence' => 'approved'],
 			order: new ApprovalFlowOrder(number: 1, steps: [], next: 'route-approved', earlier: []),
 			outcomeKey: 'o1s1'

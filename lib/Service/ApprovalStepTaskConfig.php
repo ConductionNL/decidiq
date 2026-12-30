@@ -40,10 +40,10 @@ final class ApprovalStepTaskConfig {
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-005-a-steps-silence-has-the-outcome-the-route-declared-applied-once
 	 */
-	public static function of(array $step, ApprovalFlowOrder $order, string $outcomeKey): array {
+	public function forStep(array $step, ApprovalFlowOrder $order, string $outcomeKey): array {
 		$config = array_merge(
 			[
-				'title'      => self::titleOf(step: $step, order: $order->number),
+				'title'      => $this->titleOf(step: $step, order: $order->number),
 				'outcomes'   => self::outcomesOf(step: $step),
 				'outcomeKey' => $outcomeKey,
 				'advance'    => ApprovalRouteFlowCompiler::ADVANCE_IN_REQUEST,
@@ -63,7 +63,7 @@ final class ApprovalStepTaskConfig {
 		}
 
 		return array_merge($config, self::returnFormOf(earlier: $order->earlier));
-	}//end of()
+	}//end forStep()
 
 	/**
 	 * What a step's task asks.
@@ -75,7 +75,7 @@ final class ApprovalStepTaskConfig {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
 	 */
-	public static function titleOf(array $step, int $order): string {
+	public function titleOf(array $step, int $order): string {
 		$label = trim((string)($step['label'] ?? ''));
 		if ($label !== '') {
 			return $label;
@@ -102,7 +102,7 @@ final class ApprovalStepTaskConfig {
 	 */
 	private static function outcomesOf(array $step): array {
 		return [
-			ApprovalRouteFlowCompiler::grantingOutcomeOf(step: $step),
+			self::grantingOutcomeOf(step: $step),
 			ApprovalRouteFlowCompiler::OUTCOME_REJECTED,
 			ApprovalRouteFlowCompiler::OUTCOME_RETURNED,
 		];
@@ -166,4 +166,21 @@ final class ApprovalStepTaskConfig {
 			'formFields' => [['field' => ApprovalRouteFlowCompiler::RETURN_TO_ANSWER, 'required' => false, 'answer' => true]],
 		];
 	}//end returnFormOf()
+
+	/**
+	 * The verb that grants a step of this stage type.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return string `advised`, `endorsed` or `approved`.
+	 *
+	 * @spec openspec/specs/parafering-route-runtime/spec.md (REQ-PRR-001)
+	 */
+	public static function grantingOutcomeOf(array $step): string {
+		return match ((string)($step['stageType'] ?? '')) {
+			'advisory' => ApprovalRouteFlowCompiler::OUTCOME_ADVISED,
+			'endorsement' => ApprovalRouteFlowCompiler::OUTCOME_ENDORSED,
+			default => ApprovalRouteFlowCompiler::OUTCOME_APPROVED,
+		};
+	}//end grantingOutcomeOf()
 }//end class

@@ -119,11 +119,13 @@ class ApprovalRouteFlowCompiler {
 	 * @param ApprovalRouteFlowCapabilities $capabilities What the installed OpenRegister offers.
 	 * @param ApprovalIntakeStep            $intake       Shapes and wires intake steps.
 	 * @param ApprovalCommitteeStep         $committee    Shapes committee steps into the committee-step node.
+	 * @param ApprovalStepTaskConfig        $taskConfig   Builds each step's user-task config.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteFlowCapabilities $capabilities,
 		private readonly ApprovalIntakeStep $intake=new ApprovalIntakeStep(),
 		private readonly ApprovalCommitteeStep $committee=new ApprovalCommitteeStep(),
+		private readonly ApprovalStepTaskConfig $taskConfig=new ApprovalStepTaskConfig(),
 	) {
 	}//end __construct()
 
@@ -381,8 +383,8 @@ class ApprovalRouteFlowCompiler {
 		return [
 			'id'     => self::stepNode(order: $order->number, slot: $slot),
 			'type'   => self::TYPE_TASK,
-			'label'  => ApprovalStepTaskConfig::titleOf(step: $step, order: $order->number),
-			'config' => ApprovalStepTaskConfig::of(step: $step, order: $order, outcomeKey: $key),
+			'label'  => $this->taskConfig->titleOf(step: $step, order: $order->number),
+			'config' => $this->taskConfig->forStep(step: $step, order: $order, outcomeKey: $key),
 			'exits'  => self::exitsOf(key: $key, earlier: $order->earlier),
 		];
 	}//end taskNode()
@@ -570,23 +572,6 @@ class ApprovalRouteFlowCompiler {
 	private static function returnExit(int $order): string {
 		return sprintf('returned-to-%d', $order);
 	}//end returnExit()
-
-	/**
-	 * The verb that grants a step of this stage type.
-	 *
-	 * @param array<string, mixed> $step The step.
-	 *
-	 * @return string `advised`, `endorsed` or `approved`.
-	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md (REQ-PRR-001)
-	 */
-	public static function grantingOutcomeOf(array $step): string {
-		return match ((string)($step['stageType'] ?? '')) {
-			'advisory' => self::OUTCOME_ADVISED,
-			'endorsement' => self::OUTCOME_ENDORSED,
-			default => self::OUTCOME_APPROVED,
-		};
-	}//end grantingOutcomeOf()
 
 	/**
 	 * The route's id.

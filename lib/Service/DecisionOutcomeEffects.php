@@ -58,6 +58,13 @@ class DecisionOutcomeEffects {
 	private const TERMINAL_OUTCOME_STATES = ['decided', 'enacted', 'withdrawn'];
 
 	/**
+	 * Materializes the memberships and position holds an enacted appointment creates.
+	 *
+	 * @var AppointmentMemberships
+	 */
+	private readonly AppointmentMemberships $appointments;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface     $objectService      Saves the decision and the resolution record
@@ -75,7 +82,34 @@ class DecisionOutcomeEffects {
 		private readonly LoggerInterface $logger,
 		private readonly DecisionContextResolver $contextResolver,
 	) {
+		$this->appointments = new AppointmentMemberships(
+			objectService: $objectService,
+			logger: $logger,
+			contextResolver: $contextResolver
+		);
 	}//end __construct()
+
+	/**
+	 * Materialize the Membership records of an adopted appointment decision.
+	 *
+	 * The enact-time pairing gate already guarantees an unambiguous
+	 * targetPosts/candidates pairing, so this never has to guess. Any other
+	 * decision is left alone.
+	 *
+	 * @param array<string, mixed> $decision   The decision as enacted.
+	 * @param string               $decisionId The decision UUID.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function materializeAppointment(array $decision, string $decisionId): void {
+		if ((string)($decision['decisionType'] ?? '') === 'appointment'
+			&& (string)($decision['outcome'] ?? '') === 'adopted'
+		) {
+			$this->appointments->materialize(decision: $decision, decisionId: $decisionId);
+		}
+	}//end materializeAppointment()
 
 	/**
 	 * Save the transitioned decision; null when it disappeared during the write.
