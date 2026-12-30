@@ -3,5 +3,5 @@
 - [x] 1. Write this change (proposal, design with the inventory, spec delta, tasks)
 - [ ] 2. Define the template `meeting-kpis` in decidiq's register configuration, one section per card (three of six sections done: active decisions, upcoming meetings, overdue actions)
 - [ ] 3. Parity test: the old helpers against the template on one fixture (`tests/vitest/meetingKpisTemplateParity.spec.js` covers the three sections so far; adding a completed status to the overdue-actions filter fails it)
-- [ ] 4. Point the six cards in `src/manifest.json` at their sections (stat widgets with `endpointSource`)
+- [ ] 4. Point the six cards in `src/manifest.json` at their sections (stats-block widgets with `endpointSource`; three of six done: active decisions, upcoming meetings and overdue actions read the template, their slot mappings are gone, and the dashboard e2e finds them by grid cell)
 - [ ] 5. Remove the six `*KpiWidget.vue` components, the helpers only they use, and their tests

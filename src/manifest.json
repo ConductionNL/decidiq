@@ -203,15 +203,18 @@
 			"config": {
 				"widgets": [
 					{
-						"_note": "openspec/specs/dashboard/spec.md REQ 'KPI Cards' specifies all FOUR Row-1 cards as type 'custom' with a bespoke slot component (ActiveDecisionsKpiWidget / UpcomingMeetingsKpiWidget / PendingVotesKpiWidget / OverdueActionsKpiWidget). Only pending-votes-kpi was ever wired that way; the other three were left as declarative 'stat' widgets, so their .vue files were never mounted and the data-testids the spec asserts (active-decisions-kpi, upcoming-meetings-kpi, overdue-actions-kpi) existed nowhere in the DOM. Declarative 'stat' was also the wrong engine for these counts: as the open-toezeggingen-overdue note below records, OpenRegister's aggregation endpoint honours only scalar-equality filters, so the multi-value and relative-date filters these three declared could not be evaluated. The custom widgets self-fetch and compute client-side.",
 						"id": "active-decisions",
-						"type": "custom",
-						"title": "Decisions"
+						"type": "stats-block",
+						"title": "Decisions",
+						"_note": "meeting-kpis-on-engine: the count is section 0 (active-decisions) of the meeting-kpis report template, rendered by the OpenRegister report engine. The three engine-backed cards send the same request, so the widget fetches the template once for the row.",
+						"content": { "entries": [{ "title": "Decisions", "icon": "Gavel", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "0.groups.0.value", "route": { "name": "Decisions" } }] }
 					},
 					{
 						"id": "upcoming-meetings-kpi",
-						"type": "custom",
-						"title": "Upcoming meetings"
+						"type": "stats-block",
+						"title": "Upcoming meetings",
+						"_note": "meeting-kpis-on-engine: section 1 (upcoming-meetings) of the meeting-kpis report template.",
+						"content": { "entries": [{ "title": "Upcoming meetings", "icon": "CalendarClock", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "1.groups.0.value", "route": { "name": "Meetings" } }] }
 					},
 					{
 						"id": "pending-votes-kpi",
@@ -220,8 +223,10 @@
 					},
 					{
 						"id": "overdue-actions-kpi",
-						"type": "custom",
-						"title": "Open action items"
+						"type": "stats-block",
+						"title": "Open action items",
+						"_note": "meeting-kpis-on-engine: section 2 (overdue-actions) of the meeting-kpis report template. An action item with no taskStatus is not counted; the change's design names that difference.",
+						"content": { "entries": [{ "title": "Overdue action items", "icon": "AlertOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "2.groups.0.value", "route": { "name": "ActionItems" } }] }
 					},
 					{
 						"id": "awaiting-ratification-kpi",
@@ -724,9 +729,6 @@
 			},
 			"slots": {
 				"header-actions": "DashboardQuickActions",
-				"widget-active-decisions": "ActiveDecisionsKpiWidget",
-				"widget-upcoming-meetings-kpi": "UpcomingMeetingsKpiWidget",
-				"widget-overdue-actions-kpi": "OverdueActionsKpiWidget",
 				"widget-overdue-planned-agenda": "OverduePlannedAgendaKpiWidget",
 				"widget-upcoming-meetings-list": "UpcomingMeetingsListWidget",
 				"widget-recent-decisions": "RecentDecisionsWidget",
