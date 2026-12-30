@@ -211,20 +211,14 @@
             Each property or parameter below is used. Psalm stops analysing
             the code that uses it because that code names an OpenRegister
             class that exists only at runtime:
-              - DecidiqToolProvider implements OpenRegister's IMcpToolProvider
-                (MissingDependency), so psalm skips the class body and reports
-                every constructor parameter and both tool properties unused.
-                Loading tests/Stubs/Mcp/IMcpToolProvider.php as a stub was
-                tried and does not change that.
+              - DecidiqToolProvider implements OpenRegister's IMcpToolProvider.
+                tests/Stubs/Mcp/IMcpToolProvider.php is loaded as a stub, so
+                the interface resolves, but psalm still reports invokeTool's
+                parameters and both tool properties unused.
               - OpenRegisterAutoloader passes $path to OC_App, which is
                 server-private and absent from nextcloud/ocp.
         -->
-        <MissingDependency>
-            <errorLevel type="suppress">
-                <file name="lib/Service/Registrar/DomainServiceRegistrar.php"/>
-                <file name="lib/Mcp/McpProviderListener.php"/>
-            </errorLevel>
-        </MissingDependency>
+
         <PossiblyUnusedParam>
             <errorLevel type="suppress">
                 <file name="lib/Mcp/DecidiqToolProvider.php"/>
@@ -245,8 +239,6 @@
             <errorLevel type="suppress">
                 <file name="lib/Listener/Registrar/IntegrationLeafRegistrar.php"/>
                 <file name="lib/AppInfo/Registrar/PlatformIntegrationRegistrar.php"/>
-                <!-- DecidiqToolProvider implements IMcpToolProvider, which psalm cannot resolve (see MissingDependency above), so it reads the provider as not one. -->
-                <file name="lib/Mcp/McpProviderListener.php"/>
             </errorLevel>
         </InvalidArgument>
 
