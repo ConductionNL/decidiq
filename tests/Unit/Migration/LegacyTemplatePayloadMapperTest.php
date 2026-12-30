@@ -18,9 +18,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Migration;
 
 use OCA\Decidiq\Migration\LegacyTemplatePayloadMapper;
-use OCA\Decidiq\Migration\MigratedObjectNormaliser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,8 +25,6 @@ use RuntimeException;
 /**
  * The legacy process and VvE decision templates map onto the one template schema.
  */
-#[CoversClass(LegacyTemplatePayloadMapper::class)]
-#[UsesClass(MigratedObjectNormaliser::class)]
 final class LegacyTemplatePayloadMapperTest extends TestCase {
 
 	private const BODY_UUID = '0a1b2c3d-1111-4222-8333-444455556666';
