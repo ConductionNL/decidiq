@@ -150,6 +150,7 @@ class OriPublicationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-ori-payload-contains-only-aggregate-data
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-secretary-publishes-results-to-ori
 	 */
 	public function testARoundIsPostedAsJsonLdAndStamped(): void {
 		$this->rounds['r-1'] = [
@@ -256,6 +257,8 @@ class OriPublicationServiceTest extends TestCase {
 	 * Without an endpoint, or with one that is refused, nothing is sent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-ori-publication-is-skipped-when-endpoint-not-configured
 	 */
 	public function testNothingIsSentToAMissingOrRefusedEndpoint(): void {
 		$this->rounds['r-3'] = [];
