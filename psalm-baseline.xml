@@ -108,12 +108,6 @@
       <code><![CDATA[int]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Service/MeetingRuleSource.php">
-    <UnusedMethod>
-      <code><![CDATA[currentMembers]]></code>
-      <code><![CDATA[idOf]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/MotionAmendmentService.php">
     <UnusedMethod>
       <code><![CDATA[findDecisionData]]></code>
