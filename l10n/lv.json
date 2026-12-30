@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Decidiq notika pārvaldības pasākums (lēmums, sanāksme, balsojums vai rezolūcija)",
         "Aangenomen": "Pieņemts",
+        "Abstain": "Atturēties",
         "Accept": "Pieņemt",
         "Add action item": "Pievienot rīcības punktu",
         "Adopted": "Pieņemts",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Pilnvarojums neietver balsošanas tiesības. Balsošanai nepieciešama formāla pilnvara (volmacht).",
         "Email": "E-pasts",
         "Enter a valid email address.": "Ievadiet derīgu e-pasta adresi.",
+        "Failed to load the meeting.": "Neizdevās ielādēt sanāksmi.",
         "For": "Par",
         "Guest": "Viesis",
         "Location": "Atrašanās vieta",
@@ -238,6 +240,7 @@
         "Broadcast": "Tiešraide",
         "Time": "Laiks",
         "Incoming document": "Ienākošais dokuments",
+        "Only the chair or the secretary of this meeting can take the next step.": "Nākamo soli var veikt tikai šīs sanāksmes priekšsēdētājs vai sekretārs.",
         "Review": "Pārskatīt",
         "Council and participation": "Dome un līdzdalība",
         "My consultation reactions": "Manas reakcijas konsultācijās",

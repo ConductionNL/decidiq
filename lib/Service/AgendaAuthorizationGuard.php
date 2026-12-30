@@ -61,6 +61,8 @@ use Override;
  *   hops (agenda item -> meeting -> body) where `$memberOf` compares one property of the object itself.
  * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
  *   express.
+ *
+ * @psalm-api Bound to AgendaAuthorizationGuardInterface in ContractBindings and built by the container, which psalm cannot see.
  */
 class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	use TranslatesText;

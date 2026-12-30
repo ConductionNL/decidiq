@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "W Decidiq nastąpiło zdarzenie zarządcze (decyzja, spotkanie, głosowanie lub uchwała)",
         "Aangenomen": "Przyjęty",
+        "Abstain": "Wstrzymaj się",
         "Accept": "Akceptuj",
         "Add action item": "Dodaj element działania",
         "Adopted": "Przyjęty",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegowanie nie obejmuje prawa głosu. Do głosowania wymagane jest formalne pełnomocnictwo (volmacht).",
         "Email": "E-mail",
         "Enter a valid email address.": "Wprowadź prawidłowy adres e-mail.",
+        "Failed to load the meeting.": "Nie udało się załadować spotkania.",
         "For": "Za",
         "Guest": "Gość",
         "Location": "Lokalizacja",
@@ -237,6 +239,7 @@
         "Broadcast": "Transmisja",
         "Time": "Godzina",
         "Incoming document": "Dokument przychodzący",
+        "Only the chair or the secretary of this meeting can take the next step.": "Tylko przewodniczący lub sekretarz tego spotkania może wykonać następny krok.",
         "Review": "Przejrzyj",
         "Council and participation": "Rada i udział",
         "My consultation reactions": "Moje reakcje na konsultacje",

@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Një ngjarje qeverisje (vendim, mbledhje, votë ose rezolutë) ka ndodhur në Decidiq",
         "Aangenomen": "Miratuar",
+        "Abstain": "Abstenim",
         "Accept": "Prano",
         "Add action item": "Shto pikë veprimi",
         "Adopted": "Miratuar",
@@ -25,6 +26,7 @@
         "Decisions awaiting your vote": "Vendime që presin votën tuaj",
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegimi nuk përfshin të drejta votimi. Kërkohet autorizim formal (volmacht) për votim.",
         "Enter a valid email address.": "Shkruani një adresë email të vlefshme.",
+        "Failed to load the meeting.": "Ngarkimi i mbledhjes dështoi.",
         "For": "Për",
         "Guest": "Mysafir",
         "Location": "Vendndodhja",
@@ -236,6 +238,7 @@
         "Broadcast": "Transmetim",
         "Time": "Ora",
         "Incoming document": "Dokument hyrës",
+        "Only the chair or the secretary of this meeting can take the next step.": "Vetëm kryetari ose sekretari i kësaj mbledhjeje mund të bëjë hapin tjetër.",
         "Review": "Rishiko",
         "Council and participation": "Këshilli dhe pjesëmarrja",
         "My consultation reactions": "Reagimet e mia në konsultime",
