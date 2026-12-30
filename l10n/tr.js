@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "İstisna tarihleri",
         "Expired": "Süresi doldu",
         "Export": "Dışa Aktar",
+        "Export (CSV)": "Dışa Aktar (CSV)",
         "Export agenda": "Gündem dışa aktar",
         "Extend 10 min": "10 dak uzat",
         "Extend 10 minutes": "10 dakika uzat",

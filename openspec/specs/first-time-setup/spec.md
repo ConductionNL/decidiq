@@ -63,9 +63,11 @@ On a fresh installation the app SHALL open the setup wizard for an administrator
 - **WHEN** an administrator opens decidiq
 - **THEN** the setup wizard opens on its welcome step and shows that it is step 1 of its steps
 - **AND** the administrator can move to the example set step and on to the end without filling in anything
+- @e2e exclude the wizard is drawn by CnSetupWizard in nextcloud-vue; what decidiq hands it (welcome, example-set and done in that order, welcome an info step, no step required) is proven by tests/vitest/setupWizardManifest.spec.js (vitest, seen failing when a step is made required)
 
 #### Scenario: A finished setup stays closed
 
 - **GIVEN** an administrator finished the setup wizard
 - **WHEN** they open decidiq again
 - **THEN** the wizard does not open and `setup_completed_version` holds the version they finished
+- @e2e exclude opening and closing is CnSetupWizard behaviour in nextcloud-vue; decidiq's side, the completionConfigKey `setup_completed_version` and a positive setup version, is proven by tests/vitest/setupWizardManifest.spec.js (vitest)

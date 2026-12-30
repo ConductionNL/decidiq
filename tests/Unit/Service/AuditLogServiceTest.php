@@ -469,6 +469,28 @@ class AuditLogServiceTest extends TestCase {
 	}//end testVerifyReportsBrokenChain()
 
 	/**
+	 * Scenario "Audit trail entries are immutable": the trail offers only append, read, export
+	 * and verify, so no caller can modify or delete an entry through it, and a tampered chain
+	 * is reported by verify().
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTrailOffersNoWayToChangeAnEntry(): void {
+		$allowed = ['__construct', 'append', 'verify', 'export', 'query'];
+
+		foreach ([AuditLogService::class, \OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface::class] as $type) {
+			$methods = array_map(
+				static fn (\ReflectionMethod $method): string => $method->getName(),
+				(new \ReflectionClass($type))->getMethods(\ReflectionMethod::IS_PUBLIC)
+			);
+			self::assertSame(expected: [], actual: array_values(array_diff($methods, $allowed)), message: $type . ' must stay append-only');
+		}
+
+	}//end testTheTrailOffersNoWayToChangeAnEntry()
+
+	/**
 	 * verify() with an entry uuid resolves the entry's row id and bounds the
 	 * platform verification to it; an unknown uuid is invalid without ever
 	 * calling the platform.

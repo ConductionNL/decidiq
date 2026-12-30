@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Накнада трошкова",
         "Expired": "Истекло",
         "Export": "Извези",
+        "Export (CSV)": "Извези (CSV)",
         "Export agenda": "Извези дневни ред",
         "Export all data": "Извези све податке",
         "Accessibility": "Приступачност",

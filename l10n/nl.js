@@ -5011,6 +5011,7 @@ OC.L10N.register(
         "Expense allowance": "Onkostenvergoeding",
         "Expired": "Verlopen",
         "Export": "Exporteren",
+        "Export (CSV)": "Exporteren (CSV)",
         "Export agenda": "Agenda exporteren",
         "Export all data": "Alle gegevens exporteren",
         "Accessibility": "Toegankelijkheid",

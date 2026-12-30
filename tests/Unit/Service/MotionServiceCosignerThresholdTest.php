@@ -334,6 +334,8 @@ class MotionServiceCosignerThresholdTest extends TestCase {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md#scenario-reject-motion-below-minimum-co-signer-threshold
 	 */
 	public function testBelowThresholdRejected(): void {
 		$service = $this->buildService(self::motionStore('proposed', 1), 2);

@@ -21,6 +21,9 @@ The app SHALL allow an active Participant to delegate their voting right (volmac
 - **THEN** a `Proxy` note from Participant A to Participant B for the VotingRound is stored on the round, and Participant B receives a notification "You received a proxy to vote for another member" (nl: "U hebt een volmacht gekregen om voor een ander lid te stemmen") that points at that round
 
 #### Scenario: Proxy vote is cast by the delegate
+
+@e2e exclude covered in part, and the spec has drifted: a cast is one ballot, not two. The holder casts their own vote first and then each held proxy as a separate cast (tests/vitest/proxyVoting.spec.js > 'offers the user\'s own vote first' and 'then each proxy not yet used' (vitest)), and a proxy ballot is stored with isProxy and the value as cast (tests/Unit/Service/VotingServiceDelegationGateTest.php::testFormalProxyGrantIsUntouchedByTheGate (phpunit)); the relation to the delegator and the skip for a delegator who already voted are not asserted
+
 - **GIVEN** a VotingRound where Participant B holds a proxy from Participant A
 - **WHEN** Participant B casts a vote "Voor"
 - **THEN** `VotingService::castVote()` creates TWO Vote objects: one for Participant B (`isProxy: false`) and one for Participant A (`isProxy: true`, `value: "for"`, with relation `delegator` → Participant A) — unless Participant A has already voted directly
@@ -31,6 +34,9 @@ The app SHALL allow an active Participant to delegate their voting right (volmac
 The app SHALL enforce that a Participant can hold a maximum of one proxy delegation per VotingRound. Attempting to accept a second proxy SHALL be rejected with a clear error message.
 
 #### Scenario: Participant already holds a proxy — second delegation rejected
+
+@e2e exclude covered in part, and the spec has drifted: the cap is configurable and defaults to 2, not 1, and a grant over the cap is refused with "Maximum number of proxies reached: this participant already holds 2 of the 2 allowed proxies." and nothing is stored (tests/Unit/Service/ProxyDelegationServiceTest.php::testGrantProxyRefusedWhenHolderReachedDefaultCap (phpunit)); the one-proxy limit and the Dutch 400 message are not asserted
+
 - **GIVEN** Participant B already holds a proxy from Participant A in a VotingRound
 - **WHEN** Participant C also tries to delegate to Participant B in the same VotingRound
 - **THEN** `VotingService::castVote()` returns `400 Bad Request` with message "Een lid kan maximaal één volmacht ontvangen per stemronde" and Participant C's delegation is not stored
@@ -62,11 +68,17 @@ The app SHALL allow the delegating Participant to revoke their proxy delegation 
 The app SHALL clearly identify proxy votes in the audit trail and, for non-secret ballots, in the vote result breakdown. The delegating Participant's name SHALL be visible alongside the proxy flag.
 
 #### Scenario: Audit trail shows proxy vote
+
+@e2e exclude not built: casting a vote writes no activity entry, so there is no "Stem uitgebracht door [B] namens [A] (volmacht)" line to assert
+
 - **GIVEN** a Vote with `isProxy: true` and a `delegator` relation to Participant A
 - **WHEN** an auditor views the VotingRound audit trail
 - **THEN** the Activity entry shows "Stem uitgebracht door [B] namens [A] (volmacht) — Voor"
 
 #### Scenario: Result breakdown shows proxy flag
+
+@e2e exclude covered in part: the breakdown lists the member the proxy ballot counts for with the delegate as castBy and counts it under the member's faction (tests/Unit/Service/VoteBreakdownServiceTest.php::testAProxyVoteCountsForTheMemberItWasCastFor (phpunit)); the "(volmacht van [A])" label is not built, so no screen text is asserted
+
 - **GIVEN** a closed non-secret VotingRound with proxy votes present
 - **WHEN** the chair views the detailed result breakdown
 - **THEN** proxy votes are marked with "(volmacht van [A])" next to the delegate's name in the participant vote list
@@ -85,6 +97,9 @@ The app SHALL prevent delegation to or from users who are not active Participant
 - **THEN** the grant is refused with "A participant with the role 'observer' cannot receive a proxy." (nl: "Een deelnemer met de rol 'observer' kan geen volmacht ontvangen.") and no proxy is stored
 
 #### Scenario: Guest cannot grant a proxy
+
+@e2e exclude spec drift: the voting panel shows the "Grant proxy" button to every user and leaves the refusal to the backend, so the guest does not lose the action in the UI; the backend refusal is asserted for the observer role only (tests/Unit/Service/ProxyDelegationServiceTest.php::testGrantProxyRejectsObserverRole (phpunit)), not for a guest
+
 - **GIVEN** a user with role `guest`
 - **WHEN** the user opens the voting panel
 - **THEN** the "Volmacht verlenen" action is not visible or accessible

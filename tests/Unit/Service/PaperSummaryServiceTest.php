@@ -272,6 +272,8 @@ class PaperSummaryServiceTest extends TestCase {
 	 * under the listener's custom id and a `requested` summary is saved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-ai-paper-summaries/spec.md#scenario-the-griffier-asks-for-a-summary
 	 */
 	public function testTheGriffierAsksForASummary(): void {
 		$summary = $this->service()->request(agendaItemId: self::ITEM, fileId: self::PAPER, kind: 'summary');
@@ -339,6 +341,8 @@ class PaperSummaryServiceTest extends TestCase {
 	 * Without a TaskProcessing provider the availability says so and a request answers 503.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-ai-paper-summaries/spec.md#scenario-no-ai-provider-installed
 	 */
 	public function testWithoutAProviderTheRequestAnswers503(): void {
 		$service = $this->service(taskTypes: []);

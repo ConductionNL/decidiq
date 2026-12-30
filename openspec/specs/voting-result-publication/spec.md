@@ -39,6 +39,7 @@ The app SHALL allow users with role `chair` or `secretary` to publish VotingRoun
 - **THEN** a background retry job (`IJob`) is queued with exponential backoff AND the secretary sees "Publicatie in behandeling" in the UI
 
 #### Scenario: ORI publication is skipped when endpoint not configured
+@e2e exclude covered in part by tests/Unit/Service/OriPublicationServiceTest.php::testNothingIsSentToAMissingOrRefusedEndpoint (phpunit): with no endpoint configured, or an unsafe one (plain http, no host, loopback, private address), nothing is posted and no round is saved. Not asserted: the hidden "Publiceren naar ORI" button and the settings notice, which are the page's
 - **GIVEN** no ORI endpoint URL is configured in app settings
 - **WHEN** the secretary opens the VotingRoundPanel
 - **THEN** the "Publiceren naar ORI" button is hidden and a notice "ORI-eindpunt niet geconfigureerd" is shown in the settings panel
@@ -49,6 +50,7 @@ The app SHALL allow users with role `chair` or `secretary` to publish VotingRoun
 The app SHALL automatically create a structured Nextcloud Files folder for a Motion when its result is `adopted`. The folder SHALL be linked to the Motion via `_files` metadata and SHALL be pre-populated with the motion text and vote result.
 
 #### Scenario: Adopted motion gets a dossier folder
+@e2e exclude covered in part by tests/Unit/Service/VotingRoundCloserTest.php::testAdoptedMotionIsDecidedAndGetsADossierFolder (phpunit): closing a round with result adopted decides the motion and calls createFolder once, for motions/fix-the-bridge--mot-1. Spec drift: the folder name carries the motion id after the slug, where the scenario says motions/{motion-slug}/; writing stemresultaat.json is not asserted
 - **GIVEN** a VotingRound that closes with `result: "adopted"`
 - **WHEN** `VotingService::closeVotingRound()` records the result
 - **THEN** `FileService.createFolder()` creates a folder at `motions/{motion-slug}/` linked to the Motion via `_files` AND a `stemresultaat.json` file is written with the VotingRound result summary

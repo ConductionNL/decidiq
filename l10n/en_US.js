@@ -387,6 +387,7 @@ OC.L10N.register(
         "Example: {example}": "Example: {example}",
         "Exception dates": "Exception dates",
         "Export": "Export",
+        "Export (CSV)": "Export (CSV)",
         "Export agenda": "Export agenda",
         "Extend 10 min": "Extend 10 min",
         "Extend 10 minutes": "Extend 10 minutes",

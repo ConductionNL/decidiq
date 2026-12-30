@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Fraisentschiedegung",
         "Expired": "Ofgelaf",
         "Export": "Exportéieren",
+        "Export (CSV)": "Exportéieren (CSV)",
         "Export agenda": "Dagesuerdnung exportéieren",
         "Export all data": "All Donnéeën exportéieren",
         "Accessibility": "Accessibilitéit",
