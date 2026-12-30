@@ -65,7 +65,7 @@ class ObjectListenerRegistrar {
 	 *
 	 * @var string
 	 */
-	private const SUBSCRIPTION = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+	private const SUBSCRIPTION = 'OCA\\OpenRegister\\Event\\ObjectEventSubscription';
 
 	/**
 	 * Construct the ObjectListenerRegistrar.
@@ -206,7 +206,7 @@ class ObjectListenerRegistrar {
 		string $listener,
 		?array $schemas,
 	): void {
-		$subscription = self::SUBSCRIPTION;
+		$subscription = $this->subscriptionClass();
 		if (class_exists($subscription) === true) {
 			$subscription::subscribe(
 				dispatcher: $dispatcher,
@@ -230,4 +230,18 @@ class ObjectListenerRegistrar {
 		$dispatcher->addServiceListener($event, $listener);
 
 	}//end subscribe()
+
+	/**
+	 * The subscription helper's class name, as a plain string.
+	 *
+	 * The class only exists when OpenRegister is installed, so it is looked
+	 * up at runtime and not typed as a class-string.
+	 *
+	 * @return string The class name
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function subscriptionClass(): string {
+		return self::SUBSCRIPTION;
+	}//end subscriptionClass()
 }//end class

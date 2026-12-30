@@ -63,16 +63,6 @@
       <code><![CDATA[array<string,mixed>]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Listener/RatificationPlacementListener.php">
-    <TypeDoesNotContainType>
-      <code><![CDATA[isset($meeting['id']) === false && method_exists($entity, 'getUuid') === true]]></code>
-    </TypeDoesNotContainType>
-  </file>
-  <file src="lib/Listener/Registrar/ObjectListenerRegistrar.php">
-    <TypeDoesNotContainType>
-      <code><![CDATA[class_exists($subscription) === true]]></code>
-    </TypeDoesNotContainType>
-  </file>
   <file src="lib/Mcp/McpArgumentValidator.php">
     <UnusedMethod>
       <code><![CDATA[validateDueDate]]></code>
