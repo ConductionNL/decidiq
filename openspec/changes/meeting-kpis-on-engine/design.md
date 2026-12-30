@@ -67,3 +67,7 @@ The section `overdue-reviews` is a `metric` section on `ancillary-position` with
 ```
 
 A condition cannot name a template parameter, and `TODAY` takes no offset, but `NOW` takes an hour offset, so the cutoff is 8760 hours (365 days). **Deliberate difference:** the old helper went back 12 calendar months, so a review exactly on the boundary can count one day differently in a leap year. The parity test pins the condition text and checks its reading against `isReviewOverdue` on a fixture. Its card reads section 3, `3.groups.0.value`, and keeps the old deep link to the ancillary positions.
+
+### Pending votes stays on the client
+
+The engine's conditions know neither the reader nor the absence of a related object, so "open rounds the reader has not voted in" cannot be a section yet. Per decision 4 this card stays client-side in this change; the engine gap is ConductionNL/openregister#22077.
