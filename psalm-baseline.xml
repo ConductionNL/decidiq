@@ -73,14 +73,6 @@
       <code><![CDATA[class_exists($subscription) === true]]></code>
     </TypeDoesNotContainType>
   </file>
-  <file src="lib/Listener/UrgencyFieldGuardListener.php">
-    <InvalidReturnStatement>
-      <code><![CDATA[[$event->getObject(), []]]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[array{0: object, 1: array<string, mixed>}]]></code>
-    </InvalidReturnType>
-  </file>
   <file src="lib/Mcp/McpArgumentValidator.php">
     <UnusedMethod>
       <code><![CDATA[validateDueDate]]></code>
@@ -239,18 +231,30 @@
       <code><![CDATA[$rules]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/AgendaAuthorizationGuard.php">
-    <UnusedMethod>
-      <code><![CDATA[mayRunMeeting]]></code>
-      <code><![CDATA[meetingOf]]></code>
-    </UnusedMethod>
+  <file src="lib/Service/AgendaCsv.php">
     <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$participantResolver]]></code>
-      <code><![CDATA[$userSession]]></code>
+      <code><![CDATA[$cells]]></code>
     </UnusedProperty>
-  </file>
+      <UnusedMethod>
+      <code><![CDATA[line]]></code>
+      <code><![CDATA[row]]></code>
+      <code><![CDATA[spokesperson]]></code>
+    </UnusedMethod>
+</file>
+  <file src="lib/Service/AgendaCsvExport.php">
+    <UnusedProperty>
+      <code><![CDATA[$container]]></code>
+      <code><![CDATA[$csv]]></code>
+      <code><![CDATA[$logger]]></code>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
+      <UnusedMethod>
+      <code><![CDATA[asArray]]></code>
+      <code><![CDATA[attachmentNames]]></code>
+      <code><![CDATA[itemsOf]]></code>
+      <code><![CDATA[papersOf]]></code>
+    </UnusedMethod>
+</file>
   <file src="lib/Service/AgendaService.php">
     <UnusedMethod>
       <code><![CDATA[adoptFormalities]]></code>
@@ -274,8 +278,10 @@
       <code><![CDATA[assertAmendmentIsNext]]></code>
       <code><![CDATA[assertAmendmentsDecided]]></code>
       <code><![CDATA[compareOrder]]></code>
+      <code><![CDATA[findAmendment]]></code>
       <code><![CDATA[firstUndecided]]></code>
       <code><![CDATA[orderRank]]></code>
+      <code><![CDATA[orderViolation]]></code>
       <code><![CDATA[orderedSiblings]]></code>
     </UnusedMethod>
     <UnusedProperty>
@@ -341,7 +347,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-
   <file src="lib/Service/ApprovalRouteFlowStarter.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array{run: string, flow: string}]]></code>
@@ -362,10 +367,12 @@
     <UnusedMethod>
       <code><![CDATA[assertCloseable]]></code>
       <code><![CDATA[closedDossier]]></code>
+      <code><![CDATA[existingDossier]]></code>
       <code><![CDATA[formingDossier]]></code>
       <code><![CDATA[gapList]]></code>
       <code><![CDATA[gathered]]></code>
       <code><![CDATA[linkMeeting]]></code>
+      <code><![CDATA[newDossier]]></code>
       <code><![CDATA[read]]></code>
       <code><![CDATA[requireAuthority]]></code>
       <code><![CDATA[write]]></code>
@@ -533,25 +540,6 @@
       <code><![CDATA[$lifecycleService]]></code>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/CaseDocumentService.php">
-    <UnusedMethod>
-      <code><![CDATA[caseOf]]></code>
-      <code><![CDATA[fetchOne]]></code>
-      <code><![CDATA[fetchedUrls]]></code>
-      <code><![CDATA[item]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$client]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$records]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/CaseExchangeRecords.php">
-    <UnusedMethod>
-      <code><![CDATA[findBy]]></code>
-    </UnusedMethod>
   </file>
   <file src="lib/Service/CaseSystemExchangeService.php">
     <UnusedMethod>
@@ -729,9 +717,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ConsultationResponseDocumentService.php">
-    <InvalidArgument>
-      <code><![CDATA[$file]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[baseName]]></code>
       <code><![CDATA[html]]></code>
@@ -794,10 +779,18 @@
   <file src="lib/Service/DecisionLifecycleService.php">
     <UnusedMethod>
       <code><![CDATA[actionsFor]]></code>
+      <code><![CDATA[appendTransitionAudit]]></code>
+      <code><![CDATA[applyEnactEffects]]></code>
       <code><![CDATA[attemptTransition]]></code>
+      <code><![CDATA[auditPayload]]></code>
+      <code><![CDATA[commitTransition]]></code>
       <code><![CDATA[describeAction]]></code>
+      <code><![CDATA[domainAllows]]></code>
+      <code><![CDATA[inContext]]></code>
       <code><![CDATA[noTransitions]]></code>
+      <code><![CDATA[refused]]></code>
       <code><![CDATA[resolveChairRejection]]></code>
+      <code><![CDATA[resolveDomainRejection]]></code>
       <code><![CDATA[resolveEnactRejection]]></code>
       <code><![CDATA[resolvePolicyOverride]]></code>
       <code><![CDATA[resolvePostPairingRejection]]></code>
@@ -806,7 +799,9 @@
       <code><![CDATA[resolveStateGateRejection]]></code>
       <code><![CDATA[resolveTerminalCompletenessRejection]]></code>
       <code><![CDATA[transitionContext]]></code>
+      <code><![CDATA[transitionPatch]]></code>
       <code><![CDATA[transitionsOf]]></code>
+      <code><![CDATA[wrongStateRejection]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$appointments]]></code>
@@ -819,32 +814,17 @@
       <code><![CDATA[$transitionGuard]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DecisionOutcomeEffects.php">
-    <UnusedMethod>
-      <code><![CDATA[conclusionEvent]]></code>
-      <code><![CDATA[dispatchConclusion]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$contextResolver]]></code>
-      <code><![CDATA[$eventDispatcher]]></code>
-      <code><![CDATA[$integrationService]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/DecisionTransitionRun.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$action]]></code>
       <code><![CDATA[$comment]]></code>
       <code><![CDATA[$currentUserId]]></code>
-      <code><![CDATA[$decisionId]]></code>
     </PossiblyUnusedProperty>
     <UnusedProperty>
       <code><![CDATA[$allowedFrom]]></code>
       <code><![CDATA[$currentLifecycle]]></code>
       <code><![CDATA[$domain]]></code>
       <code><![CDATA[$meeting]]></code>
-      <code><![CDATA[$newState]]></code>
       <code><![CDATA[$policyOverride]]></code>
     </UnusedProperty>
   </file>
@@ -1079,9 +1059,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/InductionPackService.php">
-    <InvalidArgument>
-      <code><![CDATA[$open]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[completeStep]]></code>
       <code><![CDATA[copyAll]]></code>
@@ -1205,18 +1182,13 @@
       <code><![CDATA[$meetingCostService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MeetingRoleGate.php">
-    <UnusedProperty>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$participantResolver]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/MeetingRuleSource.php">
     <UnusedMethod>
+      <code><![CDATA[currentMembers]]></code>
       <code><![CDATA[findBody]]></code>
+      <code><![CDATA[idOf]]></code>
       <code><![CDATA[loadBody]]></code>
       <code><![CDATA[meetingTypeOf]]></code>
-      <code><![CDATA[memberCount]]></code>
       <code><![CDATA[thresholdOf]]></code>
       <code><![CDATA[typeIdOf]]></code>
     </UnusedMethod>
@@ -1321,16 +1293,6 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MinutesContextResolver.php">
-    <UnusedMethod>
-      <code><![CDATA[findObject]]></code>
-      <code><![CDATA[firstRelation]]></code>
-      <code><![CDATA[objectService]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/MinutesGenerationService.php">
     <UnusedMethod>
       <code><![CDATA[getObjectService]]></code>
@@ -1341,6 +1303,8 @@
   <file src="lib/Service/MinutesService.php">
     <UnusedMethod>
       <code><![CDATA[approverUids]]></code>
+      <code><![CDATA[notifyApprovers]]></code>
+      <code><![CDATA[submittedMinutes]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$context]]></code>
@@ -1367,12 +1331,16 @@
       <code><![CDATA[amendmentsMatching]]></code>
       <code><![CDATA[assertOrderRequest]]></code>
       <code><![CDATA[decisionOfType]]></code>
+      <code><![CDATA[findDecisionData]]></code>
       <code><![CDATA[getLinkResolver]]></code>
       <code><![CDATA[getObjectService]]></code>
       <code><![CDATA[hasTextOverlap]]></code>
       <code><![CDATA[indexById]]></code>
+      <code><![CDATA[overlapsAnother]]></code>
       <code><![CDATA[saveOrderedAmendment]]></code>
       <code><![CDATA[significantWords]]></code>
+      <code><![CDATA[storeConflictNote]]></code>
+      <code><![CDATA[withConflictNote]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
@@ -1454,10 +1422,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/OnboardingProvisioningService.php">
-    <InvalidArgument>
-      <code><![CDATA[$open]]></code>
-      <code><![CDATA[$open]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[applyRevokePlan]]></code>
       <code><![CDATA[completeStep]]></code>
@@ -1496,20 +1460,20 @@
       <code><![CDATA[isSettled]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/OpenVotingRoundGuard.php">
-    <UnusedMethod>
-      <code><![CDATA[isOpen]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedMethod>
       <code><![CDATA[openTaskRow]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/OpenVotingRoundGuard.php">
+    <UnusedMethod>
+      <code><![CDATA[isOpen]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/Ori/OriFeedService.php">
@@ -1692,39 +1656,9 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ParticipationResponder.php">
-    <UnusedMethod>
-      <code><![CDATA[enveloped]]></code>
-      <code><![CDATA[requireStaff]]></code>
-      <code><![CDATA[respond]]></code>
-      <code><![CDATA[statusForException]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$staffGuard]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/ParticipationStaffGuard.php">
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/Pathway/MemberGroupChanges.php">
     <UnusedProperty>
       <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/Pathway/MemberGroupPolicy.php">
-    <UnusedMethod>
-      <code><![CDATA[cleanMapping]]></code>
-      <code><![CDATA[groupNames]]></code>
-      <code><![CDATA[mayAllow]]></code>
-      <code><![CDATA[notAllowed]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$store]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/Pathway/PathwayResult.php">
@@ -1749,7 +1683,6 @@
       <code><![CDATA[$store]]></code>
     </UnusedProperty>
   </file>
-
   <file src="lib/Service/Pathway/RosterMatcher.php">
     <UnusedMethod>
       <code><![CDATA[anyKey]]></code>
@@ -1839,6 +1772,7 @@
       <code><![CDATA[assertBelowProxyCap]]></code>
       <code><![CDATA[delegateUserId]]></code>
       <code><![CDATA[eligibleDelegate]]></code>
+      <code><![CDATA[findRound]]></code>
       <code><![CDATA[heldProxies]]></code>
       <code><![CDATA[holdersOfProxyFrom]]></code>
       <code><![CDATA[isProxyFrom]]></code>
@@ -1847,6 +1781,9 @@
       <code><![CDATA[notifyDelegate]]></code>
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[proxyGrantorTo]]></code>
+      <code><![CDATA[proxyRecord]]></code>
+      <code><![CDATA[recordProxy]]></code>
+      <code><![CDATA[saveProxyNote]]></code>
       <code><![CDATA[siblingNotes]]></code>
       <code><![CDATA[tellHolders]]></code>
       <code><![CDATA[unopenedRound]]></code>
@@ -1935,8 +1872,12 @@
       <code><![CDATA[consultationIdOf]]></code>
       <code><![CDATA[incrementConsultationSubmissionCount]]></code>
       <code><![CDATA[isConsultationRelation]]></code>
+      <code><![CDATA[loadConsultation]]></code>
+      <code><![CDATA[reactionRecord]]></code>
       <code><![CDATA[resolveModerationStatus]]></code>
       <code><![CDATA[resolveSubmitterId]]></code>
+      <code><![CDATA[storeReaction]]></code>
+      <code><![CDATA[submitterIdOf]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$lifecycleService]]></code>
@@ -2035,10 +1976,13 @@
       <code><![CDATA[buildExport]]></code>
       <code><![CDATA[collect]]></code>
       <code><![CDATA[collectRows]]></code>
+      <code><![CDATA[emptyListing]]></code>
       <code><![CDATA[exportRecordFor]]></code>
+      <code><![CDATA[exportRows]]></code>
       <code><![CDATA[failure]]></code>
       <code><![CDATA[failureDownload]]></code>
       <code><![CDATA[generateFor]]></code>
+      <code><![CDATA[listingOf]]></code>
       <code><![CDATA[loadExport]]></code>
       <code><![CDATA[normalize]]></code>
       <code><![CDATA[persistExportRecord]]></code>
@@ -2073,13 +2017,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/RiskScoreEvaluator.php">
-    <InvalidOperand>
-      <code><![CDATA[$min + 0]]></code>
-      <code><![CDATA[$points + 0]]></code>
-      <code><![CDATA[$score  += $checked['points']]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/RoleGroupMapping.php">
     <UnusedMethod>
       <code><![CDATA[baseline]]></code>
@@ -2094,10 +2031,6 @@
     </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Service/RosterTurnoverService.php">
-    <InvalidArgument>
-      <code><![CDATA[$members]]></code>
-      <code><![CDATA[$roster['people']]]></code>
-    </InvalidArgument>
     <UnusedMethod>
       <code><![CDATA[activeMembers]]></code>
       <code><![CDATA[asPlainRow]]></code>
@@ -2203,32 +2136,6 @@
       <code><![CDATA[seatOf]]></code>
       <code><![CDATA[seatSides]]></code>
     </UnusedMethod>
-  </file>
-  <file src="lib/Service/TeamsMeetingService.php">
-    <TypeDoesNotContainType>
-      <code><![CDATA[$name === '']]></code>
-    </TypeDoesNotContainType>
-    <UnusedMethod>
-      <code><![CDATA[assertCanCarryTeams]]></code>
-      <code><![CDATA[author]]></code>
-      <code><![CDATA[call]]></code>
-      <code><![CDATA[dateOf]]></code>
-      <code><![CDATA[decode]]></code>
-      <code><![CDATA[externalIdOf]]></code>
-      <code><![CDATA[meeting]]></code>
-      <code><![CDATA[period]]></code>
-      <code><![CDATA[requestTeams]]></code>
-      <code><![CDATA[saveMeeting]]></code>
-      <code><![CDATA[teamsFrom]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$answers]]></code>
-      <code><![CDATA[$connection]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$time]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/TranscriptionQueue.php">
     <UnusedProperty>
@@ -2344,6 +2251,11 @@
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Service/VotingGroupResolver.php">
+    <UnusedProperty>
+      <code><![CDATA[$recusals]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/VotingOpenRequestHandler.php">
     <UnusedProperty>
       <code><![CDATA[$parser]]></code>
@@ -2451,11 +2363,6 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/VotingGroupResolver.php">
-    <UnusedProperty>
-      <code><![CDATA[$recusals]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/VotingRoundOpener.php">
     <UnusedMethod>
       <code><![CDATA[assertParliamentaryOrder]]></code>
@@ -2491,17 +2398,6 @@
       <code><![CDATA[$templateService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/VotingRoundProjection.php">
-    <UnusedMethod>
-      <code><![CDATA[findObject]]></code>
-      <code><![CDATA[isPubliclyVisible]]></code>
-      <code><![CDATA[motionTitle]]></code>
-      <code><![CDATA[preselectedOption]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/VotingRoundRequest.php">
     <UnusedProperty>
       <code><![CDATA[$presetParticipantIds]]></code>
@@ -2518,7 +2414,9 @@
       <code><![CDATA[objectService]]></code>
       <code><![CDATA[persistOutcome]]></code>
       <code><![CDATA[rankedCount]]></code>
+      <code><![CDATA[rankedSummary]]></code>
       <code><![CDATA[rankedTally]]></code>
+      <code><![CDATA[saveRankedRound]]></code>
       <code><![CDATA[storedTotals]]></code>
       <code><![CDATA[withOutcome]]></code>
     </UnusedMethod>

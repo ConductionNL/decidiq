@@ -32,6 +32,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 
@@ -62,6 +63,30 @@ class ProjectionController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * Render the fullscreen projector page for a VotingRound.
+	 *
+	 * The page holds no data of its own: it polls {@see publicState()} every
+	 * three seconds, so it carries no vote, name or title in its markup.
+	 *
+	 * @param string $id The voting round UUID
+	 *
+	 * @return TemplateResponse The blank-layout projector page
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function page(string $id): TemplateResponse {
+		return new TemplateResponse(
+			appName: AppIdentity::APP_ID,
+			templateName: 'projection',
+			params: ['id' => $id],
+			renderAs: TemplateResponse::RENDER_AS_BLANK,
+		);
+	}//end page()
 
 	/**
 	 * Get public-state for a VotingRound for projection display.

@@ -190,10 +190,6 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 */
 	private function evaluate(ObjectCreatingEvent $event): void {
 		$entity = $event->getObject();
-		if (is_object($entity) === false) {
-			return;
-		}
-
 		$row    = $this->rowOf(entity: $entity);
 		$schema = $this->schemas->identifySchema(entity: $entity, row: $row);
 		if ($schema === '') {

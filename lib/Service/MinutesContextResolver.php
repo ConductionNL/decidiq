@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Resolves Minutes, Meeting, GovernanceBody and Participant context from OpenRegister.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3
+ *
+ * @psalm-api Built by the container for the minutes services, which psalm cannot see.
  */
 class MinutesContextResolver {
 
