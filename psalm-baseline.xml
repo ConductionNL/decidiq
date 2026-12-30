@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.15.0@2da2040e23d8b54e61be22618bd53517b6bd43df">
-  <file src="lib/BackgroundJob/DocumentAccessibilityScanJob.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Kernel/Contracts/GoverningDocumentConsolidatorInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[bool]]></code>
@@ -70,12 +65,6 @@
       <code><![CDATA[segmentsMayOverlap]]></code>
       <code><![CDATA[spansSegments]]></code>
     </UnusedMethod>
-  </file>
-  <file src="lib/Portal/PortalContributionProvider.php">
-    <UnusedProperty>
-      <code><![CDATA[$meetingRecords]]></code>
-      <code><![CDATA[$votingRecords]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/AdmissibilityVerdictService.php">
     <UnusedMethod>
