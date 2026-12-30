@@ -49,6 +49,8 @@ use OCP\IUserSession;
  * Thin controller for voting round API endpoints.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class VotingController extends Controller {
 	use HttpStatuses;
