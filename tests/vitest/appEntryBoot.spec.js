@@ -389,14 +389,13 @@ describe('src/main.js default view', () => {
 
 describe('the other entries', () => {
 	it('src/settings.js mounts the admin root once its translations load', async () => {
+		l10n.loadTranslations.mockReturnValueOnce(Promise.resolve())
 		await import('../../src/settings.js')
 
 		expect(lib.registerTranslations).toHaveBeenCalledTimes(1)
-		const [app, onLoaded] = l10n.loadTranslations.mock.calls[0]
-		expect(app).toBe('decidiq')
-		expect(vueApp.created).toHaveLength(0)
+		expect(l10n.loadTranslations).toHaveBeenCalledWith('decidiq')
 
-		onLoaded()
+		await Promise.resolve()
 
 		const admin = vueApp.created[0]
 		expect(admin.config.globalProperties.t('decidiq', 'Save')).toBe('Save')

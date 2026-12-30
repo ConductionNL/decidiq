@@ -68,6 +68,30 @@ class DecisionMethodsStageRegisterTest extends TestCase {
 	}//end testAnAdviceStageNeedsNoMechanismRelation()
 
 	/**
+	 * A vote stage without a voting round is incomplete: the register records the
+	 * rule as a validation note on the method and, by design, does not make the
+	 * relation a required property, so a stage is "flagged" against the note.
+	 *
+	 * @spec openspec/specs/decision-methods/spec.md#scenario-a-vote-stage-without-a-voting-round-is-incomplete
+	 *
+	 * @return void
+	 */
+	public function testAVoteStageNamesItsRequiredMechanismInTheValidationNote(): void {
+		$schema = MergedRegisterSchema::forSlug(slug: 'decision-stage');
+		$note   = (string)($schema['properties']['method']['description'] ?? '');
+
+		self::assertStringContainsString('vote⇒votingRound', $note);
+		self::assertStringContainsString('chair-register⇒registeredBy', $note);
+		self::assertStringContainsString('signature⇒signedDocument', $note);
+		self::assertStringContainsString('advice and manual require no mechanism relation', $note);
+
+		$vote = self::stage(['method' => 'vote', 'stageType' => 'decisive']);
+		self::assertArrayNotHasKey('votingRound', $vote);
+		self::assertContains('vote', $schema['properties']['method']['enum']);
+		self::assertArrayHasKey('votingRound', $schema['properties'], 'the relation the note names exists on the stage');
+	}//end testAVoteStageNamesItsRequiredMechanismInTheValidationNote()
+
+	/**
 	 * Scenario: Advisory body produces a non-binding advice. The body records
 	 * outcome=advised on its advice stage with no ballot, and the schema derives
 	 * no outcome of its own.

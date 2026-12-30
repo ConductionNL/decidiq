@@ -43,6 +43,8 @@ An entitled member SHALL be able to answer an open written round with for, again
 
 #### Scenario: A member agrees
 
+@e2e tests/e2e/workflows/written-resolution.spec.ts 'the three members answer for and the round is adopted at once' (Playwright: each member answers from the decision page); the stored vote also in tests/Unit/Service/WrittenVoteCastTest.php (testAnEntitledMemberAnswers) (phpunit) and the answered count in tests/vitest/writtenRound.spec.js 'lists every member with their answer or none, and the progress' (vitest)
+
 - GIVEN an open written round on "Appoint the external auditor for 2026" with Janneke de Bruin in its electorate
 - WHEN Janneke opens the decision from her notification and answers for
 - THEN a vote `for` related to her membership is stored
@@ -118,6 +120,8 @@ The system SHALL close a written round when every entitled member has answered, 
 The decision page SHALL show, for a closed written round, the body, the rule, the deadline, every entitled member with their answer and its time or "no answer", the result and the close reason. While the round is open and its deadline has passed, the page SHALL say "Deadline passed, waiting to close".
 
 #### Scenario: The auditor reads the record
+
+@e2e tests/e2e/workflows/written-resolution.spec.ts 'the decision page keeps the record of every answer and the close reason' (Playwright: the result line and each member's answer on the decision page)
 
 - GIVEN the closed round from "Everyone agrees before the deadline"
 - WHEN a board member opens the decision page

@@ -22,6 +22,7 @@ accept no room system message as applied and the Room system widget SHALL say
 - GIVEN no source is linked to the `room-system` connection
 - WHEN the secretary opens a meeting page
 - THEN the Room system widget reads "No room system is connected"
+- @e2e tests/e2e/room-system-link.spec.ts 'without a linked room system the widget says so' (Playwright, on an instance with no room system linked); the widget's words also in tests/vitest/meetingRoomSystemTab.spec.js 'says No room system is connected, and offers Apply again on a rejected message only'
 
 ### Requirement: REQ-RCSL-002 A member's seat is recorded on the member
 
@@ -35,6 +36,7 @@ system can receive them.
 - GIVEN council member J. de Vries without a seat
 - WHEN the secretary sets seat "12" on the member's page and saves
 - THEN the member's `roomSeat` is "12"
+- @e2e tests/e2e/room-system-link.spec.ts 'the clerk links an unlinked seat and applies the rejected vote again' (Playwright: it saves the seat through the participant API, not the member page's form, and reads `roomSeat` back)
 
 #### Scenario: The synchronisation user reads the seat list
 

@@ -113,4 +113,22 @@ class VotingRoundRecusalTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->without($this->resolver($guard), ['eligible' => ['P-anna'], 'excluded' => []]);
 	}//end testARoundDoesNotOpenWhenTheDeclarationsCannotBeRead()
+
+	/**
+	 * The lookup for a round without presets asks the guard about the given members,
+	 * and asks nothing without a guard or without members.
+	 *
+	 * @return void
+	 */
+	public function testRecusedOfAsksTheGuardAboutTheGivenMembers(): void {
+		$guard = $this->createMock(RecusalGuard::class);
+		$guard->expects($this->once())->method('recusedAmong')
+			->with(['relations' => [['schema' => 'motion', 'id' => 'M-12']]], ['P-anna', 'P-bert'])
+			->willReturn(['P-anna']);
+
+		$subject = ['type' => 'motion', 'id' => 'M-12'];
+		$this->assertSame(['P-anna'], $this->resolver($guard)->recusedOf(subject: $subject, participantIds: [3 => 'P-anna', 5 => 'P-bert']));
+		$this->assertSame([], $this->resolver($guard)->recusedOf(subject: $subject, participantIds: []));
+		$this->assertSame([], $this->resolver(null)->recusedOf(subject: $subject, participantIds: ['P-anna']));
+	}//end testRecusedOfAsksTheGuardAboutTheGivenMembers()
 }//end class
