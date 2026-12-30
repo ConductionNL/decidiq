@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * The sweep keeps the instance's today, not UTC's.
@@ -51,9 +52,32 @@ class WatermarkCacheSweepJobTest extends TestCase {
 		$zone->method('getTimeZone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
 		$cache = $this->createMock(WatermarkCache::class);
 		$cache->expects($this->once())->method('sweep')->with('2026-10-03')->willReturn(2);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')
+			->with('Decidiq: watermark cache swept', ['removed' => 2, 'kept' => '2026-10-03']);
 
-		$job = new WatermarkCacheSweepJob($time, $cache, $zone);
+		$job = new WatermarkCacheSweepJob($time, $cache, $zone, $logger);
 		$run = new \ReflectionMethod($job, 'run');
 		$run->invoke($job, null);
 	}//end testItSweepsEverythingButTheLocalToday()
+
+	/**
+	 * A sweep that removes nothing logs nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySweepLogsNothing(): void {
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('now')->willReturn(new DateTimeImmutable('2026-10-02 12:00:00', new DateTimeZone('UTC')));
+		$zone = $this->createMock(IDateTimeZone::class);
+		$zone->method('getTimeZone')->willReturn(new DateTimeZone('UTC'));
+		$cache = $this->createMock(WatermarkCache::class);
+		$cache->expects($this->once())->method('sweep')->with('2026-10-02')->willReturn(0);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('info');
+
+		$job = new WatermarkCacheSweepJob($time, $cache, $zone, $logger);
+		$run = new \ReflectionMethod($job, 'run');
+		$run->invoke($job, null);
+	}//end testAnEmptySweepLogsNothing()
 }//end class

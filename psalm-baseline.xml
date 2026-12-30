@@ -2162,11 +2162,6 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/UrgentRatificationService.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Service/VoteBreakdownService.php">
     <UnusedMethod>
       <code><![CDATA[ballotsOf]]></code>
@@ -2451,11 +2446,6 @@
       <code><![CDATA[$projection]]></code>
       <code><![CDATA[$results]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/WatermarkCache.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Service/WorkflowService.php">
     <UnusedMethod>
