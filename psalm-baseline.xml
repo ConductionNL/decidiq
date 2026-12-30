@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.15.0@2da2040e23d8b54e61be22618bd53517b6bd43df">
-  <file src="lib/BackgroundJob/DocumentAccessibilityScanJob.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Kernel/Contracts/GoverningDocumentConsolidatorInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[bool]]></code>
@@ -82,12 +77,6 @@
       <code><![CDATA[spansSegments]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Portal/PortalContributionProvider.php">
-    <UnusedProperty>
-      <code><![CDATA[$meetingRecords]]></code>
-      <code><![CDATA[$votingRecords]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/AccessibilityOverrideLog.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[bool]]></code>
@@ -142,32 +131,6 @@
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/PublicVotingRecords.php">
-    <UnusedMethod>
-      <code><![CDATA[activeOn]]></code>
-      <code><![CDATA[bodyIdOf]]></code>
-      <code><![CDATA[date]]></code>
-      <code><![CDATA[eligibleRounds]]></code>
-      <code><![CDATA[isListable]]></code>
-      <code><![CDATA[newestFirst]]></code>
-      <code><![CDATA[offices]]></code>
-      <code><![CDATA[publicEvents]]></code>
-      <code><![CDATA[publicOffice]]></code>
-      <code><![CDATA[publicVotesOf]]></code>
-      <code><![CDATA[recordColumns]]></code>
-      <code><![CDATA[subtitle]]></code>
-      <code><![CDATA[summary]]></code>
-      <code><![CDATA[voteRow]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$context]]></code>
-      <code><![CDATA[$l10n]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$personRule]]></code>
-      <code><![CDATA[$voteRule]]></code>
-      <code><![CDATA[$voters]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/SigningAnswer.php">

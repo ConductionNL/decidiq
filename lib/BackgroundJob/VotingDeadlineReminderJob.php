@@ -37,6 +37,8 @@ use Throwable;
  * appinfo/info.xml <background-jobs> (the proven Decidiq job pattern).
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+*
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class VotingDeadlineReminderJob extends TimedJob {
 

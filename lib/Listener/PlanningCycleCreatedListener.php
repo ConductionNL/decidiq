@@ -49,6 +49,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/planning-cycle/spec.md#requirement-req-pcg-001-a-cycle-made-from-a-template-gets-its-steps
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class PlanningCycleCreatedListener implements IEventListener {
 

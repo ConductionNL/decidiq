@@ -37,6 +37,8 @@ use Override;
  * Daily connection report to integriq.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
+*
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ConnectionReportJob extends TimedJob {
 

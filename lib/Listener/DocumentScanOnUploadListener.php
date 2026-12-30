@@ -44,6 +44,8 @@ use Override;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class DocumentScanOnUploadListener implements IEventListener {
 

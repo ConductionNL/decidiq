@@ -47,6 +47,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class AgendaItemChangeListener implements IEventListener {
 

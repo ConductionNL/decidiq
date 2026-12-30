@@ -44,6 +44,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/governance-body-events/spec.md
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class GovernanceBodyRequestedListener implements IEventListener {
 

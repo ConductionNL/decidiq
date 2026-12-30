@@ -51,6 +51,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
  *
  * @template-implements IEventListener<Event>
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class RatificationPlacedReportListener implements IEventListener {
 

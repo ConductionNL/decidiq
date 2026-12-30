@@ -34,6 +34,8 @@ use Throwable;
  * membership at most fifteen minutes after its `embargoUntil`.
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
+*
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class DocumentEmbargoReleaseJob extends TimedJob {
 

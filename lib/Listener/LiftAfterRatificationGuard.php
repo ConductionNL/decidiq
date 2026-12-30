@@ -48,6 +48,8 @@ use Throwable;
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  *
  * @template-implements IEventListener<Event>
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class LiftAfterRatificationGuard implements IEventListener {
 

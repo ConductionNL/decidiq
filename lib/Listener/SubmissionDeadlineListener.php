@@ -57,6 +57,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/motion-amendment/spec.md
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class SubmissionDeadlineListener implements IEventListener {
 

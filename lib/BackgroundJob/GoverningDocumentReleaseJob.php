@@ -38,6 +38,8 @@ use Throwable;
  * Runs the governing document release once a day.
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+*
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class GoverningDocumentReleaseJob extends TimedJob {
 

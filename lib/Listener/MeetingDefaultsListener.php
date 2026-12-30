@@ -56,6 +56,8 @@ use Throwable;
  * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
  *
  * @implements IEventListener<Event>
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class MeetingDefaultsListener implements IEventListener {
 

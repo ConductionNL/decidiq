@@ -49,6 +49,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-004-the-ai-result-lands-as-a-draft-and-long-papers-are-summarised-in-parts
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class PaperSummaryTaskListener implements IEventListener, PaperSummaryTaskListenerInterface {
 

@@ -40,6 +40,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/approval-route-events/spec.md
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class ApprovalActionRequestedListener implements IEventListener {
 

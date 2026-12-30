@@ -37,6 +37,8 @@ use Throwable;
  * Runs MeetingReminderService once an hour.
  *
  * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-mrd-001-meeting-notices-follow-the-member-switches
+*
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class MeetingReminderJob extends TimedJob {
 

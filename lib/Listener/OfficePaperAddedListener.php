@@ -50,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class OfficePaperAddedListener implements IEventListener {
 

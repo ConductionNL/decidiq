@@ -37,6 +37,8 @@ use Override;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class ApprovalRunEndedListener implements IEventListener {
 	/**

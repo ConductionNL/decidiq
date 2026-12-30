@@ -45,6 +45,8 @@ use Override;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-003-declarative-traject-lifecycle
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class ChecklistSaveListener implements IEventListener {
 

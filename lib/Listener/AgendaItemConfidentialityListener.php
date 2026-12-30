@@ -54,6 +54,8 @@ use Throwable;
  *   Lifting (ratified, dissolved) changes nothing; reopening is the griffier's choice.
  *
  * @implements IEventListener<Event>
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class AgendaItemConfidentialityListener implements IEventListener {
 

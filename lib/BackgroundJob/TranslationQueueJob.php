@@ -39,6 +39,8 @@ use Throwable;
  * Hourly TimedJob that drains the translation queue.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
+*
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class TranslationQueueJob extends TimedJob {
 

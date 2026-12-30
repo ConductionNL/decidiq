@@ -55,6 +55,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class FlowDecisionConcludedListener implements IEventListener {
 

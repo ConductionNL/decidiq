@@ -50,6 +50,8 @@ use Override;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/citizen-participation/spec.md
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class BudgetProposalTallyGuardListener implements IEventListener {
 

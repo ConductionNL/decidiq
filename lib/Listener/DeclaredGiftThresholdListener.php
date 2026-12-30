@@ -48,6 +48,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-006-gift-threshold-per-gedragscode-drives-badge-and-notification
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class DeclaredGiftThresholdListener implements IEventListener {
 	/**

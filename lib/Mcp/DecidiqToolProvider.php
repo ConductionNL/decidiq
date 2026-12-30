@@ -52,6 +52,8 @@ use OCA\OpenRegister\Mcp\IMcpToolProvider;
  * - isAdmin() uses IGroupManager::isAdmin() (NC system admin) as the admin gate.
  *
  * @spec openspec/specs/mcp-tools/spec.md
+*
+ * @psalm-api OpenRegister builds this provider from its MCP tool provider registration.
  */
 class DecidiqToolProvider implements IMcpToolProvider {
 

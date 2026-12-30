@@ -62,6 +62,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @psalm-type SessionLink = array{ownId: string|null, parentId: string, parent: array<string, mixed>|null, meeting: array<string, mixed>}
+*
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class ParallelSessionListener implements IEventListener {
 
