@@ -6292,6 +6292,16 @@
               },
               "taskStatus": {"in": ["open", "in-progress", "overdue"]}
             }
+          },
+          {
+            "key": "overdue-reviews",
+            "title": "Overdue reviews",
+            "type": "metric",
+            "schema": "ancillary-position",
+            "filters": {
+              "lifecycle": {"in": ["reported", "public", "internal"]}
+            },
+            "condition": "(reviewedAt IS NULL AND declaredAt IS NULL) OR reviewedAt < NOW - 8760h OR (reviewedAt IS NULL AND declaredAt < NOW - 8760h)"
           }
         ],
         "formats": [

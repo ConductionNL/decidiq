@@ -57,3 +57,13 @@ nextcloud-vue's `CnStatsBlockWidget` reads an entry from `endpointSource` plus `
 ```
 
 Each card then picks its own section by position, for example `"valueField": "0.groups.0.value"` for `active-decisions`. That is one count per reader per minute for the whole row, through the engine's json cache. The cards keep the data-testids the dashboard e2e asserts (`active-decisions-kpi`, `upcoming-meetings-kpi`, `overdue-actions-kpi`). `@today-365d` exists as a token for the overdue-reviews cutoff.
+
+### Overdue reviews, built
+
+The section `overdue-reviews` is a `metric` section on `ancillary-position` with `lifecycle` in `reported`, `public` or `internal` (the states the old widget fetched) and the condition
+
+```
+(reviewedAt IS NULL AND declaredAt IS NULL) OR reviewedAt < NOW - 8760h OR (reviewedAt IS NULL AND declaredAt < NOW - 8760h)
+```
+
+A condition cannot name a template parameter, and `TODAY` takes no offset, but `NOW` takes an hour offset, so the cutoff is 8760 hours (365 days). **Deliberate difference:** the old helper went back 12 calendar months, so a review exactly on the boundary can count one day differently in a leap year. The parity test pins the condition text and checks its reading against `isReviewOverdue` on a fixture. Its card is not wired yet: it reads section 3, `3.groups.0.value`.
