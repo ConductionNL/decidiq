@@ -75,3 +75,7 @@ The engine's conditions know neither the reader nor the absence of a related obj
 ### Overdue planned agenda: what blocks the stored period end
 
 Decision 3 stores `plannedPeriodEnd` through an OpenRegister materialised calculation (`x-openregister-calculations`), so no decidiq code writes it. The calculation operators (`GET /api/schemas/calculation-operators`) have `concat` and `dateAdd` but no substring. A month period works (`concat(plannedPeriod, "-01")`, plus one month, minus one day), but a quarter period such as `2026-Q3` cannot be turned into its last day. The next step is either a `substr` (or period-end) operator in OpenRegister's calculation catalogue, or the named difference in decision 3.
+
+### Overdue planned agenda stays on the client in this change (30 Dec 2026)
+
+Decision taken: this change ships the named difference, not a new calculation operator. The overdue planned agenda card keeps `OverduePlannedAgendaKpiWidget` and its client-side period rule, the same way pending votes does under decision 4. Both cards move to the template in a follow-up once OpenRegister can express them: a period-end (or substring) calculation operator for this card, and ConductionNL/openregister#22077 for pending votes. The other four cards read the template, and their components are removed.
