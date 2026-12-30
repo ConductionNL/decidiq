@@ -11,8 +11,8 @@
  * @spec openspec/specs/verordeningenregister/spec.md#req-vor-009-version-timeline-widget-on-regelingdetail
  */
 
-import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
 import { sortVersionsByEffectiveDate } from '../../src/components/widgets/registerDetailWidgets.js'
 
 const root = new URL('../../', import.meta.url)
@@ -21,7 +21,7 @@ const read = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
 const fragment = read('src/manifest.d/governing-documents-register.json')
 const manifest = read('src/manifest.json')
 
-const timelineWidgets = () => {
+function timelineWidgets () {
 	const found = []
 	const walk = (node) => {
 		if (Array.isArray(node)) {
