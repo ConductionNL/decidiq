@@ -176,19 +176,32 @@ class RegulatorExportServiceCoverageTest extends TestCase {
 	}//end testListExportsReportsFailure()
 
 	/**
-	 * Without OpenRegister the listing is empty and unsuccessful, not an error.
+	 * A listing without OpenRegister returns an empty, unsuccessful list and logs why.
 	 *
 	 * @return void
 	 */
-	public function testListExportsWithoutOpenRegisterReportsFailure(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
-		$service = new RegulatorExportService(
-			container: $container,
-			logger: $this->createMock(LoggerInterface::class),
-			auditLogService: $this->createMock(AuditLogService::class),
+	public function testListExportsReportsFailureWhenObjectServiceIsUnavailable(): void {
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no service'));
+
+		$messages = [];
+		$logger   = $this->createMock(type: LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string $message) use (&$messages): void {
+				$messages[] = $message;
+			}
 		);
 
-		$this->assertSame(['success' => false, 'exports' => [], 'count' => 0], $service->listExports('b-1'));
-	}//end testListExportsWithoutOpenRegisterReportsFailure()
+		$service = new RegulatorExportService(
+			container: $container,
+			logger: $logger,
+			auditLogService: $this->createMock(type: AuditLogService::class),
+		);
+
+		$this->assertSame(
+			expected: ['success' => false, 'exports' => [], 'count' => 0],
+			actual: $service->listExports('b-1')
+		);
+		$this->assertContains(needle: 'Decidiq: RegulatorExportService unable to resolve ObjectService', haystack: $messages);
+	}//end testListExportsReportsFailureWhenObjectServiceIsUnavailable()
 }//end class
