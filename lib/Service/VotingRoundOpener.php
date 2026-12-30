@@ -286,7 +286,11 @@ class VotingRoundOpener {
 		$split = $this->preflight->splitPresetParticipants(meetingId: $meetingId, presetIds: $presetIds);
 		$subject = ['type' => $request->rules()->subjectType, 'id' => $request->motionId];
 		$resolution['presets'] = $this->writer->withoutRecused(subject: $subject, split: $split);
-		$resolution['eligibleVoters'] = $this->ruleSource->eligibleVoters(meetingId: $meetingId, resolution: $resolution);
+		$resolution['eligibleVoters'] = $this->ruleSource->eligibleVoters(
+			meetingId: $meetingId,
+			resolution: $resolution,
+			recusedAmong: fn (array $ids): array => $this->writer->recusedOf(subject: $subject, participantIds: $ids)
+		);
 
 		return $this->writer->save(resolution: $resolution, request: $request, excludedGroupMembers: ($group['excluded'] ?? []));
 	}//end saveRound()

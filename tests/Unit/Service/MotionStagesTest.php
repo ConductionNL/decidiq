@@ -160,6 +160,9 @@ class MotionStagesTest extends TestCase {
 	 * The submitter may only withdraw, and only while withdrawal is a step.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-management/spec.md#scenario-proposer-withdraws-their-motion-before-voting
+	 * @spec openspec/specs/motion-management/spec.md#scenario-proposer-cannot-withdraw-after-voting-starts
 	 */
 	public function testTheSubmitterMayOnlyWithdraw(): void {
 		$this->assertSame([['to' => 'withdrawn']], MotionStages::actionsFor(lifecycle: 'proposed', canManage: false, isSubmitter: true));
@@ -219,6 +222,8 @@ class MotionStagesTest extends TestCase {
 	 * Withdraw goes through the guarded transition.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-management/spec.md#scenario-proposer-withdraws-their-motion-before-voting
 	 */
 	public function testTheSubmitterWithdrawsHerMotion(): void {
 		$motionService = $this->motionService();
@@ -240,6 +245,8 @@ class MotionStagesTest extends TestCase {
 	 * withdraw someone else's motion.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-management/spec.md#scenario-proposer-cannot-withdraw-after-voting-starts
 	 */
 	public function testNoOtherStepForTheSubmitterAndNoWithdrawForOthers(): void {
 		$motionService = $this->motionService();

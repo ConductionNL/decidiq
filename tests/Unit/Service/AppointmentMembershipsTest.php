@@ -70,6 +70,9 @@ class AppointmentMembershipsTest extends TestCase {
 	 * Every candidate gets a membership; positions pair by index, and the ids go back onto the decision.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md#scenario-an-external-not-yet-registered-candidate-is-materialized-by-name
+	 * @spec openspec/specs/decision-management/spec.md#scenario-multiple-candidates-for-multiple-posts-pair-by-index
 	 */
 	public function testEveryCandidateGetsAMembershipPairedWithAPositionAndTheIdsGoBackOnTheDecision(): void {
 		$saved = [];
@@ -122,6 +125,8 @@ class AppointmentMembershipsTest extends TestCase {
 	 * A decision that already holds its memberships is left alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md#scenario-materialization-does-not-run-twice
 	 */
 	public function testADecisionWithMembershipsAlreadyIsNotMaterialisedTwice(): void {
 		$objects = $this->createMock(type: ObjectServiceInterface::class);

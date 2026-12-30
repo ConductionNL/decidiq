@@ -217,6 +217,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 	/**
 	 * A body without a policy, or with speaking switched off, refuses.
 	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-body-without-a-policy-object-refuses-registration
+	 *
 	 * @return void
 	 */
 	public function testABodyWithoutSpeakingRightsRefuses(): void {
@@ -246,6 +248,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 	/**
 	 * Registration closes at meeting start minus the deadline hours.
 	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-late-registration-refused
+	 *
 	 * @return void
 	 */
 	public function testRegistrationClosesAtTheDeadline(): void {
@@ -260,6 +264,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 
 	/**
 	 * The secretariat's override registers past the deadline and says so on the request.
+	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-griffier-override-after-the-deadline
 	 *
 	 * @return void
 	 */
@@ -320,6 +326,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 	/**
 	 * A rejection needs a reason, and only a registered request is moderated.
 	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-rejection-requires-a-reason
+	 *
 	 * @return void
 	 */
 	public function testRejectionNeedsAReasonAndARegisteredRequest(): void {
@@ -348,6 +356,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 
 	/**
 	 * A referral retargets the meeting and item and keeps the status.
+	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-referral-to-a-commissievergadering
 	 *
 	 * @return void
 	 */

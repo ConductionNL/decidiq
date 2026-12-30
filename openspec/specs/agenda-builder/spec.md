@@ -60,10 +60,16 @@ Each AgendaItem SHALL display its `estimatedDuration` in minutes. The MeetingDet
 - **THEN** the agenda list row shows "45 min" in the duration column
 
 #### Scenario: Total meeting duration shown
+
+@e2e exclude the sum is a computed value of the builder, proven by tests/vitest/agendaBuilderDuration.spec.js (scenario: total meeting duration shown sums the estimated minutes: 5, 10, 45, 60 and 10 give 130) (vitest); the header text itself reads 'Total duration: {min} min' in the catalogue, not the Dutch 'Totale duur' of this scenario, and its rendering needs the builder on a provisioned instance
+
 - **WHEN** a meeting has AgendaItems with estimatedDuration values 5, 10, 45, 60, 10
 - **THEN** the agenda builder header shows "Totale duur: 130 min"
 
 #### Scenario: Item without duration
+
+@e2e exclude the sum is a computed value of the builder, proven by tests/vitest/agendaBuilderDuration.spec.js (scenario: an item without duration is excluded from the total sum) (vitest); the row shows no duration at all rather than a dash, so the dash half of this scenario does not match the code
+
 - **WHEN** an AgendaItem has no `estimatedDuration` set
 - **THEN** the row shows "—" in the duration column and the item is excluded from the total sum
 

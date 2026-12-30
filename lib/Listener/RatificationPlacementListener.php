@@ -89,7 +89,7 @@ class RatificationPlacementListener implements IEventListener {
 			return;
 		}
 
-		if (isset($meeting['id']) === false && method_exists($entity, 'getUuid') === true) {
+		if (isset($meeting['id']) === false) {
 			$meeting['id'] = $entity->getUuid();
 		}
 

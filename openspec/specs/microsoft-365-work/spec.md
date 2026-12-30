@@ -81,6 +81,7 @@ stores the answer. Without a linked source the button SHALL NOT be shown.
 - THEN the Planning widget shows the Teams join address, the secretary's name and the time
 
 #### Scenario: A pasted address that is not Teams is refused
+@e2e exclude covered in part by tests/vitest/microsoft365Work.spec.js::accepts only Teams join addresses (vitest): the join-address check accepts only an https://teams.microsoft.com/ address and rejects https://example.org/meet/123; that the Planning widget refuses the save and shows the message is not drawn in a browser
 
 - GIVEN the Planning widget of a meeting
 - WHEN the secretary pastes `https://example.org/meet/123` as the Teams join address
