@@ -53,6 +53,8 @@ use Throwable;
  * chair can be resolved.
  *
  * @spec openspec/specs/decision-management/spec.md
+ *
+ * @psalm-api Reached through DecisionLifecycleServiceInterface, so psalm sees no caller of its public methods.
  */
 class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	/**

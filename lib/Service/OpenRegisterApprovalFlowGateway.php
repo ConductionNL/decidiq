@@ -38,6 +38,8 @@ use Throwable;
  * Stores, publishes and runs compiled approval routes in OpenRegister.
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+ *
+ * @psalm-api Reached through ApprovalFlowGateway, so psalm sees no caller of its public methods.
  */
 class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const FLOW_SERVICE    = 'OCA\\OpenRegister\\Service\\Flow\\FlowServiceInterface';

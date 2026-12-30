@@ -47,6 +47,8 @@ use Throwable;
  * opportunistic) into the meeting's Files folder.
  *
  * @spec openspec/specs/resolution-minutes/spec.md
+ *
+ * @psalm-api Reached through MinutesDocumentServiceInterface, so psalm sees no caller of its public methods.
  */
 class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	use TranslatesParameterisedText;

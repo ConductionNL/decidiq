@@ -45,6 +45,8 @@ use Override;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- two rules, the context reader, the voter rule, the object service and l10n.
  *
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
+ *
+ * @psalm-api Reached through PublicVotingRecordsInterface, so psalm sees no caller of its public methods.
  */
 class PublicVotingRecords implements PublicVotingRecordsInterface {
 

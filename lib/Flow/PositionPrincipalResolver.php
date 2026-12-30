@@ -43,6 +43,8 @@ use Override;
  * Resolves a position to the Nextcloud users holding it today.
  *
  * @spec openspec/specs/person-and-membership/spec.md#requirement-a-flow-step-can-name-a-position
+ *
+ * @psalm-api Reached through IPrincipalResolver, so psalm sees no caller of its public methods.
  */
 class PositionPrincipalResolver implements IPrincipalResolver {
 

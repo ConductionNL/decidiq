@@ -48,6 +48,8 @@ use Throwable;
  * engine: pure date expansion + instance creation through OpenRegister.
  *
  * @spec openspec/specs/meeting-management/spec.md
+ *
+ * @psalm-api Reached through MeetingSeriesServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingSeriesService implements MeetingSeriesServiceInterface {
 

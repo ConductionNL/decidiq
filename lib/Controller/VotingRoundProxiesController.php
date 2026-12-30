@@ -41,6 +41,8 @@ use RuntimeException;
  * The proxies a signed-in user holds and has given on a voting round.
  *
  * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class VotingRoundProxiesController extends Controller {
 	/**

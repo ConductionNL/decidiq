@@ -36,6 +36,8 @@ use Override;
  * Enqueues the asynchronous transcription background job.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Reached through TranscriptionQueueInterface, so psalm sees no caller of its public methods.
  */
 class TranscriptionQueue implements TranscriptionQueueInterface {
 	/**

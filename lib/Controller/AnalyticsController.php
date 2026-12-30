@@ -42,6 +42,8 @@ use OCP\IUserSession;
  * the analytics integration leaf (ADR-019, ADR-031).
  *
  * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class AnalyticsController extends Controller {
 	/**
