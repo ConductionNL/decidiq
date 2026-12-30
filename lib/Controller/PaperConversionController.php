@@ -44,6 +44,8 @@ use Throwable;
  * one of the object's own, so no other file can be converted through it.
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class PaperConversionController extends Controller {
 	use TranslatesText;

@@ -55,6 +55,8 @@ use OCP\IUserSession;
  * SPA host for Decidiq.
  *
  * @spec openspec/specs/apphost-adoption/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class DashboardController extends Controller {
 

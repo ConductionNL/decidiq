@@ -41,6 +41,8 @@ use OCP\IUserSession;
  * A round's result per member and per faction.
  *
  * @spec openspec/specs/motion-and-voting/spec.md#requirement-req-vrf-001-results-per-faction-and-per-member
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class VoteBreakdownController extends Controller {
 	use TranslatesText;

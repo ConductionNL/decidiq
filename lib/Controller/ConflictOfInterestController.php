@@ -41,6 +41,8 @@ use RuntimeException;
  * REST controller for the ConflictOfInterest entity.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-4.3
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ConflictOfInterestController extends Controller {
 	use TranslatesText;

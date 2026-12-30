@@ -70,6 +70,8 @@ use RuntimeException;
  * OpenRegister's own RBAC instead of Nextcloud group membership.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-2.1
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MeetingController extends Controller {
 	use TranslatesText;

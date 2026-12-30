@@ -48,6 +48,8 @@ use OCP\IUserSession;
  * @NoAdminRequired absence (which is silently bypassed in some test setups).
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-4.4
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class AuditLogController extends Controller {
 	use TranslatesText;

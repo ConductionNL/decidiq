@@ -43,6 +43,8 @@ use OCP\IUserSession;
  * REST controller for the eIDAS QES adapter.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.3
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class EIDASSignatureController extends Controller {
 	use TranslatesText;

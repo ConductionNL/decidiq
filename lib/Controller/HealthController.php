@@ -63,6 +63,8 @@ use Throwable;
  * class-declaration time.
  *
  * @spec openspec/specs/apphost-adoption/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class HealthController extends CorsJsonController {
 

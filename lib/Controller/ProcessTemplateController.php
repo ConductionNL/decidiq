@@ -49,6 +49,8 @@ use Throwable;
  * Controller for process-template management (admin-only).
  *
  * @spec openspec/specs/process-configuration/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ProcessTemplateController extends Controller {
 	use TranslatesText;

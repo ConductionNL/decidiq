@@ -45,6 +45,8 @@ use Throwable;
  * Progress entries on a commitment.
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class CommitmentController extends Controller {
 	use TranslatesText;

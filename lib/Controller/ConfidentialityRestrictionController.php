@@ -51,6 +51,8 @@ use OCP\IUserSession;
  * restriction is read with the caller's own rights.
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ConfidentialityRestrictionController extends Controller {
 	use TranslatesText;

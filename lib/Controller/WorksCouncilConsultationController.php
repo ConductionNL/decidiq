@@ -44,6 +44,8 @@ use OCP\IUserSession;
  * The response document of a works-council consultation.
  *
  * @spec openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md#requirement-req-wcc-005-formal-response-document-and-decision-linkage
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class WorksCouncilConsultationController extends Controller {
 	use TranslatesText;

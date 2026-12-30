@@ -43,6 +43,8 @@ use OCP\IUserSession;
  * Admin only: start the full data export, see the newest one, download it.
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class FullExportController extends Controller {
 	use TranslatesText;

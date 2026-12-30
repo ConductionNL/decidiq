@@ -46,6 +46,8 @@ use Throwable;
  * Instantiate and advance approval routes.
  *
  * @spec openspec/specs/approval-routes/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ApprovalRouteController extends Controller {
 	/**

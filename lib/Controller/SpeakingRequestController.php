@@ -44,6 +44,8 @@ use OCP\IRequest;
 
 /**
  * Registration and moderation endpoints for speaking requests.
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class SpeakingRequestController extends Controller {
 	use TranslatesText;

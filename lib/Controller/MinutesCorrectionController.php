@@ -50,6 +50,8 @@ use OCP\IUserSession;
  * Correction suggestions on a Minutes record.
  *
  * @spec openspec/specs/resolution-minutes/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MinutesCorrectionController extends Controller {
 	use TranslatesText;

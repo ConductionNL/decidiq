@@ -43,6 +43,8 @@ use OCP\IUserSession;
  * Seats and mandate swaps of a meeting.
  *
  * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MandateSubstitutionController extends Controller {
 

@@ -48,6 +48,8 @@ use Throwable;
  * Form, gather and close an archival dossier.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ArchivalDossierController extends Controller {
 	use TranslatesText;

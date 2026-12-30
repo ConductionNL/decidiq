@@ -42,6 +42,8 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
  * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-2
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ProxyVoteController extends Controller {
 	use TranslatesText;

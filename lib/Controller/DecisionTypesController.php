@@ -53,6 +53,8 @@ use OCP\IUserSession;
  * surface.
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class DecisionTypesController extends Controller {
 	/**

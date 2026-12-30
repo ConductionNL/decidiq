@@ -44,6 +44,8 @@ use OCP\IUserSession;
  * Marks checklist steps for the body's secretariat.
  *
  * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class OnboardingController extends Controller {
 	use TranslatesText;

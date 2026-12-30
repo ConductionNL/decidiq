@@ -46,6 +46,8 @@ use OCP\IRequest;
  * the OpenRegister object API with OpenRegister's per-object RBAC.
  *
  * @spec openspec/specs/admin-settings/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class MemberImportController extends Controller {
 	use TranslatesText;

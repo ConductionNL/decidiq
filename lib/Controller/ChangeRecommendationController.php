@@ -45,6 +45,8 @@ use OCP\IUserSession;
  * Accept or reject a change recommendation.
  *
  * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ChangeRecommendationController extends Controller {
 	use TranslatesText;

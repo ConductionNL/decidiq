@@ -43,6 +43,8 @@ use OCP\IUserSession;
  * Provides the endpoint for recording decisions during an active meeting.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class LiveMeetingController extends Controller {
 	use TranslatesText;

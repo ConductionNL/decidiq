@@ -53,6 +53,8 @@ use OCP\IRequest;
  * endpoint.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+*
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
  */
 class ParticipationController extends Controller {
 	use HttpStatuses;
