@@ -56,6 +56,8 @@ use Throwable;
  * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class MeetingDefaultsListener implements IEventListener {
 

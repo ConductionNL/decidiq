@@ -90,6 +90,8 @@ use Throwable;
  *       oc_preferences rows between app-id namespaces and adds no behaviour
  *       of its own. The preferences it preserves are specified where they
  *       are read, in openspec/specs/user-settings/spec.md.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateUserPreferences implements IRepairStep {
 

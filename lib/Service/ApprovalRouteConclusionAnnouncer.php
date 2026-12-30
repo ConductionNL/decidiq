@@ -54,6 +54,8 @@ use Throwable;
  * Announces a concluded route, from whichever path concluded it.
  *
  * @spec openspec/specs/parafering-route-runtime/spec.md
+ *
+ * @psalm-api Reached through ApprovalConclusionAnnouncerInterface, so psalm sees no caller of its public methods.
  */
 class ApprovalRouteConclusionAnnouncer implements ApprovalConclusionAnnouncerInterface {
 

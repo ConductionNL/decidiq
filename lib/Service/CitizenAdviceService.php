@@ -54,6 +54,8 @@ use Override;
  * griffier who is allowed to open the vote is not one.
  *
  * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through CitizenAdviceServiceInterface, so psalm sees no caller of its public methods.
  */
 class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	use TranslatesText;

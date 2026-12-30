@@ -38,6 +38,8 @@ use OCP\IRequest;
  * header triple, the error envelope and the empty preflight answer.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 abstract class CorsJsonController extends Controller {
 

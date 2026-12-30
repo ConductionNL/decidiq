@@ -59,6 +59,8 @@ use UnexpectedValueException;
  * heartbeat; only an answered "no such decision" fails the step.
  *
  * @spec openspec/specs/flow-request-decision/spec.md
+ *
+ * @psalm-api Reached through ICallFlowNode, so psalm sees no caller of its public methods.
  */
 class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	use HeartbeatFlowNode;

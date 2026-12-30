@@ -42,6 +42,8 @@ use Override;
  * which writes the full shipped list.
  *
  * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class AddDecisionTypesSinceSeed implements IRepairStep {
 

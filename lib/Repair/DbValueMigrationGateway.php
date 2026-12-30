@@ -35,6 +35,8 @@ use Throwable;
  *
  * @spec exclude Database adapter for the Dutch-to-English vocabulary
  *  migration; no canonical spec covers it and it carries no business rule.
+ *
+ * @psalm-api Reached through ValueMigrationGateway, so psalm sees no caller of its public methods.
  */
 class DbValueMigrationGateway implements ValueMigrationGateway {
 

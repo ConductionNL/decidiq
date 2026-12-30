@@ -41,6 +41,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class MeetingFolderListener implements IEventListener {
 

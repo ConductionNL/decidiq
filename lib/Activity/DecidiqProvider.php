@@ -44,6 +44,8 @@ use Override;
  * provider can render without re-fetching OpenRegister objects.
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through IProvider, so psalm sees no caller of its public methods.
  */
 class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 

@@ -44,6 +44,8 @@ use Throwable;
  * distributed.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3
+ *
+ * @psalm-api Reached through ALVMinutesServiceInterface, so psalm sees no caller of its public methods.
  */
 class ALVMinutesService implements ALVMinutesServiceInterface {
 	/**

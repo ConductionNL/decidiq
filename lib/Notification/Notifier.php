@@ -47,6 +47,8 @@ use Override;
  * as the interface requires, and throws nothing else.
  *
  * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
+ *
+ * @psalm-api Reached through INotifier, so psalm sees no caller of its public methods.
  */
 class Notifier implements INotifier {
 

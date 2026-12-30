@@ -44,6 +44,8 @@ use Throwable;
  * Thin controller for voting behaviour API endpoint.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class VotingBehaviourController extends Controller {
 	use TranslatesText;
