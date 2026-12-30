@@ -103,16 +103,6 @@
       <code><![CDATA[statusOf]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/UrgentRatificationService.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
-  <file src="lib/Service/WatermarkCache.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Kernel/Contracts/TranscriptionServiceInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array<string,mixed>]]></code>
