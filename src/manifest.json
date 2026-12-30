@@ -341,10 +341,11 @@
 						"title": "Incoming documents"
 					},
 					{
-						"_note": "interests-and-integrity REQ-INT-010 / design D7: 'Nevenfuncties zonder actuele review'. Counts other positions that have not ended whose review (or declaration, when never reviewed) is more than 12 months old. A declarative 'stat' widget cannot express this: OpenRegister's aggregation endpoint honours only scalar-equality filters and leaves a relative-date filter unapplied, which would show a wrong count. Per the design's KPI fallback it is a custom widget (OverdueReviewsKpiWidget) that self-fetches the positions that have not ended and counts client-side, like the Row-1 KPI cards; it deep-links to AncillaryPositions filtered to reviewedAt before @today-365d.",
+						"_note": "interests-and-integrity REQ-INT-010 / design D7: 'Nevenfuncties zonder actuele review'. meeting-kpis-on-engine: the count is section 3 (overdue-reviews) of the meeting-kpis report template: open positions with no review and no declaration, or whose last one is more than 8760 hours (365 days) old. It deep-links to AncillaryPositions filtered to reviewedAt before @today-365d, as before.",
 						"id": "overdue-reviews-kpi",
-						"type": "custom",
-						"title": "Other positions without a current review"
+						"type": "stats-block",
+						"title": "Other positions without a current review",
+						"content": { "entries": [{ "title": "Other positions without a current review", "icon": "AccountClockOutline", "variant": "warning", "endpointSource": { "url": "/apps/openregister/api/reports/generate", "method": "POST", "params": { "templateId": "meeting-kpis", "format": "json", "parameters": { "today": "@today" } }, "responsePath": "sections" }, "valueField": "3.groups.0.value", "route": { "name": "AncillaryPositions", "query": { "lifecycle": ["reported", "public", "internal"], "reviewedAt[lt]": "@today-365d" } } }] }
 					},
 					{
 						"_note": "member-onboarding Task 4 (REQ-MOB-011). The overdue-steps cut needs an array predicate over steps[].dueDate against now, which the widget filter DSL does not have; per the task's documented fallback this KPI counts the records that are not finished (started or in-execution) and routes to the index pre-filtered to the same set, where each record shows its overdue steps. It never claims to count overdue steps.",
@@ -739,8 +740,7 @@
 				"widget-running-processes-actions": "StartProcessAction",
 				"widget-my-action-items": "MyActionItemsWidget",
 				"widget-dashboard-empty-state": "DashboardEmptyState",
-				"widget-incoming-documents": "IncomingDocumentsWidget",
-				"widget-overdue-reviews-kpi": "OverdueReviewsKpiWidget"
+				"widget-incoming-documents": "IncomingDocumentsWidget"
 			}
 		},
 		{
