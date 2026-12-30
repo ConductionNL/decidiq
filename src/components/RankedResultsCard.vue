@@ -52,6 +52,8 @@
 </template>
 
 <script>
+import { rankedResultBadge, rankedResultRows } from '../utils/rankedBallot.js'
+
 export default {
 	name: 'RankedResultsCard',
 	props: {
@@ -60,33 +62,26 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-004-ranked-results-are-displayed-as-a-ranking-table
+		 * @spec openspec/specs/preferential-ballot/spec.md#scenario-user-views-the-results-of-a-ranked-choice-election
 		 * @return {Array} The ranking rows, ordered by rank
 		 */
 		rows() {
-			return [...(this.round.rankingResult || [])].sort(
-				(a, b) => (a.rank || 0) - (b.rank || 0),
-			)
+			return rankedResultRows(this.round)
 		},
 	},
 
 	methods: {
 		/**
-		 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-004-ranked-results-are-displayed-as-a-ranking-table
+		 * @spec openspec/specs/preferential-ballot/spec.md#scenario-user-views-the-results-of-a-ranked-choice-election
 		 * @param {object} row A ranking row
 		 * @return {string} Elected, Tied or ''
 		 */
 		badgeFor(row) {
-			if (
-				this.round.result === 'adopted'
-				&& row.key === this.round.winningOption
-			) {
+			const badge = rankedResultBadge(this.round, row)
+			if (badge === 'elected') {
 				return this.t('decidiq', 'Elected')
 			}
-			if (this.round.result === 'tied' && row.rank === 1) {
-				return this.t('decidiq', 'Tied')
-			}
-			return ''
+			return badge === 'tied' ? this.t('decidiq', 'Tied') : ''
 		},
 	},
 }

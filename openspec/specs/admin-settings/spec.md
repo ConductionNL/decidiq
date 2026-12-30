@@ -117,6 +117,7 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 - AND unmatched members MUST be flagged for manual linking or invitation
 
 #### Scenario: Imported member is stored as Person + Membership
+@e2e exclude partly covered by tests/vitest/memberImportRunGolden.spec.js 'writes, says and marks exactly as recorded' (vitest, against tests/fixtures/member-import-run-golden.json: both the CSV and the group import dialogs resolve or create a Person by email, save a Membership for it on the target body with the assigned role, and write no Participant); the golden pins what the dialogs call, so a change to it has to be recorded on purpose; not asserted: the import in a running instance
 
 - **GIVEN** an administrator imports a member (from a Nextcloud group, CSV, or the "Add member" action) after this change
 - **WHEN** the import completes
@@ -126,6 +127,7 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 
 
 #### Scenario: Members tab lists active memberships, not Participant rows
+@e2e exclude partly covered by tests/vitest/memberRemoveEndsTheMembership.spec.js 'saves the same membership again with an end date, and keeps what it said' (vitest: "Remove from body" saves the membership with `endDate` set to now and its role, start date, faction and party kept, and deletes nothing) and tests/vitest/membersTabRefreshGolden.spec.js (the list is read from `membership` filtered on the governance body and joined to each person; the current-only filter is applied to the rows, not by an `endDate: null` query parameter, so the spec's wording of the query differs from the code); a render of the tab in a browser is not asserted
 
 - **GIVEN** a `GovernanceBody` with active `Membership` objects (no `endDate`) for several `Person` records
 - **WHEN** the administrator opens the Members tab (`GovernanceBodyMembersTab.vue`)
@@ -241,6 +243,7 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=decidiq` and `link=1`
 
 #### Scenario: A status renders as a word
+@e2e exclude covered by tests/vitest/connectionStatusWord.spec.js 'is drawn by the connectionStatus formatter, which reads limited as a word' (vitest: the Integrations page's status column names the `connectionStatus` formatter and that formatter reads `limited` as Limited); a render of the page in a browser is not asserted
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it

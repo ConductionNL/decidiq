@@ -167,6 +167,9 @@ class VotingOpenedNotifierTest extends TestCase {
 	 * Opening a vote publishes an activity and notifies every active participant with an account.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#scenario-chair-opens-a-voting-round-and-participants-receive-notifications
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#scenario-inactive-participants-leftat-set-do-not-receive-notifications
 	 */
 	public function testAnnouncePublishesActivityAndNotifiesActiveParticipants(): void {
 		$this->activity->expects($this->once())

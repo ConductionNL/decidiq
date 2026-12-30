@@ -1174,10 +1174,11 @@
   </file>
   <file src="lib/Service/MeetingRuleSource.php">
     <UnusedMethod>
+      <code><![CDATA[currentMembers]]></code>
       <code><![CDATA[findBody]]></code>
+      <code><![CDATA[idOf]]></code>
       <code><![CDATA[loadBody]]></code>
       <code><![CDATA[meetingTypeOf]]></code>
-      <code><![CDATA[memberCount]]></code>
       <code><![CDATA[thresholdOf]]></code>
       <code><![CDATA[typeIdOf]]></code>
     </UnusedMethod>
@@ -2385,17 +2386,6 @@
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$participantResolver]]></code>
       <code><![CDATA[$templateService]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/VotingRoundProjection.php">
-    <UnusedMethod>
-      <code><![CDATA[findObject]]></code>
-      <code><![CDATA[isPubliclyVisible]]></code>
-      <code><![CDATA[motionTitle]]></code>
-      <code><![CDATA[preselectedOption]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundRequest.php">

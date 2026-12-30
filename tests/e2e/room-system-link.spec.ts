@@ -137,6 +137,7 @@ test.describe('The Room system widget on a meeting page', () => {
 		await page.close()
 	})
 
+	// @e2e room-system-link::no-room-system-linked-on-the-meeting-page
 	test('without a linked room system the widget says so', async ({ page }) => {
 		test.skip(connected, 'a room system is linked on this instance')
 
@@ -147,6 +148,7 @@ test.describe('The Room system widget on a meeting page', () => {
 		await expect(widget.getByTestId('meeting-room-system-apply')).toHaveCount(0)
 	})
 
+	// @e2e room-system-link::the-clerk-links-a-seat
 	test('the clerk links an unlinked seat and applies the rejected vote again', async ({
 		page,
 	}) => {
@@ -186,6 +188,9 @@ test.describe('The Room system widget on a meeting page', () => {
 			},
 		)
 		expect(linked.status(), await linked.text()).toBeLessThan(300)
+		expect((await getObject(page, 'participant', participantId))?.roomSeat).toBe(
+			SEAT,
+		)
 
 		await row.getByTestId('meeting-room-system-apply').click()
 		await expect(widget).toContainText('The message is applied.')
