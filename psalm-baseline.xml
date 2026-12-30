@@ -124,7 +124,6 @@
   <file src="lib/Kernel/Contracts/TranscriptionServiceInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array<string,mixed>]]></code>
-      <code><![CDATA[array<string,mixed>]]></code>
     </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Service/AccessibilityOverrideLog.php">
