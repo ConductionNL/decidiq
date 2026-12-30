@@ -51,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/tasks.md
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionRemedyStampListener implements IEventListener {
 

@@ -41,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-001-motions-export-as-one-pdf-with-their-attachments
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ExportBundleController extends Controller {
 	use TranslatesText;

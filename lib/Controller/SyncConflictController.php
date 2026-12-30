@@ -43,7 +43,7 @@ use OCP\IRequest;
  *
  * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class SyncConflictController extends Controller {
 	use TranslatesText;

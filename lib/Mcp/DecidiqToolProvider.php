@@ -53,7 +53,7 @@ use OCA\OpenRegister\Mcp\IMcpToolProvider;
  *
  * @spec openspec/specs/mcp-tools/spec.md
  *
- * @psalm-api OpenRegister builds this provider from its MCP tool provider registration.
+ * @psalm-api Reached through IMcpToolProvider, so psalm sees no caller of its public methods.
  */
 class DecidiqToolProvider implements IMcpToolProvider {
 

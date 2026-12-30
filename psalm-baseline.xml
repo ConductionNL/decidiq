@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.15.0@2da2040e23d8b54e61be22618bd53517b6bd43df">
+  <file src="lib/BackgroundJob/DocumentAccessibilityScanJob.php">
+    <PossiblyUnusedReturnValue>
+      <code><![CDATA[array<string, mixed>|null]]></code>
+    </PossiblyUnusedReturnValue>
+  </file>
   <file src="lib/Kernel/Contracts/GoverningDocumentConsolidatorInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[bool]]></code>
@@ -8,18 +13,7 @@
   <file src="lib/Kernel/Contracts/TranscriptionServiceInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array<string,mixed>]]></code>
-      <code><![CDATA[array<string,mixed>]]></code>
     </PossiblyUnusedReturnValue>
-  </file>
-  <file src="lib/Listener/RatificationPlacementListener.php">
-    <TypeDoesNotContainType>
-      <code><![CDATA[isset($meeting['id']) === false && method_exists($entity, 'getUuid') === true]]></code>
-    </TypeDoesNotContainType>
-  </file>
-  <file src="lib/Listener/Registrar/ObjectListenerRegistrar.php">
-    <TypeDoesNotContainType>
-      <code><![CDATA[class_exists($subscription) === true]]></code>
-    </TypeDoesNotContainType>
   </file>
   <file src="lib/Mcp/McpArgumentValidator.php">
     <UnusedMethod>
@@ -77,10 +71,11 @@
       <code><![CDATA[spansSegments]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/AccessibilityOverrideLog.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[bool]]></code>
-    </PossiblyUnusedReturnValue>
+  <file src="lib/Portal/PortalContributionProvider.php">
+    <UnusedProperty>
+      <code><![CDATA[$meetingRecords]]></code>
+      <code><![CDATA[$votingRecords]]></code>
+    </UnusedProperty>
   </file>
   <file src="lib/Service/AdmissibilityVerdictService.php">
     <UnusedMethod>
@@ -102,56 +97,30 @@
       <code><![CDATA[$groups]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/BoardBook/BoardBookAgenda.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string, mixed>]]></code>
-    </PossiblyUnusedReturnValue>
-    <RedundantCondition>
-      <code><![CDATA[is_object($entity) === true && method_exists($entity, 'getObject') === true]]></code>
-    </RedundantCondition>
-  </file>
-  <file src="lib/Service/EIDASSignatureService.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
-  <file src="lib/Service/MotionAmendmentService.php">
-    <UnusedMethod>
-      <code><![CDATA[findDecisionData]]></code>
-      <code><![CDATA[hasTextOverlap]]></code>
-      <code><![CDATA[overlapsAnother]]></code>
-      <code><![CDATA[significantWords]]></code>
-      <code><![CDATA[storeConflictNote]]></code>
-      <code><![CDATA[withConflictNote]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
-    <UnusedMethod>
-      <code><![CDATA[openTaskRow]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/SigningAnswer.php">
     <UnusedMethod>
       <code><![CDATA[signedResult]]></code>
       <code><![CDATA[statusOf]]></code>
     </UnusedMethod>
   </file>
+  <file src="lib/Kernel/Contracts/TranscriptionServiceInterface.php">
+    <PossiblyUnusedReturnValue>
+      <code><![CDATA[array<string,mixed>]]></code>
+    </PossiblyUnusedReturnValue>
+  </file>
+  <file src="lib/Service/AccessibilityOverrideLog.php">
+    <PossiblyUnusedReturnValue>
+      <code><![CDATA[bool]]></code>
+    </PossiblyUnusedReturnValue>
+  </file>
+  <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
+    <UnusedProperty>
+      <code><![CDATA[$userSession]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/SpeakingRequestService.php">
     <UnusedProperty>
       <code><![CDATA[$time]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/UrgentRatificationService.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
-  <file src="lib/Service/WatermarkCache.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
   </file>
 </files>

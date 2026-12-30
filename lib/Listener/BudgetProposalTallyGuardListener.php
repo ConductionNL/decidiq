@@ -51,7 +51,7 @@ use Override;
  *
  * @spec openspec/specs/citizen-participation/spec.md
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class BudgetProposalTallyGuardListener implements IEventListener {
 

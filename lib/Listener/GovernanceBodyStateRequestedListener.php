@@ -41,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class GovernanceBodyStateRequestedListener implements IEventListener {
 

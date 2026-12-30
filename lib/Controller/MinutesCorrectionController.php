@@ -51,7 +51,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/resolution-minutes/spec.md
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MinutesCorrectionController extends Controller {
 	use TranslatesText;

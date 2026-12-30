@@ -54,7 +54,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-021-a-restriction-the-ratifying-body-did-not-ratify-lapses
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ConfidentialityLapseListener implements IEventListener {
 

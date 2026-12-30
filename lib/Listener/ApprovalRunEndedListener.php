@@ -38,7 +38,7 @@ use Override;
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ApprovalRunEndedListener implements IEventListener {
 	/**

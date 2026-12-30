@@ -55,6 +55,8 @@ use Throwable;
  * read endpoint).
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through ParticipationPublicationServiceInterface, so psalm sees no caller of its public methods.
  */
 class ParticipationPublicationService implements ParticipationPublicationServiceInterface {
 	use TranslatesParameterisedText;

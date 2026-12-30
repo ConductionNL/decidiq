@@ -39,7 +39,7 @@ use Throwable;
  *
  * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-004-competence-is-enforced-at-the-write-path-not-merely-declared
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionCompetenceGuardListener implements IEventListener {
 

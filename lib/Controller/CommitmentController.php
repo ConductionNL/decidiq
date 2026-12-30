@@ -46,7 +46,7 @@ use Throwable;
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class CommitmentController extends Controller {
 	use TranslatesText;

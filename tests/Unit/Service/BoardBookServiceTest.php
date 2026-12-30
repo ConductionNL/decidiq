@@ -139,9 +139,8 @@ class BoardBookServiceTest extends TestCase {
 		$this->delivery->expects($this->once())->method('deliver')->with($file, [['nextcloudUserId' => 'jan']], 'griffier')->willReturn(['Piet (no Nextcloud account)']);
 		$saved = null;
 		$this->agenda->expects($this->once())->method('savePack')->willReturnCallback(
-			static function (array $pack) use (&$saved): array {
+			static function (array $pack) use (&$saved): void {
 				$saved = $pack;
-				return $pack;
 			}
 		);
 
@@ -181,9 +180,8 @@ class BoardBookServiceTest extends TestCase {
 		$this->delivery->method('deliver')->willReturn([]);
 		$saved = null;
 		$this->agenda->expects($this->once())->method('savePack')->willReturnCallback(
-			static function (array $pack) use (&$saved): array {
+			static function (array $pack) use (&$saved): void {
 				$saved = $pack;
-				return $pack;
 			}
 		);
 
@@ -224,7 +222,7 @@ class BoardBookServiceTest extends TestCase {
 		$this->folders->method('meetingFile')->willReturn(null);
 		$this->folders->method('writeMeetingFile')->willReturn('Vergaderingen/Raad/Vergaderbundel/Vergaderbundel Raad 2025-01-15 v1.pdf');
 		$this->delivery->expects($this->never())->method('deliver');
-		$this->agenda->expects($this->once())->method('savePack')->willReturnArgument(0);
+		$this->agenda->expects($this->once())->method('savePack');
 
 		$result = $service->compile(meetingId: 'm1', userId: 'griffier');
 

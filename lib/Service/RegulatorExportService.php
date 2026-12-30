@@ -48,6 +48,8 @@ use Throwable;
  * Regulator-facing export of resolutions and minutes.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
+ *
+ * @psalm-api Reached through RegulatorExportServiceInterface, so psalm sees no caller of its public methods.
  */
 class RegulatorExportService implements RegulatorExportServiceInterface {
 
@@ -503,9 +505,11 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @param string $boardId The board integration UUID
 	 *
 	 * @return mixed The rows as OpenRegister answers them
+	 *
+	 * @throws RuntimeException When OpenRegister's ObjectService is unavailable
 	 */
 	private function exportRows(string $boardId): mixed {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->resolveObjectService() ?? throw new RuntimeException('OpenRegister ObjectService is unavailable.');
 		return $objectService->findAll(
 			[
 				'register' => 'decidiq',

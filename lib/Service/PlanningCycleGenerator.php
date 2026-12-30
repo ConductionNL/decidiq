@@ -37,6 +37,8 @@ use Override;
  * Builds the step payloads of a planning cycle from its template.
  *
  * @spec openspec/specs/planning-cycle/spec.md#requirement-req-pcg-001-a-cycle-made-from-a-template-gets-its-steps
+ *
+ * @psalm-api Reached through PlanningCycleGeneratorInterface, so psalm sees no caller of its public methods.
  */
 class PlanningCycleGenerator implements PlanningCycleGeneratorInterface {
 

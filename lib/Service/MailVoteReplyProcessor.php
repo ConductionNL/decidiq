@@ -46,6 +46,8 @@ use Throwable;
  * Processes email vote replies held in VotingRound `_mail` metadata.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
+ *
+ * @psalm-api Reached through MailVoteReplyProcessorInterface, so psalm sees no caller of its public methods.
  */
 class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 

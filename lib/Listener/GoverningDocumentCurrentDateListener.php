@@ -41,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class GoverningDocumentCurrentDateListener implements IEventListener {
 

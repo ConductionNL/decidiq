@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class OfficePaperAddedListener implements IEventListener {
 

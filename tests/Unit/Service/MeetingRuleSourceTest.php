@@ -183,6 +183,57 @@ class MeetingRuleSourceTest extends TestCase {
 	}//end testEligibleVoters()
 
 	/**
+	 * A round without presets counts the body's current members without the ones
+	 * recused on its matter: Anna is recused on M-12, so two of three remain (REQ-COIR-002).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function testARoundWithoutPresetsLeavesOutARecusedMember(): void {
+		$this->participants->method('resolveMeetingParticipants')->willReturn(
+			[['id' => 'P-anna'], ['id' => 'P-bert'], ['@self' => ['id' => 'P-cora']], ['id' => 'P-gone', 'leftAt' => '2026-01-01T00:00:00+00:00']]
+		);
+		$asked = [];
+		$recusedAmong = static function (array $ids) use (&$asked): array {
+			$asked = $ids;
+			// P-gone left the body and is not counted, so naming it changes nothing.
+			return ['P-anna', 'P-anna', 'P-gone'];
+		};
+
+		$absolute = ['rules' => ['voteThreshold' => 'absolute-majority'], 'presets' => ['eligible' => [], 'excluded' => []]];
+
+		$this->assertSame(2, $this->source()->eligibleVoters('m1', $absolute, $recusedAmong));
+		$this->assertSame(['P-anna', 'P-bert', 'P-cora'], $asked);
+		$this->assertSame(3, $this->source()->eligibleVoters('m1', $absolute, static fn (array $ids): array => []));
+	}//end testARoundWithoutPresetsLeavesOutARecusedMember()
+
+	/**
+	 * Presets, another threshold or no members: the recusal lookup is not asked,
+	 * and a lookup that cannot read the declarations stops the count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function testTheRecusalLookupIsAskedOnlyForTheMemberFallback(): void {
+		$this->participants->method('resolveMeetingParticipants')
+			->willReturnOnConsecutiveCalls([], [['id' => 'P-anna']]);
+		$never = function (array $ids): array {
+			$this->fail('The recusal lookup should not be asked.');
+		};
+
+		$absolute = ['rules' => ['voteThreshold' => 'absolute-majority'], 'presets' => ['eligible' => [], 'excluded' => []]];
+
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', ['rules' => ['voteThreshold' => 'simple-majority']], $never));
+		$this->assertSame(1, $this->source()->eligibleVoters('m1', ['presets' => ['eligible' => ['P-bert']]] + $absolute, $never));
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', $absolute, $never));
+
+		$this->expectException(RuntimeException::class);
+		$this->source()->eligibleVoters('m1', $absolute, static fn (array $ids): array => throw new RuntimeException('unavailable'));
+	}//end testTheRecusalLookupIsAskedOnlyForTheMemberFallback()
+
+	/**
 	 * A meeting type stored as an object reference is followed to its threshold.
 	 *
 	 * @return void

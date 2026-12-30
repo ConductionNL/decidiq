@@ -31,6 +31,7 @@ use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IDateTimeZone;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
  * Daily sweep of the watermark cache.
@@ -51,14 +52,16 @@ class WatermarkCacheSweepJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory   $time     Nextcloud time factory
-	 * @param WatermarkCache $cache    The cache to sweep
-	 * @param IDateTimeZone  $timeZone The zone the cache's days are in
+	 * @param ITimeFactory    $time     Nextcloud time factory
+	 * @param WatermarkCache  $cache    The cache to sweep
+	 * @param IDateTimeZone   $timeZone The zone the cache's days are in
+	 * @param LoggerInterface $logger   Records how many copies were removed
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly WatermarkCache $cache,
 		private readonly IDateTimeZone $timeZone,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
@@ -79,6 +82,9 @@ class WatermarkCacheSweepJob extends TimedJob {
 	#[Override]
 	protected function run(mixed $argument): void {
 		$today = $this->time->now()->setTimezone($this->timeZone->getTimeZone())->format('Y-m-d');
-		$this->cache->sweep(today: $today);
+		$removed = $this->cache->sweep(today: $today);
+		if ($removed > 0) {
+			$this->logger->info('Decidiq: watermark cache swept', ['removed' => $removed, 'kept' => $today]);
+		}
 	}//end run()
 }//end class

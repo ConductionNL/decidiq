@@ -42,7 +42,7 @@ use Override;
  *
  * @spec openspec/specs/agenda-publication/spec.md
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ExecutableFileGuardListener implements IEventListener {
 

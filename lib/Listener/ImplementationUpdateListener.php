@@ -51,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-24-followup-implementation-progress/specs/decision-management/spec.md#requirement-req-fup-002-the-decision-shows-its-current-implementation-status
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ImplementationUpdateListener implements IEventListener {
 

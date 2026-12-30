@@ -41,6 +41,8 @@ use Override;
  * The live meeting's current agenda item.
  *
  * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
+ *
+ * @psalm-api Reached through CurrentAgendaItemServiceInterface, so psalm sees no caller of its public methods.
  */
 class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 	use TranslatesText;

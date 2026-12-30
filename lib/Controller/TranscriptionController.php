@@ -53,7 +53,7 @@ use OCP\IRequest;
  *
  * @spec openspec/specs/meeting-transcription/spec.md
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class TranscriptionController extends Controller {
 	use TranslatesText;

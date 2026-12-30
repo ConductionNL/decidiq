@@ -41,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/meeting-requested-event/spec.md
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class MeetingRequestedListener implements IEventListener {
 

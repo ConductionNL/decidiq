@@ -71,7 +71,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-05-11-p2-meeting-management/tasks.md#task-2.1
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MeetingController extends Controller {
 	use TranslatesText;

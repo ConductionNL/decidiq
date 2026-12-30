@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * Compiles, versions and delivers a meeting pack.
  *
  * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+ *
+ * @psalm-api Reached through BoardBookServiceInterface, so psalm sees no caller of its public methods.
  */
 class BoardBookService implements BoardBookServiceInterface {
 

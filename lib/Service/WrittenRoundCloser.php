@@ -38,6 +38,8 @@ use Throwable;
  * resolves is decided with the same outcome.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
+ *
+ * @psalm-api Reached through WrittenRoundCloserInterface, so psalm sees no caller of its public methods.
  */
 class WrittenRoundCloser implements WrittenRoundCloserInterface {
 

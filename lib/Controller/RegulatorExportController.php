@@ -44,7 +44,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class RegulatorExportController extends Controller {
 	use RequiresOrAdmin;

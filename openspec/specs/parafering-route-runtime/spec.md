@@ -197,10 +197,14 @@ stay the caller's, and a refused act MUST write nothing.
 - **THEN** her step is decided, the next step is active and her action is recorded
 - **AND** decidiq's own POST /api/approval-routes/actions answers 201, not 400 "does not have permission to 'update' objects in schema 'DecisionStage'"
 
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testTheDirectorTheStepNamesInitialsItAndTheNextStepStaysOpen: the named signer's task completes with endorsed and the next step stays open) (phpunit)
+
 #### Scenario: Somebody else is still refused
 
 - **GIVEN** the same route
 - **WHEN** a user the step does not name records `endorsed`
 - **THEN** the guard refuses it and nothing is written
+
+@e2e exclude server-side route state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: the refusal names the actor and no task is completed) (phpunit)
 
 `@e2e exclude` unit-pinned (ParaferingRouteRuntimeTest::testAnAuthorisedActWritesThroughTheGuardedRunner); verified live on NC34 + PostgreSQL 16 with the voorbeeldzaken set.

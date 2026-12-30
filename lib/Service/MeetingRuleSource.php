@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Closure;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
@@ -140,17 +141,22 @@ final class MeetingRuleSource {
 
 	/**
 	 * How many members could vote when an absolute-majority round opens: its
-	 * eligible preset participants, else the body's current members. 0 under
-	 * any other threshold, where nothing is read (REQ-MSM-003).
+	 * eligible preset participants, else the body's current members without
+	 * those recused on the round's matter. 0 under any other threshold, where
+	 * nothing is read (REQ-MSM-003, REQ-COIR-002).
 	 *
-	 * @param string               $meetingId  The meeting
-	 * @param array<string, mixed> $resolution The round's resolved rules and presets (eligible, excluded)
+	 * @param string                                                 $meetingId    The meeting
+	 * @param array<string, mixed>                                   $resolution   The round's rules and presets (eligible, excluded)
+	 * @param (Closure(array<int, string>): array<int, string>)|null $recusedAmong The recused among the given ids; null counts none out
 	 *
 	 * @return int
 	 *
+	 * @throws \RuntimeException When `$recusedAmong` cannot read the declarations.
+	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
 	 */
-	public function eligibleVoters(string $meetingId, array $resolution): int {
+	public function eligibleVoters(string $meetingId, array $resolution, ?Closure $recusedAmong=null): int {
 		if (($resolution['rules']['voteThreshold'] ?? null) !== 'absolute-majority') {
 			return 0;
 		}
@@ -160,31 +166,49 @@ final class MeetingRuleSource {
 			return count($presetIds);
 		}
 
-		return $this->memberCount(meetingId: $meetingId);
+		$members = $this->currentMembers(meetingId: $meetingId);
+		if ($recusedAmong === null || $members === []) {
+			return count($members);
+		}
+
+		$ids = array_values(array_filter(array_map(self::idOf(...), $members), static fn (string $id): bool => $id !== ''));
+		$recused = array_intersect(array_unique($recusedAmong($ids)), $ids);
+
+		return max(0, count($members) - count($recused));
 	}//end eligibleVoters()
 
 	/**
-	 * The body's current members (no leftAt), counted the way the quorum
-	 * counts them; 0 when they cannot be read, so an absolute majority fails
-	 * closed.
+	 * The body's current members (no leftAt), as the quorum counts them; none
+	 * when they cannot be read, so an absolute majority fails closed.
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @return int
+	 * @return array<int, array<array-key, mixed>>
 	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
 	 */
-	private function memberCount(string $meetingId): int {
+	private function currentMembers(string $meetingId): array {
 		try {
 			$participants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
 		} catch (Throwable) {
-			return 0;
+			return [];
 		}
 
-		return count(
+		return array_values(
 			array_filter($participants, static fn (mixed $row): bool => is_array($row) === true && ($row['leftAt'] ?? null) === null)
 		);
-	}//end memberCount()
+	}//end currentMembers()
+
+	/**
+	 * A participant row's id, or '' when it carries none.
+	 *
+	 * @param array<array-key, mixed> $row The participant
+	 *
+	 * @return string
+	 */
+	private static function idOf(array $row): string {
+		return (string)($row['id'] ?? $row['uuid'] ?? $row['@self']['id'] ?? '');
+	}//end idOf()
 
 	/**
 	 * The vote threshold the meeting's type sets, or null (fails soft). It

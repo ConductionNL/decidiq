@@ -41,6 +41,8 @@ use Throwable;
  * Service for reading, updating, and consulting NotificationPreference objects.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.1
+ *
+ * @psalm-api Reached through NotificationPreferenceServiceInterface, so psalm sees no caller of its public methods.
  */
 class NotificationPreferenceService implements NotificationPreferenceServiceInterface {
 

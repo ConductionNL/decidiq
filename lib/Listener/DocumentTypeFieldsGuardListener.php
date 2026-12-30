@@ -46,7 +46,7 @@ use Throwable;
  *
  * @spec openspec/specs/document-metadata-fields/spec.md#requirement-req-dmf-004-a-required-field-is-enforced-on-save
  *
- * @psalm-api Nextcloud builds this listener from its event registration.
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DocumentTypeFieldsGuardListener implements IEventListener {
 

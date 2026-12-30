@@ -37,7 +37,7 @@ use OCP\IRequest;
  *
  * @spec openspec/specs/agenda-publication/spec.md
  *
- * @psalm-api Nextcloud builds this controller from appinfo/routes.php.
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class AgendaExportController extends Controller {
 

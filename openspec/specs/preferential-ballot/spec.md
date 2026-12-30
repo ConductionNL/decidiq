@@ -34,6 +34,7 @@ The open dialog of the voting round panel SHALL offer "Ranked preference (Borda 
 On an open ranked round the panel SHALL show a ranking ballot instead of the for, against and abstain buttons. The ballot SHALL be fully operable by keyboard, with move up and move down controls on every option. The cast endpoint SHALL store the member's order in `Vote.ranking`, first preference first, with `Vote.value: ranked`, and SHALL refuse a ranking that leaves out an option or names one twice. Casting again SHALL replace the member's ballot.
 
 #### Scenario: Member casts a ranked-choice vote
+@e2e exclude the stored ballot, which the panel only submits; proven by tests/Unit/Service/VotingServiceRankedBallotTest.php (testAFullRankingIsCast: value ranked and the ranking in the member's order) (phpunit). The keyboard moves of the ballot are not covered by a test yet.
 
 - GIVEN an open ranked round with options renoveren, nieuwbouw and huren
 - WHEN `member1` moves "Build a new clubhouse" to the top with the keyboard, leaves "Renovate the clubhouse" second and "Rent a hall" third, and submits
@@ -77,6 +78,7 @@ Closing a ranked round SHALL count its ballots with a Borda count: with N option
 A closed ranked round SHALL show a table with the columns rank, option and points, ordered by rank. The winning option SHALL carry an "Elected" badge; on a tie every tied option SHALL carry a "Tied" badge.
 
 #### Scenario: User views the results of a ranked-choice election
+@e2e exclude the table is the closed round's stored ranking, ordered and badged by two functions; proven by tests/vitest/rankedBallot.spec.js (ranked results table: rows ordered by rank, Elected badge on the winner only, Tied badge on every first place of a tie) (vitest)
 
 - GIVEN the closed round from the clear winner scenario
 - WHEN any member of the association opens the motion page
@@ -87,6 +89,7 @@ A closed ranked round SHALL show a table with the columns rank, option and point
 A ranked round with `isSecret: true` SHALL store its ballots without a participant relation, as every secret ballot is stored today, and the ranking table SHALL show the points per option only. No screen and no endpoint SHALL show which member ranked which option where on a secret ranked round.
 
 #### Scenario: Secret ranked-choice result shows only point table
+@e2e exclude the stored ballot; proven by tests/Unit/Service/VotingServiceRankedBallotTest.php (testASecretRankedBallotIsStoredWithoutItsParticipant: the secret ballot keeps its ranking and names no participant) (phpunit). The points-only table is the same table as in the results scenario.
 
 - GIVEN a closed ranked round with `isSecret: true`
 - WHEN `chair1` opens the motion page or reads the round's votes through the API
@@ -110,6 +113,7 @@ A ranked round SHALL accept the tie-break rules `rejected` and `revote`. Under `
 The motion "Votes" widget and the decision "Voting results" widget SHALL show a ranked vote as its ordered options, not as the text `ranked`.
 
 #### Scenario: A clerk reads the ballots of an open ranked round
+@e2e exclude the text is built from the stored ballot; proven by tests/vitest/rankedBallot.spec.js (rankingText reads a ranked ballot as its ordered option labels) (vitest)
 
 - GIVEN a closed ranked round that is not secret, with a ballot by Van Dijk ranking nieuwbouw, renoveren, huren
 - WHEN the secretary opens the motion page and looks at the "Votes" widget

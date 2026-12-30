@@ -400,6 +400,52 @@ class MeetingSeriesServiceTest extends TestCase {
 	}//end testGenerateSeriesReusesExistingSlug()
 
 	/**
+	 * REQ-MSR-002-S1: every instance is its own object that knows only its
+	 * own date and the series slug, so moving the May instance to May 28
+	 * leaves the template and every other instance on the 23rd.
+	 *
+	 * @return void
+	 */
+	public function testReschedulingOneInstanceLeavesTheOthersOnTheirDate(): void {
+		$meetings = [
+			'tpl-1' => [
+				'id' => 'tpl-1',
+				'title' => 'Gemeenteraad Delft',
+				'scheduledDate' => '2026-04-23T19:30:00+02:00',
+				'lifecycle' => 'scheduled',
+			],
+		];
+		$created = [];
+		$audited = [];
+		$service = $this->makeService($meetings, $created, $audited);
+		$service->generateSeries('tpl-1', ['frequency' => 'monthly', 'interval' => 1, 'until' => '2026-12-31'], 'alice');
+
+		// Each instance was created as a new object, with nothing pointing at the template or a sibling.
+		$ids = array_column($created, 'id');
+		$this->assertCount(8, array_unique($ids));
+		$allowed = ['id', 'scheduledDate', 'lifecycle', 'series', 'title'];
+		foreach ($created as $instance) {
+			$this->assertSame([], array_diff(array_keys($instance), $allowed), 'An instance carries a field that links it to others.');
+			foreach ($instance as $key => $value) {
+				if ($key !== 'id') {
+					$this->assertNotContains($value, array_merge($ids, ['tpl-1']), "Field $key links an instance to another meeting.");
+				}
+			}
+		}
+
+		// The user moves the May instance to May 28: one save, by that instance's own id.
+		$may = $created[0];
+		$this->assertSame('2026-05-23T19:30:00+02:00', $may['scheduledDate']);
+		$meetings[$may['id']]['scheduledDate'] = '2026-05-28T19:30:00+02:00';
+
+		$this->assertSame('2026-04-23T19:30:00+02:00', $meetings['tpl-1']['scheduledDate']);
+		foreach (array_slice($ids, 1) as $id) {
+			$this->assertSame('23', substr($meetings[$id]['scheduledDate'], 8, 2), "Instance $id moved with the May instance.");
+		}
+
+	}//end testReschedulingOneInstanceLeavesTheOthersOnTheirDate()
+
+	/**
 	 * generateSeries rejects unknown meetings (OR RBAC null → not found) and
 	 * invalid patterns without creating anything.
 	 *
