@@ -72,6 +72,8 @@ final class ApprovalStepTaskConfig {
 	 * @param int                  $order Its order.
 	 *
 	 * @return string The title.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
 	 */
 	public static function titleOf(array $step, int $order): string {
 		$label = trim((string)($step['label'] ?? ''));
