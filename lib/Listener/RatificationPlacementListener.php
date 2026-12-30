@@ -94,7 +94,10 @@ class RatificationPlacementListener implements IEventListener {
 		}
 
 		try {
-			$this->ratification->placePending(objectService: $this->container->get('OCA\OpenRegister\Service\ObjectService'), meeting: $meeting);
+			$placed = $this->ratification->placePending(objectService: $this->container->get('OCA\OpenRegister\Service\ObjectService'), meeting: $meeting);
+			if ($placed > 0) {
+				$this->logger->info('Decidiq: pending ratifications placed on a new meeting', ['meeting' => ($meeting['id'] ?? null), 'placed' => $placed]);
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: pending ratifications were not placed on a new meeting',
