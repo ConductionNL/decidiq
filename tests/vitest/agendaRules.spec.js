@@ -23,6 +23,11 @@ import {
 	getNoticeDeadlineInfo,
 } from '../../src/services/noticeRules.js'
 
+/**
+ * Scenario: Enforce legally required ALV agenda items (agenda-management).
+ *
+ * @spec openspec/specs/agenda-management/spec.md#scenario-enforce-legally-required-alv-agenda-items
+ */
 describe('missingStatutoryItems', () => {
 	it('returns nothing for non-ALV meeting types', () => {
 		expect(missingStatutoryItems('regular', [])).toEqual([])

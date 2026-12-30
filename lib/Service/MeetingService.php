@@ -44,6 +44,8 @@ use Throwable;
  * for the guarded lifecycle state machine.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-1.3
+ *
+ * @psalm-api Reached through MeetingServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingService implements MeetingServiceInterface {
 

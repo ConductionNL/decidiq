@@ -62,6 +62,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @psalm-type SessionLink = array{ownId: string|null, parentId: string, parent: array<string, mixed>|null, meeting: array<string, mixed>}
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ParallelSessionListener implements IEventListener {
 

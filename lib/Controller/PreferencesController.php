@@ -36,6 +36,8 @@ use OCP\IUserSession;
  * Per-user preferences controller.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-1
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class PreferencesController extends Controller {
 	/**

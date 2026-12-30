@@ -41,6 +41,8 @@ use Throwable;
  * Multilingual minutes reconciliation service.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
+ *
+ * @psalm-api Reached through MultilingualReconcilerInterface, so psalm sees no caller of its public methods.
  */
 class MultilingualReconciliationService implements MultilingualReconcilerInterface {
 

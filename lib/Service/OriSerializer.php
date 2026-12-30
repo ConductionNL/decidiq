@@ -41,6 +41,8 @@ use Override;
  * in order, and the first one present wins.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+ *
+ * @psalm-api Reached through OriSerializerInterface, so psalm sees no caller of its public methods.
  */
 class OriSerializer implements OriSerializerInterface {
 

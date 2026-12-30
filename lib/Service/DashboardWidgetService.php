@@ -46,6 +46,8 @@ use Throwable;
  * so they see zero pending votes.
  *
  * @spec openspec/specs/dashboard/spec.md
+ *
+ * @psalm-api Reached through DashboardWidgetServiceInterface, so psalm sees no caller of its public methods.
  */
 class DashboardWidgetService implements DashboardWidgetServiceInterface {
 	/**

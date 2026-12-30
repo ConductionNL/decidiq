@@ -49,6 +49,8 @@ use Throwable;
  * Opens a paper, stamped when the meeting asks for it.
  *
  * @spec openspec/changes/archive/2026-11-24-agenda-paper-watermark/specs/agenda-paper-watermark/spec.md#requirement-req-wmk-002-a-paper-opened-through-decidiq-carries-the-readers-name-and-the-date
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class PaperController extends Controller {
 	use HttpStatuses;

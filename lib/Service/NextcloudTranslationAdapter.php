@@ -42,6 +42,8 @@ use Throwable;
  * Translation adapter backed by Nextcloud TaskProcessing.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
+ *
+ * @psalm-api Reached through ITranslationAdapter, so psalm sees no caller of its public methods.
  */
 class NextcloudTranslationAdapter implements ITranslationAdapter {
 

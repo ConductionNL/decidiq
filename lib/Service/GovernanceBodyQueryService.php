@@ -38,6 +38,8 @@ use RuntimeException;
  * answers exactly like one that does not exist.
  *
  * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
+ *
+ * @psalm-api Reached through GovernanceBodyQueryServiceInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface {
 

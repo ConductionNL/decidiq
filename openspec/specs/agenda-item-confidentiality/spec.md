@@ -49,6 +49,7 @@ OpenRegister read rules MUST allow a non-public agenda item and its papers to be
 When an agenda item is or becomes non-public, the system MUST set `public` to false on every paper attached to it. A paper added to a non-public item MUST be saved as not public.
 
 #### Scenario: a paper added later
+@e2e exclude the paper is saved closed by a pre-save listener, not by a page; covered by tests/Unit/Listener/AgendaItemConfidentialityListenerTest.php::testAPaperAddedToANonPublicItemIsSavedClosed (phpunit)
 
 - GIVEN item 7 is not public
 - WHEN the griffier adds the paper "Advies Fietsersbond"
@@ -59,12 +60,14 @@ When an agenda item is or becomes non-public, the system MUST set `public` to fa
 When a ConfidentialityRestriction with scope item on an agenda item reaches the state imposed, the system MUST set that item's `public` to false. Lifting the restriction MUST NOT set it back to true.
 
 #### Scenario: geheimhouding imposed by the college
+@e2e exclude the item is closed by a listener when the restriction is imposed; the Kerngegevens line is drawn from that field; covered by tests/Unit/Listener/AgendaItemConfidentialityListenerTest.php::testAnImposedRestrictionClosesTheItemAndItsPapers (phpunit)
 
 - GIVEN item 9 is public
 - WHEN a restriction on item 9 with ground "Gemeentewet art. 87" is imposed
 - THEN item 9 shows "Openbaar: Nee"
 
 #### Scenario: lifting leaves the choice to the griffier
+@e2e exclude lifting writes nothing, which a browser cannot tell from a lift that did nothing; covered by tests/Unit/Listener/AgendaItemConfidentialityListenerTest.php::testLiftingOrOtherScopesChangeNothing (phpunit)
 
 - GIVEN item 9 was closed by a restriction
 - WHEN the restriction is lifted

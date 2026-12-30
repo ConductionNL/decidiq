@@ -40,6 +40,8 @@ use Override;
  * Derives, applies and verifies the HMAC on VotingRound `_mail` entries.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
+ *
+ * @psalm-api Reached through MailVoteSignerInterface, so psalm sees no caller of its public methods.
  */
 class MailVoteSigner implements MailVoteSignerInterface {
 

@@ -52,6 +52,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The digest reads OpenRegister, the user session and the delivery channel.
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
+ *
+ * @psalm-api Reached through PublicationDigestServiceInterface, so psalm sees no caller of its public methods.
  */
 class PublicationDigestService implements PublicationDigestServiceInterface {
 

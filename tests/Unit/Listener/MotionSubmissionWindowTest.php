@@ -103,6 +103,8 @@ class MotionSubmissionWindowTest extends TestCase {
 	 * @spec openspec/specs/motion-amendment/spec.md#requirement-req-subw-002-a-motion-or-amendment-submitted-before-the-window-opens-is-refused
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md#scenario-a-member-is-too-early
 	 */
 	public function testMotionBeforeTheWindowOpensIsRefused(): void {
 		$opens = new \DateTimeImmutable('+2 days');
@@ -155,6 +157,8 @@ class MotionSubmissionWindowTest extends TestCase {
 	 * @spec openspec/specs/motion-amendment/spec.md#requirement-req-subw-002-a-motion-or-amendment-submitted-before-the-window-opens-is-refused
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md#scenario-inside-the-window
 	 */
 	public function testMotionInsideTheWindowIsAllowed(): void {
 		$listener = $this->buildListener(
@@ -181,6 +185,8 @@ class MotionSubmissionWindowTest extends TestCase {
 	 * @spec openspec/specs/motion-amendment/spec.md#requirement-req-subw-003-a-window-that-opens-after-it-closes-is-refused
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md#scenario-a-typo-in-the-dates
 	 */
 	public function testInvertedWindowIsRefusedOnCreate(): void {
 		$listener = $this->buildListener([]);
@@ -207,6 +213,8 @@ class MotionSubmissionWindowTest extends TestCase {
 	 * @spec openspec/specs/motion-amendment/spec.md#requirement-req-subw-003-a-window-that-opens-after-it-closes-is-refused
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md#scenario-a-typo-in-the-dates
 	 */
 	public function testInvertedWindowIsRefusedOnUpdate(): void {
 		$listener = $this->buildListener([]);

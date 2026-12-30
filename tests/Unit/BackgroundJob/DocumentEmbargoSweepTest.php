@@ -92,6 +92,8 @@ class DocumentEmbargoSweepTest extends TestCase {
 	 * A passed embargo is released, carrying every other field, through the document's own uuid.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-wider-member-access-unlocks-at-the-embargo-moment
 	 */
 	public function testAPassedEmbargoIsReleasedWithEveryOtherField(): void {
 		$sweep = $this->sweepOver(
@@ -129,6 +131,8 @@ class DocumentEmbargoSweepTest extends TestCase {
 	 * An embargo whose moment is still ahead stays; the moment itself releases.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-wider-member-access-unlocks-at-the-embargo-moment
 	 */
 	public function testAFutureEmbargoStaysAndTheMomentItselfReleases(): void {
 		$sweep = $this->sweepOver([]);
