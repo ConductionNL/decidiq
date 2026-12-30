@@ -71,3 +71,7 @@ A condition cannot name a template parameter, and `TODAY` takes no offset, but `
 ### Pending votes stays on the client
 
 The engine's conditions know neither the reader nor the absence of a related object, so "open rounds the reader has not voted in" cannot be a section yet. Per decision 4 this card stays client-side in this change; the engine gap is ConductionNL/openregister#22077.
+
+### Overdue planned agenda: what blocks the stored period end
+
+Decision 3 stores `plannedPeriodEnd` through an OpenRegister materialised calculation (`x-openregister-calculations`), so no decidiq code writes it. The calculation operators (`GET /api/schemas/calculation-operators`) have `concat` and `dateAdd` but no substring. A month period works (`concat(plannedPeriod, "-01")`, plus one month, minus one day), but a quarter period such as `2026-Q3` cannot be turned into its last day. The next step is either a `substr` (or period-end) operator in OpenRegister's calculation catalogue, or the named difference in decision 3.
