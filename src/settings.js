@@ -18,7 +18,10 @@ const libraryTranslationsReady = registerTranslations({ appId: 'decidiq' })
 
 // v4 of @nextcloud/l10n dropped the callback argument; mount after the promise
 // settles, and also when the catalogue fails to load (strings fall back to English).
-const mountAdmin = () => {
+/**
+ * Mount the admin root once the app catalogue has settled.
+ */
+function mountAdmin() {
 	const app = createApp(AdminRoot)
 	// Vue 3 (ADR-066): t/n install on globalProperties (was Vue.mixin).
 	app.config.globalProperties.t = t
