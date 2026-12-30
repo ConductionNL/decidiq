@@ -57,6 +57,8 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
  * @spec openspec/changes/archive/2026-06-14-decision-methods/tasks.md#4-eidas-signature-method-wiring-code
+ *
+ * @psalm-api Reached through IEIDASSignatureService, so psalm sees no caller of its public methods.
  */
 class EIDASSignatureService implements IEIDASSignatureService {
 

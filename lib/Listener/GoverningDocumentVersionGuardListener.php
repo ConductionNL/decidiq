@@ -38,6 +38,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class GoverningDocumentVersionGuardListener implements IEventListener {
 

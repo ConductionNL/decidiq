@@ -48,6 +48,8 @@ use OCP\IUserSession;
  * Series-wide actions on meetings.
  *
  * @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MeetingSeriesController extends Controller {
 	/**

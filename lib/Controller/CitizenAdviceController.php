@@ -50,6 +50,8 @@ use Throwable;
  * motion is read.
  *
  * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class CitizenAdviceController extends Controller {
 	use TranslatesText;

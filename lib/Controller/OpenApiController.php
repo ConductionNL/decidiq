@@ -44,6 +44,8 @@ use stdClass;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/api-contract/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class OpenApiController extends Controller {
 

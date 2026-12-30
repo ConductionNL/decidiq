@@ -45,6 +45,8 @@ use Throwable;
  * Write path (create/update/delete) for VTODO-backed action items.
  *
  * @spec openspec/specs/action-item-board-via-deck-leaf/spec.md
+ *
+ * @psalm-api Reached through ActionItemWriterInterface, so psalm sees no caller of its public methods.
  */
 class ActionItemWriter implements ActionItemWriterInterface {
 

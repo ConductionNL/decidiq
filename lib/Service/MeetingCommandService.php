@@ -43,6 +43,8 @@ use Throwable;
  * session moves its meeting instead of minting a second one.
  *
  * @spec openspec/specs/meeting-requested-event/spec.md
+ *
+ * @psalm-api Reached through MeetingCommandServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingCommandService implements MeetingCommandServiceInterface {
 

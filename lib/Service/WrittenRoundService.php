@@ -30,6 +30,8 @@ use Override;
  * and whether a round is held in writing.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
+ *
+ * @psalm-api Reached through WrittenRoundServiceInterface, so psalm sees no caller of its public methods.
  */
 class WrittenRoundService implements WrittenRoundServiceInterface {
 

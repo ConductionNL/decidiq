@@ -51,6 +51,8 @@ use Throwable;
  * already on file, resolved by VotingReminderAudience.
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through VotingDeadlineReminderServiceInterface, so psalm sees no caller of its public methods.
  */
 class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInterface {
 

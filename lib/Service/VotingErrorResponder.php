@@ -44,6 +44,8 @@ use Throwable;
  * Exception-to-JSONResponse mapping for the voting endpoints.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Reached through VotingErrorResponderInterface, so psalm sees no caller of its public methods.
  */
 class VotingErrorResponder implements VotingErrorResponderInterface {
 	/**
