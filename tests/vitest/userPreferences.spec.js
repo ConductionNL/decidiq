@@ -15,7 +15,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	channelsToDeliveryMethod,
+	DATE_FORMAT_OPTIONS,
 	DEFAULT_REMINDER_TIMES,
+	DEFAULT_VIEW_OPTIONS,
 	deliveryMethodToChannels,
 	DISPLAY_DEFAULTS,
 	fetchDisplayPreference,
@@ -244,5 +246,29 @@ describe('formatDate and display preference edges, pinned before the split', () 
 		await expect(fetchDisplayPreference('default-view')).resolves.toBe(
 			'dashboard',
 		)
+	})
+})
+
+describe('what a user can choose, as the scenarios name it', () => {
+	// @spec openspec/specs/user-settings/spec.md#scenario-configure-notification-timing-for-meeting-reminders
+	it('offers 48 hours before and 1 hour before as reminder times, besides the defaults', () => {
+		expect(REMINDER_TIME_OPTIONS).toEqual(expect.arrayContaining(['48h', '1h']))
+		expect(DEFAULT_REMINDER_TIMES).not.toContain('48h')
+	})
+
+	// @spec openspec/specs/user-settings/spec.md#scenario-set-default-landing-page
+	it('offers the meetings list as a landing page, and the dashboard as the default', () => {
+		const meetings = DEFAULT_VIEW_OPTIONS.find((view) => view.id === 'meetings')
+		expect(meetings.route).toBe('/meetings')
+		expect(DEFAULT_VIEW_OPTIONS.map((view) => view.id)).toContain(
+			DISPLAY_DEFAULTS['default-view'],
+		)
+	})
+
+	// @spec openspec/specs/user-settings/spec.md#scenario-configure-date-format-preference
+	it('offers DD-MM-YYYY, and follows the locale unless one is chosen', () => {
+		expect(DATE_FORMAT_OPTIONS).toContain('DD-MM-YYYY')
+		expect(DISPLAY_DEFAULTS['date-format']).toBe('locale')
+		expect(DATE_FORMAT_OPTIONS).toContain(DISPLAY_DEFAULTS['date-format'])
 	})
 })
