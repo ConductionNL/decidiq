@@ -47,6 +47,7 @@
             loads.
         -->
         <file name="tests/Stubs/Contract/ObjectServiceInterface.php" />
+        <file name="tests/Stubs/Mcp/IMcpToolProvider.php" />
         <file name="tests/Stubs/Kernel/Contracts/Value/ObjectFindOptions.php" />
         <file name="tests/Stubs/Kernel/Contracts/Value/ObjectFindTarget.php" />
         <file name="tests/Stubs/Kernel/Contracts/Value/ObjectSaveOptions.php" />
