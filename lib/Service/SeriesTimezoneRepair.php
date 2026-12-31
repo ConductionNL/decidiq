@@ -3,6 +3,9 @@
 /**
  * Series timezone repair.
  *
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -89,49 +92,59 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 	 * @return integer How many meetings were moved.
 	 */
 	private function repairSeries(array $meetings): int {
+		$plan = $this->planFor(meetings: $meetings);
+		if ($plan === null) {
+			return 0;
+		}
+
+		$this->store->patch(schema: 'meeting', data: ['timezone' => $plan->timezone], uuid: $plan->templateId);
+
+		return array_sum(array_map(fn (array $meeting): int => (int)$this->moveIfAhead(meeting: $meeting, plan: $plan), $meetings));
+	}//end repairSeries()
+
+	/**
+	 * The repair a series needs, or null when it has a timezone already or none can be found.
+	 *
+	 * @param array<int, array<string, mixed>> $meetings The meetings of the series.
+	 *
+	 * @return SeriesRepairPlan|null The plan, or null.
+	 */
+	private function planFor(array $meetings): ?SeriesRepairPlan {
 		$template = $this->templateOf(meetings: $meetings);
 		if ($template === null || (string)($template['timezone'] ?? '') !== '') {
-			return 0;
+			return null;
 		}
 
 		$timezone = $this->timezoneFor(template: $template);
 		$start    = $this->parse(date: (string)($template['scheduledDate'] ?? ''), timezone: $timezone);
 		if ($timezone === '' || $start === null) {
-			return 0;
+			return null;
 		}
 
-		$this->store->patch(schema: 'meeting', data: ['timezone' => $timezone], uuid: (string)($template['id'] ?? ''));
-
-		$moved = 0;
-		foreach ($meetings as $meeting) {
-			$moved += (int)$this->moveIfAhead(meeting: $meeting, template: $template, timezone: $timezone, start: $start);
-		}
-
-		return $moved;
-	}//end repairSeries()
+		return new SeriesRepairPlan(templateId: (string)($template['id'] ?? ''), timezone: $timezone, start: $start);
+	}//end planFor()
 
 	/**
 	 * Move one meeting to the series' local start time when it has not started.
 	 *
-	 * @param array<string, mixed> $meeting  The meeting.
-	 * @param array<string, mixed> $template The template meeting.
-	 * @param string               $timezone The series timezone.
-	 * @param DateTimeImmutable    $start    The template's start in the series timezone.
+	 * @param array<string, mixed> $meeting The meeting.
+	 * @param SeriesRepairPlan     $plan    The series' repair plan.
 	 *
 	 * @return bool Whether the meeting was patched.
 	 */
-	private function moveIfAhead(array $meeting, array $template, string $timezone, DateTimeImmutable $start): bool {
-		$current = $this->parse(date: (string)($meeting['scheduledDate'] ?? ''), timezone: $timezone);
+	private function moveIfAhead(array $meeting, SeriesRepairPlan $plan): bool {
+		$current = $this->parse(date: (string)($meeting['scheduledDate'] ?? ''), timezone: $plan->timezone);
 		$ahead   = $current !== null && $current->getTimestamp() > $this->time->getTime();
 		$state   = in_array((string)($meeting['lifecycle'] ?? ''), self::NOT_STARTED, true);
-		if (($meeting['id'] ?? null) === ($template['id'] ?? null) || $ahead === false || $state === false) {
+		if (($meeting['id'] ?? null) === $plan->templateId || $ahead === false || $state === false) {
 			return false;
 		}
 
+		$start = $plan->start;
 		$local = $current->setTime((int)$start->format('G'), (int)$start->format('i'), (int)$start->format('s'));
 		$this->store->patch(
 			schema: 'meeting',
-			data: ['scheduledDate' => $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'), 'timezone' => $timezone],
+			data: ['scheduledDate' => $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'), 'timezone' => $plan->timezone],
 			uuid: (string)($meeting['id'] ?? '')
 		);
 
