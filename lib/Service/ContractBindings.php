@@ -48,6 +48,7 @@ use OCA\Decidiq\Kernel\Contracts\ChangeRecommendationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CitizenAdviceServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CommitmentProgressServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ConfidentialPapersInterface;
+use OCA\Decidiq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Decidiq\Kernel\Contracts\ConflictOfInterestServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
@@ -161,6 +162,7 @@ use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRelease;
 use OCA\Decidiq\Service\Records\DestructionCertificateRenderer;
 use OCA\Decidiq\Service\Records\DossierCategory;
 use OCA\Decidiq\Service\Records\DossierDisposition;
+use OCA\Decidiq\Portal\PortalAssertionVerifier;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -284,6 +286,7 @@ final class ContractBindings {
 		ParticipationPublicationServiceInterface::class => ParticipationPublicationService::class,
 		ParticipationResponderInterface::class => ParticipationResponder::class,
 		PlanningCycleGeneratorInterface::class => PlanningCycleGenerator::class,
+		PortalAssertionVerifierInterface::class => PortalAssertionVerifier::class,
 		ProcessTemplateServiceInterface::class => ProcessTemplateService::class,
 		ProofPackageServiceInterface::class => ProofPackageService::class,
 		ProxyDelegationServiceInterface::class => ProxyDelegationService::class,
