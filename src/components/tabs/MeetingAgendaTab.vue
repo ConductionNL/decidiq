@@ -1039,7 +1039,12 @@ export default {
 					generateUrl(
 						`/apps/decidiq/api/meetings/${this.objectId}/my-roles`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					{
+						headers: {
+							requesttoken: OC.requestToken,
+							Accept: 'application/json',
+						},
+					},
 				)
 				if (!response.ok) return
 				this.myRoles = await response.json()

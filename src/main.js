@@ -228,7 +228,10 @@ function applyDefaultViewPreference() {
 	const controller = new AbortController()
 	const timer = setTimeout(() => controller.abort(), 3000)
 	fetch(generateUrl('/apps/decidiq/api/preferences/default-view'), {
-		headers: { Accept: 'application/json' },
+		headers: {
+			requesttoken: window.OC?.requestToken,
+			Accept: 'application/json',
+		},
 		signal: controller.signal,
 	})
 		.then((response) => (response.ok ? response.json() : null))

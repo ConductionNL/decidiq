@@ -106,7 +106,12 @@ export default {
 			try {
 				const res = await fetch(
 					generateUrl('/apps/decidiq/api/export/full'),
-					{ headers: { Accept: 'application/json' } },
+					{
+						headers: {
+							requesttoken: window.OC?.requestToken,
+							Accept: 'application/json',
+						},
+					},
 				)
 				const body = await res.json().catch(() => ({}))
 				this.latest = res.ok ? body.export : null

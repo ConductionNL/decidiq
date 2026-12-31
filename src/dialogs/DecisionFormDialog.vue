@@ -152,7 +152,12 @@ export default {
 					generateUrl(
 						'/apps/openregister/api/objects/decidiq/motion-theme?_limit=500',
 					),
-					{ headers: { Accept: 'application/json' } },
+					{
+						headers: {
+							requesttoken: window.OC?.requestToken,
+							Accept: 'application/json',
+						},
+					},
 				)
 				if (!response.ok) return []
 				const body = await response.json()

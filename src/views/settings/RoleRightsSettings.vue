@@ -137,7 +137,10 @@ export default {
 		async load() {
 			try {
 				const res = await fetch(generateUrl(URL), {
-					headers: { Accept: 'application/json' },
+					headers: {
+						requesttoken: OC.requestToken,
+						Accept: 'application/json',
+					},
 				})
 				if (res.ok) {
 					this.apply(await res.json())
