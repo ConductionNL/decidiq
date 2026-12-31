@@ -114,7 +114,7 @@ The series template meeting MAY name a standing agenda (`standingAgenda`, an age
 - **GIVEN** the secretary adds "HR update" to the standing agenda of the series
 - **WHEN** the change is saved
 - **THEN** every draft or scheduled meeting of the series gets "HR update" once, and opened, closed and adjourned meetings are unchanged
-@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted and ::testSavingTheSameStandingAgendaTwiceAddsNothingTwice (phpunit); the series tab that sends the change is not built yet
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted and ::testSavingTheSameStandingAgendaTwiceAddsNothingTwice (phpunit); the series tab sends it with its Save standing agenda button
 
 ### Requirement: REQ-MSR-007 — A series keeps its local start time all year
 
