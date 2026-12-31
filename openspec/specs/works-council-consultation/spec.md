@@ -106,6 +106,9 @@ The system SHALL generate the formal advies/instemming document from the Consult
 
 #### Scenario: Response feeds a routed decision's advisory stage
 
+@e2e exclude a property of the declared register, not of a page; proven by tests/Unit/Settings/DecisionMethodsStageRegisterTest.php (testAnAdvisoryBodyRecordsANonBindingAdvice: an advice stage decided with outcome `advised` and no ballot is valid) (phpunit). Gap: no test sets `relatedDecision` on a consultation request and reads the stage outcome back, because this capability adds no mechanism that does it: the field is a reference and its description names the existing decision-methods rule.
+
+
 - GIVEN a routed Decision with an advisory DecisionStage (`method=advice`) assigned to the ondernemingsraad body and a ConsultationRequest with `relatedDecision` set to that decision
 - WHEN the OR's formal response is recorded
 - THEN the stage outcome is set to the non-binding value (`advised`) per decision-methods semantics

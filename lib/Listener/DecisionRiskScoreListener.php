@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionRiskScoreListener implements IEventListener {
 

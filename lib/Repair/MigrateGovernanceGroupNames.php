@@ -39,6 +39,8 @@ use Throwable;
  *       between an old-id and a new-id group and adds no behaviour of its own.
  *       The authorization these groups feed is specified in
  *       lib/Settings/decidesk_register.json's register-level baseline.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateGovernanceGroupNames implements IRepairStep {
 

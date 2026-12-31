@@ -41,6 +41,8 @@ use OCP\IRequest;
  * meeting id, so only the chair, the secretary or an admin reaches integriq.
  *
  * @spec openspec/changes/archive/2026-11-24-platform-microsoft-365-calendar-and-teams/specs/microsoft-365-work/spec.md#requirement-req-m365-004-a-digital-or-hybrid-meeting-can-carry-a-teams-meeting
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class TeamsMeetingController extends Controller {
 

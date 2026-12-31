@@ -190,17 +190,15 @@ class BoardBookAgenda {
 	 *
 	 * @param array<string, mixed> $pack The pack.
 	 *
-	 * @return array<string, mixed> The pack as saved.
+	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
 	 */
-	public function savePack(array $pack): array {
-		$saved = $this->objectService->saveObject(
+	public function savePack(array $pack): void {
+		$this->objectService->saveObject(
 			object: $pack,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::PACK_SCHEMA))
 		);
-
-		return ($this->rowOf(value: $saved) ?? $pack);
 	}//end savePack()
 
 	/**
@@ -221,11 +219,11 @@ class BoardBookAgenda {
 			return null;
 		}
 
-		if (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
-			return $entity->getObject();
+		if ($entity === null) {
+			return null;
 		}
 
-		return $this->rowOf(value: $entity);
+		return $entity->getObject();
 	}//end one()
 
 	/**

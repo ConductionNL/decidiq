@@ -38,6 +38,8 @@ use Throwable;
  * The daily release of governing documents whose planned date has arrived.
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+ *
+ * @psalm-api Reached through GoverningDocumentReleaseInterface, so psalm sees no caller of its public methods.
  */
 class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 

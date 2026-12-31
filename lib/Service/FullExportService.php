@@ -46,6 +46,8 @@ use ZipArchive;
  * Only the newest export is kept.
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
+ *
+ * @psalm-api Reached through FullExportServiceInterface, so psalm sees no caller of its public methods.
  */
 class FullExportService implements FullExportServiceInterface {
 	/**

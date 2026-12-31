@@ -274,6 +274,14 @@ final class TeamsMeetingServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->assertSame('griffier', $this->service(session: $session)->create(meetingId: $this->meeting)['createdBy']);
+
+		unset($this->world->objects[$this->meeting]['data']['teamsMeeting']);
+		$blank = $this->createMock(IUser::class);
+		$blank->method('getUID')->willReturn('griffier');
+		$blank->method('getDisplayName')->willReturn('   ');
+		$blankSession = $this->createMock(IUserSession::class);
+		$blankSession->method('getUser')->willReturn($blank);
+		$this->assertSame('griffier', $this->service(session: $blankSession)->create(meetingId: $this->meeting)['createdBy']);
 	}//end testTheAuthorIsTheSessionUser()
 
 	/**

@@ -45,6 +45,8 @@ class BoardBookDeliveryTest extends TestCase {
 	 * Five attendees: one without an account, one who left, one whose share fails.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-pack-board-book/spec.md#scenario-one-failing-delivery-does-not-block-the-others
 	 */
 	public function testEveryReachableAttendeeGetsAReadOnlyShare(): void {
 		$participants = [

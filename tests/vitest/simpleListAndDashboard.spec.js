@@ -167,10 +167,14 @@ describe('the dashboard in the simple structure', () => {
 				.map((item) => item.widgetId),
 		)
 		expect(counters.size).toBe(4)
+		// A card the full dashboard keeps hidden (shown from Arrange page) has no
+		// drawn order to keep, so only the drawn ones are compared.
 		const rest = before.layout
 			.filter(
 				(item) =>
-					!columns.has(item.widgetId) && !counters.has(item.widgetId),
+					item.hidden !== true
+					&& !columns.has(item.widgetId)
+					&& !counters.has(item.widgetId),
 			)
 			.sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
 		const bottom = Math.max(
@@ -219,6 +223,27 @@ describe('the dashboard in the simple structure', () => {
 		}
 		const ids = config.layout.map((item) => item.id)
 		expect(new Set(ids).size).toBe(ids.length)
+	})
+
+	it('keeps the cards DcDashboard does not draw hidden, to be shown from Arrange page', () => {
+		const notOnTheBoard = [
+			'governance-health',
+			'incoming-documents',
+			'awaiting-ratification-kpi',
+			'onboarding-open',
+			'offboarding-open',
+			'member-pathways-by-status',
+			'confidentiality-in-force',
+			'confidentiality-awaiting-ratification',
+			'confidentiality-ratification-overdue',
+			'confidentiality-lifted-awaiting-publication',
+		]
+		const hidden = config.layout
+			.filter((item) => item.hidden === true)
+			.map((item) => item.widgetId)
+		expect(hidden.sort()).toEqual([...notOnTheBoard].sort())
+		// The cards stay in the layout, so a reader can show them again.
+		expect(config.layoutPanel).not.toBe(false)
 	})
 
 	it('opens with the greeting, the attention card and the four counters side by side', () => {

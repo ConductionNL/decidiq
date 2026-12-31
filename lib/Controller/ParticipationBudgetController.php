@@ -52,6 +52,8 @@ use OCP\IRequest;
  * actions require an authenticated session. Fail closed.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ParticipationBudgetController extends Controller {
 	/**

@@ -46,6 +46,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ConfidentialityPublishedListener implements IEventListener {
 

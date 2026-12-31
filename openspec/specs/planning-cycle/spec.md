@@ -16,6 +16,7 @@ Creating a planning cycle with a template SHALL create its steps in order with d
 - THEN the cycle page lists the three steps in that order with 2027 deadlines
 
 #### Scenario: an overdue step is marked
+@e2e exclude the marker is computed from the step's deadline and status by src/utils/planningCycleSteps.js and rendered as a badge by the Steps widget; proven by tests/vitest/planningCycleSteps.spec.js (a passed deadline on a step that is not done is overdue; adopted, completed, future and missing deadlines are not; the cycle page declares the Steps widget) (vitest)
 - GIVEN the begroting step deadline has passed and it is not done
 - WHEN the controller opens the cycle page
 - THEN the step shows Overdue

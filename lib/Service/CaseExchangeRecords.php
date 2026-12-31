@@ -39,6 +39,8 @@ use Override;
  * send that writes one was already authorised by the controller.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-006-every-exchange-is-recorded-and-a-failed-document-is-sent-again-on-request
+ *
+ * @psalm-api Reached through CaseExchangeRecordsInterface, so psalm sees no caller of its public methods.
  */
 class CaseExchangeRecords implements CaseExchangeRecordsInterface {
 	/**

@@ -177,10 +177,12 @@ The system SHALL allow authenticated citizens to submit `BudgetProposal` objects
 #### Scenario: Submission rejected after deadline
 - **WHEN** `submissionDeadline` has passed or `ParticipatoryBudget.status != "submission"`
 - **THEN** HTTP 400 is returned with the static message "This budget round is not open for proposal submission" and nothing is created
+@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testALateProposalIsRefusedAndNothingIsCreated, seen failing with the proposal window check disabled) (phpunit)
 
 #### Scenario: Oversized proposal rejected
 - **WHEN** `requestedAmount` exceeds `ParticipatoryBudget.totalAmount`
 - **THEN** HTTP 422 is returned with a validation error naming `requestedAmount`
+@e2e exclude server-side validation before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAnOversizedProposalNamesRequestedAmountAndCreatesNothing) (phpunit)
 
 ---
 
@@ -194,6 +196,7 @@ The system SHALL allow authenticated citizens to vote on a validated budget prop
 #### Scenario: Vote rejected outside voting phase
 - **WHEN** the budget `status` is not `"voting"` or `votingDeadline` has passed
 - **THEN** HTTP 400 is returned with "Voting is closed for this budget round" and the tally is unchanged
+@e2e exclude server-side refusal that leaves the tally unchanged; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAVoteOutsideTheVotingPhaseLeavesTheTallyUnchanged, seen failing with the voting window check disabled) (phpunit)
 
 ---
 
@@ -245,6 +248,7 @@ The system SHALL allow citizens to submit feedback (a `ConsultationReaction`) on
 #### Scenario: Feedback submission rejected after deadline
 - **WHEN** the `submissionDeadline` has passed
 - **THEN** HTTP 400 is returned with the static message "This consultation is not open for submissions" and nothing is created
+@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testFeedbackAfterTheDeadlineIsRefusedAndNothingIsCreated, seen failing with the submission window check disabled) (phpunit)
 
 #### Scenario: Published feedback visible after deadline
 - **WHEN** staff approved and published one reaction and approved but did not publish another, and the public lists the consultation's `consultation-reaction` objects through the OpenRegister object API
@@ -399,10 +403,14 @@ The transparency portal SHALL offer downloadable exports of public governance da
 The system SHALL generate accessible PDF voting forms via `GET /api/citizens/forms/vote/{motionId}.pdf` for motions with `citizenVotingAllowed: true`. Each PDF SHALL include: motion title, description, voting options, and a QR code linking to the digital voting page. PDFs SHALL be tagged (PDF/UA) for screen reader accessibility.
 
 #### Scenario: Voting PDF generated for public motion
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/citizens/forms/vote/{motionId}.pdf` route and lib/ has no PDF form generator, so there is no tagged PDF to assert
 - **WHEN** `GET /api/citizens/forms/vote/{motionId}.pdf` is called for a motion with `citizenVotingAllowed: true`
 - **THEN** HTTP 200 is returned with `Content-Type: application/pdf` and a tagged PDF containing the motion details and QR code
 
 #### Scenario: PDF rejected for non-citizen-voting motion
+
+@e2e exclude spec drift, not built: the voting-form PDF route does not exist (see the first PDF scenario), so there is no 404 for a motion without `citizenVotingAllowed` to assert
 - **WHEN** `citizenVotingAllowed: false` on the motion
 - **THEN** HTTP 404 is returned
 
@@ -412,10 +420,14 @@ The system SHALL generate accessible PDF voting forms via `GET /api/citizens/for
 The citizen portal SHALL provide a QR code scanning page at `/citizens/scan` that reads a QR code from a downloaded form and redirects the citizen to the pre-filled digital voting or proposal form. The system SHALL use `QrCodeService` to generate and validate QR codes. QR codes SHALL include an HMAC signature to prevent forgery and SHALL expire 30 days after generation.
 
 #### Scenario: Valid QR code scanned
+
+@e2e exclude spec drift, not built: lib/ has no `QrCodeService` and no `/citizens/scan` page, so there is no QR payload to redirect or prefill from
 - **WHEN** a citizen scans a valid, unexpired QR code
 - **THEN** they are redirected to the corresponding digital form with fields pre-populated from the QR payload
 
 #### Scenario: Expired QR code rejected
+
+@e2e exclude spec drift, not built: lib/ has no `QrCodeService`, so no HMAC-signed QR code with a 30-day expiry exists to reject
 - **WHEN** a QR code older than 30 days is scanned
 - **THEN** the citizen is shown an error page indicating the form has expired with instructions to download a new form
 
@@ -425,10 +437,14 @@ The citizen portal SHALL provide a QR code scanning page at `/citizens/scan` tha
 The system SHALL provide `POST /api/citizens/submissions/import` allowing staff to upload scanned paper form images. The `OfflineSubmissionImporter` SHALL parse the form data (via OCR or structured QR payload), display a staff review preview, and — upon staff confirmation — create the corresponding digital object (CitizenVote, BudgetProposal) in OpenRegister with `notes` recording the offline origin.
 
 #### Scenario: Staff imports a scanned voting form
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/citizens/submissions/import` route and lib/ has no `OfflineSubmissionImporter`, so there is no parsed preview to assert
 - **WHEN** staff POSTs a scanned form image to `/api/citizens/submissions/import`
 - **THEN** HTTP 200 is returned with parsed form data for staff preview; no vote is recorded until staff confirms
 
 #### Scenario: Staff confirms offline submission
+
+@e2e exclude spec drift, not built: the offline import route and `OfflineSubmissionImporter` do not exist, so no CitizenVote is created with the paper-form note
 - **WHEN** staff confirms the parsed data via `POST /api/citizens/submissions/import/confirm`
 - **THEN** a CitizenVote is created with `notes: "Ingediend via papieren formulier"` and `isProxy: false`
 

@@ -45,6 +45,8 @@ use Throwable;
  * reused, so a run interrupted between create and mark creates no duplicate.
  *
  * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-010-per-user-legacy-to-vtodo-migration
+ *
+ * @psalm-api Reached through ActionItemMigrationServiceInterface, so psalm sees no caller of its public methods.
  */
 class ActionItemMigrationService implements ActionItemMigrationServiceInterface {
 
