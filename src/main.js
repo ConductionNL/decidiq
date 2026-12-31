@@ -36,6 +36,7 @@ import registry from './registry.js'
 import { initializeStores } from './store/store.js'
 import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
 import { currentPermissions } from './utils/permissions.js'
+import { readRequestHeaders } from './utils/requestHeaders.js'
 import {
 	buildProfiledManifest,
 	navTheming,
@@ -43,7 +44,6 @@ import {
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
-import { readRequestHeaders } from './utils/requestHeaders.js'
 import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
