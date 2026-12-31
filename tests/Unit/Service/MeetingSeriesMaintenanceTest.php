@@ -239,6 +239,33 @@ final class MeetingSeriesMaintenanceTest extends TestCase {
 	}//end testChangingTheFrequencyKeepsClosedInstancesAndReplacesTheRest()
 
 	/**
+	 * REQ-MSR-007: a changed pattern regenerates the meetings at the series'
+	 * local start time across the October clock change, and every new meeting
+	 * carries the template's timezone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testAChangedPatternKeepsTheLocalStartTimeOfTheSeriesTimezone(): void {
+		$this->monthlySeries(states: ['m1' => 'closed']);
+		$this->meetings['m1']['timezone'] = 'Europe/Amsterdam';
+
+		$result = $this->maintenance()->changePattern(change: new MeetingSeriesChange(meetingId: 'm1', pattern: ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-11-05'], actor: 'secretary'));
+
+		$this->assertTrue($result['success'], $result['message']);
+		$new = array_values(array_filter($this->meetings, static fn (array $m): bool => str_starts_with($m['id'], 'new-')));
+		$dates = array_map(static fn (array $m): string => $m['scheduledDate'], $new);
+		$this->assertContains('2026-10-22T19:30:00+02:00', $dates, 'Before the change: summer offset.');
+		$this->assertContains('2026-10-29T19:30:00+01:00', $dates, 'After the change: still 19:30 local, winter offset.');
+		$this->assertContains('2026-11-05T19:30:00+01:00', $dates);
+		foreach ($new as $meeting) {
+			$this->assertSame('19:30:00', substr($meeting['scheduledDate'], 11, 8));
+			$this->assertSame('Europe/Amsterdam', $meeting['timezone'], 'The writer copies the series timezone.');
+		}
+	}//end testAChangedPatternKeepsTheLocalStartTimeOfTheSeriesTimezone()
+
+	/**
 	 * A new date on the day of a kept instance gets no second meeting, and a
 	 * bad pattern changes nothing.
 	 *
