@@ -74,7 +74,8 @@ class MeetingSeriesController extends Controller {
 	/**
 	 * Change the series pattern of a template meeting.
 	 *
-	 * Expects JSON body: { "standingAgenda": "<agenda template uuid>" } to name the standing agenda, or { "pattern": { "frequency": "daily|weekly|monthly",
+	 * Expects JSON body: { "standingAgenda": "<agenda template uuid>" } to name the standing
+	 * agenda, or { "pattern": { "frequency": "daily|weekly|monthly",
 	 * "interval": 1, "until": "YYYY-MM-DD", "exceptions": ["YYYY-MM-DD"] } }
 	 *
 	 * @param string $id UUID of the template meeting
