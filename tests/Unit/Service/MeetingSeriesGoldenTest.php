@@ -55,6 +55,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(\OCA\Decidiq\Service\MeetingSeriesWriter::class)]
 #[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
 #[UsesClass(\OCA\Decidiq\Service\SeriesTimezoneResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\SeriesTimezoneSettler::class)]
 class MeetingSeriesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/meeting-series-golden.json';
