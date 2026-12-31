@@ -100,24 +100,34 @@ class VotingOpenedNotifier {
 	public function announceWritten(array $round, string $decisionId, string $decisionTitle): int {
 		$this->publishActivity(round: $round);
 
-		$deadline = null;
-		if (is_string($round['votingDeadline'] ?? null) === true) {
-			$deadline = $round['votingDeadline'];
-		}
-
 		$notice = [
 			'title' => 'A decision is waiting for your answer: ' . $decisionTitle,
-			'message' => sprintf('Answer before %s. Silence is not consent.', $this->deadlineLabel(closedAt: $deadline)),
+			'message' => sprintf('Answer before %s. Silence is not consent.', $this->deadlineLabel(closedAt: self::deadlineOf(round: $round))),
 			'deepLink' => '/decisions/' . $decisionId,
 		];
 
 		// A round with answer links tells each member their own two links instead (REQ-WRS-008).
 		if ($this->linkSender !== null && (array)($round['answerLinks'] ?? []) !== []) {
-			return $this->linkSender->send(round: $round, title: $notice['title'], message: $notice['message']);
+			return $this->linkSender->send(round: $round, notice: $notice);
 		}
 
 		return $this->dispatchToElectorate(uids: (array)($round['electorateUserIds'] ?? []), notice: $notice);
 	}//end announceWritten()
+
+	/**
+	 * A written round's deadline, when it has one as a string.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return string|null The deadline, or null.
+	 */
+	private static function deadlineOf(array $round): ?string {
+		if (is_string($round['votingDeadline'] ?? null) === true) {
+			return $round['votingDeadline'];
+		}
+
+		return null;
+	}//end deadlineOf()
 
 	/**
 	 * Send one written-round notice to each entitled member (fail-soft per member).

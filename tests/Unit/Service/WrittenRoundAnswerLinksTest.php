@@ -80,15 +80,15 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 
 		$this->assertSame(
 			hash_hmac('sha256', 'written-answer:r-1:m-mark:' . self::DEADLINE, 's3cret'),
-			$links->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE)
+			$links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark')
 		);
 		$this->assertNotSame(
-			$links->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE),
-			$links->token(roundId: 'r-1', membership: 'm-jan', deadline: self::DEADLINE)
+			$links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'),
+			$links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-jan')
 		);
 		$this->assertNotSame(
-			$links->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE),
-			$links->token(roundId: 'r-1', membership: 'm-mark', deadline: '2026-03-14T17:00:00+01:00')
+			$links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'),
+			$links->token(round: ['id' => 'r-1', 'votingDeadline' => '2026-03-14T17:00:00+01:00'], membership: 'm-mark')
 		);
 	}//end testTheTokenIsAnHmacOverRoundMembershipAndDeadline()
 
@@ -98,7 +98,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 
 		$this->assertSame(['m-janneke', 'm-jan', 'm-mark'], array_column($stored, 'membership'));
 		$this->assertSame(['janneke', 'jan', 'mark'], array_column($stored, 'userId'));
-		$token = $links->token(roundId: 'r-1', membership: 'm-jan', deadline: self::DEADLINE);
+		$token = $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-jan');
 		$this->assertSame(hash('sha256', $token), $stored[1]['tokenHash']);
 		$this->assertStringNotContainsString($token, (string)json_encode($stored));
 	}//end testOnlyTheHashOfEachTokenIsStored()
@@ -132,7 +132,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 		$this->assertSame($all[2], $mark);
 		$this->assertSame('https://cloud.example/apps/decidiq/decisions/d-auditor?answer=1', $mark['inAppLink']);
 		$this->assertSame(
-			'https://cloud.example/apps/portaliq/written-answer/' . $links->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE),
+			'https://cloud.example/apps/portaliq/written-answer/' . $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'),
 			$mark['portalLink']
 		);
 		$this->assertNotSame($all[0]['portalLink'], $mark['portalLink']);
@@ -142,7 +142,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 		$links = $this->links();
 		$round = self::stored(links: $links);
 
-		$member = $links->memberForToken(round: $round, token: $links->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE));
+		$member = $links->memberForToken(round: $round, token: $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'));
 
 		$this->assertSame('m-mark', $member['membership']);
 		$this->assertSame('mark', $member['userId']);
@@ -154,13 +154,13 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 
 		$this->assertNull($links->memberForToken(round: $round, token: str_repeat('a', 64)));
 		$this->assertNull($links->memberForToken(round: $round, token: 'not-a-token'));
-		$this->assertNull($links->memberForToken(round: $round, token: strtoupper($links->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE))));
-		$this->assertNull($links->memberForToken(round: $round, token: $links->token(roundId: 'r-2', membership: 'm-mark', deadline: self::DEADLINE)));
+		$this->assertNull($links->memberForToken(round: $round, token: strtoupper($links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark'))));
+		$this->assertNull($links->memberForToken(round: $round, token: $links->token(round: ['id' => 'r-2', 'votingDeadline' => self::DEADLINE], membership: 'm-mark')));
 	}//end testAWrongOrMalformedTokenNamesNobody()
 
 	public function testATokenWithoutItsStoredHashNamesNobody(): void {
 		$links = $this->links();
-		$token = $links->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE);
+		$token = $links->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark');
 		$round = self::stored(links: $links);
 		$round['answerLinks'][2]['tokenHash'] = hash('sha256', 'something else');
 
@@ -170,7 +170,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 
 	public function testATokenDiesAtTheDeadline(): void {
 		$open  = $this->links(now: '2026-03-13T15:59:59Z');
-		$token = $open->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE);
+		$token = $open->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark');
 		$round = self::stored(links: $open);
 
 		$this->assertNotNull($open->memberForToken(round: $round, token: $token));
