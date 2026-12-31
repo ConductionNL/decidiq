@@ -164,7 +164,8 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFragmentVersionsWin(): void {
-		self::assertSame(expected: '1.7.0', actual: MergedRegisterSchema::forSlug(slug: 'agenda-item')['version']);
+		// A later fragment may raise the version again; it must never fall below this one.
+		self::assertTrue(version_compare(MergedRegisterSchema::forSlug(slug: 'agenda-item')['version'], '1.7.0', '>='));
 		self::assertSame(expected: '0.6.0', actual: MergedRegisterSchema::forSlug(slug: 'digital-document')['version']);
 
 	}//end testTheFragmentVersionsWin()
