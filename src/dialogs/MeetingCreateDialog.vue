@@ -104,8 +104,8 @@
 </template>
 
 <script>
-import { generateUrl } from '@nextcloud/router'
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import {
