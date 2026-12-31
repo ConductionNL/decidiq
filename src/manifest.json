@@ -1481,13 +1481,18 @@
 		{
 			"id": "MotionIntegrations",
 			"route": "/motions/:id/integrations",
-			"type": "custom",
+			"type": "detail",
 			"title": "Motion integrations",
-			"component": "MotionIntegrations",
 			"config": {
 				"register": "decidiq",
 				"schema": "decision",
-				"description": "External integrations linked to this motion. Open the sidebar for Discussion (Talk), files, notes, tags, tasks and the audit trail.",
+				"description": "External integrations linked to this motion. The Discussion (Talk) appears on the page itself; files, notes, tags, tasks and the audit trail stay in the sidebar.",
+				"widgets": [
+					{ "id": "mo-talk", "type": "integration", "integrationId": "talk", "title": "Discussion", "icon": "MessageTextOutline" }
+				],
+				"layout": [
+					{ "id": "1", "widgetId": "mo-talk", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 6 }
+				],
 				"sidebar": {
 					"enabled": true,
 					"register": "decidiq",
@@ -1495,7 +1500,7 @@
 					"useRegistry": true
 				}
 			},
-			"_note": "Discussion is consumed from the ADR-019 Talk integration leaf bound to the motion object (migrate-comments-to-talk-leaf), replacing the retired in-app CommentService. Registry hides the Talk tab gracefully when Talk is absent."
+			"_note": "Discussion is consumed from the ADR-019 Talk integration leaf bound to the motion object (migrate-comments-to-talk-leaf), replacing the retired in-app CommentService. A declarative detail page like the decision and agenda-item ones, so the former stub component is gone. Registry hides the Talk widget and tab gracefully when Talk is absent."
 		},
 		{
 			"id": "AmendmentDetail",
