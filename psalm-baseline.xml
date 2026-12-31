@@ -39,12 +39,6 @@
       <code><![CDATA[$groups]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/SigningAnswer.php">
-    <UnusedMethod>
-      <code><![CDATA[signedResult]]></code>
-      <code><![CDATA[statusOf]]></code>
-    </UnusedMethod>
-  </file>
   <file src="lib/Service/AccessibilityOverrideLog.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[bool]]></code>
