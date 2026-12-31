@@ -49,6 +49,8 @@ use Throwable;
  * Proxy (volmacht) delegation on a VotingRound.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+ *
+ * @psalm-api Reached through ProxyDelegationServiceInterface, so psalm sees no caller of its public methods.
  */
 class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	use TranslatesParameterisedText;

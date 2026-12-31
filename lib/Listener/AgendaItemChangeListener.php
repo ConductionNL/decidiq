@@ -47,6 +47,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class AgendaItemChangeListener implements IEventListener {
 

@@ -51,6 +51,8 @@ use Throwable;
  * resolved per-user by {@see DashboardWidgetService}.
  *
  * @spec openspec/specs/dashboard/spec.md
+ *
+ * @psalm-api Reached through IAPIWidgetV2, so psalm sees no caller of its public methods.
  */
 class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget {
 	/**

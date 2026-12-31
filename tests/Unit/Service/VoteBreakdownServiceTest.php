@@ -202,6 +202,8 @@ class VoteBreakdownServiceTest extends TestCase {
 	 * A secret round shows its totals and nothing per member or faction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secret-ballot/spec.md#scenario-chair-sees-only-totals-during-a-secret-round
 	 */
 	public function testASecretRoundShowsOnlyTotals(): void {
 		$service = $this->makeService(
@@ -221,6 +223,8 @@ class VoteBreakdownServiceTest extends TestCase {
 	 * A proxy vote counts for the member it was cast for, under their faction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/proxy-voting/spec.md#scenario-result-breakdown-shows-proxy-flag
 	 */
 	public function testAProxyVoteCountsForTheMemberItWasCastFor(): void {
 		$service = $this->makeService(

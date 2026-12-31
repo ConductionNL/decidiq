@@ -210,6 +210,11 @@ $extra = [
         // Recurring series generation + document package assembly
         // (meeting-agenda-gaps-v1). @spec openspec/specs/meeting-management/spec.md
         ['name' => 'meeting#createSeries',    'url' => '/api/meetings/{id}/series',  'verb' => 'POST'],
+        // Change the pattern, cancel the whole series, list meetings by series (meeting-series REQ-MSR-003..005).
+        // @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md
+        ['name' => 'meetingSeries#update',  'url' => '/api/meetings/{id}/series', 'verb' => 'PUT'],
+        ['name' => 'meetingSeries#destroy', 'url' => '/api/meetings/{id}/series', 'verb' => 'DELETE'],
+        ['name' => 'meetingSeries#index',   'url' => '/api/meeting-series',       'verb' => 'GET'],
         ['name' => 'meeting#assemblePackage', 'url' => '/api/meetings/{id}/package', 'verb' => 'POST'],
         // Meeting pack (board book): compile is chair/secretary gated, status is for the meeting's participants.
         ['name' => 'boardBook#compile', 'url' => '/api/meetings/{id}/board-book', 'verb' => 'POST'],
@@ -342,6 +347,8 @@ $extra = [
         ['name' => 'votingBehaviour#getStats', 'url' => '/api/voting-behaviour/{participantId}', 'verb' => 'GET'],
 
         // Projection public-state routes — @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+        ['name' => 'projection#page', 'url' => '/projection/{id}', 'verb' => 'GET'],
+        ['name' => 'projectionPublish#publish', 'url' => '/api/voting-rounds/{id}/projection', 'verb' => 'POST'],
         ['name' => 'projection#publicState', 'url' => '/api/voting-rounds/{id}/public-state', 'verb' => 'GET'],
 
         // Motion forwarding routes — @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-3

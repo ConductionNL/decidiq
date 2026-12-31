@@ -17,7 +17,7 @@
  * (WrittenElectorateResolver). Both are seeded through the OpenRegister object
  * API as the admin and removed again in afterAll, with the accounts.
  *
- * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
+ * @spec openspec/specs/written-resolution/spec.md
  * @e2e voting-written-resolution/requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing/the-secretary-sends-a-resolution-to-the-supervisory-board
  * @e2e voting-written-resolution/requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page/a-member-agrees
  * @e2e voting-written-resolution/requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline/everyone-agrees-before-the-deadline
@@ -276,10 +276,37 @@ test('every entitled member is notified with a link to the decision', async ({
 	}
 })
 
+test('the tally is right on the first load after one member answered', async ({
+	browser,
+}) => {
+	const first = await decisionPageAs(browser, accounts[0])
+	const answers = first.getByTestId('written-resolution-answers')
+	await expect(answers).toBeVisible()
+	await answers.getByTestId('written-answer-for').click()
+	await expect(first.getByTestId('written-resolution-progress')).toContainText(
+		'1 of 3',
+	)
+
+	// A second member's first render of the page, in a fresh context, already
+	// shows the stored answer: never "0 of 3" until a reload.
+	const second = await decisionPageAs(browser, accounts[1])
+	await expect(second.getByTestId('written-resolution-progress')).toContainText(
+		'1 of 3',
+	)
+	await expect(second.getByTestId('written-resolution-progress')).not.toContainText(
+		'0 of 3',
+	)
+})
+
 test('the three members answer for and the round is adopted at once', async ({
 	browser,
 }) => {
 	for (const [i, account] of accounts.entries()) {
+		if (i === 0) {
+			// The first member answered in the test before this one.
+			continue
+		}
+
 		const page = await decisionPageAs(browser, account)
 		const answers = page.getByTestId('written-resolution-answers')
 		await expect(answers).toBeVisible()

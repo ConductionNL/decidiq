@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Išimčių datos",
         "Expired": "Pasibaigė",
         "Export": "Eksportuoti",
+        "Export (CSV)": "Eksportuoti (CSV)",
         "Export agenda": "Eksportuoti darbotvarkę",
         "Extend 10 min": "Pratęsti 10 min",
         "Extend 10 minutes": "Pratęsti 10 minučių",

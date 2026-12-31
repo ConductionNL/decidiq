@@ -44,6 +44,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/governance-body-events/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class GovernanceBodyRequestedListener implements IEventListener {
 

@@ -44,6 +44,8 @@ use Throwable;
  * as JSON-LD. Publication is skipped silently when no endpoint is configured.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
+ *
+ * @psalm-api Reached through OriPublicationServiceInterface, so psalm sees no caller of its public methods.
  */
 class OriPublicationService implements OriPublicationServiceInterface {
 	/**

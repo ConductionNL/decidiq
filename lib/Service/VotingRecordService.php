@@ -40,6 +40,8 @@ use Override;
  * Reads a person's voting record.
  *
  * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
+ *
+ * @psalm-api Reached through VotingRecordServiceInterface, so psalm sees no caller of its public methods.
  */
 class VotingRecordService implements VotingRecordServiceInterface {
 	use TranslatesParameterisedText;

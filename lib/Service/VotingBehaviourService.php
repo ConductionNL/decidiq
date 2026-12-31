@@ -42,6 +42,8 @@ use Override;
  * their relations array — there are no scalar foreign-key fields.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+ *
+ * @psalm-api Reached through VotingBehaviourServiceInterface, so psalm sees no caller of its public methods.
  */
 class VotingBehaviourService implements VotingBehaviourServiceInterface {
 

@@ -56,6 +56,8 @@ use Throwable;
  * ingestion path already calls them and their contract is public API.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class MailReplyHandler extends TimedJob {
 	/**

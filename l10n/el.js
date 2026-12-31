@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Εξαιρετικές ημερομηνίες",
         "Expired": "Έληξε",
         "Export": "Εξαγωγή",
+        "Export (CSV)": "Εξαγωγή (CSV)",
         "Export agenda": "Εξαγωγή ημερήσιας διάταξης",
         "Extend 10 min": "Επέκταση 10 λεπτά",
         "Extend 10 minutes": "Επέκταση 10 λεπτών",

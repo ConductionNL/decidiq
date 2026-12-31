@@ -40,6 +40,8 @@ use Throwable;
  * second run changes nothing. Decisions without a meeting stay empty.
  *
  * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class FillDecisionDecidingBody implements IRepairStep {
 

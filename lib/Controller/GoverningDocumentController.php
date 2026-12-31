@@ -45,6 +45,8 @@ use OCP\IUserSession;
  * In-force resolution, citing decisions and the public view of a governing document.
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class GoverningDocumentController extends Controller {
 	use TranslatesText;

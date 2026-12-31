@@ -39,6 +39,8 @@ use Throwable;
  * @spec openspec/specs/person-and-membership/spec.md#requirement-a-flow-step-can-name-a-position
  *
  * @template-implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecidiqPrincipalResolverListener implements IEventListener {
 

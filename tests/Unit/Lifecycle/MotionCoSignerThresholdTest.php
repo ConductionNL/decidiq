@@ -137,6 +137,8 @@ class MotionCoSignerThresholdTest extends TestCase {
 	 * A motion short of co-signers is refused with the shortfall, and nothing is saved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md#scenario-reject-motion-below-minimum-co-signer-threshold
 	 */
 	public function testAMotionShortOfCoSignersCannotProceedToDebate(): void {
 		$this->stored(['decisionType' => 'motion', 'lifecycle' => 'proposed', 'coSigners' => ['anna']]);

@@ -355,6 +355,7 @@ OC.L10N.register(
         "Exception dates": "Erandi kuupäevad",
         "Expired": "Aegunud",
         "Export": "Ekspordi",
+        "Export (CSV)": "Ekspordi (CSV)",
         "Export agenda": "Ekspordi päevakord",
         "Extend 10 min": "Pikenda 10 min",
         "Extend 10 minutes": "Pikenda 10 minutit",

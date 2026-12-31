@@ -28,11 +28,15 @@ When `VotingService::openVotingRound()` succeeds, it SHALL call `NotificationSer
 The `VotingRoundPanel` component SHALL display a "Uitgenodigd: X / Gestemd: Y" counter for open VotingRounds, refreshed every 5 seconds by polling `GET /api/voting-rounds/{id}/distribution`. The endpoint returns `{ "invited": N, "voted": M }` counts without exposing vote values or voter identities.
 
 #### Scenario: Chair monitors ballot distribution progress
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/voting-rounds/{id}/distribution` route and no component under src/ renders an "Uitgenodigd / Gestemd" counter, so there is no counter to read or poll
 - **GIVEN** an open `VotingRound` with 30 eligible Participants and 12 cast votes so far
 - **WHEN** the chair views `VotingRoundPanel`
 - **THEN** the counter reads "Uitgenodigd: 30 / Gestemd: 12" and updates automatically every 5 seconds
 
 #### Scenario: Distribution endpoint does not expose vote values
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/voting-rounds/{id}/distribution` route and no code behind it, so there is nothing of this app to assert
 - **GIVEN** an open `VotingRound` with `isSecret: true`
 - **WHEN** any user calls `GET /api/voting-rounds/{id}/distribution`
 - **THEN** the response contains only `{ "invited": N, "voted": M }` — no vote values, no participant names
@@ -43,11 +47,15 @@ The `VotingRoundPanel` component SHALL display a "Uitgenodigd: X / Gestemd: Y" c
 The `VotingRoundPanel` SHALL provide a "Herinnering sturen" button visible to `chair` and `secretary` roles for open VotingRounds. Clicking it calls `POST /api/voting-rounds/{id}/remind` which sends a Nextcloud notification to every eligible Participant who has not yet cast a vote.
 
 #### Scenario: Secretary reminds participants who haven't voted
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/voting-rounds/{id}/remind` route and no "Herinnering sturen" button exists in src/, so there is no manual reminder to send
 - **GIVEN** an open `VotingRound` where 18 of 30 Participants have voted
 - **WHEN** the secretary clicks "Herinnering sturen"
 - **THEN** `NotificationService` sends a reminder notification to the 12 non-voting Participants; a toast "Herinnering gestuurd aan 12 deelnemers" is shown; the "Herinnering sturen" button is disabled for 60 seconds to prevent spam
 
 #### Scenario: Member cannot trigger a reminder
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/voting-rounds/{id}/remind` route and no code behind it, so there is nothing of this app to assert
 - **GIVEN** an open `VotingRound`
 - **WHEN** a user with role `member` calls `POST /api/voting-rounds/{id}/remind`
 - **THEN** the backend returns `403 Forbidden`
@@ -58,6 +66,8 @@ The `VotingRoundPanel` SHALL provide a "Herinnering sturen" button visible to `c
 The VotingRound list in the admin view SHALL include a "Deelname" column showing the distribution ratio (e.g. "18 / 30") for each open VotingRound, so the chair can monitor participation across multiple concurrent rounds.
 
 #### Scenario: Admin views VotingRound list with open rounds
+
+@e2e exclude spec drift, not built: no VotingRound list column named "Deelname" exists in src/manifest.json or src/, so there is no participation column to assert
 - **GIVEN** two open VotingRounds with 18/30 and 24/30 participation
 - **WHEN** the admin opens the VotingRound list page
 - **THEN** the "Deelname" column shows "18 / 30" and "24 / 30" respectively; closed rounds show "30 / 30 (gesloten)"

@@ -42,6 +42,8 @@ use Throwable;
  * Governance reporting aggregation service.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.3
+ *
+ * @psalm-api Reached through GovernanceReportingServiceInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceReportingService implements GovernanceReportingServiceInterface {
 

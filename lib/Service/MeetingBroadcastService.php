@@ -50,6 +50,8 @@ use Override;
  * Test, start, pause, resume and stop a meeting's broadcast.
  *
  * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+ *
+ * @psalm-api Reached through MeetingBroadcastServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	/**

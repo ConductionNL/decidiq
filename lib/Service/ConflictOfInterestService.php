@@ -62,6 +62,8 @@ use Throwable;
  * read/vote access to specific agenda items.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.2
+ *
+ * @psalm-api Reached through ConflictOfInterestServiceInterface, so psalm sees no caller of its public methods.
  */
 class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	use TranslatesText;
