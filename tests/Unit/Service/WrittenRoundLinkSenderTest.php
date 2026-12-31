@@ -160,7 +160,7 @@ class WrittenRoundLinkSenderTest extends TestCase {
 	public function testEachMemberGetsANotificationAndAMailWithOnlyTheirOwnLinks(): void {
 		$sender = $this->sender(addresses: ['janneke' => 'janneke@example.org', 'jan' => 'jan@example.org', 'mark' => 'mark@example.org']);
 
-		$reached = $sender->send(round: self::round(), title: 'A decision is waiting for your answer: Auditor', message: 'Answer before Friday.');
+		$reached = $sender->send(round: self::round(), notice: ['title' => 'A decision is waiting for your answer: Auditor', 'message' => 'Answer before Friday.']);
 
 		$this->assertSame(3, $reached);
 		$this->assertSame(['janneke', 'jan', 'mark'], array_column($this->notices, 0));
@@ -187,7 +187,7 @@ class WrittenRoundLinkSenderTest extends TestCase {
 	}//end testEachMemberGetsANotificationAndAMailWithOnlyTheirOwnLinks()
 
 	public function testAMemberWithoutAnAddressStillGetsTheNotification(): void {
-		$reached = $this->sender(addresses: ['jan' => 'jan@example.org'])->send(round: self::round(), title: 'T', message: 'M');
+		$reached = $this->sender(addresses: ['jan' => 'jan@example.org'])->send(round: self::round(), notice: ['title' => 'T', 'message' => 'M']);
 
 		$this->assertSame(3, $reached);
 		$this->assertCount(3, $this->notices);
@@ -203,11 +203,11 @@ class WrittenRoundLinkSenderTest extends TestCase {
 			}
 		);
 
-		$reached = $this->sender(addresses: ['mark' => 'mark@example.org'], mailFails: true, logger: $logger)->send(round: self::round(), title: 'T', message: 'M');
+		$reached = $this->sender(addresses: ['mark' => 'mark@example.org'], mailFails: true, logger: $logger)->send(round: self::round(), notice: ['title' => 'T', 'message' => 'M']);
 
 		$this->assertSame(3, $reached);
 		$this->assertCount(1, $logged);
-		$token = self::links(test: $this)->token(roundId: 'r-1', membership: 'm-mark', deadline: '2026-03-13T17:00:00+01:00');
+		$token = self::links(test: $this)->token(round: ['id' => 'r-1', 'votingDeadline' => '2026-03-13T17:00:00+01:00'], membership: 'm-mark');
 		$this->assertStringNotContainsString($token, $logged[0]);
 		$this->assertStringNotContainsString('could not send', $logged[0]);
 		$this->assertStringContainsString('RuntimeException', $logged[0]);
@@ -216,7 +216,7 @@ class WrittenRoundLinkSenderTest extends TestCase {
 	public function testTheTextCarriesBothLinksAfterTheMessage(): void {
 		$this->assertSame(
 			"M\n\nAnswer in Nextcloud: https://a\nAnswer on the portal: https://b",
-			WrittenRoundLinkSender::withLinks(message: 'M', inAppLink: 'https://a', portalLink: 'https://b')
+			WrittenRoundLinkSender::withLinks(message: 'M', link: ['inAppLink' => 'https://a', 'portalLink' => 'https://b'])
 		);
 	}//end testTheTextCarriesBothLinksAfterTheMessage()
 }//end class

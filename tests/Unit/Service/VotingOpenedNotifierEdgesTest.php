@@ -274,8 +274,10 @@ class VotingOpenedNotifierEdgesTest extends TestCase {
 		$sender = $this->createMock(WrittenRoundLinkSender::class);
 		$sender->expects($this->once())->method('send')->with(
 			$round,
-			'A decision is waiting for your answer: Auditor',
-			$this->stringStartsWith('Answer before ')
+			$this->callback(
+				static fn (array $notice): bool => $notice['title'] === 'A decision is waiting for your answer: Auditor'
+					&& str_starts_with($notice['message'], 'Answer before ')
+			)
 		)->willReturn(2);
 		$this->preferences->expects($this->never())->method('dispatch');
 

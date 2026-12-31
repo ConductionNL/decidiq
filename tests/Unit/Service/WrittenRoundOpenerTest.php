@@ -197,7 +197,7 @@ class WrittenRoundOpenerTest extends TestCase {
 		$this->assertCount(2, $this->world->savesOf('voting-round'));
 		$this->assertSame(['m-janneke', 'm-jan', 'm-mark'], array_column($round['answerLinks'], 'membership'));
 		$this->assertSame(['janneke', 'jan', 'mark'], array_column($round['answerLinks'], 'userId'));
-		$token = $links->token(roundId: (string)$round['id'], membership: 'm-mark', deadline: '2026-03-13T17:00:00+01:00');
+		$token = $links->token(round: ['id' => (string)$round['id'], 'votingDeadline' => '2026-03-13T17:00:00+01:00'], membership: 'm-mark');
 		$this->assertSame(hash('sha256', $token), $round['answerLinks'][2]['tokenHash']);
 		$this->assertStringNotContainsString($token, json_encode($round));
 		$this->assertSame('m-mark', $links->memberForToken(round: $round, token: $token)['membership']);

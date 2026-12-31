@@ -141,7 +141,7 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 	 * @return string
 	 */
 	private function markToken(): string {
-		return $this->links()->token(roundId: 'r-1', membership: 'm-mark', deadline: self::DEADLINE);
+		return $this->links()->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-mark');
 	}//end markToken()
 
 	public function testTheMemberAnswersThroughTheirOwnLinkAndTheChannelIsAudited(): void {
@@ -170,7 +170,7 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 
 	#[DataProvider('refusals')]
 	public function testAnyOtherUseIsRefusedAndStoresNothing(string $roundId, ?string $signedIn, string $tokenOf): void {
-		$token  = $this->links()->token(roundId: 'r-1', membership: 'm-' . $tokenOf, deadline: self::DEADLINE);
+		$token  = $this->links()->token(round: ['id' => 'r-1', 'votingDeadline' => self::DEADLINE], membership: 'm-' . $tokenOf);
 		$portal = $this->portal(round: $this->round());
 
 		try {
