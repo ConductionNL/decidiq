@@ -250,6 +250,72 @@ final class MeetingSeriesWriter {
 	}//end copyStandingAgenda()
 
 	/**
+	 * Add the standing agenda's items that a meeting does not have yet, after
+	 * its last item. An item already there (same title) is not added twice.
+	 *
+	 * @param array<string, mixed>             $run       The planned run (objectService, template)
+	 * @param array<int, array<string, mixed>> $instances The meetings that get the missing items
+	 *
+	 * @return integer The number of items added
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function completeStandingAgenda(array $run, array $instances): int {
+		$entries = $this->standingEntries(run: $run);
+		if ($entries === null) {
+			return 0;
+		}
+
+		$added = 0;
+		foreach ($instances as $instance) {
+			$id = $this->instanceId(instance: $instance);
+			if ($id !== '') {
+				$added += $this->addMissing(run: $run, entries: $entries, meetingId: $id);
+			}
+		}
+
+		return $added;
+
+	}//end completeStandingAgenda()
+
+	/**
+	 * Save the entries a meeting lacks, numbered after its last item.
+	 *
+	 * @param array<string, mixed> $run       The planned run (objectService)
+	 * @param array<int, mixed>    $entries   The standing agenda's items
+	 * @param string               $meetingId The meeting
+	 *
+	 * @return integer The number of items saved
+	 */
+	private function addMissing(array $run, array $entries, string $meetingId): int {
+		$rows = $run['objectService']->findAll(['filters' => ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $meetingId], 'limit' => 500]);
+		$titles = [];
+		$last = 0;
+		foreach ($rows as $row) {
+			$data = (array)(is_object($row) === true ? $row->jsonSerialize() : $row);
+			$titles[] = trim((string)($data['title'] ?? ''));
+			$last = max($last, (int)($data['orderNumber'] ?? 0));
+		}
+
+		$added = 0;
+		foreach ((new AgendaItemCopier())->standingPayloads(entries: $entries, toMeetingId: $meetingId) as $payload) {
+			if (in_array(trim((string)$payload['title']), $titles, true) === true) {
+				continue;
+			}
+
+			$last++;
+			$run['objectService']->saveObject(
+				object: ($payload + ['orderNumber' => $last]),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'agenda-item'))
+			);
+			$added++;
+		}
+
+		return $added;
+
+	}//end addMissing()
+
+	/**
 	 * The id of a generated meeting.
 	 *
 	 * @param array<string, mixed> $instance The stored instance

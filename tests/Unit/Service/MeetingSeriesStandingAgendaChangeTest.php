@@ -1,0 +1,221 @@
+<?php
+
+/**
+ * Unit tests for changing the standing agenda of a series (REQ-MSR-006-S5).
+ *
+ * @category Test
+ * @package  OCA\Decidiq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/meeting-series/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Decidiq\Tests\Unit\Service;
+
+use OCA\Decidiq\Kernel\Contracts\MeetingServiceInterface;
+use OCA\Decidiq\Service\AuditLogService;
+use OCA\Decidiq\Service\MeetingSeriesMaintenance;
+use OCA\Decidiq\Service\MeetingSeriesService;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * The secretary adds "HR update" to the standing agenda of a series.
+ *
+ * @spec openspec/specs/meeting-series/spec.md
+ */
+class MeetingSeriesStandingAgendaChangeTest extends TestCase {
+
+	/**
+	 * The agenda template the series names.
+	 *
+	 * @var string
+	 */
+	private const TEMPLATE = 'tpl-weekly';
+
+	/**
+	 * Everything stored, by schema and id.
+	 *
+	 * @var array<string, array<string, array<string, mixed>>>
+	 */
+	private array $store = [];
+
+	/**
+	 * Audit actions.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $audited = [];
+
+	/**
+	 * Seed a series: the template meeting, one draft, one scheduled, one opened and one closed meeting,
+	 * a standing agenda of Opening and HR update, and Opening already copied onto the draft.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$meetings = [
+			'm-1' => ['id' => 'm-1', 'series' => 's', 'seriesPattern' => ['frequency' => 'weekly'], 'lifecycle' => 'scheduled', 'scheduledDate' => '2026-10-05T11:00:00+02:00'],
+			'm-2' => ['id' => 'm-2', 'series' => 's', 'lifecycle' => 'draft', 'scheduledDate' => '2026-10-12T11:00:00+02:00'],
+			'm-3' => ['id' => 'm-3', 'series' => 's', 'lifecycle' => 'scheduled', 'scheduledDate' => '2026-10-19T11:00:00+02:00'],
+			'm-4' => ['id' => 'm-4', 'series' => 's', 'lifecycle' => 'opened', 'scheduledDate' => '2026-10-26T11:00:00+01:00'],
+			'm-5' => ['id' => 'm-5', 'series' => 's', 'lifecycle' => 'closed', 'scheduledDate' => '2026-11-02T11:00:00+01:00'],
+		];
+		$this->store = [
+			'meeting' => $meetings,
+			'agenda-template' => [self::TEMPLATE => ['id' => self::TEMPLATE, 'items' => [['title' => 'Opening'], ['title' => 'HR update']]]],
+			'agenda-item' => ['a-1' => ['id' => 'a-1', 'meeting' => 'm-2', 'title' => 'Opening', 'orderNumber' => 1, 'isRecurring' => true]],
+		];
+		$this->audited = [];
+
+	}//end setUp()
+
+	/**
+	 * An entity double carrying a row.
+	 *
+	 * @param array<string, mixed> $row The row
+	 *
+	 * @return ObjectEntity
+	 */
+	private function entity(array $row): ObjectEntity {
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn($row);
+		$entity->method('getObject')->willReturn($row);
+
+		return $entity;
+
+	}//end entity()
+
+	/**
+	 * The service under test over the in-memory store.
+	 *
+	 * @return MeetingSeriesMaintenance
+	 */
+	private function maintenance(): MeetingSeriesMaintenance {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willReturnCallback(
+			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
+				$row = $this->store[$options?->schema ?? 'meeting'][(string)$id] ?? null;
+				return ($row === null) ? null : $this->entity(row: $row);
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			function (array $config = []): array {
+				$schema = (string)($config['filters']['schema'] ?? '');
+				$rows = array_filter(
+					($this->store[$schema] ?? []),
+					static fn (array $row): bool => ($row['series'] ?? ($row['meeting'] ?? null)) === ($config['filters']['series'] ?? ($config['filters']['meeting'] ?? null))
+				);
+				return array_map(fn (array $row): ObjectEntity => $this->entity(row: $row), array_values($rows));
+			}
+		);
+		$objectService->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$schema = $options->target->schema;
+				$id = $options->uuid ?? ($schema . '-new-' . (count($this->store[$schema] ?? []) + 1));
+				$row = array_merge(['id' => $id], $object);
+				$this->store[$schema][$id] = $row;
+				return $this->entity(row: $row);
+			}
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		$auditLog = $this->createMock(AuditLogService::class);
+		$auditLog->method('append')->willReturnCallback(
+			function (string $actor, string $action, array $objectUids, array $payload = []): array {
+				$this->audited[] = $action;
+				return ['success' => true, 'entry' => [], 'message' => 'ok'];
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+
+		return new MeetingSeriesMaintenance(
+			$objectService,
+			new MeetingSeriesService($container, $logger, $auditLog),
+			$this->createMock(MeetingServiceInterface::class),
+			$auditLog,
+			$logger
+		);
+
+	}//end maintenance()
+
+	/**
+	 * The titles of the agenda items on a meeting, in order.
+	 *
+	 * @param string $meetingId The meeting
+	 *
+	 * @return array<int, string>
+	 */
+	private function titles(string $meetingId): array {
+		$rows = array_filter($this->store['agenda-item'], static fn (array $row): bool => $row['meeting'] === $meetingId);
+		usort($rows, static fn (array $a, array $b): int => ($a['orderNumber'] <=> $b['orderNumber']));
+
+		return array_column($rows, 'title');
+
+	}//end titles()
+
+	/**
+	 * Scenario REQ-MSR-006-S5: draft and scheduled meetings get the missing items once; others stay.
+	 *
+	 * @return void
+	 */
+	public function testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted(): void {
+		$result = $this->maintenance()->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
+
+		$this->assertTrue($result['success']);
+		$this->assertSame(3, $result['updated']);
+		$this->assertSame(5, $result['added']);
+		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-2'));
+		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-3'));
+		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-1'));
+		$this->assertSame([], $this->titles(meetingId: 'm-4'));
+		$this->assertSame([], $this->titles(meetingId: 'm-5'));
+		$this->assertSame(self::TEMPLATE, $this->store['meeting']['m-1']['standingAgenda']);
+		$this->assertSame(['series-standing-agenda-changed'], $this->audited);
+
+	}//end testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted()
+
+	/**
+	 * Saving the same standing agenda twice adds nothing the second time.
+	 *
+	 * @return void
+	 */
+	public function testSavingTheSameStandingAgendaTwiceAddsNothingTwice(): void {
+		$maintenance = $this->maintenance();
+		$maintenance->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
+		$again = $maintenance->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
+
+		$this->assertSame(0, $again['added']);
+		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-3'));
+
+	}//end testSavingTheSameStandingAgendaTwiceAddsNothingTwice()
+
+	/**
+	 * Only the template meeting of a series can change it.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheTemplateMeetingCanChangeTheStandingAgenda(): void {
+		$result = $this->maintenance()->changeStandingAgenda(meetingId: 'm-3', standingAgenda: self::TEMPLATE, actor: 'secretary');
+
+		$this->assertFalse($result['success']);
+		$this->assertSame(0, $result['added']);
+		$this->assertArrayNotHasKey('standingAgenda', $this->store['meeting']['m-3']);
+
+	}//end testOnlyTheTemplateMeetingCanChangeTheStandingAgenda()
+}//end class

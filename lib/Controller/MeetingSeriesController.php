@@ -74,7 +74,7 @@ class MeetingSeriesController extends Controller {
 	/**
 	 * Change the series pattern of a template meeting.
 	 *
-	 * Expects JSON body: { "pattern": { "frequency": "daily|weekly|monthly",
+	 * Expects JSON body: { "standingAgenda": "<agenda template uuid>" } to name the standing agenda, or { "pattern": { "frequency": "daily|weekly|monthly",
 	 * "interval": 1, "until": "YYYY-MM-DD", "exceptions": ["YYYY-MM-DD"] } }
 	 *
 	 * @param string $id UUID of the template meeting
@@ -91,6 +91,11 @@ class MeetingSeriesController extends Controller {
 		}
 
 		$pattern = $this->request->getParam('pattern', null);
+		$standing = trim((string)$this->request->getParam('standingAgenda', ''));
+		if ($standing !== '' && ($pattern === null || $pattern === [])) {
+			return $this->answer(result: $this->maintenance->changeStandingAgenda(meetingId: $id, standingAgenda: $standing, actor: $this->uid()));
+		}
+
 		if (is_array($pattern) === false || count($pattern) === 0) {
 			return new JSONResponse(['message' => "Missing required parameter 'pattern'."], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}

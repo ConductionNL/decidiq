@@ -103,3 +103,15 @@ The series template meeting MAY name a standing agenda (`standingAgenda`, an age
 - **WHEN** a meeting of the series gets them
 - **THEN** each copied item still has `isRecurring` set, as REQ-BLD-005 requires
 @e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testCopiedStandingItemsAreFlaggedRecurring (phpunit)
+
+#### Scenario: REQ-MSR-006-S4 — Meetings added later get the standing agenda too
+- **GIVEN** the series runs without an end date and the maintenance job adds the next meetings
+- **WHEN** a new meeting is added to the series
+- **THEN** it has the standing items
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testEveryMeetingStartsWithTheStandingItemsAndNotTheOneOffItem (phpunit); a pattern change generates through the same writer
+
+#### Scenario: REQ-MSR-006-S5 — A changed standing agenda reaches the meetings that have not started
+- **GIVEN** the secretary adds "HR update" to the standing agenda of the series
+- **WHEN** the change is saved
+- **THEN** every draft or scheduled meeting of the series gets "HR update" once, and opened, closed and adjourned meetings are unchanged
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted and ::testSavingTheSameStandingAgendaTwiceAddsNothingTwice (phpunit); the series tab that sends the change is not built yet

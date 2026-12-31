@@ -35,6 +35,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -104,6 +105,41 @@ class MeetingSeriesMaintenance {
 
 		return $counts + ['success' => true, 'series' => $series['name'], 'message' => $this->changedMessage(counts: $counts)];
 	}//end changePattern()
+
+	/**
+	 * Name the series' standing agenda: it is saved on the template, and every
+	 * meeting that has not started gets the items it lacks, once.
+	 *
+	 * @param string $meetingId      The template meeting.
+	 * @param string $standingAgenda The agenda template to use.
+	 * @param string $actor          The user making the change.
+	 *
+	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function changeStandingAgenda(string $meetingId, string $standingAgenda, string $actor): array {
+		$series = $this->templateSeriesOf(meetingId: $meetingId);
+		if ($series['failure'] !== null) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => $series['failure']];
+		}
+
+		$template = array_merge($series['template'], ['standingAgenda' => $standingAgenda]);
+		$run = ['meetingId' => $meetingId, 'objectService' => $this->objectService, 'template' => $template, 'series' => $series['name']];
+		$this->objectService->saveObject(
+			object: $template,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'), uuid: $meetingId)
+		);
+		$open = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '')['open'];
+		$counts = ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
+		$this->audit(what: ['series-standing-agenda-changed', $actor, $meetingId, $series['name']], counts: $counts);
+
+		return $counts + [
+			'success' => true,
+			'series' => $series['name'],
+			'message' => sprintf('Added %d item(s) to %d meeting(s) that had not started.', $counts['added'], $counts['updated']),
+		];
+	}//end changeStandingAgenda()
 
 	/**
 	 * Cancel a whole series: every instance that has not started, the template

@@ -132,6 +132,25 @@ final class MeetingSeriesControllerTest extends TestCase {
 	}//end testTheServiceResultBecomesTheResponse()
 
 	/**
+	 * A request that names a standing agenda and no pattern goes to the standing agenda change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testAStandingAgendaWithoutAPatternChangesTheStandingAgenda(): void {
+		$this->maintenance->expects($this->never())->method('changePattern');
+		$this->maintenance->expects($this->once())->method('changeStandingAgenda')
+			->with('m1', 'tpl-weekly', 'secretary')
+			->willReturn(['success' => true, 'series' => 's', 'updated' => 3, 'added' => 5, 'message' => 'ok']);
+
+		$response = $this->controller(uid: 'secretary', params: ['standingAgenda' => 'tpl-weekly'])->update(id: 'm1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(5, $response->getData()['added']);
+	}//end testAStandingAgendaWithoutAPatternChangesTheStandingAgenda()
+
+	/**
 	 * The grouped list needs a signed-in user and wraps the groups in `results`.
 	 *
 	 * @return void
