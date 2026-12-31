@@ -97,11 +97,6 @@
       <code><![CDATA[array<string,mixed>]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Service/AccessibilityOverrideLog.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[bool]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
