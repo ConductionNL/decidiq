@@ -174,13 +174,13 @@ final class AgendaItemLinks {
 
 		$webRoot = rtrim($this->urlGenerator->getWebroot(), '/');
 		if ($webRoot !== '') {
-			if ($path !== $webRoot && str_starts_with($path, $webRoot.'/') === false) {
+			if ($path === $webRoot || str_starts_with($path, $webRoot.'/') === true) {
+				$path = substr($path, strlen($webRoot));
+				if ($path === '') {
+					$path = '/';
+				}
+			} elseif ($this->isStoredForm(parts: $parts, resolved: $path) === false) {
 				throw new AgendaItemLinksRefusedException(message: self::MESSAGE_FOREIGN);
-			}
-
-			$path = substr($path, strlen($webRoot));
-			if ($path === '') {
-				$path = '/';
 			}
 		}
 
@@ -200,6 +200,25 @@ final class AgendaItemLinks {
 
 		return $path;
 	}//end pathOf()
+
+	/**
+	 * Whether an address is a stored link: a path already relative to the web
+	 * root, as kept on an item that is updated or copied. It has no scheme or
+	 * host and no dot segments, so it cannot climb out of the web root.
+	 *
+	 * @param array<string, mixed> $parts    The parsed address
+	 * @param string               $resolved The path with its dot segments resolved
+	 *
+	 * @return bool
+	 */
+	private function isStoredForm(array $parts, string $resolved): bool {
+		if (isset($parts['scheme']) === true || isset($parts['host']) === true) {
+			return false;
+		}
+
+		$raw = (string) ($parts['path'] ?? '');
+		return $raw === $resolved && str_contains($raw, '//') === false;
+	}//end isStoredForm()
 
 	/**
 	 * Whether a host (with its port when given) is one of the instance's own

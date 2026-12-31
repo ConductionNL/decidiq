@@ -124,6 +124,31 @@ final class AgendaItemLinksTest extends TestCase {
 	}//end testTheWebRootIsStrippedAndEnforced()
 
 	/**
+	 * Under a web root a stored link (already relative to it) is kept as it is,
+	 * so an item with links can be updated and copied.
+	 *
+	 * @return void
+	 */
+	public function testStoredLinksUnderAWebRootSurviveAnUpdateAndACopy(): void {
+		$links  = $this->links(webRoot: '/nextcloud');
+		$stored = $links->normalise(links: [['label' => 'Board', 'path' => 'https://cloud.example.org/nextcloud/apps/deck/board/1?x=1#c', 'newTab' => true]]);
+
+		self::assertSame('/apps/deck/board/1?x=1#c', $stored[0]['path']);
+		self::assertSame($stored, $links->normalise(links: $stored));
+		self::assertSame($stored, $links->normalise(links: $links->normalise(links: $stored)));
+	}//end testStoredLinksUnderAWebRootSurviveAnUpdateAndACopy()
+
+	/**
+	 * A stored-looking path cannot climb out of the web root.
+	 *
+	 * @return void
+	 */
+	public function testAStoredFormWithDotSegmentsIsRefused(): void {
+		$this->expectException(AgendaItemLinksRefusedException::class);
+		$this->links(webRoot: '/nextcloud')->normalise(links: [['path' => '/apps/../../other']]);
+	}//end testAStoredFormWithDotSegmentsIsRefused()
+
+	/**
 	 * A path that leaves two slashes after the web root is stripped would open
 	 * as a protocol-relative address on another site, so it is refused.
 	 *
