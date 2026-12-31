@@ -52,6 +52,23 @@ class PlannedAgendaReportRendererTest extends TestCase {
 	}//end testGroupsTracksUnderTheirTopicByPeriod()
 
 	/**
+	 * Ids that are whole numbers become integer array keys; grouping still works under strict types.
+	 *
+	 * @return void
+	 */
+	public function testNumericIdsGroupLikeAnyOtherId(): void {
+		$rows = [
+			['id' => '12', 'subject' => 'Track', 'parentItem' => '7', 'plannedPeriod' => '2027-Q1'],
+			['id' => '7', 'subject' => 'Topic', 'plannedPeriod' => '2026-Q3'],
+		];
+
+		$groups = (new PlannedAgendaReportRenderer())->group(rows: $rows);
+
+		self::assertSame(['Topic'], array_column($groups, 'heading'));
+		self::assertSame(['7', '12'], array_column($groups[0]['rows'], 'id'));
+	}//end testNumericIdsGroupLikeAnyOtherId()
+
+	/**
 	 * A track whose topic is outside the rows groups under the topic's known name; an unknown topic leaves it alone.
 	 *
 	 * @return void

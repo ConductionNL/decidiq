@@ -42,6 +42,8 @@ use OCP\IUserSession;
  * Send for signature and collect the signed copy.
  *
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class SigningController extends Controller {
 	use TranslatesText;

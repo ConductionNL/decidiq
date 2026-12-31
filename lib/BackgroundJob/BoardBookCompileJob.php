@@ -38,6 +38,8 @@ use Throwable;
  * for the status endpoint.
  *
  * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class BoardBookCompileJob extends QueuedJob {
 

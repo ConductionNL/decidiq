@@ -49,6 +49,8 @@ use Override;
  * Answers whether a subject's required routes have all concluded.
  *
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
+ *
+ * @psalm-api Reached through SubjectClearanceServiceInterface, so psalm sees no caller of its public methods.
  */
 final class SubjectClearanceService implements SubjectClearanceServiceInterface {
 	use PicksFirstSet;

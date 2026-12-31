@@ -38,6 +38,8 @@ use Throwable;
  * Stores, publishes and runs compiled approval routes in OpenRegister.
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+ *
+ * @psalm-api Reached through ApprovalFlowGateway, so psalm sees no caller of its public methods.
  */
 class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const FLOW_SERVICE    = 'OCA\\OpenRegister\\Service\\Flow\\FlowServiceInterface';
@@ -95,11 +97,9 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		}
 
 		$stored = $flows->save(data: $document);
-		$class  = $this->optionsClass(name: self::PUBLISH_OPTIONS);
-		$this->service(name: self::VERSION_SERVICE)->publish(
-			flow: $stored,
-			options: new $class(publishedBy: $this->userSession->getUser()?->getUID())
-		);
+		$class     = $this->optionsClass(name: self::PUBLISH_OPTIONS);
+		$publisher = $this->userSession->getUser()?->getUID();
+		$this->service(name: self::VERSION_SERVICE)->publish(flow: $stored, options: new $class(publishedBy: $publisher));
 
 		return (string)$stored->getUuid();
 	}//end publishedFlowFor()
@@ -131,12 +131,13 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 */
 	#[Override]
 	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $home=new ApprovalFlowSubject()): string {
-		$class = $this->optionsClass(name: self::QUEUE_OPTIONS);
+		$class   = $this->optionsClass(name: self::QUEUE_OPTIONS);
+		$starter = $this->userSession->getUser()?->getUID();
 		$options = new $class(
 			subject: ['uuid' => $subject, 'register' => $home->register, 'schema' => $home->schema],
 			trigger: 'manual',
 			context: ['source' => 'decidiq-approval-route'],
-			user: $this->userSession->getUser()?->getUID()
+			user: $starter
 		);
 
 		$run = $this->service(name: self::RUN_SERVICE)->queueRun(flowId: $flowId, options: $options);

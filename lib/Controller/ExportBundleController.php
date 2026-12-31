@@ -40,6 +40,8 @@ use Throwable;
  * Export selected or filtered motions and decisions with their attachments.
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-001-motions-export-as-one-pdf-with-their-attachments
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ExportBundleController extends Controller {
 	use TranslatesText;

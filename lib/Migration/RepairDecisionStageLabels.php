@@ -51,6 +51,8 @@ use Throwable;
  * Backfills derived labels onto stages stored with a NULL label. Idempotent.
  *
  * @spec openspec/specs/parafering-route-runtime/spec.md
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class RepairDecisionStageLabels implements IRepairStep {
 

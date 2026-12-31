@@ -46,6 +46,8 @@ use Throwable;
  * no route yet, and taking a decision off the agenda is never refused.
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionAgendaClearanceGuard implements IEventListener {
 

@@ -50,6 +50,8 @@ use Throwable;
  * through this provider.
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through IProvider, so psalm sees no caller of its public methods.
  */
 class DecidiqSearchProvider implements IProvider {
 

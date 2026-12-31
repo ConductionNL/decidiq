@@ -51,6 +51,7 @@ import {
 	withDecisionTypeVocabulary,
 } from '../integrations/decisionLink.js'
 import { themeNames, withThemeVocabulary } from '../utils/motionStages.js'
+import { decisionFormExcludedFields } from './decisionFormFields.js'
 import { settleFormDialogResult } from './formDialogResult.js'
 
 export default {
@@ -101,12 +102,15 @@ export default {
 		 * (#1394): the original wording and the before/after history. They
 		 * are not a choice for whoever edits the decision, and the edit form
 		 * keeps their stored values because it starts from a clone of the item.
+		 * The publication fields belong to the publish flow, and a member who
+		 * is not an administrator gets a 403 when the form sends them
+		 * (decidiq#3648).
 		 *
 		 * @spec openspec/specs/motion-amendment/spec.md
 		 * @return {string[]} Field keys the form leaves out.
 		 */
 		serverWrittenFields() {
-			return ['originalText', 'amendmentHistory']
+			return decisionFormExcludedFields()
 		},
 
 		/**

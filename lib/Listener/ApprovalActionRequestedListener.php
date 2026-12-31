@@ -40,6 +40,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/approval-route-events/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ApprovalActionRequestedListener implements IEventListener {
 

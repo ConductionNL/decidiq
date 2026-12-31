@@ -36,6 +36,7 @@ The system MUST allow users to configure their notification preferences for Deci
 - AND calendar events (if synced) MUST still have their own reminders
 
 #### Scenario: Configure notification timing for meeting reminders
+@e2e exclude the reminders are sent by the server at the chosen times; the options and defaults are proven by tests/vitest/userPreferences.spec.js (what a user can choose, as the scenarios name it; defaults) (vitest). The sending at both times is not covered by a test yet.
 
 - GIVEN a user who wants early reminders
 - WHEN they set meeting reminder timing to "48 hours before" and "1 hour before"
@@ -51,12 +52,14 @@ The system MUST allow users to configure display preferences for the Decidiq int
 **Feature tier**: MVP
 
 #### Scenario: Set default landing page
+@e2e exclude the navigation on open is the router's; the landing page options and the default are proven by tests/vitest/userPreferences.spec.js (what a user can choose, as the scenarios name it) (vitest). That opening the app navigates to the chosen page is not covered by a test yet.
 
 - GIVEN a secretary who primarily works with meetings
 - WHEN they set their default view to "Meetings"
 - THEN opening Decidiq MUST navigate directly to the meetings list instead of the dashboard
 
 #### Scenario: Configure date format preference
+@e2e exclude a formatting choice; proven by tests/vitest/userPreferences.spec.js (formatDate formats DD-MM-YYYY and follows the locale by default; what a user can choose, as the scenarios name it) (vitest)
 
 - GIVEN a user who prefers DD-MM-YYYY format
 - WHEN they set date format to "DD-MM-YYYY"

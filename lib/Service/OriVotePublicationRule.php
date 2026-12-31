@@ -43,6 +43,8 @@ use Override;
  * cannot resolve is withheld.
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
+ *
+ * @psalm-api Reached through OriVotePublicationRuleInterface, so psalm sees no caller of its public methods.
  */
 class OriVotePublicationRule implements OriVotePublicationRuleInterface {
 

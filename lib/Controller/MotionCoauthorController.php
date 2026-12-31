@@ -43,6 +43,8 @@ use RuntimeException;
  * Controller for motion co-authoring endpoints.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MotionCoauthorController extends Controller {
 	use TranslatesText;

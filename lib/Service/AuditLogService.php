@@ -65,6 +65,8 @@ use Throwable;
  * pretends a row was written.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.1
+ *
+ * @psalm-api Reached through AuditLogServiceInterface, so psalm sees no caller of its public methods.
  */
 class AuditLogService implements AuditLogServiceInterface {
 
