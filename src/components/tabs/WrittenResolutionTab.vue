@@ -53,6 +53,7 @@
 				}}
 			</p>
 			<p
+				v-if="votesLoaded"
 				class="decidiq-tab__progress"
 				data-testid="written-resolution-progress">
 				{{ t('decidiq', '{answered} of {total} answered', progress) }}
@@ -163,6 +164,8 @@ export default {
 			decision: null,
 			round: null,
 			votes: [],
+			// False until the round's answers are read, so the tally never shows "0 of N" first.
+			votesLoaded: false,
 			names: {},
 			bodyName: '',
 			bodies: [],
@@ -325,6 +328,7 @@ export default {
 					_limit: 20,
 				},
 			)
+			this.votesLoaded = false
 			this.round = latestWrittenRound(rounds)
 			if (!this.round) return
 			const [votes] = await Promise.all([
@@ -335,6 +339,7 @@ export default {
 				this.loadNames(),
 			])
 			this.votes = Array.isArray(votes) ? votes : []
+			this.votesLoaded = true
 		},
 
 		/**

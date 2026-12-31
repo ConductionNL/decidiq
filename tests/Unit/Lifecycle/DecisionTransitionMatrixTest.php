@@ -206,6 +206,11 @@ class DecisionTransitionMatrixTest extends TestCase {
 				continue;
 			}
 
+			// An edge a service performs on a close (not a person's action) names it in `_performedBy`.
+			if (($transition['_performedBy'] ?? '') === 'WrittenRoundCloser') {
+				continue;
+			}
+
 			$edge = ((string)($transition['from'] ?? '') . '→' . $to);
 			self::assertContains(
 				$edge,
