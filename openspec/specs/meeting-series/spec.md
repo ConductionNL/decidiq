@@ -90,7 +90,7 @@ The series template meeting MAY name a standing agenda (`standingAgenda`, an age
 - **GIVEN** agenda template "Weekly" lists Opening, Action list, Decisions by mail since last meeting, Any other business
 - **WHEN** the secretary creates a weekly series on Monday 11:00 for the body and picks "Weekly" as its standing agenda
 - **THEN** every generated meeting has those four items, in that order, as its first agenda items
-@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testEveryMeetingStartsWithTheStandingItemsAndNotTheOneOffItem (phpunit); the create form that picks the agenda is not built yet
+@e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testEveryMeetingStartsWithTheStandingItemsAndNotTheOneOffItem (phpunit); the create form that picks the agenda is proven by tests/e2e/meeting-create-recurrence.spec.ts (the New meeting dialog makes a weekly series with its standing agenda)
 
 #### Scenario: REQ-MSR-006-S2 — One-off items on the first meeting do not recur
 - **GIVEN** the first meeting of the series also has the one-off item "Budget 2027"

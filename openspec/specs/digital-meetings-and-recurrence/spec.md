@@ -183,6 +183,11 @@ A meeting organizer can configure a meeting to recur on a regular schedule.
 **THEN** no `UNTIL` or `COUNT` component is included in the RRULE
 **AND** the recurrence continues indefinitely (as per RFC 5545 when neither UNTIL nor COUNT is present)
 
+#### Scenario: The create form offers recurrence
+- **GIVEN** the secretary opens the New meeting dialog from the Meetings page
+- **WHEN** they open the Recurrence panel, choose weekly, and pick a standing agenda
+- **THEN** saving creates the first meeting and the series in one step, without a second visit to the meeting page
+
 ### REQ-RMS-002 — View all meetings in a series from the Meeting index
 
 A user can filter the Meeting index to show only the instances of a specific recurring series.
