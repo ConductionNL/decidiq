@@ -458,6 +458,11 @@ export default {
 		meetingId: { type: String, required: true },
 		/** Whether to show edit controls (chair/secretary) */
 		isChair: { type: Boolean, default: false },
+		/**
+		 * The meeting's governance body. Sent with the items the builder creates, so the
+		 * register lets the body's chair and secretary create them (REQ-BLD-008).
+		 */
+		governanceBody: { type: String, default: '' },
 		/** Meeting lifecycle (scheduled/opened/paused/etc.) */
 		lifecycle: { type: String, default: 'scheduled' },
 		/** Meeting type — `general_assembly` activates statutory ALV enforcement */
@@ -713,6 +718,7 @@ export default {
 					parentItem: parent.id,
 					orderNumber: maxOrder + 1,
 					meeting: this.meetingId,
+					...this.bodyFields(),
 					relations: { meeting: [{ id: this.meetingId }] },
 				})
 				this.$emit('item-updated', null)
@@ -855,6 +861,7 @@ export default {
 						isRecurring: true,
 						orderNumber: order,
 						meeting: this.meetingId,
+						...this.bodyFields(),
 						relations: { meeting: [{ id: this.meetingId }] },
 					})
 					order++
@@ -914,6 +921,16 @@ export default {
 		 * @param payload
 		 * @spec openspec/specs/agenda-management/spec.md
 		 */
+		/**
+		 * The body field for an item the builder creates; none when the meeting names no body.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		bodyFields() {
+			return this.governanceBody ? { governanceBody: this.governanceBody } : {}
+		},
+
 		async submitProposal(payload) {
 			this.submitError = ''
 			try {

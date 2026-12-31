@@ -68,6 +68,8 @@ class MembersAddAgendaItemsRegisterTest extends TestCase {
 	public function testTheObjectApiCannotBypassTheCutOff(): void {
 		$create = MergedRegisterSchema::forSlug(slug: 'agenda-item')['authorization']['create'];
 
-		self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: $create);
+		self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($create, 0, 3));
+		self::assertSame(expected: ['role' => ['$in' => ['chair', 'secretary']]], actual: $create[3]['match']['governanceBody']['$memberOf']['where']);
+		self::assertCount(expectedCount: 4, haystack: $create);
 	}//end testTheObjectApiCannotBypassTheCutOff()
 }//end class

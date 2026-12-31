@@ -126,6 +126,7 @@
 					<AgendaBuilder
 						:meetingId="id"
 						:isChair="true"
+						:governanceBody="meetingBodyId"
 						:lifecycle="meeting.lifecycle || 'opened'"
 						:meetingType="meeting.meetingType || ''"
 						:items="regularItems"
@@ -391,6 +392,18 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The id of the meeting's governance body, whether stored as an id or an expanded object.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		meetingBodyId() {
+			const body = this.meeting && this.meeting.governanceBody
+			if (body && typeof body === 'object') return body.id || body.uuid || ''
+			return body || ''
+		},
+
 		// Read directly from the shared store cache so the
 		// liveUpdatesPlugin's auto-refetch on `or-object-{uuid}` /
 		// `or-collection-...` events propagates to the rendered UI

@@ -2,7 +2,7 @@
 	"info": {
 		"name": "Decidiq members add agenda items",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"description": "REQ-BLD-008 (members-add-agenda-items): an active member adds an item to a scheduled meeting through POST /api/agendas/{meetingId}/items and withdraws it again; an outsider is refused; adding is refused once the meeting opened, through the route and through the object API. Seeds a body, a person, a membership and two meetings as the administrator."
+		"description": "REQ-BLD-008 (members-add-agenda-items): an active member adds an item to a scheduled meeting through POST /api/agendas/{meetingId}/items and withdraws it again; an outsider is refused; adding is refused once the meeting opened, through the route and through the object API, while the body's chair still creates an item that names the body through the object API. Seeds a body, a person, a membership, a chair participant and two meetings as the administrator."
 	},
 	"variable": [
 		{
@@ -32,6 +32,14 @@
 		{
 			"key": "outsiderPass",
 			"value": "Decidiq-Outsider!42x"
+		},
+		{
+			"key": "chairUser",
+			"value": "decidiq-newman-chair"
+		},
+		{
+			"key": "chairPass",
+			"value": "Decidiq-Chair!42x"
 		},
 		{
 			"key": "bodyId",
@@ -165,6 +173,65 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test('the outsider exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the chair account",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\": \"{{chairUser}}\", \"password\": \"{{chairPass}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the chair exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
 						]
 					}
 				}
@@ -344,6 +411,65 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test('membership created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Make the chair the body's chair",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"displayName\": \"Newman Chair\", \"role\": \"chair\", \"nextcloudUserId\": \"{{chairUser}}\", \"governanceBody\": \"{{bodyId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('participant created', () => pm.expect([200, 201]).to.include(pm.response.code));"
 						]
 					}
 				}
@@ -691,6 +817,124 @@
 				"body": {
 					"mode": "raw",
 					"raw": "{\"title\": \"Late item by the back door\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{openedMeetingId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "The body's chair still creates a sub-item through the object API",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{chairUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{chairPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Chair's sub-item\", \"itemType\": \"discussion\", \"orderNumber\": 2, \"meeting\": \"{{openedMeetingId}}\", \"governanceBody\": \"{{bodyId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 201', () => pm.response.to.have.status(201));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A member naming the body is still refused by the object API",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Member by the back door\", \"itemType\": \"discussion\", \"orderNumber\": 3, \"meeting\": \"{{openedMeetingId}}\", \"governanceBody\": \"{{bodyId}}\"}",
 					"options": {
 						"raw": {
 							"language": "json"

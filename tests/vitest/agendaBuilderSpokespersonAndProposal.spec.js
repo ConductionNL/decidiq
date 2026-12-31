@@ -163,4 +163,11 @@ describe('agenda-builder: spokesperson and proposals', () => {
 			'The meeting has started; ask the chair to add the item',
 		)
 	})
+
+	it('scenario: the items the builder creates name the body, so its chair may create them', () => {
+		const vm = builder()
+		expect(vm.bodyFields()).toEqual({})
+		vm.governanceBody = 'body-3'
+		expect(vm.bodyFields()).toEqual({ governanceBody: 'body-3' })
+	})
 })

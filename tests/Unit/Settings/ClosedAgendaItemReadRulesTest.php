@@ -131,7 +131,7 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 		foreach (['create', 'update', 'delete'] as $action) {
 			if ($slug === 'agenda-item' && $action === 'create') {
 				// Members add items through the guarded route only (members-add-agenda-items, REQ-BLD-008).
-				self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: $authorization[$action]);
+				self::assertSame(expected: ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat'], actual: array_slice($authorization[$action], 0, 3));
 				continue;
 			}
 
