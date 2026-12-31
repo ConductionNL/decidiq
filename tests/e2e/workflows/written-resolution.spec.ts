@@ -322,7 +322,7 @@ test('each member\'s notification carries their own portal link and no one else\
 		const notice = ((await resp.json()).ocs?.data ?? []).find(
 			(n: any) => n.app === 'decidiq' && String(n.link ?? '').includes(ids.decision),
 		)
-		const links = String(notice?.message ?? '').match(/\/apps\/portaliq\/written-answer\/[0-9a-f]{64}/g) ?? []
+		const links = String(notice?.message ?? '').match(/\/apps\/portaliq\/written-answer\/[^/\s]+\/[0-9a-f]{64}/g) ?? []
 		expect(links, `${account.uid} has exactly one portal link`).toHaveLength(1)
 		expect(String(notice?.link ?? '')).toContain('answer=1')
 		seen.push(links[0])

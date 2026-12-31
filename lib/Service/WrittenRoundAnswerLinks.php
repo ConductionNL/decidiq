@@ -47,9 +47,9 @@ class WrittenRoundAnswerLinks {
 	public const IN_APP_PATH = '/apps/decidiq/decisions/%s?answer=1';
 
 	/**
-	 * The portal answer page; the token says which answer is asked, the portal sign-in who answers.
+	 * The portal answer page of one round; the token says which answer is asked, the portal sign-in who answers.
 	 */
-	public const PORTAL_PATH = '/apps/portaliq/written-answer/%s';
+	public const PORTAL_PATH = '/apps/portaliq/written-answer/%s/%s';
 
 	/**
 	 * Separates these tokens from the voter and delegator tokens signed with the same secret.
@@ -153,16 +153,19 @@ class WrittenRoundAnswerLinks {
 	/**
 	 * The member a portal token was issued to, when it is valid for this round now.
 	 *
-	 * Null when the token has the wrong shape, matches no stored link, or the deadline
-	 * has passed. Whether the round is still open is the answer service's check.
+	 * Null when the token has the wrong shape, matches no stored link, or, for an
+	 * answer, the deadline has passed. Reading still works after the deadline, so a
+	 * member can see the result through the same link. Whether the round is still
+	 * open is the answer service's check.
 	 *
-	 * @param array<string, mixed> $round The round.
-	 * @param string               $token The token from the portal link.
+	 * @param array<string, mixed> $round     The round.
+	 * @param string               $token     The token from the portal link.
+	 * @param bool                 $answering True to answer (refused after the deadline), false to read.
 	 *
 	 * @return array<string, mixed>|null The electorate entry of the member, or null.
 	 */
-	public function memberForToken(array $round, string $token): ?array {
-		if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1 || $this->beforeDeadline(round: $round) === false) {
+	public function memberForToken(array $round, string $token, bool $answering=true): ?array {
+		if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1 || ($answering === true && $this->beforeDeadline(round: $round) === false)) {
 			return null;
 		}
 
@@ -192,7 +195,7 @@ class WrittenRoundAnswerLinks {
 			'membership' => $member['membership'],
 			'userId' => $member['userId'],
 			'inAppLink' => $this->urls->getAbsoluteURL(sprintf(self::IN_APP_PATH, rawurlencode((string)($round['decision'] ?? '')))),
-			'portalLink' => $this->urls->getAbsoluteURL(sprintf(self::PORTAL_PATH, $token)),
+			'portalLink' => $this->urls->getAbsoluteURL(sprintf(self::PORTAL_PATH, rawurlencode((string)$round['id']), $token)),
 		];
 	}//end linkOf()
 
