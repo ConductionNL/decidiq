@@ -887,6 +887,8 @@
 				],
 				"register": "decidiq",
 				"schema": "meeting",
+				"createModal": "MeetingCreateDialog",
+				"_createModalNote": "The Add button opens the New meeting dialog, which has the Recurrence panel (REQ-RMS-001): it saves the meeting and, when a frequency is chosen, makes the series from it in the same step. excludeFields below still shapes the edit form.",
 				"excludeFields": ["lifecycle", "isPublic"],
 				"_excludeNote": "isPublic stays out of the New dialog: the form seeds an untouched checkbox as false, which counts as an entered value and so overrides the meeting type's isPublic and the governance body's publishingPolicy (MeetingDefaultsListener, p3-citizen-participation 'Governance body sets default publication policy'). A new meeting takes those defaults; staff change the public flag on the meeting's own page.",
 				"cardFields": ["scheduledDate", "governanceBody", "location", "lifecycle"],
