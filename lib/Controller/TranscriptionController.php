@@ -52,6 +52,8 @@ use OCP\IRequest;
  * CLOSED for non-admins when the meeting cannot be resolved.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class TranscriptionController extends Controller {
 	use TranslatesText;
@@ -190,7 +192,7 @@ class TranscriptionController extends Controller {
 		}
 
 		try {
-			$this->transcriptionService->submit(transcriptId: $transcriptId);
+			$submitted = $this->transcriptionService->submit(transcriptId: $transcriptId);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (DomainException $e) {
@@ -203,7 +205,7 @@ class TranscriptionController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], $status);
 		}
 
-		$this->queue->enqueue(transcriptId: $transcriptId);
+		$this->queue->enqueue(transcriptId: (string)($submitted['id'] ?? $transcriptId));
 
 		return new JSONResponse(['status' => 'queued']);
 	}//end transcribe()

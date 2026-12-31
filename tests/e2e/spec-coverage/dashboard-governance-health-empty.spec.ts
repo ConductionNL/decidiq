@@ -14,6 +14,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
+import { showDashboardCard } from '../workflows/show-dashboard-card.ts'
 
 const OBJECTS = `${BASE}/index.php/apps/openregister/api/objects/decidiq`
 
@@ -47,6 +48,8 @@ async function dashboardWidget(page: Page, testId: string): Promise<Locator> {
 	await expect(
 		page.getByRole('heading', { name: 'Dashboard', exact: true }).first(),
 	).toBeVisible({ timeout: 30_000 })
+	// The default layout keeps this card hidden (board DcDashboard); show it.
+	await showDashboardCard(page, testId)
 	const widget = page.getByTestId(testId)
 	await page.mouse.move(800, 500)
 	await expect(async () => {

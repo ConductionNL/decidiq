@@ -44,6 +44,8 @@ use Psr\Container\ContainerInterface;
  * export never holds a document its requester could not open.
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-002-a-selection-or-a-filtered-set-exports-as-a-zip-of-its-documents
+ *
+ * @psalm-api Reached through ExportBundleServiceInterface, so psalm sees no caller of its public methods.
  */
 class ExportBundleService implements ExportBundleServiceInterface {
 	/**

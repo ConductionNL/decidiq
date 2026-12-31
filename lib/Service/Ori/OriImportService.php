@@ -51,6 +51,8 @@ use Override;
  * @SuppressWarnings(PHPMD.TooManyMethods)
  *
  * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+ *
+ * @psalm-api Reached through OriImportServiceInterface, so psalm sees no caller of its public methods.
  */
 class OriImportService implements OriImportServiceInterface {
 

@@ -44,6 +44,8 @@ use RuntimeException;
  * Thin controller for motion lifecycle and co-signature API endpoints.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.2
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MotionController extends Controller {
 	use HttpStatuses;

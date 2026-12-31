@@ -19,11 +19,13 @@ The app SHALL NOT ship a schema, page, menu entry or component named after one o
 - **THEN** it is an agenda item, and no council-specific schema is involved
 
 #### Scenario: The kind is named in the agenda
+@e2e exclude the column shows a name the screen only looks up; proven by tests/vitest/agendaKindDisplay.spec.js (agendaKindDisplay shows the configured type's name, held as id or as slug) (vitest)
 
 - **WHEN** an agenda item carries a configured type
 - **THEN** the agenda's Type column shows that type's name
 
 #### Scenario: An instance with no configured kinds still reads
+@e2e exclude the column shows a value the screen only looks up; proven by tests/vitest/agendaKindDisplay.spec.js (agendaKindDisplay falls back to the coarse itemType with no type or no configured kinds) (vitest)
 
 - **WHEN** an agenda item carries no type
 - **THEN** the Type column falls back to the coarse `itemType` and nothing errors

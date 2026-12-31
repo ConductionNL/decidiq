@@ -48,6 +48,8 @@ use RuntimeException;
  * status can never re-open a closed window.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through ParticipationLifecycleServiceInterface, so psalm sees no caller of its public methods.
  */
 class ParticipationLifecycleService implements ParticipationLifecycleServiceInterface {
 	use TranslatesText;

@@ -323,6 +323,22 @@ class TranscriptionControllerTest extends TestCase {
 	}//end testTranscribeEnqueuesAndReturnsQueued()
 
 	/**
+	 * The job is queued for the id of the transcript that was submitted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	public function testTranscribeEnqueuesTheSubmittedTranscriptId(): void {
+		$this->transcriptionService->method('submit')->willReturn(['id' => 'transcript-9', 'status' => 'submitted']);
+		$this->queue->expects($this->once())->method('enqueue')->with(transcriptId: 'transcript-9');
+
+		$response = $this->controller->transcribe(transcriptId: 'transcript-1');
+
+		self::assertSame('queued', $response->getData()['status']);
+	}//end testTranscribeEnqueuesTheSubmittedTranscriptId()
+
+	/**
 	 * A missing consent precondition surfaces as 422 and NOTHING is enqueued —
 	 * a queued job would transcribe the recording anyway.
 	 *

@@ -34,6 +34,8 @@ use OCP\IAppConfig;
  * groups are never allowed. Only reads.
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
+ *
+ * @psalm-api Built by OnboardingProvisioningService, which the container builds and psalm cannot see.
  */
 final class MemberGroupPolicy {
 

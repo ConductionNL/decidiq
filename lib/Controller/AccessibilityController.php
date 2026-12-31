@@ -47,6 +47,8 @@ use Throwable;
  * reports stays on the OpenRegister object API.
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class AccessibilityController extends Controller {
 	use TranslatesText;

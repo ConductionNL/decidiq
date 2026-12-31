@@ -36,6 +36,8 @@ use Override;
  * Registered via appinfo/info.xml <activity><filters>.
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through IFilter, so psalm sees no caller of its public methods.
  */
 class GovernanceFilter implements IFilter {
 	/**

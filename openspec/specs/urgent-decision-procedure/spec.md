@@ -23,6 +23,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Unauthorised actor is rejected
 
+@e2e exclude a refusal of the declaration route with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnotherUserIsRefusedAndNothingChanges: 403 and nothing saved; testABodyWithoutAPolicyFailsClosed: 422, the urgent procedure is not configured for this body) (phpunit)
 
 - GIVEN a Decision for a body whose `urgencyPolicy.allowedTriggerRoles` is `["chair"]`
 - WHEN an authenticated user who is not the resolved chair attempts the urgency declaration
@@ -39,6 +40,7 @@ The system SHALL allow an authorised actor to declare a `Decision` urgent by set
 
 #### Scenario: Declaration without justification is rejected
 
+@e2e exclude a validation refusal with no screen; proven by tests/Unit/Service/UrgencyDeclarationServiceTest.php (testAnEmptyReasonIsRefused: 422, urgencyReason is required) (phpunit)
 
 - GIVEN an authorised chair on an eligible decision
 - WHEN they submit the urgency declaration with an empty `urgencyReason`
@@ -78,6 +80,7 @@ The system SHALL support an expedited written round for an urgent decision by re
 
 #### Scenario: Deadline outside the configured bounds is rejected
 
+@e2e exclude a refusal of the expedited round route with no screen; proven by tests/Unit/Service/ExpeditedRoundServiceTest.php (testHoursOutsideTheBoundsAreRefused: 422 naming the bounds 4 and 72, no round saved for a 1-hour deadline) (phpunit)
 
 - GIVEN a body whose `urgencyPolicy.responseDeadlineHours` is `{min: 4, max: 72}`
 - WHEN the chair attempts to open an expedited round with a 1-hour deadline
@@ -116,11 +119,17 @@ An urgent decision SHALL be provisionally effective from the moment its decisive
 
 #### Scenario: Raad ratifies the spoedbesluit
 
+@e2e exclude a property of the declared register, not of a page; proven by tests/Unit/Settings/UrgencyRegisterFragmentTest.php (testAwaitingRatificationIsUrgentWithAnOpenRatifyingStage: awaitingRatification ends once every ratifying stage is decided or skipped) and tests/Unit/Service/DecisionRouteScenariosTest.php (testRouteCompleteWhenAllStagesAreResolved) (phpunit)
+
+
 - GIVEN an urgent decision whose ratifying stage (Gemeenteraad) is `active` on the agenda of a regular raadsvergadering
 - WHEN the raad decides the stage with `outcome=adopted`
 - THEN the stage is `decided`, `routeComplete` becomes true, and the decision no longer presents as awaiting ratification
 
 #### Scenario: Ratification refused and decision reversed
+
+@e2e exclude the reversal is derived in the browser, not on a page of its own; proven by tests/vitest/decisionRouteTabGolden.spec.js ("deriveEffectiveStatus", the "repealed wins" case: a decision that another decision repeals reads as repealed). Gap: no test reads both audit trails for the `repeals` relation.
+
 
 - GIVEN an urgent decision whose ratifying stage is decided with `outcome=rejected`
 - WHEN the ratifying body records the reversal decision with a `repeals` relation to the urgent decision

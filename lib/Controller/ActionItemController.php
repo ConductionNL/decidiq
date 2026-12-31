@@ -38,6 +38,8 @@ use OCP\IUserSession;
  * Create / update / delete action items as CalDAV VTODOs.
  *
  * @spec openspec/specs/action-item-board-via-deck-leaf/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ActionItemController extends Controller {
 	use TranslatesText;

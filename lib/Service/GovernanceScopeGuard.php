@@ -65,6 +65,8 @@ use Throwable;
  * Why it fails:
  * - a principal names a fixed group, and OpenRegister cannot template a group name with the object's own
  *   body id (see the deviation note above).
+ *
+ * @psalm-api Reached through GovernanceScopeGuardInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 

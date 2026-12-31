@@ -47,6 +47,8 @@ use Throwable;
  * Route a closed dossier to OpenRegister and reflect the outcome.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class DossierDispositionController extends Controller {
 	use TranslatesText;

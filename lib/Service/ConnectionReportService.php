@@ -42,6 +42,8 @@ use Throwable;
  * Sends connection reports and refresh requests to integriq.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
+ *
+ * @psalm-api Reached through ConnectionReportServiceInterface, so psalm sees no caller of its public methods.
  */
 class ConnectionReportService implements ConnectionReportServiceInterface {
 
