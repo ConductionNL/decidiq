@@ -140,16 +140,29 @@ class SeriesTimezoneRepair implements SeriesTimezoneRepairInterface {
 			return false;
 		}
 
-		$start = $plan->start;
-		$local = $current->setTime((int)$start->format('G'), (int)$start->format('i'), (int)$start->format('s'));
 		$this->store->patch(
 			schema: 'meeting',
-			data: ['scheduledDate' => $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'), 'timezone' => $plan->timezone],
+			data: ['scheduledDate' => $this->utcAtPlanStart(day: $current, plan: $plan), 'timezone' => $plan->timezone],
 			uuid: (string)($meeting['id'] ?? '')
 		);
 
 		return true;
 	}//end moveIfAhead()
+
+	/**
+	 * A day at the plan's local start time, as a UTC timestamp.
+	 *
+	 * @param DateTimeImmutable $day  The day, in the series timezone.
+	 * @param SeriesRepairPlan  $plan The series' repair plan.
+	 *
+	 * @return string The UTC timestamp.
+	 */
+	private function utcAtPlanStart(DateTimeImmutable $day, SeriesRepairPlan $plan): string {
+		$start = $plan->start;
+		$local = $day->setTime((int)$start->format('G'), (int)$start->format('i'), (int)$start->format('s'));
+
+		return $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+	}//end utcAtPlanStart()
 
 	/**
 	 * The template meeting of a series: the one carrying its pattern.
