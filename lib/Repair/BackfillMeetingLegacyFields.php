@@ -32,6 +32,8 @@ use Override;
  * names every meeting whose legacy type matched no type of its body.
  *
  * @spec openspec/changes/archive/2026-12-26-meeting-legacy-fields-backfill/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-013-meetings-made-before-the-configurable-types-keep-their-kind-and-attendance
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class BackfillMeetingLegacyFields implements IRepairStep {
 

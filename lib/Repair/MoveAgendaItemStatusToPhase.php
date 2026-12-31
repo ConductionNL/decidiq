@@ -47,6 +47,8 @@ use Throwable;
  * Copies an agenda item's phase from the undeclared `status` to `phase`, once.
  *
  * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md#requirement-req-liv-010-the-agenda-item-declares-its-phase
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MoveAgendaItemStatusToPhase implements IRepairStep {
 

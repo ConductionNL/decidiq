@@ -52,6 +52,8 @@ use Override;
  *
  * @spec exclude Data migration for the Dutch-to-English vocabulary change;
  *  no canonical spec covers it and it carries no business rule of its own.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class RenameDutchDecidiqValues implements IRepairStep {
 

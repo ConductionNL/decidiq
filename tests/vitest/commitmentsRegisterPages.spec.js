@@ -99,7 +99,7 @@ describe('commitments pages', () => {
 })
 
 /**
- * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-007-dashboard-kpi-for-overdue-open-commitments
+ * @spec openspec/specs/toezeggingen-register/spec.md#requirement-req-007-dashboard-kpi-for-overdue-open-commitments
  */
 describe('commitments over deadline tile', () => {
 	const lens = indexPage.config.quickFilters.find(

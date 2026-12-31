@@ -15,6 +15,9 @@ The system SHALL manage `PublicConsultation` objects through the lifecycle `draf
 
 #### Scenario: Staff opens a consultation
 
+@e2e exclude a lifecycle step with no screen of its own; proven by tests/Unit/Service/ParticipationLifecycleServiceTest.php (testConsultationDraftToOpen: draft moves to open; testConsultationOpenWithPastDeadlineRejected: a past deadline is refused; testConsultationIllegalTransitionRejected) (phpunit); the staff authority is proven by tests/Unit/Service/ParticipationStaffGuardTest.php
+
+
 - **GIVEN** a staff member with governance-body authority and a consultation in `status: "draft"` with a future `submissionDeadline`
 - **WHEN** they transition the consultation to `open`
 - **THEN** the consultation accepts reaction submissions and appears in the citizen-facing participation view for that governance body
@@ -73,6 +76,8 @@ The system SHALL accept `ConsultationReaction` submissions on open consultations
 
 #### Scenario: Submission rejected after deadline
 
+@e2e exclude a refusal of the intake route with no screen of its own; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testFeedbackAfterTheDeadlineIsRefusedAndNothingIsCreated: the window-closed message and no object saved) (phpunit)
+
 - **GIVEN** a consultation whose `submissionDeadline` has passed or whose status is not `open`
 - **WHEN** any reaction submission is attempted
 - **THEN** the submission is rejected with a static deadline-closed message and no object is created
@@ -116,6 +121,9 @@ The system SHALL manage `ParticipatoryBudget` rounds through the existing lifecy
 
 #### Scenario: Staff opens the submission phase
 
+@e2e exclude a lifecycle step with no screen of its own; proven in part by tests/Unit/Service/ParticipationLifecycleServiceTest.php (testBudgetTransitionAndVoteWindow: a budget round moves through its phases) (phpunit); the round appearing in the citizens' list is drawn by the portal and no test renders it
+
+
 - **GIVEN** a budget round in `status: "draft"` with deadlines configured
 - **WHEN** staff transition it to `submission`
 - **THEN** authenticated citizens can submit proposals and the round appears in the participation view
@@ -135,11 +143,16 @@ Authenticated citizens SHALL submit `BudgetProposal` objects to a round during i
 
 #### Scenario: Citizen submits a valid proposal
 
+@e2e exclude a server-side write; proven by tests/Unit/Service/BudgetVotingServiceTest.php (testSubmitValidProposal: a proposal within the round's total amount is created; testSubmittedProposalNamesItsRound) and tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAProposalOfExactlyTheTotalIsAccepted) (phpunit)
+
+
 - **GIVEN** an authenticated citizen and a round in `submission` phase
 - **WHEN** they submit a proposal with a `requestedAmount` within `totalAmount`
 - **THEN** a `BudgetProposal` is created with `status: "submitted"` and their NC UID as `submitter`
 
 #### Scenario: Oversized proposal rejected
+
+@e2e exclude a validation refusal with no screen of its own; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAnOversizedProposalNamesRequestedAmountAndCreatesNothing: the error names requestedAmount and nothing is saved; testAProposalOfExactlyTheTotalIsAccepted for the edge) (phpunit)
 
 - **WHEN** a proposal is submitted with `requestedAmount` exceeding the round's `totalAmount`
 - **THEN** the submission is rejected with a validation error on the `requestedAmount` field and no object is created
@@ -157,6 +170,9 @@ Authenticated citizens SHALL submit `BudgetProposal` objects to a round during i
 Authenticated citizens SHALL cast one advisory vote (voor/tegen) per `validated` proposal during the round's `voting` phase, recorded as a `CitizenVote` object. Duplicate votes by the same `voterId` on the same proposal SHALL be rejected. Tallies SHALL be written to `BudgetProposal.votesFor`/`votesAgainst` through the voting-system tally machinery's atomic update path (see the voting-system delta in this change). Voting SHALL close at `votingDeadline`. Individual voter identities SHALL never appear in any published output.
 
 #### Scenario: Citizen votes on a proposal
+
+@e2e exclude a server-side write; proven in part by tests/Unit/Service/ParticipationAdvisoryVoteWindowTest.php (testVoteAcceptedWhileTheRoundIsOpen: a vote is accepted while the round is open; testVoteRefusedAfterTheVotingDeadline) (phpunit); the cast timestamp and the tally update are not asserted there
+
 
 - **GIVEN** an authenticated citizen and a round in `voting` phase with a validated proposal
 - **WHEN** they cast a `voor` vote
@@ -181,17 +197,25 @@ When staff transition a consultation to `results-published`, or set `resultsPubl
 
 #### Scenario: Consultation results published
 
+@e2e exclude a lifecycle step with no screen of its own; proven in part by tests/Unit/Service/ParticipationLifecycleServiceTest.php (testClosedToResultsPublished: a closed consultation moves to results-published) (phpunit); the result summary object and the target catalog are proven by tests/Unit/Service/ParticipationPublicationServiceTest.php (testPublishConsultationDegradesWithoutOpenCatalogi) in part
+
+
 - **GIVEN** a `closed` consultation with approved reactions and a configured target catalog
 - **WHEN** staff transition it to `results-published`
 - **THEN** a result summary object exists with `publicatiedatum` set in the past (making it public-group readable) and a publication referencing it exists in the configured OpenCatalogi catalog
 
 #### Scenario: Budget results published with allocation
 
+@e2e exclude proven in part by tests/Unit/Service/BudgetVotingServiceTest.php (testGreedyAllocation: proposals are ranked and funded within the total) (phpunit); the publication step and the resultsPublished flag are not asserted there
+
+
 - **GIVEN** a `closed` budget round with tallied proposals and `resultsPublished` set to true
 - **WHEN** the publication step runs
 - **THEN** the summary ranks proposals by `votesFor` and marks proposals as funded greedily within `totalAmount`, and the summary carries `publicatiedatum`
 
 #### Scenario: OpenCatalogi absent degrades gracefully
+
+@e2e exclude a server-side publication step with no screen of its own; proven by tests/Unit/Service/ParticipationPublicationServiceTest.php (testPublishConsultationDegradesWithoutOpenCatalogi: the publication date is set in the past, the catalog step is skipped and a warning is returned) (phpunit)
 
 - **GIVEN** OpenCatalogi is not installed
 - **WHEN** staff publish results
@@ -281,6 +305,9 @@ A motion SHALL carry `citizenVotingStatus` (not open, open, closed). The secreta
 - THEN the motion's advisory vote is open
 
 #### Scenario: A motion that residents cannot read
+
+@e2e exclude a refusal of the advisory vote open step with no screen of its own; proven by tests/Unit/Service/CitizenAdviceServiceTest.php (testOpenIsRefusedWithAReason: the motion must be published before residents can give their advice, and nothing is written) (phpunit)
+
 - GIVEN a motion that is not published
 - WHEN the griffier tries to open an advisory vote
 - THEN she is told the motion must be published first

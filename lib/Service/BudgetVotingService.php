@@ -46,6 +46,8 @@ use RuntimeException;
  * tallies.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through BudgetVotingServiceInterface, so psalm sees no caller of its public methods.
  */
 class BudgetVotingService implements BudgetVotingServiceInterface {
 	use TranslatesText;

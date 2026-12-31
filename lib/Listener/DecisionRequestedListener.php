@@ -51,6 +51,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/decidesk-decision-events/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionRequestedListener implements IEventListener {
 

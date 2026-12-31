@@ -35,6 +35,8 @@ use Override;
  * Translates a process template into a guard policy override.
  *
  * @spec openspec/specs/process-configuration/spec.md
+ *
+ * @psalm-api Reached through ProcessTemplatePolicyResolverInterface, so psalm sees no caller of its public methods.
  */
 class ProcessTemplatePolicyResolver implements ProcessTemplatePolicyResolverInterface {
 	/**

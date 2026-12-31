@@ -655,6 +655,8 @@ guard requirement below for the enforcement point.
 
 #### Scenario: An external (not-yet-registered) candidate is materialized by name
 
+@e2e exclude a post-enactment effect with no screen of its own; proven by tests/Unit/Service/AppointmentMembershipsTest.php (testEveryCandidateGetsAMembershipPairedWithAPositionAndTheIdsGoBackOnTheDecision: the candidate carrying only externalName gets a membership with that label and no person) (phpunit)
+
 - GIVEN a `decisionType = appointment` decision with one candidate carrying
   only `externalName` (no `person`)
 - WHEN the decision is enacted with `outcome = adopted`
@@ -662,6 +664,8 @@ guard requirement below for the enforcement point.
   `externalName` and no `person` reference
 
 #### Scenario: Multiple candidates for multiple posts pair by index
+
+@e2e exclude a post-enactment effect with no screen of its own; proven by tests/Unit/Service/AppointmentMembershipsTest.php (testEveryCandidateGetsAMembershipPairedWithAPositionAndTheIdsGoBackOnTheDecision: two candidates and two posts give two memberships, each paired with the post at its index) (phpunit)
 
 - GIVEN a `decisionType = appointment` decision with 2 candidates and
   `targetPosts` containing 2 Post references
@@ -678,6 +682,8 @@ guard requirement below for the enforcement point.
 - THEN no `Membership` is created and `appointedMemberships` stays empty
 
 #### Scenario: Materialization does not run twice
+
+@e2e exclude a post-enactment effect with no screen of its own; proven by tests/Unit/Service/AppointmentMembershipsTest.php (testADecisionWithMembershipsAlreadyIsNotMaterialisedTwice: a decision already holding appointedMemberships writes nothing) (phpunit)
 
 - GIVEN a `decisionType = appointment` decision that has already been enacted
   and has a non-empty `appointedMemberships`

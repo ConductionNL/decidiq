@@ -37,6 +37,8 @@ use Override;
  * The open-a-voting-round request.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Reached through VotingOpenRequestHandlerInterface, so psalm sees no caller of its public methods.
  */
 class VotingOpenRequestHandler implements VotingOpenRequestHandlerInterface {
 

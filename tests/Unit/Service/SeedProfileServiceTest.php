@@ -35,6 +35,43 @@ class SeedProfileServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The offered sets include the association set, and it carries bodies, meetings and decisions.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/seed-profiles/spec.md#scenario-the-seeds-still-ship
+	 */
+	public function testTheAssociationSetIsOfferedAndFillsTheAppWithBodiesMeetingsAndDecisions(): void {
+		$this->demoData->method('isAvailable')->willReturn(false);
+
+		$offered = array_column($this->service->listProfiles(), null, 'id');
+
+		// A fresh installation is offered a set for each kind of organisation.
+		$this->assertArrayHasKey('municipality', $offered);
+		$this->assertArrayHasKey('association', $offered);
+		$this->assertArrayHasKey('corporate', $offered);
+		$this->assertArrayHasKey('works-council', $offered);
+
+		// Loading the association set imports what its descriptor carries.
+		$descriptor = json_decode(
+			(string) file_get_contents(__DIR__ . '/../../../lib/Settings/profiles/association.json'),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		);
+		$objects = $descriptor['x-openregister']['seedData']['objects'];
+		foreach (['governance-body', 'meeting', 'decision'] as $schema) {
+			$this->assertNotEmpty($objects[$schema] ?? [], 'the association set has no ' . $schema . ' objects');
+		}
+
+		$this->assertGreaterThan(
+			minimum: count($objects['governance-body']),
+			actual: $offered['association']['objectCount'],
+			message: 'the offer counts every seed object, not only the bodies'
+		);
+	}
+
 	public function testEveryShippedSetIsOffered(): void {
 		$this->demoData->method('isAvailable')->willReturn(false);
 
@@ -266,7 +303,10 @@ class SeedProfileServiceTest extends TestCase {
 		//     and is what it does today.
 		// Either way, whatever the script names must exist in the controller.
 		$script     = (string)file_get_contents(dirname(__DIR__, 3) . '/tests/e2e/ci-seed.sh');
-		$controller = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupController.php');
+		// The controller names its config key through SetupStatusReport::PROFILE_KEY,
+		// so the key is read from the controller together with that report.
+		$controller = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupController.php')
+			. (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupStatusReport.php');
 
 		$this->assertMatchesRegularExpression(
 			'#api/setup/(action/|config)#',

@@ -48,6 +48,8 @@ use OCP\IUserSession;
  * @NoAdminRequired absence (which is silently bypassed in some test setups).
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-4.4
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class AuditLogController extends Controller {
 	use TranslatesText;

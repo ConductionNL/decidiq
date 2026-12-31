@@ -42,6 +42,8 @@ use OCP\IUserSession;
  * Thin controller for the roll call entered by name.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-002-the-chair-or-secretary-records-each-members-choice
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class NamedVotesController extends Controller {
 	/**

@@ -17,12 +17,16 @@ The system SHALL define a `TermijnagendaItem` schema in the decidesk register vi
 - THEN a TermijnagendaItem object is created in the decidesk register linked to the governance body
 - AND the object validates against the schema (missing onderwerp, governanceBody, plannedPeriod, or expectedType is rejected by OpenRegister)
 
+@e2e exclude schema declaration enforced by OpenRegister, no screen of its own; the required fields and the optional Person reference are proven by tests/Unit/Settings/PlannedAgendaItemRegisterShapeTest.php (testAnItemWithoutTheFourCoreFieldsIsRefused, testTheExpectedTypeAndOwnerTypeAreRequiredFreeText) (phpunit). The spec's closed lists for expectedType and ownerType no longer hold: the register stopped constraining them, and a portefeuillehouder owner is checked by the UI, not by the schema.
+
 #### Scenario: Portefeuillehouder owner requires a person reference
 
 
 - GIVEN a new termijnagenda item with ownerType `portefeuillehouder`
 - WHEN it is saved without an `owner` Person reference
 - THEN OpenRegister rejects the object per the schema's conditional requirement
+
+@e2e exclude schema declaration enforced by OpenRegister, no screen of its own; the required fields and the optional Person reference are proven by tests/Unit/Settings/PlannedAgendaItemRegisterShapeTest.php (testTheOwnerIsAnOptionalPersonReferenceAndEveryPropertyHasATitle) (phpunit). The spec's closed lists for expectedType and ownerType no longer hold: the register stopped constraining them, and a portefeuillehouder owner is checked by the UI, not by the schema.
 
 #### Scenario: Register fragment is additive
 
@@ -37,6 +41,7 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 
 #### Scenario: Month and quarter items sort chronologically together
 
+
 - GIVEN items planned in `2026-11`, `2026-Q4`, and `2027-Q1`
 - WHEN the board or list orders by period
 - THEN they appear in chronological order with `2026-11` inside/before the end of `2026-Q4` and `2027-Q1` last, per the documented sort-key convention
@@ -47,8 +52,10 @@ The `plannedPeriod` property SHALL be a single string validated by the schema pa
 - GIVEN a termijnagenda item being saved with plannedPeriod `november 2026`
 - WHEN OpenRegister validates the object
 - THEN the save is rejected by the schema pattern
+@e2e exclude schema declaration enforced by OpenRegister, no screen of its own; the declared pattern is proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAFreeFormPeriodDoesNotMatchThePattern, seen failing with the pattern loosened) (phpunit)
 
 #### Scenario: Overdue definition
+
 
 - GIVEN today is 2027-01-15 and an item planned `2026-Q4` in lifecycle `gepland` with no realisation link
 - WHEN overdue status is evaluated
@@ -65,6 +72,7 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 - GIVEN a TermijnagendaItem in lifecycle `gepland`
 - WHEN the griffier reschedules it (per REQ-LTA-004) and later marks it `gerealiseerd` with a link to the actual agenda item
 - THEN both transitions are accepted per the declared transition map and the object ends terminal
+@e2e exclude lifecycle declared as data and enforced by OpenRegister; the declared transitions are proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testAShiftedItemCanLaterBeRealisedAndEndsTerminal, seen failing with postponed to realised removed) (phpunit)
 
 #### Scenario: Dropping an item requires a reason
 
@@ -80,6 +88,7 @@ The `TermijnagendaItem` schema SHALL declare its status workflow exclusively via
 - GIVEN a TermijnagendaItem in lifecycle `gerealiseerd`
 - WHEN any user attempts to set the lifecycle back to `gepland`
 - THEN OpenRegister rejects the transition per the declared transition map (no app-side guard code involved)
+@e2e exclude lifecycle declared as data and enforced by OpenRegister; the map having no way out of a terminal state is proven by tests/Unit/Settings/PlannedAgendaLifecycleRegisterTest.php (testNoTransitionLeavesARealisedOrLapsedItem, seen failing with a realised to planned transition added) (phpunit)
 
 ### Requirement: REQ-LTA-004 Every reschedule records a mandatory reason and preserves full shift history
 
@@ -87,12 +96,14 @@ Rescheduling a TermijnagendaItem SHALL (a) set the lifecycle to `verschoven`, (b
 
 #### Scenario: Reschedule appends to history
 
+
 - GIVEN an item planned `2026-Q4` in lifecycle `gepland` with an empty shift history
 - WHEN the griffier reschedules it to `2027-Q1` with reason "Wacht op uitkomst regionale samenwerking"
 - THEN the item is in lifecycle `verschoven` with plannedPeriod `2027-Q1`
 - AND `verschuifHistorie` contains one entry with from `2026-Q4`, to `2027-Q1`, that reason, the acting user, and a timestamp
 
 #### Scenario: Second shift preserves the first
+
 
 - GIVEN the item from the previous scenario
 - WHEN it is rescheduled again to `2027-Q2` with a reason
