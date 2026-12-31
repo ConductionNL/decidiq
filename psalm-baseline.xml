@@ -39,9 +39,4 @@
       <code><![CDATA[$groups]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/AccessibilityOverrideLog.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[bool]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
 </files>
