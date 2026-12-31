@@ -166,7 +166,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * Parse the template start datetime.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
-	 * @param string|null $timezone IANA timezone to read the start in, or null for its own offset
+	 * @param string $timezone IANA timezone to read the start in, or empty for its own offset
 	 *
 	 * @throws InvalidArgumentException When the start date or the timezone is unparsable
 	 *
