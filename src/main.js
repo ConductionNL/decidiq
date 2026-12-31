@@ -43,6 +43,7 @@ import {
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
+import { readRequestHeaders } from './utils/requestHeaders.js'
 import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
@@ -228,10 +229,7 @@ function applyDefaultViewPreference() {
 	const controller = new AbortController()
 	const timer = setTimeout(() => controller.abort(), 3000)
 	fetch(generateUrl('/apps/decidiq/api/preferences/default-view'), {
-		headers: {
-			requesttoken: window.OC?.requestToken,
-			Accept: 'application/json',
-		},
+		headers: readRequestHeaders(),
 		signal: controller.signal,
 	})
 		.then((response) => (response.ok ? response.json() : null))

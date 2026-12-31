@@ -61,6 +61,7 @@ import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import { exportDownloadPath, exportSize } from '../../utils/fullExport.js'
+import { readRequestHeaders } from '../../utils/requestHeaders.js'
 
 export default {
 	name: 'FullExportSettings',
@@ -106,12 +107,7 @@ export default {
 			try {
 				const res = await fetch(
 					generateUrl('/apps/decidiq/api/export/full'),
-					{
-						headers: {
-							requesttoken: window.OC?.requestToken,
-							Accept: 'application/json',
-						},
-					},
+					{ headers: readRequestHeaders() },
 				)
 				const body = await res.json().catch(() => ({}))
 				this.latest = res.ok ? body.export : null

@@ -25,6 +25,7 @@ const HELPERS = [
 	{ call: 'jsonHeaders(', file: 'components/tabs/jsonRequests.js', def: 'function jsonHeaders(' },
 	{ call: 'talkHeaders(', file: 'components/tabs/MeetingVideoCallTab.vue', def: 'function talkHeaders(' },
 	{ call: 'apiHeaders(', file: 'utils/motionForwarding.js', def: 'function apiHeaders(' },
+	{ call: 'readRequestHeaders(', file: 'utils/requestHeaders.js', def: 'function readRequestHeaders(' },
 ]
 
 function sourceFiles(dir) {
@@ -87,6 +88,6 @@ describe('the request token on every fetch', () => {
 		expect(start).toBeGreaterThan(-1)
 		const body = text.slice(start, text.indexOf('openItem(row)', start))
 		expect(body).toContain('/my-roles')
-		expect(body).toContain('requesttoken: OC.requestToken')
+		expect(body).toContain('readRequestHeaders()')
 	})
 })

@@ -345,6 +345,7 @@ import {
 } from '../../utils/closedAgendaPlaceholders.js'
 import { gateRefusal } from '../../utils/documentAccessibility.js'
 import { formalityUrl } from '../../utils/formalities.js'
+import { readRequestHeaders } from '../../utils/requestHeaders.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { acceptedOrThrow, postJson, putJson } from './jsonRequests.js'
 import { ensureRelationType } from './useRelationStore.js'
@@ -1039,12 +1040,7 @@ export default {
 					generateUrl(
 						`/apps/decidiq/api/meetings/${this.objectId}/my-roles`,
 					),
-					{
-						headers: {
-							requesttoken: OC.requestToken,
-							Accept: 'application/json',
-						},
-					},
+					{ headers: readRequestHeaders() },
 				)
 				if (!response.ok) return
 				this.myRoles = await response.json()

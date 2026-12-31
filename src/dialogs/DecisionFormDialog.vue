@@ -51,6 +51,7 @@ import {
 	withDecisionTypeVocabulary,
 } from '../integrations/decisionLink.js'
 import { themeNames, withThemeVocabulary } from '../utils/motionStages.js'
+import { readRequestHeaders } from '../utils/requestHeaders.js'
 import { settleFormDialogResult } from './formDialogResult.js'
 
 export default {
@@ -152,12 +153,7 @@ export default {
 					generateUrl(
 						'/apps/openregister/api/objects/decidiq/motion-theme?_limit=500',
 					),
-					{
-						headers: {
-							requesttoken: window.OC?.requestToken,
-							Accept: 'application/json',
-						},
-					},
+					{ headers: readRequestHeaders() },
 				)
 				if (!response.ok) return []
 				const body = await response.json()

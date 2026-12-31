@@ -110,6 +110,7 @@
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect } from '@nextcloud/vue'
+import { readRequestHeaders } from '../../utils/requestHeaders.js'
 import { mappingOf, ruleSummary } from '../../utils/roleRights.js'
 
 const URL = '/apps/decidiq/api/settings/role-rights'
@@ -137,10 +138,7 @@ export default {
 		async load() {
 			try {
 				const res = await fetch(generateUrl(URL), {
-					headers: {
-						requesttoken: OC.requestToken,
-						Accept: 'application/json',
-					},
+					headers: readRequestHeaders(),
 				})
 				if (res.ok) {
 					this.apply(await res.json())
