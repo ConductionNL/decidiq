@@ -563,10 +563,6 @@ const MeetingViewToggle = lazyComponent(
 	() => import('./views/meetings/MeetingViewToggle.vue'),
 	'MeetingViewToggle',
 )
-const MotionIntegrations = lazyComponent(
-	() => import('./views/MotionIntegrations.vue'),
-	'MotionIntegrations',
-)
 const ModerationQueuePage = lazyComponent(
 	() => import('./views/participation/ModerationQueuePage.vue'),
 	'ModerationQueuePage',
@@ -690,7 +686,6 @@ export default {
 	// this motion page's component was once named by the manifest and never
 	// registered, so resolution fell through and the page rendered NOTHING.
 	// `type: "custom"` needs the registration; `type: "detail"` ignores it.
-	MotionIntegrations: page(MotionIntegrations),
 
 	// --- Detail-tab components (one per cross-schema relation). ---
 	// Each lives in /components/tabs/. Full-CRUD (or read-only where

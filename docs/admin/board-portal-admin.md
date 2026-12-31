@@ -56,7 +56,7 @@ Admin-gated endpoints (require a member of the `admin` group):
 
 Quorum requirements live on the `Board` itself (`quorumRule`,
 `quorumThreshold`, `minimumNoticeHours`) and are evaluated by
-`QuorumVerificationService` at the moment a resolution's vote is opened.
+`VotingRoundOpener` (through `BodyQuorum`) at the moment a resolution's vote is opened.
 
 To change them: go to the board detail page → **Settings** → adjust
 `quorumRule` (`absolute-majority`, `simple-majority`,

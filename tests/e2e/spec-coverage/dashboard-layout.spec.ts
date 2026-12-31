@@ -50,7 +50,7 @@ test('v2 grid renders the KPI row, list widgets and governance-health chart', as
 	await expect(page.locator('[data-testid="my-action-items"]')).toBeVisible()
 	await expect(page.locator('[data-testid="recent-decisions"]')).toBeVisible()
 
-	// Row 5 — minutes-in-review stats-block (English title) + governance-health chart.
+	// Row 5 — minutes-in-review stats-block (English title); governance-health is not in the default layout.
 	//
 	// 🔴 MATCH THE WIDGET, NOT THE PHRASE. "Minutes awaiting approval" is rendered
 	// TWICE on this dashboard — once as the widget's own heading
@@ -72,7 +72,11 @@ test('v2 grid renders the KPI row, list widgets and governance-health chart', as
 	await expect(
 		page.locator('#cn-widget-wrapper-title-minutes-in-review'),
 	).toBeVisible()
-	await expect(page.locator('[data-testid="governance-health"]')).toBeVisible()
+	// The default layout follows board DcDashboard: the governance-health chart
+	// and the incoming-documents list are declared widgets a reader can add, but
+	// they are not drawn on first load.
+	await expect(page.locator('[data-testid="governance-health"]')).toHaveCount(0)
+	await expect(page.locator('[data-testid="incoming-documents"]')).toHaveCount(0)
 })
 
 // @e2e openspec/specs/dashboard/spec.md#display-active-decisions-count
