@@ -45,6 +45,8 @@ use Override;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-003-declarative-traject-lifecycle
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ChecklistSaveListener implements IEventListener {
 

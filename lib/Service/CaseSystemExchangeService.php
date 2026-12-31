@@ -36,6 +36,8 @@ use Throwable;
  * sent again only when the griffier asks.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-005-the-meeting-file-goes-back-to-the-case-system-after-approval
+ *
+ * @psalm-api Reached through CaseSystemExchangeServiceInterface, so psalm sees no caller of its public methods.
  */
 class CaseSystemExchangeService implements CaseSystemExchangeServiceInterface {
 	/**

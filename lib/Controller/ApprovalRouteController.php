@@ -46,6 +46,8 @@ use Throwable;
  * Instantiate and advance approval routes.
  *
  * @spec openspec/specs/approval-routes/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ApprovalRouteController extends Controller {
 	/**

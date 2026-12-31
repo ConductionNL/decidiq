@@ -63,6 +63,8 @@ use Throwable;
  * class-declaration time.
  *
  * @spec openspec/specs/apphost-adoption/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class HealthController extends CorsJsonController {
 

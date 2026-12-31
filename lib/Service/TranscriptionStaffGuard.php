@@ -54,6 +54,8 @@ use Throwable;
  * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
  *   express.
  * - `forBody()` authorises a body-level action before any object exists to carry a block.
+ *
+ * @psalm-api Reached through TranscriptionStaffGuardInterface, so psalm sees no caller of its public methods.
  */
 class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 

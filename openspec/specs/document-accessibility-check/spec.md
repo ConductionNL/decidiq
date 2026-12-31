@@ -88,6 +88,7 @@ When an agenda, meeting, or publication payload referencing document attachments
 - AND the override actor, reason, timestamp, and failing report references are recorded on the `PublicationRecord`
 
 #### Scenario: Warn mode requires acknowledgement, not override
+@e2e exclude partly covered by tests/Unit/Service/DocumentPublicationGateTest.php::testWarnNeedsAcknowledgement and ::testWarnWithAcknowledgementPublishes (phpunit: in warn mode a `fail` and a `not-scanned` paper are both listed with their ids and the publication proceeds only with the acknowledgement) and tests/vitest/documentAccessibility.spec.js 'needs a reason in block mode and nothing more in warn mode' and 'answers with the fields the server reads' (vitest: warn mode asks for no reason and answers with the acknowledgement); the dialog itself in a browser is not asserted here
 
 - GIVEN enforcement mode `warn` and an agenda with one `fail` and one `not-scanned` attachment
 - WHEN the secretary clicks publish
@@ -116,6 +117,7 @@ When an agenda, meeting, or publication payload referencing document attachments
 Each finding in a scan report SHALL carry remediation guidance describing what is wrong and how to fix it at the source (e.g. `no-text-layer`: "Dit lijkt een gescand document zonder tekstlaag — exporteer opnieuw vanuit het bronbestand of pas OCR toe voordat u uploadt"). The guidance SHALL be shown in the scan detail view and in the publication-gate warning dialog, and SHALL be translated (Dutch and English).
 
 #### Scenario: Warning dialog explains how to fix
+@e2e exclude covered by tests/vitest/accessibilityWarningExplainsTheFix.spec.js 'explains each finding and says what to do at the source, not just its code' (vitest: `not-tagged` and `no-language` each give an explanation and a concrete instruction at the source); the dialog opening in a browser is not asserted here
 
 - GIVEN a publication gate warning for a document with findings `not-tagged` and `no-language`
 - WHEN the secretary opens the warning detail
@@ -142,6 +144,7 @@ The system SHALL provide an aggregate accessibility report per governance body a
 Admins SHALL configure, via decidiq admin settings stored in `IAppConfig` (per the existing `SettingsService` pattern): the enforcement mode (`off` / `warn` / `block`; default `warn`) and the scan-on-upload toggle (default on). When scan-on-upload is enabled, newly uploaded attachments SHALL be queued for scanning via a background job; when disabled, documents remain `not-scanned` until scanned on demand or at publish time.
 
 #### Scenario: Admin switches to block mode
+@e2e exclude partly covered by tests/Unit/Service/DocumentPublicationGateTest.php::testBlockRefusesAFailingDocument (phpunit: in block mode a failing paper refuses the publication with the 409 `accessibility-gate` payload) and ::testAnUnknownModeReadsAsWarn; that the admin's saved mode reaches the gate without a deployment is the settings service's read of the configured value and is not driven end to end here
 
 - GIVEN an admin on the decidiq admin settings page
 - WHEN they set enforcement mode to `block` and save

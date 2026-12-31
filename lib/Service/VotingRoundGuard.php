@@ -55,6 +55,8 @@ use Throwable;
  *   chain `$memberOf` cannot walk.
  * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
  *   express.
+ *
+ * @psalm-api Reached through VotingRoundGuardInterface, so psalm sees no caller of its public methods.
  */
 class VotingRoundGuard implements VotingRoundGuardInterface {
 	use TranslatesText;

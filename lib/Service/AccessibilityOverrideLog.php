@@ -102,11 +102,11 @@ class AccessibilityOverrideLog {
 	 * @param array<string, mixed>       $override The override.
 	 * @param list<array<string, mixed>> $reports  The overridden reports.
 	 *
-	 * @return bool Whether the record was stored.
+	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-005-aggregate-accessibility-report-per-body-and-period
 	 */
-	public function record(array $override, array $reports): bool {
+	public function record(array $override, array $reports): void {
 		$record = $this->recordOf(override: $override, reports: $reports);
 		try {
 			$this->objectService->saveObject(
@@ -120,10 +120,7 @@ class AccessibilityOverrideLog {
 				'Decidiq: an accessibility override could not be logged for the report',
 				['sourceObject' => ($record['sourceObject'] ?? null), 'error' => $e->getMessage()]
 			);
-			return false;
 		}
-
-		return true;
 	}//end record()
 
 	/**

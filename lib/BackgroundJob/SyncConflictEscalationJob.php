@@ -35,6 +35,8 @@ use Throwable;
  * Runs the sync conflict reminder sweep once a day.
  *
  * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class SyncConflictEscalationJob extends TimedJob {
 	/**

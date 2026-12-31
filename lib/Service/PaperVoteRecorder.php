@@ -35,6 +35,8 @@ use RuntimeException;
  * Records paper ballots through VoteCastingService.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Reached through PaperVoteRecorderInterface, so psalm sees no caller of its public methods.
  */
 class PaperVoteRecorder implements PaperVoteRecorderInterface {
 	/**

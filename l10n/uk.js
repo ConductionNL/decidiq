@@ -851,6 +851,7 @@ OC.L10N.register(
         "Expense allowance": "Компенсація витрат",
         "Expired": "Строк минув",
         "Export": "Експорт",
+        "Export (CSV)": "Експорт (CSV)",
         "Export agenda": "Експортувати порядок денний",
         "Export all data": "Експортувати всі дані",
         "Accessibility": "Доступність",

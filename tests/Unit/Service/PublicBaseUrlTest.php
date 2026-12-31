@@ -92,6 +92,8 @@ class PublicBaseUrlTest extends TestCase {
 			'other scheme refused' => ['ftp://raad.gemeente.nl/x', ''],
 			'empty'                => ['', ''],
 			'relative'             => ['/intranet', ''],
+			'no host'              => ['http:///intranet', ''],
+			'port without host'    => ['http://:80', ''],
 		];
 	}//end originCases()
 

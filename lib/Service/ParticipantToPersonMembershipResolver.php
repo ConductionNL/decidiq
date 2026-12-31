@@ -59,6 +59,8 @@ use Throwable;
  * Crosswalk resolver: Participant UUID -> Person+Membership pair.
  *
  * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-1-crosswalk-resolver--match-by-email-else-create
+ *
+ * @psalm-api Reached through ParticipantMembershipResolverInterface, so psalm sees no caller of its public methods.
  */
 class ParticipantToPersonMembershipResolver implements ParticipantMembershipResolverInterface {
 

@@ -38,6 +38,8 @@ use Override;
  * Elevates to the system only where there is no user to act as.
  *
  * @spec openspec/specs/decidesk-notifications/spec.md#requirement-a-notice-sent-with-nobody-signed-in-runs-as-the-system-req-mrd-010
+ *
+ * @psalm-api Reached through SystemWhenNobodySignedInInterface, so psalm sees no caller of its public methods.
  */
 class SystemWhenNobodySignedIn implements SystemWhenNobodySignedInInterface {
 

@@ -40,6 +40,8 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
  * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.1
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class InitializeSettings implements IRepairStep {
 	/**

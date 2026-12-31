@@ -69,3 +69,5 @@ the computed version is not newer than the stored version — leaving an unbumpe
 - WHEN decidiq is upgraded
 - THEN `info.version` is newer, so the corrected register is imported rather than skipped.
 
+@e2e exclude a property of the register, not of a page; proven by tests/Unit/RegisterJsonTest.php (testRegisterVersionIsNotOlderThanAnyCorrectionItDescribes) (phpunit)
+

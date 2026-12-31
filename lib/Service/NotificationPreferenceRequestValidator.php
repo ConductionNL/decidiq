@@ -43,6 +43,8 @@ use Override;
  * Validates and collects the notification-preference update payload.
  *
  * @spec openspec/specs/user-settings/spec.md
+ *
+ * @psalm-api Reached through NotificationPrefsValidatorInterface, so psalm sees no caller of its public methods.
  */
 class NotificationPreferenceRequestValidator implements NotificationPrefsValidatorInterface {
 	/**

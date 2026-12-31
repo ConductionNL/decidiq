@@ -12,11 +12,13 @@ The e2e suite SHALL navigate to every index page the merged manifest declares wh
 A route that fails to resolve renders the application shell alone, which on a list page looks the same as an empty list. The heading is what separates them.
 
 #### Scenario: A renamed route keeps its test
+@e2e exclude covered in part by tests/e2e/spec-coverage/every-index-route-resolves.spec.ts: the route table is derived from the merged manifest by the same builder the app uses, so no second list exists that a rename could leave stale; the suite iterating the new route is the Playwright run itself
 
 - **WHEN** a change renames an index page's route
 - **THEN** the suite navigates to the new route on the next run, with no test file edited
 
 #### Scenario: A page a fragment stops declaring
+@e2e exclude covered in part by tests/e2e/spec-coverage/every-index-route-resolves.spec.ts: the table is derived from the merged manifest, so a page no fragment declares is not in it and is not asserted; the other routes are asserted as before
 
 - **WHEN** a manifest fragment no longer declares an index page
 - **THEN** the suite stops asserting that route, and asserts the remaining ones
@@ -28,6 +30,7 @@ The suite SHALL assert that the route table it derives is populated, and that no
 A suite generated from a list reports green when the list is empty, because zero assertions all pass. Titles are what the navigation assertions match on, so two routes sharing one would let a missing page pass on its twin.
 
 #### Scenario: The manifest merge returns nothing
+@e2e tests/e2e/spec-coverage/every-index-route-resolves.spec.ts
 
 - **WHEN** the merge yields no index pages
 - **THEN** the suite fails, rather than running no tests and reporting green

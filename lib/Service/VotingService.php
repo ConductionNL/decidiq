@@ -38,6 +38,8 @@ use RuntimeException;
  * Stateless facade over the voting round governance rules.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Reached through VotingServiceInterface, so psalm sees no caller of its public methods.
  */
 class VotingService implements VotingServiceInterface {
 

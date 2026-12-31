@@ -60,6 +60,8 @@ use Throwable;
  * - it guards the outcome envelope, not the Decision: staff read the Decision itself more widely, so
  *   declaring this rule on the schema would narrow every read of the object.
  * - the event path needs a third answer (could not tell) that a schema block folds into a refusal.
+ *
+ * @psalm-api Reached through DecisionIntegrationGuardInterface, so psalm sees no caller of its public methods.
  */
 class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardInterface {
 
