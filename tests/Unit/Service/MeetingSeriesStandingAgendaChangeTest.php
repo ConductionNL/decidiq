@@ -236,4 +236,19 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 		$this->assertArrayNotHasKey('standingAgenda', $this->store['meeting']['m-3']);
 
 	}//end testOnlyTheTemplateMeetingCanChangeTheStandingAgenda()
+
+	/**
+	 * An id that names no agenda template is refused and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownAgendaTemplateIsRefused(): void {
+		$result = $this->maintenance()->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: 'no-such-template'));
+
+		$this->assertFalse($result['success']);
+		$this->assertSame(0, $result['added']);
+		$this->assertArrayNotHasKey('standingAgenda', $this->store['meeting']['m-1']);
+		$this->assertSame([], $this->audited);
+
+	}//end testAnUnknownAgendaTemplateIsRefused()
 }//end class

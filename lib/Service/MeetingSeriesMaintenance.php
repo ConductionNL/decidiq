@@ -122,6 +122,10 @@ class MeetingSeriesMaintenance {
 			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => $series['failure']];
 		}
 
+		if ($this->agendaTemplateExists(uuid: $change->standingAgenda) === false) {
+			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => 'No agenda template has that id.'];
+		}
+
 		$counts = $this->saveStandingAgenda(series: $series, change: $change);
 		$this->audit(what: ['series-standing-agenda-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
 
@@ -131,6 +135,20 @@ class MeetingSeriesMaintenance {
 			'message' => sprintf('Added %d item(s) to %d meeting(s) that had not started.', $counts['added'], $counts['updated']),
 		];
 	}//end changeStandingAgenda()
+
+	/**
+	 * Whether an agenda template with this id exists, so a mistyped id is refused instead of saved.
+	 *
+	 * @param string $uuid The agenda template's id
+	 *
+	 * @return bool True when the template is found
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function agendaTemplateExists(string $uuid): bool {
+		return is_object($this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-template')));
+
+	}//end agendaTemplateExists()
 
 	/**
 	 * Save the standing agenda on the template and complete the meetings that have not started.
