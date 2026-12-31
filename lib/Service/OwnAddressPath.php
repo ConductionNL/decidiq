@@ -220,26 +220,7 @@ final class OwnAddressPath {
 	 * @return bool
 	 */
 	private function isOwnHost(string $host): bool {
-		$own = [];
-		$cli = parse_url((string) $this->config->getSystemValue('overwrite.cli.url', ''));
-		if (is_array($cli) === true && isset($cli['host']) === true) {
-			$cliHost = strtolower($cli['host']);
-			if (isset($cli['port']) === true) {
-				$cliHost .= ':'.$cli['port'];
-			}
-
-			$own[] = $cliHost;
-		}
-
-		$trusted = $this->config->getSystemValue('trusted_domains', []);
-		if (is_array($trusted) === true) {
-			foreach ($trusted as $domain) {
-				if (is_string($domain) === true && trim($domain) !== '') {
-					$own[] = strtolower(trim($domain));
-				}
-			}
-		}
-
+		$own = array_merge($this->cliHostEntry(), $this->trustedDomainEntries());
 		foreach ($own as $entry) {
 			$pattern = '/^'.str_replace('\\*', '[^.:\/]+', preg_quote($entry, '/')).'$/';
 			if (preg_match($pattern, $host) === 1) {
@@ -249,6 +230,46 @@ final class OwnAddressPath {
 
 		return false;
 	}//end isOwnHost()
+
+	/**
+	 * The host (with its port when given) of overwrite.cli.url, as a list of at most one entry.
+	 *
+	 * @return array<int, string>
+	 */
+	private function cliHostEntry(): array {
+		$cli = parse_url((string) $this->config->getSystemValue('overwrite.cli.url', ''));
+		if (is_array($cli) === false || isset($cli['host']) === false) {
+			return [];
+		}
+
+		$cliHost = strtolower($cli['host']);
+		if (isset($cli['port']) === true) {
+			$cliHost .= ':'.$cli['port'];
+		}
+
+		return [$cliHost];
+	}//end cliHostEntry()
+
+	/**
+	 * The configured trusted domains, trimmed and lower-cased; anything not a non-blank string is left out.
+	 *
+	 * @return array<int, string>
+	 */
+	private function trustedDomainEntries(): array {
+		$trusted = $this->config->getSystemValue('trusted_domains', []);
+		if (is_array($trusted) === false) {
+			return [];
+		}
+
+		$entries = [];
+		foreach ($trusted as $domain) {
+			if (is_string($domain) === true && trim($domain) !== '') {
+				$entries[] = strtolower(trim($domain));
+			}
+		}
+
+		return $entries;
+	}//end trustedDomainEntries()
 
 	/**
 	 * A path with its "." and ".." segments resolved; ".." never climbs above the root.

@@ -48,6 +48,8 @@
         "version": "1.1.0",
         "properties": {
           "items": {
+            "title": "Agenda items",
+            "description": "The agenda items in order.",
             "items": {
               "properties": {
                 "links": {
