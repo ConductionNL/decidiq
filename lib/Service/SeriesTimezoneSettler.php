@@ -107,6 +107,18 @@ class SeriesTimezoneSettler {
 			return [];
 		}
 
+		return $this->payloadOf(entity: $entity);
+
+	}//end bodyOf()
+
+	/**
+	 * The payload of a loaded entity, or [] when nothing was loaded.
+	 *
+	 * @param mixed $entity The entity the object service returned
+	 *
+	 * @return array<string, mixed> The payload
+	 */
+	private function payloadOf(mixed $entity): array {
 		if (is_object($entity) === false) {
 			return [];
 		}
@@ -117,7 +129,7 @@ class SeriesTimezoneSettler {
 
 		return (array)$entity->jsonSerialize();
 
-	}//end bodyOf()
+	}//end payloadOf()
 
 	/**
 	 * The acting user's Nextcloud timezone, or '' when unset or unreadable.
