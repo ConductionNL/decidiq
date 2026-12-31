@@ -54,6 +54,8 @@ use Throwable;
  * reminderSentTo, deadlineReminderSentAt), so every notice goes out once.
  *
  * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-mrd-001-meeting-notices-follow-the-member-switches
+ *
+ * @psalm-api Reached through MeetingReminderServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingReminderService implements MeetingReminderServiceInterface {
 

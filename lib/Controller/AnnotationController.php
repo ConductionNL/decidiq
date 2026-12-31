@@ -48,6 +48,8 @@ use Throwable;
  * Annotation reads and writes behind the visibility and author checks.
  *
  * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class AnnotationController extends Controller {
 	use HttpStatuses;

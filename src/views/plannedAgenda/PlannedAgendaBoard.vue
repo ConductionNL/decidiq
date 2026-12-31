@@ -346,6 +346,7 @@ export default {
 }
 
 .decidiq-planned-board__card {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: var(--default-grid-baseline, 4px);
@@ -356,8 +357,14 @@ export default {
 	cursor: grab;
 }
 
-.decidiq-planned-board__card--overdue {
-	border-left: 3px solid var(--color-warning);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.decidiq-planned-board__card--overdue::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-warning);
+	pointer-events: none;
 }
 
 .decidiq-planned-board__meta,

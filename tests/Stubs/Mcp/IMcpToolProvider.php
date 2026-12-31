@@ -56,7 +56,8 @@ if (interface_exists(IMcpToolProvider::class) === false) {
 		 * MUST NOT throw — all failure paths return an array.
 		 *
 		 * @param string $toolId The tool id (e.g. "decidesk.startMeeting")
-		 * @param array<string, mixed> $arguments Tool arguments from the LLM call
+		 * @param array<array-key, mixed> $arguments Tool arguments from the LLM call; psalm reads a stub's
+		 *                                          docblock as its signature, so this stays as wide as the native type
 		 *
 		 * @return array<string, mixed>
 		 */

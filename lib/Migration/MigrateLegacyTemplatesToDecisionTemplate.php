@@ -59,6 +59,8 @@ use Throwable;
  * never modified or deleted).
  *
  * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 

@@ -40,6 +40,8 @@ use RuntimeException;
  * budget impact notes, amendment conflict detection, and amendment application.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1
+ *
+ * @psalm-api Reached through MotionServiceInterface, so psalm sees no caller of its public methods.
  */
 class MotionService implements MotionServiceInterface {
 

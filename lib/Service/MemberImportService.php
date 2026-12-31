@@ -39,6 +39,8 @@ use Override;
  * email-to-account matches) that the import dialogs need.
  *
  * @spec openspec/specs/admin-settings/spec.md
+ *
+ * @psalm-api Reached through MemberImportServiceInterface, so psalm sees no caller of its public methods.
  */
 class MemberImportService implements MemberImportServiceInterface {
 

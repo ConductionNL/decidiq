@@ -56,6 +56,8 @@ use Override;
  *   property of the object itself.
  * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
  *   express.
+ *
+ * @psalm-api Reached through MinutesAccessGuardInterface, so psalm sees no caller of its public methods.
  */
 class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	/**

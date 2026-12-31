@@ -55,10 +55,11 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 	 *
 	 * @param array<string, array<string, mixed>> $store Seed parent objects by id.
 	 * @param array<int, array<string, mixed>> $votes Citizen votes already stored.
+	 * @param array{uid: string, admin: bool}|null $session The signed-in user, or null when the container has no session.
 	 *
 	 * @return PortalCreateOpenParentGuardListener
 	 */
-	private function buildListener(array $store, array $votes = []): PortalCreateOpenParentGuardListener {
+	private function buildListener(array $store, array $votes = [], ?array $session = null): PortalCreateOpenParentGuardListener {
 		$storeRef = new \ArrayObject($store);
 
 		$objectService = new class($storeRef, $votes) {
@@ -172,10 +173,27 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 		};
 
 		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(
+			static fn (string $id): bool => ($session !== null && $id === \OCP\IUserSession::class)
+		);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($objectService): object {
+			function (string $id) use ($objectService, $session): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
 					return $objectService;
+				}
+
+				if ($session !== null && $id === \OCP\IUserSession::class) {
+					$user = $this->createStub(\OCP\IUser::class);
+					$user->method('getUID')->willReturn($session['uid']);
+					$userSession = $this->createStub(\OCP\IUserSession::class);
+					$userSession->method('getUser')->willReturn($user);
+					return $userSession;
+				}
+
+				if ($session !== null && $id === \OCP\IGroupManager::class) {
+					$groups = $this->createStub(\OCP\IGroupManager::class);
+					$groups->method('isAdmin')->willReturn($session['admin']);
+					return $groups;
 				}
 
 				throw new \RuntimeException('not wired in test: ' . $id);
@@ -541,6 +559,29 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 
 	}//end testSecondMotionAdviceBySameResidentRejected()
+
+	/**
+	 * A signed-in resident votes as themself; an administrator enters paper votes for anyone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
+	 */
+	public function testAResidentVotesOnlyAsThemselfAndAnAdminForAnyone(): void {
+		$open = ['m-1' => ['id' => 'm-1', 'decisionType' => 'motion', 'citizenVotingStatus' => 'open']];
+
+		$event = $this->eventFor($this->motionAdvice(voter: 'resident-b', value: 'voor'));
+		$this->buildListener($open, [], ['uid' => 'resident-a', 'admin' => false])->handle($event);
+		self::assertTrue($event->isPropagationStopped(), 'a resident must not vote as someone else');
+
+		$event = $this->eventFor($this->motionAdvice(voter: 'resident-a', value: 'voor'));
+		$this->buildListener($open, [], ['uid' => 'resident-a', 'admin' => false])->handle($event);
+		self::assertFalse($event->isPropagationStopped(), 'a resident may vote as themself');
+
+		$event = $this->eventFor($this->motionAdvice(voter: 'resident-b', value: 'voor'));
+		$this->buildListener($open, [], ['uid' => 'clerk', 'admin' => true])->handle($event);
+		self::assertFalse($event->isPropagationStopped(), 'an admin may enter a vote for a resident');
+	}//end testAResidentVotesOnlyAsThemselfAndAnAdminForAnyone()
 
 	/**
 	 * Advice other than voor, tegen or onthoud is refused.

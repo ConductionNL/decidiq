@@ -48,6 +48,8 @@ use Override;
  * graceful-degrade posture.
  *
  * @spec openspec/specs/public-publication/spec.md
+ *
+ * @psalm-api Reached through PublicationServiceInterface, so psalm sees no caller of its public methods.
  */
 class PublicationService implements PublicationServiceInterface {
 	use TranslatesParameterisedText;

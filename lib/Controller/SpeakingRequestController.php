@@ -44,6 +44,8 @@ use OCP\IRequest;
 
 /**
  * Registration and moderation endpoints for speaking requests.
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class SpeakingRequestController extends Controller {
 	use TranslatesText;

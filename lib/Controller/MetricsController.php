@@ -54,6 +54,8 @@ use Throwable;
  * callers get the NC login redirect / 401, never metric data.
  *
  * @spec openspec/specs/apphost-adoption/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MetricsController extends Controller {
 

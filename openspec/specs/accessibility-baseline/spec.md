@@ -61,5 +61,6 @@ All buttons, links, form fields, and navigation items SHALL be reachable by Tab 
 Every string displayed in the UI SHALL be wrapped in `t(appName, '...')`. No hardcoded Dutch or English strings SHALL appear in template markup.
 
 #### Scenario: Translation wrapper present
+@e2e exclude a scan of the source, not a screen; proven by tests/vitest/templatesWrapTheirText.spec.js 'finds no bare text node in any Vue template under src/' (vitest: no template text node holds a bare word; attribute values such as titles and labels are not scanned)
 - **WHEN** a code review or linting pass scans Vue templates
 - **THEN** no bare string literals appear outside of `t()` calls in user-facing text nodes

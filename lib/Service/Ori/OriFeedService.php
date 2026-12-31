@@ -39,6 +39,8 @@ use Override;
  * rendered. Each item's description is the object in the ORI wire shape.
  *
  * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+ *
+ * @psalm-api Reached through OriFeedServiceInterface, so psalm sees no caller of its public methods.
  */
 class OriFeedService implements OriFeedServiceInterface {
 

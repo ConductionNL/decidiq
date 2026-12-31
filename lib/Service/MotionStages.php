@@ -40,6 +40,8 @@ use Override;
  * Which motion stage steps the caller may take.
  *
  * @spec openspec/specs/motion-status-management/spec.md#requirement-req-mst-001-move-a-motion-through-its-stages-on-its-page
+ *
+ * @psalm-api Reached through MotionStagesInterface, so psalm sees no caller of its public methods.
  */
 class MotionStages implements MotionStagesInterface {
 

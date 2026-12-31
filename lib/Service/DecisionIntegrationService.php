@@ -47,6 +47,8 @@ use Throwable;
  *  - create-decision is IDEMPOTENT on (sourceApp, subjectRegister, subjectSchema, subjectId, externalReference).
  *
  * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
+ *
+ * @psalm-api Reached through DecisionIntegrationServiceInterface, so psalm sees no caller of its public methods.
  */
 class DecisionIntegrationService implements DecisionIntegrationServiceInterface {
 
