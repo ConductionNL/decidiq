@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\RegisterObjectStore;
+use OCA\Decidiq\Service\SeriesRepairPlan;
 use OCA\Decidiq\Service\SeriesTimezoneRepair;
 use OCA\Decidiq\Service\SeriesTimezoneResolver;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Old series get their timezone and their upcoming meetings move to the local start time.
  */
 #[CoversClass(SeriesTimezoneRepair::class)]
+#[UsesClass(SeriesRepairPlan::class)]
 #[UsesClass(SeriesTimezoneResolver::class)]
 final class SeriesTimezoneRepairTest extends TestCase {
 
