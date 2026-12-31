@@ -5558,7 +5558,16 @@
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
         "Forwarding": "Forwarding",
-        "File type not allowed": "File type not allowed"
+        "File type not allowed": "File type not allowed",
+        "Answer links": "Answer links",
+        "Each member was sent their own links by notification and mail.": "Each member was sent their own links by notification and mail.",
+        "The round is closed: the links show the result and take no answer.": "The round is closed: the links show the result and take no answer.",
+        "Nextcloud link": "Nextcloud link",
+        "Portal link": "Portal link",
+        "Copy": "Copy",
+        "Copy the Nextcloud link of {name}": "Copy the Nextcloud link of {name}",
+        "Copy the portal link of {name}": "Copy the portal link of {name}",
+        "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
