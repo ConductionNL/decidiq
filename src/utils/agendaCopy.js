@@ -17,6 +17,7 @@ export const KEPT_FIELDS = [
 	'type',
 	'typeFields',
 	'isFormality',
+	'links',
 ]
 
 /** The fields a template entry holds. */

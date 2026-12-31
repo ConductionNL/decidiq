@@ -1,0 +1,92 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, change agenda-item-links task 2 (REQ-AIL-001). An agenda item and the items of an agenda template carry `links`: places in this Nextcloud, stored as paths. Sorted after 999-read-rules-closed-agenda-items so its AgendaItem version wins the merge.",
+  "components": {
+    "schemas": {
+      "AgendaItem": {
+        "slug": "agenda-item",
+        "version": "1.8.0",
+        "properties": {
+          "links": {
+            "title": "Links",
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "title": "Label",
+                  "type": "string",
+                  "maxLength": 255,
+                  "description": "What members see for the link. Filled from the target's title when it is picked, and from the path when left empty."
+                },
+                "path": {
+                  "title": "Path",
+                  "type": "string",
+                  "description": "The place in this Nextcloud, as its path under the web root with its query and fragment (for example /apps/deck/board/12). Stored without scheme and host, so it opens on whichever address the viewer uses."
+                },
+                "newTab": {
+                  "title": "Open in a new tab",
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Whether the link opens in a new tab for everyone. Off by default: a link opens in the same tab."
+                }
+              }
+            },
+            "description": "Places in this Nextcloud the item is discussed from, such as a dashboard, a Deck board or a folder. At most 20. Only addresses of this Nextcloud are accepted (AgendaItemLinks), and links never appear on a public surface."
+          }
+        }
+      },
+      "AgendaTemplate": {
+        "slug": "agenda-template",
+        "version": "1.1.0",
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "links": {
+                  "title": "Links",
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "path"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "label": {
+                        "title": "Label",
+                        "type": "string",
+                        "maxLength": 255,
+                        "description": "What members see for the link. Filled from the target's title when it is picked, and from the path when left empty."
+                      },
+                      "path": {
+                        "title": "Path",
+                        "type": "string",
+                        "description": "The place in this Nextcloud, as its path under the web root with its query and fragment (for example /apps/deck/board/12). Stored without scheme and host, so it opens on whichever address the viewer uses."
+                      },
+                      "newTab": {
+                        "title": "Open in a new tab",
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Whether the link opens in a new tab for everyone. Off by default: a link opens in the same tab."
+                      }
+                    }
+                  },
+                  "description": "Places in this Nextcloud the item is discussed from, such as a dashboard, a Deck board or a folder. At most 20. Only addresses of this Nextcloud are accepted (AgendaItemLinks), and links never appear on a public surface."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
