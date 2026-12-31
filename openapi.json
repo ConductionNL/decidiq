@@ -3650,6 +3650,158 @@
                         "$ref": "#/components/responses/Problem422"
                     }
                 }
+            },
+            "put": {
+                "operationId": "meeting-series-update",
+                "summary": "Change the pattern or the standing agenda of a meeting series",
+                "description": "Change the pattern of the series a template meeting belongs to, name its standing agenda, or both. The standing agenda is saved first, so a pattern change that comes with it regenerates with it; every draft or scheduled meeting then gets the standing items it lacks, once. Expects JSON body: { \"pattern\": { \"frequency\": \"daily|weekly|monthly\", \"interval\": 1, \"until\": \"YYYY-MM-DD\", \"exceptions\": [\"YYYY-MM-DD\"] }, \"standingAgenda\": \"<agenda template uuid>\" }; send a pattern, a standing agenda or both. Only the chair or secretary of the meeting's body may change a series. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "meeting"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the template meeting.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pattern": {
+                                        "type": "object",
+                                        "description": "The new recurrence pattern: frequency, interval, until and exceptions."
+                                    },
+                                    "standingAgenda": {
+                                        "type": "string",
+                                        "description": "UUID of the agenda template every meeting of the series starts with."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The series was changed.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "What the change did: the counts, the series name and a message.",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "description": "Whether the change was made."
+                                        },
+                                        "series": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The series name."
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "description": "A short account of what changed."
+                                        }
+                                    },
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "meeting-series-destroy",
+                "summary": "Cancel a whole meeting series",
+                "description": "Cancel every meeting of the series that has not started, the template meeting included. Meetings that were opened or closed stay as they are. Only the chair or secretary of the meeting's body may cancel a series. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "meeting"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of a meeting of the series.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The series was cancelled.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "How many meetings were cancelled, kept and failed.",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "description": "Whether the cancel succeeded."
+                                        },
+                                        "cancelled": {
+                                            "type": "integer",
+                                            "description": "Meetings cancelled."
+                                        },
+                                        "kept": {
+                                            "type": "integer",
+                                            "description": "Meetings left as they were."
+                                        },
+                                        "failed": {
+                                            "type": "integer",
+                                            "description": "Meetings that could not be cancelled."
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "description": "A short account of what changed."
+                                        }
+                                    },
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
             }
         },
         "/meetings/{id}/transitions": {
@@ -9910,6 +10062,60 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/voting-rounds/{id}/projection": {
+            "post": {
+                "operationId": "projection-publish",
+                "summary": "Show a voting round on the public projector page",
+                "description": "Mark a voting round as shown on the public projector page, whose live results come from the public-state endpoint. Only the chair or secretary of the round's meeting may do this. A secret or unknown round answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "projection"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The voting round UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The round is shown on the projector.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "projectionPublished": {
+                                            "type": "boolean",
+                                            "description": "True once the round is shown on the projector page."
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
