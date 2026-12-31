@@ -115,3 +115,31 @@ The series template meeting MAY name a standing agenda (`standingAgenda`, an age
 - **WHEN** the change is saved
 - **THEN** every draft or scheduled meeting of the series gets "HR update" once, and opened, closed and adjourned meetings are unchanged
 @e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted and ::testSavingTheSameStandingAgendaTwiceAddsNothingTwice (phpunit); the series tab that sends the change is not built yet
+
+### Requirement: REQ-MSR-007 — A series keeps its local start time all year
+
+The system SHALL generate every meeting of a series, at creation and when the maintenance job adds more, at the same wall-clock time in the series' timezone, so a Monday 11:00 meeting stays at 11:00 local after the clocks change. The series' timezone is stored on its template meeting as an IANA name. An unknown timezone SHALL be refused.
+
+#### Scenario: A series keeps its local wall-clock time across a daylight saving change
+
+@e2e exclude date arithmetic, proven by tests/Unit/Service/MeetingSeriesLocalStartTimeTest.php (testAWeeklySeriesKeepsItsLocalTimeAcrossTheMarchChange and testAWeeklySeriesKeepsItsLocalTimeAcrossTheOctoberChange) (phpunit)
+
+- GIVEN a weekly series made in winter for Monday 11:00 in Europe/Amsterdam
+- WHEN the meetings after 29 March 2027 are generated
+- THEN each starts at 11:00 Europe/Amsterdam (09:00 UTC) and shows 11:00 in the app
+
+#### Scenario: The timezone comes from the body, then from the creator
+
+@e2e exclude not built yet, tracked in ConductionNL/decidiq#3644
+
+- GIVEN a body without a timezone setting
+- WHEN a member whose Nextcloud timezone is Europe/Amsterdam creates a series
+- THEN the series stores Europe/Amsterdam as its timezone and generates its meetings in it
+
+#### Scenario: Existing series are repaired for meetings that have not started
+
+@e2e exclude not built yet, tracked in ConductionNL/decidiq#3644
+
+- GIVEN a series stored before this fix, whose future meetings sit at a fixed UTC time
+- WHEN the repair step runs
+- THEN its draft and scheduled meetings move to the series' local start time, and opened, closed and adjourned meetings are unchanged

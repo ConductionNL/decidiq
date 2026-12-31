@@ -275,7 +275,10 @@ class MeetingSeriesMaintenance {
 	 */
 	private function plannedDates(array $template, array $pattern): array|string {
 		try {
-			return $this->seriesService->expandPattern(startDate: (string)($template['scheduledDate'] ?? ''), pattern: $pattern);
+			return $this->seriesService->expandPattern(
+				startDate: (string)($template['scheduledDate'] ?? ''),
+				pattern: ($pattern + ['timezone' => ($template['timezone'] ?? '')])
+			);
 		} catch (InvalidArgumentException $e) {
 			return $e->getMessage();
 		}
