@@ -43,6 +43,8 @@ use OCP\IUserSession;
  * REST controller for the eIDAS QES adapter.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.3
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class EIDASSignatureController extends Controller {
 	use TranslatesText;

@@ -48,6 +48,8 @@ use RuntimeException;
  * Action-item extraction and approval submission for Minutes records.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+ *
+ * @psalm-api Reached through MinutesWorkflowServiceInterface, so psalm sees no caller of its public methods.
  */
 class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 	use TranslatesParameterisedText;

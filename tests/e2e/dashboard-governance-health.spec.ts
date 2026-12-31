@@ -23,6 +23,7 @@ import {
 	getObject,
 	newLedger,
 } from './workflows/governance-fixture.ts'
+import { showDashboardCard } from './workflows/show-dashboard-card.ts'
 
 const ledger = newLedger()
 const tag = `e2e-${ledger.runId}`
@@ -48,6 +49,8 @@ async function dashboardWidget(page: Page, testId: string): Promise<Locator> {
 	await expect(
 		page.getByRole('heading', { name: 'Dashboard', exact: true }).first(),
 	).toBeVisible({ timeout: 30_000 })
+	// The default layout keeps this card hidden (board DcDashboard); show it.
+	await showDashboardCard(page, testId)
 	const widget = page.getByTestId(testId)
 	await page.mouse.move(800, 500)
 	await expect(async () => {

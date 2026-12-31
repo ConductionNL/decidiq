@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * names its dossier is left alone, so a second run changes nothing.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class FillMeetingArchivalDossier implements IRepairStep {
 

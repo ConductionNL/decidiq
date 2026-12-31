@@ -38,6 +38,8 @@ use Throwable;
  * Renames two disclosure schemas and folds a third into the body configuration.
  *
  * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateIntegrityDisclosures implements IRepairStep {
 	use ReadsLegacyRows;

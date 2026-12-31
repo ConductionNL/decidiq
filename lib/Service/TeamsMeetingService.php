@@ -48,6 +48,8 @@ use Throwable;
  * The Teams meeting on a meeting: whether one can be created, and creating it.
  *
  * @spec openspec/changes/archive/2026-11-24-platform-microsoft-365-calendar-and-teams/specs/microsoft-365-work/spec.md#requirement-req-m365-004-a-digital-or-hybrid-meeting-can-carry-a-teams-meeting
+ *
+ * @psalm-api Reached through its interface from TeamsMeetingController, a routes.php entry point psalm cannot see.
  */
 class TeamsMeetingService implements TeamsMeetingServiceInterface {
 	/**
@@ -380,7 +382,7 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 		}
 
 		$name = $user->getDisplayName();
-		if ($name === '') {
+		if (trim($name) === '') {
 			$name = $user->getUID();
 		}
 

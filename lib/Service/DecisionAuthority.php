@@ -44,6 +44,8 @@ use Throwable;
  * Answers whether a decision's drafter holds the authority to take it.
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
+ *
+ * @psalm-api Reached through DecisionAuthorityInterface, so psalm sees no caller of its public methods.
  */
 class DecisionAuthority implements DecisionAuthorityInterface {
 

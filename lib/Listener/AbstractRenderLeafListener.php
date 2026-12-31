@@ -45,6 +45,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 abstract class AbstractRenderLeafListener implements IEventListener {
 

@@ -41,6 +41,8 @@ use Throwable;
  * Service for capturing and querying participant engagement data.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.1
+ *
+ * @psalm-api Reached through EngagementServiceInterface, so psalm sees no caller of its public methods.
  */
 class EngagementService implements EngagementServiceInterface {
 

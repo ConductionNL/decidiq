@@ -41,6 +41,8 @@ use Override;
  * Retired no-op: legacy task/delegation → VTODO migration is a per-user follow-up.
  *
  * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.1
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateActionItemsToDeckLeaf implements IRepairStep {
 	/**

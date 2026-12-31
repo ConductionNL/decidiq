@@ -40,6 +40,8 @@ use Throwable;
  * The save and the outcome effects of a decision transition.
  *
  * @spec openspec/specs/decidesk-decision-events/spec.md
+ *
+ * @psalm-api Built by DecisionLifecycleService, which the container builds and psalm cannot see.
  */
 class DecisionOutcomeEffects {
 

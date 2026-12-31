@@ -47,6 +47,8 @@ use Throwable;
  * - Anonymous (only when enabled)   -> ALWAYS pending (pre-moderation), pseudonymous submitterId
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through ReactionIntakeServiceInterface, so psalm sees no caller of its public methods.
  */
 class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	use TranslatesParameterisedText;

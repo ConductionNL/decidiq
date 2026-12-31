@@ -44,6 +44,8 @@ use Throwable;
  * Controller for capturing and querying engagement records.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.2
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class EngagementController extends Controller {
 	use TranslatesText;

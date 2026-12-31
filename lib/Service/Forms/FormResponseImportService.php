@@ -38,6 +38,8 @@ use RuntimeException;
  * enter the moderation queue. Re-running the import creates nothing twice.
  *
  * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
+ *
+ * @psalm-api Reached through FormResponseImportServiceInterface, so psalm sees no caller of its public methods.
  */
 class FormResponseImportService implements FormResponseImportServiceInterface {
 

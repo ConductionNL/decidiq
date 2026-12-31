@@ -58,6 +58,8 @@ use Throwable;
  * Migrates board-proxy rows into proxy-authorization objects.
  *
  * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairmigrateboardproxytoproxyauthorization
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 

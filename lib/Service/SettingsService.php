@@ -42,6 +42,8 @@ use Throwable;
  * Service for managing Decidiq application configuration and settings.
  *
  * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
+ *
+ * @psalm-api Reached through SettingsServiceInterface, so psalm sees no caller of its public methods.
  */
 class SettingsService implements SettingsServiceInterface {
 

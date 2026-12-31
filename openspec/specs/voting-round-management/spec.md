@@ -13,6 +13,9 @@ Lets the chair or secretary open, configure, and close a voting round for a moti
 The app SHALL allow users with role `chair` or `secretary` to open a VotingRound for a Motion. Opening the round transitions the Motion to lifecycle `voting` and records `VotingRound.openedAt`.
 
 #### Scenario: Chair opens a voting round
+
+@e2e exclude a server-side write with no screen of its own; proven by tests/Unit/Service/VotingServiceTest.php (testOpenVotingRoundWithQuorumOpensAndRecordsIt: exactly one round is written with openedAt now, and the motion's lifecycle transition is requested once) (phpunit)
+
 - **GIVEN** a Motion with `lifecycle: "debating"`
 - **WHEN** the chair clicks "Stemronde openen" and selects `votingMethod: "for-against-abstain"`
 - **THEN** a VotingRound is created with `openedAt` set to now, linked to the Motion via OpenRegister relation, AND the Motion `lifecycle` transitions to `voting`
@@ -91,6 +94,9 @@ The app SHALL allow the chair to close an open VotingRound. On close, `VotingSer
 The app SHALL allow the chair to set a `closedAt` timestamp when opening a VotingRound (for async or email voting). Setting this timestamp SHALL trigger `CalendarEventService` to create a calendar event titled "Stemdeadline: [Motion title]" on the configured Nextcloud calendar.
 
 #### Scenario: Chair sets a voting deadline for remote participants
+
+@e2e exclude genuine gap, not tested because not built: the open request carries `closedAt` through VotingOpenRequestParser into the round, but no code in lib/ creates a calendar event or a 48-hour reminder from it, so there is nothing to test; the scenario waits for that integration.
+
 - **GIVEN** the "Stemronde openen" dialog
 - **WHEN** the chair sets `closedAt` to a future date/time
 - **THEN** `VotingService::openVotingRound()` calls `CalendarEventService.createEvent()` with the deadline timestamp, linked to the Meeting's calendar — AND a reminder is set 48 hours before the deadline
@@ -146,6 +152,7 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 - GIVEN user `griffier1` is the secretary of meeting M
 - WHEN `griffier1` calls the permissions endpoint
 - THEN `canClose` and `canEnterTally` are `true` and `canCastChairVote` is `false`
+@e2e exclude server-side permission answer; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryMayCloseButNotCast, seen failing with canCastChairVote forced to true) (phpunit)
 
 ### Requirement: REQ-VCR-003 Tally entry and publication check the role in the round's own meeting
 
@@ -164,6 +171,7 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 - GIVEN `griffier2` is the secretary of meeting N and has no role in meeting M
 - WHEN `griffier2` posts a tally to a round in M
 - THEN the endpoint returns 403 and the round's totals are unchanged
+@e2e exclude server-side role check on the endpoint; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryOfAnotherMeetingIsRefused, seen failing with the tally check no longer scoped to the round's meeting) (phpunit)
 
 ### Requirement: REQ-VCR-004 A chair opens and closes a vote on an amendment from the amendment page
 

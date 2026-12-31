@@ -64,6 +64,8 @@ use Psr\Log\LoggerInterface;
  * @spec exclude No canonical spec covers the `decidesk` -> `decidiq` schema
  *  application-id migration. Pointing this at an existing spec would report
  *  conformance to a requirement that says nothing about it.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateSchemaApplicationId implements IRepairStep {
 

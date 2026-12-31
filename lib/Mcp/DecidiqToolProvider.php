@@ -52,6 +52,8 @@ use OCA\OpenRegister\Mcp\IMcpToolProvider;
  * - isAdmin() uses IGroupManager::isAdmin() (NC system admin) as the admin gate.
  *
  * @spec openspec/specs/mcp-tools/spec.md
+ *
+ * @psalm-api Reached through IMcpToolProvider, so psalm sees no caller of its public methods.
  */
 class DecidiqToolProvider implements IMcpToolProvider {
 

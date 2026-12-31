@@ -41,6 +41,8 @@ use Override;
  * on an agenda item, which the schema treats as public.
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+ *
+ * @psalm-api Reached through OriMeetingVisibilityInterface, so psalm sees no caller of its public methods.
  */
 final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 
