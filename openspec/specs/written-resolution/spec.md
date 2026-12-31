@@ -43,7 +43,7 @@ An entitled member SHALL be able to answer an open written round with for, again
 
 #### Scenario: A member agrees
 
-@e2e tests/e2e/workflows/written-resolution.spec.ts 'the three members answer for and the round is adopted at once' (Playwright: each member answers from the decision page); the stored vote also in tests/Unit/Service/WrittenVoteCastTest.php (testAnEntitledMemberAnswers) (phpunit) and the answered count in tests/vitest/writtenRound.spec.js 'lists every member with their answer or none, and the progress' (vitest)
+@e2e tests/e2e/workflows/written-resolution.spec.ts 'the three members answer for and the round is adopted at once' (Playwright: each member answers from the decision page) and 'the tally is right on the first load after one member answered' (Playwright: a second member's first render already shows "1 of 3"); the stored vote also in tests/Unit/Service/WrittenVoteCastTest.php (testAnEntitledMemberAnswers) (phpunit) and the answered count in tests/vitest/writtenRound.spec.js 'lists every member with their answer or none, and the progress' (vitest)
 
 - GIVEN an open written round on "Appoint the external auditor for 2026" with Janneke de Bruin in its electorate
 - WHEN Janneke opens the decision from her notification and answers for
