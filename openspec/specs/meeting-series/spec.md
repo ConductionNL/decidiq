@@ -111,8 +111,8 @@ The series template meeting MAY name a standing agenda (`standingAgenda`, an age
 @e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaTest.php::testEveryMeetingStartsWithTheStandingItemsAndNotTheOneOffItem (phpunit); a pattern change generates through the same writer
 
 #### Scenario: REQ-MSR-006-S5 — A changed standing agenda reaches the meetings that have not started
-- **GIVEN** the secretary adds "HR update" to the standing agenda of the series
-- **WHEN** the change is saved
+- **GIVEN** the secretary adds "HR update" to the agenda template that is the series' standing agenda
+- **WHEN** the secretary saves the series' standing agenda again on the series tab
 - **THEN** every draft or scheduled meeting of the series gets "HR update" once, and opened, closed and adjourned meetings are unchanged
 @e2e exclude covered by tests/Unit/Service/MeetingSeriesStandingAgendaChangeTest.php::testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted and ::testSavingTheSameStandingAgendaTwiceAddsNothingTwice (phpunit); the series tab sends it with its Save standing agenda button
 
