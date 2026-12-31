@@ -287,6 +287,8 @@ final class MeetingSeriesWriter {
 	 * @param string               $meetingId The meeting
 	 *
 	 * @return integer The number of items saved
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
 	 */
 	private function addMissing(array $run, array $entries, string $meetingId): int {
 		$filters = ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $meetingId];
