@@ -347,6 +347,18 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 			$lines[] = '    (' . implode(', ', $metaBits) . ')';
 		}
 
+		return array_merge($lines, $this->fileLines(item: $item), $this->linkLines(item: $item));
+	}//end tocLinesForItem()
+
+	/**
+	 * The table-of-contents lines for the files attached to one agenda item.
+	 *
+	 * @param array<string, mixed> $item The agenda item
+	 *
+	 * @return array<int, string>
+	 */
+	private function fileLines(array $item): array {
+		$lines = [];
 		foreach ((array)($item['files'] ?? []) as $file) {
 			$fileName = $this->resolveFileLabel(file: $file);
 			if ($fileName !== '') {
@@ -354,12 +366,8 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 			}
 		}
 
-		foreach ($this->linkLines(item: $item) as $line) {
-			$lines[] = $line;
-		}
-
 		return $lines;
-	}//end tocLinesForItem()
+	}//end fileLines()
 
 	/**
 	 * One line per link of an agenda item: its label and its address on the
@@ -374,28 +382,30 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	private function linkLines(array $item): array {
-		$links = (array) ($item['links'] ?? []);
 		$base  = rtrim((string) ($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''), '/');
-
 		$lines = [];
-		foreach ($links as $link) {
-			if (is_array($link) === false || is_string($link['path'] ?? null) === false || str_starts_with($link['path'], '/') === false) {
-				continue;
+		foreach ((array) ($item['links'] ?? []) as $link) {
+			if (is_array($link) === true && is_string($link['path'] ?? null) === true && str_starts_with($link['path'], '/') === true) {
+				$lines[] = $this->linkLine(link: $link, base: $base);
 			}
-
-			$path = $link['path'];
-
-			$label   = trim((string)($link['label'] ?? ''));
-			$address = $base.$path;
-			if ($label === '') {
-				$label = $address;
-			}
-
-			$lines[] = '    - Link: '.$label.' <'.$address.'>';
 		}
 
 		return $lines;
 	}//end linkLines()
+
+	/**
+	 * The table-of-contents line for one link: its label (its address when it has none) and its address.
+	 *
+	 * @param array<string, mixed> $link One link of an agenda item, with a path that starts with a slash
+	 * @param string               $base The address of this Nextcloud, without a trailing slash
+	 *
+	 * @return string
+	 */
+	private function linkLine(array $link, string $base): string {
+		$address = $base.$link['path'];
+		$label   = trim((string)($link['label'] ?? ''));
+		return '    - Link: '.(($label === '') ? $address : $label).' <'.$address.'>';
+	}//end linkLine()
 
 	/**
 	 * Collect the optional meta descriptors (type, estimated duration) shown

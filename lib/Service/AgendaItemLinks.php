@@ -101,12 +101,7 @@ final class AgendaItemLinks {
 			throw new AgendaItemLinksRefusedException(message: self::MESSAGE_TOO_MANY);
 		}
 
-		$stored = [];
-		foreach ($links as $link) {
-			$stored[] = $this->normaliseOne(link: $link);
-		}
-
-		return $stored;
+		return array_map(fn (mixed $link): array => $this->normaliseOne(link: $link), $links);
 	}//end normalise()
 
 	/**
@@ -123,20 +118,25 @@ final class AgendaItemLinks {
 			throw new AgendaItemLinksRefusedException(message: self::MESSAGE_FOREIGN);
 		}
 
-		$path  = $this->address->pathOf(address: trim($link['path']));
-		$label = '';
-		if (is_string($link['label'] ?? null) === true) {
-			$label = trim($link['label']);
-		}
-
-		if ($label === '') {
-			$label = $path;
-		}
+		$path = $this->address->pathOf(address: trim($link['path']));
 
 		return [
-			'label'  => mb_substr($label, 0, self::MAX_LABEL_LENGTH),
+			'label'  => mb_substr($this->labelOf(link: $link, path: $path), 0, self::MAX_LABEL_LENGTH),
 			'path'   => $path,
 			'newTab' => ($link['newTab'] ?? false) === true,
 		];
 	}//end normaliseOne()
+
+	/**
+	 * The label of a link: its trimmed label, or its path when it has none.
+	 *
+	 * @param array<string, mixed> $link One submitted link
+	 * @param string               $path Its stored path
+	 *
+	 * @return string
+	 */
+	private function labelOf(array $link, string $path): string {
+		$label = (is_string($link['label'] ?? null) === true) ? trim($link['label']) : '';
+		return ($label === '') ? $path : $label;
+	}//end labelOf()
 }//end class
