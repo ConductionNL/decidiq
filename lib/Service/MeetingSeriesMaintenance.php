@@ -241,8 +241,7 @@ class MeetingSeriesMaintenance {
 		try {
 			return $this->seriesService->expandPattern(
 				startDate: (string)($template['scheduledDate'] ?? ''),
-				pattern: $pattern,
-				timezone: ($template['timezone'] ?? null)
+				pattern: ($pattern + ['timezone' => ($template['timezone'] ?? '')])
 			);
 		} catch (InvalidArgumentException $e) {
 			return $e->getMessage();

@@ -55,8 +55,7 @@ class MeetingSeriesLocalStartTimeTest extends TestCase {
 	public function testAWeeklySeriesKeepsItsLocalTimeAcrossTheMarchChange(): void {
 		$result = $this->service()->expandPattern(
 			'2027-03-22T11:00:00+01:00',
-			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-04-05'],
-			'Europe/Amsterdam'
+			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-04-05', 'timezone' => 'Europe/Amsterdam'],
 		);
 
 		$this->assertSame(
@@ -73,8 +72,7 @@ class MeetingSeriesLocalStartTimeTest extends TestCase {
 	public function testAWeeklySeriesKeepsItsLocalTimeAcrossTheOctoberChange(): void {
 		$result = $this->service()->expandPattern(
 			'2027-10-18T11:00:00+02:00',
-			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-11-08'],
-			'Europe/Amsterdam'
+			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-11-08', 'timezone' => 'Europe/Amsterdam'],
 		);
 
 		$this->assertSame(
@@ -91,8 +89,7 @@ class MeetingSeriesLocalStartTimeTest extends TestCase {
 	public function testAMonthlySeriesKeepsItsLocalTime(): void {
 		$result = $this->service()->expandPattern(
 			'2027-02-15T11:00:00+01:00',
-			['frequency' => 'monthly', 'interval' => 1, 'until' => '2027-04-30'],
-			'Europe/Amsterdam'
+			['frequency' => 'monthly', 'interval' => 1, 'until' => '2027-04-30', 'timezone' => 'Europe/Amsterdam'],
 		);
 
 		$this->assertSame(
@@ -109,8 +106,7 @@ class MeetingSeriesLocalStartTimeTest extends TestCase {
 	public function testAUtcStartIsReadInTheSeriesTimezone(): void {
 		$result = $this->service()->expandPattern(
 			'2027-03-22T10:00:00Z',
-			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-03-29'],
-			'Europe/Amsterdam'
+			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-03-29', 'timezone' => 'Europe/Amsterdam'],
 		);
 
 		$this->assertSame(['2027-03-22T11:00:00+01:00', '2027-03-29T11:00:00+02:00'], $result['dates']);
@@ -141,8 +137,7 @@ class MeetingSeriesLocalStartTimeTest extends TestCase {
 
 		$this->service()->expandPattern(
 			'2027-03-22T11:00:00+01:00',
-			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-03-29'],
-			'Mars/Olympus'
+			['frequency' => 'weekly', 'interval' => 1, 'until' => '2027-03-29', 'timezone' => 'Mars/Olympus'],
 		);
 	}//end testAnUnknownTimezoneIsRefused()
 }//end class

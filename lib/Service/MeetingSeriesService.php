@@ -92,8 +92,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * than rolled over. Capped at MAX_INSTANCES with a logged warning.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
-	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions)
-	 * @param string|null $timezone IANA timezone the series keeps its local start time in; null keeps the start's own offset
+	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions, and the optional IANA `timezone` the series keeps its local start time in)
 	 *
 	 * @throws InvalidArgumentException When the pattern, start date or timezone is invalid
 	 *
@@ -101,13 +100,13 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 *
 	 * @return array{dates: string[], truncated: bool} Expanded datetimes + cap flag
 	 */
-	public function expandPattern(string $startDate, array $pattern, ?string $timezone=null): array {
+	public function expandPattern(string $startDate, array $pattern): array {
 		$frequency = (string)($pattern['frequency'] ?? '');
 		$interval = (int)($pattern['interval'] ?? 1);
 		$untilRaw = (string)($pattern['until'] ?? '');
 		$this->assertPatternValid(frequency: $frequency, interval: $interval, untilRaw: $untilRaw);
 
-		$start = $this->parseStart(startDate: $startDate, timezone: $timezone);
+		$start = $this->parseStart(startDate: $startDate, timezone: (string)($pattern['timezone'] ?? ''));
 		$until = $this->parseUntil(untilRaw: $untilRaw, start: $start);
 
 		$occurrences = $this->steppedOccurrences(
@@ -175,25 +174,39 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 *
 	 * @return DateTimeImmutable Parsed start datetime
 	 */
-	private function parseStart(string $startDate, ?string $timezone=null): DateTimeImmutable {
+	private function parseStart(string $startDate, string $timezone=''): DateTimeImmutable {
 		try {
 			$start = new DateTimeImmutable($startDate);
 		} catch (Throwable) {
 			throw new InvalidArgumentException('Invalid start date: ' . $startDate);
 		}
 
-		if ($timezone === null || $timezone === '') {
+		return $this->inZone(start: $start, timezone: $timezone);
+
+	}//end parseStart()
+
+	/**
+	 * The start read in the series timezone, so adding days keeps its local time across a clock change.
+	 *
+	 * @param DateTimeImmutable $start Parsed start
+	 * @param string $timezone IANA timezone, or empty to keep the start's own offset
+	 *
+	 * @throws InvalidArgumentException When the timezone is unknown
+	 *
+	 * @return DateTimeImmutable The start
+	 */
+	private function inZone(DateTimeImmutable $start, string $timezone): DateTimeImmutable {
+		if ($timezone === '') {
 			return $start;
 		}
 
 		try {
-			// A named zone keeps the local time when days are added across a clock change.
 			return $start->setTimezone(new DateTimeZone($timezone));
 		} catch (Throwable) {
 			throw new InvalidArgumentException('Invalid timezone: ' . $timezone);
 		}
 
-	}//end parseStart()
+	}//end inZone()
 
 	/**
 	 * Parse the inclusive `until` bound in the template's timezone.
@@ -452,11 +465,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		}
 
 		try {
-			$expansion = $this->expandPattern(
-				startDate: $scheduledDate,
-				pattern: $pattern,
-				timezone: ($run['template']['timezone'] ?? null)
-			);
+			$expansion = $this->expandPattern(startDate: $scheduledDate, pattern: ($pattern + ['timezone' => ($run['template']['timezone'] ?? '')]));
 		} catch (InvalidArgumentException $e) {
 			return ['failure' => $this->failure(message: $e->getMessage())];
 		}
