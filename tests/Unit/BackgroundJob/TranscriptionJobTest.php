@@ -85,6 +85,18 @@ class TranscriptionJobTest extends TestCase {
 	}//end testTheNamedTranscriptIsProcessed()
 
 	/**
+	 * The status the run ended in is logged.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusOfTheFinishedRunIsLogged(): void {
+		$this->service->method('process')->with('transcript-1')->willReturn(['status' => 'done']);
+		$this->logger->expects(self::once())->method('info')->with('Decidiq TranscriptionJob: transcription run finished', ['transcriptId' => 'transcript-1', 'status' => 'done']);
+
+		$this->runJob(['transcriptId' => 'transcript-1']);
+	}//end testTheStatusOfTheFinishedRunIsLogged()
+
+	/**
 	 * Without a transcript id nothing is processed, and the skip is logged.
 	 *
 	 * @return void
