@@ -35,6 +35,8 @@ use Override;
  * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-1.5
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
+ *
+ * @psalm-api Reached through IIconSection, so psalm sees no caller of its public methods.
  */
 class SettingsSection implements IIconSection {
 	/**

@@ -36,6 +36,8 @@ use Override;
  * by the opener and the answerer before they call this store, never here.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
+ *
+ * @psalm-api Reached through WrittenRoundStoreInterface, so psalm sees no caller of its public methods.
  */
 class WrittenRoundStore implements WrittenRoundStoreInterface {
 

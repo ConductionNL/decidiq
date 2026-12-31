@@ -145,6 +145,8 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 
 	/**
 	 * Scenario: a four-step route compiles.
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md#scenario-a-four-step-route-compiles
 	 */
 	public function testAFourStepRouteCompilesToFourUserTasksInOrder(): void {
 		$flow = $this->compiler->compile(self::raadscyclus());
@@ -262,6 +264,8 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 
 	/**
 	 * Scenario: rejecting concludes the route as rejected, and no later step is reached.
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md#scenario-rejecting-concludes-the-route
 	 */
 	public function testRejectingConcludesTheRoute(): void {
 		$flow = $this->compiler->compile(self::raadscyclus());

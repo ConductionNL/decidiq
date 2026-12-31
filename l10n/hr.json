@@ -1,6 +1,7 @@
 {
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Upravljački događaj (odluka, sastanak, glasanje ili rezolucija) dogodio se u Decidiq",
+        "Abstain": "Suzdržan",
         "Accept": "Prihvati",
         "Add action item": "Dodaj akcijsku točku",
         "Adopted": "Usvojeno",
@@ -24,6 +25,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegacija ne uključuje pravo glasanja. Za glasanje je potrebna formalna punomoć (volmacht).",
         "Email": "E-pošta",
         "Enter a valid email address.": "Unesite ispravnu e-mail adresu.",
+        "Failed to load the meeting.": "Nije moguće učitati sastanak.",
         "For": "Za",
         "Guest": "Gost",
         "Location": "Lokacija",
@@ -234,6 +236,7 @@
         "Broadcast": "Prijenos",
         "Time": "Vrijeme",
         "Incoming document": "Dolazni dokument",
+        "Only the chair or the secretary of this meeting can take the next step.": "Sljedeći korak može poduzeti samo predsjedavajući ili tajnik ovog sastanka.",
         "Review": "Pregledaj",
         "Council and participation": "Vijeće i sudjelovanje",
         "My consultation reactions": "Moje reakcije na savjetovanja",
@@ -282,6 +285,7 @@
         "Response date": "Datum odgovora",
         "Consent": "Suglasnost",
         "unanimous": "jednoglasno",
+        "positions": "funkcije",
         "Term end date": "Datum završetka mandata",
         "Period": "Razdoblje",
         "No terms end in this period.": "U ovom razdoblju ne završava nijedan mandat.",

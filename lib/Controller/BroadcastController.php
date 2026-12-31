@@ -52,6 +52,8 @@ use OCP\IRequest;
  * the streaming service nor the register.
  *
  * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class BroadcastController extends Controller {
 	use TranslatesText;

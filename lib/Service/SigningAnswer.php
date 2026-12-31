@@ -3,10 +3,8 @@
 /**
  * Decidiq Signing Answer
  *
- * Reads what the signing service answers about a request (status and, once
- * signed, the base64 document) and what a finalised signature list says
- * about its signers. Kept apart from EIDASSignatureService, which owns the
- * transport through integriq.
+ * Reads the response body of an integriq call. Kept apart from
+ * EIDASSignatureService, which owns the transport through integriq.
  *
  * @category Service
  * @package  OCA\Decidiq\Service
@@ -28,25 +26,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 /**
- * Read a signing service answer.
+ * Read the body of an integriq call answer.
  *
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
  */
 class SigningAnswer {
-
-	/**
-	 * Statuses that mean everyone signed.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SIGNED = ['signed', 'completed', 'complete', 'finished'];
-
-	/**
-	 * Statuses that mean the round ended without a signed copy.
-	 *
-	 * @var array<int, string>
-	 */
-	private const FAILED = ['failed', 'declined', 'rejected', 'cancelled', 'canceled', 'expired'];
 
 	/**
 	 * The response body of an integriq call.
@@ -99,92 +83,4 @@ class SigningAnswer {
 
 		return '';
 	}//end objectBody()
-
-	/**
-	 * The result of a status answer. Any status that is not a finished one
-	 * reads as pending, so a round is only closed on a clear answer; a signed
-	 * answer without a decodable document also reads as pending, so nothing
-	 * half-stored is ever linked.
-	 *
-	 * @param array<string, mixed> $response The decoded answer
-	 *
-	 * @return array{status: string, document: ?string, fileName: ?string, message: string}
-	 *
-	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
-	 */
-	public function result(array $response): array {
-		$status = $this->statusOf(response: $response);
-		if ($status !== 'signed') {
-			return ['status' => $status, 'document' => null, 'fileName' => null, 'message' => 'The signing request is ' . $status . '.'];
-		}
-
-		return $this->signedResult(response: $response);
-	}//end result()
-
-	/**
-	 * The signing service's status, folded to signed, failed or pending.
-	 *
-	 * @param array<string, mixed> $response The service's answer
-	 *
-	 * @return string signed, failed or pending
-	 */
-	private function statusOf(array $response): string {
-		$raw = strtolower((string)($response['status'] ?? ''));
-		if (in_array($raw, self::SIGNED, true) === true) {
-			return 'signed';
-		}
-
-		if (in_array($raw, self::FAILED, true) === true) {
-			return 'failed';
-		}
-
-		return 'pending';
-	}//end statusOf()
-
-	/**
-	 * A signed answer with its document, or pending when the document is unreadable.
-	 *
-	 * @param array<string, mixed> $response The service's answer, reported signed
-	 *
-	 * @return array{status: string, document: ?string, fileName: ?string, message: string}
-	 */
-	private function signedResult(array $response): array {
-		$document = base64_decode((string)($response['document'] ?? ''), true);
-		if ($document === false || $document === '') {
-			$message = 'The signing service reported signed but sent no readable document.';
-			return ['status' => 'pending', 'document' => null, 'fileName' => null, 'message' => $message];
-		}
-
-		$fileName = (string)($response['fileName'] ?? '');
-		if ($fileName === '') {
-			$fileName = null;
-		}
-
-		return ['status' => 'signed', 'document' => $document, 'fileName' => $fileName, 'message' => 'Signed.'];
-	}//end signedResult()
-
-	/**
-	 * The signer of each signature tuple, as the list of names `signedBy` holds.
-	 *
-	 * @param array<int, mixed> $signatureList List of {signer, signature, timestamp} tuples
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
-	 */
-	public function signerNames(array $signatureList): array {
-		$names = [];
-		foreach ($signatureList as $entry) {
-			$name = $entry;
-			if (is_array($entry) === true) {
-				$name = ($entry['signer'] ?? '');
-			}
-
-			if (is_string($name) === true && $name !== '') {
-				$names[] = $name;
-			}
-		}
-
-		return $names;
-	}//end signerNames()
 }//end class

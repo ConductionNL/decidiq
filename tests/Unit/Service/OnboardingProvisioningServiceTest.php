@@ -248,6 +248,8 @@ class OnboardingProvisioningServiceTest extends TestCase {
 	 * the verified list while every other step is carried forward unchanged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/member-onboarding/spec.md#scenario-provisioning-an-incoming-member
 	 */
 	public function testProvisionAddsTheRoleGroupsAndCompletesOnlyThatStep(): void {
 		$this->givenOnboarding();
@@ -322,6 +324,8 @@ class OnboardingProvisioningServiceTest extends TestCase {
 	 * not even the ones that do exist.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/member-onboarding/spec.md#scenario-failed-group-write-leaves-the-step-open
 	 */
 	public function testProvisionRefusesAMissingGroupBeforeWritingAny(): void {
 		$this->givenOnboarding();
@@ -342,6 +346,8 @@ class OnboardingProvisioningServiceTest extends TestCase {
 	 * takes back the groups this run did add: no partial success.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/member-onboarding/spec.md#scenario-failed-group-write-leaves-the-step-open
 	 */
 	public function testProvisionFailsClosedAndUndoesWhenAWriteDoesNotHold(): void {
 		$this->givenOnboarding();
@@ -412,6 +418,8 @@ class OnboardingProvisioningServiceTest extends TestCase {
 	 * the verified state on the step.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/member-onboarding/spec.md#scenario-revocation-removes-access
 	 */
 	public function testRevokeRemovesTheBodyGroupsEndsTheMembershipAndCompletesTheStep(): void {
 		$this->givenOffboarding();
@@ -448,6 +456,8 @@ class OnboardingProvisioningServiceTest extends TestCase {
 	 * recorded as revoked and the membership is not ended.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/member-onboarding/spec.md#scenario-revocation-removes-access
 	 */
 	public function testRevokeFailsClosedWhileTheMemberIsStillInAGroup(): void {
 		$this->givenOffboarding();

@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\IEIDASSignatureService;
-use OCA\Decidiq\Service\SigningAnswer;
 use OCA\Decidiq\Service\SigningRoundService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -140,8 +139,8 @@ class SigningRoundServiceTest extends TestCase {
 		);
 
 		// The transport double: it records what the round hands it and
-		// answers like a signing transport does (a status answer is read
-		// the way the shipped SigningAnswer reads one).
+		// answers like a signing transport does (a status answer is folded
+		// to signed, failed or pending by statusResult below).
 		$signing = $this->createMock(type: IEIDASSignatureService::class);
 		$signing->method('initializeSigningRequest')->willReturnCallback(
 			function (string $subjectId, array $signatories, string $subjectType = 'minutes'): array {
@@ -158,7 +157,7 @@ class SigningRoundServiceTest extends TestCase {
 		$signing->method('fetchSigningResult')->willReturnCallback(
 			function (string $requestId): array {
 				$this->calls[] = ['endpoint' => '/status', 'body' => ['requestId' => $requestId]];
-				return (new SigningAnswer())->result(response: ($this->answers['/status'] ?? []));
+				return $this->statusResult(response: ($this->answers['/status'] ?? []));
 			}
 		);
 
@@ -169,6 +168,33 @@ class SigningRoundServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end makeService()
+
+	/**
+	 * Fold a status answer to signed, failed or pending, as a transport does.
+	 *
+	 * Any status that is not a finished one reads as pending, and a signed
+	 * answer without a decodable document also reads as pending.
+	 *
+	 * @param array<string, mixed> $response The decoded status answer
+	 *
+	 * @return array{status: string, document: ?string, fileName: ?string, message: string}
+	 */
+	private function statusResult(array $response): array {
+		$raw = strtolower((string)($response['status'] ?? ''));
+		if (in_array($raw, ['signed', 'completed', 'complete', 'finished'], true) === false) {
+			$failed = in_array($raw, ['failed', 'declined', 'rejected', 'cancelled', 'canceled', 'expired'], true);
+			$status = ($failed === true) ? 'failed' : 'pending';
+			return ['status' => $status, 'document' => null, 'fileName' => null, 'message' => 'The signing request is ' . $status . '.'];
+		}
+
+		$document = base64_decode((string)($response['document'] ?? ''), true);
+		if ($document === false || $document === '') {
+			return ['status' => 'pending', 'document' => null, 'fileName' => null, 'message' => 'The signing service reported signed but sent no readable document.'];
+		}
+
+		$fileName = (string)($response['fileName'] ?? '');
+		return ['status' => 'signed', 'document' => $document, 'fileName' => ($fileName === '' ? null : $fileName), 'message' => 'Signed.'];
+	}//end statusResult()
 
 	/**
 	 * Answer a call to the signing service and record its body.

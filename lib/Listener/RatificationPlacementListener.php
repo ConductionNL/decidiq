@@ -44,6 +44,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class RatificationPlacementListener implements IEventListener {
 
@@ -89,12 +91,15 @@ class RatificationPlacementListener implements IEventListener {
 			return;
 		}
 
-		if (isset($meeting['id']) === false && method_exists($entity, 'getUuid') === true) {
+		if (isset($meeting['id']) === false) {
 			$meeting['id'] = $entity->getUuid();
 		}
 
 		try {
-			$this->ratification->placePending(objectService: $this->container->get('OCA\OpenRegister\Service\ObjectService'), meeting: $meeting);
+			$placed = $this->ratification->placePending(objectService: $this->container->get('OCA\OpenRegister\Service\ObjectService'), meeting: $meeting);
+			if ($placed > 0) {
+				$this->logger->info('Decidiq: pending ratifications placed on a new meeting', ['meeting' => ($meeting['id'] ?? null), 'placed' => $placed]);
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: pending ratifications were not placed on a new meeting',

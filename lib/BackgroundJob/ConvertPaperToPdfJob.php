@@ -44,6 +44,8 @@ use Throwable;
  * nothing is written and one info line is logged.
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ConvertPaperToPdfJob extends QueuedJob {
 

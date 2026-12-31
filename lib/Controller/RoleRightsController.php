@@ -42,6 +42,8 @@ use OCP\IRequest;
  * enforces name the mapped groups.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class RoleRightsController extends Controller {
 

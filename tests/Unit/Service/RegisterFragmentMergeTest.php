@@ -87,4 +87,20 @@ final class RegisterFragmentMergeTest extends TestCase {
 		$this->assertSame(['a', 'b', 'c'], $merged['required']);
 		$this->assertSame('0.2.0', $merged['info']['version']);
 	}//end testListsConcatenateAndScalarsOverwrite()
+
+	/**
+	 * Seed objects a fragment declares under x-openregister.seedData.objects reach the merged config next to the base's.
+	 *
+	 * @return void
+	 */
+	public function testFragmentSeedObjectsSurviveTheMerge(): void {
+		$base = ['x-openregister' => ['seedData' => ['objects' => ['process-template' => [['name' => 'Standard']]]]]];
+
+		$fragment = ['process-template' => [['name' => 'Urgent']], 'governance-body' => [['name' => 'Board']]];
+		$merged   = $this->merge(base: $base, overlay: ['x-openregister' => ['seedData' => ['objects' => $fragment]]]);
+
+		$objects = $merged['x-openregister']['seedData']['objects'];
+		$this->assertSame(expected: ['Standard', 'Urgent'], actual: array_column($objects['process-template'], 'name'));
+		$this->assertSame(expected: ['Board'], actual: array_column($objects['governance-body'], 'name'));
+	}//end testFragmentSeedObjectsSurviveTheMerge()
 }//end class

@@ -44,6 +44,8 @@ use Throwable;
  * Writes PublicationEvent objects, fail-soft: recording never breaks the flow that called it.
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-002-agendas-papers-decisions-and-minutes-are-recorded-as-events
+ *
+ * @psalm-api Reached through PublicationEventRecorderInterface, so psalm sees no caller of its public methods.
  */
 class PublicationEventRecorder implements PublicationEventRecorderInterface {
 

@@ -42,6 +42,8 @@ use OCP\IUserSession;
  * REST controller for governance reports.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.4
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class GovernanceReportController extends Controller {
 	use RequiresOrAdmin;

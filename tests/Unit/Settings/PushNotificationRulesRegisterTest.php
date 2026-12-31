@@ -163,4 +163,26 @@ class PushNotificationRulesRegisterTest extends TestCase {
 
 		self::assertSame(['field' => 'lifecycle', 'operator' => 'equals', 'value' => 'voting'], $rules['voteRequested']['trigger']['condition']);
 	}//end testTheEarlierDecisionRulesStayBesideTheVoteRequest()
+
+	/**
+	 * Scenario: A submitted motion is announced by decisionProposed. A motion is a
+	 * Decision that moves from draft to proposed, so the rule fires on that update
+	 * and tells the object's readers and the members group; there is no
+	 * motionSubmitted rule that would also fire for drafts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decidesk-notifications/spec.md
+	 */
+	public function testDecisionProposedAnnouncesASubmittedMotion(): void {
+		$rules = MergedRegisterSchema::forSlug(slug: 'decision')['x-openregister-notifications'];
+
+		self::assertArrayNotHasKey('motionSubmitted', $rules);
+		self::assertSame('updated', $rules['decisionProposed']['trigger']['type']);
+		self::assertTrue($rules['decisionProposed']['enabled']);
+		self::assertSame(
+			[['kind' => 'object-acl', 'permission' => 'read'], ['kind' => 'groups', 'groups' => ['decidesk-members']]],
+			$rules['decisionProposed']['recipients']
+		);
+	}//end testDecisionProposedAnnouncesASubmittedMotion()
 }//end class

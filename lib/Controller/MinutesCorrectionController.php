@@ -50,6 +50,8 @@ use OCP\IUserSession;
  * Correction suggestions on a Minutes record.
  *
  * @spec openspec/specs/resolution-minutes/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MinutesCorrectionController extends Controller {
 	use TranslatesText;
