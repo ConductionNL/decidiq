@@ -76,16 +76,10 @@ final class AgendaItemLinksGuardListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+		$row = $this->rowOf(event: $event);
+		if ($row === null) {
 			return;
 		}
-
-		$entity = (new SaveGuardEvent())->entityOf(event: $event);
-		if (is_object($entity) === false) {
-			return;
-		}
-
-		$row = array_merge((new EntityPayloadReader())->payloadOf(entity: $entity), $event->getModifiedData());
 
 		try {
 			$changes = $this->changes(row: $row);
@@ -100,6 +94,26 @@ final class AgendaItemLinksGuardListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * The row about to be stored: the entity's payload with the modified data over it.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return array<string, mixed>|null The row, or null when the event is not a save of an entity
+	 */
+	private function rowOf(Event $event): ?array {
+		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
+			return null;
+		}
+
+		$entity = (new SaveGuardEvent())->entityOf(event: $event);
+		if (is_object($entity) === false) {
+			return null;
+		}
+
+		return array_merge((new EntityPayloadReader())->payloadOf(entity: $entity), $event->getModifiedData());
+	}//end rowOf()
+
+	/**
 	 * The normalised `links` of an item and of each template entry, for
 	 * the fields that change; none when nothing changes.
 	 *
@@ -111,35 +125,36 @@ final class AgendaItemLinksGuardListener implements IEventListener {
 	 */
 	private function changes(array $row): array {
 		$changes = [];
-		if (array_key_exists('links', $row) === true) {
-			$links = $this->links->normalise(links: $row['links']);
-			if ($links !== $row['links']) {
-				$changes['links'] = $links;
-			}
+		if (array_key_exists('links', $row) === true && $this->links->normalise(links: $row['links']) !== $row['links']) {
+			$changes['links'] = $this->links->normalise(links: $row['links']);
 		}
 
-		if (is_array($row['items'] ?? null) === false) {
-			return $changes;
-		}
-
-		$items   = $row['items'];
-		$changed = false;
-		foreach ($items as $index => $item) {
-			if (is_array($item) === false || array_key_exists('links', $item) === false) {
-				continue;
+		if (is_array($row['items'] ?? null) === true) {
+			$items = $this->itemsNormalised(items: $row['items']);
+			if ($items !== $row['items']) {
+				$changes['items'] = $items;
 			}
-
-			$links = $this->links->normalise(links: $item['links']);
-			if ($links !== $item['links']) {
-				$items[$index]['links'] = $links;
-				$changed = true;
-			}
-		}
-
-		if ($changed === true) {
-			$changes['items'] = $items;
 		}
 
 		return $changes;
 	}//end changes()
+
+	/**
+	 * The template entries with the `links` of each one normalised.
+	 *
+	 * @param array<int|string, mixed> $items The template entries
+	 *
+	 * @return array<int|string, mixed>
+	 *
+	 * @throws AgendaItemLinksRefusedException When a link is refused
+	 */
+	private function itemsNormalised(array $items): array {
+		foreach ($items as $index => $item) {
+			if (is_array($item) === true && array_key_exists('links', $item) === true) {
+				$items[$index]['links'] = $this->links->normalise(links: $item['links']);
+			}
+		}
+
+		return $items;
+	}//end itemsNormalised()
 }//end class
