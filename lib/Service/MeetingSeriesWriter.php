@@ -193,7 +193,11 @@ final class MeetingSeriesWriter {
 		$filters = ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $run['meetingId']];
 		$items = $run['objectService']->findAll(['filters' => $filters, 'limit' => 500]);
 		$copy = ['items' => $items, 'copier' => new AgendaItemCopier()];
-		foreach (($items === []) ? [] : $instances as $instance) {
+		if ($items === []) {
+			return;
+		}
+
+		foreach ($instances as $instance) {
 			$toMeetingId = $this->instanceId(instance: $instance);
 			if ($toMeetingId !== '') {
 				$this->copyAgendaTo(run: $run, copy: $copy + ['to' => $toMeetingId]);
@@ -347,7 +351,11 @@ final class MeetingSeriesWriter {
 		$titles = [];
 		$last = 0;
 		foreach ($run['objectService']->findAll(['filters' => $filters, 'limit' => 500]) as $row) {
-			$data = (is_object($row) === true) ? (array)$row->jsonSerialize() : (array)$row;
+			$data = (array)$row;
+			if (is_object($row) === true) {
+				$data = (array)$row->jsonSerialize();
+			}
+
 			$titles[] = trim((string)($data['title'] ?? ''));
 			$last = max($last, (int)($data['orderNumber'] ?? 0));
 		}
