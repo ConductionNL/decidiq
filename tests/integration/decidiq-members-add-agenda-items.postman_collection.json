@@ -1,0 +1,768 @@
+{
+	"info": {
+		"name": "Decidiq members add agenda items",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "REQ-BLD-008 (members-add-agenda-items): an active member adds an item to a scheduled meeting through POST /api/agendas/{meetingId}/items and withdraws it again; an outsider is refused; adding is refused once the meeting opened, through the route and through the object API. Seeds a body, a person, a membership and two meetings as the administrator."
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "memberUser",
+			"value": "decidiq-newman-member"
+		},
+		{
+			"key": "memberPass",
+			"value": "Decidiq-Member!42x"
+		},
+		{
+			"key": "outsiderUser",
+			"value": "decidiq-newman-outsider"
+		},
+		{
+			"key": "outsiderPass",
+			"value": "Decidiq-Outsider!42x"
+		},
+		{
+			"key": "bodyId",
+			"value": ""
+		},
+		{
+			"key": "personId",
+			"value": ""
+		},
+		{
+			"key": "meetingId",
+			"value": ""
+		},
+		{
+			"key": "openedMeetingId",
+			"value": ""
+		},
+		{
+			"key": "itemId",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Create the member account",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\": \"{{memberUser}}\", \"password\": \"{{memberPass}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the member exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the outsider account",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\": \"{{outsiderUser}}\", \"password\": \"{{outsiderPass}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the outsider exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the body",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"Newman management team\", \"bodyType\": \"operational\", \"domain\": \"newman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('body created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+							"pm.collectionVariables.set('bodyId', pm.response.json().id || pm.response.json()['@self'].id);"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the member's person",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"Newman Member\", \"nextcloudUserId\": \"{{memberUser}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('person created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+							"pm.collectionVariables.set('personId', pm.response.json().id || pm.response.json()['@self'].id);"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the membership",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/membership",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"role\": \"member\", \"person\": \"{{personId}}\", \"governanceBody\": \"{{bodyId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('membership created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the scheduled meeting",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Newman Monday 11:00\", \"meetingType\": \"regular\", \"scheduledDate\": \"2027-06-07T11:00:00+02:00\", \"meetingMode\": \"in-person\", \"lifecycle\": \"scheduled\", \"governanceBody\": \"{{bodyId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('meeting created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+							"pm.collectionVariables.set('meetingId', pm.response.json().id || pm.response.json()['@self'].id);"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Create the opened meeting",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Newman opened meeting\", \"meetingType\": \"regular\", \"scheduledDate\": \"2027-06-07T11:00:00+02:00\", \"meetingMode\": \"in-person\", \"lifecycle\": \"opened\", \"governanceBody\": \"{{bodyId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('meeting created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+							"pm.collectionVariables.set('openedMeetingId', pm.response.json().id || pm.response.json()['@self'].id);"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A member adds an item before the meeting opens",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/decidiq/api/agendas/{{meetingId}}/items",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Office lease renewal\", \"submitter\": \"someone-else\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 201', () => pm.response.to.have.status(201));",
+							"const item = pm.response.json();",
+							"pm.test('the body reviews proposals by default', () => pm.expect(item.status).to.eql('proposed'));",
+							"pm.test('the caller is the submitter', () => pm.expect(item.submitter).to.eql(pm.collectionVariables.get('memberUser')));",
+							"pm.collectionVariables.set('itemId', item.id || item['@self'].id);"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Someone outside the body is refused",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{outsiderUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{outsiderPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/decidiq/api/agendas/{{meetingId}}/items",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Not mine to add\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Adding closes when the meeting opens",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/decidiq/api/agendas/{{openedMeetingId}}/items",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Late item\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));",
+							"pm.test('names the cut-off', () => pm.expect(pm.response.json().message).to.eql('The meeting has started; ask the chair to add the item'));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "The object API cannot bypass the cut-off",
+			"request": {
+				"method": "POST",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"Late item by the back door\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{openedMeetingId}}\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "The member withdraws their own item",
+			"request": {
+				"method": "DELETE",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{memberUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{memberPass}}",
+							"type": "string"
+						}
+					]
+				},
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{baseUrl}}/index.php/apps/decidiq/api/agendas/{{meetingId}}/items/{{itemId}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', () => pm.response.to.have.status(200));",
+							"pm.test('names the item', () => pm.expect(pm.response.json().withdrawn).to.eql(pm.collectionVariables.get('itemId')));"
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		}
+	]
+}

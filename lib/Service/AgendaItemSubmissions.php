@@ -77,11 +77,13 @@ class AgendaItemSubmissions {
 	 *
 	 * @param ObjectServiceInterface $objectService       Reads and writes OpenRegister objects.
 	 * @param ParticipantResolver    $participantResolver Resolves a meeting's governance body.
+	 * @param WrittenRoundStore      $store               Reads every matching row, page by page.
 	 * @param IL10N|null             $l10n                Translates the messages; null keeps the English source.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ParticipantResolver $participantResolver,
+		private readonly WrittenRoundStore $store,
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
@@ -184,7 +186,7 @@ class AgendaItemSubmissions {
 			return self::refusal(status: Http::STATUS_NOT_FOUND, message: $this->translate(text: 'Meeting not found.'));
 		}
 
-		$bodyId = (string)($this->participantResolver->resolveGovernanceBodyId(meetingId: $meetingId) ?? '');
+		$bodyId = $this->bodyOf(meetingId: $meetingId);
 		if ($bodyId === '' || $this->isActiveMember(bodyId: $bodyId, userId: $userId, today: $today) === false) {
 			return self::refusal(status: Http::STATUS_FORBIDDEN, message: $this->translate(text: 'Only a member of this body can add items to its meetings.'));
 		}
@@ -196,6 +198,22 @@ class AgendaItemSubmissions {
 
 		return null;
 	}//end refuseUnlessOpenToMember()
+
+	/**
+	 * The meeting's governance body: its own `governanceBody`, else the resolver's answer; '' when neither.
+	 *
+	 * @param string $meetingId The meeting.
+	 *
+	 * @return string
+	 */
+	private function bodyOf(string $meetingId): string {
+		$bodyId = self::idOf(value: ($this->find(id: $meetingId, schema: 'meeting')['governanceBody'] ?? null));
+		if ($bodyId === null) {
+			$bodyId = $this->participantResolver->resolveGovernanceBodyId(meetingId: $meetingId);
+		}
+
+		return (string)($bodyId ?? '');
+	}//end bodyOf()
 
 	/**
 	 * Whether the user holds a membership of the body that is active on the day.
@@ -246,7 +264,7 @@ class AgendaItemSubmissions {
 	 * @return string
 	 */
 	private function submissionOf(string $meetingId): string {
-		$bodyId = (string)($this->participantResolver->resolveGovernanceBodyId(meetingId: $meetingId) ?? '');
+		$bodyId = $this->bodyOf(meetingId: $meetingId);
 		foreach ($this->findAll(schema: 'body-governance-configuration', filters: ['governanceBody' => $bodyId]) as $configuration) {
 			if (($configuration['agendaSubmission'] ?? null) === 'direct') {
 				return 'direct';
@@ -350,17 +368,7 @@ class AgendaItemSubmissions {
 	 * @return list<array<string, mixed>>
 	 */
 	private function findAll(string $schema, array $filters): array {
-		$config = ['filters' => (['register' => self::REGISTER, 'schema' => $schema] + $filters)];
-		$rows   = [];
-		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $entity) {
-			if (is_array($entity) === false) {
-				$entity = $entity->jsonSerialize();
-			}
-
-			$rows[] = $entity;
-		}
-
-		return $rows;
+		return $this->store->findAll(schema: $schema, filters: $filters);
 	}//end findAll()
 
 	/**

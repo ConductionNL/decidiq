@@ -22,6 +22,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
 use OCA\Decidiq\Service\ParticipantResolver;
+use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -74,6 +75,7 @@ class AgendaItemSubmissionsTest extends TestCase {
 		$this->today   = new DateTimeImmutable('2027-01-04');
 		$this->objects = [
 			'meeting-1' => ['id' => 'meeting-1', '@schema' => 'meeting', 'lifecycle' => 'scheduled'],
+			'meeting-3' => ['id' => 'meeting-3', '@schema' => 'meeting', 'lifecycle' => 'scheduled', 'governanceBody' => ['id' => 'body-1']],
 			'item-1' => ['id' => 'item-1', '@schema' => 'agenda-item', 'meeting' => 'meeting-1', 'orderNumber' => 1, 'submitter' => 'anna'],
 			'item-2' => ['id' => 'item-2', '@schema' => 'agenda-item', 'meeting' => 'meeting-1', 'orderNumber' => 2, 'submitter' => 'piet'],
 			'item-3' => ['id' => 'item-3', '@schema' => 'agenda-item', 'meeting' => 'meeting-1', 'orderNumber' => 3, 'submitter' => 'anna'],
@@ -143,6 +145,18 @@ class AgendaItemSubmissionsTest extends TestCase {
 
 		self::assertSame([], $this->saved);
 	}//end testAddingClosesWhenTheMeetingOpens()
+
+	/**
+	 * The body is read from the meeting itself when it names one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+	 */
+	public function testTheBodyComesFromTheMeeting(): void {
+		self::assertSame(Http::STATUS_CREATED, $this->service()->add(meetingId: 'meeting-3', userId: 'anna', input: ['title' => 'Budget'], today: $this->today)['status']);
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->service()->add(meetingId: 'meeting-3', userId: 'outsider', input: ['title' => 'Budget'], today: $this->today)['status']);
+	}//end testTheBodyComesFromTheMeeting()
 
 	/**
 	 * A draft meeting is still open to members.
@@ -244,7 +258,8 @@ class AgendaItemSubmissionsTest extends TestCase {
 	private function service(): AgendaItemSubmissions {
 		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(fn (int|string $id): ?ObjectEntityInterface => isset($this->objects[(string)$id]) === true ? $this->entity(data: $this->objects[(string)$id]) : null);
-		$objects->method('findAll')->willReturnCallback(fn (array $config): array => $this->matching(filters: $config['filters']));
+		// Like OpenRegister, answer a results envelope and leave the property filters to the caller.
+		$objects->method('findAll')->willReturnCallback(fn (array $config): array => ['results' => $this->ofSchema(schema: $config['filters']['schema']), 'total' => 0]);
 		$objects->method('saveObject')->willReturnCallback(function (array $object): ObjectEntityInterface {
 			$this->saved[] = $object;
 
@@ -260,34 +275,26 @@ class AgendaItemSubmissionsTest extends TestCase {
 		$resolver = $this->createStub(ParticipantResolver::class);
 		$resolver->method('resolveGovernanceBodyId')->willReturnCallback(static fn (string $meetingId): ?string => $meetingId === 'meeting-1' ? 'body-1' : null);
 
-		return new AgendaItemSubmissions(objectService: $objects, participantResolver: $resolver);
+		return new AgendaItemSubmissions(objectService: $objects, participantResolver: $resolver, store: new WrittenRoundStore(objectService: $objects));
 	}//end service()
 
 	/**
-	 * The stored objects matching a findAll filter set.
+	 * The stored objects of a schema, as entities.
 	 *
-	 * @param array<string, mixed> $filters The filters, with `schema`.
+	 * @param string $schema The schema slug.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return list<ObjectEntityInterface>
 	 */
-	private function matching(array $filters): array {
+	private function ofSchema(string $schema): array {
 		$rows = [];
 		foreach ($this->objects as $object) {
-			if ($object['@schema'] !== $filters['schema']) {
-				continue;
+			if ($object['@schema'] === $schema) {
+				$rows[] = $this->entity(data: $object);
 			}
-
-			foreach (array_diff_key($filters, ['register' => true, 'schema' => true]) as $key => $value) {
-				if (($object[$key] ?? null) !== $value) {
-					continue 2;
-				}
-			}
-
-			$rows[] = $object;
 		}
 
 		return $rows;
-	}//end matching()
+	}//end ofSchema()
 
 	/**
 	 * An entity that serialises to the data.
