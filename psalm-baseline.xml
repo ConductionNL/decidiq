@@ -97,9 +97,4 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/SpeakingRequestService.php">
-    <UnusedProperty>
-      <code><![CDATA[$time]]></code>
-    </UnusedProperty>
-  </file>
 </files>
