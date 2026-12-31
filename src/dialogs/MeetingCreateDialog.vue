@@ -246,13 +246,9 @@ export default {
 		 * @spec openspec/specs/digital-meetings-and-recurrence/spec.md#req-rms-001
 		 */
 		async saveAndOpen() {
-			const saveMeeting = async () => {
-				const saved = await ensureRelationType('meeting').saveObject('meeting', buildMeetingPayload(this.form))
-				return saved?.id || saved?.['@self']?.id
-			}
 			const { id, done } = await saveMeetingThenSeries({
 				savedId: this.savedId,
-				saveMeeting,
+				saveMeeting: () => this.saveMeeting(),
 				request: buildSeriesRequest(this.recurrence),
 				makeSeries: (meetingId, request) => this.makeSeries(meetingId, request),
 			})
@@ -265,6 +261,17 @@ export default {
 			this.savedId = null
 			this.$emit('close')
 			this.$router.push({ name: 'MeetingDetail', params: { id } })
+		},
+
+		/**
+		 * Save the meeting object from the form.
+		 *
+		 * @return {Promise<string|undefined>} The saved meeting's id.
+		 * @spec openspec/specs/digital-meetings-and-recurrence/spec.md#req-rms-001
+		 */
+		async saveMeeting() {
+			const saved = await ensureRelationType('meeting').saveObject('meeting', buildMeetingPayload(this.form))
+			return saved?.id || saved?.['@self']?.id
 		},
 
 		/**

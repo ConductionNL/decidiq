@@ -127,7 +127,6 @@ class MeetingSeriesMaintenance {
 		}
 
 		$counts = $this->saveStandingAgenda(series: $series, change: $change);
-		$this->audit(what: ['series-standing-agenda-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
 
 		return $counts + [
 			'success' => true,
@@ -167,7 +166,10 @@ class MeetingSeriesMaintenance {
 		$open = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '')['open'];
 		$run = ['meetingId' => $change->meetingId, 'objectService' => $this->objectService, 'template' => $template, 'series' => $series['name']];
 
-		return ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
+		$counts = ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
+		$this->audit(what: ['series-standing-agenda-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
+
+		return $counts;
 
 	}//end saveStandingAgenda()
 
