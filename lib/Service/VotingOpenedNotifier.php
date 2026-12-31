@@ -48,6 +48,7 @@ class VotingOpenedNotifier {
 	 * @param ContainerInterface $container The DI container (lazy service lookups)
 	 * @param LoggerInterface $logger The logger
 	 * @param ParticipantResolver $participantResolver Participant resolver for the meeting roster
+	 * @param WrittenRoundLinkSender|null $linkSender Sends each written-round member their own answer links; null sends the shared notice
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
@@ -55,6 +56,7 @@ class VotingOpenedNotifier {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ParticipantResolver $participantResolver,
+		private readonly ?WrittenRoundLinkSender $linkSender=null,
 	) {
 	}//end __construct()
 
@@ -103,14 +105,18 @@ class VotingOpenedNotifier {
 			$deadline = $round['votingDeadline'];
 		}
 
-		return $this->dispatchToElectorate(
-			uids: (array)($round['electorateUserIds'] ?? []),
-			notice: [
-				'title' => 'A decision is waiting for your answer: ' . $decisionTitle,
-				'message' => sprintf('Answer before %s. Silence is not consent.', $this->deadlineLabel(closedAt: $deadline)),
-				'deepLink' => '/decisions/' . $decisionId,
-			]
-		);
+		$notice = [
+			'title' => 'A decision is waiting for your answer: ' . $decisionTitle,
+			'message' => sprintf('Answer before %s. Silence is not consent.', $this->deadlineLabel(closedAt: $deadline)),
+			'deepLink' => '/decisions/' . $decisionId,
+		];
+
+		// A round with answer links tells each member their own two links instead (REQ-WRS-008).
+		if ($this->linkSender !== null && (array)($round['answerLinks'] ?? []) !== []) {
+			return $this->linkSender->send(round: $round, title: $notice['title'], message: $notice['message']);
+		}
+
+		return $this->dispatchToElectorate(uids: (array)($round['electorateUserIds'] ?? []), notice: $notice);
 	}//end announceWritten()
 
 	/**
