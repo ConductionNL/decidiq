@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Closure;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
 
@@ -67,31 +68,47 @@ class WrittenRoundPortalAnswer {
 	 *
 	 * Nothing about other members' answers is projected.
 	 *
-	 * @param string      $roundId         The round id from the link.
-	 * @param string      $token           The token from the link.
-	 * @param string|null $nextcloudUserId The Nextcloud account the portal session is linked to, or null.
+	 * @param WrittenRoundPortalLink $link The link the member followed and the signed-in account.
 	 *
 	 * @return array<string, mixed> The projection.
 	 *
 	 * @throws AccessDeniedException When the link is not valid for the signed-in account.
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */
-	public function read(string $roundId, string $token, ?string $nextcloudUserId): array {
-		[$round, $member] = $this->verified(roundId: $roundId, token: $token, nextcloudUserId: $nextcloudUserId, answering: false);
-		$open     = $this->closer->isOpen(round: $round);
+	public function read(WrittenRoundPortalLink $link): array {
+		[$round, $member] = $this->verified(link: $link, memberOf: $this->links->memberForReading(...));
+		$open    = $this->closer->isOpen(round: $round);
+		$answers = $this->closer->answersOf(roundId: (string)$round['id']);
+
+		return array_merge(
+			['roundId' => (string)$round['id']],
+			$this->titlesOf(round: $round),
+			[
+				'deadline' => (string)($round['votingDeadline'] ?? ''),
+				'open' => $open,
+				'myAnswer' => ($answers[(string)$member['membership']]['value'] ?? null),
+				'result' => $this->resultOf(round: $round, open: $open),
+			]
+		);
+	}//end read()
+
+	/**
+	 * The decision title and the body name of a round, for the projection.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return array{decisionTitle: string, body: string} The two names.
+	 */
+	private function titlesOf(array $round): array {
 		$decision = $this->store->find(id: ($this->store->idOf(value: ($round['decision'] ?? null)) ?? ''), schema: 'decision');
 		$body     = $this->store->find(id: ($this->store->idOf(value: ($round['governanceBody'] ?? null)) ?? ''), schema: 'governance-body');
-		$answers  = $this->closer->answersOf(roundId: (string)$round['id']);
 
 		return [
-			'roundId' => (string)$round['id'],
 			'decisionTitle' => (string)($decision['title'] ?? ''),
 			'body' => (string)($body['name'] ?? ''),
-			'deadline' => (string)($round['votingDeadline'] ?? ''),
-			'open' => $open,
-			'myAnswer' => ($answers[(string)$member['membership']]['value'] ?? null),
-			'result' => $this->resultOf(round: $round, open: $open),
 		];
-	}//end read()
+	}//end titlesOf()
 
 	/**
 	 * The round's result, only once it is closed.
@@ -112,17 +129,17 @@ class WrittenRoundPortalAnswer {
 	/**
 	 * Stores the member's answer, exactly as an answer from the decision page, and audits the portal channel.
 	 *
-	 * @param string      $roundId         The round id from the link.
-	 * @param string      $token           The token from the link.
-	 * @param string      $value           The answer: for, against, abstain or objection.
-	 * @param string|null $nextcloudUserId The Nextcloud account the portal session is linked to, or null.
+	 * @param WrittenRoundPortalLink $link  The link the member followed and the signed-in account.
+	 * @param string                 $value The answer: for, against, abstain or objection.
 	 *
 	 * @return array<string, mixed> The stored vote and the round, as the answer service returns them.
 	 *
 	 * @throws AccessDeniedException When the link is not valid for the signed-in account.
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */
-	public function answer(string $roundId, string $token, string $value, ?string $nextcloudUserId): array {
-		[$round, $member] = $this->verified(roundId: $roundId, token: $token, nextcloudUserId: $nextcloudUserId, answering: true);
+	public function answer(WrittenRoundPortalLink $link, string $value): array {
+		[$round, $member] = $this->verified(link: $link, memberOf: $this->links->memberForToken(...));
 		$result = $this->answerer->answer(roundId: (string)$round['id'], userId: (string)$member['userId'], value: $value);
 
 		$voteId = ($this->store->idOf(value: ($result['vote'] ?? null)) ?? '');
@@ -139,27 +156,25 @@ class WrittenRoundPortalAnswer {
 	/**
 	 * The round and the token's member, when the token is valid and the member is the signed-in account.
 	 *
-	 * @param string      $roundId         The round id.
-	 * @param string      $token           The token.
-	 * @param string|null $nextcloudUserId The linked Nextcloud account, or null.
-	 * @param bool        $answering       True to answer, false to read.
+	 * @param WrittenRoundPortalLink $link     The link and the signed-in account.
+	 * @param Closure                $memberOf Finds the token's member in the round: memberForToken to answer, memberForReading to read.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The round and the member.
 	 *
 	 * @throws AccessDeniedException On any failed check.
 	 */
-	private function verified(string $roundId, string $token, ?string $nextcloudUserId, bool $answering): array {
-		if ($nextcloudUserId === null || $nextcloudUserId === '') {
-			throw new AccessDeniedException(message: self::REFUSAL);
+	private function verified(WrittenRoundPortalLink $link, Closure $memberOf): array {
+		$round = null;
+		if ($link->hasAccount() === true) {
+			$round = $this->answerer->writtenRound(roundId: $link->roundId);
 		}
 
-		$round = $this->answerer->writtenRound(roundId: $roundId);
-		if ($round === null) {
-			throw new AccessDeniedException(message: self::REFUSAL);
+		$member = null;
+		if ($round !== null) {
+			$member = $memberOf($round, $link->token);
 		}
 
-		$member = $this->links->memberForToken(round: $round, token: $token, answering: $answering);
-		if ($member === null || (string)($member['userId'] ?? '') !== $nextcloudUserId) {
+		if ($round === null || $link->isSignedIn(member: $member) === false) {
 			throw new AccessDeniedException(message: self::REFUSAL);
 		}
 

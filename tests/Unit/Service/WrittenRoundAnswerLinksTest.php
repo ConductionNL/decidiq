@@ -175,7 +175,7 @@ class WrittenRoundAnswerLinksTest extends TestCase {
 
 		$this->assertNotNull($open->memberForToken(round: $round, token: $token));
 		$this->assertNull($this->links(now: '2026-03-13T16:00:00Z')->memberForToken(round: $round, token: $token));
-		$this->assertSame('m-mark', $this->links(now: '2026-03-13T16:00:00Z')->memberForToken(round: $round, token: $token, answering: false)['membership']);
+		$this->assertSame('m-mark', $this->links(now: '2026-03-13T16:00:00Z')->memberForReading(round: $round, token: $token)['membership']);
 		$round['votingDeadline'] = 'not a date';
 		$this->assertNull($open->memberForToken(round: $round, token: $token));
 	}//end testATokenDiesAtTheDeadline()

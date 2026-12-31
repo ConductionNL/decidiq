@@ -160,28 +160,48 @@ class WrittenRoundAnswerLinks {
 	}//end linkFor()
 
 	/**
-	 * The member a portal token was issued to, when it is valid for this round now.
+	 * The member a portal token was issued to, when it may answer this round now.
 	 *
-	 * Null when the token has the wrong shape, matches no stored link, or, for an
-	 * answer, the deadline has passed. Reading still works after the deadline, so a
-	 * member can see the result through the same link. Whether the round is still
-	 * open is the answer service's check.
+	 * Null when the token has the wrong shape, matches no stored link, or the
+	 * deadline has passed. Whether the round is still open is the answer service's
+	 * check.
 	 *
-	 * @param array<string, mixed> $round     The round.
-	 * @param string               $token     The token from the portal link.
-	 * @param bool                 $answering True to answer (refused after the deadline), false to read.
+	 * @param array<string, mixed> $round The round.
+	 * @param string               $token The token from the portal link.
 	 *
 	 * @return array<string, mixed>|null The electorate entry of the member, or null.
 	 *
 	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */
-	public function memberForToken(array $round, string $token, bool $answering=true): ?array {
-		if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1 || ($answering === true && $this->beforeDeadline(round: $round) === false)) {
+	public function memberForToken(array $round, string $token): ?array {
+		if ($this->beforeDeadline(round: $round) === false) {
+			return null;
+		}
+
+		return $this->memberForReading(round: $round, token: $token);
+	}//end memberForToken()
+
+	/**
+	 * The member a portal token was issued to, for reading the round.
+	 *
+	 * Unlike an answer, reading still works after the deadline, so a member can see
+	 * the result through the same link. Null when the token has the wrong shape or
+	 * matches no stored link.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 * @param string               $token The token from the portal link.
+	 *
+	 * @return array<string, mixed>|null The electorate entry of the member, or null.
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
+	 */
+	public function memberForReading(array $round, string $token): ?array {
+		if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1) {
 			return null;
 		}
 
 		return $this->memberOfToken(round: $round, token: $token);
-	}//end memberForToken()
+	}//end memberForReading()
 
 	/**
 	 * The member whose derived token and stored hash both match the token, compared in constant time.

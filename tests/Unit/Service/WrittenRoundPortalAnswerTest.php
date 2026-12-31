@@ -21,6 +21,7 @@ use OCA\Decidiq\Service\WrittenRoundAnswerer;
 use OCA\Decidiq\Service\WrittenRoundAnswerLinks;
 use OCA\Decidiq\Service\WrittenRoundCloser;
 use OCA\Decidiq\Service\WrittenRoundPortalAnswer;
+use OCA\Decidiq\Service\WrittenRoundPortalLink;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(WrittenRoundPortalAnswer::class)]
 #[UsesClass(WrittenRoundAnswerLinks::class)]
 #[UsesClass(WrittenRoundStore::class)]
+#[UsesClass(WrittenRoundPortalLink::class)]
 #[AllowMockObjectsWithoutExpectations]
 class WrittenRoundPortalAnswerTest extends TestCase {
 
@@ -145,7 +147,7 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 	}//end markToken()
 
 	public function testTheMemberAnswersThroughTheirOwnLinkAndTheChannelIsAudited(): void {
-		$result = $this->portal(round: $this->round())->answer(roundId: 'r-1', token: $this->markToken(), value: 'for', nextcloudUserId: 'mark');
+		$result = $this->portal(round: $this->round())->answer(link: new WrittenRoundPortalLink(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'mark'), value: 'for');
 
 		$this->assertSame([['r-1', 'mark', 'for']], $this->answered);
 		$this->assertSame('for', $result['vote']['value']);
@@ -174,7 +176,7 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 		$portal = $this->portal(round: $this->round());
 
 		try {
-			$portal->answer(roundId: $roundId, token: $token, value: 'for', nextcloudUserId: $signedIn);
+			$portal->answer(link: new WrittenRoundPortalLink(roundId: $roundId, token: $token, nextcloudUserId: $signedIn), value: 'for');
 			$this->fail('the answer was accepted');
 		} catch (AccessDeniedException $e) {
 			$this->assertSame('This answer link is not valid for you.', $e->getMessage());
@@ -186,11 +188,11 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 
 	public function testAfterTheDeadlineTheLinkTakesNoAnswer(): void {
 		$this->expectException(AccessDeniedException::class);
-		$this->portal(round: $this->round(), now: '2026-03-13T16:00:00Z')->answer(roundId: 'r-1', token: $this->markToken(), value: 'for', nextcloudUserId: 'mark');
+		$this->portal(round: $this->round(), now: '2026-03-13T16:00:00Z')->answer(link: new WrittenRoundPortalLink(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'mark'), value: 'for');
 	}//end testAfterTheDeadlineTheLinkTakesNoAnswer()
 
 	public function testTheMemberReadsTheDecisionAndOnlyTheirOwnAnswer(): void {
-		$read = $this->portal(round: $this->round())->read(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'mark');
+		$read = $this->portal(round: $this->round())->read(link: new WrittenRoundPortalLink(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'mark'));
 
 		$this->assertSame(
 			[
@@ -208,7 +210,7 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 	}//end testTheMemberReadsTheDecisionAndOnlyTheirOwnAnswer()
 
 	public function testAClosedRoundShowsTheResultEvenAfterTheDeadline(): void {
-		$read = $this->portal(round: $this->round(closed: true), now: '2026-03-14T09:00:00Z')->read(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'mark');
+		$read = $this->portal(round: $this->round(closed: true), now: '2026-03-14T09:00:00Z')->read(link: new WrittenRoundPortalLink(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'mark'));
 
 		$this->assertFalse($read['open']);
 		$this->assertSame('adopted', $read['result']);
@@ -216,6 +218,6 @@ class WrittenRoundPortalAnswerTest extends TestCase {
 
 	public function testReadingIsAlsoPersonal(): void {
 		$this->expectException(AccessDeniedException::class);
-		$this->portal(round: $this->round())->read(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'jan');
+		$this->portal(round: $this->round())->read(link: new WrittenRoundPortalLink(roundId: 'r-1', token: $this->markToken(), nextcloudUserId: 'jan'));
 	}//end testReadingIsAlsoPersonal()
 }//end class

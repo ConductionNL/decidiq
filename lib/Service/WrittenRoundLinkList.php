@@ -61,6 +61,8 @@ class WrittenRoundLinkList {
 	 * @return array{roundId: string, open: bool, links: list<array<string, mixed>>}|null The list, or null when no written round has that id.
 	 *
 	 * @throws AccessDeniedException When the user is not a signatory of the round's body.
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
 	 */
 	public function forSignatory(string $roundId, string $userId): ?array {
 		$round = $this->answerer->writtenRound(roundId: $roundId);
@@ -68,10 +70,7 @@ class WrittenRoundLinkList {
 			return null;
 		}
 
-		$bodyId = ($this->store->idOf(value: ($round['governanceBody'] ?? null)) ?? '');
-		if ($bodyId === '' || $this->scopes->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: 'signatory') === false) {
-			throw new AccessDeniedException(message: 'Not a signatory of the round\'s body.');
-		}
+		$this->assertSignatory(round: $round, userId: $userId);
 
 		$answers = $this->closer->answersOf(roundId: (string)$round['id']);
 		$list    = [];
@@ -81,4 +80,21 @@ class WrittenRoundLinkList {
 
 		return ['roundId' => (string)$round['id'], 'open' => $this->closer->isOpen(round: $round), 'links' => $list];
 	}//end forSignatory()
+
+	/**
+	 * Refuses a user who is not a signatory of the round's body.
+	 *
+	 * @param array<string, mixed> $round  The round.
+	 * @param string               $userId The Nextcloud user asking.
+	 *
+	 * @return void
+	 *
+	 * @throws AccessDeniedException When the user is not a signatory of the round's body.
+	 */
+	private function assertSignatory(array $round, string $userId): void {
+		$bodyId = ($this->store->idOf(value: ($round['governanceBody'] ?? null)) ?? '');
+		if ($bodyId === '' || $this->scopes->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: 'signatory') === false) {
+			throw new AccessDeniedException(message: 'Not a signatory of the round\'s body.');
+		}
+	}//end assertSignatory()
 }//end class
