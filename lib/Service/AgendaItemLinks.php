@@ -56,6 +56,8 @@ final class AgendaItemLinks {
 
 	/**
 	 * Resolves an address to its path under the web root.
+	 *
+	 * @var OwnAddressPath
 	 */
 	private readonly OwnAddressPath $address;
 

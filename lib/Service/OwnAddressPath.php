@@ -85,7 +85,11 @@ final class OwnAddressPath {
 	private function partsOf(string $address): array {
 		$parts = parse_url($address);
 		$bad   = ($address === '' || str_starts_with($address, '//') === true || preg_match('/[\x00-\x20\\\\]/', $address) === 1);
-		$bad   = ($bad === true || $parts === false || isset($parts['user']) === true || isset($parts['pass']) === true);
+		if ($parts === false) {
+			throw $this->foreign();
+		}
+
+		$bad = ($bad === true || isset($parts['user']) === true || isset($parts['pass']) === true);
 		if ($bad === true) {
 			throw $this->foreign();
 		}
