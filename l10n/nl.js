@@ -9893,7 +9893,8 @@ OC.L10N.register(
         "Copy": "Kopiëren",
         "Copy the Nextcloud link of {name}": "Kopieer de Nextcloud-link van {name}",
         "Copy the portal link of {name}": "Kopieer de portaallink van {name}",
-        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf."
+        "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf.",
+        "Answer the written round": "De schriftelijke ronde beantwoorden"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -148,6 +148,7 @@
         "Signature": "Handtekening",
         "Signed by %1$s": "Ondertekend door %1$s",
         "unanimous": "unaniem",
+        "Your answer": "Uw antwoord",
         "Subject": "Onderwerp",
         "Submitted": "Ingediend",
         "Template": "Sjabloon",
@@ -704,7 +705,8 @@
         "Elapsed": "Verstreken tijd",
         "Motion \"%1$s\" was forwarded to %2$s": "Motie \"%1$s\" doorgestuurd naar %2$s",
         "Motion {object} was forwarded to %1$s": "Motie {object} doorgestuurd naar %1$s",
-        "File type not allowed": "Bestandstype niet toegestaan"
+        "File type not allowed": "Bestandstype niet toegestaan",
+        "Answer the written round": "De schriftelijke ronde beantwoorden"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
