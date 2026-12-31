@@ -70,6 +70,8 @@ use Override;
  * so that comparison has something to read on this side.
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
+ *
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class RegisterDecisionsLeafListener extends AbstractRenderLeafListener {
 

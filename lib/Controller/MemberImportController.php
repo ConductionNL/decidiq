@@ -46,6 +46,8 @@ use OCP\IRequest;
  * the OpenRegister object API with OpenRegister's per-object RBAC.
  *
  * @spec openspec/specs/admin-settings/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MemberImportController extends Controller {
 	use TranslatesText;

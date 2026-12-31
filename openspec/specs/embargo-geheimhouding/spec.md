@@ -127,6 +127,9 @@ The `DigitalDocument` schema MUST gain additive optional properties: `embargoUnt
 
 #### Scenario: Wider member access unlocks at the embargo moment
 
+@e2e exclude a background job with no screen of its own; proven by tests/Unit/BackgroundJob/DocumentEmbargoSweepTest.php (testAPassedEmbargoIsReleasedWithEveryOtherField: a passed embargo is written with embargoActive false and every other field kept; testAFutureEmbargoStaysAndTheMomentItselfReleases: the moment itself releases, an earlier one does not) and tests/Unit/BackgroundJob/DocumentEmbargoReleaseJobTest.php (testItRunsEveryFifteenMinutes: the documented granularity) (phpunit); that a regular member then reads it is OpenRegister's read rule
+
+
 - GIVEN the same document after `embargoUntil` has passed
 - WHEN the embargo-release job runs
 - THEN `embargoActive` MUST become false via the OR object API
@@ -254,6 +257,7 @@ A confidentiality restriction SHALL carry an optional `imposingDecision` (refere
 
 #### Scenario: An end date before the start
 
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Listener/ConfidentialityTermGuardListenerTest.php (testALiftByBeforeTheImposedDayIsRefusedNamingBothDates: the save is stopped with a message naming both dates; testMovingTheLiftByBeforeTheImposedDayOnUpdateIsRefused: the same on an update) (phpunit)
 
 - GIVEN a restriction imposed on 10 September 2026
 - WHEN a clerk saves liftBy 1 September 2026

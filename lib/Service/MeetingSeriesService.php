@@ -29,10 +29,12 @@ namespace OCA\Decidiq\Service;
 
 use DateInterval;
 use DateTimeImmutable;
+use DateTimeZone;
 use Generator;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MeetingSeriesServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IConfig;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,6 +50,8 @@ use Throwable;
  * engine: pure date expansion + instance creation through OpenRegister.
  *
  * @spec openspec/specs/meeting-management/spec.md
+ *
+ * @psalm-api Reached through MeetingSeriesServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingSeriesService implements MeetingSeriesServiceInterface {
 
@@ -89,9 +93,10 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * than rolled over. Capped at MAX_INSTANCES with a logged warning.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
-	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions)
+	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions) and
+	 *   the optional IANA `timezone` the series keeps its local start time in
 	 *
-	 * @throws InvalidArgumentException When the pattern or start date is invalid
+	 * @throws InvalidArgumentException When the pattern, start date or timezone is invalid
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md
 	 *
@@ -103,7 +108,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		$untilRaw = (string)($pattern['until'] ?? '');
 		$this->assertPatternValid(frequency: $frequency, interval: $interval, untilRaw: $untilRaw);
 
-		$start = $this->parseStart(startDate: $startDate);
+		$start = $this->parseStart(startDate: $startDate, timezone: (string)($pattern['timezone'] ?? ''));
 		$until = $this->parseUntil(untilRaw: $untilRaw, start: $start);
 
 		$occurrences = $this->steppedOccurrences(
@@ -163,21 +168,47 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * Parse the template start datetime.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
+	 * @param string $timezone IANA timezone to read the start in, or empty for its own offset
 	 *
-	 * @throws InvalidArgumentException When the start date is unparsable
+	 * @throws InvalidArgumentException When the start date or the timezone is unparsable
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md
 	 *
 	 * @return DateTimeImmutable Parsed start datetime
 	 */
-	private function parseStart(string $startDate): DateTimeImmutable {
+	private function parseStart(string $startDate, string $timezone=''): DateTimeImmutable {
 		try {
-			return new DateTimeImmutable($startDate);
+			$start = new DateTimeImmutable($startDate);
 		} catch (Throwable) {
 			throw new InvalidArgumentException('Invalid start date: ' . $startDate);
 		}
 
+		return $this->inZone(start: $start, timezone: $timezone);
+
 	}//end parseStart()
+
+	/**
+	 * The start read in the series timezone, so adding days keeps its local time across a clock change.
+	 *
+	 * @param DateTimeImmutable $start Parsed start
+	 * @param string $timezone IANA timezone, or empty to keep the start's own offset
+	 *
+	 * @throws InvalidArgumentException When the timezone is unknown
+	 *
+	 * @return DateTimeImmutable The start
+	 */
+	private function inZone(DateTimeImmutable $start, string $timezone): DateTimeImmutable {
+		if ($timezone === '') {
+			return $start;
+		}
+
+		try {
+			return $start->setTimezone(new DateTimeZone($timezone));
+		} catch (Throwable) {
+			throw new InvalidArgumentException('Invalid timezone: ' . $timezone);
+		}
+
+	}//end inZone()
 
 	/**
 	 * Parse the inclusive `until` bound in the template's timezone.
@@ -357,6 +388,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
 		$run = $this->loadTemplate(meetingId: $meetingId);
 		if (isset($run['failure']) === false) {
+			$run = $this->withTimezone(run: $run, actor: $actor);
 			$run = $this->planSeries(run: $run, pattern: $pattern);
 		}
 
@@ -401,6 +433,92 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	}//end loadTemplate()
 
 	/**
+	 * Settle the series timezone on the template: its own, else its body's, else the creator's.
+	 *
+	 * The writer stamps the template and copies `timezone` onto every instance,
+	 * so the maintenance top-up later generates in the same zone.
+	 *
+	 * @param array<string, mixed> $run   The run so far (objectService, template)
+	 * @param string               $actor Acting user UID
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
+	 *
+	 * @return array<string, mixed> The run with `template.timezone` set when one is usable
+	 */
+	private function withTimezone(array $run, string $actor): array {
+		$template = $run['template'];
+		if (is_string($template['timezone'] ?? null) === true && $template['timezone'] !== '') {
+			return $run;
+		}
+
+		$timezone = (new SeriesTimezoneResolver())->resolve(
+			template: $template,
+			body: $this->bodyOf(run: $run),
+			userTimezone: $this->userTimezone(actor: $actor)
+		);
+		if ($timezone !== '') {
+			$run['template']['timezone'] = $timezone;
+		}
+
+		return $run;
+
+	}//end withTimezone()
+
+	/**
+	 * The template's governance body payload, or [] when it has none or it cannot be read.
+	 *
+	 * @param array<string, mixed> $run The run so far (objectService, template)
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
+	 *
+	 * @return array<string, mixed> The body payload
+	 */
+	private function bodyOf(array $run): array {
+		$bodyId = (string)($run['template']['governanceBody'] ?? '');
+		if ($bodyId === '') {
+			return [];
+		}
+
+		try {
+			$entity = $run['objectService']->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
+		} catch (Throwable $e) {
+			$this->logger->warning('Decidiq: series timezone could not read the body', ['bodyId' => $bodyId, 'exception' => $e->getMessage()]);
+			return [];
+		}
+
+		if (is_object($entity) === false) {
+			return [];
+		}
+
+		return $this->templatePayload(entity: $entity);
+
+	}//end bodyOf()
+
+	/**
+	 * The acting user's Nextcloud timezone, or '' when unset or unreadable.
+	 *
+	 * @param string $actor Acting user UID
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
+	 *
+	 * @return string The timezone name
+	 */
+	private function userTimezone(string $actor): string {
+		try {
+			$config = $this->container->get(IConfig::class);
+		} catch (Throwable $e) {
+			return '';
+		}
+
+		if (($config instanceof IConfig) === false) {
+			return '';
+		}
+
+		return (string)$config->getUserValue($actor, 'core', 'timezone', '');
+
+	}//end userTimezone()
+
+	/**
 	 * The template meeting's payload.
 	 *
 	 * @param object $entity The loaded meeting entity
@@ -436,7 +554,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		}
 
 		try {
-			$expansion = $this->expandPattern(startDate: $scheduledDate, pattern: $pattern);
+			$expansion = $this->expandPattern(startDate: $scheduledDate, pattern: ($pattern + ['timezone' => ($run['template']['timezone'] ?? '')]));
 		} catch (InvalidArgumentException $e) {
 			return ['failure' => $this->failure(message: $e->getMessage())];
 		}

@@ -51,6 +51,8 @@ use Throwable;
  * Repoints ConflictOfInterest.boardMember from Participant to Membership.
  *
  * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class RepointConflictOfInterestBoardMember implements IRepairStep {
 

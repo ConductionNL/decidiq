@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Një ngjarje qeverisje (vendim, mbledhje, votë ose rezolutë) ka ndodhur në Decidiq",
         "Aangenomen": "Miratuar",
+        "Abstain": "Abstenim",
         "Accept": "Prano",
         "Add action item": "Shto pikë veprimi",
         "Adopted": "Miratuar",
@@ -285,6 +286,7 @@
         "Response date": "Data e përgjigjes",
         "Consent": "Pëlqimi",
         "unanimous": "njëzëri",
+        "positions": "pozicione",
         "Term end date": "Data e përfundimit të mandatit",
         "Period": "Periudha",
         "No terms end in this period.": "Asnjë mandat nuk përfundon në këtë periudhë.",

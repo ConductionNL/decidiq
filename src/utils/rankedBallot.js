@@ -100,3 +100,36 @@ export function pickPerson(row, pick) {
 		label: label.trim() !== '' ? label : String(pick.label || ''),
 	}
 }
+
+/**
+ * The rows of a closed ranked round's results table, ordered by rank.
+ *
+ * @spec openspec/specs/preferential-ballot/spec.md#scenario-user-views-the-results-of-a-ranked-choice-election
+ * @param {{rankingResult?: Array<object>}} round The closed round
+ * @return {Array<object>} The ranking rows, first rank first
+ */
+export function rankedResultRows(round) {
+	return [...(round?.rankingResult || [])].sort(
+		(a, b) => (a.rank || 0) - (b.rank || 0),
+	)
+}
+
+/**
+ * Which badge a results row carries: `elected` for the single winner of an
+ * adopted round, `tied` for every option sharing first place on a tied round,
+ * else ''.
+ *
+ * @spec openspec/specs/preferential-ballot/spec.md#scenario-user-views-the-results-of-a-ranked-choice-election
+ * @param {object} round The closed round
+ * @param {{key: string, rank?: number}} row A ranking row
+ * @return {'elected'|'tied'|''} The badge kind
+ */
+export function rankedResultBadge(round, row) {
+	if (round?.result === 'adopted' && row.key === round.winningOption) {
+		return 'elected'
+	}
+	if (round?.result === 'tied' && row.rank === 1) {
+		return 'tied'
+	}
+	return ''
+}

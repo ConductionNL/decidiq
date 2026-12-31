@@ -41,6 +41,8 @@ use RuntimeException;
  * run is completed by the next one rather than duplicated by it.
  *
  * @spec openspec/specs/governance-body-events/spec.md
+ *
+ * @psalm-api Reached through GovernanceBodyCommandServiceInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceBodyCommandService implements GovernanceBodyCommandServiceInterface {
 

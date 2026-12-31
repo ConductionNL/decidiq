@@ -41,6 +41,8 @@ use Throwable;
  * under /case-system/ on the linked source, with a JSON body.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
+ *
+ * @psalm-api Reached through CaseSystemClientInterface, so psalm sees no caller of its public methods.
  */
 class CaseSystemClient implements CaseSystemClientInterface {
 	/**

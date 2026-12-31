@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * wiring every copy migration used to repeat.
  *
  * @spec exclude Shared wiring for the copy migrations; each subclass's migrateAll() carries its own spec anchor.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 abstract class SystemRepairStep implements IRepairStep {
 	/**

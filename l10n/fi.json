@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Hallintotapahtuma (päätös, kokous, äänestys tai päätöslauselma) tapahtui Decidiqissä",
         "Aangenomen": "Hyväksytty",
+        "Abstain": "Pidättäydy",
         "Accept": "Hyväksy",
         "Add action item": "Lisää toimintakohde",
         "Adopted": "Hyväksytty",
@@ -287,6 +288,7 @@
         "Response date": "Vastauspäivä",
         "Consent": "Suostumus",
         "unanimous": "yksimielinen",
+        "positions": "asemaa",
         "Term end date": "Kauden päättymispäivä",
         "Period": "Ajanjakso",
         "No terms end in this period.": "Tällä ajanjaksolla ei pääty yhtään kautta.",

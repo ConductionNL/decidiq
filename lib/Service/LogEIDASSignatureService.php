@@ -41,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * Dormant fallback for {@see IEIDASSignatureService}.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
+ *
+ * @psalm-api Reached through IEIDASSignatureService, so psalm sees no caller of its public methods.
  */
 class LogEIDASSignatureService implements IEIDASSignatureService {
 

@@ -20,6 +20,7 @@ The system SHALL provide a meeting list page at route `/meetings` using `CnIndex
 - **AND** on the All lens rows are sorted by scheduledDate descending
 
 #### Scenario: REQ-MLV-001-S2 — Card view displays meeting cards
+@e2e exclude partly covered by tests/vitest/meetingCardsAndPlanning.spec.js 'names the date, body, location and lifecycle as the card facts', 'names only properties the meeting schema has, since a card drops any other key' and 'draws the lifecycle through the Status column, a colour-coded badge' (vitest: the card facts are the date, the governance body, the location and the lifecycle badge); the scenario's attendee count is not a card fact in `src/manifest.json` (`cardFields`), so the spec and the page differ and the card is not asserted to carry it
 - **GIVEN** the user switches to card view via CnActionsBar toggle
 - **WHEN** the card view renders
 - **THEN** each MeetingCard displays: title, date, governance body name, attendee count, lifecycle status badge
@@ -38,6 +39,7 @@ The system SHALL provide a governance body dropdown filter on the meeting list p
 The system SHALL provide date range filters (from/to date pickers) on the meeting list page.
 
 #### Scenario: REQ-MLV-003-S1 — Filter by date range
+@e2e exclude not built yet, so nothing to assert: the Meeting list declares filters for governance body and lifecycle only; the scheduled-date window waits on nextcloud-vue, which sends a date-range facet as `scheduledDate=[object Object]` instead of `[gte]`/`[lte]` (see lib/Settings/register.d/999-meeting-list-filters.json); a build change adds the e2e test and drops this line
 - **GIVEN** meetings exist in April, May, and June 2026
 - **WHEN** the user sets from "2026-04-01" and to "2026-04-30"
 - **THEN** only April meetings are displayed

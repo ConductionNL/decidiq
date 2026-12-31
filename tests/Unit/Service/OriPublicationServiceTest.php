@@ -148,6 +148,9 @@ class OriPublicationServiceTest extends TestCase {
 	 * A round is posted as JSON-LD with the bearer token, then stamped as published.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-ori-payload-contains-only-aggregate-data
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-secretary-publishes-results-to-ori
 	 */
 	public function testARoundIsPostedAsJsonLdAndStamped(): void {
 		$this->rounds['r-1'] = [
@@ -200,6 +203,44 @@ class OriPublicationServiceTest extends TestCase {
 	}//end testARoundIsPostedAsJsonLdAndStamped()
 
 	/**
+	 * The payload carries aggregate totals only: no vote value or voter
+	 * identity from the stored round reaches the ORI endpoint.
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md#requirement-req-rcp-003-ori-publication-uses-aggregate-totals-not-individual-vote-values
+	 *
+	 * @return void
+	 */
+	public function testThePayloadHoldsAggregateTotalsAndNoVoterIdentity(): void {
+		$this->rounds['r-2'] = [
+			'openedAt' => '2026-09-01T10:00:00Z',
+			'closedAt' => '2026-09-01T10:05:00Z',
+			'result' => 'adopted',
+			'votesFor' => 29,
+			'votesAgainst' => 3,
+			'votesAbstain' => 0,
+			'anonymise' => true,
+			'votes' => [['participant' => 'p-secret-1', 'value' => 'for'], ['participant' => 'p-secret-2', 'value' => 'against']],
+			'voters' => ['p-secret-1', 'p-secret-2'],
+		];
+
+		$this->service(['ori_endpoint' => 'https://ori.example.org/api'])->publish('r-2');
+
+		self::assertCount(1, $this->posts);
+		$body = $this->posts[0][1]['body'];
+		$payload = json_decode($body, true);
+		self::assertSame(29, $payload['object']['votesFor']);
+		self::assertSame(3, $payload['object']['votesAgainst']);
+		self::assertSame(0, $payload['object']['votesAbstain']);
+		self::assertSame('adopted', $payload['result']);
+		self::assertSame('2026-09-01T10:00:00Z', $payload['startTime']);
+		self::assertSame('2026-09-01T10:05:00Z', $payload['endTime']);
+		self::assertStringNotContainsString('p-secret', $body);
+		self::assertArrayNotHasKey('votes', $payload['object']);
+		self::assertArrayNotHasKey('voters', $payload['object']);
+		self::assertArrayNotHasKey('votes', $payload);
+	}//end testThePayloadHoldsAggregateTotalsAndNoVoterIdentity()
+
+	/**
 	 * Without a bearer secret no Authorization header is sent.
 	 *
 	 * @return void
@@ -216,6 +257,8 @@ class OriPublicationServiceTest extends TestCase {
 	 * Without an endpoint, or with one that is refused, nothing is sent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-ori-publication-is-skipped-when-endpoint-not-configured
 	 */
 	public function testNothingIsSentToAMissingOrRefusedEndpoint(): void {
 		$this->rounds['r-3'] = [];

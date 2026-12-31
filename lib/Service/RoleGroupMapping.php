@@ -47,6 +47,8 @@ use Override;
  * `authenticated` and `public` are not roles and cannot be mapped.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
+ *
+ * @psalm-api Reached through RoleGroupMappingInterface, so psalm sees no caller of its public methods.
  */
 class RoleGroupMapping implements RoleGroupMappingInterface {
 

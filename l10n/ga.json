@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Tharla imeacht rialachais (cinneadh, cruinniú, vóta nó rún) in Decidiq",
         "Aangenomen": "Glactha",
+        "Abstain": "Staonadh",
         "Accept": "Glacadh",
         "Add action item": "Cuir mír gníomhaíochta leis",
         "Adopted": "Glactha",
@@ -289,6 +290,7 @@
         "Response date": "Dáta freagartha",
         "Consent": "Toiliú",
         "unanimous": "d'aon ghuth",
+        "positions": "poist",
         "Term end date": "Dáta deiridh an téarma",
         "Period": "Tréimhse",
         "No terms end in this period.": "Ní chríochnaíonn aon téarma sa tréimhse seo.",

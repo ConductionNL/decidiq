@@ -46,6 +46,8 @@ use ZipArchive;
  * only move the same collaborators into a second class that calls this one.
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-002-a-selection-or-a-filtered-set-exports-as-a-zip-of-its-documents
+ *
+ * @psalm-api Reached through ExportBundleWriterInterface, so psalm sees no caller of its public methods.
  */
 class ExportBundleWriter implements ExportBundleWriterInterface {
 	/**

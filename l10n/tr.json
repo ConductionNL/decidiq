@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Decidiq'te bir yönetişim olayı (karar, toplantı, oy veya karar) gerçekleşti",
         "Aangenomen": "Kabul Edildi",
+        "Abstain": "Çekimser",
         "Accept": "Kabul Et",
         "Add action item": "Eylem maddesi ekle",
         "Adopted": "Kabul Edildi",
@@ -286,6 +287,7 @@
         "Response date": "Yanıt tarihi",
         "Consent": "Onay",
         "unanimous": "oybirliği",
+        "positions": "görev",
         "Term end date": "Dönem bitiş tarihi",
         "Period": "Süre",
         "No terms end in this period.": "Bu sürede biten dönem yok.",

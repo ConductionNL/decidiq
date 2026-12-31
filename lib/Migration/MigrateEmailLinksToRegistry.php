@@ -58,6 +58,8 @@ use Throwable;
  * links, then archiving them (no hard delete).
  *
  * @spec openspec/changes/archive/2026-06-10-migrate-email-links-to-email-leaf/tasks.md#task-4.1
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateEmailLinksToRegistry implements IRepairStep {
 	/**

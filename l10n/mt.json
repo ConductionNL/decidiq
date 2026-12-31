@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Avveniment ta' governanza (deċiżjoni, laqgħa, vot jew riżoluzzjoni) seħħ f'Decidiq",
         "Aangenomen": "Adottat",
+        "Abstain": "Astjeni",
         "Accept": "Aċċetta",
         "Add action item": "Żid punt ta' azzjoni",
         "Adopted": "Adottat",
@@ -287,6 +288,7 @@
         "Response date": "Data tat-tweġiba",
         "Consent": "Kunsens",
         "unanimous": "unanimi",
+        "positions": "karigi",
         "Term end date": "Data tat-tmiem tal-mandat",
         "Period": "Perjodu",
         "No terms end in this period.": "L-ebda mandat ma jintemm f'dan il-perjodu.",

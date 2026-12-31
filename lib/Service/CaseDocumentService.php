@@ -39,6 +39,8 @@ use Throwable;
  * item, once each.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-003-the-griffier-fetches-case-documents-onto-the-item-once-each
+ *
+ * @psalm-api Bound to CaseDocumentServiceInterface in ContractBindings and built by the container, which psalm cannot see.
  */
 class CaseDocumentService implements CaseDocumentServiceInterface {
 	use TranslatesText;

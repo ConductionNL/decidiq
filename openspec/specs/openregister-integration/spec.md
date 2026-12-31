@@ -102,6 +102,8 @@ The frontend MUST access Decidiq data via the OpenRegister API using `useObjectS
 - AND the object MUST be validated against the `meeting` schema by OpenRegister
 - AND validation errors MUST be displayed to the user
 
+@e2e exclude decidiq ships no create code for it: the Meetings page is a manifest `index` page over the `meeting` schema, so the form, the save and the validation display belong to nextcloud-vue and the validation to OpenRegister. Covered in part upstream by nextcloud-vue tests/store/createCrudStore.spec.js (save creates the object) and tests/components/CnFormDialog.spec.js::'setValidationErrors keeps the form visible and shows a form-level error' (vitest). Not tested in decidiq: an end-to-end create of a meeting from its page
+
 ---
 
 ### Requirement: Backend Service Access

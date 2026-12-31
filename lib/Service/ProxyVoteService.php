@@ -63,6 +63,8 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
  * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-3-proxyvoteservicecontroller-rewrite--property-mapping
+ *
+ * @psalm-api Reached through ProxyVoteServiceInterface, so psalm sees no caller of its public methods.
  */
 class ProxyVoteService implements ProxyVoteServiceInterface {
 

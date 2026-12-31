@@ -44,6 +44,8 @@ use Override;
  * Start, end and read the seats of a meeting.
  *
  * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+ *
+ * @psalm-api Reached through MandateSubstitutionServiceInterface, so psalm sees no caller of its public methods.
  */
 class MandateSubstitutionService implements MandateSubstitutionServiceInterface {
 	use TranslatesText;

@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Ένα γεγονός διακυβέρνησης (απόφαση, συνεδρίαση, ψηφοφορία ή ψήφισμα) έγινε στο Decidiq",
         "Aangenomen": "Εγκρίθηκε",
+        "Abstain": "Αποχή",
         "Accept": "Αποδοχή",
         "Add action item": "Προσθήκη στοιχείου δράσης",
         "Adopted": "Εγκρίθηκε",
@@ -287,6 +288,7 @@
         "Response date": "Ημερομηνία απάντησης",
         "Consent": "Συναίνεση",
         "unanimous": "ομόφωνα",
+        "positions": "θέσεις",
         "Term end date": "Ημερομηνία λήξης θητείας",
         "Period": "Περίοδος",
         "No terms end in this period.": "Καμία θητεία δεν λήγει σε αυτή την περίοδο.",

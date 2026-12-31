@@ -53,6 +53,7 @@
 				}}
 			</p>
 			<p
+				v-if="votes !== null"
 				class="decidiq-tab__progress"
 				data-testid="written-resolution-progress">
 				{{ t('decidiq', '{answered} of {total} answered', progress) }}
@@ -162,7 +163,8 @@ export default {
 			answerError: '',
 			decision: null,
 			round: null,
-			votes: [],
+			// Null until the round's answers are read, so the tally never shows "0 of N" first.
+			votes: null,
 			names: {},
 			bodyName: '',
 			bodies: [],
@@ -190,7 +192,7 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		rows() {
-			return this.round ? recordRows(this.round, this.votes, this.names) : []
+			return this.round ? recordRows(this.round, this.votes || [], this.names) : []
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page */
