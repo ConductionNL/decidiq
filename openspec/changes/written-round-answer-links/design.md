@@ -1,0 +1,17 @@
+# Design
+
+## Decisions
+
+- **Two links, one identity.** Both links lead to the same answer: a vote related to the member's membership, stored by `WrittenRoundAnswerer` exactly as REQ-WRS-002 says. The in-app link is `/apps/decidiq/decisions/{decisionId}?answer=1`, which opens the answer panel after Nextcloud's own sign-in. The portal link carries a token and still asks for a portal sign-in; the token says which answer is asked, the sign-in says who answers.
+- **The token.** HMAC-SHA256 with the app's existing voter token secret (`VoterTokenSecret::value()`) over the round id, the membership id and the round's deadline. Only a hash of the token is stored on the round's link list, never the token itself, and the token never appears in a log line, an exception message or the audit trail. Verification recomputes the HMAC, compares in constant time, and checks the round is still open and the deadline has not passed. A closed round or a passed deadline makes every link show the result and refuse an answer.
+- **The portal identity check.** The portal action resolves the signed-in portal subject to a Nextcloud account and compares it with the `nextcloudUserId` of the person of the token's membership. The Nextcloud user id comes from the portal session (a portal account linked to, or signed in through, the member's Nextcloud account); decidiq never trusts a user id sent by the client. A subject without a linked Nextcloud account, a different account, or no session is refused with 403 and nothing is stored. Exactly how portaliq exposes the linked account on the subject is agreed in the portaliq story; until then the action fails closed.
+- **Field projection.** The portal action and its read show the decision title, the body, the deadline, the member's own answer state and, once closed, the result. Nothing about other members' answers is projected before the round closes.
+- **Audit.** An answer through the portal writes the vote with the same audit entry as an in-app answer, plus the channel: "answered through the portal".
+- **Sending.** On save of the round, each member gets one Nextcloud notification and one mail, each with that member's own in-app and portal link. The mail goes through Nextcloud's `IMailer`; a member without an email address still gets the notification. The opener's links block lists every member's two links with a copy button, because a small body often shares them in a chat.
+- **Members without an account.** REQ-WRS-001 already refuses to open a round when a member has no Nextcloud account. No link is made for such a member, and the portal does not create an identity for them.
+- **REQ-DKPORT-006 catches up.** It still said the manifest declares no actions at all, while portal-citizen-create-actions already ships the citizen creates. The amendment names those as the only existing exception and adds `answerWrittenRound` as the one member action. The scenario "Citizen manifest is read-only with no create actions" keeps its name, because archiving refuses to drop a scenario, and now says which actions the citizen manifest has.
+
+## Risks
+
+- A forwarded mail carries a working portal link. The identity check is what makes forwarding harmless: the link answers only for the member whose account signs in.
+- The deadline is in the HMAC, so moving a deadline invalidates the links; the round would need to send new ones. Rounds have no deadline edit today.
