@@ -84,13 +84,7 @@ final class OwnAddressPath {
 	 */
 	private function partsOf(string $address): array {
 		$parts = parse_url($address);
-		$bad   = ($address === '' || str_starts_with($address, '//') === true || preg_match('/[\x00-\x20\\\\]/', $address) === 1);
-		if ($parts === false) {
-			throw $this->foreign();
-		}
-
-		$bad = ($bad === true || isset($parts['user']) === true || isset($parts['pass']) === true);
-		if ($bad === true) {
+		if ($parts === false || $this->isMalformed(address: $address, parts: $parts) === true) {
 			throw $this->foreign();
 		}
 
@@ -100,6 +94,19 @@ final class OwnAddressPath {
 
 		return $parts;
 	}//end partsOf()
+
+	/**
+	 * Whether an address is empty, protocol-relative, holds a control character, space or backslash, or carries credentials.
+	 *
+	 * @param string               $address The address
+	 * @param array<string, mixed> $parts   The parsed address
+	 *
+	 * @return bool
+	 */
+	private function isMalformed(string $address, array $parts): bool {
+		$bad = ($address === '' || str_starts_with($address, '//') === true || preg_match('/[\x00-\x20\\\\]/', $address) === 1);
+		return ($bad === true || isset($parts['user']) === true || isset($parts['pass']) === true);
+	}//end isMalformed()
 
 	/**
 	 * Refuse an address whose scheme is not http(s) or whose host is not the instance's own.
@@ -141,17 +148,8 @@ final class OwnAddressPath {
 			throw $this->foreign();
 		}
 
-		$webRoot = rtrim($this->urlGenerator->getWebroot(), '/');
-		if ($webRoot === '') {
-			return $path;
-		}
-
-		if ($path === $webRoot || str_starts_with($path, $webRoot.'/') === true) {
-			$rest = substr($path, strlen($webRoot));
-			if ($rest === '') {
-				return '/';
-			}
-
+		$rest = $this->afterWebRoot(path: $path);
+		if ($rest !== null) {
 			return $rest;
 		}
 
@@ -161,6 +159,27 @@ final class OwnAddressPath {
 
 		return $path;
 	}//end underWebRoot()
+
+	/**
+	 * The path with the web root taken off, or null when the path is not under it.
+	 *
+	 * @param string $path The resolved path
+	 *
+	 * @return string|null The rest of the path, "/" when it is the web root itself; the path as is when the instance has no web root
+	 */
+	private function afterWebRoot(string $path): ?string {
+		$webRoot = rtrim($this->urlGenerator->getWebroot(), '/');
+		if ($webRoot === '') {
+			return $path;
+		}
+
+		if ($path !== $webRoot && str_starts_with($path, $webRoot.'/') === false) {
+			return null;
+		}
+
+		$rest = substr($path, strlen($webRoot));
+		return ($rest === '') ? '/' : $rest;
+	}//end afterWebRoot()
 
 	/**
 	 * The query and fragment of an address, as they are appended to its path.
@@ -285,18 +304,31 @@ final class OwnAddressPath {
 
 		$segments = [];
 		foreach (explode('/', substr($path, 1)) as $segment) {
-			if ($segment === '.') {
-				continue;
-			}
-
-			if ($segment === '..') {
-				array_pop($segments);
-				continue;
-			}
-
-			$segments[] = $segment;
+			$segments = self::withSegment(segments: $segments, segment: $segment);
 		}
 
 		return '/'.implode('/', $segments);
 	}//end resolveDots()
+
+	/**
+	 * The segments with one more path segment applied: "." changes nothing, ".." drops the last one.
+	 *
+	 * @param array<int, string> $segments The segments so far
+	 * @param string             $segment  The next segment
+	 *
+	 * @return array<int, string>
+	 */
+	private static function withSegment(array $segments, string $segment): array {
+		if ($segment === '.') {
+			return $segments;
+		}
+
+		if ($segment === '..') {
+			array_pop($segments);
+			return $segments;
+		}
+
+		$segments[] = $segment;
+		return $segments;
+	}//end withSegment()
 }//end class
