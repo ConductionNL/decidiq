@@ -5878,7 +5878,12 @@
         "Forward": "Doorsturen",
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
         "Forwarding": "Doorzending",
-        "File type not allowed": "Bestandstype niet toegestaan"
+        "File type not allowed": "Bestandstype niet toegestaan",
+        "The meeting has started; ask the chair to add the item": "De vergadering is begonnen; vraag de voorzitter het punt toe te voegen",
+        "The agenda item could not be added.": "Het agendapunt kon niet worden toegevoegd.",
+        "An agenda item needs a title.": "Een agendapunt heeft een titel nodig.",
+        "Only a member of this body can add items to its meetings.": "Alleen een lid van dit orgaan kan punten toevoegen aan zijn vergaderingen.",
+        "Only the member who added the item can withdraw it.": "Alleen het lid dat het punt heeft toegevoegd, kan het intrekken."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
