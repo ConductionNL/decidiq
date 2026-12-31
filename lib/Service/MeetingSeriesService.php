@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 
 use DateInterval;
 use DateTimeImmutable;
+use DateTimeZone;
 use Generator;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MeetingSeriesServiceInterface;
@@ -92,20 +93,21 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
 	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions)
+	 * @param string|null $timezone IANA timezone the series keeps its local start time in; null keeps the start's own offset
 	 *
-	 * @throws InvalidArgumentException When the pattern or start date is invalid
+	 * @throws InvalidArgumentException When the pattern, start date or timezone is invalid
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md
 	 *
 	 * @return array{dates: string[], truncated: bool} Expanded datetimes + cap flag
 	 */
-	public function expandPattern(string $startDate, array $pattern): array {
+	public function expandPattern(string $startDate, array $pattern, ?string $timezone=null): array {
 		$frequency = (string)($pattern['frequency'] ?? '');
 		$interval = (int)($pattern['interval'] ?? 1);
 		$untilRaw = (string)($pattern['until'] ?? '');
 		$this->assertPatternValid(frequency: $frequency, interval: $interval, untilRaw: $untilRaw);
 
-		$start = $this->parseStart(startDate: $startDate);
+		$start = $this->parseStart(startDate: $startDate, timezone: $timezone);
 		$until = $this->parseUntil(untilRaw: $untilRaw, start: $start);
 
 		$occurrences = $this->steppedOccurrences(
@@ -165,18 +167,30 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * Parse the template start datetime.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
+	 * @param string|null $timezone IANA timezone to read the start in, or null for its own offset
 	 *
-	 * @throws InvalidArgumentException When the start date is unparsable
+	 * @throws InvalidArgumentException When the start date or the timezone is unparsable
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md
 	 *
 	 * @return DateTimeImmutable Parsed start datetime
 	 */
-	private function parseStart(string $startDate): DateTimeImmutable {
+	private function parseStart(string $startDate, ?string $timezone=null): DateTimeImmutable {
 		try {
-			return new DateTimeImmutable($startDate);
+			$start = new DateTimeImmutable($startDate);
 		} catch (Throwable) {
 			throw new InvalidArgumentException('Invalid start date: ' . $startDate);
+		}
+
+		if ($timezone === null || $timezone === '') {
+			return $start;
+		}
+
+		try {
+			// A named zone keeps the local time when days are added across a clock change.
+			return $start->setTimezone(new DateTimeZone($timezone));
+		} catch (Throwable) {
+			throw new InvalidArgumentException('Invalid timezone: ' . $timezone);
 		}
 
 	}//end parseStart()
@@ -438,7 +452,11 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		}
 
 		try {
-			$expansion = $this->expandPattern(startDate: $scheduledDate, pattern: $pattern);
+			$expansion = $this->expandPattern(
+				startDate: $scheduledDate,
+				pattern: $pattern,
+				timezone: ($run['template']['timezone'] ?? null)
+			);
 		} catch (InvalidArgumentException $e) {
 			return ['failure' => $this->failure(message: $e->getMessage())];
 		}
