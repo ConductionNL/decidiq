@@ -5,48 +5,6 @@
       <code><![CDATA[bool]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Mcp/McpArgumentValidator.php">
-    <UnusedMethod>
-      <code><![CDATA[validateDueDate]]></code>
-      <code><![CDATA[validateTitle]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$formatter]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Mcp/McpMeetingGate.php">
-    <UnusedMethod>
-      <code><![CDATA[blankOrAdminVerdict]]></code>
-      <code><![CDATA[denialError]]></code>
-      <code><![CDATA[denialMessage]]></code>
-      <code><![CDATA[isGranted]]></code>
-      <code><![CDATA[meetingOrError]]></code>
-      <code><![CDATA[unknownMeetingError]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$formatter]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$participantResolver]]></code>
-      <code><![CDATA[$scopeResolver]]></code>
-      <code><![CDATA[$userSession]]></code>
-      <code><![CDATA[$validator]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Mcp/McpMeetingScopeResolver.php">
-    <UnusedMethod>
-      <code><![CDATA[governanceBodyId]]></code>
-      <code><![CDATA[meetingUuidsForBody]]></code>
-      <code><![CDATA[meetingUuidsOf]]></code>
-      <code><![CDATA[meetingUuidsOfParticipant]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$formatter]]></code>
-      <code><![CDATA[$groupManager]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Middleware/Support/ApiPathAliases.php">
     <UnusedMethod>
       <code><![CDATA[aliasesOf]]></code>
@@ -79,17 +37,6 @@
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$groups]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/SigningAnswer.php">
-    <UnusedMethod>
-      <code><![CDATA[signedResult]]></code>
-      <code><![CDATA[statusOf]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
-    <UnusedProperty>
-      <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
 </files>
