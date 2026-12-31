@@ -182,7 +182,7 @@ class WrittenRoundCloserTest extends TestCase {
 
 	/**
 	 * A closed round decides its decision with the round's outcome, from either state a round may open from.
-	 * Two answers for meet a simple-majority threshold; silence at the deadline rejects.
+	 * Two answers for meet the simple-majority threshold; silence at the deadline rejects.
 	 *
 	 * @param string $from     The decision's lifecycle when the round closes.
 	 * @param string $expected The outcome the close must record.
