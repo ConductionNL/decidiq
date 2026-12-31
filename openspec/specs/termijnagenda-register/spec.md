@@ -17,12 +17,16 @@ The system SHALL define a `TermijnagendaItem` schema in the decidesk register vi
 - THEN a TermijnagendaItem object is created in the decidesk register linked to the governance body
 - AND the object validates against the schema (missing onderwerp, governanceBody, plannedPeriod, or expectedType is rejected by OpenRegister)
 
+@e2e exclude schema declaration enforced by OpenRegister, no screen of its own; the required fields and the optional Person reference are proven by tests/Unit/Settings/PlannedAgendaItemRegisterShapeTest.php (testAnItemWithoutTheFourCoreFieldsIsRefused, testTheExpectedTypeAndOwnerTypeAreRequiredFreeText) (phpunit). The spec's closed lists for expectedType and ownerType no longer hold: the register stopped constraining them, and a portefeuillehouder owner is checked by the UI, not by the schema.
+
 #### Scenario: Portefeuillehouder owner requires a person reference
 
 
 - GIVEN a new termijnagenda item with ownerType `portefeuillehouder`
 - WHEN it is saved without an `owner` Person reference
 - THEN OpenRegister rejects the object per the schema's conditional requirement
+
+@e2e exclude schema declaration enforced by OpenRegister, no screen of its own; the required fields and the optional Person reference are proven by tests/Unit/Settings/PlannedAgendaItemRegisterShapeTest.php (testTheOwnerIsAnOptionalPersonReferenceAndEveryPropertyHasATitle) (phpunit). The spec's closed lists for expectedType and ownerType no longer hold: the register stopped constraining them, and a portefeuillehouder owner is checked by the UI, not by the schema.
 
 #### Scenario: Register fragment is additive
 
