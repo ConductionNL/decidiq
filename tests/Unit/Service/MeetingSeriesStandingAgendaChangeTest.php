@@ -206,6 +206,23 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 	}//end testSavingTheSameStandingAgendaTwiceAddsNothingTwice()
 
 	/**
+	 * A missing standing item is numbered after the meeting's last item, not at its template position.
+	 *
+	 * @return void
+	 */
+	public function testAMissingStandingItemIsNumberedAfterTheLastItem(): void {
+		$this->store['agenda-item']['a-2'] = ['id' => 'a-2', 'meeting' => 'm-2', 'title' => 'Budget 2027', 'orderNumber' => 2];
+		$this->store['agenda-item']['a-3'] = ['id' => 'a-3', 'meeting' => 'm-2', 'title' => 'Hiring plan', 'orderNumber' => 3];
+
+		$this->maintenance()->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
+
+		$this->assertSame(['Opening', 'Budget 2027', 'Hiring plan', 'HR update'], $this->titles(meetingId: 'm-2'));
+		$added = array_values(array_filter($this->store['agenda-item'], static fn (array $row): bool => $row['meeting'] === 'm-2' && $row['title'] === 'HR update'));
+		$this->assertSame(4, $added[0]['orderNumber']);
+
+	}//end testAMissingStandingItemIsNumberedAfterTheLastItem()
+
+	/**
 	 * Only the template meeting of a series can change it.
 	 *
 	 * @return void

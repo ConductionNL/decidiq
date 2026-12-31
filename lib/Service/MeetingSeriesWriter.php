@@ -311,7 +311,7 @@ final class MeetingSeriesWriter {
 
 			$last++;
 			$run['objectService']->saveObject(
-				object: ($payload + ['orderNumber' => $last]),
+				object: array_merge($payload, ['orderNumber' => $last]),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'agenda-item'))
 			);
 			$added++;
