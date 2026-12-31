@@ -9884,7 +9884,11 @@ OC.L10N.register(
         "Forward": "Doorsturen",
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
         "Forwarding": "Doorzending",
-        "File type not allowed": "Bestandstype niet toegestaan"
+        "File type not allowed": "Bestandstype niet toegestaan",
+        "Standing agenda": "Vaste agenda",
+        "No standing agenda": "Geen vaste agenda",
+        "Save standing agenda": "Vaste agenda opslaan",
+        "The standing agenda was not saved.": "De vaste agenda is niet opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

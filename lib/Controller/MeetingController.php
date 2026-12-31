@@ -298,7 +298,8 @@ class MeetingController extends Controller {
 		$result = $this->meetingSeriesService->generateSeries(
 			meetingId: $id,
 			pattern: $pattern,
-			actor: $user->getUID()
+			actor: $user->getUID(),
+			standingAgenda: trim((string)$this->request->getParam('standingAgenda', ''))
 		);
 
 		if ($result['success'] === false) {

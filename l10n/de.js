@@ -5497,7 +5497,11 @@ OC.L10N.register(
         "Reason for forwarding": "Grund für die Weiterleitung",
         "Forward": "Weiterleiten",
         "The motion could not be forwarded.": "Der Antrag konnte nicht weitergeleitet werden.",
-        "Forwarding": "Weiterleitung"
+        "Forwarding": "Weiterleitung",
+        "Standing agenda": "Feste Tagesordnung",
+        "No standing agenda": "Keine feste Tagesordnung",
+        "Save standing agenda": "Feste Tagesordnung speichern",
+        "The standing agenda was not saved.": "Die feste Tagesordnung wurde nicht gespeichert."
     },
     "nplurals=2; plural=(n != 1);"
 )

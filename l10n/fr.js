@@ -5487,7 +5487,11 @@ OC.L10N.register(
         "Reason for forwarding": "Motif de la transmission",
         "Forward": "Transmettre",
         "The motion could not be forwarded.": "La motion n'a pas pu être transmise.",
-        "Forwarding": "Transmission"
+        "Forwarding": "Transmission",
+        "Standing agenda": "Ordre du jour permanent",
+        "No standing agenda": "Aucun ordre du jour permanent",
+        "Save standing agenda": "Enregistrer l'ordre du jour permanent",
+        "The standing agenda was not saved.": "L'ordre du jour permanent n'a pas été enregistré."
     },
     "nplurals=2; plural=(n > 1);"
 )

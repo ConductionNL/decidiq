@@ -5557,7 +5557,11 @@
         "Forward": "Forward",
         "The motion could not be forwarded.": "The motion could not be forwarded.",
         "Forwarding": "Forwarding",
-        "File type not allowed": "File type not allowed"
+        "File type not allowed": "File type not allowed",
+        "Standing agenda": "Standing agenda",
+        "No standing agenda": "No standing agenda",
+        "Save standing agenda": "Save standing agenda",
+        "The standing agenda was not saved.": "The standing agenda was not saved."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

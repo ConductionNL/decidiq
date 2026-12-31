@@ -72,9 +72,6 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 	private function generate(?string $standing): array {
 		$saved = [];
 		$meeting = ['id' => 'm-01', 'title' => 'Weekly', 'scheduledDate' => '2026-10-05T11:00:00+02:00', 'lifecycle' => 'scheduled'];
-		if ($standing !== null) {
-			$meeting['standingAgenda'] = $standing;
-		}
 
 		$template = ['id' => self::TEMPLATE, 'name' => 'Weekly', 'items' => $this->weeklyItems()];
 		$oneOff = ['id' => 'i-9', 'meeting' => 'm-01', 'title' => 'Budget 2027', 'itemType' => 'decision', 'orderNumber' => 1];
@@ -114,7 +111,8 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 		$result = (new MeetingSeriesService($container, new NullLogger(), $this->createMock(AuditLogService::class)))->generateSeries(
 			'm-01',
 			['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-10-19'],
-			'griffier'
+			'griffier',
+			($standing ?? '')
 		);
 		$this->assertTrue($result['success']);
 
@@ -184,6 +182,8 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 		$items = $this->itemsOf(saved: $saved, id: $this->generatedMeetings(saved: $saved)[0]);
 		$this->assertSame([true, true, true, true], array_column($items, 'isRecurring'));
 		$this->assertSame(5, $items[0]['estimatedDuration']);
+		$template = array_values(array_filter($saved, static fn (array $s): bool => $s['schema'] === 'meeting' && $s['row']['id'] === 'm-01'))[0];
+		$this->assertSame(self::TEMPLATE, $template['row']['standingAgenda']);
 		$this->assertTrue($items[2]['isFormality']);
 
 	}//end testCopiedStandingItemsAreFlaggedRecurring()
@@ -197,6 +197,7 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 		$saved = $this->generate(standing: null);
 		$items = $this->itemsOf(saved: $saved, id: $this->generatedMeetings(saved: $saved)[0]);
 		$this->assertSame(['Budget 2027'], array_column($items, 'title'));
+		$this->assertSame([], array_filter($saved, static fn (array $s): bool => $s['schema'] === 'meeting' && isset($s['row']['standingAgenda'])));
 
 	}//end testASeriesWithoutAStandingAgendaCopiesTheFirstMeetingsAgenda()
 
