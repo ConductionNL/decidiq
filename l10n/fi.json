@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Hallintotapahtuma (päätös, kokous, äänestys tai päätöslauselma) tapahtui Decidiqissä",
         "Aangenomen": "Hyväksytty",
+        "Abstain": "Pidättäydy",
         "Accept": "Hyväksy",
         "Add action item": "Lisää toimintakohde",
         "Adopted": "Hyväksytty",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Valtuutus ei sisällä äänioikeutta. Äänestämistä varten tarvitaan virallinen valtakirja (volmacht).",
         "Email": "Sähköposti",
         "Enter a valid email address.": "Syötä kelvollinen sähköpostiosoite.",
+        "Failed to load the meeting.": "Kokouksen lataaminen epäonnistui.",
         "For": "Puolesta",
         "Guest": "Vieras",
         "Location": "Sijainti",
@@ -238,6 +240,7 @@
         "Broadcast": "Lähetys",
         "Time": "Aika",
         "Incoming document": "Saapuva asiakirja",
+        "Only the chair or the secretary of this meeting can take the next step.": "Vain tämän kokouksen puheenjohtaja tai sihteeri voi siirtyä seuraavaan vaiheeseen.",
         "Review": "Tarkista",
         "Council and participation": "Valtuusto ja osallistuminen",
         "My consultation reactions": "Omat kuulemisreaktioni",
@@ -285,6 +288,7 @@
         "Response date": "Vastauspäivä",
         "Consent": "Suostumus",
         "unanimous": "yksimielinen",
+        "positions": "asemaa",
         "Term end date": "Kauden päättymispäivä",
         "Period": "Ajanjakso",
         "No terms end in this period.": "Tällä ajanjaksolla ei pääty yhtään kautta.",
@@ -697,7 +701,11 @@
         "Transcript": "Litterointi",
         "Oral question": "Suullinen kysymys",
         "Technical question": "Tekninen kysymys",
-        "Video call: %s": "Videopuhelu: %s"
+        "Video call: %s": "Videopuhelu: %s",
+        "A proxy you held to vote for another member was revoked": "Sinulla ollut valtakirja äänestää toisen jäsenen puolesta on peruttu",
+        "There is already an open voting round for this item.": "Tästä asiasta on jo avoin äänestyskierros.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Aloite \"%1$s\" välitettiin elimelle %2$s",
+        "Motion {object} was forwarded to %1$s": "Aloite {object} välitettiin elimelle %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

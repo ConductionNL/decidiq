@@ -37,6 +37,8 @@ use OCA\Decidiq\Service\ITranslationAdapter;
 use OCA\Decidiq\Service\MultilingualReconciliationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -47,13 +49,12 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for the translation queue.
- *
- * @covers \OCA\Decidiq\Service\MultilingualReconciliationService
- * @uses   \OCA\Decidiq\Service\NextcloudTranslationAdapter
- * @uses   \OCA\Decidiq\Service\TranslationQueueEntryProcessor
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Service\RowListNormaliser
  */
+#[CoversClass(\OCA\Decidiq\Service\MultilingualReconciliationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\NextcloudTranslationAdapter::class)]
+#[UsesClass(\OCA\Decidiq\Service\TranslationQueueEntryProcessor::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Service\RowListNormaliser::class)]
 class TranslationQueueGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/translation-queue-golden.json';

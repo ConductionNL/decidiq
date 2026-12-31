@@ -47,6 +47,7 @@
             loads.
         -->
         <file name="tests/Stubs/Contract/ObjectServiceInterface.php" />
+        <file name="tests/Stubs/Mcp/IMcpToolProvider.php" />
         <file name="tests/Stubs/Kernel/Contracts/Value/ObjectFindOptions.php" />
         <file name="tests/Stubs/Kernel/Contracts/Value/ObjectFindTarget.php" />
         <file name="tests/Stubs/Kernel/Contracts/Value/ObjectSaveOptions.php" />
@@ -147,6 +148,18 @@
         <file name="tests/Stubs/Db/FlowRun.php" preloadClasses="true" />
         <file name="tests/Stubs/Db/FlowRunMapper.php" preloadClasses="true" />
         <file name="tests/Stubs/Exception/FlowSignalRefused.php" preloadClasses="true" />
+        <!--
+            OpenRegister exceptions and the flow principal-resolver seam that lib/
+            throws, catches or implements. The stubs already existed for the unit
+            suite but were not listed here, so psalm reported UndefinedClass and
+            then read the classes that implement IPrincipalResolver as never
+            analysed (every private member "unused").
+        -->
+        <file name="tests/Stubs/Exception/NoVtodoCalendarException.php" preloadClasses="true" />
+        <file name="tests/Stubs/Exception/NotAuthorizedException.php" preloadClasses="true" />
+        <file name="tests/Stubs/Exception/ValidationException.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Flow/Principal/IPrincipalResolver.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Flow/Principal/RegisterPrincipalResolversEvent.php" preloadClasses="true" />
         <!-- OpenRegister's validator for a lifecycle kept as data (#4291); ProcessTemplateService resolves it from the container. -->
         <file name="tests/Stubs/Service/Lifecycle/LifecycleTransitionsValidator.php" preloadClasses="true" />
         <!-- Value objects of the openregister surface this branch follows (verbatim copies). -->
@@ -159,6 +172,10 @@
         <file name="tests/Stubs/Db/AuditTrail/ObjectAuditEvent.php" preloadClasses="true" />
         <!-- OpenRegister's historic-import scope (lifecycle-guards-see-the-stored-object); the ORI importer writes in it. -->
         <file name="tests/Stubs/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php" preloadClasses="true" />
+        <!-- OpenRegister's per-user notification preference contract and its value objects (verbatim copies); the notification sync writes overrides through them. -->
+        <file name="tests/Stubs/Kernel/Contracts/PreferenceAddress.php" preloadClasses="true" />
+        <file name="tests/Stubs/Kernel/Contracts/PreferenceWrite.php" preloadClasses="true" />
+        <file name="tests/Stubs/Kernel/Contracts/NotificationPreferencesInterface.php" preloadClasses="true" />
     </stubs>
     <issueHandlers>
         <!--
@@ -194,20 +211,14 @@
             Each property or parameter below is used. Psalm stops analysing
             the code that uses it because that code names an OpenRegister
             class that exists only at runtime:
-              - DecidiqToolProvider implements OpenRegister's IMcpToolProvider
-                (MissingDependency), so psalm skips the class body and reports
-                every constructor parameter and both tool properties unused.
-                Loading tests/Stubs/Mcp/IMcpToolProvider.php as a stub was
-                tried and does not change that.
+              - DecidiqToolProvider implements OpenRegister's IMcpToolProvider.
+                tests/Stubs/Mcp/IMcpToolProvider.php is loaded as a stub, so
+                the interface resolves, but psalm still reports invokeTool's
+                parameters and both tool properties unused.
               - OpenRegisterAutoloader passes $path to OC_App, which is
                 server-private and absent from nextcloud/ocp.
         -->
-        <MissingDependency>
-            <errorLevel type="suppress">
-                <file name="lib/Service/Registrar/DomainServiceRegistrar.php"/>
-                <file name="lib/Mcp/McpProviderListener.php"/>
-            </errorLevel>
-        </MissingDependency>
+
         <PossiblyUnusedParam>
             <errorLevel type="suppress">
                 <file name="lib/Mcp/DecidiqToolProvider.php"/>
@@ -228,8 +239,6 @@
             <errorLevel type="suppress">
                 <file name="lib/Listener/Registrar/IntegrationLeafRegistrar.php"/>
                 <file name="lib/AppInfo/Registrar/PlatformIntegrationRegistrar.php"/>
-                <!-- DecidiqToolProvider implements IMcpToolProvider, which psalm cannot resolve (see MissingDependency above), so it reads the provider as not one. -->
-                <file name="lib/Mcp/McpProviderListener.php"/>
             </errorLevel>
         </InvalidArgument>
 
@@ -251,6 +260,7 @@
         <UndefinedDocblockClass>
             <errorLevel type="suppress">
                 <referencedClass name="OCA\OpenRegister\Service\ConfigurationService"/>
+                <referencedClass name="OCA\OpenRegister\Kernel\Contracts\Value\AppImport"/>
             </errorLevel>
         </UndefinedDocblockClass>
 

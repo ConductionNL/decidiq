@@ -25,13 +25,13 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 use OCA\Decidiq\Controller\PaperSummaryController;
 use OCA\Decidiq\Kernel\Contracts\PaperSummaryServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A comparison passes the compared file as an integer; a summary passes none.
- *
- * @covers \OCA\Decidiq\Controller\PaperSummaryController
  */
+#[CoversClass(\OCA\Decidiq\Controller\PaperSummaryController::class)]
 class PaperSummaryControllerCoverageTest extends TestCase {
 
 	/**

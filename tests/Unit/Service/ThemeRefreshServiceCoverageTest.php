@@ -25,15 +25,15 @@ use OCA\Decidiq\Service\ThemeRefreshService;
 use OCA\Decidiq\Service\ThemeTimelineBuilder;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without a comparable published timeline the theme is republished; an
  * unreadable register refreshes nothing.
- *
- * @covers \OCA\Decidiq\Service\ThemeRefreshService
  */
+#[CoversClass(\OCA\Decidiq\Service\ThemeRefreshService::class)]
 class ThemeRefreshServiceCoverageTest extends TestCase {
 
 	/**
@@ -42,14 +42,14 @@ class ThemeRefreshServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRegisterRefreshesNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willThrowException(new \RuntimeException('db down'));
-		$publications = $this->createMock(originalClassName: PublicationServiceInterface::class);
+		$publications = $this->createMock(type: PublicationServiceInterface::class);
 		$publications->expects($this->never())->method('rectify');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Decidiq theme refresh: governance-theme could not be read', ['exception' => 'db down']);
 
-		$service = new ThemeRefreshService($objects, $this->createMock(originalClassName: ThemeTimelineBuilder::class), $publications, $logger);
+		$service = new ThemeRefreshService($objects, $this->createMock(type: ThemeTimelineBuilder::class), $publications, $logger);
 
 		self::assertSame(expected: ['republished' => [], 'unchanged' => [], 'failed' => []], actual: $service->refresh());
 	}//end testAnUnreadableRegisterRefreshesNothing()
@@ -62,7 +62,7 @@ class ThemeRefreshServiceCoverageTest extends TestCase {
 	 */
 	public function testAMissingOrMalformedPayloadIsRepublished(): void {
 		$schema  = '';
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('setSchema')->willReturnCallback(
 			static function (string $slug) use (&$schema, &$objects): ObjectServiceInterface {
 				$schema = $slug;
@@ -81,14 +81,14 @@ class ThemeRefreshServiceCoverageTest extends TestCase {
 				};
 			}
 		);
-		$payload = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$payload = $this->createMock(type: ObjectEntityInterface::class);
 		$payload->method('jsonSerialize')->willReturn(['timeline' => 'not a list']);
 		$objects->expects($this->once())->method('find')->with('payload-b')->willReturn($payload);
 
-		$timeline = $this->createMock(originalClassName: ThemeTimelineBuilder::class);
+		$timeline = $this->createMock(type: ThemeTimelineBuilder::class);
 		$timeline->method('publishedEntries')->willReturn([]);
 		$rectified    = [];
-		$publications = $this->createMock(originalClassName: PublicationServiceInterface::class);
+		$publications = $this->createMock(type: PublicationServiceInterface::class);
 		$publications->method('rectify')->willReturnCallback(
 			static function (string $recordId) use (&$rectified): array {
 				$rectified[] = $recordId;
@@ -96,7 +96,7 @@ class ThemeRefreshServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$service = new ThemeRefreshService($objects, $timeline, $publications, $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new ThemeRefreshService($objects, $timeline, $publications, $this->createMock(type: LoggerInterface::class));
 
 		self::assertSame(expected: ['republished' => ['theme-a', 'theme-b'], 'unchanged' => [], 'failed' => []], actual: $service->refresh());
 		self::assertSame(expected: ['rec-a', 'rec-b'], actual: $rectified);

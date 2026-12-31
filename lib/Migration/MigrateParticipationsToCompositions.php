@@ -24,13 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -38,7 +35,7 @@ use Throwable;
  *
  * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
-class MigrateParticipationsToCompositions implements IRepairStep {
+class MigrateParticipationsToCompositions extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -70,64 +67,17 @@ class MigrateParticipationsToCompositions implements IRepairStep {
 	private const ORIGIN_KEY = 'migratedFromObject';
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface       $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface          $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq shared-body participations onto body compositions';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-
-	}//end run()
 
 	/**
 	 * Copy every participation, inside the caller's system scope, and report the count.
@@ -139,7 +89,8 @@ class MigrateParticipationsToCompositions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$existing = $this->originIndex(objectService: $objectService);
 		$migrated = 0;
 		$skipped  = 0;

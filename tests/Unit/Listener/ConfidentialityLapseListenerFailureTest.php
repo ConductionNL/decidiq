@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,12 +39,12 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * existing object, an unreadable ground, a failed save, and rows that do not
  * actually belong to the meeting or item they were read for.
  *
- * @covers \OCA\Decidiq\Listener\ConfidentialityLapseListener
- * @uses   \OCA\Decidiq\Service\SystemObjectRows
- * @uses   \OCA\Decidiq\Listener\LapseMoment
  *
  * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-021-a-restriction-the-ratifying-body-did-not-ratify-lapses
  */
+#[CoversClass(\OCA\Decidiq\Listener\ConfidentialityLapseListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectRows::class)]
+#[UsesClass(\OCA\Decidiq\Listener\LapseMoment::class)]
 class ConfidentialityLapseListenerFailureTest extends TestCase {
 
 	/**

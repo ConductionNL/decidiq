@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,6 +42,8 @@ use Throwable;
  * Sends connection reports and refresh requests to integriq.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
+ *
+ * @psalm-api Reached through ConnectionReportServiceInterface, so psalm sees no caller of its public methods.
  */
 class ConnectionReportService implements ConnectionReportServiceInterface {
 
@@ -103,7 +106,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
 	 */
-	#[\Override]
+	#[Override]
 	public function reportBindings(): void {
 		$eventClass = $this->resolveEventClass(eventClass: self::STATUS_EVENT);
 		if ($eventClass === null) {
@@ -142,7 +145,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-001-decidiq-declares-its-outside-connections-in-one-static-file
 	 */
-	#[\Override]
+	#[Override]
 	public function refreshFromSave(array $saved): void {
 		$eventClass = $this->resolveEventClass(eventClass: self::REFRESH_EVENT);
 		if ($eventClass === null) {

@@ -27,7 +27,9 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Runs DocumentAccessibilityScanService::scanFile() for the queued paper, so
@@ -37,6 +39,8 @@ use Psr\Log\LoggerInterface;
  * scanned on demand or at publication.
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class DocumentAccessibilityScanJob extends QueuedJob {
 
@@ -68,7 +72,7 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#scenario-scan-on-upload-queues-a-background-scan
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			return;
@@ -101,7 +105,7 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 				sourceSchema: $schema,
 				governanceBody: $this->bodyOf(argument: $argument)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the accessibility scan of a paper broke off', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 			return null;
 		}
@@ -125,6 +129,22 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 			return null;
 		}
 
+		$body = $this->meetingBody(meetingId: $meetingId);
+		if ($body === '') {
+			return null;
+		}
+
+		return $body;
+	}//end bodyOf()
+
+	/**
+	 * The governance body recorded on a meeting; '' when unreadable or unset.
+	 *
+	 * @param string $meetingId The meeting uuid.
+	 *
+	 * @return string
+	 */
+	private function meetingBody(string $meetingId): string {
 		try {
 			$meeting = $this->objectService->find(
 				id: $meetingId,
@@ -132,15 +152,10 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
-			return null;
+		} catch (Throwable) {
+			return '';
 		}
 
-		$body = (string)(((array)($meeting?->getObject() ?? []))['governanceBody'] ?? '');
-		if ($body === '') {
-			return null;
-		}
-
-		return $body;
-	}//end bodyOf()
+		return (string)((($meeting?->getObject() ?? []))['governanceBody'] ?? '');
+	}//end meetingBody()
 }//end class

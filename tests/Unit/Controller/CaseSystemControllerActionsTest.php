@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
@@ -42,10 +44,9 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * refusal, and the item read failures that answer before any role check.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-006-every-exchange-is-recorded-and-a-failed-document-is-sent-again-on-request
- *
- * @covers \OCA\Decidiq\Controller\CaseSystemController
- * @uses   \OCA\Decidiq\Exception\CaseSystemException
  */
+#[CoversClass(\OCA\Decidiq\Controller\CaseSystemController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class CaseSystemControllerActionsTest extends TestCase {
 
 	/**

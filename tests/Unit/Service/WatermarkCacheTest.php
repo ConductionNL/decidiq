@@ -27,6 +27,7 @@ use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,9 +35,8 @@ use Psr\Log\LoggerInterface;
  * One copy per paper version, reader and day; earlier days are swept.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Decidiq\Service\WatermarkCache
  */
+#[CoversClass(\OCA\Decidiq\Service\WatermarkCache::class)]
 class WatermarkCacheTest extends TestCase {
 
 	/**

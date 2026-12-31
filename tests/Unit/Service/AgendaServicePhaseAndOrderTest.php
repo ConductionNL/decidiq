@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -33,18 +33,21 @@ use OCA\Decidiq\Service\PublicationEventRecorder;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the agenda phase and order paths.
- *
- * @covers \OCA\Decidiq\Service\AgendaService
- * @uses   \OCA\Decidiq\Service\AgendaRules
- * @uses   \OCA\Decidiq\Service\AgendaNotices
  */
+#[CoversClass(\OCA\Decidiq\Service\AgendaService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\AgendaNotices::class)]
+#[UsesClass(RegisterOptions::class)]
 class AgendaServicePhaseAndOrderTest extends TestCase {
 
 	/**
@@ -91,6 +94,8 @@ class AgendaServicePhaseAndOrderTest extends TestCase {
 	 * and the log names both phases.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-live-management/spec.md#scenario-chair-advances-bob-phase
 	 */
 	public function testAnItemWithoutStatusAdvancesFromBeeldvorming(): void {
 		$item = $this->createMock(ObjectEntity::class);
@@ -153,6 +158,24 @@ class AgendaServicePhaseAndOrderTest extends TestCase {
 
 		$this->service->advanceBobPhase('ai-1');
 	}//end testALegacyStatusPhaseStillAdvances()
+
+	/**
+	 * An informational item has no BOB phase: advancing it is refused and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-live-management/spec.md#scenario-informational-items-do-not-show-bob-phase
+	 */
+	public function testAnInformationalItemHasNoPhaseToAdvance(): void {
+		$item = $this->createMock(ObjectEntity::class);
+		$item->method('getObject')->willReturn(['itemType' => 'informational', 'phase' => 'beeldvorming']);
+		$this->objects->method('find')->willReturn($item);
+		$this->objects->expects($this->never())->method('patchObject');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Informational agenda items do not have a BOB phase.');
+		$this->service->advanceBobPhase('ai-1');
+	}//end testAnInformationalItemHasNoPhaseToAdvance()
 
 	/**
 	 * A completed item cannot be advanced, and nothing is written.

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * base; mounts once the stores are loaded, also when they fail; and sends
  * a user on `/` to the default view they chose.
  */
+
 import nodeModule from 'node:module'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -43,6 +44,7 @@ const lib = vi.hoisted(() => ({
 	createLeanWebHistory: vi.fn((createWebHistory, base) => createWebHistory(base)),
 	defaultPageTypes: { index: 'IndexType' },
 	installIntegrationRegistry: vi.fn(),
+	lazyComponent: vi.fn((load, name) => ({ name, __cnLazy: load })),
 	registerBuiltinIntegrations: vi.fn(),
 	registerIcons: vi.fn(),
 	registerLeafIntegrations: vi.fn(),
@@ -387,14 +389,13 @@ describe('src/main.js default view', () => {
 
 describe('the other entries', () => {
 	it('src/settings.js mounts the admin root once its translations load', async () => {
+		l10n.loadTranslations.mockReturnValueOnce(Promise.resolve())
 		await import('../../src/settings.js')
 
 		expect(lib.registerTranslations).toHaveBeenCalledTimes(1)
-		const [app, onLoaded] = l10n.loadTranslations.mock.calls[0]
-		expect(app).toBe('decidiq')
-		expect(vueApp.created).toHaveLength(0)
+		expect(l10n.loadTranslations).toHaveBeenCalledWith('decidiq')
 
-		onLoaded()
+		await Promise.resolve()
 
 		const admin = vueApp.created[0]
 		expect(admin.config.globalProperties.t('decidiq', 'Save')).toBe('Save')

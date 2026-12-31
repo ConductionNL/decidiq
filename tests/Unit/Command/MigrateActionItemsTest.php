@@ -24,6 +24,7 @@ use OCA\Decidiq\Service\ActionItemMigrationService;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,10 +34,10 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * The command acts as each owner in turn and never leaves an acting user behind.
  *
- * @covers \OCA\Decidiq\Command\MigrateActionItems
  *
  * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-010-per-user-legacy-to-vtodo-migration
  */
+#[CoversClass(\OCA\Decidiq\Command\MigrateActionItems::class)]
 class MigrateActionItemsTest extends TestCase {
 
 	private ActionItemMigrationService&MockObject $migration;

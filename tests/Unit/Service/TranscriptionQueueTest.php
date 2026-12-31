@@ -23,13 +23,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\BackgroundJob\TranscriptionJob;
 use OCA\Decidiq\Service\TranscriptionQueue;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for TranscriptionQueue.
- *
- * @covers \OCA\Decidiq\Service\TranscriptionQueue
  */
+#[CoversClass(\OCA\Decidiq\Service\TranscriptionQueue::class)]
 class TranscriptionQueueTest extends TestCase {
 
 	/**

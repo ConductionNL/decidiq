@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+ * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -49,10 +50,9 @@ use Throwable;
 
 /**
  * Golden test for MotionCoauthorController and MotionCoauthorService.
- *
- * @covers \OCA\Decidiq\Controller\MotionCoauthorController
- * @covers \OCA\Decidiq\Service\MotionCoauthorService
  */
+#[CoversClass(\OCA\Decidiq\Controller\MotionCoauthorController::class)]
+#[CoversClass(\OCA\Decidiq\Service\MotionCoauthorService::class)]
 class MotionCoauthorGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/motion-coauthor-golden.json';

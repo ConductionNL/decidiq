@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Notification\IManager as INotificationManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -44,6 +45,8 @@ use Throwable;
  * the rendered text pages are removed.
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-003-a-large-export-runs-in-the-background-and-says-when-it-is-ready
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ExportBundleNoticeJob extends QueuedJob {
 	/**
@@ -84,7 +87,7 @@ class ExportBundleNoticeJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false || (string)($argument['uid'] ?? '') === '') {
 			return;

@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SettingsService.
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 class SettingsServiceTest extends TestCase {
 
@@ -96,12 +96,12 @@ class SettingsServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,
@@ -150,7 +150,7 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSettingsReturnsAdminTrue(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 
 		$this->userSession->method('getUser')->willReturn($user);
@@ -178,7 +178,7 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSettingsReturnsAdminFalseForNonAdmin(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('regularuser');
 
 		$this->userSession->method('getUser')->willReturn($user);
@@ -209,7 +209,7 @@ class SettingsServiceTest extends TestCase {
 			->method('setValueString')
 			->with('decidiq', 'register', 'new-register-id');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn(true);
@@ -288,6 +288,34 @@ class SettingsServiceTest extends TestCase {
 		$this->service->updateSettings(['motion_forwarding_requires_approval' => 'true']);
 
 	}//end testForwardingApprovalIsOffByDefaultAndCanBeTurnedOn()
+
+	/**
+	 * Scenario: Admin permits all members to forward motions. The setting
+	 * defaults to chair and secretary and stores the list the section sends.
+	 *
+	 * @spec openspec/specs/motion-forwarding-controls/spec.md#scenario-admin-permits-all-members-to-forward-motions
+	 *
+	 * @return void
+	 */
+	public function testForwardingRolesDefaultAndStoreAsJson(): void {
+		$writes = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$writes): bool {
+				$writes[$key] = $value;
+				return true;
+			}
+		);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appManager->method('isEnabledForAnyone')->willReturn(true);
+
+		$settings = $this->service->getSettings();
+		self::assertSame(expected: '["chair","secretary"]', actual: $settings['motion_forwarding_roles']);
+
+		$this->service->updateSettings(['motion_forwarding_roles' => '["chair","secretary","member"]']);
+		self::assertSame(expected: ['motion_forwarding_roles' => '["chair","secretary","member"]'], actual: $writes);
+
+	}//end testForwardingRolesDefaultAndStoreAsJson()
 
 	/**
 	 * Test that loadConfiguration returns failure when OpenRegister is not available.

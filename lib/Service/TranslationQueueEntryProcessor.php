@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Processes translation-queue entries against one ObjectService and adapter.
@@ -222,7 +223,7 @@ final class TranslationQueueEntryProcessor {
 			}
 
 			return $this->minutesRow(entity: $entity);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$context = ['exception' => $e->getMessage(), 'minutesId' => $minutesId];
 			$this->logger->warning('Decidiq: MultilingualReconciliationService failed to load minutes', $context);
 			return null;
@@ -267,7 +268,7 @@ final class TranslationQueueEntryProcessor {
 			if (is_object($saved) === true) {
 				return $this->text(row: (array)$saved->jsonSerialize(), key: 'id');
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: MultilingualReconciliationService failed to persist translated minutes', ['exception' => $e->getMessage()]);
 		}
 
@@ -325,7 +326,7 @@ final class TranslationQueueEntryProcessor {
 					uuid: $entryId
 				)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$context = ['exception' => $e->getMessage(), 'entryId' => $entryId];
 			$this->logger->warning('Decidiq: MultilingualReconciliationService failed to update queue entry', $context);
 		}

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 
 /**
  * Reads every object of a source ORI register, maps it per the mapping table in
@@ -50,6 +51,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @SuppressWarnings(PHPMD.TooManyMethods)
  *
  * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+ *
+ * @psalm-api Reached through OriImportServiceInterface, so psalm sees no caller of its public methods.
  */
 class OriImportService implements OriImportServiceInterface {
 
@@ -178,7 +181,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function import(string $sourceRegister='ori', string $cutoverDate=''): OriImportReport {
 		$this->begin(dryRun: false);
 
@@ -195,7 +198,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function preview(string $sourceRegister='ori', string $cutoverDate=''): OriImportReport {
 		$this->begin(dryRun: true);
 
@@ -239,7 +242,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rollback(): OriImportReport {
 		$this->begin(dryRun: false);
 
@@ -253,7 +256,7 @@ class OriImportService implements OriImportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function previewRollback(): OriImportReport {
 		$this->begin(dryRun: true);
 
@@ -542,7 +545,7 @@ class OriImportService implements OriImportServiceInterface {
 		$schema = OriExportMapper::SOURCE_SCHEMAS['meetings'];
 		foreach ($records as $record) {
 			$meeting = $this->mapper->readMeeting(record: $record);
-			$refusal = self::meetingRefusal(meeting: $meeting);
+			$refusal = (new OriRecordRefusal())->ofMeeting(meeting: $meeting);
 			if ($refusal !== null) {
 				$this->report->problem(schema: $schema, source: $record['id'], problem: $refusal);
 				continue;
@@ -565,29 +568,6 @@ class OriImportService implements OriImportServiceInterface {
 			$this->meetingDates[$uuid] = $meeting['scheduledDate'];
 		}//end foreach
 	}//end importMeetings()
-
-	/**
-	 * Why a source meeting cannot be imported, or null when it can.
-	 *
-	 * @param array<string, mixed> $meeting The source meeting, read.
-	 *
-	 * @return string|null The problem to report.
-	 */
-	private static function meetingRefusal(array $meeting): ?string {
-		if ($meeting['meetingType'] === null) {
-			return 'unknown type ' . json_encode($meeting['typeSource']);
-		}
-
-		if ($meeting['lifecycle'] === null) {
-			return 'unknown status ' . json_encode($meeting['statusSource']);
-		}
-
-		if ($meeting['scheduledDate'] === null) {
-			return 'has no start date';
-		}
-
-		return null;
-	}//end meetingRefusal()
 
 	/**
 	 * The body holding a meeting: its committee when it names one, else its organisation's council.
@@ -648,7 +628,26 @@ class OriImportService implements OriImportServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/tasks.md#2-ori-importer-data-migration-target
 	 */
 	private function importAgendaItems(array $records, array $votes): void {
-		$schema = OriExportMapper::SOURCE_SCHEMAS['agendaItems'];
+		$voted = $this->votedAgendaItems(votes: $votes);
+
+		$items = [];
+		foreach ($records as $record) {
+			$items[] = ['record' => $record, 'item' => $this->mapper->readAgendaItem(record: $record)];
+		}
+
+		foreach (self::parentsFirst(items: $items) as $entry) {
+			$this->importAgendaItem(record: $entry['record'], item: $entry['item'], voted: $voted);
+		}
+	}//end importAgendaItems()
+
+	/**
+	 * The slugs of the agenda items that were voted on.
+	 *
+	 * @param array<int, array<string, mixed>> $votes The vote records
+	 *
+	 * @return array<string, true>
+	 */
+	private function votedAgendaItems(array $votes): array {
 		$voted = [];
 		foreach ($votes as $vote) {
 			$slug = $this->mapper->readVote(record: $vote)['agendaItem'];
@@ -657,33 +656,51 @@ class OriImportService implements OriImportServiceInterface {
 			}
 		}
 
-		$items = [];
-		foreach ($records as $record) {
-			$items[] = ['record' => $record, 'item' => $this->mapper->readAgendaItem(record: $record)];
+		return $voted;
+	}//end votedAgendaItems()
+
+	/**
+	 * Import one agenda item under its meeting, or report that the meeting does not exist.
+	 *
+	 * @param array<string, mixed>       $record The source record
+	 * @param array<string, mixed>       $item   The record as the mapper read it
+	 * @param array<string, true>        $voted  Slugs of the voted-on agenda items
+	 *
+	 * @return void
+	 */
+	private function importAgendaItem(array $record, array $item, array $voted): void {
+		$schema  = OriExportMapper::SOURCE_SCHEMAS['agendaItems'];
+		$meeting = $this->resolve(sourceRole: 'meetings', slug: $item['meeting']);
+		if ($meeting === null) {
+			$this->report->problem(schema: $schema, source: $record['id'], problem: 'meeting ' . json_encode($item['meeting']) . ' does not exist');
+			return;
 		}
 
-		foreach (self::parentsFirst(items: $items) as $entry) {
-			$record = $entry['record'];
-			$item = $entry['item'];
-			$meeting = $this->resolve(sourceRole: 'meetings', slug: $item['meeting']);
-			if ($meeting === null) {
-				$this->report->problem(schema: $schema, source: $record['id'], problem: 'meeting ' . json_encode($item['meeting']) . ' does not exist');
-				continue;
-			}
+		$data = $this->agendaItemData(record: $record, item: $item, meeting: $meeting, voted: isset($voted[$record['slug']]));
+		$uuid = $this->upsert(schema: 'agenda-item', tag: self::tag(record: $record), data: $data, label: $item['title']);
+		$this->remember(schema: $schema, record: $record, uuid: $uuid);
+		$this->itemTitles[$uuid] = $item['title'];
+		$this->inheritMeetingDate(item: $uuid, meeting: $meeting);
+	}//end importAgendaItem()
 
-			$data = [
-				'title' => $item['title'],
-				'itemType' => self::itemType(item: $item, voted: isset($voted[$record['slug']])),
-				'orderNumber' => $item['orderNumber'],
-				'meeting' => $meeting,
-			] + self::present(fields: $item, keys: ['description']) + $this->itemReferences(record: $record, item: $item);
-
-			$uuid = $this->upsert(schema: 'agenda-item', tag: self::tag(record: $record), data: $data, label: $item['title']);
-			$this->remember(schema: $schema, record: $record, uuid: $uuid);
-			$this->itemTitles[$uuid] = $item['title'];
-			$this->inheritMeetingDate(item: $uuid, meeting: $meeting);
-		}//end foreach
-	}//end importAgendaItems()
+	/**
+	 * The agenda-item record: title, type, order, meeting and its references.
+	 *
+	 * @param array<string, mixed> $record  The source record
+	 * @param array<string, mixed> $item    The record as the mapper read it
+	 * @param string               $meeting The imported meeting UUID
+	 * @param bool                 $voted   Whether the item was voted on
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function agendaItemData(array $record, array $item, string $meeting, bool $voted): array {
+		return [
+			'title' => $item['title'],
+			'itemType' => self::itemType(item: $item, voted: $voted),
+			'orderNumber' => $item['orderNumber'],
+			'meeting' => $meeting,
+		] + self::present(fields: $item, keys: ['description']) + $this->itemReferences(record: $record, item: $item);
+	}//end agendaItemData()
 
 	/**
 	 * Let an agenda item carry its meeting's date, when the meeting has one.
@@ -782,65 +799,71 @@ class OriImportService implements OriImportServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/tasks.md#2-ori-importer-data-migration-target
 	 */
 	private function importVotes(array $records): void {
-		$schema = OriExportMapper::SOURCE_SCHEMAS['votes'];
 		foreach ($records as $record) {
-			$vote = $this->mapper->readVote(record: $record);
-			$item = $this->resolve(sourceRole: 'agendaItems', slug: $vote['agendaItem']);
-			$refusal = self::voteRefusal(vote: $vote, item: $item);
-			if ($item === null || $refusal !== null) {
-				$this->report->problem(schema: $schema, source: $record['id'], problem: $refusal);
-				continue;
-			}
-
-			$tag = self::tag(record: $record);
-			$decision = [
-				'title' => $vote['subject'],
-				'text' => $vote['subject'],
-				'decisionType' => $vote['decisionType'],
-				'lifecycle' => 'decided',
-				'subjectSchema' => 'agenda-item',
-				'subjectId' => $item,
-				'subjectLabel' => ($this->itemTitles[$item] ?? ''),
-			] + $this->decisionDate(item: $item);
-
-			$round = [
-				'votingMethod' => 'for-against-abstain',
-				'isSecret' => false,
-				'partyResults' => $this->partyResults(record: $record, results: $vote['partyResults']),
-			] + self::present(fields: $vote, keys: ['votesFor', 'votesAgainst', 'votesAbstain']);
-			if ($vote['outcome'] !== null) {
-				$decision['outcome'] = $vote['outcome'];
-				$round['result'] = $vote['outcome'];
-			}
-
-			$round['subjectDecision'] = $this->upsert(schema: 'decision', tag: $tag, data: $decision, label: $vote['subject']);
-			$this->upsert(schema: 'voting-round', tag: $tag, data: $round, label: $vote['subject']);
-		}//end foreach
+			$this->importVote(record: $record);
+		}
 	}//end importVotes()
 
 	/**
-	 * Why a source vote cannot be imported, or null when it can.
+	 * Import one vote as a decided decision and its voting round, or report why it was refused.
 	 *
-	 * @param array<string, mixed> $vote The source vote, read.
-	 * @param string|null          $item The agenda item it was taken on, resolved.
+	 * @param array<string, mixed> $record The source record
 	 *
-	 * @return string|null The problem to report.
+	 * @return void
 	 */
-	private static function voteRefusal(array $vote, ?string $item): ?string {
-		if ($item === null) {
-			return 'agenda item ' . json_encode($vote['agendaItem']) . ' does not exist';
+	private function importVote(array $record): void {
+		$vote = $this->mapper->readVote(record: $record);
+		$item = $this->resolve(sourceRole: 'agendaItems', slug: $vote['agendaItem']);
+		$refusal = (new OriRecordRefusal())->ofVote(vote: $vote, item: $item);
+		if ($item === null || $refusal !== null) {
+			$this->report->problem(schema: OriExportMapper::SOURCE_SCHEMAS['votes'], source: $record['id'], problem: $refusal);
+			return;
 		}
 
-		if ($vote['decisionType'] === null) {
-			return 'unknown type ' . json_encode($vote['typeSource']);
-		}
+		$tag   = self::tag(record: $record);
+		$label = $vote['subject'];
+		$round = $this->roundOfVote(record: $record, vote: $vote);
 
-		if ($vote['outcome'] === null && $vote['resultSource'] !== null) {
-			return 'unknown result ' . json_encode($vote['resultSource']);
-		}
+		$round['subjectDecision'] = $this->upsert(schema: 'decision', tag: $tag, data: $this->decisionOfVote(vote: $vote, item: $item), label: $label);
+		$this->upsert(schema: 'voting-round', tag: $tag, data: $round, label: $label);
+	}//end importVote()
 
-		return null;
-	}//end voteRefusal()
+	/**
+	 * The decision a vote was taken on.
+	 *
+	 * @param array<string, mixed> $vote The vote as the mapper read it
+	 * @param string               $item The imported agenda item UUID
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function decisionOfVote(array $vote, string $item): array {
+		return [
+			'title' => $vote['subject'],
+			'text' => $vote['subject'],
+			'decisionType' => $vote['decisionType'],
+			'lifecycle' => 'decided',
+			'subjectSchema' => 'agenda-item',
+			'subjectId' => $item,
+			'subjectLabel' => ($this->itemTitles[$item] ?? ''),
+		] + $this->decisionDate(item: $item) + self::present(fields: $vote, keys: ['outcome']);
+	}//end decisionOfVote()
+
+	/**
+	 * The voting round of a vote, with its per-party results.
+	 *
+	 * @param array<string, mixed> $record The source record
+	 * @param array<string, mixed> $vote   The vote as the mapper read it
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function roundOfVote(array $record, array $vote): array {
+		return [
+			'votingMethod' => 'for-against-abstain',
+			'isSecret' => false,
+			'partyResults' => $this->partyResults(record: $record, results: $vote['partyResults']),
+		] + self::present(fields: $vote, keys: ['votesFor', 'votesAgainst', 'votesAbstain'])
+			+ self::present(fields: ['result' => $vote['outcome']], keys: ['result']);
+	}//end roundOfVote()
 
 	/**
 	 * Party results as recorded: the party's body when it is known, else its name as given.

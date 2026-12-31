@@ -27,15 +27,15 @@ use DateTimeInterface;
 use OCA\Decidiq\Service\MotionCoauthorService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A foreign edit within five minutes refuses only an edit to a changed paragraph.
- *
- * @covers \OCA\Decidiq\Service\MotionCoauthorService
  */
+#[CoversClass(\OCA\Decidiq\Service\MotionCoauthorService::class)]
 class MotionCoauthorServiceConflictTest extends TestCase {
 
 	/**

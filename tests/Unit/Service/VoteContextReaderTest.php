@@ -25,13 +25,13 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing link answers null, never a guess.
- *
- * @covers \OCA\Decidiq\Service\VoteContextReader
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteContextReader::class)]
 class VoteContextReaderTest extends TestCase {
 
 	/**
@@ -43,7 +43,7 @@ class VoteContextReaderTest extends TestCase {
 	 * @return VoteContextReader
 	 */
 	private function reader(array $objects, array $stages=[]): VoteContextReader {
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('find')->willReturnCallback(
 			function (int|string $id, ObjectFindOptions $options) use ($objects): ?ObjectEntityInterface {
 				if ($id === 'throws') {
@@ -71,7 +71,7 @@ class VoteContextReaderTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(array $data): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()
@@ -91,6 +91,17 @@ class VoteContextReaderTest extends TestCase {
 				vote: [
 					'relations' => [['schema' => 'participant', 'id' => 'p-voter'], 'junk'],
 					'@self'     => ['relations' => [['schema' => 'participant', 'id' => 'p-delegator', 'type' => 'delegator']]],
+				]
+			)
+		);
+		self::assertSame(
+			expected: 'p-delegator',
+			actual: $reader->memberOf(
+				vote: [
+					'relations' => [
+						['schema' => 'participant', 'id' => 'p-delegator', 'type' => 'delegator'],
+						['schema' => 'participant', 'id' => 'p-voter'],
+					],
 				]
 			)
 		);
@@ -135,6 +146,24 @@ class VoteContextReaderTest extends TestCase {
 	}//end testTheDecisionOfARound()
 
 	/**
+	 * A round whose stage reference is an empty string is looked up by its id, never by that reference.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyStageReferenceIsNeverLookedUp(): void {
+		$objects = [
+			'decision-stage' => ['' => ['decision' => 'd-wrong']],
+			'decision'       => ['d-wrong' => ['meeting' => 'm-wrong'], 'd-1' => ['meeting' => 'm-1']],
+		];
+
+		self::assertSame(
+			expected: ['d-1', ['meeting' => 'm-1']],
+			actual: $this->reader(objects: $objects, stages: [['decision' => 'd-1']])
+				->decisionOf(roundId: 'r-1', round: ['decisionStage' => ''])
+		);
+	}//end testAnEmptyStageReferenceIsNeverLookedUp()
+
+	/**
 	 * The body comes from the decision's meeting, else from the stage's
 	 * assigned body; without either there is none.
 	 *
@@ -152,4 +181,16 @@ class VoteContextReaderTest extends TestCase {
 		self::assertSame(expected: 'body-college', actual: $reader->bodyOfRound(roundId: 'r', round: ['decisionStage' => 's-1'], decision: ['meeting' => 'm-2']));
 		self::assertNull(actual: $reader->bodyOfRound(roundId: 'r', round: ['decisionStage' => 's-2'], decision: []));
 	}//end testTheBodyOfARound()
-}//end class
+
+	/**
+	 * A vote whose round reference is not a string has no round.
+	 *
+	 * @return void
+	 */
+	public function testAVoteWithANonStringRoundReferenceHasNoRound(): void {
+		$reader = $this->reader(objects: ['voting-round' => ['r-1' => ['title' => 'Round']]]);
+
+		self::assertNull(actual: $reader->roundOf(vote: ['votingRound' => 5]));
+		self::assertNull(actual: $reader->roundOf(vote: ['votingRound' => ['r-1']]));
+	}//end testAVoteWithANonStringRoundReferenceHasNoRound()
+}

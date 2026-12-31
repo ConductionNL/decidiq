@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Reads and writes CaseExchangeRecord objects.
@@ -38,6 +39,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * send that writes one was already authorised by the controller.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-006-every-exchange-is-recorded-and-a-failed-document-is-sent-again-on-request
+ *
+ * @psalm-api Reached through CaseExchangeRecordsInterface, so psalm sees no caller of its public methods.
  */
 class CaseExchangeRecords implements CaseExchangeRecordsInterface {
 	/**
@@ -103,7 +106,7 @@ class CaseExchangeRecords implements CaseExchangeRecordsInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
-	#[\Override]
+	#[Override]
 	public function find(string $recordId): array {
 		$entity = $this->objectService->find(
 			id: $recordId,

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,8 +16,9 @@
  *
  * Written, not yet run: it needs a live instance with the example set.
  *
- * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md
+ * @spec openspec/specs/toezeggingen-register/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

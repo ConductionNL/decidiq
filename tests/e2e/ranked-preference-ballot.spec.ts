@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,6 +32,7 @@
  * @e2e preferential-ballot/requirement-req-prf-004-ranked-results-are-displayed-as-a-ranking-table/user-views-the-results-of-a-ranked-choice-election
  * @e2e preferential-ballot/requirement-req-rpb-002-screens-that-list-votes-show-a-ranked-ballot-as-its-ranking/a-clerk-reads-the-ballots-of-an-open-ranked-round
  */
+
 import type { APIRequestContext, Browser, Page, Playwright } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

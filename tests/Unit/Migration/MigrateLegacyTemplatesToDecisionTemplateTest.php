@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests the legacy-template-to-DecisionTemplate migration repair step.
  *
- * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
  */
 class MigrateLegacyTemplatesToDecisionTemplateTest extends TestCase {
 
@@ -81,10 +81,10 @@ class MigrateLegacyTemplatesToDecisionTemplateTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateLegacyTemplatesToDecisionTemplate(
 			settingsService: $this->settingsService,

@@ -29,6 +29,8 @@ use OCA\Decidiq\BackgroundJob\DocumentEmbargoSweep;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -36,10 +38,9 @@ use RuntimeException;
 
 /**
  * The sweep over a stand-in object service.
- *
- * @covers \OCA\Decidiq\BackgroundJob\DocumentEmbargoSweep
- * @uses   \OCA\Decidiq\Service\SystemObjectRows
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\DocumentEmbargoSweep::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectRows::class)]
 class DocumentEmbargoSweepTest extends TestCase {
 
 	/**
@@ -91,6 +92,8 @@ class DocumentEmbargoSweepTest extends TestCase {
 	 * A passed embargo is released, carrying every other field, through the document's own uuid.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-wider-member-access-unlocks-at-the-embargo-moment
 	 */
 	public function testAPassedEmbargoIsReleasedWithEveryOtherField(): void {
 		$sweep = $this->sweepOver(
@@ -128,6 +131,8 @@ class DocumentEmbargoSweepTest extends TestCase {
 	 * An embargo whose moment is still ahead stays; the moment itself releases.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-wider-member-access-unlocks-at-the-embargo-moment
 	 */
 	public function testAFutureEmbargoStaysAndTheMomentItselfReleases(): void {
 		$sweep = $this->sweepOver([]);

@@ -31,7 +31,6 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
-use RuntimeException;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -40,12 +39,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
  * Instantiate and advance approval routes.
  *
  * @spec openspec/specs/approval-routes/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ApprovalRouteController extends Controller {
 	/**
@@ -89,7 +91,7 @@ class ApprovalRouteController extends Controller {
 		$route = $this->request->getParam('route');
 		$subject = (string)$this->request->getParam('subject', '');
 		$subjectSchema = (string)$this->request->getParam('subjectSchema', '');
-		if (is_array($route) === false || $subject === '' || $subjectSchema === '') {
+		if ($this->isRouteRequest(route: $route, subject: $subject, subjectSchema: $subjectSchema) === false) {
 			return new JSONResponse(
 				['message' => 'route, subject and subjectSchema are required'],
 				Http::STATUS_BAD_REQUEST
@@ -97,41 +99,7 @@ class ApprovalRouteController extends Controller {
 		}
 
 		try {
-			// AUTHORISATION, before any write. Being signed in is not permission
-			// to start a sign-off route on someone else's object; this asks
-			// whether the caller can reach the subject at all, and OpenRegister's
-			// RBAC answers as the acting user.
-			$this->service->assertSubjectAccessible(
-				subject: $subject,
-				subjectSchema: $subjectSchema,
-				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
-			);
-
-			// Held or instantiated, depending on the route's origin. See
-			// stagesFor() for why an adhoc route writes no template row.
-			// A template route on a decision runs as a flow; the nominees and who
-			// named them come from the request and the session, never from the
-			// route body (REQ-DWP-009). Every send runs as a flow (sendsAsFlow()).
-			if ($this->sendsAsFlow() === true) {
-				$started = $this->flows->send(
-					route: $route,
-					request: [
-						'subject'         => $subject,
-						'subjectSchema'   => $subjectSchema,
-						'subjectRegister' => (string)$this->request->getParam('subjectRegister', ''),
-						'nominations'     => $this->nominations(),
-						'requester'       => $this->requester(),
-						'deadline'        => (string)$this->request->getParam('deadline', ''),
-						'stages'          => $this->service->stagesFor(subject: $subject),
-					]
-				);
-
-				return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
-			}
-
-			// The stage engine that held routes without OpenRegister's flows was
-			// retired (retire-the-stage-approval-engine 9.1).
-			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+			return $this->startRoute(route: $route, subject: $subject, subjectSchema: $subjectSchema);
 		} catch (Throwable $e) {
 			// The engine's refusals are the point of the engine, so the caller
 			// gets the reason rather than a generic failure.
@@ -143,6 +111,83 @@ class ApprovalRouteController extends Controller {
 		}
 
 	}//end instantiate()
+
+	/**
+	 * Whether the request names a route, its subject and the subject's schema.
+	 *
+	 * @param mixed  $route         The route as sent.
+	 * @param string $subject       The subject's id.
+	 * @param string $subjectSchema The subject's schema slug.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $route
+	 */
+	private function isRouteRequest(mixed $route, string $subject, string $subjectSchema): bool {
+		return is_array($route) === true && $subject !== '' && $subjectSchema !== '';
+	}//end isRouteRequest()
+
+	/**
+	 * Check the caller may reach the subject, then send the route as a flow.
+	 *
+	 * @param array<string, mixed> $route         The route as sent.
+	 * @param string               $subject       The subject's id.
+	 * @param string               $subjectSchema The subject's schema slug.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws Throwable When the caller may not reach the subject or the route cannot be sent.
+	 */
+	private function startRoute(array $route, string $subject, string $subjectSchema): JSONResponse {
+		// AUTHORISATION, before any write. Being signed in is not permission
+		// to start a sign-off route on someone else's object; this asks
+		// whether the caller can reach the subject at all, and OpenRegister's
+		// RBAC answers as the acting user.
+		$this->service->assertSubjectAccessible(
+			subject: $subject,
+			subjectSchema: $subjectSchema,
+			subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+		);
+
+		// Held or instantiated, depending on the route's origin. See
+		// stagesFor() for why an adhoc route writes no template row.
+		// A template route on a decision runs as a flow; the nominees and who
+		// named them come from the request and the session, never from the
+		// route body (REQ-DWP-009). Every send runs as a flow (sendsAsFlow()).
+		if ($this->sendsAsFlow() === true) {
+			$started = $this->flows->send(route: $route, request: $this->sendRequest(subject: $subject, subjectSchema: $subjectSchema));
+
+			return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
+		}
+
+		// The stage engine that held routes without OpenRegister's flows was
+		// retired (retire-the-stage-approval-engine 9.1).
+		throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+	}//end startRoute()
+
+	/**
+	 * The flow send request for a route on a subject: the nominees and who
+	 * named them come from the request and the session, never from the route
+	 * body (REQ-DWP-009).
+	 *
+	 * @param string $subject       The subject object UUID
+	 * @param string $subjectSchema The subject's schema
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md
+	 */
+	private function sendRequest(string $subject, string $subjectSchema): array {
+		return [
+			'subject'         => $subject,
+			'subjectSchema'   => $subjectSchema,
+			'subjectRegister' => (string)$this->request->getParam('subjectRegister', ''),
+			'nominations'     => $this->nominations(),
+			'requester'       => $this->requester(),
+			'deadline'        => (string)$this->request->getParam('deadline', ''),
+			'stages'          => $this->service->stagesFor(subject: $subject),
+		];
+	}//end sendRequest()
 
 	/**
 	 * Whether this send runs as a flow.
@@ -215,19 +260,7 @@ class ApprovalRouteController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$action = [
-			'subject' => (string)$this->request->getParam('subject', ''),
-			'subjectSchema' => (string)$this->request->getParam('subjectSchema', ''),
-			'step' => $this->request->getParam('step'),
-			'actor' => $user->getUID(),
-			'actorType' => (string)$this->request->getParam('actorType', 'user'),
-			'onBehalfOf' => (string)$this->request->getParam('onBehalfOf', ''),
-			'mandate' => (string)$this->request->getParam('mandate', ''),
-			'action' => (string)$this->request->getParam('action', ''),
-			'returnToStep' => $this->request->getParam('returnToStep'),
-			'comment' => (string)$this->request->getParam('comment', ''),
-			'advice' => (string)$this->request->getParam('advice', ''),
-		];
+		$action = $this->requestedAction(actorUid: $user->getUID());
 
 		try {
 			$this->service->assertSubjectAccessible(
@@ -256,6 +289,29 @@ class ApprovalRouteController extends Controller {
 		// The run's end announces the conclusion (retire-the-stage-approval-engine 2.2).
 		return new JSONResponse($recorded, Http::STATUS_CREATED);
 	}//end record()
+
+	/**
+	 * The approval action the request asks for, acted by the session user.
+	 *
+	 * @param string $actorUid The session user's id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function requestedAction(string $actorUid): array {
+		return [
+			'subject' => (string)$this->request->getParam('subject', ''),
+			'subjectSchema' => (string)$this->request->getParam('subjectSchema', ''),
+			'step' => $this->request->getParam('step'),
+			'actor' => $actorUid,
+			'actorType' => (string)$this->request->getParam('actorType', 'user'),
+			'onBehalfOf' => (string)$this->request->getParam('onBehalfOf', ''),
+			'mandate' => (string)$this->request->getParam('mandate', ''),
+			'action' => (string)$this->request->getParam('action', ''),
+			'returnToStep' => $this->request->getParam('returnToStep'),
+			'comment' => (string)$this->request->getParam('comment', ''),
+			'advice' => (string)$this->request->getParam('advice', ''),
+		];
+	}//end requestedAction()
 
 	/**
 	 * Whether a subject's required sign-offs have all been given.
@@ -296,14 +352,7 @@ class ApprovalRouteController extends Controller {
 		}
 
 		try {
-			$this->service->assertSubjectAccessible(
-				subject: $subject,
-				subjectSchema: $subjectSchema,
-				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
-			);
-			$clearance = $this->clearanceService->clearanceFor(
-				routes: $this->service->routesWithStagesFor(subject: $subject)
-			);
+			$clearance = $this->accessibleClearance(subject: $subject, subjectSchema: $subjectSchema);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not answer a clearance question',
@@ -312,13 +361,49 @@ class ApprovalRouteController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		return new JSONResponse($this->explained(clearance: $clearance, subject: $subject), Http::STATUS_OK);
+	}//end clearance()
+
+	/**
+	 * The subject's clearance over its routes, once the caller may reach it.
+	 *
+	 * @param string $subject       The subject's id
+	 * @param string $subjectSchema The subject's schema
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws Throwable When the subject is not reachable or its routes cannot be read
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 */
+	private function accessibleClearance(string $subject, string $subjectSchema): array {
+		$this->service->assertSubjectAccessible(
+			subject: $subject,
+			subjectSchema: $subjectSchema,
+			subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+		);
+		return $this->clearanceService->clearanceFor(
+			routes: $this->service->routesWithStagesFor(subject: $subject)
+		);
+	}//end accessibleClearance()
+
+	/**
+	 * The clearance with its reason in words and the intake verdict.
+	 *
+	 * @param array<string, mixed> $clearance The clearance
+	 * @param string               $subject   The subject's id
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 */
+	private function explained(array $clearance, string $subject): array {
 		$clearance['reason'] = $this->clearanceService->describe(clearance: $clearance);
 		// The case app reads the intake verdict here too: the verdict, its
 		// ground and who gave it, or null when no intake step answered yet.
 		$clearance['admissibility'] = $this->clearanceService->admissibilityOn(subject: $subject);
-
-		return new JSONResponse($clearance, Http::STATUS_OK);
-	}//end clearance()
+		return $clearance;
+	}//end explained()
 
 	/**
 	 * A subject's route steps, read from its approval runs.

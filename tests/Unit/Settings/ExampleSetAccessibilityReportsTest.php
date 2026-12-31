@@ -22,14 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the shipped example-set fragment and the register from disk: the
  * reports the aggregate report and the badges show on a fresh install.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExampleSetAccessibilityReportsTest extends TestCase {
 
 	private const FRAGMENT = __DIR__ . '/../../../lib/Settings/example-sets/zuiddrecht.json';

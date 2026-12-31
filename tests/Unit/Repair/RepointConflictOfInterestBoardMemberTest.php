@@ -49,7 +49,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $data): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		$entity->method('getObject')->willReturn($data);
 		return $entity;
@@ -67,7 +67,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		];
 		$saved = [];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($rows): array {
 				return array_map(fn (array $r) => $this->entity(data: $r), $rows);
@@ -99,7 +99,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->once())
 			->method('resolve')
 			->with('participant-1')
@@ -108,10 +108,10 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->atLeastOnce())->method('info');
 
 		$step->run(output: $output);
@@ -134,7 +134,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		];
 		$saved = [];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config): array => array_map(fn (array $r) => $this->entity(data: $r), $rows)
 		);
@@ -152,16 +152,16 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->never())->method('resolve');
 
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved, message: 'An already-migrated row must not be rewritten');
 
@@ -179,7 +179,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		];
 		$saved = [];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config): array => array_map(fn (array $r) => $this->entity(data: $r), $rows)
 		);
@@ -204,16 +204,16 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->method('resolve')->willReturn(null);
 
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 0, haystack: $saved);
 
@@ -228,15 +228,15 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunReturnsEarlyAndLogsWhenFindAllThrows(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willThrowException(new \RuntimeException('no such schema'));
 		$objectService->expects($this->never())->method('find');
 		$objectService->expects($this->never())->method('saveObject');
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->never())->method('resolve');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'found no conflict-of-interest schema/objects')
 		);
@@ -247,7 +247,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			logger: $logger,
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'no conflict-of-interest rows on this install')
 		);
@@ -270,18 +270,18 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			['id' => 'coi-empty-member', 'boardMember' => ''],
 		];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config): array => array_map(fn (array $r) => $this->entity(data: $r), $rows)
 		);
 		$objectService->expects($this->never())->method('find');
 		$objectService->expects($this->never())->method('saveObject');
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->never())->method('resolve');
 
 		$messages = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$messages): void {
 				$messages[] = $message;
@@ -291,7 +291,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$step->run(output: $output);
@@ -308,16 +308,16 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunSkipsNullEntityFromFindAll(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn([null]);
 		$objectService->expects($this->never())->method('find');
 		$objectService->expects($this->never())->method('saveObject');
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->never())->method('resolve');
 
 		$messages = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$messages): void {
 				$messages[] = $message;
@@ -327,7 +327,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$step->run(output: $output);
@@ -347,7 +347,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 	public function testRunHandlesPlainArrayRowFromFindAll(): void {
 		$saved = [];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn(
 			[['id' => 'coi-plain', 'boardMember' => 'participant-plain']]
 		);
@@ -376,16 +376,16 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->method('resolve')->willReturn(['person' => 'person-plain', 'membership' => 'membership-plain']);
 
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 1, haystack: $saved);
 		$this->assertSame(expected: 'membership-plain', actual: $saved[0]['object']['boardMember']);
@@ -420,7 +420,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			}//end getObject()
 		};
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn([$entity]);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) {
@@ -447,16 +447,16 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->method('resolve')->willReturn(['person' => 'person-fallback', 'membership' => 'membership-fallback']);
 
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 1, haystack: $saved);
 		$this->assertSame(expected: 'membership-fallback', actual: $saved[0]['object']['boardMember']);
@@ -480,16 +480,16 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			}//end jsonSerialize()
 		};
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn([$entity]);
 		$objectService->expects($this->never())->method('find');
 		$objectService->expects($this->never())->method('saveObject');
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->never())->method('resolve');
 
 		$messages = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$messages): void {
 				$messages[] = $message;
@@ -499,7 +499,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$step->run(output: $output);
@@ -521,7 +521,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			['id' => 'coi-save-fails', 'boardMember' => 'participant-save-fails'],
 		];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config): array => array_map(fn (array $r) => $this->entity(data: $r), $rows)
 		);
@@ -540,10 +540,10 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		);
 		$objectService->method('saveObject')->willThrowException(new \RuntimeException('write conflict'));
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->method('resolve')->willReturn(['person' => 'person-save-fails', 'membership' => 'membership-save-fails']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'failed to save one object'),
 			$this->callback(
@@ -552,7 +552,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		);
 
 		$messages = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$messages): void {
 				$messages[] = $message;
@@ -589,18 +589,18 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 			['id' => 'coi-find-throws', 'boardMember' => 'participant-find-throws'],
 		];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config): array => array_map(fn (array $r) => $this->entity(data: $r), $rows)
 		);
 		$objectService->method('find')->willThrowException(new \RuntimeException('service unavailable'));
 		$objectService->expects($this->never())->method('saveObject');
 
-		$resolver = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$resolver = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$resolver->expects($this->never())->method('resolve');
 
 		$messages = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$messages): void {
 				$messages[] = $message;
@@ -610,7 +610,7 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 		$step = new RepointConflictOfInterestBoardMember(
 			objectService: $objectService,
 			resolver: $resolver,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$step->run(output: $output);
@@ -631,9 +631,9 @@ class RepointConflictOfInterestBoardMemberTest extends TestCase {
 	 */
 	public function testGetNameIsDescriptive(): void {
 		$step = new RepointConflictOfInterestBoardMember(
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			resolver: $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
+			resolver: $this->createMock(type: ParticipantToPersonMembershipResolver::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$this->assertStringContainsString(needle: 'boardMember', haystack: $step->getName());

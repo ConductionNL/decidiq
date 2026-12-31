@@ -25,13 +25,14 @@ namespace OCA\Decidiq\Flow;
 use DateTime;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\Decidiq\Service\CommitteeMeetingAgenda;
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCP\IL10N;
-use OCP\WorkflowEngine\IManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
@@ -51,8 +52,12 @@ use UnexpectedValueException;
  * compiled exits route it.
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ *
+ * @psalm-api Reached through ICallFlowNode, so psalm sees no caller of its public methods.
  */
 class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
+	use HeartbeatFlowNode;
+
 	/**
 	 * The catalogue id.
 	 *
@@ -98,25 +103,13 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	}//end __construct()
 
 	/**
-	 * This node's catalogue id.
-	 *
-	 * @return string The id.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	#[\Override]
-	public function getId(): string {
-		return self::NODE_ID;
-	}//end getId()
-
-	/**
 	 * This node's name in the catalogue.
 	 *
 	 * @return string The name.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Committee step');
 	}//end getDisplayName()
@@ -128,7 +121,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Put the item on the committee\'s next meeting, and pause the flow until the committee has decided.');
 	}//end getDescription()
@@ -140,36 +133,10 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getIcon(): string {
 		return 'account-group';
 	}//end getIcon()
-
-	/**
-	 * Where the node may be used.
-	 *
-	 * @param int $scope The workflow scope.
-	 *
-	 * @return bool True for admin and user flows.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	#[\Override]
-	public function isAvailableForScope(int $scope): bool {
-		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
-	}//end isAvailableForScope()
-
-	/**
-	 * The config keys this node reads.
-	 *
-	 * @return list<string> The keys.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
-	 */
-	#[\Override]
-	public function configKeys(): array {
-		return self::CONFIG_KEYS;
-	}//end configKeys()
 
 	/**
 	 * Refuse a step that names no committee or no outcome key.
@@ -182,9 +149,9 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function validateConfig(array $config): void {
-		if (CommitteeMeetingAgenda::refOf(value: ($config['committeeBody'] ?? null)) === '') {
+		if ((new ObjectRef())->idOf(value: ($config['committeeBody'] ?? null)) === '') {
 			throw new UnexpectedValueException($this->l10n->t('Name the committee whose meeting decides this step.'));
 		}
 
@@ -205,7 +172,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
 		$this->validateConfig(config: $config);
@@ -251,83 +218,124 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @throws RuntimeException When the run carries no subject.
 	 */
 	private function place(array $items, array $config, FlowNodeResumeState $resume): void {
-		$json = [];
-		if (is_array($items[0] ?? null) === true) {
-			$json = (array)($items[0]['json'] ?? []);
+		$json    = $this->itemJson(items: $items);
+		$subject = $this->subjectOf(json: $json);
+
+		$meeting = $this->nextMeetingOrWait(body: (new ObjectRef())->idOf(value: $config['committeeBody']), subject: $subject, resume: $resume);
+		if ($meeting === null) {
+			return;
 		}
 
-		$self    = (array)($json['@self'] ?? []);
-		$subject = CommitteeMeetingAgenda::refOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
-		if ($subject === '') {
-			throw new RuntimeException(self::NODE_ID.' had no subject to put on the agenda');
-		}
+		$description = trim((string)($config['title'] ?? ''));
+		$placed      = $this->agenda->placeOn(meeting: $meeting, title: $this->agendaTitle(json: $json, fallback: $description), description: $description);
+		$this->recordPlacement(resume: $resume, placed: $placed, meeting: $meeting, subject: $subject);
+	}//end place()
 
-		$body    = CommitteeMeetingAgenda::refOf(value: $config['committeeBody']);
+	/**
+	 * The committee's next meeting that takes items, or null (logged) when there is none yet.
+	 *
+	 * @param string              $body    The committee body's id
+	 * @param string              $subject The subject's id
+	 * @param FlowNodeResumeState $resume  The node's resume state
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function nextMeetingOrWait(string $body, string $subject, FlowNodeResumeState $resume): ?array {
 		$meeting = $this->agenda->nextMeeting(bodyId: $body);
 		if ($meeting === null) {
 			$this->logger->info(
 				'Decidiq committee step: the committee has no meeting that takes items yet; trying again next heartbeat',
 				['body' => $body, 'subject' => $subject, 'node' => $resume->nodeId()]
 			);
-			return;
 		}
 
+		return $meeting;
+	}//end nextMeetingOrWait()
+
+	/**
+	 * The agenda item's title: the subject's own title, else the step's.
+	 *
+	 * @param array<string, mixed> $json     The first item's JSON
+	 * @param string               $fallback The step's configured title
+	 *
+	 * @return string
+	 */
+	private function agendaTitle(array $json, string $fallback): string {
 		$title = trim((string)($json['title'] ?? ''));
 		if ($title === '') {
-			$title = trim((string)($config['title'] ?? ''));
+			return $fallback;
 		}
 
-		$placed = $this->agenda->placeOn(meeting: $meeting, title: $title, description: trim((string)($config['title'] ?? '')));
+		return $title;
+	}//end agendaTitle()
+
+	/**
+	 * Remember where the subject was placed, for the steps after this one.
+	 *
+	 * @param FlowNodeResumeState  $resume  The node's resume state
+	 * @param array<string, mixed> $placed  The agenda item that was created
+	 * @param array<string, mixed> $meeting The meeting it was placed on
+	 * @param string               $subject The subject's id
+	 *
+	 * @return void
+	 */
+	private function recordPlacement(FlowNodeResumeState $resume, array $placed, array $meeting, string $subject): void {
 		$resume->merge(
 			values: [
-				'agendaItem' => CommitteeMeetingAgenda::refOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
+				'agendaItem' => (new ObjectRef())->idOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
 				'meeting'    => (string)$meeting['id'],
 				'subject'    => $subject,
 				'placedAt'   => (new DateTime())->format('c'),
 			]
 		);
-	}//end place()
+	}//end recordPlacement()
 
 	/**
-	 * The items with the step's outcome written under its key.
+	 * The first item's JSON, or an empty array when there is none.
 	 *
-	 * @param array<int, mixed>    $items   The items.
-	 * @param string               $key     The step's outcome key.
-	 * @param array<string, mixed> $outcome The outcome.
+	 * @param array<int, mixed> $items The items the node received
 	 *
-	 * @return array<int, mixed> The items.
+	 * @return array<string, mixed>
 	 */
-	private static function withOutcome(array $items, string $key, array $outcome): array {
-		$out = [];
-		foreach ($items as $item) {
-			if (is_array($item) === true) {
-				$json         = (array)($item['json'] ?? []);
-				$json[$key]   = $outcome;
-				$item['json'] = $json;
-			}
-
-			$out[] = $item;
+	private function itemJson(array $items): array {
+		if (is_array($items[0] ?? null) === false) {
+			return [];
 		}
 
-		return $out;
-	}//end withOutcome()
+		return (array)($items[0]['json'] ?? []);
+	}//end itemJson()
 
 	/**
-	 * Wait until the next look at the committee.
+	 * The id of the subject to put on the agenda, refused when the item has none.
 	 *
-	 * @param array<string, mixed> $config The step's config.
+	 * @param array<string, mixed> $json The first item's JSON
 	 *
-	 * @return FlowSuspension The suspension.
+	 * @return string
+	 *
+	 * @throws RuntimeException When the item carries no id
 	 */
-	private function suspension(array $config): FlowSuspension {
-		$minutes = (int)($config['heartbeatMinutes'] ?? self::DEFAULT_HEARTBEAT_MINUTES);
-		if ($minutes < self::MIN_HEARTBEAT_MINUTES) {
-			$minutes = self::MIN_HEARTBEAT_MINUTES;
+	private function subjectOf(array $json): string {
+		$self    = (array)($json['@self'] ?? []);
+		$subject = (new ObjectRef())->idOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
+		if ($subject === '') {
+			throw new RuntimeException(self::NODE_ID.' had no subject to put on the agenda');
 		}
 
-		return new FlowSuspension(
-			resumeAt: (new DateTime())->modify('+'.$minutes.' minutes'),
-			reason: sprintf('waiting for the committee: %s', trim((string)($config['title'] ?? '')))
-		);
-	}//end suspension()
+		return $subject;
+	}//end subjectOf()
+
+	/**
+	 * What the paused run waits for, for the suspension's reason.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return string The reason.
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
+	 */
+	#[Override]
+	protected function waitingFor(array $config): string {
+		return sprintf('waiting for the committee: %s', trim((string)($config['title'] ?? '')));
+
+	}//end waitingFor()
 }//end class

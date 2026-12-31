@@ -611,6 +611,27 @@ class ProcessTemplateServiceTest extends TestCase {
 	}//end testCreateRejectsARatifyingBodyThatDoesNotResolve()
 
 	/**
+	 * create() refuses a policy that requires ratification but names no ratifying body.
+	 *
+	 * @spec openspec/specs/process-configuration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateRejectsRatificationWithoutARatifyingBody(): void {
+		$this->objectService->expects(self::never())->method('saveObject');
+
+		foreach ([['ratificationRequired' => true], ['ratificationRequired' => true, 'ratifyingBody' => '  ']] as $extra) {
+			try {
+				$this->service->create(template: $this->validTemplate() + ['urgencyPolicy' => ['allowedTriggerRoles' => ['chair']] + $extra]);
+				self::fail('A policy requiring ratification without a ratifying body was accepted.');
+			} catch (\InvalidArgumentException $e) {
+				self::assertStringContainsString('urgencyPolicy.ratifyingBody is required when ratificationRequired is true.', $e->getMessage());
+			}
+		}
+
+	}//end testCreateRejectsRatificationWithoutARatifyingBody()
+
+	/**
 	 * update() checks the urgency policy too; a valid one, or none, saves.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/process-configuration/spec.md#requirement-per-template-urgency-policy

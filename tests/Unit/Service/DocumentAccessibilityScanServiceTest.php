@@ -29,6 +29,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +38,11 @@ use Psr\Log\LoggerInterface;
 /**
  * The scan's statuses, findings and stored reports.
  *
- * @covers \OCA\Decidiq\Service\DocumentAccessibilityScanService
- * @uses   \OCA\Decidiq\Service\PdfStructureInspector
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
  */
+#[CoversClass(\OCA\Decidiq\Service\DocumentAccessibilityScanService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PdfStructureInspector::class)]
 class DocumentAccessibilityScanServiceTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objectService;

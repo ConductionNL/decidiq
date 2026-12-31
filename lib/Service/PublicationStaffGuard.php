@@ -38,6 +38,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Per-object staff authority for the publication endpoints. Fail-closed.
@@ -53,6 +54,8 @@ use OCP\IUserSession;
  *   object itself.
  * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
  *   express.
+ *
+ * @psalm-api Reached through PublicationStaffGuardInterface from routes.php controllers, which psalm cannot see.
  */
 class PublicationStaffGuard implements PublicationStaffGuardInterface {
 
@@ -92,7 +95,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function currentUid(): ?string {
 		return $this->userSession->getUser()?->getUID();
 	}//end currentUid()
@@ -110,7 +113,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function checkSource(string $sourceType, string $sourceId): string {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->groupManager->isAdmin($userId) === true) {
@@ -134,7 +137,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function checkRecord(string $recordId): string {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->groupManager->isAdmin($userId) === true) {
@@ -195,7 +198,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	private function resolveMeetingId(string $sourceType, string $sourceId): ?string {
-		if ($sourceType === 'agenda' || $sourceType === 'activity') {
+		if (in_array($sourceType, ['agenda', 'activity'], true) === true) {
 			return $sourceId;
 		}
 
@@ -203,6 +206,18 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 			return $this->incomingDocumentMeetingId(sourceId: $sourceId);
 		}
 
+		return $this->meetingIdOfSource(sourceType: $sourceType, sourceId: $sourceId);
+	}//end resolveMeetingId()
+
+	/**
+	 * The meeting UUID a decision or minutes source points at.
+	 *
+	 * @param string $sourceType The source type (minutes, else decision).
+	 * @param string $sourceId The source object id.
+	 *
+	 * @return string|null
+	 */
+	private function meetingIdOfSource(string $sourceType, string $sourceId): ?string {
 		$schema = 'decision';
 		if ($sourceType === 'minutes') {
 			$schema = 'minutes';
@@ -213,7 +228,17 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 			return null;
 		}
 
-		$data = $entity->jsonSerialize();
+		return self::meetingIdOf(data: $entity->jsonSerialize());
+	}//end meetingIdOfSource()
+
+	/**
+	 * The meeting UUID a decision or minutes object points at, from its relations map or its own field.
+	 *
+	 * @param array<string, mixed> $data The serialised object.
+	 *
+	 * @return string|null The meeting UUID, or null when it has none
+	 */
+	private static function meetingIdOf(array $data): ?string {
 		$meetingRelation = ($data['relations']['meeting'] ?? $data['relations']['Meeting'] ?? $data['meeting'] ?? null);
 		if (is_array($meetingRelation) === true) {
 			$meetingRelation = ($meetingRelation['id'] ?? ($meetingRelation[0] ?? null));
@@ -224,7 +249,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 		}
 
 		return null;
-	}//end resolveMeetingId()
+	}//end meetingIdOf()
 
 	/**
 	 * The meeting of the "lijst ingekomen stukken" agenda item an incoming document is placed on.

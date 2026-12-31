@@ -13,6 +13,7 @@ namespace OCA\Decidiq\Tests\Unit\Support;
 
 use OCA\Decidiq\Support\FleetAppId;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -23,9 +24,8 @@ use stdClass;
  * and the path and service follow the id and namespace the instance has.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Decidiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Decidiq\Support\FleetAppId::class)]
 final class FleetAppIdResolutionTest extends TestCase {
 
 	/**

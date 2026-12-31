@@ -27,14 +27,14 @@ use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Events without an object, and events that are not after-save events.
- *
- * @covers \OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener
  */
+#[CoversClass(\OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener::class)]
 class GoverningDocumentCurrentDateListenerCoverageTest extends TestCase {
 
 	/**

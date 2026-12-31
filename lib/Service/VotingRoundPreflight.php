@@ -27,11 +27,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Fail-closed preflight for opening a voting round.
@@ -44,6 +46,8 @@ use RuntimeException;
  * @spec openspec/specs/process-configuration/spec.md
  */
 class VotingRoundPreflight {
+	use TranslatesParameterisedText;
+
 	/**
 	 * Accepted subject types for a voting round.
 	 *
@@ -80,24 +84,10 @@ class VotingRoundPreflight {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
 	 * Resolve the effective voting rules and validate them (fail closed).
 	 *
 	 * @param string|null $governanceBodyId Body opening the round; its process template supplies defaults
-	 * @param string|null $voteThreshold Caller-supplied majority rule, or null
-	 * @param string|null $abstentionHandling Caller-supplied abstention mode, or null
-	 * @param string|null $tieBreakRule Caller-supplied tie-break rule, or null
+	 * @param array<string,string|null> $given Caller-supplied `voteThreshold`, `abstentionHandling` and `tieBreakRule`, each null when not given
 	 * @param string $subjectType What is being voted: 'motion' or 'amendment'
 	 *
 	 * @return array<string,string> The effective voteThreshold, abstentionHandling and tieBreakRule
@@ -107,13 +97,10 @@ class VotingRoundPreflight {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/process-configuration/spec.md
 	 */
-	public function resolveRules(
-		?string $governanceBodyId,
-		?string $voteThreshold,
-		?string $abstentionHandling,
-		?string $tieBreakRule,
-		string $subjectType,
-	): array {
+	public function resolveRules(?string $governanceBodyId, array $given, string $subjectType): array {
+		$voteThreshold      = ($given['voteThreshold'] ?? null);
+		$abstentionHandling = ($given['abstentionHandling'] ?? null);
+		$tieBreakRule       = ($given['tieBreakRule'] ?? null);
 		$template = $this->templateService->resolveVotingRuleForBody(governanceBodyId: $governanceBodyId);
 
 		$rules = [
@@ -179,17 +166,28 @@ class VotingRoundPreflight {
 
 		try {
 			$body = $this->objectService->find(id: $governanceBodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new RuntimeException($this->translate(text: 'Cannot open voting round: the governance body could not be read'), 0, $e);
 		}
 
+		return self::declaredMethods(body: $body);
+	}//end allowedMethodsOf()
+
+	/**
+	 * The voting methods a body declares, as non-empty strings.
+	 *
+	 * @param object|null $body The governance body, null when not found.
+	 *
+	 * @return list<string> The declared methods.
+	 */
+	private static function declaredMethods(?object $body): array {
 		$declared = [];
 		if ($body !== null) {
 			$declared = (array)($body->jsonSerialize()['allowedVotingMethods'] ?? []);
 		}
 
 		return array_values(array_filter($declared, static fn (mixed $method): bool => is_string($method) === true && $method !== ''));
-	}//end allowedMethodsOf()
+	}//end declaredMethods()
 
 	/**
 	 * Reject a value that is not in its enum (fail closed).
@@ -236,7 +234,20 @@ class VotingRoundPreflight {
 			throw new RuntimeException($this->translate(text: 'Revote refused: round %s not found', parameters: [$revoteOfRoundId]));
 		}
 
-		$original = $originalEntity->jsonSerialize();
+		$this->assertTiedForRevote(original: $originalEntity->jsonSerialize());
+		$this->assertNotRevotedYet(revoteOfRoundId: $revoteOfRoundId);
+	}//end assertRevoteAllowed()
+
+	/**
+	 * Refuse a revote of a round that is not tied or whose tie-break rule is not 'revote'.
+	 *
+	 * @param array<string, mixed> $original The referenced round.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the round cannot be revoted.
+	 */
+	private function assertTiedForRevote(array $original): void {
 		if (($original['result'] ?? null) !== 'tied') {
 			throw new RuntimeException($this->translate(text: 'Revote refused: the referenced round is not tied'));
 		}
@@ -244,7 +255,18 @@ class VotingRoundPreflight {
 		if (($original['tieBreakRule'] ?? 'rejected') !== 'revote') {
 			throw new RuntimeException($this->translate(text: "Revote refused: the referenced round's tie-break rule is not 'revote'"));
 		}
+	}//end assertTiedForRevote()
 
+	/**
+	 * Refuse a second revote of the same round: no other round may already reference it.
+	 *
+	 * @param string $revoteOfRoundId The tied round.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the round was revoted already.
+	 */
+	private function assertNotRevotedYet(string $revoteOfRoundId): void {
 		// The "once" guarantee: no other round may already reference this round.
 		$this->objectService->setRegister('decidiq');
 		$this->objectService->setSchema('voting-round');
@@ -255,8 +277,7 @@ class VotingRoundPreflight {
 				throw new RuntimeException($this->translate(text: 'Revote refused: this round has already been revoted once'));
 			}
 		}
-
-	}//end assertRevoteAllowed()
+	}//end assertNotRevotedYet()
 
 	/**
 	 * The options a revote of a tied ranked round offers: the tied ones only
@@ -280,12 +301,7 @@ class VotingRoundPreflight {
 			return null;
 		}
 
-		$tiedKeys = [];
-		foreach ((array)($original['rankingResult'] ?? []) as $row) {
-			if (is_array($row) === true && (int)($row['rank'] ?? 0) === 1) {
-				$tiedKeys[] = (string)($row['key'] ?? '');
-			}
-		}
+		$tiedKeys = self::firstRankKeys(rankingResult: (array)($original['rankingResult'] ?? []));
 
 		return array_values(
 			array_filter(
@@ -294,6 +310,24 @@ class VotingRoundPreflight {
 			)
 		);
 	}//end tiedOptionsOf()
+
+	/**
+	 * The option keys that share first place in a ranking result.
+	 *
+	 * @param array<int|string, mixed> $rankingResult The round's ranking rows.
+	 *
+	 * @return list<string>
+	 */
+	private static function firstRankKeys(array $rankingResult): array {
+		$keys = [];
+		foreach ($rankingResult as $row) {
+			if (is_array($row) === true && (int)($row['rank'] ?? 0) === 1) {
+				$keys[] = (string)($row['key'] ?? '');
+			}
+		}
+
+		return $keys;
+	}//end firstRankKeys()
 
 	/**
 	 * Split preset participant UUIDs into the eligible ones (active members of
@@ -350,7 +384,7 @@ class VotingRoundPreflight {
 			);
 		} catch (InvalidArgumentException $e) {
 			throw new RuntimeException('Cannot open voting round: ' . $e->getMessage(), 0, $e);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: failed to transition motion lifecycle', ['error' => $e->getMessage()]);
 		}//end try
 

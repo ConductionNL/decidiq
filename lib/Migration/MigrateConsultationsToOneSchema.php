@@ -23,21 +23,18 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
  * Copies advice requests, view rounds and member polls onto one schema.
  *
- * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md
+ * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md
  */
-class MigrateConsultationsToOneSchema implements IRepairStep {
+class MigrateConsultationsToOneSchema extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -200,63 +197,17 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq advice requests, view rounds and member polls onto one consultation schema';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 
 	/**
 	 * Copy the asks first, then the answers that hang off them.
@@ -266,9 +217,10 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$asks    = $this->copyAsks(objectService: $objectService, output: $output);
 		$answers = $this->copyAnswers(objectService: $objectService, output: $output, asks: $asks);
 
@@ -286,7 +238,7 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	 *
 	 * @return array<string,string> Source identifier to new consultation identifier.
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	private function copyAsks(object $objectService, IOutput $output): array {
 		$existing = $this->originIndex(objectService: $objectService, schema: self::TARGET);
@@ -310,10 +262,7 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 							alreadyResolved: ['askingBody', 'audienceBody'],
 							payload: $this->mapAsk(
 								objectService: $objectService,
-								source: $source,
-								mapping: $mapping,
-								origin: $origin,
-								sourceSlug: $schema
+								row: ['source' => $source, 'mapping' => $mapping, 'origin' => $origin, 'sourceSlug' => $schema]
 							),
 						),
 						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET))
@@ -346,7 +295,7 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	 *
 	 * @return int How many answers were copied.
 	 *
-	 * @spec openspec/changes/one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
 	 */
 	private function copyAnswers(object $objectService, IOutput $output, array $asks): int {
 		$existing = $this->originIndex(objectService: $objectService, schema: self::RESPONSE_TARGET);
@@ -354,43 +303,15 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 
 		foreach (self::ANSWERS as $schema => $mapping) {
 			foreach ($this->readRows(objectService: $objectService, schema: $schema, limit: 10000) as $source) {
-				$origin = $this->identifierOf(object: $source);
-				if ($origin === '' || isset($existing[$origin]) === true) {
-					continue;
-				}
-
-				$parent = $this->parentFor(
+				$answer = $this->pendingAnswer(
 					objectService: $objectService,
-					source: $source,
-					mapping: $mapping,
-					asks: $asks
+					source: ['row' => $source, 'mapping' => $mapping],
+					asks: $asks,
+					existing: $existing
 				);
-				if ($parent === '') {
-					continue;
-				}
-
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::RESPONSE_TARGET);
-					$objectService->saveObject(
-						object: $this->coerceToTarget(
-							objectService: $objectService,
-							properties: $this->declaredProperties(slug: self::RESPONSE_TARGET),
-							// `consultation` is the id of the ask this run just copied.
-							alreadyResolved: ['consultation'],
-							payload: $this->mapAnswer(
-								source: $source,
-								mapping: $mapping,
-								origin: $origin,
-								consultation: $parent
-							),
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::RESPONSE_TARGET))
-					);
-					$existing[$origin] = $parent;
+				if ($answer !== null && $this->saveAnswer(objectService: $objectService, output: $output, answer: $answer) === true) {
+					$existing[$answer['origin']] = $answer['consultation'];
 					$copied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to migrate a consultation response: ' . $e->getMessage());
 				}
 			}//end foreach
 		}//end foreach
@@ -398,6 +319,69 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 		return $copied;
 
 	}//end copyAnswers()
+
+	/**
+	 * The answer a source row still needs copying as, or null when it is copied already or has no consultation.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $source        The source `row` and its `mapping`.
+	 * @param array<string, mixed> $asks          The consultations copied so far, by source reference.
+	 * @param array<string, mixed> $existing      The origins that are copied already.
+	 *
+	 * @return array<string, mixed>|null The answer descriptor `saveAnswer()` takes.
+	 */
+	private function pendingAnswer(object $objectService, array $source, array $asks, array $existing): ?array {
+		$origin = $this->identifierOf(object: $source['row']);
+		if ($origin === '' || isset($existing[$origin]) === true) {
+			return null;
+		}
+
+		$parent = $this->parentFor(objectService: $objectService, source: $source['row'], mapping: $source['mapping'], asks: $asks);
+		if ($parent === '') {
+			return null;
+		}
+
+		return ['source' => $source['row'], 'mapping' => $source['mapping'], 'origin' => $origin, 'consultation' => $parent];
+	}//end pendingAnswer()
+
+	/**
+	 * Save one answer, bound to its consultation; a failure is reported, not thrown.
+	 *
+	 * @param object               $objectService The OR ObjectService.
+	 * @param IOutput              $output        Progress reporting.
+	 * @param array<string,mixed>  $answer        The `source` row, its `mapping`, its `origin` and the new `consultation` id.
+	 *
+	 * @return bool Whether the answer was saved.
+	 *
+	 * @spec openspec/changes/archive/2026-10-10-one-consultation-schema/specs/one-consultation-schema/spec.md#requirement-existing-consultations-are-carried-across
+	 */
+	private function saveAnswer(object $objectService, IOutput $output, array $answer): bool {
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::RESPONSE_TARGET);
+			$objectService->saveObject(
+				object: $this->coerceToTarget(
+					objectService: $objectService,
+					properties: $this->declaredProperties(slug: self::RESPONSE_TARGET),
+					// `consultation` is the id of the ask this run just copied.
+					alreadyResolved: ['consultation'],
+					payload: $this->mapAnswer(
+						source: $answer['source'],
+						mapping: $answer['mapping'],
+						origin: $answer['origin'],
+						consultation: $answer['consultation']
+					),
+				),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::RESPONSE_TARGET))
+			);
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a consultation response: ' . $e->getMessage());
+			return false;
+		}
+
+		return true;
+
+	}//end saveAnswer()
 
 	/**
 	 * The new consultation identifier an answer belongs to.
@@ -459,22 +443,17 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 	 * Map one ask onto the generic consultation shape.
 	 *
 	 * @param object              $objectService The OR ObjectService.
-	 * @param array<string,mixed> $source        The legacy row.
-	 * @param array<string,mixed> $mapping       The source's mapping entry.
-	 * @param string              $origin        The source identifier.
-	 * @param string              $sourceSlug    The schema this row came from,
-	 *                                           which decides whose lifecycle
-	 *                                           vocabulary to translate.
+	 * @param array<string,mixed> $row           The `source` (legacy row), its `mapping` entry, the `origin` identifier and the
+	 *                                           `sourceSlug` (the schema it came from, which decides whose lifecycle
+	 *                                           vocabulary to translate).
 	 *
 	 * @return array<string,mixed> The generic payload.
 	 */
-	private function mapAsk(
-		object $objectService,
-		array $source,
-		array $mapping,
-		string $origin,
-		string $sourceSlug
-	): array {
+	private function mapAsk(object $objectService, array $row): array {
+		$source     = $row['source'];
+		$mapping    = $row['mapping'];
+		$origin     = $row['origin'];
+		$sourceSlug = $row['sourceSlug'];
 		$payload = [
 			'subject' => (string)($source[(string)$mapping['subject']] ?? 'Untitled'),
 			'lifecycle' => 'draft',
@@ -501,17 +480,10 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 
 		$payload['audienceType'] = $audienceType;
 
-		$audienceBody = ($mapping['audienceBody'] ?? null);
-		if (is_string($audienceBody) === true) {
-			$resolved = $this->resolveReference(
-				objectService: $objectService,
-				schema: 'governance-body',
-				reference: (string)($source[$audienceBody] ?? '')
-			);
-			if ($resolved !== '') {
-				$payload['audienceBody'] = $resolved;
-			}
-		}
+		$payload = array_merge(
+			$payload,
+			$this->audienceBodyPayload(objectService: $objectService, source: $source, mapping: $mapping)
+		);
 
 		$deadline = trim((string)($source[(string)$mapping['deadline']] ?? ''));
 		if ($deadline !== '') {
@@ -519,14 +491,57 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 		}
 
 		$carried = $this->carried(source: $source, keys: (array)$mapping['carry']);
+		$carried = $this->translatedLifecycle(carried: $carried, sourceSlug: $sourceSlug);
+
+		return array_merge($payload, $carried);
+
+	}//end mapAsk()
+
+	/**
+	 * The resolved audience body, as a payload fragment (empty when none resolves).
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $source        The legacy row.
+	 * @param array<string,mixed> $mapping       The source's mapping entry.
+	 *
+	 * @return array<string,string> The audienceBody fragment.
+	 */
+	private function audienceBodyPayload(object $objectService, array $source, array $mapping): array {
+		$audienceBody = ($mapping['audienceBody'] ?? null);
+		if (is_string($audienceBody) === false) {
+			return [];
+		}
+
+		$resolved = $this->resolveReference(
+			objectService: $objectService,
+			schema: 'governance-body',
+			reference: (string)($source[$audienceBody] ?? '')
+		);
+		if ($resolved === '') {
+			return [];
+		}
+
+		return ['audienceBody' => $resolved];
+
+	}//end audienceBodyPayload()
+
+	/**
+	 * The carried values with the source's lifecycle word translated to the generic one.
+	 *
+	 * @param array<string,mixed> $carried    The carried values.
+	 * @param string              $sourceSlug The schema the row came from.
+	 *
+	 * @return array<string,mixed> The carried values.
+	 */
+	private function translatedLifecycle(array $carried, string $sourceSlug): array {
 		$lifecycle = (string)($carried['lifecycle'] ?? '');
 		if ($lifecycle !== '' && isset(self::LIFECYCLE[$sourceSlug][$lifecycle]) === true) {
 			$carried['lifecycle'] = self::LIFECYCLE[$sourceSlug][$lifecycle];
 		}
 
-		return array_merge($payload, $carried);
+		return $carried;
 
-	}//end mapAsk()
+	}//end translatedLifecycle()
 
 	/**
 	 * The generic audience value for a member poll's own spelling.
@@ -563,27 +578,55 @@ class MigrateConsultationsToOneSchema implements IRepairStep {
 		];
 
 		foreach (['position', 'text', 'respondentPerson', 'respondentBody', 'document', 'submittedAt'] as $target) {
-			$key = ($mapping[$target] ?? null);
-			if (is_string($key) === false) {
-				continue;
+			$value = $this->answerValue(source: $source, mapping: $mapping, target: $target);
+			if ($value !== null) {
+				$payload[$this->responseKeyFor(target: $target)] = $value;
 			}
-
-			$value = ($source[$key] ?? null);
-			if ($value === null || $value === '' || $value === []) {
-				continue;
-			}
-
-			// `no-advice` and `no-view` said the same thing under two names.
-			if ($target === 'position' && in_array($value, ['no-advice', 'no-view'], true) === true) {
-				$value = 'none';
-			}
-
-			$payload[$this->responseKeyFor(target: $target)] = $value;
 		}
 
 		return array_merge($payload, $this->carried(source: $source, keys: (array)$mapping['carry']));
 
 	}//end mapAnswer()
+
+	/**
+	 * The legacy value for one mapped answer field, or null when it is not mapped or empty.
+	 *
+	 * @param array<string,mixed> $source  The legacy row.
+	 * @param array<string,mixed> $mapping The answer's mapping entry.
+	 * @param string              $target  The mapping key.
+	 *
+	 * @return mixed The value, or null to skip.
+	 */
+	private function answerValue(array $source, array $mapping, string $target): mixed {
+		$key = ($mapping[$target] ?? null);
+		if (is_string($key) === false) {
+			return null;
+		}
+
+		$value = ($source[$key] ?? null);
+		if ($this->isEmpty(value: $value) === true) {
+			return null;
+		}
+
+		// `no-advice` and `no-view` said the same thing under two names.
+		if ($target === 'position' && in_array($value, ['no-advice', 'no-view'], true) === true) {
+			return 'none';
+		}
+
+		return $value;
+
+	}//end answerValue()
+
+	/**
+	 * Whether a source value records nothing worth keeping.
+	 *
+	 * @param mixed $value The source value.
+	 *
+	 * @return bool
+	 */
+	private function isEmpty(mixed $value): bool {
+		return $value === null || $value === '' || $value === [];
+	}//end isEmpty()
 
 	/**
 	 * The generic property one mapped answer field is written to.

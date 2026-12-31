@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCP\IGroupManager;
 use RuntimeException;
+use Throwable;
 
 /**
  * Turns an ad-hoc route into steps, writes the approvers a requester named onto
@@ -112,11 +113,7 @@ final class ApprovalFlowRoute {
 		}
 
 		foreach ($route['steps'] as $index => $step) {
-			if (is_array($step) === false || (string)($step['actorType'] ?? '') !== 'person') {
-				continue;
-			}
-
-			$delegate = $this->absences->absenceDelegateOf(person: (string)($step['actor'] ?? ''), now: $now);
+			$delegate = $this->substituteOf(step: $step, now: $now);
 			if ($delegate !== null) {
 				$route['steps'][$index][ApprovalRouteFlowCompiler::SUBSTITUTE_KEY] = $delegate;
 			}
@@ -124,6 +121,22 @@ final class ApprovalFlowRoute {
 
 		return $route;
 	}//end withSubstitutes()
+
+	/**
+	 * The absence delegate of a person step's actor, or null (not a person step, or not absent).
+	 *
+	 * @param mixed             $step The route step.
+	 * @param DateTimeImmutable $now  The moment the route starts.
+	 *
+	 * @return string|null The delegate, or null.
+	 */
+	private function substituteOf(mixed $step, DateTimeImmutable $now): ?string {
+		if (is_array($step) === false || (string)($step['actorType'] ?? '') !== 'person') {
+			return null;
+		}
+
+		return $this->absences?->absenceDelegateOf(person: (string)($step['actor'] ?? ''), now: $now);
+	}//end substituteOf()
 
 	/**
 	 * An ad-hoc route as steps: one mandatory endorsement per named person, in the order named, each once.
@@ -145,8 +158,24 @@ final class ApprovalFlowRoute {
 			throw new RuntimeException('A route held from named people needs at least one person.');
 		}
 
-		$dueDates = $this->dueDates(request: $request, steps: count($named));
-		$steps    = [];
+		return [
+			'id'     => '',
+			'name'   => (string)($route['name'] ?? 'Review'),
+			'origin' => self::ORIGIN_ADHOC,
+			'steps'  => $this->endorsementSteps(named: $named, dueDates: $this->dueDates(request: $request, steps: count($named))),
+		];
+	}//end adhoc()
+
+	/**
+	 * One endorsement step per named person, in order, each with its due date when one is set.
+	 *
+	 * @param array<int, string> $named    The people in step order.
+	 * @param array<int, string> $dueDates The due date per step index, where declared.
+	 *
+	 * @return array<int, array<string, mixed>> The steps.
+	 */
+	private function endorsementSteps(array $named, array $dueDates): array {
+		$steps = [];
 		foreach ($named as $index => $actor) {
 			$step = self::endorsementBy(actor: $actor, order: ($index + 1));
 			if (isset($dueDates[$index]) === true) {
@@ -156,13 +185,8 @@ final class ApprovalFlowRoute {
 			$steps[] = $step;
 		}
 
-		return [
-			'id'     => '',
-			'name'   => (string)($route['name'] ?? 'Review'),
-			'origin' => self::ORIGIN_ADHOC,
-			'steps'  => $steps,
-		];
-	}//end adhoc()
+		return $steps;
+	}//end endorsementSteps()
 
 	/**
 	 * The route with each nominated approver on their step.
@@ -189,6 +213,18 @@ final class ApprovalFlowRoute {
 			nominations: $nominations,
 			requester: (string)($request['requester'] ?? '')
 		);
+
+		return self::withoutBoundField(route: $route);
+	}//end nominated()
+
+	/**
+	 * The route with the nomination bound-field removed from every step.
+	 *
+	 * @param array<string, mixed> $route The route after nominations were applied.
+	 *
+	 * @return array<string, mixed> The route.
+	 */
+	private static function withoutBoundField(array $route): array {
 		if (is_array($route['steps'] ?? null) === false) {
 			return $route;
 		}
@@ -200,7 +236,7 @@ final class ApprovalFlowRoute {
 		}
 
 		return $route;
-	}//end nominated()
+	}//end withoutBoundField()
 
 	/**
 	 * One mandatory endorsement step by one person.
@@ -232,7 +268,7 @@ final class ApprovalFlowRoute {
 
 		try {
 			$end = new DateTimeImmutable($deadline);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new RuntimeException('That deadline could not be read as a date.');
 		}
 

@@ -56,7 +56,7 @@ class ApprovalCommitteeStep {
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function shaped(array $node, array $step): array {
-		$body = CommitteeMeetingAgenda::refOf(value: ($step['committeeBody'] ?? null));
+		$body = (new ObjectRef())->idOf(value: ($step['committeeBody'] ?? null));
 		if ((string)($step['stepKind'] ?? '') !== CommitteeStepGuard::STEP_KIND_COMMITTEE || $body === '') {
 			return $node;
 		}

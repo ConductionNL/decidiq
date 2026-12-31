@@ -65,7 +65,7 @@ class SigningConclusionTest extends TestCase {
 		$record->setUuid('rec-1');
 		$record->setObject($data);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id, ?ObjectFindOptions $options = null) use ($record, $schema): ?ObjectEntity {
 				if ($id === 'rec-1' && $options?->schema === $schema) {
@@ -82,7 +82,7 @@ class SigningConclusionTest extends TestCase {
 			}
 		);
 
-		$this->signatures = $this->createMock(originalClassName: EIDASSignatureService::class);
+		$this->signatures = $this->createMock(type: EIDASSignatureService::class);
 
 		return new SigningConclusion(objectService: $objects, signatures: $this->signatures);
 	}//end conclusion()
@@ -192,8 +192,8 @@ class SigningConclusionTest extends TestCase {
 		$after = gmdate('Y-m-d\TH:i:s\Z');
 
 		$written = $this->saved[0]['object'];
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $written['signedAt']);
-		$this->assertLessThanOrEqual(expected: $after, actual: $written['signedAt']);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $written['signedAt']);
+		$this->assertLessThanOrEqual(maximum: $after, actual: $written['signedAt']);
 		$this->assertSame(expected: '', actual: $written['signedCopy']);
 		$this->assertSame(
 			expected: ['2026-11-20T08:00:00Z', $written['signedAt']],

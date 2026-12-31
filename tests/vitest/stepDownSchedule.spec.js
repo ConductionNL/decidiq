@@ -4,7 +4,7 @@
 /**
  * The step-down schedule and a member's term (bodies-term-of-office-and-step-down).
  *
- * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md
+ * @spec openspec/changes/archive/2026-11-17-bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'
@@ -147,6 +147,12 @@ describe('stepDownLines (REQ-TOS-002)', () => {
 			'h-lars',
 			'h-joost',
 		])
+	})
+
+	it('includes a term ending exactly at the window end', () => {
+		const until = new Date('2027-01-01T00:00:00').getTime()
+
+		expect(schedule(until).map((line) => line.objectId)).toEqual(['h-lars'])
 	})
 
 	it('orders equal end dates by name', () => {

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,13 +33,17 @@ use OCA\Decidiq\AppInfo\Application;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToTextTranslate;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Translation adapter backed by Nextcloud TaskProcessing.
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
+ *
+ * @psalm-api Reached through ITranslationAdapter, so psalm sees no caller of its public methods.
  */
 class NextcloudTranslationAdapter implements ITranslationAdapter {
 
@@ -67,7 +71,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 *
 	 * @return bool True when the translate task type is available.
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 */
 	public function isAvailable(): bool {
 		$manager = $this->manager();
@@ -77,7 +81,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 
 		try {
 			return in_array(self::TASK_TYPE, $manager->getAvailableTaskTypeIds(), true);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: the TaskProcessing task types could not be read',
 				['error' => $e->getMessage()]
@@ -93,11 +97,11 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 * @param string $sourceLocale ISO 639-1 source locale
 	 * @param string $targetLocale ISO 639-1 target locale
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function translate(string $text, string $sourceLocale, string $targetLocale): array {
 		if ($sourceLocale === $targetLocale) {
 			return self::answer(success: true, text: $text, provider: 'noop', message: 'Source and target locales are equal.');
@@ -128,7 +132,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 * @param IManager             $manager The TaskProcessing manager
 	 * @param array<string, string> $input   The task input: text and the two languages
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */
@@ -138,7 +142,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 
 		try {
 			$result = $manager->runTask(new Task(self::TASK_TYPE, $input, Application::APP_ID, null));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: TaskProcessing translation failed', ['exception' => $e->getMessage()]);
 			return self::answer(success: false, text: $text, provider: $provider, message: 'Translation failed: ' . $e->getMessage());
 		}
@@ -157,7 +161,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 *
 	 * @param mixed $output The task output
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return string
 	 */
@@ -182,7 +186,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 * @param string $provider Which provider answered
 	 * @param string $message  What happened
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */
@@ -198,7 +202,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	private function manager(): ?IManager {
 		try {
 			$manager = $this->container->get(IManager::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: TaskProcessing manager unavailable',
 				['error' => $e->getMessage()]
@@ -223,7 +227,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	private function providerId(IManager $manager): string {
 		try {
 			return $manager->getPreferredProvider(self::TASK_TYPE)->getId();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return 'taskprocessing';
 		}
 	}//end providerId()

@@ -24,6 +24,8 @@ use OCA\Decidiq\Service\AgendaInvitation;
 use OCA\Decidiq\Service\MeetingVideoCallLink;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -32,11 +34,12 @@ use RuntimeException;
 /**
  * The invitation of a digital or hybrid meeting carries its Talk room (p4-integration REQ-TALK-003).
  *
- * @covers \OCA\Decidiq\Service\MeetingVideoCallLink
- * @covers \OCA\Decidiq\Service\AgendaInvitation
  *
  * @spec openspec/specs/p4-integration/spec.md#requirement-req-talk-003
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingVideoCallLink::class)]
+#[CoversClass(\OCA\Decidiq\Service\AgendaInvitation::class)]
+#[UsesClass(\OCA\Decidiq\Service\DateValueParser::class)]
 class MeetingVideoCallLinkTest extends TestCase {
 
 	/**

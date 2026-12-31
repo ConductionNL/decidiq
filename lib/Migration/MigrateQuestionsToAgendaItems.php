@@ -31,7 +31,7 @@ use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/questions-as-agenda-items/spec.md
  */
-class MigrateQuestionsToAgendaItems implements IRepairStep {
+class MigrateQuestionsToAgendaItems extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -136,25 +136,13 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
+		SettingsServiceInterface $settingsService,
+		ContainerInterface $container,
+		LoggerInterface $logger,
 		private readonly AgendaItemTypeResolver $types,
 	) {
+		parent::__construct(settingsService: $settingsService, container: $container, logger: $logger);
 	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
 
 	/**
 	 * Repair-step label.
@@ -163,29 +151,11 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq oral questions and interpellations onto agenda items';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`, so
-	 * every failure here is logged and reported, never raised.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 
 	/**
 	 * Copy every legacy question, inside the caller's system scope.
@@ -197,7 +167,8 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$migrated = 0;
 		$skipped  = 0;
 
@@ -209,60 +180,15 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 		}
 
 		foreach (self::SOURCES as $sourceSchema => $mapping) {
-			foreach ($this->readSources(objectService: $objectService, schema: $sourceSchema) as $index => $source) {
-				$origin = trim((string)($source['id'] ?? $source['uuid'] ?? ''));
-
-				// 🔴 AN UNIDENTIFIABLE SOURCE IS SKIPPED, NOT MIGRATED. Without a
-				// stable origin there is no idempotency key, so a second run would
-				// copy the row again.
-				if ($origin === '' || isset($alreadyMigrated[$origin]) === true) {
-					$skipped++;
-					continue;
-				}
-
-				$typeId = $this->types->resolve(
-					objectService: $objectService,
-					name: $mapping['typeName'],
-					bodyReference: (string)($source['governanceBody'] ?? '')
-				);
-				if ($typeId === '') {
-					$skipped++;
-					continue;
-				}
-
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::TARGET_SCHEMA);
-					$objectService->saveObject(
-						object: $this->mapItem(
-							source: $source,
-							mapping: $mapping,
-							typeId: $typeId,
-							origin: $origin,
-							fallbackOrder: ($index + 1),
-							// Resolved HERE, where the service is in scope: the
-							// target property validates as a uuid and a seeded
-							// row holds a slug.
-							meeting: $this->resolveReference(
-								objectService: $objectService,
-								schema: 'meeting',
-								reference: (string)($source[$mapping['meetingField']] ?? '')
-							)
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
-					);
-					$alreadyMigrated[$origin] = true;
-					$migrated++;
-				} catch (Throwable $e) {
-					$skipped++;
-					$output->warning('Failed to migrate a question: ' . $e->getMessage());
-					$this->logger->warning(
-						'Decidiq: agenda-item migration failed for one row',
-						['error' => $e->getMessage(), 'source' => $sourceSchema, 'origin' => $origin]
-					);
-				}//end try
-			}//end foreach
-		}//end foreach
+			$counts    = $this->migrateSchema(
+				objectService: $objectService,
+				legacy: ['schema' => $sourceSchema, 'mapping' => $mapping],
+				alreadyMigrated: $alreadyMigrated,
+				output: $output
+			);
+			$migrated += $counts['migrated'];
+			$skipped  += $counts['skipped'];
+		}
 
 		$this->applyConfigurations(objectService: $objectService, output: $output);
 
@@ -271,6 +197,110 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Copy every row of one legacy schema that is not copied yet.
+	 *
+	 * @param object               $objectService   The OR ObjectService.
+	 * @param array<string, mixed> $legacy          The legacy source `schema` slug and its `mapping` onto agenda items.
+	 * @param array<string, bool>  $alreadyMigrated Origin identifiers already copied; extended as rows are copied.
+	 * @param IOutput              $output          Progress reporting.
+	 *
+	 * @return array{migrated: int, skipped: int} What was copied and what was left.
+	 *
+	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	private function migrateSchema(object $objectService, array $legacy, array &$alreadyMigrated, IOutput $output): array {
+		['schema' => $schema, 'mapping' => $mapping] = $legacy;
+		$counts = ['migrated' => 0, 'skipped' => 0];
+
+		foreach ($this->readSources(objectService: $objectService, schema: $schema) as $index => $source) {
+			$origin = trim((string)($source['id'] ?? $source['uuid'] ?? ''));
+
+			// 🔴 AN UNIDENTIFIABLE SOURCE IS SKIPPED, NOT MIGRATED. Without a
+			// stable origin there is no idempotency key, so a second run would
+			// copy the row again.
+			$skip   = ($origin === '' || isset($alreadyMigrated[$origin]) === true);
+			$typeId = $this->typeIdFor(objectService: $objectService, source: $source, mapping: $mapping, skip: $skip);
+
+			$row = ['source' => $source, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'index' => $index, 'schema' => $schema];
+			if ($typeId === '' || $this->migrateRow(objectService: $objectService, row: $row, output: $output) === false) {
+				$counts['skipped']++;
+				continue;
+			}
+
+			$alreadyMigrated[$origin] = true;
+			$counts['migrated']++;
+		}//end foreach
+
+		return $counts;
+	}//end migrateSchema()
+
+	/**
+	 * The agenda-item kind a source row becomes, or '' when the row is to be skipped.
+	 *
+	 * @param object               $objectService The OR ObjectService.
+	 * @param array<string, mixed> $source        The legacy row.
+	 * @param array<string, mixed> $mapping       How the legacy schema maps onto agenda items.
+	 * @param bool                 $skip          True when the row has no origin or is already copied.
+	 *
+	 * @return string The kind identifier, or '' to skip.
+	 */
+	private function typeIdFor(object $objectService, array $source, array $mapping, bool $skip): string {
+		if ($skip === true) {
+			return '';
+		}
+
+		return $this->types->resolve(
+			objectService: $objectService,
+			name: $mapping['typeName'],
+			bodyReference: (string)($source['governanceBody'] ?? '')
+		);
+	}//end typeIdFor()
+
+	/**
+	 * Save one question as an agenda item; a failure is reported and counted
+	 * as skipped by the caller.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $row           The source row and what was resolved for it: source, mapping, typeId, origin, index, schema.
+	 * @param IOutput              $output        Repair-step output.
+	 *
+	 * @return bool True when the item was saved.
+	 *
+	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 */
+	private function migrateRow(object $objectService, array $row, IOutput $output): bool {
+		$source  = $row['source'];
+		$mapping = $row['mapping'];
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TARGET_SCHEMA);
+			$objectService->saveObject(
+				object: $this->mapItem(
+					row: $row,
+					// Resolved HERE, where the service is in scope: the
+					// target property validates as a uuid and a seeded
+					// row holds a slug.
+					meeting: $this->resolveReference(
+						objectService: $objectService,
+						schema: 'meeting',
+						reference: (string)($source[$mapping['meetingField']] ?? '')
+					)
+				),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+			);
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a question: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: agenda-item migration failed for one row',
+				['error' => $e->getMessage(), 'source' => $row['schema'], 'origin' => $row['origin']]
+			);
+			return false;
+		}//end try
+
+		return true;
+	}//end migrateRow()
 
 	/**
 	 * Source rows already copied, keyed by their origin identifier.
@@ -332,36 +362,20 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 * value: an untitled question keeps its number, and a row with no order takes
 	 * its position in the traversal rather than failing the save.
 	 *
-	 * @param array<string,mixed> $source        The legacy row.
-	 * @param array<string,mixed> $mapping       The source's mapping entry.
-	 * @param string              $typeId        The resolved agenda-item type.
-	 * @param string              $origin        The source object identifier.
-	 * @param int                 $fallbackOrder The order to use when the row names none.
-	 * @param string              $meeting       The already-resolved meeting identifier, or ''.
+	 * @param array<string,mixed> $row     The migration row: `source` (the legacy row), `mapping`, `typeId`, `origin` and `index`.
+	 * @param string              $meeting The already-resolved meeting identifier, or ''.
 	 *
 	 * @return array<string,mixed> The generic payload.
 	 */
-	private function mapItem(
-		array $source,
-		array $mapping,
-		string $typeId,
-		string $origin,
-		int $fallbackOrder,
-		string $meeting,
-	): array {
-		$subject = trim((string)($source['subject'] ?? ''));
-		if ($subject === '') {
-			$subject = trim((string)($source['questionNumber'] ?? $source['requestNumber'] ?? ''));
-		}
-
-		// `title` is required by the schema, so a row that named neither a
-		// subject nor a number still has to save rather than be dropped.
-		if ($subject === '') {
-			$subject = 'Untitled';
-		}
+	private function mapItem(array $row, string $meeting): array {
+		$source        = $row['source'];
+		$mapping       = $row['mapping'];
+		$typeId        = $row['typeId'];
+		$origin        = $row['origin'];
+		$fallbackOrder = ($row['index'] + 1);
 
 		$payload = [
-			'title' => $subject,
+			'title' => $this->subjectOf(source: $source),
 			// Every question is put to the body and discussed; the coarse enum
 			// carries no more meaning than that, and the configurable type
 			// carries the rest.
@@ -393,6 +407,28 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 		return $payload;
 
 	}//end mapItem()
+
+	/**
+	 * The agenda item title a source question carries.
+	 *
+	 * @param array<string, mixed> $source The source question row.
+	 *
+	 * @return string Its subject, else its question or request number, else `Untitled`.
+	 */
+	private function subjectOf(array $source): string {
+		$subject = trim((string)($source['subject'] ?? ''));
+		if ($subject === '') {
+			$subject = trim((string)($source['questionNumber'] ?? $source['requestNumber'] ?? ''));
+		}
+
+		// `title` is required by the schema, so a row that named neither a
+		// subject nor a number still has to save rather than be dropped.
+		if ($subject === '') {
+			return 'Untitled';
+		}
+
+		return $subject;
+	}//end subjectOf()
 
 	/**
 	 * The values a migrated item carries under `typeFields`.
@@ -444,61 +480,82 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 */
 	private function applyConfigurations(object $objectService, IOutput $output): void {
 		$applied = 0;
-
 		foreach ($this->readSources(objectService: $objectService, schema: 'vragenuur-configuratie') as $config) {
-			$body = $this->resolveBody(
-				objectService: $objectService,
-				reference: (string)($config['governanceBody'] ?? '')
-			);
-
-			foreach (self::SOURCES as $mapping) {
-				$typeId = $this->types->find(
-					objectService: $objectService,
-					name: $mapping['typeName'],
-					body: $body
-				);
-				if ($typeId === '') {
-					continue;
-				}
-
-				$patch = $this->configurationPatch(
-					config: $config,
-					withThreshold: ($mapping['typeName'] === self::SOURCES['interpellatieverzoek']['typeName'])
-				);
-				if ($patch === []) {
-					continue;
-				}
-
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::TYPE_SCHEMA);
-					// 🔴 A PATCH IS STILL VALIDATED AS A WHOLE OBJECT.
-					// `agenda-item-type` declares `name` required, and sending
-					// the patch alone made OpenRegister refuse the update with
-					// "The required property (name) is missing" — reported
-					// through $output->warning(), which does not fail an
-					// upgrade. The name is the one this run just looked the
-					// type up by, so carrying it changes nothing but the
-					// completeness of the payload.
-					$objectService->saveObject(
-						object: $patch + ['name' => $mapping['typeName']],
-						options: new ObjectSaveOptions(
-							target: new ObjectFindTarget(register: self::REGISTER, schema: self::TYPE_SCHEMA),
-							uuid: $typeId
-						)
-					);
-					$applied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to apply a question-hour configuration: ' . $e->getMessage());
-				}
-			}//end foreach
-		}//end foreach
+			$applied += $this->applyConfiguration(objectService: $objectService, config: $config, output: $output);
+		}
 
 		if ($applied > 0) {
 			$output->info('Decidiq question-hour configuration applied to ' . $applied . ' agenda-item types.');
 		}
 
 	}//end applyConfigurations()
+
+	/**
+	 * Fold one legacy question-hour configuration onto its body's types.
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $config        The legacy configuration row.
+	 * @param IOutput             $output        Progress reporting.
+	 *
+	 * @return int The number of types it was applied to.
+	 *
+	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-the-question-hour-configuration-moves-onto-the-type
+	 */
+	private function applyConfiguration(object $objectService, array $config, IOutput $output): int {
+		$applied = 0;
+		$body    = $this->resolveBody(objectService: $objectService, reference: (string)($config['governanceBody'] ?? ''));
+		foreach (self::SOURCES as $mapping) {
+			$typeId = $this->types->find(objectService: $objectService, name: $mapping['typeName'], body: $body);
+			$patch  = $this->configurationPatch(
+				config: $config,
+				withThreshold: ($mapping['typeName'] === self::SOURCES['interpellatieverzoek']['typeName'])
+			);
+			if ($typeId === '' || $patch === []) {
+				continue;
+			}
+
+			try {
+				$this->saveTypePatch(objectService: $objectService, typeId: $typeId, object: $patch + ['name' => $mapping['typeName']]);
+				$applied++;
+			} catch (Throwable $e) {
+				$output->warning('Failed to apply a question-hour configuration: ' . $e->getMessage());
+			}
+		}
+
+		return $applied;
+
+	}//end applyConfiguration()
+
+	/**
+	 * Save a patch onto an agenda-item type.
+	 *
+	 * 🔴 A PATCH IS STILL VALIDATED AS A WHOLE OBJECT. `agenda-item-type`
+	 * declares `name` required, and sending the patch alone made OpenRegister
+	 * refuse the update with "The required property (name) is missing" —
+	 * reported through $output->warning(), which does not fail an upgrade. So
+	 * the caller carries the name it just looked the type up by; that changes
+	 * nothing but the completeness of the payload.
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param string              $typeId        The type's uuid.
+	 * @param array<string,mixed> $object        The patch, with the type's name.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When OpenRegister refuses the save; the caller reports it.
+	 */
+	private function saveTypePatch(object $objectService, string $typeId, array $object): void {
+		$objectService->setRegister(self::REGISTER);
+		$objectService->setSchema(self::TYPE_SCHEMA);
+		$objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::REGISTER, schema: self::TYPE_SCHEMA),
+				uuid: $typeId
+			)
+		);
+
+	}//end saveTypePatch()
 
 	/**
 	 * The type fields one legacy configuration contributes.

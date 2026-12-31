@@ -26,15 +26,16 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The anchor, content and context checks of an annotation body.
- *
- * @covers \OCA\Decidiq\Service\AnnotationInput
- * @uses   \OCA\Decidiq\Exception\AnnotationRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\AnnotationInput::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AnnotationRefusedException::class)]
 class AnnotationInputTest extends TestCase {
 
 	/**

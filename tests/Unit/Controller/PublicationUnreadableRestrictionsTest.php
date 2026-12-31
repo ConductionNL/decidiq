@@ -26,19 +26,23 @@ use OCA\Decidiq\Service\PublicationService;
 use OCA\Decidiq\Service\PublicationStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Decidiq\Controller\PublicationFailureResponder;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * When the confidentiality restrictions cannot be read, publishing and
  * rectifying answer 503 with the reason, not a bare server error.
  *
- * @covers \OCA\Decidiq\Controller\PublicationController
- * @uses \OCA\Decidiq\Controller\PublicationRecordChange
- * @uses \OCA\Decidiq\Controller\PublicationSource
- * @uses   \OCA\Decidiq\Service\AccessibilityConsent
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-002-a-confidential-item-never-reaches-the-public
  */
+#[CoversClass(\OCA\Decidiq\Controller\PublicationController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\PublicationRecordChange::class)]
+#[UsesClass(\OCA\Decidiq\Controller\PublicationSource::class)]
+#[UsesClass(\OCA\Decidiq\Service\AccessibilityConsent::class)]
+#[UsesClass(PublicationFailureResponder::class)]
 class PublicationUnreadableRestrictionsTest extends TestCase {
 
 	/**

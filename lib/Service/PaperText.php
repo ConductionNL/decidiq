@@ -30,9 +30,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Exception\PaperSummaryRefusedException;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The text of a paper attached to an agenda item.
@@ -40,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-004-the-ai-result-lands-as-a-draft-and-long-papers-are-summarised-in-parts
  */
 class PaperText {
+	use TranslatesText;
+
 
 	/**
 	 * The longest part, in characters, handed to one task (about 3,000 tokens).
@@ -63,17 +67,6 @@ class PaperText {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * The file name of a paper attached to the agenda item.
 	 *
 	 * @param string $agendaItemId The agenda item
@@ -88,19 +81,31 @@ class PaperText {
 	public function titleOf(string $agendaItemId, int $fileId): string {
 		try {
 			$nodes = (array)$this->container->get('OCA\OpenRegister\Service\FileService')->getFiles($agendaItemId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the papers of an agenda item could not be listed', ['agendaItem' => $agendaItemId, 'error' => $e->getMessage()]);
 			$nodes = [];
 		}
 
 		foreach ($nodes as $node) {
-			if (is_object($node) === true && method_exists($node, 'getId') === true && (int)$node->getId() === $fileId) {
+			if (self::isFile(node: $node, fileId: $fileId) === true) {
 				return (string)$node->getName();
 			}
 		}
 
 		throw new PaperSummaryRefusedException(message: $this->translate(text: 'This paper is not attached to the agenda item.'), status: 422);
 	}//end titleOf()
+
+	/**
+	 * Whether a listed node is the file with this id.
+	 *
+	 * @param mixed $node   The listed node.
+	 * @param int   $fileId The file id.
+	 *
+	 * @return bool
+	 */
+	private static function isFile(mixed $node, int $fileId): bool {
+		return is_object($node) === true && method_exists($node, 'getId') === true && (int)$node->getId() === $fileId;
+	}//end isFile()
 
 	/**
 	 * The paper's text in parts of at most PART_LENGTH characters.
@@ -114,22 +119,34 @@ class PaperText {
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-004-the-ai-result-lands-as-a-draft-and-long-papers-are-summarised-in-parts
 	 */
 	public function parts(int $fileId): array {
-		$parts = [];
-		$part = '';
-		foreach ($this->chunkTexts(fileId: $fileId) as $text) {
-			foreach (mb_str_split($text, self::PART_LENGTH) as $piece) {
-				$joined = $piece;
-				if ($part !== '') {
-					$joined = $part . "\n\n" . $piece;
-				}
+		$parts = $this->packParts(texts: $this->chunkTexts(fileId: $fileId));
+		if ($parts === []) {
+			throw new PaperSummaryRefusedException(message: $this->translate(text: 'No text could be read from this paper.'), status: 422);
+		}
 
+		return $parts;
+	}//end parts()
+
+	/**
+	 * Pack the texts into parts of at most one part length, split on piece boundaries.
+	 *
+	 * @param array<int, string> $texts The chunk texts, in order.
+	 *
+	 * @return array<int, string>
+	 */
+	private function packParts(array $texts): array {
+		$parts = [];
+		$part  = '';
+		foreach ($texts as $text) {
+			foreach (mb_str_split($text, self::PART_LENGTH) as $piece) {
+				$joined = self::joinPiece(part: $part, piece: $piece);
 				if (mb_strlen($joined) <= self::PART_LENGTH) {
 					$part = $joined;
 					continue;
 				}
 
 				$parts[] = $part;
-				$part = $piece;
+				$part    = $piece;
 			}
 		}
 
@@ -137,12 +154,24 @@ class PaperText {
 			$parts[] = $part;
 		}
 
-		if ($parts === []) {
-			throw new PaperSummaryRefusedException(message: $this->translate(text: 'No text could be read from this paper.'), status: 422);
+		return $parts;
+	}//end packParts()
+
+	/**
+	 * The piece appended to the part so far, blank-line separated when the part is not empty.
+	 *
+	 * @param string $part  The part so far.
+	 * @param string $piece The piece to append.
+	 *
+	 * @return string
+	 */
+	private static function joinPiece(string $part, string $piece): string {
+		if ($part === '') {
+			return $piece;
 		}
 
-		return $parts;
-	}//end parts()
+		return $part . "\n\n" . $piece;
+	}//end joinPiece()
 
 	/**
 	 * The non-empty chunk texts of the paper, after OpenRegister extracted it.
@@ -157,7 +186,7 @@ class PaperText {
 		try {
 			$this->container->get('OCA\OpenRegister\Files\Service\TextExtractionService')->extractFile($fileId);
 			$chunks = (array)$this->container->get('OCA\OpenRegister\Files\Db\ChunkMapper')->findBySource('file', $fileId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the text of a paper could not be read', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 			return [];
 		}

@@ -189,6 +189,19 @@ class GovernanceBodyQueryServiceTest extends TestCase {
 
 	}//end testAnotherAppsBodyIsNotReturnedByIdOrReference()
 
+	public function testAnotherReferenceOfTheSameAppIsNotReturned(): void {
+		$this->raise(reference: 'cmte-1');
+		$this->raise(reference: 'cmte-2');
+		$query = new GovernanceBodyQueryService($this->store);
+
+		$body = $query->lookup('dossiq', 'cmte-2', '');
+
+		$this->assertNotNull($body);
+		$this->assertSame('cmte-2', $body['externalReference']);
+		$this->assertNull($query->lookup('dossiq', 'cmte-3', ''));
+
+	}//end testAnotherReferenceOfTheSameAppIsNotReturned()
+
 	public function testAnUnknownBodyOrAnEmptyKeyReadsAsNotFound(): void {
 		$this->raise();
 		$query = new GovernanceBodyQueryService($this->store);

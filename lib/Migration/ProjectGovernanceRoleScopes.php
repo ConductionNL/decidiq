@@ -32,12 +32,16 @@ namespace OCA\Decidiq\Migration;
 use OCA\Decidiq\Kernel\Contracts\GovernanceRoleScopeProjectorInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Backfills per-body OR RBAC scopes for existing bodies. Idempotent.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class ProjectGovernanceRoleScopes implements IRepairStep {
 	/**
@@ -59,7 +63,7 @@ class ProjectGovernanceRoleScopes implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Project Decidiq governance-body roles into OpenRegister RBAC scopes';
 	}//end getName()
@@ -73,12 +77,12 @@ class ProjectGovernanceRoleScopes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			$count = $this->projector->reconcileAll();
 			$output->info(sprintf('Reconciled governance RBAC scopes for %d body/bodies.', $count));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail soft: OpenRegister may not yet be initialised at repair time.
 			$this->logger->warning(
 				'Decidiq: governance role scope backfill skipped',

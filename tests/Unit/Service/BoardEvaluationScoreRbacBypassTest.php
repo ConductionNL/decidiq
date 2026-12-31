@@ -151,4 +151,33 @@ class BoardEvaluationScoreRbacBypassTest extends TestCase {
 				. 'and the cycle closes with a vacuous score summary on a healthy 200.'
 		);
 	}//end testCloseCycleReadsResponsesWithRbacDisabled()
+
+	/**
+	 * Closing saves the evaluation closed, stamped, with its response count and score summary.
+	 *
+	 * @return void
+	 */
+	public function testCloseCycleSavesTheClosedEvaluationWithItsSummary(): void {
+		$this->objectService->method('find')->willReturn(
+			$this->entity(['id' => 'eval-1', 'lifecycle' => 'open', 'invitedParticipantIds' => ['a', 'b']])
+		);
+		$this->objectService->method('findAll')->willReturn([]);
+
+		$saved = null;
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved) {
+				$saved = $object;
+				return $this->entity($object);
+			}
+		);
+
+		$result = $this->service->closeCycle(evaluationId: 'eval-1');
+
+		self::assertTrue($result['success']);
+		self::assertSame('closed', $saved['lifecycle']);
+		self::assertSame(0, $saved['respondedCount']);
+		self::assertIsString($saved['scoreSummary']);
+		self::assertNotSame('', $saved['closedAt']);
+		self::assertSame('closed', $result['evaluation']['lifecycle']);
+	}//end testCloseCycleSavesTheClosedEvaluationWithItsSummary()
 }//end class

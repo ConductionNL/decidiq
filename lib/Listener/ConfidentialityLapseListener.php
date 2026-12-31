@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -52,6 +53,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-021-a-restriction-the-ratifying-body-did-not-ratify-lapses
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class ConfidentialityLapseListener implements IEventListener {
 
@@ -112,8 +115,11 @@ class ConfidentialityLapseListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-021-a-restriction-the-ratifying-body-did-not-ratify-lapses
+	 * @listener-placement inline correctness — a restriction the ratifying body did not ratify must lapse
+	 *   as the meeting closes or the item is not ratified, so the state the user sees after the save is
+	 *   already correct; bounded to the restrictions of that meeting or item.
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false || $event->getNewObject() === null) {
 			return;

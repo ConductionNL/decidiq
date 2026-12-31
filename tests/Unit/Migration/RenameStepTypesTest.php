@@ -28,8 +28,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The rename of legacy onboarding and offboarding step types.
- *
- * @covers \OCA\Decidiq\Migration\RenameStepTypes
  */
 final class RenameStepTypesTest extends TestCase {
 

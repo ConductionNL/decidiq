@@ -65,17 +65,40 @@ final class SystemObjectRows {
 			return [];
 		}
 
+		return $this->arraysIn(found: $found);
+	}//end read()
+
+	/**
+	 * The array rows of a read result, objects serialised.
+	 *
+	 * @param mixed $found The result of the read.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function arraysIn(mixed $found): array {
 		$rows = [];
 		foreach (($found['results'] ?? $found) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
+			$row = $this->serialised(row: $row);
 			if (is_array($row) === true) {
 				$rows[] = $row;
 			}
 		}
 
 		return $rows;
-	}//end read()
+	}//end arraysIn()
+
+	/**
+	 * The row as data: an object that serialises itself is serialised.
+	 *
+	 * @param mixed $row One result row.
+	 *
+	 * @return mixed
+	 */
+	private function serialised(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return $row->jsonSerialize();
+		}
+
+		return $row;
+	}//end serialised()
 }//end class

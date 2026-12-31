@@ -24,11 +24,10 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\AnyOfFieldsGuard;
 use OCA\Decidiq\Service\OndermandaatGuardService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\AnyOfFieldsGuard
- */
+#[CoversClass(\OCA\Decidiq\Service\AnyOfFieldsGuard::class)]
 class AnyOfFieldsGuardTest extends TestCase {
 
 	/**

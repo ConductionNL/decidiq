@@ -55,6 +55,8 @@ use OCP\IUserSession;
  * SPA host for Decidiq.
  *
  * @spec openspec/specs/apphost-adoption/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class DashboardController extends Controller {
 
@@ -64,6 +66,13 @@ class DashboardController extends Controller {
 	 * @var string
 	 */
 	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
+
+	/**
+	 * Initial-state key the nextcloud-vue shell (useSetupStatus) reads before it asks GET /api/setup/status.
+	 *
+	 * @var string
+	 */
+	public const SETUP_STATUS_KEY = 'setup_status';
 	/**
 	 * Constructor.
 	 *
@@ -73,6 +82,7 @@ class DashboardController extends Controller {
 	 * @param IGroupManager $groupManager Group manager, used only for the admin test.
 	 * @param IAppConfig    $appConfig    App config, read for the structure setting.
 	 * @param IConfig|null  $config       User values, read for the walkthrough preferences the page carries.
+	 * @param SetupStatusReport|null $setupStatus The setup status an administrator's page carries.
 	 *
 	 * @return void
 	 */
@@ -83,6 +93,7 @@ class DashboardController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly IAppConfig $appConfig,
 		private readonly ?IConfig $config=null,
+		private readonly ?SetupStatusReport $setupStatus=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -138,10 +149,35 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState('isAdmin', $isAdmin);
 		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
 
+		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+		// Anyone else (also a delegated admin) is left to ask the endpoint, which decides.
+		if ($isAdmin === true && $this->setupStatus !== null) {
+			$this->initialState->provideLazyInitialState(self::SETUP_STATUS_KEY, fn (): array => $this->setupStatusPayload());
+		}
+
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
+		// Every stored preference travels too: nextcloud-vue answers the saved-view menu and list columns from it.
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): array => $this->userPreferences());
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
+
+	/**
+	 * The setup status document, or an empty list when it cannot be read.
+	 *
+	 * The shell treats an empty list like no carried status and asks the endpoint.
+	 * Null is not an option: IInitialState accepts no nullable closure.
+	 *
+	 * @return array<array-key, mixed> The status document, or [].
+	 */
+	private function setupStatusPayload(): array {
+		try {
+			return ($this->setupStatus?->payload() ?? []);
+		} catch (\Throwable) {
+			return [];
+		}
+
+	}//end setupStatusPayload()
 
 	/**
 	 * Which structure this instance shows: `simple` or `full`.
@@ -198,4 +234,50 @@ class DashboardController extends Controller {
 			'progress' => $read(self::WALKTHROUGH_KEY.'-progress'),
 		];
 	}//end walkthroughPreferences()
+
+	/**
+	 * Every preference the signed-in user stored, as nextcloud-vue reads them from the page, or an empty list when they cannot be read.
+	 *
+	 * `{values: {<stored key>: <value>}}` with each key as PreferencesController
+	 * stores it (`pref_` stripped); a key never set is absent, which reads as
+	 * `{value: null}`. `values` is always a JSON object, so the library answers
+	 * from it.
+	 *
+	 * @return array{values?: object} The carried preferences, or an empty list.
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private function userPreferences(): array {
+		$user = $this->userSession->getUser();
+		if ($this->config === null || $user === null) {
+			return [];
+		}
+
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $stored) {
+			$value = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: $stored, default: '');
+			$name = $this->preferenceName(stored: $stored, value: $value);
+			if ($name !== null) {
+				$values[$name] = $value;
+			}
+		}
+
+		return ['values' => (object)$values];
+	}//end userPreferences()
+
+	/**
+	 * The preference a stored user key and value stand for.
+	 *
+	 * @param string $stored The stored key, `pref_` followed by the preference name.
+	 * @param string $value  The stored value.
+	 *
+	 * @return string|null The name, or null for a key that is no preference or has no value.
+	 */
+	private function preferenceName(string $stored, string $value): ?string {
+		if (str_starts_with($stored, 'pref_') === false || strlen($stored) <= 5 || $value === '') {
+			return null;
+		}
+
+		return substr($stored, offset: 5);
+	}//end preferenceName()
 }//end class

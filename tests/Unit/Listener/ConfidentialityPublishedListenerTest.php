@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -39,13 +41,13 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 /**
  * A lifted restriction stops awaiting publication once its agenda item or decision is public.
  *
- * @covers \OCA\Decidiq\Listener\ConfidentialityPublishedListener
- * @uses   \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
  */
+#[CoversClass(\OCA\Decidiq\Listener\ConfidentialityPublishedListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class ConfidentialityPublishedListenerTest extends TestCase {
 
 	/**
@@ -70,7 +72,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $row): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('getObject')->willReturn($row);
 		$entity->method('jsonSerialize')->willReturn($row);
 		$entity->method('getUuid')->willReturn($row['id'] ?? null);
@@ -108,7 +110,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 	 * @return ConfidentialityPublishedListener
 	 */
 	private function listener(array $restrictions, bool $failSave=false): ConfidentialityPublishedListener {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (mixed ...$args) use ($restrictions): array {
 				$filters = array_values($args)[0]['filters'];
@@ -135,7 +137,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 			}
 		);
 
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(type: ITimeFactory::class);
 		$clock->method('getDateTime')->willReturn(new DateTime(self::NOW));
 
 		return new ConfidentialityPublishedListener(objectService: $objects, clock: $clock, logger: new NullLogger());
@@ -249,9 +251,9 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateWithoutNewObjectIsIgnored(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects(self::never())->method('findAll');
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(type: ITimeFactory::class);
 
 		(new ConfidentialityPublishedListener(objectService: $objects, clock: $clock, logger: new NullLogger()))
 			->handle(new Event());
@@ -266,13 +268,13 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableRestrictionsMarkNothing(): void {
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(type: ITimeFactory::class);
 		$clock->method('getDateTime')->willReturn(new DateTime(self::NOW));
 
-		$failing = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$failing = $this->createMock(type: ObjectServiceInterface::class);
 		$failing->method('findAll')->willThrowException(new RuntimeException('register offline'));
 		$failing->expects(self::never())->method('saveObject');
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			'Decidiq: lifted restrictions could not be read; none is marked published',
 			['target' => 'dec-1', 'error' => 'register offline']
@@ -280,7 +282,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 		$listener = new ConfidentialityPublishedListener(objectService: $failing, clock: $clock, logger: $logger);
 		self::assertSame(expected: 0, actual: $listener->publishedOn(kind: 'decision', targetId: 'dec-1'));
 
-		$odd = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$odd = $this->createMock(type: ObjectServiceInterface::class);
 		$odd->method('findAll')->willReturn(['results' => ['not a row', 42, null]]);
 		$odd->expects(self::never())->method('saveObject');
 		$listener = new ConfidentialityPublishedListener(objectService: $odd, clock: $clock, logger: new NullLogger());
@@ -294,7 +296,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 	 */
 	public function testItIsSubscribedAndTheFieldsAreDeclared(): void {
 		$subscribed = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('addServiceListener')->willReturnCallback(
 			function (string $event, string $listener) use (&$subscribed): void {
 				$subscribed[] = [$event, $listener];

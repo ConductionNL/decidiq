@@ -27,6 +27,7 @@ use OCA\Decidiq\Kernel\Contracts\WrittenRoundCloserInterface;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -37,6 +38,8 @@ use Throwable;
  * as written, whatever deadline it carries.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class WrittenResolutionDeadlineJob extends TimedJob {
 
@@ -76,7 +79,7 @@ class WrittenResolutionDeadlineJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$now    = (new DateTimeImmutable())->setTimestamp($this->time->getTime());
 		$closed = 0;

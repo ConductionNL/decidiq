@@ -10,7 +10,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
+ * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VoteCastGuard;
 use OCA\Decidiq\Service\VoterTokenSecret;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -34,9 +35,8 @@ use RuntimeException;
 /**
  * A written round never reaches the meeting-participant path, whose meeting
  * check is skipped for a round without a meeting.
- *
- * @covers \OCA\Decidiq\Service\VoteCastGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteCastGuard::class)]
 class VoteCastGuardWrittenRoundTest extends TestCase {
 
 	/**

@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\DecisionTransitionRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DecisionTransitionRun.
- *
- * @covers \OCA\Decidiq\Service\DecisionTransitionRun
  */
+#[CoversClass(\OCA\Decidiq\Service\DecisionTransitionRun::class)]
 class DecisionTransitionRunTest extends TestCase {
 
 	/**

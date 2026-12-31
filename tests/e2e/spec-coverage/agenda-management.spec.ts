@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @e2e openspec/specs/agenda-management/spec.md#track-time-during-meeting-conduct
  * @e2e openspec/specs/agenda-management/spec.md#assemble-meeting-package-from-agenda-documents
  */
+
 // This helper takes the whole `playwright` fixture, not a single export, so
 // it needs the MODULE's type. A namespace type import expresses that without
 // an inline `import()` annotation, which the rule bans everywhere including

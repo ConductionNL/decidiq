@@ -24,6 +24,7 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\SettingsService;
 use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -33,9 +34,8 @@ use PHPUnit\Framework\TestCase;
  * OpenRegister's own evaluator is not loaded in this suite; the live run of the rules
  * (body member yes, member of another body no, named reader yes, anonymous nothing)
  * is recorded in the change's tasks.md and the e2e spec.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ClosedAgendaItemReadRulesTest extends TestCase {
 
 	/**

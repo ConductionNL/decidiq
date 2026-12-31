@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 use OCA\Decidiq\BackgroundJob\TranscriptionJob;
 use OCA\Decidiq\Service\TranscriptionService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * The queued job transcribes the transcript it names, and skips one it does not.
- *
- * @covers \OCA\Decidiq\BackgroundJob\TranscriptionJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\TranscriptionJob::class)]
 class TranscriptionJobTest extends TestCase {
 
 	/**
@@ -83,6 +83,18 @@ class TranscriptionJobTest extends TestCase {
 
 		$this->runJob(['transcriptId' => 'transcript-1']);
 	}//end testTheNamedTranscriptIsProcessed()
+
+	/**
+	 * The status the run ended in is logged.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusOfTheFinishedRunIsLogged(): void {
+		$this->service->method('process')->with('transcript-1')->willReturn(['status' => 'done']);
+		$this->logger->expects(self::once())->method('info')->with('Decidiq TranscriptionJob: transcription run finished', ['transcriptId' => 'transcript-1', 'status' => 'done']);
+
+		$this->runJob(['transcriptId' => 'transcript-1']);
+	}//end testTheStatusOfTheFinishedRunIsLogged()
 
 	/**
 	 * Without a transcript id nothing is processed, and the skip is logged.

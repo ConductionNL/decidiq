@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * @e2e openspec/specs/dashboard/spec.md#show-pending-votes-with-urgency-indicators
  * @e2e openspec/specs/dashboard/spec.md#show-upcoming-meetings-with-context
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 

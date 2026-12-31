@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,6 +28,7 @@
  * @e2e delegatie-mandaatregister/requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement/decision-records-the-mandate-it-was-taken-under
  * @e2e delegatie-mandaatregister/requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement/no-enforcement-without-or-outside-a-mandate
  */
+
 import type { Actor } from './support/api-actors.ts'
 
 import { expect, test } from '@playwright/test'

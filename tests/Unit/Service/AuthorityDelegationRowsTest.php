@@ -22,15 +22,16 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\AuthorityDelegationRows;
 use OCA\Decidiq\Service\RegisterObjectStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Delegations are read from authority-delegation, and a pre-rename id finds its copy.
  *
- * @covers \OCA\Decidiq\Service\AuthorityDelegationRows
  *
  * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\AuthorityDelegationRows::class)]
 class AuthorityDelegationRowsTest extends TestCase {
 
 	/**
@@ -42,7 +43,7 @@ class AuthorityDelegationRowsTest extends TestCase {
 	 * @return RegisterObjectStore
 	 */
 	private function store(array $rows, array &$schemas): RegisterObjectStore {
-		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
+		$store = $this->createMock(type: RegisterObjectStore::class);
 		$store->method('find')->willReturnCallback(
 			static function (string $schema, string $uuid) use ($rows, &$schemas): ?array {
 				$schemas[] = $schema;

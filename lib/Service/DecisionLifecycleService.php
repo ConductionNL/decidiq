@@ -28,15 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Decidiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionTransitionGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Service for guarded decision lifecycle state transitions.
@@ -55,20 +53,10 @@ use Psr\Log\LoggerInterface;
  * chair can be resolved.
  *
  * @spec openspec/specs/decision-management/spec.md
+ *
+ * @psalm-api Reached through DecisionLifecycleServiceInterface, so psalm sees no caller of its public methods.
  */
 class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
-	/**
-	 * Terminal-outcome lifecycle states that conclude a delegated decision.
-	 *
-	 * `withdrawn` is not a state in the transition guard graph (which ends at
-	 * `archived`) but IS a recognised `lifecycle` value getOutcomeEnvelope()
-	 * maps to `status=withdrawn`; it is included so a withdrawal reaching
-	 * transition() still notifies the consumer.
-	 *
-	 * @var list<string>
-	 */
-	private const TERMINAL_OUTCOME_STATES = ['decided', 'enacted', 'withdrawn'];
-
 	/**
 	 * Resolves the decision, its linked meeting, domain, governance body and chair.
 	 *
@@ -82,6 +70,13 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @var AppointmentMemberships
 	 */
 	private readonly AppointmentMemberships $appointments;
+
+	/**
+	 * Saves the decision and runs its outcome effects (resolution record, conclusion event).
+	 *
+	 * @var DecisionOutcomeEffects
+	 */
+	private readonly DecisionOutcomeEffects $effects;
 
 	/**
 	 * Constructor for DecisionLifecycleService.
@@ -99,11 +94,18 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		private readonly DecisionTransitionGuardInterface $transitionGuard,
 		private readonly AuditLogService $auditLogService,
 		private readonly ProcessTemplateService $templateService,
-		private readonly DecisionIntegrationService $integrationService,
-		private readonly IEventDispatcher $eventDispatcher,
+		DecisionIntegrationService $integrationService,
+		IEventDispatcher $eventDispatcher,
 		private readonly ObjectServiceInterface $objectService,
 	) {
 		$this->contextResolver = new DecisionContextResolver(logger: $logger);
+		$this->effects         = new DecisionOutcomeEffects(
+			objectService: $objectService,
+			integrationService: $integrationService,
+			eventDispatcher: $eventDispatcher,
+			logger: $logger,
+			contextResolver: $this->contextResolver
+		);
 		$this->appointments = new AppointmentMemberships(
 			objectService: $objectService,
 			logger: $logger,
@@ -127,7 +129,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @return array{success: bool, lifecycle: ?string, domain: ?string, actions: array<int, array<string, mixed>>,
 	 *     withdrawable: bool, states: string[], message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function getAvailableTransitions(string $decisionId): array {
 		try {
 			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
@@ -135,46 +137,8 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				return self::noTransitions(message: "Decision '$decisionId' not found.");
 			}
 
-			$lifecycle = (string)($decision['lifecycle'] ?? 'draft');
-			$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
-			$domain = $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting);
-
-			// Process-configuration: when the decision's body has an assigned
-			// process template, its policy drives the guard; null otherwise so
-			// the built-in hardcoded domain policy applies unchanged.
-			$policyOverride = $this->resolvePolicyOverride(decision: $decision, meeting: $meeting);
-
-			$actions = [];
-
-			$availableActions = $this->transitionGuard->getAvailableActions(
-				currentLifecycle: $lifecycle,
-				domain: $domain,
-				policyOverride: $policyOverride
-			);
-			foreach ($availableActions as $action) {
-				$transition = $this->transitionGuard->resolveTransition(action: $action);
-				$actions[] = [
-					'action' => $action,
-					'to' => ($transition['to'] ?? ''),
-					'chairOnly' => $this->transitionGuard->requiresChairAuthorization(
-						domain: $domain,
-						from: $lifecycle,
-						to: ($transition['to'] ?? ''),
-						policyOverride: $policyOverride
-					),
-				];
-			}
-
-			return [
-				'success' => true,
-				'lifecycle' => $lifecycle,
-				'domain' => $domain,
-				'actions' => $actions,
-				'withdrawable' => $this->transitionGuard->isWithdrawable(lifecycle: $lifecycle),
-				'states' => DecisionTransitionGuardInterface::STATES,
-				'message' => 'OK',
-			];
-		} catch (\Throwable $e) {
+			return $this->transitionsOf(decision: $decision);
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to resolve available decision transitions',
 				['id' => $decisionId, 'exception' => $e->getMessage()]
@@ -183,6 +147,99 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		}//end try
 
 	}//end getAvailableTransitions()
+
+	/**
+	 * The lifecycle state of a loaded decision and its allowed next transitions.
+	 *
+	 * @param array<string, mixed> $decision The decision
+	 *
+	 * @return array{success: bool, lifecycle: ?string, domain: ?string, actions: array<int, array<string, mixed>>,
+	 *     withdrawable: bool, states: string[], message: string}
+	 */
+	private function transitionsOf(array $decision): array {
+		$context = $this->transitionContext(decision: $decision);
+
+		return [
+			'success' => true,
+			'lifecycle' => $context['lifecycle'],
+			'domain' => $context['domain'],
+			'actions' => $this->actionsFor(context: $context),
+			'withdrawable' => $this->transitionGuard->isWithdrawable(lifecycle: $context['lifecycle']),
+			'states' => DecisionTransitionGuardInterface::STATES,
+			'message' => 'OK',
+		];
+
+	}//end transitionsOf()
+
+	/**
+	 * What the guard needs to judge a decision's transitions: its lifecycle,
+	 * its domain, and the policy of its body's process template.
+	 *
+	 * Process-configuration: when the decision's body has an assigned process
+	 * template, its policy drives the guard; null otherwise so the built-in
+	 * hardcoded domain policy applies unchanged.
+	 *
+	 * @param array<string, mixed> $decision The decision
+	 *
+	 * @return array{lifecycle: string, domain: string, policyOverride: mixed}
+	 */
+	private function transitionContext(array $decision): array {
+		$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
+
+		return [
+			'lifecycle' => (string)($decision['lifecycle'] ?? 'draft'),
+			'domain' => $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting),
+			'policyOverride' => $this->resolvePolicyOverride(decision: $decision, meeting: $meeting),
+		];
+
+	}//end transitionContext()
+
+	/**
+	 * The actions available from the decision's lifecycle state.
+	 *
+	 * @param array{lifecycle: string, domain: string, policyOverride: mixed} $context The transition context
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function actionsFor(array $context): array {
+		$availableActions = $this->transitionGuard->getAvailableActions(
+			currentLifecycle: $context['lifecycle'],
+			domain: $context['domain'],
+			policyOverride: $context['policyOverride']
+		);
+
+		$actions = [];
+		foreach ($availableActions as $action) {
+			$actions[] = $this->describeAction(action: $action, context: $context);
+		}
+
+		return $actions;
+
+	}//end actionsFor()
+
+	/**
+	 * One available action: its target state and whether only the chair may take it.
+	 *
+	 * @param string                                                          $action  The action
+	 * @param array{lifecycle: string, domain: string, policyOverride: mixed} $context The transition context
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function describeAction(string $action, array $context): array {
+		$to = ($this->transitionGuard->resolveTransition(action: $action)['to'] ?? '');
+
+		return [
+			'action' => $action,
+			'to' => $to,
+			'chairOnly' => $this->transitionGuard->requiresChairAuthorization(
+				domain: $context['domain'],
+				from: $context['lifecycle'],
+				to: $to,
+				policyOverride: $context['policyOverride']
+			),
+		];
+
+	}//end describeAction()
 
 	/**
 	 * The answer when a decision's transitions cannot be listed.
@@ -225,7 +282,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 *
 	 * @return array{success: bool, decision: array|null, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function transition(string $decisionId, string $action, ?string $currentUserId = null, string $comment = ''): array {
 		$transition = $this->transitionGuard->resolveTransition(action: $action);
 		if ($transition === null) {
@@ -241,13 +298,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				decisionId: $decisionId,
 				job: ['transition' => $transition, 'action' => $action, 'currentUserId' => $currentUserId, 'comment' => $comment]
 			);
-		} catch (DoesNotExistException) {
-			return [
-				'success' => false,
-				'decision' => null,
-				'message' => "Decision '$decisionId' not found.",
-			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: decision lifecycle transition failed',
 				['id' => $decisionId, 'action' => $action, 'exception' => $e->getMessage()]
@@ -276,11 +327,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	private function attemptTransition(string $decisionId, array $job): array {
 		$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
 		if ($decision === null) {
-			return [
-				'success' => false,
-				'decision' => null,
-				'message' => "Decision '$decisionId' not found.",
-			];
+			return $this->refused(message: "Decision '$decisionId' not found.");
 		}
 
 		$transition = $job['transition'];
@@ -292,36 +339,71 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		// rejection message; null means the transition may proceed.
 		$rejection = $this->resolveRejection(run: $run, decision: $decision);
 		if ($rejection !== null) {
-			return [
-				'success' => false,
-				'decision' => null,
-				'message' => $rejection,
-			];
+			return $this->refused(message: $rejection);
 		}
 
-		$patch = ['lifecycle' => $transition['to']];
-		if ($transition['to'] === 'enacted') {
-			$patch['enactedAt'] = date(DATE_ATOM);
-		}
+		return $this->commitTransition(run: $run, decision: $decision, target: $transition['to']);
+	}//end attemptTransition()
+
+	/**
+	 * Write the transition onto the decision and run its after-effects.
+	 *
+	 * @param DecisionTransitionRun $run      The permitted transition.
+	 * @param array<string, mixed>  $decision The decision as loaded.
+	 * @param string                $target   The lifecycle state entered.
+	 *
+	 * @return array{success: bool, decision: array<string, mixed>|null, message: string}
+	 */
+	private function commitTransition(DecisionTransitionRun $run, array $decision, string $target): array {
+		$decisionId = $run->decisionId;
+		$changed    = array_merge($decision, $this->transitionPatch(target: $target));
 
 		// Object-level write ACL: saveObject() throws when the session user lacks
-		// write access on this specific object (caught below, generic error).
-		$updated = $this->objectService->saveObject(
-			object: array_merge($decision, $patch),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $decisionId
-			)
-		);
+		// write access on this specific object (caught in transition(), generic error).
+		$updated = $this->effects->saveDecision(object: $changed, decisionId: $decisionId);
+		if ($updated === null) {
+			return $this->refused(message: "Decision '$decisionId' not found.");
+		}
 
-		$this->applyPostTransitionEffects(run: $run, decision: array_merge($decision, $patch));
+		$this->applyPostTransitionEffects(run: $run, decision: $changed);
 
 		return [
 			'success' => true,
 			'decision' => $updated->jsonSerialize(),
-			'message' => "Decision transitioned to '{$transition['to']}'.",
+			'message' => "Decision transitioned to '$target'.",
 		];
-	}//end attemptTransition()
+	}//end commitTransition()
+
+	/**
+	 * The answer for a transition that did not happen.
+	 *
+	 * @param string $message Why the transition was refused.
+	 *
+	 * @return array{success: bool, decision: array<string, mixed>|null, message: string}
+	 */
+	private function refused(string $message): array {
+		return [
+			'success' => false,
+			'decision' => null,
+			'message' => $message,
+		];
+	}//end refused()
+
+	/**
+	 * The fields a transition into a lifecycle state writes onto the decision.
+	 *
+	 * @param string $target The lifecycle state entered.
+	 *
+	 * @return array<string, string>
+	 */
+	private function transitionPatch(string $target): array {
+		$patch = ['lifecycle' => $target];
+		if ($target === 'enacted') {
+			$patch['enactedAt'] = date(DATE_ATOM);
+		}
+
+		return $patch;
+	}//end transitionPatch()
 
 	/**
 	 * Resolve why a requested transition must be refused, or null when it may proceed.
@@ -338,47 +420,88 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @return string|null Rejection message, or null when the transition is permitted
 	 */
 	private function resolveRejection(DecisionTransitionRun $run, array $decision): ?string {
-		$currentLifecycle = $run->currentLifecycle();
 		if ($run->startsFromAllowedState() === false) {
-			$allowed = $this->transitionGuard->getAvailableActions(currentLifecycle: $currentLifecycle);
-			return "Cannot '{$run->action}' a decision in '$currentLifecycle' state. "
-				. 'Allowed transitions from this state: ' . implode(', ', $allowed) . '.';
+			return $this->wrongStateRejection(run: $run);
 		}
 
-		$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
+		$run = $this->inContext(run: $run, decision: $decision);
 
-		// Process-configuration: a body's assigned process template drives the
-		// guard policy when present; null falls back to the hardcoded domain policy.
-		$run = $run->within(
+		return ($this->resolveDomainRejection(run: $run, decision: $decision)
+			?? $this->resolveChairRejection(run: $run)
+			?? $this->resolveStateGateRejection(decision: $decision, run: $run));
+
+	}//end resolveRejection()
+
+	/**
+	 * The refusal for an action the decision's current state does not allow.
+	 *
+	 * @param DecisionTransitionRun $run The transition.
+	 *
+	 * @return string
+	 */
+	private function wrongStateRejection(DecisionTransitionRun $run): string {
+		$currentLifecycle = $run->currentLifecycle();
+		$allowed          = $this->transitionGuard->getAvailableActions(currentLifecycle: $currentLifecycle);
+		return "Cannot '{$run->action}' a decision in '$currentLifecycle' state. "
+			. 'Allowed transitions from this state: ' . implode(', ', $allowed) . '.';
+	}//end wrongStateRejection()
+
+	/**
+	 * The run with its linked meeting, governance domain and process-template policy.
+	 *
+	 * A body's assigned process template drives the guard policy when present;
+	 * null falls back to the hardcoded domain policy.
+	 *
+	 * @param DecisionTransitionRun $run      The transition.
+	 * @param array<string, mixed>  $decision Decision object array
+	 *
+	 * @return DecisionTransitionRun
+	 */
+	private function inContext(DecisionTransitionRun $run, array $decision): DecisionTransitionRun {
+		$meeting = $this->contextResolver->resolveLinkedMeeting(objectService: $this->objectService, decision: $decision);
+		return $run->within(
 			meeting: $meeting,
 			domain: $this->contextResolver->resolveDomain(objectService: $this->objectService, decision: $decision, meeting: $meeting),
 			policyOverride: $this->resolvePolicyOverride(decision: $decision, meeting: $meeting)
 		);
+	}//end inContext()
 
-		// Domain-level transition validation (default-deny for unknown domains).
-		$isAllowed = $this->transitionGuard->isTransitionAllowed(
+	/**
+	 * Domain-level transition validation (default-deny for unknown domains).
+	 *
+	 * @param DecisionTransitionRun $run      The transition, already in its context.
+	 * @param array<string, mixed>  $decision Decision object array
+	 *
+	 * @return string|null Refusal message, or null when the domain allows it
+	 */
+	private function resolveDomainRejection(DecisionTransitionRun $run, array $decision): ?string {
+		if ($this->domainAllows(run: $run) === true) {
+			return null;
+		}
+
+		return $this->contextResolver->domainRefusal(
+			action: $run->action,
 			domain: $run->domain(),
-			fromState: $currentLifecycle,
+			decision: $decision,
+			meeting: $run->meeting()
+		);
+	}//end resolveDomainRejection()
+
+	/**
+	 * Whether the governance domain's policy allows the transition.
+	 *
+	 * @param DecisionTransitionRun $run The transition, already in its context.
+	 *
+	 * @return bool
+	 */
+	private function domainAllows(DecisionTransitionRun $run): bool {
+		return $this->transitionGuard->isTransitionAllowed(
+			domain: $run->domain(),
+			fromState: $run->currentLifecycle(),
 			toState: $run->newState(),
 			policyOverride: $run->policyOverride()
 		);
-		if ($isAllowed === false) {
-			return $this->contextResolver->domainRefusal(
-				action: $run->action,
-				domain: $run->domain(),
-				decision: $decision,
-				meeting: $meeting
-			);
-		}
-
-		$chairRejection = $this->resolveChairRejection(run: $run);
-		if ($chairRejection !== null) {
-			return $chairRejection;
-		}
-
-		return $this->resolveStateGateRejection(decision: $decision, run: $run);
-
-	}//end resolveRejection()
+	}//end domainAllows()
 
 	/**
 	 * Enforce the chair-only gate for a decision entering a lifecycle state
@@ -502,7 +625,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @param array<string, mixed> $decision Decision object array
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
 	 *
 	 * @return string|null Rejection message, or null when the decision may be enacted
 	 */
@@ -526,7 +649,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 *
 	 * @param array<string, mixed> $decision Decision object array
 	 *
-	 * @spec openspec/changes/appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
+	 * @spec openspec/changes/archive/2026-08-19-appointment-decision-type-membership/specs/decision-management/spec.md#requirement-the-enact-transition-rejects-an-unpairable-candidatesposts-mismatch
 	 *
 	 * @return string|null Rejection message, or null when the posts can be paired
 	 */
@@ -639,45 +762,13 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 */
 	public function applyPostTransitionEffects(DecisionTransitionRun $run, array $decision): void {
 		$decisionId = $run->decisionId;
-		$newState = $run->newState();
+		$newState   = $run->newState();
 
-		// Enacting generates the formal resolution record (resolution-minutes
-		// spec): the lifecycle write persisted already, so a resolution failure
-		// is logged loudly but does not roll the transition back.
 		if ($newState === 'enacted') {
-			$this->generateResolutionRecord(decision: $decision, decisionId: $decisionId);
-
-			// Appointment adoption materializes Membership records
-			// (decision-management, appointment-decision-type-membership): the
-			// enact-time pairing gate above already guarantees an unambiguous
-			// targetPosts/candidates pairing, so this never has to guess.
-			if ((string)($decision['decisionType'] ?? '') === 'appointment'
-				&& (string)($decision['outcome'] ?? '') === 'adopted'
-			) {
-				$this->appointments->materialize(decision: $decision, decisionId: $decisionId);
-			}
+			$this->applyEnactEffects(decision: $decision, decisionId: $decisionId);
 		}
 
-		// Hash-chained immutable audit entry for the transition (WBTR).
-		$audit = $this->auditLogService->append(
-			actor: ($run->currentUserId ?? 'system'),
-			action: 'decision-transition',
-			objectUids: [$decisionId],
-			payload: [
-				'transition' => $run->action,
-				'from' => $run->currentLifecycle(),
-				'to' => $newState,
-				'comment' => $run->comment,
-			]
-		);
-		if ($audit['success'] === false) {
-			// The transition itself persisted (and OR's own object audit trail
-			// recorded the change); surface the chain failure loudly.
-			$this->logger->error(
-				'Decidiq: decision transition persisted but audit chain append failed',
-				['id' => $decisionId, 'action' => $run->action, 'message' => $audit['message']]
-			);
-		}
+		$this->appendTransitionAudit(run: $run);
 
 		$this->logger->info(
 			'Decidiq: decision lifecycle transitioned',
@@ -689,126 +780,76 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		// outcome, emit DecisionConcludedEvent so the originating consumer
 		// app can perform its own downstream side effects. Internal
 		// (no-provenance) decisions emit nothing. Fail-soft — never roll back.
-		$this->emitConclusionIfDelegated(run: $run, decision: $decision);
+		$this->effects->emitConclusionIfDelegated(run: $run, decision: $decision);
 
 	}//end applyPostTransitionEffects()
 
 	/**
-	 * Emit a DecisionConcludedEvent when a delegated decision concludes.
+	 * What enacting a decision sets in motion: its resolution record and, for an adopted appointment, its memberships.
 	 *
-	 * Only fires for a decision that carries provenance (`sourceApp` set) and
-	 * whose new lifecycle state is terminal for outcome purposes
-	 * (decided/enacted/withdrawn). The outcome envelope is built by
-	 * DecisionIntegrationService::getOutcomeEnvelope() (status derived, signing
-	 * resolved — no duplication). Fail-soft: any error is logged and the
-	 * already-persisted transition is never rolled back.
+	 * The lifecycle write persisted already, so a resolution failure is logged
+	 * loudly but does not roll the transition back.
 	 *
-	 * @param DecisionTransitionRun $run      The applied transition: decision and new state
-	 * @param array<string, mixed>  $decision Decision object array (post-transition)
-	 *
-	 * @spec openspec/specs/decidesk-decision-events/spec.md
+	 * @param array<string, mixed> $decision   The decision as transitioned.
+	 * @param string               $decisionId The decision UUID.
 	 *
 	 * @return void
 	 */
-	private function emitConclusionIfDelegated(DecisionTransitionRun $run, array $decision): void {
-		$decisionId = $run->decisionId;
-		$newState = $run->newState();
-		if (in_array($newState, self::TERMINAL_OUTCOME_STATES, true) === false) {
-			return;
+	private function applyEnactEffects(array $decision, string $decisionId): void {
+		// Enacting generates the formal resolution record (resolution-minutes spec).
+		$this->effects->generateResolutionRecord(decision: $decision, decisionId: $decisionId);
+
+		// Appointment adoption materializes Membership records
+		// (decision-management, appointment-decision-type-membership): the
+		// enact-time pairing gate already guarantees an unambiguous
+		// targetPosts/candidates pairing, so this never has to guess.
+		if ((string)($decision['decisionType'] ?? '') === 'appointment'
+			&& (string)($decision['outcome'] ?? '') === 'adopted'
+		) {
+			$this->appointments->materialize(decision: $decision, decisionId: $decisionId);
 		}
-
-		$sourceApp = (string)($decision['sourceApp'] ?? '');
-		if ($sourceApp === '') {
-			// Internal decision (no consumer is waiting) — emit nothing.
-			return;
-		}
-
-		try {
-			$envelope = $this->integrationService->getOutcomeEnvelope($decisionId);
-			if ($envelope === null) {
-				return;
-			}
-
-			$event = new DecisionConcludedEvent(
-				decisionId: (string)($envelope['decisionId'] ?? ''),
-				decisionType: (string)($envelope['decisionType'] ?? ''),
-				status: (string)($envelope['status'] ?? 'pending'),
-				outcome: (string)($decision['outcome'] ?? ''),
-				signed: (bool)($envelope['signed'] ?? false),
-				signingReference: ($envelope['signingReference'] ?? null),
-				signers: (array)($envelope['signers'] ?? []),
-				decidedAt: ($envelope['decidedAt'] ?? null),
-				sourceApp: $sourceApp,
-				subjectRegister: ($envelope['subjectRegister'] ?? null),
-				subjectSchema: ($envelope['subjectSchema'] ?? null),
-				subjectId: ($envelope['subjectId'] ?? null),
-				externalReference: (string)($envelope['externalReference'] ?? ''),
-				correlationId: (string)($decision['externalReference'] ?? ''),
-			);
-
-			$this->eventDispatcher->dispatchTyped($event);
-
-			$this->logger->info(
-				'Decidiq: dispatched DecisionConcludedEvent',
-				['id' => $decisionId, 'sourceApp' => $sourceApp, 'state' => $newState]
-			);
-		} catch (\Throwable $e) {
-			// The transition has already persisted; a dispatch failure must not
-			// roll it back (matches generateResolutionRecord's fail-loud contract).
-			$this->logger->error(
-				'Decidiq: decision concluded but DecisionConcludedEvent dispatch failed',
-				['id' => $decisionId, 'exception' => $e->getMessage()]
-			);
-		}//end try
-
-	}//end emitConclusionIfDelegated()
+	}//end applyEnactEffects()
 
 	/**
-	 * Generate the formal resolution record for an enacted decision
-	 * (per the decision-management enact scenario / resolution-minutes spec).
+	 * Append the hash-chained immutable audit entry for the transition (WBTR).
 	 *
-	 * The resolution captures the enacted decision: adopted status, the
-	 * decision text as full text, legal basis, adoption and effective dates,
-	 * and the meeting link when present.
+	 * The transition itself persisted (and OR's own object audit trail recorded
+	 * the change); a chain failure is surfaced loudly, never rolled back.
 	 *
-	 * @param array<string, mixed> $decision Decision object array (post-transition)
-	 * @param string $decisionId UUID of the enacted decision
-	 *
-	 * @spec openspec/specs/decision-management/spec.md
+	 * @param DecisionTransitionRun $run The transition.
 	 *
 	 * @return void
 	 */
-	private function generateResolutionRecord(array $decision, string $decisionId): void {
-		try {
-			$meetingId = $this->contextResolver->resolveRelationId(
-				value: $this->contextResolver->readMeetingReference(decision: $decision)
-			);
-
-			$resolution = [
-				'title' => (string)($decision['title'] ?? ''),
-				'fullText' => (string)($decision['text'] ?? ''),
-				'legalBasis' => (string)($decision['legalBasis'] ?? ''),
-				'status' => 'adopted',
-				'adoptionDate' => (string)($decision['decisionDate'] ?? ''),
-				'effectiveDate' => (string)($decision['enactedAt'] ?? ''),
-				'background' => 'Generated from enacted decision ' . $decisionId . '.',
-			];
-			if ($meetingId !== null) {
-				$resolution['meeting'] = $meetingId;
-			}
-
-			$this->objectService->saveObject(
-				object: $resolution,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
-			);
-		} catch (\Throwable $e) {
+	private function appendTransitionAudit(DecisionTransitionRun $run): void {
+		$audit = $this->auditLogService->append(
+			actor: ($run->currentUserId ?? 'system'),
+			action: 'decision-transition',
+			objectUids: [$run->decisionId],
+			payload: $this->auditPayload(run: $run)
+		);
+		if ($audit['success'] === false) {
 			$this->logger->error(
-				'Decidiq: decision enacted but resolution record generation failed',
-				['id' => $decisionId, 'exception' => $e->getMessage()]
+				'Decidiq: decision transition persisted but audit chain append failed',
+				['id' => $run->decisionId, 'action' => $run->action, 'message' => $audit['message']]
 			);
-		}//end try
+		}
+	}//end appendTransitionAudit()
 
-	}//end generateResolutionRecord()
+	/**
+	 * The audit entry's payload: what was asked, from where, to where, and why.
+	 *
+	 * @param DecisionTransitionRun $run The transition.
+	 *
+	 * @return array<string, string>
+	 */
+	private function auditPayload(DecisionTransitionRun $run): array {
+		return [
+			'transition' => $run->action,
+			'from' => $run->currentLifecycle(),
+			'to' => $run->newState(),
+			'comment' => $run->comment,
+		];
+	}//end auditPayload()
 
 	/**
 	 * Resolve the process-template policy override for a decision (process-configuration).

@@ -46,6 +46,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -55,15 +56,14 @@ use Throwable;
 
 /**
  * Golden test for the MCP tools.
- *
- * @covers \OCA\Decidiq\Mcp\DecidiqToolProvider
- * @covers \OCA\Decidiq\Mcp\McpActionItemTools
- * @covers \OCA\Decidiq\Mcp\McpMeetingTools
- * @covers \OCA\Decidiq\Mcp\McpMeetingGate
- * @covers \OCA\Decidiq\Mcp\McpMeetingScopeResolver
- * @covers \OCA\Decidiq\Mcp\McpArgumentValidator
- * @covers \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\DecidiqToolProvider::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpActionItemTools::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingTools::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingGate::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingScopeResolver::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpArgumentValidator::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class McpToolsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/mcp-tools-golden.json';
@@ -120,6 +120,41 @@ class McpToolsGoldenTest extends TestCase {
 
 		self::assertSame(file_get_contents(self::GOLDEN), $json);
 	}//end testEveryToolAnswerMatchesTheRecording()
+
+	/**
+	 * mcp-tools "Every success response includes a sources array": each of
+	 * the five tools answers at least one call with success, and every
+	 * success carries a sources list whose entries name a type, uuid, url
+	 * and label.
+	 *
+	 * @return void
+	 */
+	public function testEverySuccessCarriesItsSources(): void {
+		$succeeded = [];
+		foreach (['admin', 'carla', 'mia', 'sam'] as $user) {
+			foreach ($this->calls() as $name => [$tool, $args]) {
+				try {
+					$result = $this->provider(user: $user)->invokeTool($tool, $args);
+				} catch (Throwable) {
+					continue;
+				}
+
+				if (is_array($result) === false || ($result['success'] ?? false) !== true) {
+					continue;
+				}
+
+				$succeeded[$tool] = true;
+				self::assertIsArray($result['sources'] ?? null, "{$name} for {$user} has no sources list.");
+				foreach ($result['sources'] as $source) {
+					foreach (['type', 'uuid', 'url', 'label'] as $key) {
+						self::assertNotEmpty($source[$key] ?? null, "{$name} for {$user} has a source without {$key}.");
+					}
+				}
+			}
+		}
+
+		self::assertCount(5, $succeeded, 'Not every tool answered a call with success.');
+	}//end testEverySuccessCarriesItsSources()
 
 	/**
 	 * The tool calls: name to [tool id, arguments].

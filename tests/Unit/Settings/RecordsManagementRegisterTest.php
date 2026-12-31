@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,11 +26,10 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\DossierMemberCollector;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class RecordsManagementRegisterTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';

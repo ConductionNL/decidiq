@@ -85,9 +85,6 @@
   "src/components/tabs/DecisionRouteTab.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    },
-    "jsdoc/require-param-type": {
-      "count": 4
     }
   },
   "src/components/tabs/DecisionVotingTab.vue": {
@@ -136,11 +133,6 @@
       "count": 3
     }
   },
-  "src/components/tabs/RelatedDecisionsTab.vue": {
-    "jsdoc/require-param-type": {
-      "count": 7
-    }
-  },
   "src/components/userSettings/CommunicationSection.vue": {
     "@nextcloud/l10n-non-breaking-space": {
       "count": 1
@@ -184,11 +176,6 @@
       "count": 3
     }
   },
-  "src/main.js": {
-    "no-console": {
-      "count": 1
-    }
-  },
   "src/modals/ProcessTemplateEditModal.vue": {
     "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
@@ -217,7 +204,7 @@
   },
   "src/views/LiveMeeting.vue": {
     "jsdoc/require-param-type": {
-      "count": 5
+      "count": 4
     }
   },
   "src/views/dashboard/widgets/ActiveDecisionsKpiWidget.vue": {

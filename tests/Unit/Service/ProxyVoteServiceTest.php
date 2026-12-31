@@ -328,6 +328,32 @@ class ProxyVoteServiceTest extends TestCase {
 	}//end testRevokeTransitionsAndAudits()
 
 	/**
+	 * A transition stamps who drove it and when onto the saved proxy.
+	 *
+	 * @return void
+	 */
+	public function testATransitionStampsItsActorAndTime(): void {
+		$rows = [
+			[
+				'id' => 'p-1',
+				'meeting' => 'm-1',
+				'grantor' => 'g-1',
+				'holder' => 'h-1',
+				'proxyStatus' => 'active',
+			],
+		];
+		$saved = [];
+		$svc = $this->makeService($rows, $saved);
+
+		$svc->suspend('p-1', 'alice');
+
+		$this->assertSame('alice', end($saved)['lastTransitionBy']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', end($saved)['lastTransitionAt']);
+		$this->assertSame('g-1', end($saved)['grantor']);
+
+	}//end testATransitionStampsItsActorAndTime()
+
+	/**
 	 * transition rejects unknown statuses.
 	 *
 	 * @return void

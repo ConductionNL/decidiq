@@ -23,14 +23,14 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\FilinqSigningRequest;
 use OCA\Decidiq\Service\MeetingFolderService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A subject without a PDF is refused before anything is sent.
- *
- * @covers \OCA\Decidiq\Service\FilinqSigningRequest
  */
+#[CoversClass(\OCA\Decidiq\Service\FilinqSigningRequest::class)]
 class FilinqSigningRequestCoverageTest extends TestCase {
 
 	/**

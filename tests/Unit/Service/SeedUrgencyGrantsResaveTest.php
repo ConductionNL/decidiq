@@ -23,14 +23,14 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\SeedUrgencyGrants;
 use OCA\Decidiq\Service\UrgencyWriteGrant;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A decision that cannot be saved again is logged; the import result stands and the grant is revoked.
- *
- * @covers \OCA\Decidiq\Service\SeedUrgencyGrants
  */
+#[CoversClass(\OCA\Decidiq\Service\SeedUrgencyGrants::class)]
 class SeedUrgencyGrantsResaveTest extends TestCase {
 
 	/**

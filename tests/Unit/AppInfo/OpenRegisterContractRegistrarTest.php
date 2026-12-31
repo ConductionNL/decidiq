@@ -29,11 +29,10 @@ use OCA\Decidiq\Service\OpenRegisterApprovalFlowGateway;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\AppInfo\Registrar\OpenRegisterContractRegistrar
- */
+#[CoversClass(\OCA\Decidiq\AppInfo\Registrar\OpenRegisterContractRegistrar::class)]
 class OpenRegisterContractRegistrarTest extends TestCase {
 
 	/**

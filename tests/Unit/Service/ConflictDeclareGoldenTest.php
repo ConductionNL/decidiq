@@ -47,6 +47,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -55,13 +57,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Golden test for declaring a conflict of interest.
- *
- * @covers \OCA\Decidiq\Service\ConflictOfInterestService
- * @covers \OCA\Decidiq\Controller\ConflictOfInterestController
- * @uses   \OCA\Decidiq\Service\ConflictDeclaration
- * @uses \OCA\Decidiq\Controller\ForbiddenResult
- * @uses \OCA\Decidiq\Controller\GuardCaller
  */
+#[CoversClass(\OCA\Decidiq\Service\ConflictOfInterestService::class)]
+#[CoversClass(\OCA\Decidiq\Controller\ConflictOfInterestController::class)]
+#[UsesClass(\OCA\Decidiq\Service\ConflictDeclaration::class)]
+#[UsesClass(\OCA\Decidiq\Controller\ForbiddenResult::class)]
+#[UsesClass(\OCA\Decidiq\Controller\GuardCaller::class)]
 class ConflictDeclareGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/conflict-declare-golden.json';

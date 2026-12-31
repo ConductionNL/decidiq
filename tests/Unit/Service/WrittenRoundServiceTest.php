@@ -23,13 +23,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\WrittenRoundAnswerer;
 use OCA\Decidiq\Service\WrittenRoundOpener;
 use OCA\Decidiq\Service\WrittenRoundService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Opening goes to the opener; reading and answering to the answerer.
- *
- * @covers \OCA\Decidiq\Service\WrittenRoundService
  */
+#[CoversClass(\OCA\Decidiq\Service\WrittenRoundService::class)]
 class WrittenRoundServiceTest extends TestCase {
 
 	/**
@@ -38,9 +38,9 @@ class WrittenRoundServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachCallIsDelegated(): void {
-		$opener = $this->createMock(originalClassName: WrittenRoundOpener::class);
+		$opener = $this->createMock(type: WrittenRoundOpener::class);
 		$opener->expects($this->once())->method('open')->with(['motionId' => 'm-1'], 'jan')->willReturn(['id' => 'round-1']);
-		$answerer = $this->createMock(originalClassName: WrittenRoundAnswerer::class);
+		$answerer = $this->createMock(type: WrittenRoundAnswerer::class);
 		$answerer->expects($this->once())->method('writtenRound')->with('round-1')->willReturn(['status' => 'open']);
 		$answerer->expects($this->once())->method('answer')->with('round-1', 'jan', 'agree')->willReturn(['value' => 'agree']);
 

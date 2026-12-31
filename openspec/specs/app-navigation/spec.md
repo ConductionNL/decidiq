@@ -153,18 +153,21 @@ mapping exists, and pass the result to `t('decidiq', …)`. The navigation
 structure SHALL NOT branch per mode — only the displayed label SHALL change.
 
 #### Scenario: Bodies item relabels by mode
+
 - GIVEN `organisatie_modus` is `gov`
 - WHEN the navigation renders the Bodies item
-- THEN its label resolves to "Fracties & Organen"
+- THEN its label stays "Bodies" (one concept, one label: REQ-CTM-010)
 - AND WHEN `organisatie_modus` is `corp` THEN the same item's label resolves to "Board"
 - AND WHEN `organisatie_modus` is `ops` THEN the same item's label resolves to "Teams"
 
 #### Scenario: Unmapped label falls back to canonical
+
 - GIVEN a menu item whose canonical label has no entry in the active mode's map
 - WHEN the navigation renders that item
 - THEN the canonical label is passed to `t('decidiq', …)` unchanged
 
 #### Scenario: Default mode keeps governance labels
+
 - GIVEN no `organisatie_modus` is configured
 - WHEN the navigation renders
 - THEN the default mode `gov` applies and existing Dutch governance labels are shown
@@ -187,6 +190,7 @@ top-level menu item SHALL be removed or reordered by this change.
 - AND the Dashboard, Meetings, Decisions, Action items, and Bodies items remain present
 
 #### Scenario: The Motions menu entry is removed from the manifest, not merely hidden
+@e2e exclude A reading of src/manifest.json, not a screen; proven by tests/vitest/motionsNavRetirement.spec.js (has no Motions entry in the manifest menu, at any depth: no menu entry, children included, has id or route Motions) (vitest)
 
 - GIVEN `src/manifest.json`
 - WHEN the `menu` array is inspected after this change
@@ -244,12 +248,14 @@ ADR-005).
 - THEN the app shows Decisions filtered to `decisionType = motion`; the retained Motions page (`/motions`) shows the same list by address
 
 #### Scenario: The filtered view reuses the existing page, not a new one
+@e2e exclude A reading of src/manifest.json; proven by tests/vitest/motionsNavRetirement.spec.js (links the Decisions filter to the one existing Motions page: exactly one page at /motions, and the Decisions decisionType=motion quick filter targets page and route Motions) (vitest)
 
 - GIVEN `src/manifest.json` after this change
 - WHEN the pages and menu are inspected
 - THEN no new Motions page is added — the Decisions filtered view links to the existing `Motions` page (`/motions`)
 
 #### Scenario: No schema change accompanies the nav change
+@e2e exclude A reading of the register files; proven by tests/vitest/motionsNavRetirement.spec.js (keeps Motions a Decision: no Motion schema beside Decision, and the Motions page filters the stored decisionType motion) (vitest)
 
 - GIVEN the change is applied
 - WHEN the `decision` schema and its `decisionType` enum are inspected
@@ -393,23 +399,29 @@ and SHALL fail when the number of primary top-level entries (entries with no
 `section`, i.e. neither `"footer"` nor `"settings"`) exceeds 6.
 
 #### Scenario: A merged menu at or under the ceiling passes
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-1: evaluateCeiling on six primary entries has no failures and returns the primary count) (vitest)
 
 - GIVEN the effective merged menu has 6 or fewer primary top-level entries
 - WHEN the nav-ceiling check runs
 - THEN it reports pass and prints the primary, footer, and settings entry counts
 
+
 #### Scenario: A merged menu over the ceiling fails
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-2: seven primary entries give one failure naming 'ceiling: 6', the count 7 and the offending id) (vitest)
 
 - GIVEN the effective merged menu has 7 or more primary top-level entries
 - WHEN the nav-ceiling check runs
 - THEN it exits non-zero
 - AND the failure output names the ceiling (6), the actual primary count, and the offending entry ids
 
+
 #### Scenario: Footer and settings entries do not count against the ceiling
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-3: footer and settings entries are returned separately and the primary count stays 6) (vitest)
 
 - GIVEN the merged menu includes entries carrying `section: "footer"` or `section: "settings"`
 - WHEN the nav-ceiling check computes the primary count
 - THEN those entries are excluded from the primary count and reported separately
+
 
 ### Requirement: REQ-NAV-008 Every fragment top-level menu entry must be explicitly placed
 
@@ -425,29 +437,37 @@ of whether the ceiling in REQ-NAV-007 is currently exceeded — an unplaced
 entry is a defect even while the count happens to stay at or under 6.
 
 #### Scenario: An unplaced fragment entry fails even under the ceiling
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-4: evaluateFragmentPlacement fails one unplaced entry, naming the entry id and the fragment file, with no ceiling involved) (vitest)
 
 - GIVEN a fragment declares a new top-level menu entry with an id that appears in none of `relocations`, `removals`, or `settingsSection`, and is not self-scoped to `section: "footer"`/`"settings"`
 - AND the resulting primary count is still 6 or fewer
 - WHEN the nav-ceiling check runs
 - THEN it exits non-zero and names the fragment file and the unplaced entry id
 
+
 #### Scenario: A relocated fragment entry is placed
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-5: a relocation for the entry clears the failure) (vitest)
 
 - GIVEN a fragment declares a top-level menu entry whose id is a key in `menu-layout.json#relocations`
 - WHEN the nav-ceiling check runs
 - THEN that entry is treated as placed and does not trigger an unplaced-entry failure
 
+
 #### Scenario: A removed fragment entry is placed
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-6: a removal for the entry clears the failure) (vitest)
 
 - GIVEN a fragment declares a top-level menu entry whose id is listed in `menu-layout.json#removals`
 - WHEN the nav-ceiling check runs
 - THEN that entry is treated as placed and does not trigger an unplaced-entry failure
 
+
 #### Scenario: A settings-lifted fragment entry is placed
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-7a: a settingsSection id clears the failure; TC-7b: a self-declared section settings clears it with an empty layout) (vitest)
 
 - GIVEN a fragment declares a top-level menu entry whose id is listed in `menu-layout.json#settingsSection`, OR the entry itself declares `section: "settings"`
 - WHEN the nav-ceiling check runs
 - THEN that entry is treated as placed and does not trigger an unplaced-entry failure
+
 
 ### Requirement: REQ-NAV-013 The nav-ceiling check carries a positive control
 
@@ -458,29 +478,36 @@ entry. A check whose test suite only ever exercises passing fixtures is
 unproven — a check that never ran would look identical.
 
 #### Scenario: The positive-control fixture fails the check
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-4 POSITIVE CONTROL: base fixture, one fragment with one unplaced entry and an empty layout report one failure naming NewThing) (vitest)
 
 - GIVEN the positive-control fixture (a base menu, one fragment with one unplaced top-level entry, and an empty `menu-layout.json`)
 - WHEN the check's evaluation function runs against that fixture
 - THEN it reports at least one failure naming the fixture's unplaced entry id
 
+
 #### Scenario: Placing the same entry clears the positive-control failure
+@e2e exclude A CI check, not a screen; proven by tests/vitest/navCeilingGate.spec.js (TC-5, TC-6, TC-7a: the same NewThing entry placed by relocation, removal or settingsSection reports no failure) (vitest)
 
 - GIVEN the positive-control fixture from the previous scenario
 - WHEN the fixture's unplaced entry id is added to `relocations`, `removals`, or `settingsSection`
 - AND the check's evaluation function runs again
 - THEN it reports no failure for that entry
 
+
 ### Requirement: REQ-SSP-001 Two structures are built from one manifest
 
 decidiq MUST build a simple structure and a full structure from the same manifest and the same fragments. The full structure MUST be exactly what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`. Neither structure may add or remove a page or a route.
 
 #### Scenario: The full structure is unchanged
+@e2e exclude A build of the manifest, not a screen; proven by tests/vitest/structureProfile.spec.js (is exactly what buildManifest made before profiles existed) (vitest)
+
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
 - **THEN** it MUST equal what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`
 - **AND** the menu MUST count 44 entries: 24 in the main list, 4 in the footer and 16 in settings
 
 #### Scenario: Every page keeps its route
+@e2e exclude A build of the manifest, not a screen; proven by tests/vitest/structureProfile.spec.js (builds the same pages as the full profile, so every route stays: simple and full give the same page ids in order, exactly the declared pages) (vitest)
 - **GIVEN** either structure
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same pages, with the same ids, in the same order
@@ -490,12 +517,15 @@ decidiq MUST build a simple structure and a full structure from the same manifes
 In the simple structure the main menu MUST be flat and MUST show, in this order: a first group without a caption with Dashboard and My actions (board DcDashboard draws that group with an empty title); the caption Decision making with Proposals, Meetings, Decisions and Commitments; the caption Your organisation with Bodies and members and Registers. Settings and the footer MUST hold what they hold in the full structure.
 
 #### Scenario: Somebody opens decidiq on a new instance
+
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** somebody opens decidiq
 - **THEN** the main menu MUST show the two captions and the eight entries, in that order
 - **AND** no entry the full structure nests under a parent MUST be in the main menu
 
 #### Scenario: The menu reads in Dutch as the design writes it
+@e2e exclude The labels are asserted on the built manifest; proven by tests/vitest/structureProfile.spec.js (reads in Dutch as the design writes it) (vitest)
+
 - **GIVEN** the simple structure and a Dutch reader
 - **WHEN** the menu is drawn
 - **THEN** it MUST read Start, Dashboard, Mijn acties, Besluitvorming, Voorstellen, Vergaderingen, Besluiten, Toezeggingen, Organisatie, Organen en leden, Registers
@@ -512,18 +542,21 @@ In the simple structure the main menu MUST be flat and MUST show, in this order:
 Every entry the full menu offers MUST, in the simple structure, be in the menu, in settings or in the footer, or be linked from a page the simple menu opens.
 
 #### Scenario: A list that left the menu is one link away
+
 - **GIVEN** the simple structure
 - **WHEN** somebody opens Proposals
 - **THEN** the page MUST offer links to Consultations, Works-council consultations, Public consultations and Urgent decisions
 - **AND** each of those pages MUST still open by its own address
 
 #### Scenario: Meetings and bodies link to what was nested under them
+
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** Meetings MUST link to Long-term agenda and P&C cycles
 - **AND** Bodies and members MUST link to Position holders
 
 #### Scenario: The links exist in the simple structure only
+
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** Motions, Meetings and Governance bodies MUST have no header links
@@ -533,17 +566,20 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 decidiq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
+
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
 - **AND** the next time somebody opens decidiq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
+
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens decidiq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
+
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
@@ -564,6 +600,7 @@ A structure profile MAY overlay a page by id: replace config keys, patch list it
 The Registers entry of the simple menu MUST open a page that shows one tile per register: governing documents, delegations and mandates, the confidentiality register, gifts, other positions, proxy authorizations, onboarding, offboarding, audit statements, goals and the archive. Each tile MUST show how many records that register holds and MUST open its list.
 
 #### Scenario: Registers opens a page with a tile for each register
+
 - **GIVEN** the simple structure
 - **WHEN** somebody chooses Registers
 - **THEN** the page at `/registers` MUST open
@@ -579,17 +616,20 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and a primary button that opens the proposals list. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a municipality. A value the instance does not answer MUST stay empty. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
+
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 - **AND** `nav.primaryAction` MUST open the Proposals page
 
 #### Scenario: The instance has no theming answer
+
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
+
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem

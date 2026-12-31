@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,11 +26,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class BoardCompositionRegisterTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';

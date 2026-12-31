@@ -27,16 +27,17 @@ use OCA\Decidiq\Kernel\Contracts\DashboardWidgetServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The widget's ordering, icon url, empty-content message and next-meeting
  * item follow exactly from the summary and the url generator.
  *
- * @covers \OCA\Decidiq\Dashboard\DecidiqDashboardWidget
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Dashboard\DecidiqDashboardWidget::class)]
 class DecidiqDashboardWidgetSummaryTest extends TestCase {
 
 	/**

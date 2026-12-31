@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The fold from `regeling` onto `governing-document`.
  *
- * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md
+ * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md
  */
 class MigrateRegulationsToGoverningDocumentsTest extends TestCase {
 
@@ -48,10 +48,10 @@ class MigrateRegulationsToGoverningDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container       = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger          = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output          = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container       = $this->createMock(type: ContainerInterface::class);
+		$this->logger          = $this->createMock(type: LoggerInterface::class);
+		$this->output          = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateRegulationsToGoverningDocuments(
 			$this->settingsService,
@@ -66,7 +66,7 @@ class MigrateRegulationsToGoverningDocumentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	public function testARegulationBecomesAGoverningDocument(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -123,7 +123,7 @@ class MigrateRegulationsToGoverningDocumentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	public function testAVersionPointsAtItsCopiedDocument(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -163,7 +163,7 @@ class MigrateRegulationsToGoverningDocumentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	public function testASeededVersionFindsItsParentBySlug(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -192,7 +192,7 @@ class MigrateRegulationsToGoverningDocumentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	public function testAnOrphanVersionIsNotWritten(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -214,7 +214,7 @@ class MigrateRegulationsToGoverningDocumentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-fold-regulations-into-governing-documents/specs/fold-regulations-into-governing-documents/spec.md#requirement-existing-regulations-are-carried-across
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

@@ -226,6 +226,7 @@ import {
 	tasksFromSteps,
 	withMakerNames,
 } from '../../utils/routeFromFlowRun.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -341,9 +342,7 @@ function effectOn(candidates, selfId) {
 export default {
 	name: 'DecisionRouteTab',
 	components: { CnNoteCard, CnStatusBadge, NcButton },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -416,19 +415,9 @@ export default {
 		},
 	},
 
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/decision-route/spec.md */
-			handler() {
-				this.refresh()
-			},
-		},
-	},
-
 	methods: {
 		/**
-		 * @param stage
+		 * @param {string} stage
 		 * @spec openspec/specs/decision-route/spec.md
 		 */
 		isCurrent(stage) {
@@ -440,6 +429,7 @@ export default {
 		},
 
 		/**
+		 * @param {string} state
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		stateLabel(state) {
@@ -456,6 +446,7 @@ export default {
 		},
 
 		/**
+		 * @param {string} type
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		stageTypeLabel(type) {
@@ -469,6 +460,7 @@ export default {
 		},
 
 		/**
+		 * @param {string} method
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		methodLabel(method) {
@@ -483,6 +475,7 @@ export default {
 		},
 
 		/**
+		 * @param {string} status
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		statusLabel(status) {
@@ -496,6 +489,7 @@ export default {
 		},
 
 		/**
+		 * @param {string} outcome
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		outcomeLabel(outcome) {
@@ -513,7 +507,7 @@ export default {
 		},
 
 		/**
-		 * @param stage
+		 * @param {string} stage
 		 * @spec openspec/specs/decision-route/spec.md
 		 */
 		makerName(stage) {
@@ -526,7 +520,7 @@ export default {
 		},
 
 		/**
-		 * @param value
+		 * @param {*} value
 		 * @spec openspec/specs/decision-route/spec.md
 		 */
 		formatDate(value) {
@@ -655,7 +649,7 @@ export default {
 		},
 
 		/**
-		 * @param decision
+		 * @param {object} decision
 		 * @spec openspec/specs/decision-route/spec.md
 		 */
 		openDecision(decision) {

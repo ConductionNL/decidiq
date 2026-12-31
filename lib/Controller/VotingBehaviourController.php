@@ -26,25 +26,30 @@ namespace OCA\Decidiq\Controller;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * Thin controller for voting behaviour API endpoint.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class VotingBehaviourController extends Controller {
+	use TranslatesText;
+	use HttpStatuses;
 
 	/**
 	 * The canonical slug of the register participants live in.
@@ -57,6 +62,20 @@ class VotingBehaviourController extends Controller {
 	 * @var string
 	 */
 	private const PARTICIPANT_REGISTER = 'decidiq';
+
+	/**
+	 * The body scope that holds its chair, vice-chair and secretary.
+	 *
+	 * @var string
+	 */
+	private const PRESIDING_SCOPE = 'signatory';
+
+	/**
+	 * Prefix of the per-body scope groups, as GovernanceScopeGuard::scopeGroupId() builds them.
+	 *
+	 * @var string
+	 */
+	private const SCOPE_GROUP_PREFIX = 'decidesk:body:';
 
 	/**
 	 * Constructor for VotingBehaviourController.
@@ -83,35 +102,24 @@ class VotingBehaviourController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterSlugResolverInterface $slugResolver,
-		private readonly ?IL10N $l10n=null,
+		protected readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Get voting behaviour statistics for a participant.
 	 *
 	 * Requires authentication. Current user may only access own stats unless they
-	 * hold chair, secretary, or admin role.
+	 * are an admin or a chair or secretary of the governance body asked for.
 	 *
 	 * @param string $participantId The participant UUID
 	 * @param string $governanceBodyId The governance body UUID (required in query params)
 	 *
 	 * @return JSONResponse The statistics array or error
 	 *
-	 * @throws \Throwable When OpenRegister fails for a reason other than an
+	 * @throws Throwable When OpenRegister fails for a reason other than an
 	 *                    unknown id (those are translated to 404/400 below)
 	 *
 	 * @NoAdminRequired
@@ -122,7 +130,7 @@ class VotingBehaviourController extends Controller {
 	public function getStats(string $participantId, string $governanceBodyId = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$refusal = $this->accessRefusal(participantId: $participantId, uid: $user->getUID());
@@ -131,7 +139,7 @@ class VotingBehaviourController extends Controller {
 		}
 
 		if ($governanceBodyId === '') {
-			return new JSONResponse(['message' => 'governanceBodyId required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'governanceBodyId required'], self::STATUS_BAD_REQUEST);
 		}
 
 		return $this->statsResponse(participantId: $participantId, governanceBodyId: $governanceBodyId);
@@ -168,27 +176,62 @@ class VotingBehaviourController extends Controller {
 		// Reorder before deleting the second condition.
 		$slug = $registerSlug->slug;
 		if ($registerSlug->isResolved() === false || $slug === null) {
-			return new JSONResponse(
-				[
-					'message' => 'The participant register is not available on this instance. '
-						. 'Run decidiq\'s register-slug repair step.',
-				],
-				Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->registerUnavailable();
 		}
 
 		$canViewOther = $this->ownsParticipant(
 			participantId: $participantId,
 			uid: $uid,
 			registerSlug: $slug
-		) || $this->groupManager->isAdmin($uid);
+		) || $this->isAdminOrPresiding(uid: $uid);
 
 		if ($canViewOther === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], self::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end accessRefusal()
+
+	/**
+	 * Whether the caller is an admin, or the chair or secretary of the governance body in the request.
+	 *
+	 * The signatory scope holds the chair, vice-chair and secretary of the body.
+	 * A request that names no body never matches, so a caller who is not the
+	 * participant is refused until they name the body they preside over.
+	 *
+	 * @param string $uid The caller.
+	 *
+	 * @return bool
+	 */
+	private function isAdminOrPresiding(string $uid): bool {
+		if ($this->groupManager->isAdmin($uid) === true) {
+			return true;
+		}
+
+		$bodyId = (string) $this->request->getParam('governanceBodyId', '');
+		if ($bodyId === '') {
+			return false;
+		}
+
+		return $this->groupManager->isInGroup($uid, self::SCOPE_GROUP_PREFIX . $bodyId . ':' . self::PRESIDING_SCOPE) === true;
+	}//end isAdminOrPresiding()
+
+	/**
+	 * The refusal for a participant register that is not on this instance.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 */
+	private function registerUnavailable(): JSONResponse {
+		return new JSONResponse(
+			[
+				'message' => 'The participant register is not available on this instance. '
+					. 'Run decidiq\'s register-slug repair step.',
+			],
+			self::STATUS_SERVICE_UNAVAILABLE
+		);
+	}//end registerUnavailable()
 
 	/**
 	 * The participant's statistics in the body, or the 404/400 the service's errors map to.
@@ -213,10 +256,10 @@ class VotingBehaviourController extends Controller {
 		} catch (DoesNotExistException) {
 			return new JSONResponse(
 				['message' => $this->translate(text: 'Governance body or participant not found.')],
-				Http::STATUS_NOT_FOUND
+				self::STATUS_NOT_FOUND
 			);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse($stats);

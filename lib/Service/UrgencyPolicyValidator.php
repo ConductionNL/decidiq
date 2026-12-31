@@ -81,19 +81,41 @@ final class UrgencyPolicyValidator {
 
 		$errors = [];
 		foreach ($roles as $role) {
-			if (is_string($role) === false || in_array($role, self::ROLE_TOKENS, true) === false) {
-				$named = gettype($role);
-				if (is_scalar($role) === true) {
-					$named = (string)$role;
-				}
-
-				$errors[] = 'urgencyPolicy.allowedTriggerRoles names "' . $named . '", which is not a recognised role ('
-					. implode(', ', self::ROLE_TOKENS) . ').';
+			if ($this->isRecognisedRole(role: $role) === false) {
+				$errors[] = $this->unknownRoleError(role: $role);
 			}
 		}
 
 		return $errors;
 	}//end roleErrors()
+
+	/**
+	 * Whether a role value is one of the recognised role tokens.
+	 *
+	 * @param mixed $role One entry of `allowedTriggerRoles`.
+	 *
+	 * @return bool True when recognised.
+	 */
+	private function isRecognisedRole(mixed $role): bool {
+		return is_string($role) === true && in_array($role, self::ROLE_TOKENS, true) === true;
+	}//end isRecognisedRole()
+
+	/**
+	 * The error naming an unrecognised role.
+	 *
+	 * @param mixed $role One entry of `allowedTriggerRoles`.
+	 *
+	 * @return string The error message.
+	 */
+	private function unknownRoleError(mixed $role): string {
+		$named = gettype($role);
+		if (is_scalar($role) === true) {
+			$named = (string)$role;
+		}
+
+		return 'urgencyPolicy.allowedTriggerRoles names "' . $named . '", which is not a recognised role ('
+			. implode(', ', self::ROLE_TOKENS) . ').';
+	}//end unknownRoleError()
 
 	/**
 	 * An absent floor, or a whole number of hours of at least 0.
@@ -129,7 +151,7 @@ final class UrgencyPolicyValidator {
 			$max = ($bounds['max'] ?? null);
 		}
 
-		if (is_int($min) === false || is_int($max) === false || $min < 0 || $max < 0) {
+		if (self::areWholeHours(min: $min, max: $max) === false) {
 			return ['urgencyPolicy.responseDeadlineHours must be {min, max} in whole hours, 0 or more.'];
 		}
 
@@ -139,6 +161,21 @@ final class UrgencyPolicyValidator {
 
 		return [];
 	}//end boundErrors()
+
+	/**
+	 * Whether both bounds are whole hours, 0 or more.
+	 *
+	 * @param mixed $min The lower bound.
+	 * @param mixed $max The upper bound.
+	 *
+	 * @return bool True when both are.
+	 *
+	 * @psalm-assert-if-true int $min
+	 * @psalm-assert-if-true int $max
+	 */
+	private static function areWholeHours(mixed $min, mixed $max): bool {
+		return is_int($min) === true && is_int($max) === true && $min >= 0 && $max >= 0;
+	}//end areWholeHours()
 
 	/**
 	 * A ratifying body that resolves whenever ratification is required, which it is by default.
@@ -158,7 +195,18 @@ final class UrgencyPolicyValidator {
 			return [];
 		}
 
-		$body = ($policy['ratifyingBody'] ?? null);
+		return $this->ratifyingBodyErrors(body: ($policy['ratifyingBody'] ?? null), bodyExists: $bodyExists);
+	}//end ratificationErrors()
+
+	/**
+	 * The errors for the ratifying body of a policy that requires ratification.
+	 *
+	 * @param mixed    $body       The `ratifyingBody` value.
+	 * @param callable $bodyExists Answers whether a body reference resolves.
+	 *
+	 * @return string[]
+	 */
+	private function ratifyingBodyErrors(mixed $body, callable $bodyExists): array {
 		if (is_string($body) === false || trim($body) === '') {
 			return ['urgencyPolicy.ratifyingBody is required when ratificationRequired is true.'];
 		}
@@ -168,5 +216,5 @@ final class UrgencyPolicyValidator {
 		}
 
 		return [];
-	}//end ratificationErrors()
+	}//end ratifyingBodyErrors()
 }//end class

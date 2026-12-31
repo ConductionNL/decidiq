@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec exclude golden test of the notice deadline mirror, which has its own spec-tagged unit tests
  */
+
 import { createHash } from 'crypto'
 import { describe, expect, it } from 'vitest'
 import { getNoticeDeadlineInfo } from '../../src/services/noticeRules.js'

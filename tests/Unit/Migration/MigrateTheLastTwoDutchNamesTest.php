@@ -55,10 +55,10 @@ class MigrateTheLastTwoDutchNamesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container       = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger          = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output          = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container       = $this->createMock(type: ContainerInterface::class);
+		$this->logger          = $this->createMock(type: LoggerInterface::class);
+		$this->output          = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateTheLastTwoDutchNames(
 			$this->settingsService,
@@ -159,6 +159,33 @@ class MigrateTheLastTwoDutchNamesTest extends TestCase {
 		self::assertSame(expected: $byFrom[$parentId]['id'], actual: $byFrom['child-1']['parentAllocation']);
 
 	}//end testASubDelegationPointsAtItsCopiedParent()
+
+	/**
+	 * A row that names itself as parent, and a two-row cycle, are still copied.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/the-last-two-dutch-names/spec.md#requirement-existing-records-are-carried-across
+	 */
+	public function testASelfParentedRowAndACycleAreStillCopied(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+
+		$service = $this->makeObjectService(
+			delegations: [
+				self::delegation(id: 'loner', extra: ['parentAllocation' => 'loner']),
+				self::delegation(id: 'cycle-a', extra: ['parentAllocation' => 'cycle-b']),
+				self::delegation(id: 'cycle-b', extra: ['parentAllocation' => 'cycle-a']),
+			],
+		);
+		$this->container->method('get')->willReturn($service);
+
+		$this->migration->run(output: $this->output);
+
+		$copied = array_column($service->savedFor('authority-delegation'), 'migratedFromObject');
+		sort($copied);
+		self::assertSame(expected: ['cycle-a', 'cycle-b', 'loner'], actual: $copied);
+
+	}//end testASelfParentedRowAndACycleAreStillCopied()
 
 	/**
 	 * A forward-agenda item keeps its values, including a retired enum value.

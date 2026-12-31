@@ -31,13 +31,17 @@ use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Repair step that initializes Decidiq configuration via SettingsService.
  *
  * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
  * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.1
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class InitializeSettings implements IRepairStep {
 	/**
@@ -65,7 +69,7 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Initialize Decidiq register and schemas via ConfigurationService';
 	}//end getName()
@@ -81,7 +85,7 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info('Initializing Decidiq configuration...');
 
@@ -141,7 +145,7 @@ class InitializeSettings implements IRepairStep {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, 'voter_token_secret', '') !== '') {
 			try {
 				$this->appConfig->updateSensitive(AppIdentity::APP_ID, 'voter_token_secret', true);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				// Never fatal — leaving it as-is is the pre-existing state, not a regression.
 				$output->warning('Could not flag voter_token_secret as sensitive: ' . $e->getMessage());
 			}
@@ -173,7 +177,7 @@ class InitializeSettings implements IRepairStep {
 			$output->warning(
 				'Decidiq configuration import issue: ' . $message
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$output->warning('Could not auto-configure Decidiq: ' . $e->getMessage());
 			$this->logger->error(
 				'Decidiq initialization failed',

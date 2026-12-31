@@ -26,8 +26,11 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use LogicException;
+use OCA\Decidiq\Exception\AccessDeniedException;
+use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Service\VotingErrorResponder;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +38,8 @@ use RuntimeException;
 
 /**
  * Each voting endpoint's exception-to-status mapping.
- *
- * @covers \OCA\Decidiq\Service\VotingErrorResponder
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
 class VotingErrorResponderTest extends TestCase {
 
 	/**
@@ -165,4 +167,29 @@ class VotingErrorResponderTest extends TestCase {
 		self::assertSame(500, $response->getStatus());
 		self::assertSame(['message' => 'Could not tally the round'], $response->getData());
 	}//end testInternalErrorLogsAndReturnsAnOpaque500()
+	/**
+	 * A written round's refusals map to 403, 404 and 400 with their own message.
+	 *
+	 * @return void
+	 */
+	public function testForbiddenMissingOrRefusedMapsEachRefusal(): void {
+		$ok = new JSONResponse(['ok' => true], 201);
+		self::assertSame($ok, $this->responder->forbiddenMissingOrRefused(fn () => $ok));
+
+		$cases = [
+			[new AccessDeniedException('Not a member'), 403],
+			[new NotFoundException('No such round'), 404],
+			[new InvalidArgumentException('Bad answer'), 400],
+			[new RuntimeException('Round closed'), 400],
+		];
+		foreach ($cases as [$exception, $status]) {
+			$response = $this->responder->forbiddenMissingOrRefused(
+				static function () use ($exception): JSONResponse {
+					throw $exception;
+				}
+			);
+			self::assertSame($status, $response->getStatus());
+			self::assertSame(['message' => $exception->getMessage()], $response->getData());
+		}
+	}//end testForbiddenMissingOrRefusedMapsEachRefusal()
 }//end class

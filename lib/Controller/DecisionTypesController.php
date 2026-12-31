@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCA\Decidiq\Settings\AdminSettings;
@@ -52,6 +53,8 @@ use OCP\IUserSession;
  * surface.
  *
  * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class DecisionTypesController extends Controller {
 	/**
@@ -113,7 +116,7 @@ class DecisionTypesController extends Controller {
 
 		try {
 			$stored = $this->registry->setTypes(types: $types);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 

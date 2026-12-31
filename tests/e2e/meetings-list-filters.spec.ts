@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -214,6 +214,7 @@ test("choosing a body keeps only that body's meetings", async ({ page }) => {
 })
 
 // @e2e meeting-list-view::req-mlv-006-s1-paginated-results
+// @e2e meeting-crud::meeting-list-is-paginated
 test('45 meetings come in pages of 20, 20 and 5', async ({ page }) => {
 	const pageTag = `${tag} P`
 	for (let i = 1; i <= 45; i++) {
@@ -263,4 +264,59 @@ test('the add button opens the new meeting form', async ({ page }) => {
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	await expect(dialog.getByLabel('Title', { exact: true })).toHaveValue('')
 	await expect(dialog.getByLabel('Start date', { exact: true })).toBeVisible()
+})
+
+// @e2e meeting-list-view::req-mlv-004-s1-multi-status-filter
+test('choosing draft and scheduled keeps only those meetings, not the closed one', async ({
+	page,
+}) => {
+	await openMeetings(page)
+	await expect(rows(page)).toHaveCount(5, { timeout: 60_000 })
+	await openFilters(page)
+
+	// Seeded: draft (Raad mei, Waterschap april), scheduled (Raad april,
+	// Waterschap juni), closed (Raad juni).
+	const status = page.getByTestId('cn-index-sidebar-checklist-lifecycle')
+	for (const value of ['draft', 'scheduled']) {
+		await status
+			.getByTestId('cn-index-sidebar-checklist-row')
+			.filter({ hasText: new RegExp(`^\\s*${value}\\b`, 'i') })
+			.getByRole('checkbox')
+			.check({ force: true })
+	}
+
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Waterschap juni', 'Raad mei', 'Waterschap april', 'Raad april'])
+})
+
+// @e2e meeting-list-view::req-mlv-005-s1-title-search
+test('typing part of a title keeps only the meetings whose title has it', async ({
+	page,
+}) => {
+	await openMeetings(page, `${tag} Waterschap`)
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Waterschap juni', 'Waterschap april'])
+
+	// A different word narrows to the other three, so the search is what
+	// decides the rows, not the seed.
+	await page.getByPlaceholder('Search in this list').fill(`${tag} Raad`)
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Raad juni', 'Raad mei', 'Raad april'])
+})
+
+// @e2e meeting-list-view::req-mlv-008-s1-navigate-to-meeting-detail
+test('clicking a meeting row opens that meeting', async ({ page }) => {
+	await openMeetings(page, `${tag} Raad mei`)
+	await expect(rows(page)).toHaveCount(1, { timeout: 60_000 })
+	await rows(page).first().click()
+
+	await expect(page).toHaveURL(/\/apps\/decidiq\/meetings\/[^/?#]+/, {
+		timeout: 30_000,
+	})
+	await expect(
+		page.getByRole('heading', { name: `${tag} Raad mei` }).first(),
+	).toBeVisible({ timeout: 60_000 })
 })

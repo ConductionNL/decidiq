@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @e2e openspec/specs/motion-amendment/spec.md#chair-sets-amendment-voting-order
  * @e2e openspec/specs/motion-amendment/spec.md#withdraw-a-motion-before-voting
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 

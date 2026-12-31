@@ -181,21 +181,27 @@ class McpMeetingTools {
 			return $resolved['error'];
 		}
 
-		$meeting = $resolved['meeting'];
-		$meetingUuid = $resolved['uuid'];
-
 		// State guard: only scheduled meetings can be opened (REQ-DMCP-005).
-		$stateError = $this->openStateError(meeting: $meeting);
+		$stateError = $this->openStateError(meeting: $resolved['meeting']);
 		if ($stateError !== null) {
 			return $stateError;
 		}
 
-		$result = $this->meetingService->transition(
-			meetingId: $meetingUuid,
-			action: 'open',
-			currentUserId: $resolved['userId'],
-		);
+		return $this->openResolved(resolved: $resolved);
 
+	}//end startMeeting()
+
+	/**
+	 * Open an authorised, scheduled meeting and answer with when it started.
+	 *
+	 * @param array<string, mixed> $resolved The gate's answer: meeting, uuid and userId
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	private function openResolved(array $resolved): array {
+		$result = $this->meetingService->transition(meetingId: $resolved['uuid'], action: 'open', currentUserId: $resolved['userId']);
 		if ($result['success'] === false) {
 			return $this->formatter->error(code: 'internal_error', message: $result['message']);
 		}
@@ -203,14 +209,11 @@ class McpMeetingTools {
 		return [
 			'success' => true,
 			'started' => true,
-			'meetingUuid' => $meetingUuid,
+			'meetingUuid' => $resolved['uuid'],
 			'startedAt' => $this->formatter->nowIso(),
-			'sources' => [
-				$this->formatter->meetingSource(meetingUuid: $meetingUuid, meeting: $meeting),
-			],
+			'sources' => [$this->formatter->meetingSource(meetingUuid: $resolved['uuid'], meeting: $resolved['meeting'])],
 		];
-
-	}//end startMeeting()
+	}//end openResolved()
 
 	/**
 	 * Query and shape the caller's recent meetings.
@@ -237,33 +240,38 @@ class McpMeetingTools {
 			$filters['lifecycle'] = $statusFilter;
 		}
 
-		$rawMeetings = $this->objectService->findAll(['filters' => $filters]);
+		return $this->visibleMeetings(rawMeetings: $this->objectService->findAll(['filters' => $filters]));
 
+	}//end collectRecentMeetings()
+
+	/**
+	 * The meetings the caller may see, each with its source.
+	 *
+	 * @param iterable<mixed> $rawMeetings The meetings findAll() returned
+	 *
+	 * @return array<string, mixed> The tool payload with its sources
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	private function visibleMeetings(iterable $rawMeetings): array {
 		$allowedUuids = $this->gate->callerMeetingUuids(userId: $this->gate->currentUserId());
 
 		$meetings = [];
-		$sources = [];
+		$sources  = [];
 		foreach ($rawMeetings as $raw) {
-			$meeting = $this->formatter->toArray(item: $raw);
+			$meeting     = $this->formatter->toArray(item: $raw);
 			$meetingUuid = $this->formatter->extractUuid(item: $meeting);
-
 			if ($allowedUuids !== null && in_array($meetingUuid, $allowedUuids, true) === false) {
 				continue;
 			}
 
 			$meetings[] = $meeting;
-			$sources[] = $this->formatter->meetingSource(meetingUuid: $meetingUuid, meeting: $meeting);
-		}//end foreach
+			$sources[]  = $this->formatter->meetingSource(meetingUuid: $meetingUuid, meeting: $meeting);
+		}
 
-		return $this->formatter->withSources(
-			payload: [
-				'success' => true,
-				'meetings' => $meetings,
-			],
-			sources: $sources
-		);
+		return $this->formatter->withSources(payload: ['success' => true, 'meetings' => $meetings], sources: $sources);
 
-	}//end collectRecentMeetings()
+	}//end visibleMeetings()
 
 	/**
 	 * Inline a meeting's agenda items, decisions and action items.

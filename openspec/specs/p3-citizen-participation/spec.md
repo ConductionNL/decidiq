@@ -28,18 +28,28 @@ Residents SHALL find the motions they can advise on through decidiq's portal con
 The system SHALL let a signed-in resident cast a `CitizenVote` (`schema:VoteAction`) on a motion as an OpenRegister object (the portal's Give your advice on this motion action, REQ-CAV-002). Before the row is persisted decidiq SHALL refuse it, whatever path it arrives by (`PortalCreateOpenParentGuardListener` and `MotionAdviceGuard`), when the motion's advisory vote is not open, when the value is not `voor`, `tegen` or `onthoud`, or when the same resident already advised on that motion. The voter is the session's account, never a value the request claims. There is no app-local `/api/citizens/motions/{motionId}/votes` route.
 
 #### Scenario: Citizen successfully casts a vote
+
+@e2e exclude server-side guard on the stored row, the portal's create action has no decidiq screen; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testMotionAdviceWhileOpenAllowed) and tests/Unit/Listener/MotionAdviceGuardTest.php (testRefusesAResidentVotingUnderAnotherVoterId, testAcceptsTheResidentAsHerselfAnAdminPaperVoteAndAWriteWithoutSession) (phpunit)
+
 - **WHEN** a signed-in resident creates a citizen vote `{ "voteValue": "voor" }` on a motion whose advisory vote is open
 - **THEN** the CitizenVote object is stored with the resident as voter
 
 #### Scenario: Duplicate vote rejected
+
+@e2e exclude server-side refusal before the row is persisted; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testSecondMotionAdviceBySameResidentRejected) and tests/Unit/Listener/MotionAdviceGuardTest.php (testRefusesASecondVoteFromTheSameVoter) (phpunit)
+
 - **WHEN** the same resident tries to cast a second vote on the same motion
 - **THEN** the vote is refused with "You have already given your advice on this motion" and nothing is stored
 
 #### Scenario: Vote rejected after deadline
+
+@e2e exclude server-side refusal on any write path; proven by tests/Unit/Listener/PortalCreateOpenParentGuardListenerTest.php (testMotionAdviceWhenNotOpenRejected: closed, not-open and unset) (phpunit)
+
 - **WHEN** a vote reaches OpenRegister for a motion whose advisory vote is not open (closed, or never opened)
 - **THEN** it is refused and nothing is stored
 
 #### Scenario: Unauthenticated vote attempt rejected
+@e2e exclude a server-side refusal; proven by tests/Unit/Controller/ParticipationCitizenActionAuthorizationTest.php (testCastAdvisoryVoteRefusedWithoutASession: 401 and no vote is cast) (phpunit)
 - **WHEN** a vote is sent without a signed-in Nextcloud session
 - **THEN** it is refused (OpenRegister grants anonymous callers no `create` on CitizenVote)
 
@@ -167,10 +177,12 @@ The system SHALL allow authenticated citizens to submit `BudgetProposal` objects
 #### Scenario: Submission rejected after deadline
 - **WHEN** `submissionDeadline` has passed or `ParticipatoryBudget.status != "submission"`
 - **THEN** HTTP 400 is returned with the static message "This budget round is not open for proposal submission" and nothing is created
+@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testALateProposalIsRefusedAndNothingIsCreated, seen failing with the proposal window check disabled) (phpunit)
 
 #### Scenario: Oversized proposal rejected
 - **WHEN** `requestedAmount` exceeds `ParticipatoryBudget.totalAmount`
 - **THEN** HTTP 422 is returned with a validation error naming `requestedAmount`
+@e2e exclude server-side validation before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAnOversizedProposalNamesRequestedAmountAndCreatesNothing) (phpunit)
 
 ---
 
@@ -184,6 +196,7 @@ The system SHALL allow authenticated citizens to vote on a validated budget prop
 #### Scenario: Vote rejected outside voting phase
 - **WHEN** the budget `status` is not `"voting"` or `votingDeadline` has passed
 - **THEN** HTTP 400 is returned with "Voting is closed for this budget round" and the tally is unchanged
+@e2e exclude server-side refusal that leaves the tally unchanged; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testAVoteOutsideTheVotingPhaseLeavesTheTallyUnchanged, seen failing with the voting window check disabled) (phpunit)
 
 ---
 
@@ -195,6 +208,9 @@ When staff publish a closed round's results (`POST /api/participation/budgets/{b
 - **THEN** it holds the ranked proposals, each with `allocatedAmount` and whether it is funded
 
 #### Scenario: Results withheld before publication
+
+@e2e exclude no screen of its own, the public reads the round through OpenRegister; proven by tests/Unit/Settings/ParticipatoryBudgetResultsRegisterTest.php (testResultsWithheldBeforePublication: the only public read rule matches publicationDate <= now, and neither publicationDate nor resultsSummary has a default) and tests/Unit/Service/ParticipationPublicationServiceEdgesTest.php (testPublishBudgetResultsRoutesToTheBodysCatalog: publishing is what writes the summary and sets resultsPublished) (phpunit)
+
 - **WHEN** `resultsPublished = false`
 - **THEN** no published result summary exists, so the public reads none
 
@@ -211,6 +227,9 @@ When staff publish a closed round's results (`POST /api/participation/budgets/{b
 Published `PublicConsultation` objects SHALL be readable by the public through OpenRegister's object API (public-group read rule on `publicationDate <= $now`), each with `title`, `description`, `submissionDeadline`, `status` and `submissionCount`. decidiq SHALL NOT serve an app-local `/api/citizens/consultations` endpoint.
 
 #### Scenario: Active consultations listed
+
+@e2e exclude a read through OpenRegister's object API, no decidiq screen; proven by tests/Unit/Settings/PublicConsultationRegisterTest.php (testActiveConsultationsListed: the shipped public read rule matches publicationDate <= now, with the listed fields) (phpunit)
+
 - **WHEN** an unauthenticated caller lists `public-consultation` objects through the OpenRegister object API, sorted by `submissionDeadline` descending
 - **THEN** HTTP 200 is returned with the published open and recently-closed consultations
 
@@ -220,12 +239,16 @@ Published `PublicConsultation` objects SHALL be readable by the public through O
 The system SHALL allow citizens to submit feedback (a `ConsultationReaction`) on an open consultation via `POST /api/participation/consultations/{consultationId}/reactions` (signed in) or, when the consultation allows anonymous reactions, `POST /api/participation/public/consultations/{consultationId}/reactions` (rate-limited). After the `submissionDeadline` the system SHALL reject new submissions. Feedback becomes public only when staff approved it and published it (`POST /api/participation/reactions/{reactionId}/approve` and `.../publish`); the public reads it through OpenRegister's object API.
 
 #### Scenario: Anonymous feedback submitted before deadline
+
+@e2e exclude anonymous intake endpoint, no screen; proven by tests/Unit/Controller/ParticipationAnonymousReactionTest.php (testAnonymousReactionReturns201AndCarriesNoUserIdentity) and tests/Unit/Service/ReactionIntakeServiceTest.php (testAnonymousAlwaysPendingPseudonymous: moderationStatus pending) (phpunit)
+
 - **WHEN** an unauthenticated POST with feedback content is sent to the public reaction intake of a consultation that allows anonymous reactions, before `submissionDeadline`
 - **THEN** HTTP 201 is returned and the reaction enters the moderation queue
 
 #### Scenario: Feedback submission rejected after deadline
 - **WHEN** the `submissionDeadline` has passed
 - **THEN** HTTP 400 is returned with the static message "This consultation is not open for submissions" and nothing is created
+@e2e exclude server-side refusal before anything is stored; proven by tests/Unit/Service/CitizenParticipationRefusalScenariosTest.php (testFeedbackAfterTheDeadlineIsRefusedAndNothingIsCreated, seen failing with the submission window check disabled) (phpunit)
 
 #### Scenario: Published feedback visible after deadline
 - **WHEN** staff approved and published one reaction and approved but did not publish another, and the public lists the consultation's `consultation-reaction` objects through the OpenRegister object API
@@ -380,10 +403,14 @@ The transparency portal SHALL offer downloadable exports of public governance da
 The system SHALL generate accessible PDF voting forms via `GET /api/citizens/forms/vote/{motionId}.pdf` for motions with `citizenVotingAllowed: true`. Each PDF SHALL include: motion title, description, voting options, and a QR code linking to the digital voting page. PDFs SHALL be tagged (PDF/UA) for screen reader accessibility.
 
 #### Scenario: Voting PDF generated for public motion
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/citizens/forms/vote/{motionId}.pdf` route and lib/ has no PDF form generator, so there is no tagged PDF to assert
 - **WHEN** `GET /api/citizens/forms/vote/{motionId}.pdf` is called for a motion with `citizenVotingAllowed: true`
 - **THEN** HTTP 200 is returned with `Content-Type: application/pdf` and a tagged PDF containing the motion details and QR code
 
 #### Scenario: PDF rejected for non-citizen-voting motion
+
+@e2e exclude spec drift, not built: the voting-form PDF route does not exist (see the first PDF scenario), so there is no 404 for a motion without `citizenVotingAllowed` to assert
 - **WHEN** `citizenVotingAllowed: false` on the motion
 - **THEN** HTTP 404 is returned
 
@@ -393,10 +420,14 @@ The system SHALL generate accessible PDF voting forms via `GET /api/citizens/for
 The citizen portal SHALL provide a QR code scanning page at `/citizens/scan` that reads a QR code from a downloaded form and redirects the citizen to the pre-filled digital voting or proposal form. The system SHALL use `QrCodeService` to generate and validate QR codes. QR codes SHALL include an HMAC signature to prevent forgery and SHALL expire 30 days after generation.
 
 #### Scenario: Valid QR code scanned
+
+@e2e exclude spec drift, not built: lib/ has no `QrCodeService` and no `/citizens/scan` page, so there is no QR payload to redirect or prefill from
 - **WHEN** a citizen scans a valid, unexpired QR code
 - **THEN** they are redirected to the corresponding digital form with fields pre-populated from the QR payload
 
 #### Scenario: Expired QR code rejected
+
+@e2e exclude spec drift, not built: lib/ has no `QrCodeService`, so no HMAC-signed QR code with a 30-day expiry exists to reject
 - **WHEN** a QR code older than 30 days is scanned
 - **THEN** the citizen is shown an error page indicating the form has expired with instructions to download a new form
 
@@ -406,10 +437,14 @@ The citizen portal SHALL provide a QR code scanning page at `/citizens/scan` tha
 The system SHALL provide `POST /api/citizens/submissions/import` allowing staff to upload scanned paper form images. The `OfflineSubmissionImporter` SHALL parse the form data (via OCR or structured QR payload), display a staff review preview, and — upon staff confirmation — create the corresponding digital object (CitizenVote, BudgetProposal) in OpenRegister with `notes` recording the offline origin.
 
 #### Scenario: Staff imports a scanned voting form
+
+@e2e exclude spec drift, not built: appinfo/routes.php has no `/api/citizens/submissions/import` route and lib/ has no `OfflineSubmissionImporter`, so there is no parsed preview to assert
 - **WHEN** staff POSTs a scanned form image to `/api/citizens/submissions/import`
 - **THEN** HTTP 200 is returned with parsed form data for staff preview; no vote is recorded until staff confirms
 
 #### Scenario: Staff confirms offline submission
+
+@e2e exclude spec drift, not built: the offline import route and `OfflineSubmissionImporter` do not exist, so no CitizenVote is created with the paper-form note
 - **WHEN** staff confirms the parsed data via `POST /api/citizens/submissions/import/confirm`
 - **THEN** a CitizenVote is created with `notes: "Ingediend via papieren formulier"` and `isProxy: false`
 
@@ -475,18 +510,30 @@ The `Meeting` schema definition in `decidesk_register.json` SHALL include `isPub
 - **THEN** it appears in `GET /api/citizens/meetings/calendar` response
 
 #### Scenario: Non-public meeting hidden from citizens
+
+@e2e exclude a server-side visibility rule; the anonymous meeting surface is the public ORI events feed (there is no /api/citizens/ route). Proven by tests/Unit/Service/OriMeetingVisibilityTest.php (testAMeetingNotMarkedPublicIsWithheld: isPublic false, absent or not a boolean is withheld in any state) and tests/Unit/Controller/OriControllerTest.php (testEventsListsPublicMeetingsLeftDraft: the list asks only for isPublic true; testShowEventByTheSameRule: a non-public meeting by id answers 404) (phpunit)
+
 - **WHEN** a meeting has `isPublic: false` (or the field is absent on an existing meeting)
 - **THEN** it does NOT appear in any `/api/citizens/` endpoint
 
 #### Scenario: Existing meetings default to non-public
+
+@e2e exclude a server-side visibility rule; proven by tests/Unit/Service/OriMeetingVisibilityTest.php (testAMeetingNotMarkedPublicIsWithheld: a meeting with no isPublic field is withheld, so an upgraded meeting stays staff-only) (phpunit)
+
 - **WHEN** Decidiq is upgraded and existing Meeting objects have no `isPublic` field
 - **THEN** those meetings behave as `isPublic: false` (staff-only) — no change in behavior
 
 #### Scenario: Governance body sets default publication policy
+
+@e2e exclude a create-time default filled server-side, no screen of its own; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testAPublicBodyMakesANewMeetingPublic) (phpunit)
+
 - **WHEN** a governance body configures `publishingPolicy: "public"` in GovernanceBody settings
 - **THEN** new meetings created for that body default to `isPublic: true`
 
 #### Scenario: An entered public flag wins over the body's policy
+
+@e2e exclude a create-time default filled server-side, no screen of its own; proven by tests/Unit/Listener/MeetingDefaultsListenerTest.php (testAnEnteredFlagOrAStaffBodyKeepsTheMeetingAsIs) (phpunit)
+
 - **WHEN** staff create a meeting for a body with `publishingPolicy: "public"` and enter `isPublic: false`
 - **THEN** the meeting is saved with `isPublic: false`
 
@@ -616,6 +663,9 @@ pipelinq-sourced responses where present.
 - THEN `awardedTo` is set and the status advances to `awarded`, treated as a decision outcome.
 
 #### Scenario: Authoring and bidding are out of scope
+
+@e2e exclude a property of the shipped schema, not of a page; proven by tests/Unit/Settings/PublicConsultationRegisterTest.php (testAuthoringAndBiddingAreOutOfScope) (phpunit)
+
 - GIVEN a tender consultation
 - WHEN a user looks for tender-document authoring or bid submission
 - THEN decidiq does not provide them; the schema carries a `procestProcessRef` link-back field for

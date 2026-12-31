@@ -32,7 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -42,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/documents-as-agenda-items/spec.md
  */
-class MigrateDocumentsToAgendaItems implements IRepairStep {
+class MigrateDocumentsToAgendaItems extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -151,25 +151,13 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
+		SettingsServiceInterface $settingsService,
+		ContainerInterface $container,
+		LoggerInterface $logger,
 		private readonly AgendaItemTypeResolver $types,
 	) {
+		parent::__construct(settingsService: $settingsService, container: $container, logger: $logger);
 	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
 
 	/**
 	 * Repair-step label.
@@ -178,28 +166,11 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq routed documents onto agenda items';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/documents-as-agenda-items/spec.md#requirement-existing-documents-are-carried-across
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 
 	/**
 	 * Copy each source in dependency order.
@@ -211,7 +182,8 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec openspec/specs/documents-as-agenda-items/spec.md#requirement-existing-documents-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$existing  = $this->originIndex(objectService: $objectService);
 		$copiedIds = [];
 		$copied    = 0;
@@ -220,58 +192,103 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 		foreach (self::SOURCES as $schema => $mapping) {
 			foreach ($this->readRows(objectService: $objectService, schema: $schema, limit: 10000) as $row) {
 				$position++;
-				$origin = $this->identifierOf(object: $row);
-				if ($origin === '' || isset($existing[$origin]) === true) {
-					continue;
-				}
-
-				$typeId = $this->types->resolve(
+				$copy = $this->pendingCopy(
 					objectService: $objectService,
-					name: $mapping['typeName'],
-					bodyReference: $this->bodyReferenceFor(row: $row, mapping: $mapping)
+					source: ['schema' => $schema, 'mapping' => $mapping, 'row' => $row],
+					position: $position,
+					existing: $existing
 				);
-				if ($typeId === '') {
+				if ($copy === null) {
 					continue;
 				}
 
-				try {
-					$objectService->setRegister(self::REGISTER);
-					$objectService->setSchema(self::TARGET);
-					$saved = $objectService->saveObject(
-						object: $this->coerceToTarget(
-							objectService: $objectService,
-							properties: $this->declaredProperties(slug: self::TARGET),
-							// `type` comes from the resolved type id and
-							// `parentItem` from what this run already copied.
-							alreadyResolved: ['type', 'parentItem'],
-							payload: $this->mapItem(
-								objectService: $objectService,
-								row: $row,
-								mapping: $mapping,
-								typeId: $typeId,
-								origin: $origin,
-								order: $position,
-								copiedIds: $copiedIds
-							),
-						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET))
-					);
-					$existing[$origin]  = true;
-					$copiedIds[$origin] = $this->identifierOf(object: $this->toArray(entity: $saved));
-					$copied++;
-				} catch (Throwable $e) {
-					$output->warning('Failed to migrate a routed document: ' . $e->getMessage());
-					$this->logger->warning(
-						'Decidiq: routed-document migration failed for one row',
-						['error' => $e->getMessage(), 'schema' => $schema, 'origin' => $origin]
-					);
-				}//end try
+				$newId = $this->copyRow(objectService: $objectService, copy: $copy, copiedIds: $copiedIds, output: $output);
+				if ($newId === null) {
+					continue;
+				}
+
+				$existing[$copy['origin']]  = true;
+				$copiedIds[$copy['origin']] = $newId;
+				$copied++;
 			}//end foreach
 		}//end foreach
 
 		$output->info('Decidiq routed-document migration complete: ' . $copied . ' agenda item(s).');
 
 	}//end migrateAll()
+
+	/**
+	 * The copy a source row still needs, or null when it is copied already or has no agenda item type.
+	 *
+	 * @param object                $objectService The OpenRegister object service.
+	 * @param array<string, mixed>  $source        The source `schema`, its `mapping` and the `row`.
+	 * @param int                   $position      The row's position across all sources.
+	 * @param array<string, bool>   $existing      The origins that are copied already.
+	 *
+	 * @return array<string, mixed>|null The copy descriptor `copyRow()` takes.
+	 */
+	private function pendingCopy(object $objectService, array $source, int $position, array $existing): ?array {
+		$row     = $source['row'];
+		$mapping = $source['mapping'];
+		$origin  = $this->identifierOf(object: $row);
+		if ($origin === '' || isset($existing[$origin]) === true) {
+			return null;
+		}
+
+		$typeId = $this->types->resolve(
+			objectService: $objectService,
+			name: $mapping['typeName'],
+			bodyReference: $this->bodyReferenceFor(row: $row, mapping: $mapping)
+		);
+		if ($typeId === '') {
+			return null;
+		}
+
+		return ['row' => $row, 'mapping' => $mapping, 'typeId' => $typeId, 'origin' => $origin, 'order' => $position, 'schema' => $source['schema']];
+	}//end pendingCopy()
+
+	/**
+	 * Copy one routed document into an agenda item; a failure is reported.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string,mixed>  $copy          The row and what was resolved for it: row, mapping, typeId, origin, order, schema.
+	 * @param array<string,string> $copiedIds     Origin => new id of what this run already copied.
+	 * @param IOutput              $output        Repair-step output.
+	 *
+	 * @return string|null The new item's id, or null when the copy failed.
+	 *
+	 * @spec openspec/specs/documents-as-agenda-items/spec.md#requirement-existing-documents-are-carried-across
+	 */
+	private function copyRow(object $objectService, array $copy, array $copiedIds, IOutput $output): ?string {
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TARGET);
+			$saved = $objectService->saveObject(
+				object: $this->coerceToTarget(
+					objectService: $objectService,
+					properties: $this->declaredProperties(slug: self::TARGET),
+					// `type` comes from the resolved type id and
+					// `parentItem` from what this run already copied.
+					alreadyResolved: ['type', 'parentItem'],
+					payload: $this->mapItem(
+						objectService: $objectService,
+						copy: $copy,
+						copiedIds: $copiedIds
+					),
+				),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET))
+			);
+
+			return $this->identifierOf(object: $this->toArray(entity: $saved));
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a routed document: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: routed-document migration failed for one row',
+				['error' => $e->getMessage(), 'schema' => $copy['schema'], 'origin' => $copy['origin']]
+			);
+			return null;
+		}//end try
+	}//end copyRow()
 
 	/**
 	 * The body reference a row's kind should be scoped to.
@@ -325,24 +342,18 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	 * Map one document onto a generic agenda item.
 	 *
 	 * @param object               $objectService The OR ObjectService.
-	 * @param array<string,mixed>  $row           The legacy row.
-	 * @param array<string,mixed>  $mapping       The source's mapping entry.
-	 * @param string               $typeId        The resolved agenda-item type.
-	 * @param string               $origin        The source identifier.
-	 * @param int                  $order         The order to use when the row names none.
+	 * @param array<string,mixed>  $copy          The row to copy: `row` (the legacy row), `mapping`, `typeId`, `origin` and `order`.
 	 * @param array<string,string> $copiedIds     Source identifier to new identifier.
 	 *
 	 * @return array<string,mixed> The generic payload.
 	 */
-	private function mapItem(
-		object $objectService,
-		array $row,
-		array $mapping,
-		string $typeId,
-		string $origin,
-		int $order,
-		array $copiedIds,
-	): array {
+	private function mapItem(object $objectService, array $copy, array $copiedIds): array {
+		$row     = $copy['row'];
+		$mapping = $copy['mapping'];
+		$typeId  = $copy['typeId'];
+		$origin  = $copy['origin'];
+		$order   = $copy['order'];
+
 		$title = trim((string)($row[(string)$mapping['title']] ?? ''));
 		if ($title === '') {
 			$title = 'Untitled';
@@ -367,8 +378,24 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 			$payload['parentItem'] = $parent;
 		}
 
+		$payload['typeFields'] = $this->carriedFields(row: $row, carry: (array)$mapping['carry'], origin: $origin);
+
+		return $payload;
+
+	}//end mapItem()
+
+	/**
+	 * The type fields an agenda item takes over from its source row.
+	 *
+	 * @param array<string, mixed> $row    The source row.
+	 * @param array<int, mixed>    $carry  The source keys to carry over.
+	 * @param string               $origin The origin marker that records where the item came from.
+	 *
+	 * @return array<string, mixed> The origin marker and every carried key that holds a value.
+	 */
+	private function carriedFields(array $row, array $carry, string $origin): array {
 		$fields = [self::ORIGIN_KEY => $origin];
-		foreach ((array)$mapping['carry'] as $key) {
+		foreach ($carry as $key) {
 			$value = ($row[$key] ?? null);
 			// A NULL IS NOT AN ABSENT VALUE TO THE VALIDATOR, and an empty string
 			// records nothing worth keeping.
@@ -379,11 +406,8 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 			$fields[$key] = $value;
 		}
 
-		$payload['typeFields'] = $fields;
-
-		return $payload;
-
-	}//end mapItem()
+		return $fields;
+	}//end carriedFields()
 
 	/**
 	 * The agenda item a copied document hangs under.

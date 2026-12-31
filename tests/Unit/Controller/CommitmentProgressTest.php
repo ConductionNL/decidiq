@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,12 +41,12 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * The chair or secretary of the commitment's meeting adds a dated progress
  * entry; anyone else is refused and the commitment is unchanged.
  *
- * @covers \OCA\Decidiq\Controller\CommitmentController
- * @covers \OCA\Decidiq\Service\CommitmentProgressService
- * @covers \OCA\Decidiq\Service\MeetingRoleGate
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
  */
+#[CoversClass(\OCA\Decidiq\Controller\CommitmentController::class)]
+#[CoversClass(\OCA\Decidiq\Service\CommitmentProgressService::class)]
+#[CoversClass(\OCA\Decidiq\Service\MeetingRoleGate::class)]
 class CommitmentProgressTest extends TestCase {
 
 	/**

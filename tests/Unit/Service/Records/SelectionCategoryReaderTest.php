@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+ * @spec openspec/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,13 +26,14 @@ namespace OCA\Decidiq\Tests\Unit\Service\Records;
 
 use OCA\Decidiq\Service\Records\SelectionCategoryReader;
 use OCA\Decidiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for reading a schema's Selectielijst category.
- *
- * @covers \OCA\Decidiq\Service\Records\SelectionCategoryReader
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\SelectionCategoryReader::class)]
 class SelectionCategoryReaderTest extends TestCase {
 
 	/**
@@ -69,9 +70,8 @@ class SelectionCategoryReaderTest extends TestCase {
 	 * @param mixed $rows    The selectionLists
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingCategories
 	 */
+	#[DataProvider('missingCategories')]
 	public function testAMissingOrMalformedCategoryIsNone(mixed $archive, mixed $rows): void {
 		self::assertNull($this->reader(archive: $archive, rows: $rows)->forSchema(schemaKey: 'ArchivalDossier'));
 	}//end testAMissingOrMalformedCategoryIsNone()

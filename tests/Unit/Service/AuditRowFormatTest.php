@@ -24,12 +24,12 @@ use DateTime;
 use DateTimeZone;
 use OCA\Decidiq\Service\AuditRowFormat;
 use OCA\OpenRegister\Db\AuditTrail;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\AuditRowFormat
- * @uses   \OCA\Decidiq\Service\CsvCell
- */
+#[CoversClass(\OCA\Decidiq\Service\AuditRowFormat::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
 class AuditRowFormatTest extends TestCase {
 
 	/**

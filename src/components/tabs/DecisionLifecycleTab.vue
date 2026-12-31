@@ -136,6 +136,7 @@ import {
 	buildWithdrawRequest,
 	WITHDRAWN_BY,
 } from './decisionLifecycle.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
@@ -149,9 +150,7 @@ export default {
 		PublicationPromptModal,
 	},
 
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -178,16 +177,6 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md */
 		withdrawRequest() {
 			return buildWithdrawRequest(this.withdrawnBy, this.withdrawReason)
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/decision-management/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

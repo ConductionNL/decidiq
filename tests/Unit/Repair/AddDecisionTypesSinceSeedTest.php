@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,16 +26,17 @@ use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCA\Decidiq\Repair\AddDecisionTypesSinceSeed;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A type the seed gained later reaches a seeded instance once, and an
  * administrator's later removal of it sticks.
  *
- * @covers \OCA\Decidiq\Repair\AddDecisionTypesSinceSeed
  *
- * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Repair\AddDecisionTypesSinceSeed::class)]
 class AddDecisionTypesSinceSeedTest extends TestCase {
 
 	/**
@@ -51,7 +52,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueArray')->willReturnCallback(
 			fn (string $app, string $key, array $default): array => ($this->store[$key] ?? $default)
 		);
@@ -71,13 +72,13 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 			}
 		);
 
-		(new AddDecisionTypesSinceSeed(appConfig: $appConfig))->run(output: $this->createMock(originalClassName: IOutput::class));
+		(new AddDecisionTypesSinceSeed(appConfig: $appConfig))->run(output: $this->createMock(type: IOutput::class));
 	}//end runStep()
 
 	/**
 	 * A stored vocabulary without the new type gains it, keeping its own entries.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -119,7 +120,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	/**
 	 * An administrator who removes the type after the step ran keeps that removal.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -136,7 +137,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	/**
 	 * With no stored vocabulary the step leaves the row to the seed, and marks the type.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -150,7 +151,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	/**
 	 * Every type the step adds is in the shipped seed, so fresh and upgraded instances agree.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -166,7 +167,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepIsNamed(): void {
-		$step = new AddDecisionTypesSinceSeed(appConfig: $this->createMock(originalClassName: IAppConfig::class));
+		$step = new AddDecisionTypesSinceSeed(appConfig: $this->createMock(type: IAppConfig::class));
 
 		self::assertSame(expected: 'Add decision types the shipped seed gained since this instance was seeded', actual: $step->getName());
 	}//end testTheStepIsNamed()

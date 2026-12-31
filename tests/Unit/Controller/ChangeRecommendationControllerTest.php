@@ -35,6 +35,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,12 +45,12 @@ use ReflectionMethod;
 /**
  * Only the chair or secretary of the motion's meeting decides a recommendation.
  *
- * @covers \OCA\Decidiq\Controller\ChangeRecommendationController
- * @uses   \OCA\Decidiq\Service\VotingRoundGuard
- * @uses   \OCA\Decidiq\Exception\ChangeRecommendationRefusedException
  *
  * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
  */
+#[CoversClass(\OCA\Decidiq\Controller\ChangeRecommendationController::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingRoundGuard::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ChangeRecommendationRefusedException::class)]
 class ChangeRecommendationControllerTest extends TestCase {
 
 	/**

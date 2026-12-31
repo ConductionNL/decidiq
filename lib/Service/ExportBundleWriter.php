@@ -32,6 +32,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use ZipArchive;
@@ -45,6 +46,8 @@ use ZipArchive;
  * only move the same collaborators into a second class that calls this one.
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-002-a-selection-or-a-filtered-set-exports-as-a-zip-of-its-documents
+ *
+ * @psalm-api Reached through ExportBundleWriterInterface, so psalm sees no caller of its public methods.
  */
 class ExportBundleWriter implements ExportBundleWriterInterface {
 	/**
@@ -154,9 +157,8 @@ class ExportBundleWriter implements ExportBundleWriterInterface {
 	 *
 	 * @param object                    $merger    filinq's DocumentMergeService.
 	 * @param Folder                    $folder    The exports folder.
-	 * @param string                    $name      The file name.
 	 * @param list<array<string,mixed>> $decisions The decisions.
-	 * @param string                    $uid       The requester.
+	 * @param array{name:string,uid:string} $export The file `name` and the requester's `uid`.
 	 *
 	 * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-001-motions-export-as-one-pdf-with-their-attachments
 	 *
@@ -164,7 +166,8 @@ class ExportBundleWriter implements ExportBundleWriterInterface {
 	 *
 	 * @return array{status:string,format:string,name:string,path:string,fileId:int|null}
 	 */
-	public function mergedPdf(object $merger, Folder $folder, string $name, array $decisions, string $uid): array {
+	public function mergedPdf(object $merger, Folder $folder, array $decisions, array $export): array {
+		['name' => $name, 'uid' => $uid] = $export;
 		$run = new ExportPdfRun(work: $this->workFolder(folder: $folder), export: ['name' => $name, 'uid' => $uid]);
 		try {
 			$this->collectPdfInputs(run: $run, decisions: $decisions);
@@ -312,7 +315,7 @@ class ExportBundleWriter implements ExportBundleWriterInterface {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function removePages(string $uid, array $pages): void {
 		if ($pages === []) {
 			return;

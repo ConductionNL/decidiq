@@ -22,14 +22,14 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\MailVoteSigner;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * HMAC signing and verification of `_mail` vote entries.
- *
- * @covers \OCA\Decidiq\Service\MailVoteSigner
  */
+#[CoversClass(\OCA\Decidiq\Service\MailVoteSigner::class)]
 class MailVoteSignerTest extends TestCase {
 
 	/**

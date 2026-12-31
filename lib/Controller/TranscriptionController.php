@@ -27,12 +27,15 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use DomainException;
+use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MinutesDraftServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionQueueInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -49,8 +52,12 @@ use OCP\IRequest;
  * CLOSED for non-admins when the meeting cannot be resolved.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class TranscriptionController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -74,17 +81,6 @@ class TranscriptionController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * List candidate transcription sources for a meeting + provider availability.
@@ -139,35 +135,39 @@ class TranscriptionController extends Controller {
 			return $denied;
 		}
 
-		$consentGiven = $this->request->getParam('consent');
-		if ($consentGiven !== true && $consentGiven !== 'true' && $consentGiven !== 1 && $consentGiven !== '1') {
+		if ($this->consentGiven() === false) {
 			return new JSONResponse(
 				['message' => 'Consent confirmation is required before attaching a recording source.'],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
-		$sourceType = (string)$this->request->getParam('sourceType', '');
-		$sourcePath = (string)$this->request->getParam('sourcePath', '');
-		$language = (string)$this->request->getParam('language', '');
-		$confirmedBy = $this->staffGuard->currentUserId();
-
 		try {
 			$transcript = $this->transcriptionService->attach(
 				meetingId: $meetingId,
-				sourceType: $sourceType,
-				sourcePath: $sourcePath,
-				confirmedBy: $confirmedBy,
-				language: $language
+				sourceType: (string)$this->request->getParam('sourceType', ''),
+				sourcePath: (string)$this->request->getParam('sourcePath', ''),
+				confirmedBy: $this->staffGuard->currentUserId(),
+				language: (string)$this->request->getParam('language', '')
 			);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return new JSONResponse($transcript, Http::STATUS_CREATED);
 	}//end attach()
+
+	/**
+	 * Whether the request carries the recording-consent confirmation.
+	 *
+	 * @return bool True when `consent` is true, "true", 1 or "1".
+	 */
+	private function consentGiven(): bool {
+		return in_array($this->request->getParam('consent'), [true, 'true', 1, '1'], true);
+
+	}//end consentGiven()
 
 	/**
 	 * Submit a Transcript for asynchronous transcription.
@@ -192,10 +192,10 @@ class TranscriptionController extends Controller {
 		}
 
 		try {
-			$this->transcriptionService->submit(transcriptId: $transcriptId);
+			$submitted = $this->transcriptionService->submit(transcriptId: $transcriptId);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\DomainException $e) {
+		} catch (DomainException $e) {
 			$code = (int)$e->getCode();
 			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
 			if ($code === 503) {
@@ -205,7 +205,7 @@ class TranscriptionController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], $status);
 		}
 
-		$this->queue->enqueue(transcriptId: $transcriptId);
+		$this->queue->enqueue(transcriptId: (string)($submitted['id'] ?? $transcriptId));
 
 		return new JSONResponse(['status' => 'queued']);
 	}//end transcribe()
@@ -263,7 +263,7 @@ class TranscriptionController extends Controller {
 			$draft = $this->minutesDraftService->generate(transcriptId: $transcriptId);
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\DomainException $e) {
+		} catch (DomainException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 

@@ -26,6 +26,8 @@ use OCA\Decidiq\Repair\FillDecisionDecidingBody;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,11 +36,12 @@ use RuntimeException;
  * A repair step that cannot read or write leaves the decisions as they are,
  * reports what it filled, and reads each meeting only once.
  *
- * @covers \OCA\Decidiq\Repair\FillDecisionDecidingBody
- * @uses \OCA\Decidiq\Listener\DecisionDecidingBodyListener
  *
  * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
  */
+#[CoversClass(\OCA\Decidiq\Repair\FillDecisionDecidingBody::class)]
+#[UsesClass(\OCA\Decidiq\Listener\DecisionDecidingBodyListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class FillDecisionDecidingBodyTest extends TestCase {
 
 	/**

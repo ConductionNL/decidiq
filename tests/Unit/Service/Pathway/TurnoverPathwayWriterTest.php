@@ -19,11 +19,10 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\Pathway\TurnoverPathwayWriter
- */
+#[CoversClass(\OCA\Decidiq\Service\Pathway\TurnoverPathwayWriter::class)]
 class TurnoverPathwayWriterTest extends TestCase {
 
 	/**

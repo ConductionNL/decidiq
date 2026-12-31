@@ -117,11 +117,7 @@ class MinutesRecordReader {
 		$meetingRelation = $minutes['relations']['meeting'] ?? $minutes['meeting'] ?? null;
 
 		if (is_array($meetingRelation) === true) {
-			if (isset($meetingRelation['id']) === true && $meetingRelation['id'] !== '') {
-				return $meetingRelation;
-			}
-
-			return null;
+			return self::embeddedMeeting(relation: $meetingRelation);
 		}
 
 		// A null relation casts to '' and is rejected here.
@@ -130,13 +126,39 @@ class MinutesRecordReader {
 			return null;
 		}
 
-		try {
-			$meetingEntity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
-			if ($meetingEntity === null) {
-				return null;
-			}
+		return $this->fetchMeeting(meetingId: $meetingId, failureLog: $failureLog);
 
-			return $meetingEntity->getObject();
+	}//end linkedMeeting()
+
+	/**
+	 * An embedded Meeting relation, or null when it carries no id.
+	 *
+	 * @param array<string,mixed> $relation The embedded relation
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function embeddedMeeting(array $relation): ?array {
+		if (isset($relation['id']) === true && $relation['id'] !== '') {
+			return $relation;
+		}
+
+		return null;
+
+	}//end embeddedMeeting()
+
+	/**
+	 * The Meeting with this id, or null when OpenRegister does not find it.
+	 *
+	 * @param string $meetingId  The Meeting's id
+	 * @param string $failureLog The warning logged when the fetch fails
+	 *
+	 * @throws RuntimeException With code 503 when OpenRegister fails on the fetch
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function fetchMeeting(string $meetingId, string $failureLog): ?array {
+		try {
+			return $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'))?->getObject();
 		} catch (Throwable $e) {
 			$this->logger->warning($failureLog, ['exception' => $e->getMessage(), 'meetingId' => $meetingId]);
 			// A 503 lets the caller tell a transient OpenRegister outage from a
@@ -148,5 +170,5 @@ class MinutesRecordReader {
 			);
 		}//end try
 
-	}//end linkedMeeting()
+	}//end fetchMeeting()
 }//end class

@@ -294,18 +294,39 @@ class ConfidentialReaders {
 	 * @throws ConfidentialReaderRefusedException 422.
 	 */
 	private static function assertNumber(string $identityType, string $number): void {
-		if ($identityType === 'bsn' && self::validBsn(bsn: $number) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'This is not a valid BSN.', status: 422);
-		}
-
-		if ($identityType === 'kvk' && self::validKvk(kvk: $number) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'This is not a valid KvK number.', status: 422);
-		}
-
-		if (in_array($identityType, ['bsn', 'kvk'], true) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'Give a BSN or a KvK number.', status: 422);
+		$refusal = self::numberRefusal(identityType: $identityType, number: $number);
+		if ($refusal !== null) {
+			throw new ConfidentialReaderRefusedException(message: $refusal, status: 422);
 		}
 	}//end assertNumber()
+
+	/**
+	 * Why the number is refused for its identity type, or null when it is fine.
+	 *
+	 * @param string $identityType bsn or kvk.
+	 * @param string $number       The number, without spaces.
+	 *
+	 * @return string|null The refusal message, or null.
+	 */
+	private static function numberRefusal(string $identityType, string $number): ?string {
+		$messages = [
+			'bsn' => 'This is not a valid BSN.',
+			'kvk' => 'This is not a valid KvK number.',
+		];
+		if (isset($messages[$identityType]) === false) {
+			return 'Give a BSN or a KvK number.';
+		}
+
+		$valid = match ($identityType) {
+			'bsn'   => self::validBsn(bsn: $number),
+			default => self::validKvk(kvk: $number),
+		};
+		if ($valid === false) {
+			return $messages[$identityType];
+		}
+
+		return null;
+	}//end numberRefusal()
 
 	/**
 	 * Ask portaliq for a pending account for the identity; its subject reference.
@@ -397,23 +418,46 @@ class ConfidentialReaders {
 			return null;
 		}
 
-		$found = $this->objectService->findAll(
-			config: ['filters' => ['register' => self::REGISTER, 'schema' => $schema]],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$config = ['filters' => ['register' => self::REGISTER, 'schema' => $schema]];
+		$found  = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
 		foreach (($found['results'] ?? $found) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true && in_array($id, self::idsOf(row: $row), true) === true) {
+			$row = self::plain(row: $row);
+			if (self::carriesId(row: $row, id: $id) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end row()
+
+	/**
+	 * A found row as a plain array when it serialises, otherwise as found.
+	 *
+	 * @param mixed $row The row as the object service returned it.
+	 *
+	 * @return mixed The row.
+	 */
+	private static function plain(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return $row->jsonSerialize();
+		}
+
+		return $row;
+	}//end plain()
+
+	/**
+	 * Whether a row is an array that carries the id among its ids.
+	 *
+	 * @param mixed  $row The row.
+	 * @param string $id  The id looked for.
+	 *
+	 * @return bool True when it does.
+	 *
+	 * @psalm-assert-if-true array $row
+	 */
+	private static function carriesId(mixed $row, string $id): bool {
+		return is_array($row) === true && in_array($id, self::idsOf(row: $row), true) === true;
+	}//end carriesId()
 
 	/**
 	 * Save a row back under its own uuid.

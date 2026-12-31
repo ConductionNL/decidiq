@@ -22,6 +22,7 @@ accept no room system message as applied and the Room system widget SHALL say
 - GIVEN no source is linked to the `room-system` connection
 - WHEN the secretary opens a meeting page
 - THEN the Room system widget reads "No room system is connected"
+- @e2e tests/e2e/room-system-link.spec.ts 'without a linked room system the widget says so' (Playwright, on an instance with no room system linked); the widget's words also in tests/vitest/meetingRoomSystemTab.spec.js 'says No room system is connected, and offers Apply again on a rejected message only'
 
 ### Requirement: REQ-RCSL-002 A member's seat is recorded on the member
 
@@ -35,6 +36,7 @@ system can receive them.
 - GIVEN council member J. de Vries without a seat
 - WHEN the secretary sets seat "12" on the member's page and saves
 - THEN the member's `roomSeat` is "12"
+- @e2e tests/e2e/room-system-link.spec.ts 'the clerk links an unlinked seat and applies the rejected vote again' (Playwright: it saves the seat through the participant API, not the member page's form, and reads `roomSeat` back)
 
 #### Scenario: The synchronisation user reads the seat list
 
@@ -110,6 +112,7 @@ able to apply it again through `POST /api/room-system-messages/{id}/apply`.
 - GIVEN a vote message from seat 27 rejected with "Seat 27 is not linked to a member"
 - WHEN the secretary links seat 27 to P. Jansen and presses "Apply again" in the Room system widget
 - THEN P. Jansen has the vote in the round and the message is `applied`
+@e2e exclude the apply-again path; proven by tests/Unit/Service/RoomSystemMessageServiceTest.php (testLinkingTheSeatLetsTheRejectedVoteApplyAgain: seat 27 rejected, linked to P. Jansen, applied again: the vote is cast for him and the message reads applied) (phpunit)
 
 #### Scenario: Only staff apply again
 
@@ -126,8 +129,10 @@ While a room system is linked, decidiq SHALL make the meeting's published agenda
 - GIVEN a meeting in a room whose conference and voting system is linked
 - WHEN the chair closes the voting round on the current agenda item
 - THEN the room system receives the current agenda item and the round's totals for, against and abstained
+@e2e exclude an outbound feed with no screen of its own; proven by tests/Unit/Service/RoomSystemFeedTest.php (testAClosedRoundSendsItsTotalsWithTheCurrentItem: POST /room-system/vote-result with the current agenda item and votesFor/Against/Abstain) (phpunit)
 
 #### Scenario: No room system linked when a voting round closes
 - GIVEN a meeting in a room with no linked room system
 - WHEN a voting round closes
 - THEN nothing is sent and the meeting carries on as usual
+@e2e exclude an outbound feed with no screen of its own; proven by tests/Unit/Service/RoomSystemFeedTest.php (testNothingIsSentWhileNoRoomSystemIsLinked: roundClosed, agendaChanged and speakersChanged send nothing and return false) (phpunit)

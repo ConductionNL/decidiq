@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-001-a-public-broadcast-is-readable-without-an-account-once-it-goes-live
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-001-a-public-broadcast-is-readable-without-an-account-once-it-goes-live
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class MeetingBroadcastRegisterTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';

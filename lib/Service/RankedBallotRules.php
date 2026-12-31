@@ -84,13 +84,43 @@ class RankedBallotRules {
 	 */
 	public function openingOptions(string $votingMethod, array $options, string $tieBreakRule): array {
 		if ($votingMethod !== self::METHOD) {
-			if ($options !== []) {
-				throw new InvalidArgumentException(message: 'Options can only be given for a ranked-choice round');
-			}
-
-			return [];
+			return $this->noOptionsOrRefuse(options: $options);
 		}
 
+		$this->assertRankedRound(options: $options, tieBreakRule: $tieBreakRule);
+
+		return $this->uniqueOptions(options: $options);
+	}//end openingOptions()
+
+	/**
+	 * Answer no options for a non-ranked round, refusing any that were given.
+	 *
+	 * @param array<int, mixed> $options The options as requested.
+	 *
+	 * @return array<int, mixed> Always empty.
+	 *
+	 * @throws InvalidArgumentException When options were given.
+	 */
+	private function noOptionsOrRefuse(array $options): array {
+		if ($options !== []) {
+			throw new InvalidArgumentException(message: 'Options can only be given for a ranked-choice round');
+		}
+
+		return [];
+
+	}//end noOptionsOrRefuse()
+
+	/**
+	 * Refuse a ranked round whose tie-break rule or option count does not fit.
+	 *
+	 * @param array<int, mixed> $options      The options as requested.
+	 * @param string            $tieBreakRule The round's resolved tie-break rule.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException With the reason.
+	 */
+	private function assertRankedRound(array $options, string $tieBreakRule): void {
 		if ($tieBreakRule === 'chair-decides') {
 			throw new InvalidArgumentException(message: 'In a ranked-choice round the chair cannot break a tie');
 		}
@@ -103,6 +133,18 @@ class RankedBallotRules {
 			throw new InvalidArgumentException(message: 'A ranked-choice round can have at most twenty options');
 		}
 
+	}//end assertRankedRound()
+
+	/**
+	 * Clean each option and refuse a repeated key.
+	 *
+	 * @param array<int, mixed> $options The options as requested.
+	 *
+	 * @return array<int, array{key: string, label: string, person?: string}> The options to store.
+	 *
+	 * @throws InvalidArgumentException When two options share a key.
+	 */
+	private function uniqueOptions(array $options): array {
 		$clean = [];
 		foreach ($options as $option) {
 			$entry = $this->option(option: $option);
@@ -114,7 +156,8 @@ class RankedBallotRules {
 		}
 
 		return array_values($clean);
-	}//end openingOptions()
+
+	}//end uniqueOptions()
 
 	/**
 	 * Check a ballot against its round and answer the Vote.value to store.
@@ -141,6 +184,35 @@ class RankedBallotRules {
 			return $value;
 		}
 
+		$this->assertFullRanking(round: $round, ranking: $ranking);
+
+		return self::VALUE;
+	}//end ballotValue()
+
+	/**
+	 * Refuse a ranking that does not rank every option of the round exactly once.
+	 *
+	 * @param array<string, mixed>     $round   The voting round.
+	 * @param array<int, string>|null  $ranking The submitted ranking.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the ranking is missing or not a full ranking.
+	 */
+	private function assertFullRanking(array $round, ?array $ranking): void {
+		if ($ranking === null || (new BordaCount())->isFullRanking(ranking: $ranking, keys: $this->optionKeys(round: $round)) === false) {
+			throw new InvalidArgumentException(message: 'Every option must be ranked exactly once');
+		}
+	}//end assertFullRanking()
+
+	/**
+	 * The option keys of a round, in their stored order.
+	 *
+	 * @param array $round The voting round
+	 *
+	 * @return string[]
+	 */
+	private function optionKeys(array $round): array {
 		$keys = [];
 		foreach ((array)($round['options'] ?? []) as $option) {
 			if (is_array($option) === true) {
@@ -148,12 +220,8 @@ class RankedBallotRules {
 			}
 		}
 
-		if ($ranking === null || (new BordaCount())->isFullRanking(ranking: $ranking, keys: $keys) === false) {
-			throw new InvalidArgumentException(message: 'Every option must be ranked exactly once');
-		}
-
-		return self::VALUE;
-	}//end ballotValue()
+		return $keys;
+	}//end optionKeys()
 
 	/**
 	 * Whether a round is counted as a ranked ballot: a ranked-choice round
@@ -170,6 +238,30 @@ class RankedBallotRules {
 	public function isRanked(array $round): bool {
 		return ($round['votingMethod'] ?? '') === self::METHOD && (array)($round['options'] ?? []) !== [];
 	}//end isRanked()
+
+	/**
+	 * Count the ranked ballots of a round with the Borda count.
+	 *
+	 * Only votes cast as a ranking count; a for, against or abstain vote left
+	 * over from before the round had options is not a ranking and is skipped.
+	 *
+	 * @param array<string, mixed>       $round The round, with its options.
+	 * @param array<int, array<mixed>>   $votes The serialised votes of the round.
+	 *
+	 * @return array<string, mixed> The Borda outcome: result, rankingResult, winningOption, tiedOptions and counted.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
+	 */
+	public function countRankings(array $round, array $votes): array {
+		$ballots = [];
+		foreach ($votes as $vote) {
+			if (($vote['value'] ?? '') === self::VALUE && is_array($vote['ranking'] ?? null) === true) {
+				$ballots[] = $vote['ranking'];
+			}
+		}
+
+		return (new BordaCount())->count(options: (array)($round['options'] ?? []), ballots: $ballots);
+	}//end countRankings()
 
 	/**
 	 * Clean one option.

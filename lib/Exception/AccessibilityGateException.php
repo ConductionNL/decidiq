@@ -26,13 +26,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A publication held back by the document accessibility gate.
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
  */
-class AccessibilityGateException extends \RuntimeException {
+class AccessibilityGateException extends RuntimeException {
 
 	/**
 	 * Constructor.

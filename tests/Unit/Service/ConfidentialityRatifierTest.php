@@ -110,7 +110,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 * @return ConfidentialityRatifier
 	 */
 	private function ratifier(): ConfidentialityRatifier {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null): ?ObjectEntity {
 				if ($this->throwingFind === true) {
@@ -151,9 +151,9 @@ class ConfidentialityRatifierTest extends TestCase {
 			}
 		);
 
-		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer = $this->createMock(type: ConfidentialityImposer::class);
 		$imposer->method('mayImpose')->willReturnCallback(fn (string $userId, string $bodyId): bool => in_array($bodyId, $this->authorityOver, true));
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-21T10:00:00+01:00'));
 
 		return new ConfidentialityRatifier(objectService: $objects, imposer: $imposer, time: $time, logger: new NullLogger());

@@ -32,15 +32,17 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Decidiq\Service\PlannedAgendaReportService
- * @covers \OCA\Decidiq\Exception\PlannedAgendaReportException
- * @uses   \OCA\Decidiq\Service\PlannedAgendaReportRenderer
  *
  * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-004-the-filtered-list-downloads-as-a-formatted-report
  */
+#[CoversClass(\OCA\Decidiq\Service\PlannedAgendaReportService::class)]
+#[CoversClass(\OCA\Decidiq\Exception\PlannedAgendaReportException::class)]
+#[UsesClass(\OCA\Decidiq\Service\PlannedAgendaReportRenderer::class)]
 class PlannedAgendaReportServiceTest extends TestCase {
 
 	/**
@@ -353,7 +355,7 @@ class PlannedAgendaReportServiceTest extends TestCase {
 		self::assertSame(
 			['owner' => 'x', 'lifecycle' => ['planned', 'postponed']],
 			PlannedAgendaReportService::listFilters(
-				filter: ['owner' => 'x', 'register' => 'other', 'schema' => 'other', '_order' => 'a', 'author' => '', 'governanceBody' => null, 'lifecycle' => ['planned', 'postponed'], 'limit' => 20]
+				filter: ['owner' => 'x', 'register' => 'other', 'schema' => 'other', '_order' => 'a', 'author' => '', 'governanceBody' => null, 'lifecycle' => ['planned', 'postponed'], 'limit' => 20, 'tags' => [], 'page' => 2, 'action' => 'x', '' => 'y']
 			)
 		);
 	}//end testListFiltersDropsThePagesOwnKeysAndEmptyValues()

@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Service\StepDown;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Decidiq\Exception\ExportBundleException;
+use OCA\Decidiq\Service\RowArrayNormaliser;
 use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -42,6 +43,8 @@ use Throwable;
  * the export writes no object (REQ-TOS-002, REQ-TOS-006).
  *
  * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ *
+ * @psalm-api Reached from StepDownScheduleController, a routes.php entry point psalm cannot see.
  */
 class StepDownScheduleExport {
 	/**
@@ -98,46 +101,18 @@ class StepDownScheduleExport {
 	 * @return array{name:string,pdf:string}
 	 */
 	public function export(string $bodyId, string $window, string $publicationDate, ?string $depublicationDate): array {
-		$published   = $this->date(value: $publicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
-		$depublished = null;
-		if ($depublicationDate !== null && trim($depublicationDate) !== '') {
-			$depublished = $this->date(value: $depublicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
-			if ($depublished < $published) {
-				throw new ExportBundleException(
-					message: $this->l10n->t(
-						'The depublication date %1$s lies before the publication date %2$s.',
-						[$depublished->format('Y-m-d'), $published->format('Y-m-d')]
-					),
-					status: Http::STATUS_BAD_REQUEST
-				);
-			}
-		}
+		[$published, $depublished] = $this->publicationDates(publicationDate: $publicationDate, depublicationDate: $depublicationDate);
 
 		if (in_array($window, StepDownSchedule::WINDOWS, true) === false) {
 			$window = StepDownSchedule::WINDOWS[0];
 		}
 
-		$body = $this->body(bodyId: $bodyId);
-		$now  = new DateTimeImmutable('@' . $this->time->getDateTime()->getTimestamp());
-
-		$memberships = $this->rows(schema: 'membership', bodyId: $bodyId);
-		$lines       = $this->schedule->lines(
-			memberships: $memberships,
-			holds: $this->rows(schema: 'position-hold', bodyId: $bodyId),
-			personsById: $this->people(memberships: $memberships),
-			positionTypesById: $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
-			until: $this->schedule->windowUntil(window: $window, body: $body, now: $now),
-			now: $now,
-		);
-
+		$body     = $this->body(bodyId: $bodyId);
 		$bodyName = (string) ($body['name'] ?? $body['title'] ?? $bodyId);
 		$html     = $this->document->html(
 			l10n: $this->l10n,
-			bodyName: $bodyName,
-			window: $window,
-			published: $published,
-			depublished: $depublished,
-			lines: $lines,
+			heading: ['bodyName' => $bodyName, 'window' => $window, 'published' => $published, 'depublished' => $depublished],
+			lines: $this->lines(bodyId: $bodyId, scope: ['body' => $body, 'window' => $window]),
 		);
 
 		$pdf = $this->pdf->fromHtml(html: $html, title: $this->l10n->t('Step-down schedule') . ' ' . $bodyName, context: 'step-down schedule');
@@ -148,13 +123,94 @@ class StepDownScheduleExport {
 			);
 		}
 
+		return ['name' => self::fileName(bodyName: $bodyName, published: $published), 'pdf' => $pdf];
+	}//end export()
+
+	/**
+	 * Read the publication date and the optional depublication date, refusing
+	 * a depublication before the publication.
+	 *
+	 * @param string      $publicationDate   ISO date the schedule is published.
+	 * @param string|null $depublicationDate ISO date it is withdrawn, or null.
+	 *
+	 * @throws ExportBundleException 400 on bad dates or a reversed pair.
+	 *
+	 * @return array{0:DateTimeImmutable,1:DateTimeImmutable|null}
+	 */
+	private function publicationDates(string $publicationDate, ?string $depublicationDate): array {
+		$published = $this->date(value: $publicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
+		if ($depublicationDate === null || trim($depublicationDate) === '') {
+			return [$published, null];
+		}
+
+		$depublished = $this->date(value: $depublicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
+		$this->assertInOrder(published: $published, depublished: $depublished);
+
+		return [$published, $depublished];
+	}//end publicationDates()
+
+	/**
+	 * Refuse a depublication date before the publication date.
+	 *
+	 * @param DateTimeImmutable $published   The publication date.
+	 * @param DateTimeImmutable $depublished The depublication date.
+	 *
+	 * @throws ExportBundleException 400 on a reversed pair.
+	 *
+	 * @return void
+	 */
+	private function assertInOrder(DateTimeImmutable $published, DateTimeImmutable $depublished): void {
+		if ($depublished < $published) {
+			throw new ExportBundleException(
+				message: $this->l10n->t(
+					'The depublication date %1$s lies before the publication date %2$s.',
+					[$depublished->format('Y-m-d'), $published->format('Y-m-d')]
+				),
+				status: Http::STATUS_BAD_REQUEST
+			);
+		}
+	}//end assertInOrder()
+
+	/**
+	 * The schedule lines of one body within one window, as of now.
+	 *
+	 * @param string                                            $bodyId The governance body id.
+	 * @param array{body: array<string, mixed>, window: string} $scope  The body record and one of StepDownSchedule::WINDOWS.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function lines(string $bodyId, array $scope): array {
+		$now         = new DateTimeImmutable('@' . $this->time->getDateTime()->getTimestamp());
+		$memberships = $this->rows(schema: 'membership', bodyId: $bodyId);
+
+		return $this->schedule->lines(
+			source: [
+				'memberships'   => $memberships,
+				'holds'         => $this->rows(schema: 'position-hold', bodyId: $bodyId),
+				'persons'       => $this->people(memberships: $memberships),
+				'positionTypes' => $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
+			],
+			until: $this->schedule->windowUntil(window: $scope['window'], body: $scope['body'], now: $now),
+			now: $now,
+		);
+	}//end lines()
+
+	/**
+	 * The download name: the body's name as a slug and the publication date.
+	 *
+	 * @param string            $bodyName  The body's display name.
+	 * @param DateTimeImmutable $published The publication date.
+	 *
+	 * @return string
+	 */
+	private static function fileName(string $bodyName, DateTimeImmutable $published): string {
 		$slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($bodyName)), '-');
 		if ($slug === '') {
 			$slug = 'body';
 		}
 
-		return ['name' => 'step-down-schedule-' . $slug . '-' . $published->format('Y-m-d') . '.pdf', 'pdf' => $pdf];
-	}//end export()
+		return 'step-down-schedule-' . $slug . '-' . $published->format('Y-m-d') . '.pdf';
+	}//end fileName()
 
 	/**
 	 * Read an ISO date, refusing an empty or unreadable one.
@@ -240,12 +296,7 @@ class StepDownScheduleExport {
 				continue;
 			}
 
-			try {
-				$person = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: 'person'));
-			} catch (Throwable) {
-				$person = null;
-			}
-
+			$person = $this->person(id: $id);
 			if ($person !== null) {
 				$people[$id] = self::toArray(row: $person);
 			}
@@ -253,6 +304,21 @@ class StepDownScheduleExport {
 
 		return $people;
 	}//end people()
+
+	/**
+	 * One person by id, or null when it cannot be read.
+	 *
+	 * @param string $id The person id.
+	 *
+	 * @return mixed The object, or null.
+	 */
+	private function person(string $id): mixed {
+		try {
+			return $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: 'person'));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end person()
 
 	/**
 	 * Rows keyed by their id.
@@ -278,12 +344,7 @@ class StepDownScheduleExport {
 	 * @return array<string, mixed>
 	 */
 	private static function toArray(mixed $row): array {
-		$data = [];
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$data = (array) $row->jsonSerialize();
-		} else if (is_array($row) === true) {
-			$data = $row;
-		}
+		$data = (new RowArrayNormaliser())->toArray(row: $row);
 
 		$data['id'] = (string) ($data['id'] ?? $data['@self']['id'] ?? $data['uuid'] ?? '');
 		foreach (['person', 'membership', 'position'] as $relation) {

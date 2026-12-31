@@ -13,7 +13,7 @@
   meeting is empty" spans two objects, which no declarative index filter can
   express, and a new type:"custom" page would grow the custom-page count.
 
-  @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
+  @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda
 -->
 <template>
 	<div class="incoming-documents" data-testid="incoming-documents">
@@ -85,7 +85,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
+		/** @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
 		columns() {
 			return [
 				{
@@ -103,7 +103,7 @@ export default {
 			]
 		},
 
-		/** @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
+		/** @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
 		rows() {
 			return incomingRows(this.waiting, this.types)
 		},
@@ -114,7 +114,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
+		/** @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#requirement-req-aidl-001-incoming-documents-reach-the-agenda */
 		async refresh() {
 			this.loading = true
 			this.error = ''
@@ -154,7 +154,7 @@ export default {
 		 * Open the dialog for one waiting document.
 		 *
 		 * @param {object} row The table row.
-		 * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
+		 * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
 		 */
 		choose(row) {
 			this.chosen = this.waiting.find((item) => item.id === row.id) || null
@@ -164,7 +164,7 @@ export default {
 		 * Save the chosen document on the meeting's agenda, after its last item.
 		 *
 		 * @param {string} meetingId The meeting picked in the dialog.
-		 * @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
+		 * @spec openspec/changes/archive/2026-11-17-agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
 		 */
 		async putOnAgenda(meetingId) {
 			if (!this.chosen || !meetingId) return

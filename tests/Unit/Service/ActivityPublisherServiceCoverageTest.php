@@ -24,6 +24,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ActivityPublisherService;
 use OCA\Decidiq\Service\ParticipantResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,10 +33,10 @@ use Psr\Log\LoggerInterface;
 /**
  * A meeting's audience is its participants' accounts, deduplicated; a failing lookup is nobody.
  *
- * @covers \OCA\Decidiq\Service\ActivityPublisherService
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ActivityPublisherService::class)]
 class ActivityPublisherServiceCoverageTest extends TestCase {
 
 	/**

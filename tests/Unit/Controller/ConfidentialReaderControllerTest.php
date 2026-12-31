@@ -28,14 +28,15 @@ use OCA\Decidiq\Exception\ConfidentialReaderRefusedException;
 use OCA\Decidiq\Service\ConfidentialReaders;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ConfidentialReaderController.
- *
- * @covers \OCA\Decidiq\Controller\ConfidentialReaderController
- * @uses   \OCA\Decidiq\Exception\ConfidentialReaderRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Controller\ConfidentialReaderController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ConfidentialReaderRefusedException::class)]
 class ConfidentialReaderControllerTest extends TestCase {
 
 	/**

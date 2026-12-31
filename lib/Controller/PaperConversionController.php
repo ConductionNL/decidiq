@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\BackgroundJob\ConvertPaperToPdfJob;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
@@ -34,6 +35,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\BackgroundJob\IJobList;
 use OCP\IL10N;
 use OCP\IRequest;
+use Throwable;
 
 /**
  * POST /api/papers/{schema}/{objectId}/{fileId}/convert queues a new
@@ -42,8 +44,12 @@ use OCP\IRequest;
  * one of the object's own, so no other file can be converted through it.
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class PaperConversionController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -67,17 +73,6 @@ class PaperConversionController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Queue a new conversion of one paper.
 	 *
 	 * @param string $schema   `agenda-item` or `meeting`.
@@ -90,6 +85,37 @@ class PaperConversionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function convert(string $schema, string $objectId, int $fileId): JSONResponse {
+		$denied = $this->refusalFor(schema: $schema);
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		$data = $this->readObject(schema: $schema, objectId: $objectId);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
+		$denied = $this->guard->requireChairOrAdmin(meetingId: $this->meetingIdOf(schema: $schema, objectId: $objectId, data: $data));
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		if ($this->recordsPaper(data: $data, fileId: $fileId) === false) {
+			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this page.')], Http::STATUS_NOT_FOUND);
+		}
+
+		$this->jobList->add(ConvertPaperToPdfJob::class, ['fileId' => $fileId, 'objectId' => $objectId, 'schema' => $schema]);
+		return new JSONResponse(['queued' => true], Http::STATUS_ACCEPTED);
+	}//end convert()
+
+	/**
+	 * The answer that refuses the request before the object is read, or null.
+	 *
+	 * @param string $schema The object's schema slug.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusalFor(string $schema): ?JSONResponse {
 		$denied = $this->guard->requireUser();
 		if ($denied !== null) {
 			return $denied;
@@ -102,28 +128,25 @@ class PaperConversionController extends Controller {
 			);
 		}
 
-		$data = $this->readObject(schema: $schema, objectId: $objectId);
-		if ($data instanceof JSONResponse) {
-			return $data;
-		}
+		return null;
+	}//end refusalFor()
 
-		$meetingId = $objectId;
+	/**
+	 * The meeting the paper's object belongs to.
+	 *
+	 * @param string               $schema   The object's schema slug.
+	 * @param string               $objectId The object's id.
+	 * @param array<string, mixed> $data     The object's data.
+	 *
+	 * @return string
+	 */
+	private function meetingIdOf(string $schema, string $objectId, array $data): string {
 		if ($schema === 'agenda-item') {
-			$meetingId = (string)($data['meeting'] ?? '');
+			return (string)($data['meeting'] ?? '');
 		}
 
-		$denied = $this->guard->requireChairOrAdmin(meetingId: $meetingId);
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		if ($this->recordsPaper(data: $data, fileId: $fileId) === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this page.')], Http::STATUS_NOT_FOUND);
-		}
-
-		$this->jobList->add(ConvertPaperToPdfJob::class, ['fileId' => $fileId, 'objectId' => $objectId, 'schema' => $schema]);
-		return new JSONResponse(['queued' => true], Http::STATUS_ACCEPTED);
-	}//end convert()
+		return $objectId;
+	}//end meetingIdOf()
 
 	/**
 	 * Read the meeting or agenda item, or the response that refuses it.
@@ -143,7 +166,7 @@ class PaperConversionController extends Controller {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return new JSONResponse(['message' => $this->translate(text: 'The papers of this page could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 

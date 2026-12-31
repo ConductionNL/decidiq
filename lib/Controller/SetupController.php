@@ -39,20 +39,16 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * First-time setup wizard endpoints.
  *
  * @spec exclude First-time-setup action dispatch; ADR-042 contract, no per-app behavioural spec.
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class SetupController extends Controller {
-	/**
-	 * Setup contract version; matches manifest.setup.version.
-	 *
-	 * @var integer
-	 */
-	private const SETUP_VERSION = 1;
-
 	/**
 	 * App-config key recording that the demo-data step was DEALT WITH.
 	 *
@@ -65,7 +61,7 @@ class SetupController extends Controller {
 	 *
 	 * @var string
 	 */
-	private const DEMO_DECIDED_KEY = 'demo_data_decided';
+	private const DEMO_DECIDED_KEY = SetupStatusReport::DEMO_DECIDED_KEY;
 
 	/**
 	 * App-config key holding the example set the operator picked.
@@ -78,7 +74,7 @@ class SetupController extends Controller {
 	 *
 	 * @var string
 	 */
-	private const PROFILE_KEY = 'example_profile';
+	private const PROFILE_KEY = SetupStatusReport::PROFILE_KEY;
 
 	/**
 	 * Constructor.
@@ -115,6 +111,16 @@ class SetupController extends Controller {
 	}//end translate()
 
 	/**
+	 * The report both this endpoint and the page's initial state answer from.
+	 *
+	 * @return SetupStatusReport The report.
+	 */
+	private function report(): SetupStatusReport {
+		return new SetupStatusReport($this->appConfig, $this->seedProfiles);
+
+	}//end report()
+
+	/**
 	 * Report per-step setup status for the wizard.
 	 *
 	 * `completed` is deliberately TRUE: this app declares no REQUIRED step, so
@@ -127,24 +133,7 @@ class SetupController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function status(): JSONResponse {
-		$picked      = $this->pickedProfiles();
-		$demoDecided = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, '') !== '';
-
-		return new JSONResponse(
-			data: [
-				'version'   => self::SETUP_VERSION,
-				'completed' => true,
-				'profiles'  => $this->seedProfiles->listChoices(),
-				// Exactly the ids of `manifest.setup.steps`: a step the server
-				// never reports stays open and reopens the wizard. The cards
-				// load themselves (`loadAction`), so there is no load step.
-				'steps'     => [
-					'welcome'     => ['done' => true],
-					'example-set' => ['done' => ($demoDecided === true || $picked !== [])],
-					'done'        => ['done' => true],
-				],
-			]
-		);
+		return new JSONResponse(data: $this->report()->payload());
 
 	}//end status()
 
@@ -280,12 +269,7 @@ class SetupController extends Controller {
 	 * @return array<int, string> The picked ids, empty when nothing is picked.
 	 */
 	private function pickedProfiles(): array {
-		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, self::PROFILE_KEY, '');
-		if ($stored === '') {
-			return [];
-		}
-
-		return array_values(array_filter(array_map('trim', explode(',', $stored))));
+		return $this->report()->pickedProfiles();
 
 	}//end pickedProfiles()
 
@@ -470,7 +454,7 @@ class SetupController extends Controller {
 		foreach ($profileIds as $profileId) {
 			try {
 				$result = $this->seedProfiles->install(profileId: $profileId);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->error(
 					'Setup load-example-set failed for "' . $profileId . '": ' . $e->getMessage(),
 					['app' => AppIdentity::APP_ID, 'exception' => $e]
@@ -499,14 +483,14 @@ class SetupController extends Controller {
 	/**
 	 * The failure of an import, naming the sets that already landed.
 	 *
-	 * @param \Throwable    $error    Why the import stopped.
+	 * @param Throwable    $error    Why the import stopped.
 	 * @param list<string> $imported The sets imported before it stopped.
 	 *
 	 * @return JSONResponse `{ success: false, message }` with status 500.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	private function importFailure(\Throwable $error, array $imported): JSONResponse {
+	private function importFailure(Throwable $error, array $imported): JSONResponse {
 		$partial = '';
 		if ($imported !== []) {
 			$partial = ' ' . $this->translate(text: 'Already imported: %s.', params: [implode(', ', $imported)]);

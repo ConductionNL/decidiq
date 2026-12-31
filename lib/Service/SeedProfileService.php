@@ -45,14 +45,18 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\SeedProfileServiceInterface;
 use OCA\Decidiq\Service\Records\MeetingDossierBackfill;
 use OCP\App\IAppManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Lists the example sets this app ships and imports the one an operator picked.
  *
  * @spec openspec/specs/seed-profiles/spec.md
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class SeedProfileService implements SeedProfileServiceInterface {
 	/**
@@ -154,7 +158,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
-	#[\Override]
+	#[Override]
 	public function listChoices(): array {
 		$choices = [
 			[
@@ -179,7 +183,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
-	#[\Override]
+	#[Override]
 	public function isKnown(string $profileId): bool {
 		if ($profileId === self::GENERATED_PROFILE) {
 			return $this->demoData->isAvailable();
@@ -214,7 +218,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
-	#[\Override]
+	#[Override]
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
 			$imported = $this->demoData->install();
@@ -229,46 +233,16 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			throw new RuntimeException('No example set is called "' . $profileId . '".');
 		}
 
-		$data = $this->readDescriptor(path: $path);
-
-		$objects = 0;
-		$seeded  = ($data['x-openregister']['seedData']['objects'] ?? []);
-		if (is_array($seeded) === true) {
-			foreach ($seeded as $forSchema) {
-				$objects += count((array)$forSchema);
-			}
-		}
-
-		$importer = $this->configurationService();
-		$version  = $this->appManager->getAppVersion(AppIdentity::APP_ID);
-		$import   = static fn (): mixed => $importer->importFromApp(
-			appId: AppIdentity::APP_ID . '.profile.' . $profileId,
-			data: $data,
-			version: $version,
-			force: true
-		);
-
-		// The set's own urgent decisions pass the urgency field guard while it
-		// is imported; without that service the import runs as is.
-		(new UrgentSeedImport())->run(container: $this->container, descriptor: $data, import: $import);
+		$data    = $this->readDescriptor(path: $path);
+		$objects = self::objectCount(data: $data);
+		$this->import(profileId: $profileId, data: $data);
 
 		$this->logger->info(
 			'[SeedProfileService] imported example set "' . $profileId . '": ' . $objects . ' object(s).',
 			['app' => AppIdentity::APP_ID]
 		);
 
-		// An example set writes each archival dossier's `meeting` but not the
-		// meeting's `archivalDossier`, so its meetings are pointed at their
-		// dossiers now, as the app does when it forms one. A failure is logged
-		// and never fails the import.
-		try {
-			$this->container->get(MeetingDossierBackfill::class)->fill();
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[SeedProfileService] example set "' . $profileId . '" imported, its meetings not pointed at their dossier: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
-			);
-		}
+		$this->pointMeetingsAtDossiers(profileId: $profileId);
 
 		return [
 			'objects' => $objects,
@@ -276,6 +250,67 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		];
 
 	}//end install()
+
+	/**
+	 * How many seed objects a descriptor carries.
+	 *
+	 * @param array<string, mixed> $data The descriptor.
+	 *
+	 * @return int The count over every schema
+	 */
+	private static function objectCount(array $data): int {
+		$seeded = ($data['x-openregister']['seedData']['objects'] ?? []);
+		if (is_array($seeded) === false) {
+			return 0;
+		}
+
+		return array_sum(array_map(static fn (mixed $forSchema): int => count((array)$forSchema), $seeded));
+	}//end objectCount()
+
+	/**
+	 * Import a descriptor as the profile's own configuration.
+	 *
+	 * The set's own urgent decisions pass the urgency field guard while it
+	 * is imported; without that service the import runs as is.
+	 *
+	 * @param string               $profileId The profile.
+	 * @param array<string, mixed> $data      The descriptor.
+	 *
+	 * @return void
+	 */
+	private function import(string $profileId, array $data): void {
+		$importer = $this->configurationService();
+		$version  = $this->appManager->getAppVersion(AppIdentity::APP_ID);
+		$import   = static fn (): mixed => (new OpenRegisterAppImport())->run(
+			importer: $importer,
+			import: ['appId' => AppIdentity::APP_ID . '.profile.' . $profileId, 'data' => $data, 'version' => $version, 'force' => true]
+		);
+
+		(new UrgentSeedImport())->run(container: $this->container, descriptor: $data, import: $import);
+	}//end import()
+
+	/**
+	 * Point the set's meetings at their archival dossiers.
+	 *
+	 * An example set writes each archival dossier's `meeting` but not the
+	 * meeting's `archivalDossier`, so its meetings are pointed at their
+	 * dossiers now, as the app does when it forms one. A failure is logged
+	 * and never fails the import.
+	 *
+	 * @param string $profileId The profile, for the log line.
+	 *
+	 * @return void
+	 */
+	private function pointMeetingsAtDossiers(string $profileId): void {
+		try {
+			$this->container->get(MeetingDossierBackfill::class)->fill();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[SeedProfileService] example set "' . $profileId . '" imported, its meetings not pointed at their dossier: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID]
+			);
+		}
+	}//end pointMeetingsAtDossiers()
 
 	/**
 	 * Absolute paths of the shipped descriptors.
@@ -346,11 +381,34 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		}
 
 		$profile = ($data['x-openregister']['profile'] ?? null);
-		if (is_array($profile) === false || is_string(($profile['id'] ?? null)) === false) {
+		if (self::declaresProfileId(profile: $profile) === false) {
 			$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
 			return null;
 		}
 
+		return self::profileMeta(profile: $profile);
+
+	}//end readProfileMeta()
+
+	/**
+	 * Whether the declared profile block is an array that names its id.
+	 *
+	 * @param mixed $profile The declared profile block.
+	 *
+	 * @return bool
+	 */
+	private static function declaresProfileId(mixed $profile): bool {
+		return is_array($profile) === true && is_string(($profile['id'] ?? null)) === true;
+	}//end declaresProfileId()
+
+	/**
+	 * The typed profile block of an example set that declares an id.
+	 *
+	 * @param array<string,mixed> $profile The declared profile block.
+	 *
+	 * @return array{id: string, label: string, description: string, order: integer, objectCount: integer, icon: string}
+	 */
+	private static function profileMeta(array $profile): array {
 		return [
 			'id'          => (string)$profile['id'],
 			'label'       => (string)($profile['label'] ?? $profile['id']),
@@ -359,8 +417,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			'objectCount' => (int)($profile['objectCount'] ?? 0),
 			'icon'        => (string)($profile['icon'] ?? ''),
 		];
-
-	}//end readProfileMeta()
+	}//end profileMeta()
 
 	/**
 	 * Read and decode one descriptor, or throw.

@@ -175,6 +175,19 @@ class ThemeTimelineBuilderTest extends TestCase {
 	}//end testThePublishedTimelineKeepsOnlyPublishedItems()
 
 	/**
+	 * A published record without a payload object does not publish the item.
+	 *
+	 * @return void
+	 */
+	public function testAPublishedRecordWithoutAPayloadDoesNotPublishTheItem(): void {
+		unset($this->records[0]);
+		$this->records[2]['payloadObject'] = '';
+		$this->objects['c-1']['depublicationDate'] = '2026-10-20T00:00:00+00:00';
+
+		$this->assertSame([], $this->builder()->publishedEntries(self::theme()));
+	}//end testAPublishedRecordWithoutAPayloadDoesNotPublishTheItem()
+
+	/**
 	 * Linked objects that are gone or unreadable are left out; undated ones come last.
 	 *
 	 * @return void
@@ -239,5 +252,18 @@ class ThemeTimelineBuilderTest extends TestCase {
 		$this->assertSame('Motie duurzaam zwembad', $entries[0]['title']);
 		$this->assertSame('pay-motion', $entries[0]['publication']);
 	}//end testMalformedLinksAndRecordsAreTolerated()
+
+	/**
+	 * A list link names objects by `id`, else by `uuid`; an empty id is no link.
+	 *
+	 * @return void
+	 */
+	public function testAListLinkNamesObjectsByIdOrUuidAndSkipsEmptyIds(): void {
+		$this->objects['d-2'] = ['title' => 'Another decision', 'decisionDate' => '2026-10-20'];
+
+		$entries = $this->builder()->entries(['decisions' => [['uuid' => 'd-2'], '', ['id' => ''], 'd-1']]);
+
+		$this->assertEqualsCanonicalizing(['d-1', 'd-2'], array_column($entries, 'objectId'));
+	}//end testAListLinkNamesObjectsByIdOrUuidAndSkipsEmptyIds()
 
 }//end class

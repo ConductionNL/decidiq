@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,15 +27,16 @@ use OCA\Decidiq\Service\Records\ArchivistGuard;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ArchivistGuard.
- *
- * @covers \OCA\Decidiq\Service\Records\ArchivistGuard
- * @uses \OCA\Decidiq\Exception\AccessDeniedException
  */
+#[CoversClass(\OCA\Decidiq\Service\Records\ArchivistGuard::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AccessDeniedException::class)]
 class ArchivistGuardTest extends TestCase {
 
 	/**

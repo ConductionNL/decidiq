@@ -31,21 +31,25 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Decidiq\Listener\ClosedItemObjects;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Events without an object, foreign schemas, missing items and reference objects.
- *
- * @covers \OCA\Decidiq\Listener\AgendaItemConfidentialityListener
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Listener\ClosedItemAudience
- * @uses   \OCA\Decidiq\Service\ReferenceId
  */
+#[CoversClass(\OCA\Decidiq\Listener\AgendaItemConfidentialityListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\ClosedItemAudience::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
+#[CoversClass(ClosedItemObjects::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
 class AgendaItemConfidentialityListenerCoverageTest extends TestCase {
 
 	/**

@@ -28,15 +28,15 @@ use OCA\Decidiq\Service\PaperLocator;
 use OCA\Decidiq\Service\PaperStamper;
 use OCA\Decidiq\Service\RestrictedPaperViews;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A stamp that fails unexpectedly answers 500 and is logged.
- *
- * @covers \OCA\Decidiq\Service\PaperDelivery
  */
+#[CoversClass(\OCA\Decidiq\Service\PaperDelivery::class)]
 class PaperDeliveryCoverageTest extends TestCase {
 
 	/**

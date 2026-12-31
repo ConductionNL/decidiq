@@ -95,9 +95,21 @@ final class MeetingRecordReadsGoldenTest extends TestCase {
 	 * @return Entity The entity.
 	 */
 	private function entity(array $data): Entity {
-		$entity = $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->addMethods(['jsonSerialize'])->getMock();
-		$entity->method('jsonSerialize')->willReturn($data);
-		return $entity;
+		return new class($data) extends Entity {
+
+			/**
+			 * @param array<string,mixed> $data What the entity serialises to.
+			 */
+			public function __construct(private readonly array $data) {
+			}
+
+			/**
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
 	}//end entity()
 
 	/**

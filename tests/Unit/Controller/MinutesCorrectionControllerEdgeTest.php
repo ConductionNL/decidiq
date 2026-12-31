@@ -30,16 +30,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for MinutesCorrectionController at its edges.
- *
- * @covers \OCA\Decidiq\Controller\MinutesCorrectionController
  */
+#[CoversClass(\OCA\Decidiq\Controller\MinutesCorrectionController::class)]
+#[UsesClass(RegisterOptions::class)]
 class MinutesCorrectionControllerEdgeTest extends TestCase {
 
 	/**

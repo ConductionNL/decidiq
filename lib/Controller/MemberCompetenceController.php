@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,6 +31,7 @@ use OCA\Decidiq\Exception\CompetenceRefusedException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MemberCompetenceServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -45,9 +46,12 @@ use Throwable;
 /**
  * Save competences and confirm a member competence.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MemberCompetenceController extends Controller {
+	use TranslatesText;
 	use GovernanceControllerTrait;
 
 	/**
@@ -59,7 +63,7 @@ class MemberCompetenceController extends Controller {
 	 * @param LoggerInterface         $logger      Logger
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function __construct(
 		IRequest $request,
@@ -72,24 +76,13 @@ class MemberCompetenceController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Add a competence to a body. Body: governanceBody, name, description,
 	 * requiredHolders, order. The service refuses anyone but a signatory of
 	 * the body or an administrator.
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 *
 	 * @return JSONResponse
 	 */
@@ -110,7 +103,7 @@ class MemberCompetenceController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 *
 	 * @return JSONResponse
 	 */
@@ -130,7 +123,7 @@ class MemberCompetenceController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 *
 	 * @return JSONResponse
 	 */
@@ -151,7 +144,7 @@ class MemberCompetenceController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 *
 	 * @return JSONResponse
 	 */
@@ -172,7 +165,7 @@ class MemberCompetenceController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 *
 	 * @return JSONResponse
 	 */
@@ -189,7 +182,7 @@ class MemberCompetenceController extends Controller {
 	 * @param bool                             $created Whether success is a 201
 	 * @param callable(): array<string, mixed> $action  The write
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 *
 	 * @return JSONResponse
 	 */
@@ -200,24 +193,51 @@ class MemberCompetenceController extends Controller {
 		}
 
 		try {
-			$status = Http::STATUS_OK;
-			if ($created === true) {
-				$status = Http::STATUS_CREATED;
-			}
-
-			return new JSONResponse([$key => $action()], $status);
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (CompetenceRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse([$key => $action()], $this->successStatus(created: $created));
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: competence write failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate(text: 'The competence could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failure(error: $e);
 		}
 	}//end respond()
+
+	/**
+	 * The status of a successful write: 201 for a new competence, 200 otherwise.
+	 *
+	 * @param bool $created Whether the write created the competence
+	 *
+	 * @return int
+	 */
+	private function successStatus(bool $created): int {
+		return match ($created) {
+			true => Http::STATUS_CREATED,
+			false => Http::STATUS_OK,
+		};
+
+	}//end successStatus()
+
+	/**
+	 * The answer to a write that threw: 403, 404 and 422 keep their meaning,
+	 * anything else is logged and answers 500.
+	 *
+	 * @param Throwable $error What the write threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function failure(Throwable $error): JSONResponse {
+		$status = match (true) {
+			$error instanceof AccessDeniedException => Http::STATUS_FORBIDDEN,
+			$error instanceof MissingObjectException => Http::STATUS_NOT_FOUND,
+			$error instanceof CompetenceRefusedException => Http::STATUS_UNPROCESSABLE_ENTITY,
+			default => null,
+		};
+		if ($status !== null) {
+			return new JSONResponse(['message' => $error->getMessage()], $status);
+		}
+
+		$this->logger->error('Decidiq: competence write failed', ['exception' => $error]);
+		return new JSONResponse(['message' => $this->translate(text: 'The competence could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+
+	}//end failure()
 }//end class

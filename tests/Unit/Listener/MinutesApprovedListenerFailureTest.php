@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,10 +35,9 @@ use RuntimeException;
 
 /**
  * A failing render or send is logged and does not stop the other step.
- *
- * @covers \OCA\Decidiq\Listener\MinutesApprovedListener
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Decidiq\Listener\MinutesApprovedListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class MinutesApprovedListenerFailureTest extends TestCase {
 
 	/**

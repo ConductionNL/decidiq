@@ -64,8 +64,8 @@ class MeetingCostServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 
 		$this->service = new MeetingCostService(
 			logger: $this->logger,
@@ -123,7 +123,7 @@ class MeetingCostServiceTest extends TestCase {
 			'governanceBody' => 'body-uuid',
 		];
 
-		$bodyEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$bodyEntity = $this->createMock(type: ObjectEntity::class);
 		$bodyEntity->method('getObject')->willReturn(['id' => 'body-uuid']); // no hourlyRate
 
 		$this->objectService->method('find')->willReturn($bodyEntity);
@@ -144,7 +144,7 @@ class MeetingCostServiceTest extends TestCase {
 			'governanceBody' => 'body-uuid',
 		];
 
-		$bodyEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$bodyEntity = $this->createMock(type: ObjectEntity::class);
 		$bodyEntity->method('getObject')->willReturn(['id' => 'body-uuid', 'hourlyRate' => 75]);
 
 		$this->objectService->method('find')->willReturn($bodyEntity);

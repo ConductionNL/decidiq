@@ -21,6 +21,7 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\SettingsService;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,8 @@ use PHPUnit\Framework\TestCase;
  * a member to his own subscriptions, and the example sets validate against the merged schemas.
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-001-anyone-can-subscribe-per-body-and-kind-and-choose-how-often
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class PublicationSubscriptionRegisterTest extends TestCase {
 
 	/**

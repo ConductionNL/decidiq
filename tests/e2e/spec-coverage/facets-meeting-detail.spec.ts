@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  *   (now served by the generic typed-agenda-item assertion — see the first test)
  * @e2e openspec/specs/meeting-detail-view/spec.md#audit-statement-facet-hidden-outside-association-mode
  */
+
 import type { APIRequestContext, PlaywrightWorkerArgs } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

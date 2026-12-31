@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use RuntimeException;
 /**
  * The timed job processes open voting rounds only when vote-by-email is on,
  * and delegates signing and keyword parsing to its collaborators.
- *
- * @covers \OCA\Decidiq\BackgroundJob\MailReplyHandler
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\MailReplyHandler::class)]
 class MailReplyHandlerTest extends TestCase {
 
 	/**

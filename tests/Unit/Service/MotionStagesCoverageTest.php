@@ -22,11 +22,10 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\MotionStages
- */
+#[CoversClass(\OCA\Decidiq\Service\MotionStages::class)]
 class MotionStagesCoverageTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ namespace OCA\Decidiq\Command;
 use OCA\Decidiq\Kernel\Contracts\ActionItemMigrationServiceInterface;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -72,7 +73,7 @@ class MigrateActionItems extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-010-per-user-legacy-to-vtodo-migration
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'decidiq:migrate-action-items')
 			->setDescription(description: 'Project legacy task, delegation and ActionItem objects onto each owner\'s VTODO action items')
@@ -89,7 +90,7 @@ class MigrateActionItems extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-010-per-user-legacy-to-vtodo-migration
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$owners = $this->migration->pendingOwners();
 		$only   = $input->getOption(name: 'user');

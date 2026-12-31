@@ -26,13 +26,17 @@ namespace OCA\Decidiq\Repair;
 
 use OCP\DB\Exception;
 use OCP\IDBConnection;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * IDBConnection-backed gateway for the stored-value migration.
  *
  * @spec exclude Database adapter for the Dutch-to-English vocabulary
  *  migration; no canonical spec covers it and it carries no business rule.
+ *
+ * @psalm-api Reached through ValueMigrationGateway, so psalm sees no caller of its public methods.
  */
 class DbValueMigrationGateway implements ValueMigrationGateway {
 
@@ -60,7 +64,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary
 	 *  migration; no canonical spec covers it and it holds no business rule.
 	 */
-	#[\Override]
+	#[Override]
 	public function shardTables(): array {
 		try {
 			$stmt = $this->db->prepare(
@@ -70,7 +74,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 			$result = $stmt->execute();
 			$rows = $result->fetchAll();
 			$result->closeCursor();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('DbValueMigrationGateway: could not list tables.', ['exception' => $e->getMessage()]);
 			return [];
 		}
@@ -88,7 +92,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary
 	 *  migration; no canonical spec covers it and it holds no business rule.
 	 */
-	#[\Override]
+	#[Override]
 	public function columnsOf(string $table): array {
 		try {
 			$stmt = $this->db->prepare(
@@ -98,7 +102,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 			$result = $stmt->execute();
 			$rows = $result->fetchAll();
 			$result->closeCursor();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('DbValueMigrationGateway: could not read columns.', ['table' => $table, 'exception' => $e->getMessage()]);
 			return [];
 		}
@@ -119,7 +123,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary
 	 *  migration; no canonical spec covers it and it holds no business rule.
 	 */
-	#[\Override]
+	#[Override]
 	public function rewrite(string $table, string $column, string $old, string $new): int {
 		$provider = $this->db->getDatabaseProvider();
 		$quote = fn (string $identifier): string => $this->quoter->quote(provider: $provider, identifier: $identifier);

@@ -85,7 +85,14 @@ class ObjectAccessGuardsNameTheirExpressionTest extends TestCase {
 		$found = [];
 		foreach ((array)glob(__DIR__ . '/../../../lib/Service/*Guard.php') as $path) {
 			$source = (string)file_get_contents((string)$path);
-			$loads  = (preg_match('/->find\(/', $source) === 1);
+			// A guard may load its objects through a sibling resolver it delegates to.
+			$resolver = preg_replace('/Guard\.php$/', 'SubjectResolver.php', (string)$path);
+			$loaded   = $source;
+			if (is_file((string)$resolver) === true) {
+				$loaded .= (string)file_get_contents((string)$resolver);
+			}
+
+			$loads  = (preg_match('/->find\(/', $loaded) === 1);
 			$caller = (preg_match('/IUserSession|isAdmin\(|\$callerUid|\$userId|nextcloudUid/', $source) === 1);
 			if ($loads === true && $caller === true) {
 				$found[basename((string)$path, '.php')] = $source;

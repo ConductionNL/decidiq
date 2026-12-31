@@ -58,6 +58,29 @@ final class AgendaItemCopier {
 	 * @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting
 	 */
 	public function payloads(iterable $items, string $fromMeetingId, string $toMeetingId, int $startAt=1): array {
+		$own = $this->ownItems(items: $items, fromMeetingId: $fromMeetingId);
+		usort($own, static fn (array $a, array $b): int => ((int)($a['orderNumber'] ?? 0) <=> (int)($b['orderNumber'] ?? 0)));
+
+		$payloads = [];
+		$order = $startAt;
+		foreach ($own as $data) {
+			$payloads[] = $this->copyOf(data: $data, toMeetingId: $toMeetingId, order: $order);
+			$order++;
+		}
+
+		return $payloads;
+
+	}//end payloads()
+
+	/**
+	 * The titled items that belong to the source meeting, as arrays.
+	 *
+	 * @param iterable<mixed> $items         The candidate items
+	 * @param string          $fromMeetingId The source meeting
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function ownItems(iterable $items, string $fromMeetingId): array {
 		$own = [];
 		foreach ($items as $item) {
 			$data = $this->data(item: $item);
@@ -66,25 +89,30 @@ final class AgendaItemCopier {
 			}
 		}
 
-		usort($own, static fn (array $a, array $b): int => ((int)($a['orderNumber'] ?? 0) <=> (int)($b['orderNumber'] ?? 0)));
+		return $own;
 
-		$payloads = [];
-		$order = $startAt;
-		foreach ($own as $data) {
-			$copy = ['meeting' => $toMeetingId, 'orderNumber' => $order, 'itemType' => 'informational'];
-			foreach (self::KEPT_FIELDS as $field) {
-				if (array_key_exists($field, $data) === true && $data[$field] !== null) {
-					$copy[$field] = $data[$field];
-				}
+	}//end ownItems()
+
+	/**
+	 * One item's payload for the target meeting, keeping the copied fields.
+	 *
+	 * @param array<string, mixed> $data        The source item
+	 * @param string               $toMeetingId The target meeting
+	 * @param int                  $order       The order number to give it
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function copyOf(array $data, string $toMeetingId, int $order): array {
+		$copy = ['meeting' => $toMeetingId, 'orderNumber' => $order, 'itemType' => 'informational'];
+		foreach (self::KEPT_FIELDS as $field) {
+			if (array_key_exists($field, $data) === true && $data[$field] !== null) {
+				$copy[$field] = $data[$field];
 			}
-
-			$payloads[] = $copy;
-			$order++;
 		}
 
-		return $payloads;
+		return $copy;
 
-	}//end payloads()
+	}//end copyOf()
 
 	/**
 	 * An item as an array, from an entity or an array.

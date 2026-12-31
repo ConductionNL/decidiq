@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -42,6 +42,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -50,12 +52,11 @@ use Stringable;
 
 /**
  * Golden test for the settings service.
- *
- * @covers \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\RoleGroupMapping
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RoleGroupMapping::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 class SettingsServiceGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/settings-service-golden.json';

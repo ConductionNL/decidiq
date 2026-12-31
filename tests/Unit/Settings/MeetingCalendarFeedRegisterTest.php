@@ -26,11 +26,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class MeetingCalendarFeedRegisterTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';
@@ -160,4 +159,38 @@ class MeetingCalendarFeedRegisterTest extends TestCase {
 			}
 		}
 	}//end testTheMunicipalitySetSeedsATeamsAndAHybridMeeting()
+
+	/**
+	 * Scenarios "Calendar created on repair", "Idempotent calendar creation" and
+	 * "Backfill creates missing VEVENT entries" (p4-integration REQ-ICAL-001/004):
+	 * the "Meeting" calendar is derived from the meeting schema's calendarProvider
+	 * declaration by OpenRegister. Decidiq writes no calendar, no calendar object
+	 * and registers no provider, and ships no backfill job, so a second import
+	 * cannot add a second calendar and an existing meeting needs no job.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-ical-001-per-governance-body-caldav-calendar
+	 */
+	public function testDecidiqWritesNoCalendarOfItsOwn(): void {
+		self::assertTrue($this->mergedSchema('meeting')['configuration']['calendarProvider']['enabled'] ?? false);
+
+		$root      = (string)realpath(self::SETTINGS . '..');
+		$offenders = [];
+		$iterator  = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+		foreach ($iterator as $file) {
+			if ($file->getExtension() !== 'php') {
+				continue;
+			}
+
+			$source = (string)file_get_contents($file->getPathname());
+			if (preg_match('/CalDavBackend|ICalendarProvider|registerCalendarProvider|->createCalendar\(|->createCalendarObject\(/', $source) === 1
+				|| preg_match('/class\s+\w*(Calendar|Vevent|VEvent)\w*Backfill/i', $source) === 1
+			) {
+				$offenders[] = substr($file->getPathname(), strlen($root) + 1);
+			}
+		}
+
+		self::assertSame([], $offenders, 'the Meeting calendar is OpenRegister\'s calendar provider, read from the meetings themselves');
+	}//end testDecidiqWritesNoCalendarOfItsOwn()
 }//end class

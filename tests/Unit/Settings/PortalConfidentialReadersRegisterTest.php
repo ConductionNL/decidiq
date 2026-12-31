@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Tests\Unit\Support\MergedRegisterSchema;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An agenda item names its portal readers by person; a person carries its portal account.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class PortalConfidentialReadersRegisterTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';

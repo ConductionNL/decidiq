@@ -86,7 +86,7 @@ interface ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
 	public function revoke(string $proxyId, string $actor, ?string $callerUid = null): array;
 
@@ -100,7 +100,7 @@ interface ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
 	public function suspend(string $proxyId, string $actor, ?string $callerUid = null): array;
 }//end interface

@@ -53,7 +53,7 @@ class VoteBallotFactoryWeightTest extends TestCase {
 	 * @return VoteBallotFactory
 	 */
 	private function factory(array $objects, array $memberships = []): VoteBallotFactory {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id, ?ObjectFindOptions $options = null) use ($objects): ?ObjectEntity {
 				$schema = $options?->schema;
@@ -69,7 +69,7 @@ class VoteBallotFactoryWeightTest extends TestCase {
 			}
 		);
 
-		$crosswalk = $this->createMock(originalClassName: ParticipantToPersonMembershipResolver::class);
+		$crosswalk = $this->createMock(type: ParticipantToPersonMembershipResolver::class);
 		$crosswalk->method('resolve')->willReturnCallback(
 			static function (string $participantId) use ($memberships): ?array {
 				if (isset($memberships[$participantId]) === false) {
@@ -80,10 +80,10 @@ class VoteBallotFactoryWeightTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(str_repeat('ab', 32));
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService, $crosswalk, $appConfig): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -236,9 +236,9 @@ class VoteBallotFactoryWeightTest extends TestCase {
 	 * @return VoteBallotFactory
 	 */
 	private function rawFactory(object $objectService, object $crosswalk, array &$debug): VoteBallotFactory {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(str_repeat('ab', 32));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match ($id) {
 				'OCA\OpenRegister\Service\ObjectService' => $objectService,
@@ -246,7 +246,7 @@ class VoteBallotFactoryWeightTest extends TestCase {
 				default => $appConfig,
 			}
 		);
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(
 			static function (string $message, array $context=[]) use (&$debug): void {
 				$debug[] = [$message, $context];

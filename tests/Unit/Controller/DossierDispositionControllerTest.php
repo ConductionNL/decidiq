@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,16 +33,17 @@ use OCA\Decidiq\Service\Records\DossierDisposition;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Status mapping of the disposition actions.
- *
- * @covers \OCA\Decidiq\Controller\DossierDispositionController
- * @uses   \OCA\Decidiq\Exception\DossierRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Controller\DossierDispositionController::class)]
+#[UsesClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
 class DossierDispositionControllerTest extends TestCase {
 
 	/**

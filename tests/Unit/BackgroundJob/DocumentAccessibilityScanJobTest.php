@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\DocumentAccessibilityScanService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +36,10 @@ use RuntimeException;
 /**
  * The queued scan stores a report naming the paper's governance body.
  *
- * @covers \OCA\Decidiq\BackgroundJob\DocumentAccessibilityScanJob
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#scenario-scan-on-upload-queues-a-background-scan
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\DocumentAccessibilityScanJob::class)]
 class DocumentAccessibilityScanJobTest extends TestCase {
 
 	/**
@@ -61,13 +62,13 @@ class DocumentAccessibilityScanJobTest extends TestCase {
 	 * @return DocumentAccessibilityScanJob
 	 */
 	private function job(): DocumentAccessibilityScanJob {
-		$this->scanner = $this->createMock(originalClassName: DocumentAccessibilityScanService::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->scanner = $this->createMock(type: DocumentAccessibilityScanService::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id): ?ObjectEntity {
 				if ($id === 'meeting-nobody') {
-					$meeting = $this->createMock(originalClassName: ObjectEntity::class);
+					$meeting = $this->createMock(type: ObjectEntity::class);
 					$meeting->method('getObject')->willReturn(['id' => 'meeting-nobody']);
 					return $meeting;
 				}
@@ -76,14 +77,14 @@ class DocumentAccessibilityScanJobTest extends TestCase {
 					throw new RuntimeException('not found');
 				}
 
-				$meeting = $this->createMock(originalClassName: ObjectEntity::class);
+				$meeting = $this->createMock(type: ObjectEntity::class);
 				$meeting->method('getObject')->willReturn(['id' => 'meeting-1', 'governanceBody' => 'body-raad']);
 				return $meeting;
 			}
 		);
 
 		return new DocumentAccessibilityScanJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			scanner: $this->scanner,
 			objectService: $objectService,
 			logger: $this->logger

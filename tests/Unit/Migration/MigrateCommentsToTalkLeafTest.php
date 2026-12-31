@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-4.3
+ * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-4.3
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests the legacy-Comment migration repair step.
  *
- * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-4.3
+ * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-4.3
  */
 class MigrateCommentsToTalkLeafTest extends TestCase {
 
@@ -89,11 +89,11 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateCommentsToTalkLeaf(
 			settingsService: $this->settingsService,
@@ -109,7 +109,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 */
 	public function testGetNameReturnsDescription(): void {
 		$name = $this->migration->getName();
@@ -123,7 +123,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 */
 	public function testRunSkipsWhenOpenRegisterUnavailable(): void {
 		$this->settingsService->expects($this->once())
@@ -143,7 +143,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
 	public function testRunNoOpWhenLegacySchemaAbsent(): void {
 		$this->settingsService->expects($this->any())
@@ -171,7 +171,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
 	public function testRunSkipsAlreadyMigratedComment(): void {
 		$this->settingsService->expects($this->any())
@@ -210,7 +210,7 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.3
 	 */
 	public function testRunArchivesCommentWhenTalkAbsent(): void {
 		$this->settingsService->expects($this->any())
@@ -249,11 +249,47 @@ class MigrateCommentsToTalkLeafTest extends TestCase {
 	}//end testRunArchivesCommentWhenTalkAbsent()
 
 	/**
+	 * The closing summary counts a fresh comment as migrated and an
+	 * already-migrated one as skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
+	 */
+	public function testRunSummaryCountsMigratedAndSkippedComments(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(false);
+
+		$objectService = $this->makeRecordingObjectService(
+			legacyComments: [
+				['id' => 'comment-1', 'text' => 'Fresh.', 'target' => 'decidesk:motion:motion-1'],
+				['id' => 'comment-2', 'text' => 'Done.', 'target' => 'decidesk:motion:motion-1', '_migratedToTalkLeaf' => true],
+			]
+		);
+		$this->container->method('get')->willReturn($objectService);
+
+		$infos = [];
+		$this->output->method('info')->willReturnCallback(
+			function (string $message) use (&$infos): void {
+				$infos[] = $message;
+			}
+		);
+
+		$this->migration->run(output: $this->output);
+
+		self::assertContains(
+			needle: 'Decidiq Comment migration complete: 1 migrated, 1 skipped.',
+			haystack: $infos
+		);
+
+	}//end testRunSummaryCountsMigratedAndSkippedComments()
+
+	/**
 	 * When OR ObjectService cannot be resolved, the migration exits cleanly.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 */
 	public function testRunExitsGracefullyWhenObjectServiceUnavailable(): void {
 		$this->settingsService->expects($this->any())

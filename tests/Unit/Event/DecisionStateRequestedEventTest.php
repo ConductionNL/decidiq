@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\DecisionStateRequestedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the decision-state query: unanswered slots, and getStatus() derived from the envelope (null without one, pending when the envelope lacks a status).
- *
- * @covers \OCA\Decidiq\Event\DecisionStateRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\DecisionStateRequestedEvent::class)]
 class DecisionStateRequestedEventTest extends TestCase {
 	/**
 	 * Unanswered, nothing is handled, permitted or found, and there is no status.

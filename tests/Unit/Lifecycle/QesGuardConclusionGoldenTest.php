@@ -124,17 +124,17 @@ class QesGuardConclusionGoldenTest extends TestCase {
 		$resolution->setUuid('r-1');
 		$resolution->setObject(['meetingIntegration' => 'm-1']);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($resolution);
 		$objects->method('findAll')->willReturn($rows);
 
-		$signatures = $this->createMock(originalClassName: IEIDASSignatureService::class);
+		$signatures = $this->createMock(type: IEIDASSignatureService::class);
 		$signatures->method('validateCertificateChain')->willReturnCallback(
 			static fn (string $thumbprint): array => ['valid' => in_array($thumbprint, $invalid, true) === false]
 		);
 
 		return new QesGuard(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			signatureService: $signatures,
 			objectService: $objects
 		);

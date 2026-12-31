@@ -38,6 +38,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,14 +48,13 @@ use RuntimeException;
 
 /**
  * Tests for the internal-error paths of the MCP tool classes.
- *
- * @covers \OCA\Decidiq\Mcp\McpActionItemTools
- * @covers \OCA\Decidiq\Mcp\McpMeetingTools
- * @uses \OCA\Decidiq\Mcp\McpMeetingGate
- * @uses \OCA\Decidiq\Mcp\McpMeetingScopeResolver
- * @uses \OCA\Decidiq\Mcp\McpArgumentValidator
- * @uses \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\McpActionItemTools::class)]
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingTools::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpMeetingGate::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpMeetingScopeResolver::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class McpToolFailureTest extends TestCase {
 
 	/**

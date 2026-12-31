@@ -53,7 +53,7 @@ class LiftAfterRatificationGuardTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -62,7 +62,7 @@ class LiftAfterRatificationGuardTest extends TestCase {
 	 * @return LiftAfterRatificationGuard
 	 */
 	private function guard(): LiftAfterRatificationGuard {
-		return new LiftAfterRatificationGuard(objectService: $this->objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new LiftAfterRatificationGuard(objectService: $this->objectService, logger: $this->createMock(type: LoggerInterface::class));
 	}//end guard()
 
 	/**

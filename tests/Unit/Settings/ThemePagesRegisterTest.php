@@ -27,13 +27,13 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 use OCA\Decidiq\Service\ThemeTimelineBuilder;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the merged register and the municipality profile from disk.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ThemePagesRegisterTest extends TestCase {
 
 	private const SETTINGS = __DIR__ . '/../../../lib/Settings/';

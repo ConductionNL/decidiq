@@ -30,15 +30,16 @@ use OCA\Decidiq\Service\ParticipationResponder;
 use OCA\Decidiq\Service\ParticipationStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Participatory-budget endpoints over the REAL responder.
- *
- * @covers \OCA\Decidiq\Controller\ParticipationBudgetController
- * @uses   \OCA\Decidiq\Service\ParticipationResponder
  */
+#[CoversClass(\OCA\Decidiq\Controller\ParticipationBudgetController::class)]
+#[UsesClass(\OCA\Decidiq\Service\ParticipationResponder::class)]
 class ParticipationBudgetControllerTest extends TestCase {
 
 	/**

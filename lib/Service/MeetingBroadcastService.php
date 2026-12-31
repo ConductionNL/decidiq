@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,11 +44,14 @@ use OCA\Decidiq\Kernel\Contracts\MeetingBroadcastServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Test, start, pause, resume and stop a meeting's broadcast.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+ *
+ * @psalm-api Reached through MeetingBroadcastServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	/**
@@ -76,7 +79,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @param ITimeFactory           $time          The clock
 	 * @param IUserSession           $userSession   Who records a test result
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -90,7 +93,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	/**
 	 * Whether a streaming service is connected.
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return bool
 	 */
@@ -103,11 +106,11 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @return array{connected: bool, broadcast: array<string, mixed>|null}
 	 */
-	#[\Override]
+	#[Override]
 	public function status(string $meetingId): array {
 		return ['connected' => $this->isConnected(), 'broadcast' => $this->broadcastOfMeeting(meetingId: $meetingId)];
 	}//end status()
@@ -117,11 +120,11 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @return string
 	 */
-	#[\Override]
+	#[Override]
 	public function meetingOf(string $broadcastId): string {
 		return (string)($this->read(schema: self::SCHEMA, id: $broadcastId)['meeting'] ?? '');
 	}//end meetingOf()
@@ -132,13 +135,13 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the meeting is missing, the broadcast cannot test, or the service refuses
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function startTest(string $meetingId): array {
 		$this->streaming->requireConnected();
 		$meeting = $this->read(schema: 'meeting', id: $meetingId);
@@ -170,13 +173,13 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @param string $result      `ok` or `problems`
 	 * @param string $note        What the clerk found
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is missing or not testing, or the result is unknown
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function recordTestResult(string $broadcastId, string $result, string $note): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -203,13 +206,13 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast cannot start, the meeting is not public, or the service refuses
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function start(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -239,13 +242,13 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is not live, or the service refuses
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function pause(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -265,13 +268,13 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is not paused, or the service refuses
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function resume(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -292,13 +295,13 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When no service is connected, the broadcast is not live or paused, or the service refuses
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function stop(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -324,7 +327,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-005-live-captions-come-from-the-streaming-service
 	 *
 	 * @return string
 	 */
@@ -347,7 +350,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param array<string, mixed> $meeting The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @return int
 	 */
@@ -367,7 +370,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @param list<string>         $allowed   The states the action may start from
 	 * @param string               $verb      What the action does, for the message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When the state does not allow the action
 	 *
@@ -391,7 +394,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @param string               $key    The key
 	 * @param string               $what   What it is, for the message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 *
 	 * @throws BroadcastRefusedException When the answer holds no address
 	 *
@@ -413,37 +416,50 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @param string               $meetingId The meeting
 	 * @param array<string, mixed> $meeting   The meeting's data
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-004-each-sessions-broadcast-names-its-evening-for-residents
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-004-each-sessions-broadcast-names-its-evening-for-residents
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function newBroadcast(string $meetingId, array $meeting): array {
-		$broadcast = ['meeting' => $meetingId, 'title' => (string)($meeting['title'] ?? $meetingId), 'lifecycle' => 'planned'];
-		$body      = $this->read(schema: 'governance-body', id: (string)($meeting['governanceBody'] ?? ''));
-		if (is_string($body['name'] ?? null) === true && $body['name'] !== '') {
-			$broadcast['bodyName'] = $body['name'];
-		}
-
-		if (is_string($meeting['scheduledDate'] ?? null) === true && $meeting['scheduledDate'] !== '') {
-			$broadcast['scheduledDate'] = $meeting['scheduledDate'];
-		}
-
+		$body = $this->read(schema: 'governance-body', id: (string)($meeting['governanceBody'] ?? ''));
 		// A session names its evening, so residents find the evening's sessions together.
 		$evening = $this->read(schema: 'meeting', id: (string)($meeting['parentMeeting'] ?? ''));
-		if (is_string($evening['title'] ?? null) === true && $evening['title'] !== '') {
-			$broadcast['eveningTitle'] = $evening['title'];
+
+		return array_filter(
+			[
+				'meeting'       => $meetingId,
+				'title'         => (string)($meeting['title'] ?? $meetingId),
+				'lifecycle'     => 'planned',
+				'bodyName'      => self::text(value: ($body['name'] ?? null)),
+				'scheduledDate' => self::text(value: ($meeting['scheduledDate'] ?? null)),
+				'eveningTitle'  => self::text(value: ($evening['title'] ?? null)),
+			],
+			static fn (?string $value): bool => $value !== null
+		);
+	}//end newBroadcast()
+
+	/**
+	 * A non-empty string, or null for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The text, or null.
+	 */
+	private static function text(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
-		return $broadcast;
-	}//end newBroadcast()
+		return null;
+	}//end text()
 
 	/**
 	 * The meeting's one broadcast, or null.
 	 *
 	 * @param string $meetingId The meeting
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 *
 	 * @return array<string, mixed>|null
 	 */
@@ -471,7 +487,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param string $broadcastId The broadcast
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @throws BroadcastRefusedException When it does not exist
 	 *
@@ -492,7 +508,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @param string $schema The schema slug
 	 * @param string $id     The uuid
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @return array<string, mixed>|null
 	 */
@@ -505,7 +521,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @param array<string, mixed> $broadcast The complete broadcast, with its id when it exists
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 *
 	 * @return array<string, mixed> The stored broadcast, with its id
 	 */

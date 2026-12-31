@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,6 +30,7 @@ use OCA\Decidiq\Exception\OnboardingStepRefusedException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\Decidiq\Service\OnboardingChecklistService;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -42,9 +43,13 @@ use OCP\IUserSession;
 /**
  * Marks checklist steps for the body's secretariat.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class OnboardingController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * The scope group whose members steer a body's checklists; the value of
@@ -63,7 +68,7 @@ class OnboardingController extends Controller {
 	 * @param OnboardingChecklistService    $checklist    Marks the step.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function __construct(
 		IRequest $request,
@@ -77,17 +82,6 @@ class OnboardingController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * PUT /api/onboarding/{kind}/{id}/steps/{index}: mark a step completed or skipped.
 	 *
 	 * @param string $kind  `onboarding` or `offboarding`.
@@ -96,7 +90,7 @@ class OnboardingController extends Controller {
 	 *
 	 * @return JSONResponse The record as saved, or the refusal.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	#[NoAdminRequired]
 	public function updateStep(string $kind, string $id, int $index): JSONResponse {
@@ -107,7 +101,7 @@ class OnboardingController extends Controller {
 
 		try {
 			$record = $this->checklist->record(kind: $kind, id: $id);
-			if ($this->maySteer(userId: $user->getUID(), bodyId: OnboardingChecklistService::bodyOf(kind: $kind, record: $record)) === false) {
+			if ($this->maySteer(userId: $user->getUID(), bodyId: $this->checklist->bodyOf(kind: $kind, record: $record)) === false) {
 				return new JSONResponse(
 					['message' => $this->translate(text: 'Only the secretary, the chair or an administrator may change this checklist.')],
 					Http::STATUS_FORBIDDEN

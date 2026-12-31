@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -30,8 +30,9 @@
  * and a route renamed without its test being updated cannot go stale, because
  * there is no second copy of the list to update.
  *
- * @e2e openspec/changes/every-index-route-resolves/specs/every-index-route-resolves/spec.md#requirement-every-declared-index-route-opens
+ * @e2e openspec/changes/archive/2026-10-07-every-index-route-resolves/specs/every-index-route-resolves/spec.md#requirement-every-declared-index-route-opens
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import { expect, test } from '@playwright/test'
 import fs from 'fs'
@@ -104,7 +105,7 @@ test('the derived route table is not empty', async () => {
 })
 
 for (const page_ of INDEX_ROUTES) {
-	// @e2e openspec/changes/every-index-route-resolves/specs/every-index-route-resolves/spec.md#requirement-every-declared-index-route-opens
+	// @e2e openspec/changes/archive/2026-10-07-every-index-route-resolves/specs/every-index-route-resolves/spec.md#requirement-every-declared-index-route-opens
 	test(`${page_.route} resolves and renders "${page_.title}"`, async ({
 		page,
 	}) => {

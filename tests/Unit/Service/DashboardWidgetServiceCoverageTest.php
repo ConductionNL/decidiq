@@ -16,14 +16,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\DashboardWidgetService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\DashboardWidgetService
- */
+#[CoversClass(\OCA\Decidiq\Service\DashboardWidgetService::class)]
 class DashboardWidgetServiceCoverageTest extends TestCase {
 
 	private const NOW = 1781265600;

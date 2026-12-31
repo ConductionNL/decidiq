@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,8 +10,9 @@
  * passes OpenRegister's closed write verbs); the confirm route's guard is
  * covered by MemberCompetenceControllerTest.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import {

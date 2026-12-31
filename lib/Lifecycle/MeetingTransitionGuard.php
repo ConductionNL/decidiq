@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Lifecycle;
 
 use OCA\Decidiq\Kernel\Contracts\MeetingTransitionGuardInterface;
+use Override;
 
 /**
  * Guard for meeting lifecycle transitions.
@@ -34,6 +35,8 @@ use OCA\Decidiq\Kernel\Contracts\MeetingTransitionGuardInterface;
  * (computed by x-openregister-calculations).
  *
  * @spec openspec/changes/archive/2026-05-11-quorum-guard-rewrite/tasks.md#task-1
+ *
+ * @psalm-api Reached through MeetingTransitionGuardInterface, so psalm sees no caller of its public methods.
  */
 class MeetingTransitionGuard implements MeetingTransitionGuardInterface {
 	/**
@@ -50,7 +53,7 @@ class MeetingTransitionGuard implements MeetingTransitionGuardInterface {
 	 *
 	 * @return bool True when quorum is met or no quorum is required, false otherwise
 	 */
-	#[\Override]
+	#[Override]
 	public function isOpenAllowed(array $meeting): bool {
 		return ($meeting['quorumWith'] ?? false) === true;
 	}//end isOpenAllowed()

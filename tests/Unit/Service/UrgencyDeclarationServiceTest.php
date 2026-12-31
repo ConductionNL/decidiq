@@ -32,19 +32,21 @@ use OCA\Decidiq\Service\UrgencyWriteGrant;
 use OCA\Decidiq\Service\UrgentRatificationService;
 use OCA\Decidiq\Tests\Unit\Support\UrgentProcedureStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Chair declares, others are refused, no policy fails closed, the ratification follows.
- *
- * @covers \OCA\Decidiq\Service\UrgencyDeclarationService
- * @uses   \OCA\Decidiq\Lifecycle\UrgencyTriggerGuard
- * @uses   \OCA\Decidiq\Service\DecisionContextResolver
- * @uses   \OCA\Decidiq\Service\UrgencyWriteGrant
- * @uses   \OCA\Decidiq\Service\UrgentRatificationService
  */
+#[CoversClass(\OCA\Decidiq\Service\UrgencyDeclarationService::class)]
+#[UsesClass(\OCA\Decidiq\Lifecycle\UrgencyTriggerGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\UrgencyWriteGrant::class)]
+#[UsesClass(\OCA\Decidiq\Service\UrgentRatificationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RatificationRows::class)]
 class UrgencyDeclarationServiceTest extends TestCase {
 
 	/**

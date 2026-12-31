@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/vote-casting/spec.md
  */
+
 import type { APIRequestContext, Browser, Page, Playwright } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -242,6 +243,41 @@ test('a keyboard user tabs to For and presses Enter', async ({ browser }) => {
 	await page.keyboard.press('Enter')
 	await expect(panel.getByText('Your vote has been recorded.')).toBeVisible()
 	await expect(panel.getByTestId('own-vote')).toHaveText('Your vote: For')
+	await page.context().close()
+})
+
+// @e2e live-voting-projection::chair-copies-projection-url-during-voting
+test('the chair copies the projection link of the open round', async ({
+	browser,
+}) => {
+	const { page, panel } = await panelAs(browser, users.chair1, ids.cast)
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+	await panel.getByTestId('copy-projection-link').click()
+	await expect(page.getByText('Link copied')).toBeVisible()
+	const copied = await page.evaluate(() => navigator.clipboard.readText())
+	expect(copied).toMatch(/\/apps\/decidiq\/projection\/[0-9a-f-]{36}$/)
+	await page.context().close()
+})
+
+// @e2e live-voting-projection::chair-shows-an-open-round-on-the-projector
+test('the chair shows the open round on the public projector page', async ({
+	browser,
+}) => {
+	const { page, panel } = await panelAs(browser, users.chair1, ids.cast)
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+	await panel.getByTestId('show-on-projector').click()
+	await expect(
+		page.getByText('The vote is now shown on the projector page'),
+	).toBeVisible()
+	await panel.getByTestId('copy-projection-link').click()
+	const link = await page.evaluate(() => navigator.clipboard.readText())
+	const anonymous = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
+	const projector = await anonymous.newPage()
+	await projector.goto(link)
+	await expect(projector.getByTestId('projection-tile-for')).toBeVisible()
+	await anonymous.close()
 	await page.context().close()
 })
 

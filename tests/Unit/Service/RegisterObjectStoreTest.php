@@ -26,15 +26,15 @@ use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Objects are created in the lifecycle's initial state and moved on; a
  * subject outside decidiq's register is read where it lives.
- *
- * @covers \OCA\Decidiq\Service\RegisterObjectStore
  */
+#[CoversClass(\OCA\Decidiq\Service\RegisterObjectStore::class)]
 class RegisterObjectStoreTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objects;
@@ -47,7 +47,7 @@ class RegisterObjectStoreTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 		$this->store   = new RegisterObjectStore(objectService: $this->objects);
 	}//end setUp()
 
@@ -59,7 +59,7 @@ class RegisterObjectStoreTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(array $data): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()

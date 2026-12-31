@@ -22,13 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Listener;
 
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -42,6 +44,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionDecidingBodyListener implements IEventListener {
 
@@ -75,7 +79,7 @@ class DecisionDecidingBodyListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->fillOn(event: $event, entity: $event->getObject());
@@ -159,7 +163,7 @@ class DecisionDecidingBodyListener implements IEventListener {
 			return null;
 		}
 
-		return self::referenceId(value: (((array)$meeting->getObject())['governanceBody'] ?? null));
+		return self::referenceId(value: (($meeting->getObject())['governanceBody'] ?? null));
 	}//end meetingBody()
 
 	/**
@@ -172,14 +176,6 @@ class DecisionDecidingBodyListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
 	public static function referenceId(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['uuid'] ?? null));
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return $value;
+		return (new ObjectRef())->uuidOrNull(value: $value);
 	}//end referenceId()
 }//end class

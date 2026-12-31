@@ -27,14 +27,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingsController reads.
- *
- * @covers \OCA\Decidiq\Controller\SettingsController
  */
+#[CoversClass(\OCA\Decidiq\Controller\SettingsController::class)]
 class SettingsControllerReadTest extends TestCase {
 
 	/**

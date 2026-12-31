@@ -22,6 +22,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -62,7 +63,7 @@ class MeetingCommandServiceTest extends TestCase {
 	 * @return MeetingCommandService The service.
 	 */
 	private function service(): MeetingCommandService {
-		$facade = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$facade = $this->createMock(type: ObjectServiceInterface::class);
 		$facade->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntityInterface {
 				$uuid = 'meeting-' . (count($this->rows) + 1);
@@ -116,7 +117,7 @@ class MeetingCommandServiceTest extends TestCase {
 	 * @return ObjectEntityInterface The entity.
 	 */
 	private function entity(array $row): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($row);
 
 		return $entity;
@@ -215,6 +216,21 @@ class MeetingCommandServiceTest extends TestCase {
 	}//end testADroppedFilterDoesNotMoveSomebodyElsesMeeting()
 
 	/**
+	 * An attribute commanded as an empty string is not stored.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyAttributeIsNotCarried(): void {
+		$result = $this->service()->upsert(
+			subject: $this->subject(),
+			meeting: ['title' => 'Hoorzitting', 'scheduledDate' => '2026-12-10T10:00:00+01:00', 'location' => ''],
+		);
+
+		$this->assertArrayNotHasKey(key: 'location', array: $this->rows[$result['id']]);
+
+	}//end testAnEmptyAttributeIsNotCarried()
+
+	/**
 	 * Lifecycle and subject fields cannot be commanded.
 	 *
 	 * @return void
@@ -237,9 +253,8 @@ class MeetingCommandServiceTest extends TestCase {
 	 * @param array<string, mixed>  $meeting The meeting fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedCommands
 	 */
+	#[DataProvider('refusedCommands')]
 	public function testAnIncompleteCommandIsRefusedAndWritesNothing(array $subject, array $meeting): void {
 		try {
 			$this->service()->upsert(subject: $subject, meeting: $meeting);

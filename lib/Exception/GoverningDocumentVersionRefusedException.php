@@ -22,8 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use RuntimeException;
+
 /**
  * The refusal carries the sentence shown to the person who tried the save.
  */
-class GoverningDocumentVersionRefusedException extends \RuntimeException {
+class GoverningDocumentVersionRefusedException extends RuntimeException {
 }//end class

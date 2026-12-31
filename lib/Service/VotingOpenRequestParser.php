@@ -99,6 +99,17 @@ class VotingOpenRequestParser {
 			return $ruleError;
 		}
 
+		return $this->audienceOrSubjectError(params: $params);
+	}//end requestError()
+
+	/**
+	 * Why the audience or the subject type of the request is refused, or null.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return string|null The refusal message, or null when both are acceptable.
+	 */
+	private function audienceOrSubjectError(array $params): ?string {
 		// A voting group stands for the preset list; naming both leaves it
 		// unclear who may vote, so it is refused rather than guessed.
 		if ($this->strictString(params: $params, key: 'votingGroup') !== null && $this->listValue(params: $params, key: 'presetParticipantIds') !== []) {
@@ -112,7 +123,7 @@ class VotingOpenRequestParser {
 		}
 
 		return null;
-	}//end requestError()
+	}//end audienceOrSubjectError()
 
 	/**
 	 * The refusal of the first voting rule set to a value it does not accept.

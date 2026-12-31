@@ -29,6 +29,8 @@ use OCA\Decidiq\Service\ChangeRecommendationService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -36,12 +38,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Accepting works the passage into the text; rejecting only records the decision.
  *
- * @covers \OCA\Decidiq\Service\ChangeRecommendationService
- * @covers \OCA\Decidiq\Exception\ChangeRecommendationRefusedException
- * @uses   \OCA\Decidiq\Service\AmendmentTextMerger
  *
  * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
  */
+#[CoversClass(\OCA\Decidiq\Service\ChangeRecommendationService::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ChangeRecommendationRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentTextMerger::class)]
 class ChangeRecommendationServiceTest extends TestCase {
 
 	/**

@@ -30,6 +30,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
@@ -37,11 +39,10 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 /**
  * Through the listener: both value-dependent rules refuse on create and on
  * update, a valid item passes, and the registrar subscribes the guard.
- *
- * @covers \OCA\Decidiq\Listener\PlannedAgendaItemRulesGuardListener
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\PlannedAgendaItemRulesGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 
 	/**
@@ -171,6 +172,20 @@ class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 		self::assertNull($guard->refusal(row: $this->item(['lifecycle' => 'lapsed']), old: $this->item(['lifecycle' => 'lapsed'])));
 		self::assertNotNull($guard->refusal(row: $this->item(['lifecycle' => 'lapsed']), old: $this->item(['lifecycle' => 'postponed'])));
 	}//end testAnAlreadyLapsedRowIsNotJudgedOnTheReason()
+
+	/**
+	 * An update reads the row as it was: saving an already lapsed item again is not refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateOfALapsedItemIsJudgedAgainstTheOldRow(): void {
+		$old   = $this->entity($this->item(['lifecycle' => 'lapsed']));
+		$event = new ObjectUpdatingEvent($this->entity($this->item(['lifecycle' => 'lapsed', 'reasonExpired' => ''])), $old);
+
+		(new PlannedAgendaItemRulesGuardListener())->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnUpdateOfALapsedItemIsJudgedAgainstTheOldRow()
 
 	/**
 	 * The superseded slug is judged; another schema and another event are not.

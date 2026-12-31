@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for MotionService.
  *
- * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
  */
 class MotionServiceTest extends TestCase {
 
@@ -219,7 +219,7 @@ class MotionServiceTest extends TestCase {
 	 * Motion edge `submitted -> debating` (openspec/specs/decision-management/spec.md,
 	 * lifecycle `draft, proposed, deliberating, voting, decided, enacted, archived`).
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
 	 * @spec openspec/specs/decision-management/spec.md
 	 *
 	 * @return void
@@ -239,7 +239,7 @@ class MotionServiceTest extends TestCase {
 	/**
 	 * Test that transitionLifecycle throws when transition is not allowed.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
 	 * @spec openspec/specs/decision-management/spec.md
 	 *
 	 * @return void
@@ -262,7 +262,7 @@ class MotionServiceTest extends TestCase {
 	/**
 	 * Test that addCoSigner appends a new co-signer.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
 	 *
 	 * @return void
 	 */
@@ -284,7 +284,7 @@ class MotionServiceTest extends TestCase {
 	/**
 	 * Test that addCoSigner does NOT duplicate an existing co-signer.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
 	 *
 	 * @return void
 	 */
@@ -300,7 +300,7 @@ class MotionServiceTest extends TestCase {
 	/**
 	 * Test that detectConflicts returns without saving when no overlap exists.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return void
@@ -327,7 +327,7 @@ class MotionServiceTest extends TestCase {
 	/**
 	 * Test that detectConflicts saves a conflict note when overlap is detected.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.5
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return void

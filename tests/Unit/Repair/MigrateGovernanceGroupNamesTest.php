@@ -53,7 +53,7 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 	 * @return IUser The mock.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		return $user;
 	}//end user()
@@ -67,19 +67,19 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNeitherOldGroupMeansNoWork(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(false);
 		$groupManager->expects($this->never())->method('createGroup');
 		$groupManager->expects($this->never())->method('get');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with($this->stringContains('0 membership(s) copied'));
 
 		$step = new MigrateGovernanceGroupNames(
 			groupManager: $groupManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		$step->run(output: $output);
 	}//end testNeitherOldGroupMeansNoWork()
@@ -96,13 +96,13 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 		$alice = $this->user(uid: 'alice');
 		$bob   = $this->user(uid: 'bob');
 
-		$oldGriffie = $this->createMock(originalClassName: IGroup::class);
+		$oldGriffie = $this->createMock(type: IGroup::class);
 		$oldGriffie->method('getUsers')->willReturn([$alice, $bob]);
 		$oldGriffie->expects($this->never())->method('removeUser');
 		$oldGriffie->expects($this->never())->method('delete');
 
 		$added        = [];
-		$newSecretary = $this->createMock(originalClassName: IGroup::class);
+		$newSecretary = $this->createMock(type: IGroup::class);
 		$newSecretary->method('inGroup')->willReturn(false);
 		$newSecretary->method('addUser')->willReturnCallback(
 			function (IUser $user) use (&$added): void {
@@ -110,7 +110,7 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 			}
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnCallback(
 			static fn (string $id): bool => $id === 'griffie'
 		);
@@ -131,9 +131,9 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 
 		$step = new MigrateGovernanceGroupNames(
 			groupManager: $groupManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertSame(
 			['alice', 'bob'],
@@ -153,14 +153,14 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testRerunCopiesNothing(): void {
-		$oldGroup = $this->createMock(originalClassName: IGroup::class);
+		$oldGroup = $this->createMock(type: IGroup::class);
 		$oldGroup->method('getUsers')->willReturn([$this->user(uid: 'alice')]);
 
-		$newGroup = $this->createMock(originalClassName: IGroup::class);
+		$newGroup = $this->createMock(type: IGroup::class);
 		$newGroup->method('inGroup')->willReturn(true);
 		$newGroup->expects($this->never())->method('addUser');
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		$groupManager->method('get')->willReturnCallback(
 			static fn (string $id): IGroup => str_starts_with($id, 'decidiq-') === true
@@ -170,9 +170,9 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 
 		$step = new MigrateGovernanceGroupNames(
 			groupManager: $groupManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 	}//end testRerunCopiesNothing()
 
 	/**
@@ -182,8 +182,8 @@ class MigrateGovernanceGroupNamesTest extends TestCase {
 	 */
 	public function testGetName(): void {
 		$step = new MigrateGovernanceGroupNames(
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		$this->assertStringContainsString('plain words', $step->getName());
 	}//end testGetName()

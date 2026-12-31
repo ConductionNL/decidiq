@@ -34,6 +34,7 @@ use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationEventRecorder;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
@@ -260,6 +261,6 @@ final class PublicationServiceGoldenTest extends TestCase {
 
 		$eligibility = new PublicationEligibilityService($logger, objectService: $objectService);
 		$payload = new PublicationPayloadService($container, $logger, $configService, new AgendaPapers($objectService, $container, $logger));
-		return new PublicationService($logger, $appManager, $eligibility, $payload, $configService, $publisher, $audit, $objectService, $recorder);
+		return new PublicationService($appManager, $eligibility, $payload, $configService, $publisher, $audit, new PublicationRepository($logger, $objectService), $recorder);
 	}//end service()
 }//end class

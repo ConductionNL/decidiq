@@ -43,6 +43,8 @@ use Override;
  * Resolves a position to the Nextcloud users holding it today.
  *
  * @spec openspec/specs/person-and-membership/spec.md#requirement-a-flow-step-can-name-a-position
+ *
+ * @psalm-api Reached through IPrincipalResolver, so psalm sees no caller of its public methods.
  */
 class PositionPrincipalResolver implements IPrincipalResolver {
 
@@ -100,6 +102,20 @@ class PositionPrincipalResolver implements IPrincipalResolver {
 			return [];
 		}
 
+		$uids = array_map('strval', array_keys($this->holderIds(position: $position)));
+		sort($uids);
+
+		return $uids;
+	}//end resolve()
+
+	/**
+	 * The user ids holding a position today, as array keys.
+	 *
+	 * @param string $position The position-type id.
+	 *
+	 * @return array<string|int, true> The holders.
+	 */
+	private function holderIds(string $position): array {
 		$today = ($this->today ?? (new DateTimeImmutable())->format('Y-m-d'));
 		$uids = [];
 		foreach ($this->rows(schema: 'position-hold', filters: ['position' => $position]) as $hold) {
@@ -113,11 +129,8 @@ class PositionPrincipalResolver implements IPrincipalResolver {
 			}
 		}
 
-		$uids = array_map('strval', array_keys($uids));
-		sort($uids);
-
 		return $uids;
-	}//end resolve()
+	}//end holderIds()
 
 	/**
 	 * Whether a hold runs on the day: started, and not yet ended.

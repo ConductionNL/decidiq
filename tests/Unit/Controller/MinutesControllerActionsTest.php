@@ -32,15 +32,16 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MinutesController actions.
- *
- * @covers \OCA\Decidiq\Controller\MinutesController
- * @uses \OCA\Decidiq\Controller\MinutesResponder
  */
+#[CoversClass(\OCA\Decidiq\Controller\MinutesController::class)]
+#[UsesClass(\OCA\Decidiq\Controller\MinutesResponder::class)]
 class MinutesControllerActionsTest extends TestCase {
 
 	/**

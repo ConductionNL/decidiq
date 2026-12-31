@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,11 +35,10 @@ use RuntimeException;
 /**
  * A failing notice never breaks the save, other events are ignored, and a
  * malformed typeFields reads as no fields.
- *
- * @covers \OCA\Decidiq\Listener\TechnicalQuestionListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Decidiq\Listener\TechnicalQuestionListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class TechnicalQuestionListenerFailureTest extends TestCase {
 
 	/**

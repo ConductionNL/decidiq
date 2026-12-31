@@ -41,6 +41,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Refuses a budget-proposal update that rewrites its tally or status outside
@@ -49,6 +50,8 @@ use OCP\IUserSession;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class BudgetProposalTallyGuardListener implements IEventListener {
 
@@ -97,24 +100,13 @@ class BudgetProposalTallyGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatingEvent === false || ProposalTallyWriteScope::isOpen() === true) {
+		if ($event instanceof ObjectUpdatingEvent === false || (new ProposalTallyWriteScope())->isOpen() === true) {
 			return;
 		}
 
-		$reader = new EntityPayloadReader();
-		$row    = $reader->payloadOf(entity: $event->getNewObject());
-		if ($this->isProposal(row: $row) === false) {
-			return;
-		}
-
-		$old = $event->getOldObject();
-		if ($old === null) {
-			return;
-		}
-
-		$changed = self::changedFields(new: $row, old: $reader->payloadOf(entity: $old));
+		$changed = $this->changedProposalFields(event: $event);
 		if ($changed === [] || $this->isTrustedActor() === true) {
 			return;
 		}
@@ -128,6 +120,24 @@ class BudgetProposalTallyGuardListener implements IEventListener {
 		);
 
 	}//end handle()
+
+	/**
+	 * The guarded fields an update changes on a budget proposal.
+	 *
+	 * @param ObjectUpdatingEvent $event The updating event.
+	 *
+	 * @return array<int, string> Empty when the object is no proposal or has no stored version to compare with.
+	 */
+	private function changedProposalFields(ObjectUpdatingEvent $event): array {
+		$reader = new EntityPayloadReader();
+		$row    = $reader->payloadOf(entity: $event->getNewObject());
+		$old    = $event->getOldObject();
+		if ($old === null || $this->isProposal(row: $row) === false) {
+			return [];
+		}
+
+		return self::changedFields(new: $row, old: $reader->payloadOf(entity: $old));
+	}//end changedProposalFields()
 
 	/**
 	 * Whether the row is a budget proposal.

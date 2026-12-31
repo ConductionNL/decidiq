@@ -21,14 +21,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VotingRoundProjection;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\VotingRoundProjection
- */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundProjection::class)]
+#[UsesClass(RegisterOptions::class)]
 class VotingRoundProjectionTest extends TestCase {
 
 	/**
@@ -147,6 +149,38 @@ class VotingRoundProjectionTest extends TestCase {
 	}//end testOnlyAStrictLeaderIsPreselected()
 
 	/**
+	 * Scenario "Preselection does not reveal individual vote identity"
+	 * (live-voting-projection): with Voor 18 a new vote changes only the counts
+	 * and the preselection; no participant name, uid or single vote is sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
+	 */
+	public function testThePreselectionRevealsNoVoterIdentity(): void {
+		$round = [
+			'lifecycle' => 'published',
+			'votesFor' => 18,
+			'votesAgainst' => 5,
+			'votesAbstain' => 2,
+			'votes' => [['participant' => 'p-anna', 'userId' => 'anna.devries', 'name' => 'Anna de Vries', 'value' => 'for']],
+			'participants' => ['anna.devries', 'bert.jansen'],
+		];
+		$before = $this->projection(['voting-round/r-9' => $round])->publicState('r-9');
+		$round['votesAgainst'] = 6;
+		$round['votes'][] = ['participant' => 'p-bert', 'userId' => 'bert.jansen', 'name' => 'Bert Jansen', 'value' => 'against'];
+		$after = $this->projection(['voting-round/r-9' => $round])->publicState('r-9');
+
+		$allowed = ['motionTitle', 'votingMethod', 'isOpen', 'votesFor', 'votesAgainst', 'votesAbstain', 'preselectedOption', 'openedAt'];
+		self::assertSame($allowed, array_keys($after));
+		self::assertSame(['votesAgainst' => 6], array_diff_assoc($after, $before), 'only the aggregate count changed');
+		self::assertSame('for', $after['preselectedOption']);
+		foreach (['anna', 'bert', 'p-anna', 'Jansen'] as $identity) {
+			self::assertStringNotContainsStringIgnoringCase($identity, (string)json_encode($after));
+		}
+	}//end testThePreselectionRevealsNoVoterIdentity()
+
+	/**
 	 * A motion relation without an id, or a motion that is gone, gives an empty title.
 	 *
 	 * @return void
@@ -165,4 +199,60 @@ class VotingRoundProjectionTest extends TestCase {
 			'the first motion relation decides; one without an id is not looked up'
 		);
 	}//end testAnUnresolvableMotionGivesAnEmptyTitle()
+
+	/**
+	 * A round the chair showed on the projector is visible, a secret one never is.
+	 *
+	 * @return void
+	 */
+	public function testARoundTheChairShowedOnTheProjectorIsVisible(): void {
+		$projection = $this->projection([
+			'voting-round/shown' => ['lifecycle' => 'open', 'projectionPublished' => true, 'votesFor' => 3],
+			'voting-round/secret' => ['lifecycle' => 'open', 'projectionPublished' => true, 'isSecret' => true],
+		]);
+
+		$state = $projection->publicState('shown');
+		self::assertNotNull($state);
+		self::assertSame(3, $state['votesFor']);
+		self::assertNull($projection->publicState('secret'));
+	}//end testARoundTheChairShowedOnTheProjectorIsVisible()
+
+	/**
+	 * Publishing for the projector saves the flag, and refuses a secret or unknown round.
+	 *
+	 * @return void
+	 */
+	public function testPublishingForTheProjectorSavesTheFlagAndRefusesSecretRounds(): void {
+		$saved = [];
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('find')->willReturnCallback(
+			function (string|int $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
+				$data = match ((string)$id) {
+					'open' => ['id' => 'open', 'lifecycle' => 'open'],
+					'secret' => ['id' => 'secret', 'isSecret' => true],
+					default => null,
+				};
+				if ($data === null) {
+					return null;
+				}
+
+				$entity = new ObjectEntity();
+				$entity->setObject($data);
+				return $entity;
+			}
+		);
+		$store->method('saveObject')->willReturnCallback(
+			function (array|ObjectEntity $object) use (&$saved): ObjectEntity {
+				$saved[] = $object;
+				return new ObjectEntity();
+			}
+		);
+		$projection = new VotingRoundProjection(objectService: $store);
+
+		self::assertTrue($projection->publishForProjection('open'));
+		self::assertFalse($projection->publishForProjection('secret'));
+		self::assertFalse($projection->publishForProjection('gone'));
+		self::assertCount(1, $saved);
+		self::assertTrue($saved[0]['projectionPublished']);
+	}//end testPublishingForTheProjectorSavesTheFlagAndRefusesSecretRounds()
 }//end class

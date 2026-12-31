@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -48,6 +49,8 @@ use Throwable;
  * Re-saves a track's topic so OpenRegister materialises its track counts.
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class PlannedAgendaTopicRefreshListener implements IEventListener {
 
@@ -76,20 +79,15 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 * @param Event $event The object event.
 	 *
 	 * @return void
+	 * @listener-placement inline correctness — a topic's track counts are materialised only when the topic
+	 *   is saved, so a deferred re-save would show stale counts right after the track changes; bounded to
+	 *   the track's own topics.
+	 *
+	 * @spec openspec/specs/termijnagenda-register/spec.md#requirement-req-ltat-001-a-long-term-agenda-item-can-be-a-track-under-a-topic
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
-		$reader = new EntityPayloadReader();
-		$new    = null;
-		$old    = null;
-		if ($event instanceof ObjectUpdatedEvent === true) {
-			$new = $reader->payloadOf(entity: $event->getNewObject());
-			$old = $this->payloadOrNull(reader: $reader, entity: $event->getOldObject());
-		} else if ($event instanceof ObjectCreatedEvent === true) {
-			$new = $this->payloadOrNull(reader: $reader, entity: $event->getObject());
-		} else if ($event instanceof ObjectDeletedEvent === true) {
-			$old = $this->payloadOrNull(reader: $reader, entity: $event->getObject());
-		}
+		['new' => $new, 'old' => $old] = $this->payloadsOf(event: $event);
 
 		$entity = $this->entityOf(event: $event);
 		if ($entity === null
@@ -112,6 +110,8 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 * @param array<string, mixed>|null $old The track before the change, null on a create.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/specs/termijnagenda-register/spec.md#requirement-req-ltat-001-a-long-term-agenda-item-can-be-a-track-under-a-topic
 	 */
 	public function affectedTopics(?array $new, ?array $old): array {
 		if ($new !== null && $old !== null
@@ -135,30 +135,12 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 */
 	private function refresh(string $topicId): void {
 		try {
-			$found = $this->objectService->find(
-				id: $topicId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA),
-				_rbac: false,
-				_multitenancy: false
-			);
-			if ($found === null) {
+			$topic = $this->storedTopic(topicId: $topicId);
+			if ($topic === null) {
 				return;
 			}
 
-			$topic = (new EntityPayloadReader())->payloadOf(entity: $found);
-			unset($topic['@self']);
-			// The counts are readOnly; OpenRegister writes them on a system save.
-			$this->objectService->runAsSystem(
-				fn () => $this->objectService->saveObject(
-					object: $topic,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-						uuid: $topicId
-					),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
+			$this->saveAsSystem(topicId: $topicId, topic: $topic);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Decidiq: the track counts of topic {topic} could not be refreshed: {msg}',
@@ -166,6 +148,41 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 			);
 		}//end try
 	}//end refresh()
+
+	/**
+	 * The topic's payload without its @self, or null when it does not exist.
+	 *
+	 * @param string $topicId The topic UUID.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function storedTopic(string $topicId): ?array {
+		$options = new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA);
+		$found   = $this->objectService->find(id: $topicId, options: $options, _rbac: false, _multitenancy: false);
+		if ($found === null) {
+			return null;
+		}
+
+		$topic = (new EntityPayloadReader())->payloadOf(entity: $found);
+		unset($topic['@self']);
+		return $topic;
+	}//end storedTopic()
+
+	/**
+	 * Save the topic as the system, so OpenRegister rewrites its readOnly counts.
+	 *
+	 * @param string               $topicId The topic UUID.
+	 * @param array<string, mixed> $topic   The topic payload.
+	 *
+	 * @return void
+	 */
+	private function saveAsSystem(string $topicId, array $topic): void {
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $topicId);
+		// The counts are readOnly; OpenRegister writes them on a system save.
+		$this->objectService->runAsSystem(
+			fn () => $this->objectService->saveObject(object: $topic, options: $options, _rbac: false, _multitenancy: false)
+		);
+	}//end saveAsSystem()
 
 	/**
 	 * The topic a row names, or an empty string.
@@ -186,6 +203,33 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 
 		return trim($value);
 	}//end topicOf()
+
+	/**
+	 * The payload the track has after the event and the one it had before.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return array{new: array<string, mixed>|null, old: array<string, mixed>|null} Null where the event has no such side.
+	 */
+	private function payloadsOf(Event $event): array {
+		$reader = new EntityPayloadReader();
+		if ($event instanceof ObjectUpdatedEvent === true) {
+			return [
+				'new' => $reader->payloadOf(entity: $event->getNewObject()),
+				'old' => $this->payloadOrNull(reader: $reader, entity: $event->getOldObject()),
+			];
+		}
+
+		if ($event instanceof ObjectCreatedEvent === true) {
+			return ['new' => $this->payloadOrNull(reader: $reader, entity: $event->getObject()), 'old' => null];
+		}
+
+		if ($event instanceof ObjectDeletedEvent === true) {
+			return ['new' => null, 'old' => $this->payloadOrNull(reader: $reader, entity: $event->getObject())];
+		}
+
+		return ['new' => null, 'old' => null];
+	}//end payloadsOf()
 
 	/**
 	 * The payload of an entity, or null without one.

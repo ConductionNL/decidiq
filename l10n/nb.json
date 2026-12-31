@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "En styringsbegivenhet (beslutning, møte, avstemning eller resolusjon) skjedde i Decidiq",
         "Aangenomen": "Vedtatt",
+        "Abstain": "Avhold",
         "Accept": "Godta",
         "Add action item": "Legg til oppgavepunkt",
         "Adopted": "Vedtatt",
@@ -25,6 +26,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegering inkluderer ikke stemmerett. En formell fullmakt (volmacht) er nødvendig for å stemme.",
         "Email": "E-post",
         "Enter a valid email address.": "Skriv inn en gyldig e-postadresse.",
+        "Failed to load the meeting.": "Kunne ikke laste møtet.",
         "Guest": "Gjest",
         "Location": "Sted",
         "Meeting": "Møte",
@@ -231,6 +233,7 @@
         "Broadcast": "Sending",
         "Time": "Tid",
         "Incoming document": "Innkommende dokument",
+        "Only the chair or the secretary of this meeting can take the next step.": "Bare lederen eller sekretæren for dette møtet kan ta neste steg.",
         "Review": "Gjennomgå",
         "Council and participation": "Kommunestyre og medvirkning",
         "My consultation reactions": "Mine høringsreaksjoner",
@@ -278,6 +281,7 @@
         "Response date": "Svardato",
         "Consent": "Samtykke",
         "unanimous": "enstemmig",
+        "positions": "verv",
         "Term end date": "Sluttdato for perioden",
         "Period": "Periode",
         "No terms end in this period.": "Ingen perioder utløper i denne perioden.",
@@ -690,7 +694,11 @@
         "Transcript": "Transkripsjon",
         "Oral question": "Muntlig spørsmål",
         "Technical question": "Teknisk spørsmål",
-        "Video call: %s": "Videosamtale: %s"
+        "Video call: %s": "Videosamtale: %s",
+        "A proxy you held to vote for another member was revoked": "En fullmakt du hadde til å stemme for et annet medlem er trukket tilbake",
+        "There is already an open voting round for this item.": "Det er allerede en åpen avstemningsrunde for dette punktet.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Forslaget «%1$s» ble videresendt til %2$s",
+        "Motion {object} was forwarded to %1$s": "Forslaget {object} ble videresendt til %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

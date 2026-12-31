@@ -129,10 +129,16 @@ class PlannedAgendaReportService {
 		$bytes  = $this->pdf->fromHtml(html: $html, title: $name, context: 'the long-term agenda report');
 
 		if ($bytes === null) {
-			return $this->save(folder: $folder, name: $name . '.html', content: $html, format: 'html', count: count($rows), note: self::HTML_NOTE);
+			return $this->save(
+				folder: $folder,
+				report: ['name' => $name . '.html', 'content' => $html, 'format' => 'html', 'count' => count($rows), 'note' => self::HTML_NOTE]
+			);
 		}
 
-		return $this->save(folder: $folder, name: $name . '.pdf', content: $bytes, format: 'pdf', count: count($rows), note: null);
+		return $this->save(
+			folder: $folder,
+			report: ['name' => $name . '.pdf', 'content' => $bytes, 'format' => 'pdf', 'count' => count($rows), 'note' => null]
+		);
 	}//end render()
 
 	/**
@@ -148,11 +154,7 @@ class PlannedAgendaReportService {
 		$filters = [];
 		foreach ($filter as $key => $value) {
 			$key = (string)$key;
-			if ($key === '' || $key[0] === '_' || in_array($key, ['register', 'schema', 'action', 'page', 'limit'], true) === true) {
-				continue;
-			}
-
-			if ($value === null || $value === '' || $value === []) {
+			if (self::isReservedKey(key: $key) === true || self::isBlank(value: $value) === true) {
 				continue;
 			}
 
@@ -161,6 +163,28 @@ class PlannedAgendaReportService {
 
 		return $filters;
 	}//end listFilters()
+
+	/**
+	 * Whether a filter key is empty, underscore-prefixed or one of the routing keys.
+	 *
+	 * @param string $key The filter key.
+	 *
+	 * @return bool True when it is not a list filter.
+	 */
+	private static function isReservedKey(string $key): bool {
+		return $key === '' || $key[0] === '_' || in_array($key, ['register', 'schema', 'action', 'page', 'limit'], true) === true;
+	}//end isReservedKey()
+
+	/**
+	 * Whether a filter value is null, an empty string or an empty list.
+	 *
+	 * @param mixed $value The filter value.
+	 *
+	 * @return bool True when it filters nothing.
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || $value === '' || $value === [];
+	}//end isBlank()
 
 	/**
 	 * The signed-in requester.
@@ -283,14 +307,7 @@ class PlannedAgendaReportService {
 	 * @return array<string,string>
 	 */
 	private function namesIn(string $schema, array $ids, string $field): array {
-		$ids = array_values(
-			array_unique(
-				array_filter(
-					$ids,
-					static fn (mixed $id): bool => is_string($id) === true && $id !== '' && $id !== PlannedAgendaReportRenderer::EMPTY_FILTER
-				)
-			)
-		);
+		$ids = self::usableIds(ids: $ids);
 		if ($ids === []) {
 			return [];
 		}
@@ -299,14 +316,47 @@ class PlannedAgendaReportService {
 		$rows   = self::rowsAsArrays(rows: $this->read(config: $config));
 		$names = [];
 		foreach ($rows as $row) {
-			$id = $this->renderer->idOf(row: $row);
-			if ($id !== '' && in_array($id, $ids, true) === true && is_string($row[$field] ?? null) === true) {
-				$names[$id] = $row[$field];
-			}
+			$names += $this->nameOf(row: $row, ids: $ids, field: $field);
 		}
 
 		return $names;
 	}//end namesIn()
+
+	/**
+	 * The one id => name pair a row gives, or none when it is not one of the ids or has no text name.
+	 *
+	 * @param array<string,mixed> $row   One register row.
+	 * @param array<int,string>   $ids   The ids asked for.
+	 * @param string              $field The field holding the name.
+	 *
+	 * @return array<string,string> The pair, or an empty array.
+	 */
+	private function nameOf(array $row, array $ids, string $field): array {
+		$id = $this->renderer->idOf(row: $row);
+		if ($id !== '' && in_array($id, $ids, true) === true && is_string($row[$field] ?? null) === true) {
+			return [$id => $row[$field]];
+		}
+
+		return [];
+	}//end nameOf()
+
+	/**
+	 * The distinct non-empty string references, without the empty-filter marker.
+	 *
+	 * @param list<mixed> $ids The references, possibly repeated or empty.
+	 *
+	 * @return list<string>
+	 */
+	private static function usableIds(array $ids): array {
+		return array_values(
+			array_unique(
+				array_filter(
+					$ids,
+					static fn (mixed $id): bool => is_string($id) === true && $id !== '' && $id !== PlannedAgendaReportRenderer::EMPTY_FILTER
+				)
+			)
+		);
+	}//end usableIds()
 
 	/**
 	 * One read through OpenRegister, with the caller's own access.
@@ -407,25 +457,21 @@ class PlannedAgendaReportService {
 	/**
 	 * Write the report, replacing one made earlier the same day.
 	 *
-	 * @param Folder      $folder  The reports folder.
-	 * @param string      $name    The file name.
-	 * @param string      $content The PDF bytes or the HTML.
-	 * @param string      $format  `pdf` or `html`.
-	 * @param int         $count   How many items it holds.
-	 * @param string|null $note    What the page should say, or null.
+	 * @param Folder $folder The reports folder.
+	 * @param array{name:string,content:string,format:string,count:int,note:string|null} $report The file, its content, format, item count, page note.
 	 *
 	 * @return array{format:string,name:string,path:string,fileId:int|null,count:int,note:string|null}
 	 */
-	private function save(Folder $folder, string $name, string $content, string $format, int $count, ?string $note): array {
-		$file = $this->reportFile(folder: $folder, name: $name, content: $content);
+	private function save(Folder $folder, array $report): array {
+		$file = $this->reportFile(folder: $folder, name: $report['name'], content: $report['content']);
 
 		return [
-			'format' => $format,
-			'name'   => $name,
-			'path'   => '/' . self::FOLDER . '/' . $name,
+			'format' => $report['format'],
+			'name'   => $report['name'],
+			'path'   => '/' . self::FOLDER . '/' . $report['name'],
 			'fileId' => $file->getId(),
-			'count'  => $count,
-			'note'   => $note,
+			'count'  => $report['count'],
+			'note'   => $report['note'],
 		];
 	}//end save()
 }//end class

@@ -129,13 +129,13 @@ class UrgentReportServiceTest extends TestCase {
 	 * @return UrgentReportService
 	 */
 	private function service(?array $policy=self::POLICY, array $roles=['griffier' => true]): UrgentReportService {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
-		$templates = $this->createMock(originalClassName: ProcessTemplateServiceInterface::class);
+		$templates = $this->createMock(type: ProcessTemplateServiceInterface::class);
 		$templates->method('resolveUrgencyPolicyForBody')->willReturnMap([['body-college', $policy]]);
-		$participants = $this->createMock(originalClassName: ParticipantResolverInterface::class);
+		$participants = $this->createMock(type: ParticipantResolverInterface::class);
 		$participants->method('hasRole')->willReturnCallback(static fn (string $meeting, string $uid): bool => ($roles[$uid] ?? false));
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-06T16:20:00+02:00'));
 
 		return new UrgentReportService(
@@ -239,7 +239,7 @@ class UrgentReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWhichDecisionsAreDue(): void {
-		$time   = $this->createMock(originalClassName: ITimeFactory::class);
+		$time   = $this->createMock(type: ITimeFactory::class);
 		$report = new RatifyingBodyReport(timeFactory: $time, grant: new UrgencyWriteGrant());
 
 		$this->assertTrue(condition: $report->isDue(decision: ['isUrgent' => true]));
@@ -255,14 +255,14 @@ class UrgentReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheReportIsUnavailable(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no such service'));
 		$service = new UrgentReportService(
 			container: $container,
 			context: new DecisionContextResolver(logger: new NullLogger()),
-			templates: $this->createMock(originalClassName: ProcessTemplateServiceInterface::class),
-			guard: new UrgencyTriggerGuard(participants: $this->createMock(originalClassName: ParticipantResolverInterface::class)),
-			report: new RatifyingBodyReport(timeFactory: $this->createMock(originalClassName: ITimeFactory::class), grant: $this->grant),
+			templates: $this->createMock(type: ProcessTemplateServiceInterface::class),
+			guard: new UrgencyTriggerGuard(participants: $this->createMock(type: ParticipantResolverInterface::class)),
+			report: new RatifyingBodyReport(timeFactory: $this->createMock(type: ITimeFactory::class), grant: $this->grant),
 			logger: new NullLogger(),
 		);
 

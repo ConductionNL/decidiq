@@ -169,17 +169,7 @@ class AmendmentOrderService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
 	private function assertAmendmentIsNext(string $amendmentId): void {
-		// ADR-005: amendments are `decision` objects; `decisionType` carries the
-		// identity the retired `amendment` schema used to carry.
-		$amendmentEntity = $this->objectService()->find(id: $amendmentId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		$amendment = ($amendmentEntity?->jsonSerialize() ?? []);
-
-		// A missing object and a decision of the wrong type are the same answer:
-		// this id is not an amendment. An absent object has no discriminator, so
-		// the single check covers both.
-		if (($amendment['decisionType'] ?? null) !== 'amendment') {
-			throw new RuntimeException('Amendment not found.');
-		}
+		$amendment = $this->findAmendment(amendmentId: $amendmentId);
 
 		$parentMotionId = $this->resolveParentMotionId(amendment: $amendment);
 		if ($parentMotionId === null) {
@@ -188,34 +178,76 @@ class AmendmentOrderService {
 			return;
 		}
 
-		$siblings = $this->orderedSiblings(
-			parentMotionId: $parentMotionId,
-			amendment: $amendment,
-			amendmentId: $amendmentId
-		);
-
-		foreach ($siblings as $sibling) {
-			if (in_array(($sibling['lifecycle'] ?? ''), self::DECIDED_STATES, true) === true) {
-				continue;
-			}
-
-			$nextId = (string)($sibling['id'] ?? $sibling['uuid'] ?? '');
-			if ($nextId === $amendmentId) {
-				return;
-			}
-
-			throw new RuntimeException(
-				sprintf(
-					"Amendment voting order violated: '%s' must be voted first (the chair-configured order is enforced, most far-reaching first)",
-					(string)($sibling['title'] ?? $nextId)
-				)
-			);
+		$siblings = $this->orderedSiblings(parentMotionId: $parentMotionId, amendment: $amendment, amendmentId: $amendmentId);
+		$next     = $this->firstUndecided(siblings: $siblings);
+		if ($next === null) {
+			// All siblings decided yet this one undecided was not encountered —
+			// only possible when the requested amendment is itself already decided.
+			throw new RuntimeException('This amendment has already been decided.');
 		}
 
-		// All siblings decided yet this one undecided was not encountered —
-		// only possible when the requested amendment is itself already decided.
-		throw new RuntimeException('This amendment has already been decided.');
+		if ((string)($next['id'] ?? $next['uuid'] ?? '') !== $amendmentId) {
+			throw $this->orderViolation(next: $next);
+		}
 	}//end assertAmendmentIsNext()
+
+	/**
+	 * The amendment as an array, refused when the id is not an amendment.
+	 *
+	 * ADR-005: amendments are `decision` objects; `decisionType` carries the
+	 * identity the retired `amendment` schema used to carry. A missing object and
+	 * a decision of the wrong type are the same answer: an absent object has no
+	 * discriminator, so the single check covers both.
+	 *
+	 * @param string $amendmentId The amendment UUID
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the id is not an amendment
+	 */
+	private function findAmendment(string $amendmentId): array {
+		$entity    = $this->objectService()->find(id: $amendmentId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		$amendment = ($entity?->jsonSerialize() ?? []);
+		if (($amendment['decisionType'] ?? null) !== 'amendment') {
+			throw new RuntimeException('Amendment not found.');
+		}
+
+		return $amendment;
+	}//end findAmendment()
+
+	/**
+	 * The refusal for voting an amendment before the one the chair's order puts first.
+	 *
+	 * @param array<string, mixed> $next The amendment that must be voted first
+	 *
+	 * @return RuntimeException
+	 */
+	private function orderViolation(array $next): RuntimeException {
+		$nextId = (string)($next['id'] ?? $next['uuid'] ?? '');
+		return new RuntimeException(
+			sprintf(
+				"Amendment voting order violated: '%s' must be voted first (the chair-configured order is enforced, most far-reaching first)",
+				(string)($next['title'] ?? $nextId)
+			)
+		);
+	}//end orderViolation()
+
+	/**
+	 * The first sibling in the voting order that is not decided yet, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $siblings The amendments in voting order.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function firstUndecided(array $siblings): ?array {
+		foreach ($siblings as $sibling) {
+			if (in_array(($sibling['lifecycle'] ?? ''), self::DECIDED_STATES, true) === false) {
+				return $sibling;
+			}
+		}
+
+		return null;
+	}//end firstUndecided()
 
 	/**
 	 * The amendment's siblings in the configured voting order, with the
@@ -451,20 +483,36 @@ class AmendmentOrderService {
 	 */
 	private function relationId(mixed $relations, string $schema): ?string {
 		foreach ($relations as $relation) {
-			if (is_array($relation) === false || ($relation['schema'] ?? '') !== $schema) {
-				continue;
-			}
-
-			// The `??` chain ends in `''`, so `$id` is never null and the
-			// `!== null` this replaces could never be reached as false.
-			$id = ($relation['id'] ?? $relation['uuid'] ?? '');
-			if ($id !== '') {
-				return (string)$id;
+			$id = $this->idOfRelation(relation: $relation, schema: $schema);
+			if ($id !== null) {
+				return $id;
 			}
 		}
 
 		return null;
 	}//end relationId()
+
+	/**
+	 * The id of a relation entry of the given schema, or null when it is another schema or has none.
+	 *
+	 * @param mixed  $relation One relations entry
+	 * @param string $schema   The schema slug to look for
+	 *
+	 * @return string|null The related id, or null
+	 */
+	private function idOfRelation(mixed $relation, string $schema): ?string {
+		if (is_array($relation) === false || ($relation['schema'] ?? '') !== $schema) {
+			return null;
+		}
+
+		// The `??` chain ends in `''`, so `$id` is never null.
+		$id = ($relation['id'] ?? $relation['uuid'] ?? '');
+		if ($id !== '') {
+			return (string)$id;
+		}
+
+		return null;
+	}//end idOfRelation()
 
 	/**
 	 * Cast a relation identifier to a string, or null when it is absent.

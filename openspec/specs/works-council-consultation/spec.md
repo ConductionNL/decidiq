@@ -32,6 +32,7 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 
 #### Scenario: Traject runs the full statutory flow
 
+
 - GIVEN a ConsultationRequest in lifecycle `ontvangen`
 - WHEN the OR takes it in behandeling, treats it in an overlegvergadering, formally adopts the advies, and sends it
 - THEN each transition `ontvangen → in-behandeling → overlegvergadering → vastgesteld → verzonden` is accepted by the declared transition map
@@ -45,6 +46,7 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 - AND a traject that does consult transitions `in-behandeling → achterbanraadpleging → overlegvergadering`
 
 #### Scenario: Invalid transition rejected declaratively
+
 
 - GIVEN a ConsultationRequest in lifecycle `afgerond`
 - WHEN any user attempts to set the lifecycle back to `in-behandeling`
@@ -97,11 +99,15 @@ The system SHALL generate the formal advies/instemming document from the Consult
 
 #### Scenario: Honest fallback without Docudesk
 
+
 - GIVEN the same traject on an instance without the Docudesk app
 - WHEN the secretaris triggers "Generate response document" with the PDF format
 - THEN the markdown document is persisted and the response states that Docudesk was unavailable and a markdown fallback was produced
 
 #### Scenario: Response feeds a routed decision's advisory stage
+
+@e2e exclude a property of the declared register, not of a page; proven by tests/Unit/Settings/DecisionMethodsStageRegisterTest.php (testAnAdvisoryBodyRecordsANonBindingAdvice: an advice stage decided with outcome `advised` and no ballot is valid) (phpunit). Gap: no test sets `relatedDecision` on a consultation request and reads the stage outcome back, because this capability adds no mechanism that does it: the field is a reference and its description names the existing decision-methods rule.
+
 
 - GIVEN a routed Decision with an advisory DecisionStage (`method=advice`) assigned to the ondernemingsraad body and a ConsultationRequest with `relatedDecision` set to that decision
 - WHEN the OR's formal response is recorded

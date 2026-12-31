@@ -93,7 +93,25 @@ final class ApprovalNomination {
 			return $route;
 		}
 
-		$touched = false;
+		$assigned = $this->assigned(steps: $steps, nominations: $nominations, requester: $requester);
+		if ($assigned === $steps) {
+			return $route;
+		}
+
+		$route['steps'] = $assigned;
+		return $route;
+	}//end applyTo()
+
+	/**
+	 * The steps with every nomination step assigned to its nominee.
+	 *
+	 * @param array<mixed, mixed> $steps       The route's steps.
+	 * @param array<mixed, mixed> $nominations The nominees, keyed by the step's order.
+	 * @param string              $requester   Who sends the route.
+	 *
+	 * @return array<mixed, mixed>
+	 */
+	private function assigned(array $steps, array $nominations, string $requester): array {
 		foreach ($steps as $index => $step) {
 			if (is_array($step) === false || self::takesNomination(step: $step) === false) {
 				// No bound: a nomination sent to this step is ignored.
@@ -105,16 +123,10 @@ final class ApprovalNomination {
 				nominee: self::nomineeFor(step: $step, index: $index, nominations: $nominations),
 				requester: $requester,
 			);
-			$touched       = true;
 		}
 
-		if ($touched === false) {
-			return $route;
-		}
-
-		$route['steps'] = $steps;
-		return $route;
-	}//end applyTo()
+		return $steps;
+	}//end assigned()
 
 	/**
 	 * The step, assigned to its nominee once the nominee is inside its group.

@@ -37,6 +37,8 @@ use OCA\Decidiq\Service\MeetingFolderService;
 use OCA\Decidiq\Service\MeetingPackageService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -47,11 +49,10 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for the meeting package.
- *
- * @covers \OCA\Decidiq\Service\MeetingPackageService
- * @uses   \OCA\Decidiq\Service\PaperRenditionFilter
- * @uses   \OCA\Decidiq\Service\MeetingPackageWriter
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingPackageService::class)]
+#[UsesClass(\OCA\Decidiq\Service\PaperRenditionFilter::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingPackageWriter::class)]
 class MeetingPackageGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/meeting-package-golden.json';

@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for VotingService.
  *
- * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
  */
 class VotingServiceTest extends TestCase {
 	use VotingFacadeCalls;
@@ -366,7 +366,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that checkQuorum returns true when active participants meet the quorum.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -391,7 +391,7 @@ class VotingServiceTest extends TestCase {
 	 * the `leftAt` filter makes this false, so the assertion pins that filter
 	 * rather than a head count that could never have reached the quorum.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -412,7 +412,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that openVotingRound throws when quorum is not met, and writes nothing.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -443,9 +443,40 @@ class VotingServiceTest extends TestCase {
 	}//end testOpenVotingRoundBlocksOnQuorumFailure()
 
 	/**
+	 * With quorum present the round opens, is stamped open now and records that quorum was there;
+	 * opened without a deadline it stays open and nothing else, no calendar event, is written.
+	 *
+	 * @spec openspec/specs/voting-round-management/spec.md#requirement-req-vrm-002-quorum-is-verified-before-a-votinground-can-be-opened
+	 *
+	 * @return void
+	 */
+	public function testOpenVotingRoundWithQuorumOpensAndRecordsIt(): void {
+		$service = $this->buildService(
+			self::meeting(2),
+			[
+				['id' => 'p-a', 'displayName' => 'A', 'leftAt' => null],
+				['id' => 'p-b', 'displayName' => 'B', 'leftAt' => null],
+				['id' => 'p-c', 'displayName' => 'C', 'leftAt' => null],
+			]
+		);
+		$this->motionService->expects($this->once())->method('transitionLifecycle');
+
+		$before = new \DateTimeImmutable('-1 minute');
+		$this->openRoundOn($service, 'motion-uuid', 'meeting-uuid', 'for-against-abstain', false, null);
+
+		$rounds = array_values(array_filter((array)$this->saves, static fn (array $save): bool => $save['schema'] === 'voting-round'));
+		self::assertCount(1, $rounds, 'Exactly one voting round is written');
+		self::assertTrue($rounds[0]['object']['quorumWith'], 'The round records that quorum was present');
+		self::assertGreaterThanOrEqual($before, new \DateTimeImmutable($rounds[0]['object']['openedAt']));
+		self::assertArrayNotHasKey('closedAt', array_filter($rounds[0]['object'], static fn ($value): bool => $value !== null));
+		self::assertSame(['voting-round'], array_values(array_unique(array_column((array)$this->saves, 'schema'))), 'Without a deadline nothing but the round is written: no calendar event');
+
+	}//end testOpenVotingRoundWithQuorumOpensAndRecordsIt()
+
+	/**
 	 * Test that castVote overwrites an existing vote (duplicate update).
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -480,7 +511,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that castVote enforces one-proxy-per-round rule.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -538,7 +569,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that tallyResults returns 'adopted' when votes for exceed votes against.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -570,7 +601,7 @@ class VotingServiceTest extends TestCase {
 	/**
 	 * Test that tallyResults returns 'rejected' when votes against exceed votes for.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -614,7 +645,7 @@ class VotingServiceTest extends TestCase {
 	 * class now runs, so the corrected expectation is finally executed.
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 *
 	 * @return void
 	 */
@@ -640,7 +671,7 @@ class VotingServiceTest extends TestCase {
 	 * motion enters `decided` whether the vote carried or not, and the result
 	 * travels as the `outcome` argument.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return void

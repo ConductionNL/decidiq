@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -43,12 +45,11 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
  * Through the listener and the real resolver: a taken decision of a type
  * declaring a remedy gets the clause in its save; an untaken, untyped,
  * already-stamped or undeclared one does not; nothing is ever refused.
- *
- * @covers \OCA\Decidiq\Listener\DecisionRemedyStampListener
- * @uses   \OCA\Decidiq\Service\LegalRemedyResolver
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
  */
+#[CoversClass(\OCA\Decidiq\Listener\DecisionRemedyStampListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\LegalRemedyResolver::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
 class DecisionRemedyStampListenerTest extends TestCase {
 
 	private const TYPE = [

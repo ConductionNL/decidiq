@@ -26,14 +26,13 @@ use OCA\Decidiq\Service\MinutesService;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\MinutesService
- */
+#[CoversClass(\OCA\Decidiq\Service\MinutesService::class)]
 class MinutesServiceTest extends TestCase {
 
 	/** @var MinutesContextResolver&MockObject */

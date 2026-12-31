@@ -32,6 +32,7 @@ use OCA\Decidiq\Service\RowArrayNormaliser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Guard QES presence + validity before Resolution.conclude promotes the
@@ -87,7 +88,7 @@ class QesGuard {
 
 		try {
 			$signed = $this->loadSignedBy(resolutionId: $resolutionId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: QesGuard could not load signed-by list',
 				['resolutionId' => $resolutionId, 'exception' => $e->getMessage()]

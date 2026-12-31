@@ -26,9 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -46,26 +45,11 @@ use Psr\Log\LoggerInterface;
 class VoteCastingService {
 
 	/**
-	 * Fail-closed eligibility rules a cast must pass.
+	 * The guards and the ballot factory of the cast path.
 	 *
-	 * @var VoteCastGuard
+	 * @var VoteCastParts
 	 */
-	private readonly VoteCastGuard $guard;
-
-	/**
-	 * Assembles the ballot payload.
-	 *
-	 * @var VoteBallotFactory
-	 */
-	private readonly VoteBallotFactory $ballots;
-
-	/**
-	 * Refuses a member whose seat a substitute holds, and a non-voting
-	 * participant who holds no seat (bodies-substitute-mandate-swap).
-	 *
-	 * @var SeatHolderGuard
-	 */
-	private readonly SeatHolderGuard $seats;
+	private readonly VoteCastParts $parts;
 
 	/**
 	 * Constructor for the VoteCastingService.
@@ -80,7 +64,7 @@ class VoteCastingService {
 	 * @param IL10N|null $l10n Translates the guards' refusals
 	 *
 	 * @return void
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	public function __construct(
 		LoggerInterface $logger,
@@ -92,24 +76,13 @@ class VoteCastingService {
 		private readonly RecusalGuard $recusal,
 		?IL10N $l10n=null,
 	) {
-		// The ballot factory owns the token secret; the guard and the dedup
-		// lookup below use the same one.
-		$this->ballots = new VoteBallotFactory(container: $container, logger: $logger);
-		$this->guard = new VoteCastGuard(
-			container: $container,
+		$this->parts = new VoteCastParts(
 			logger: $logger,
+			participantResolver: $participantResolver,
+			amendmentOrder: $amendmentOrder,
 			relationFilter: $relationFilter,
-			tokens: $this->ballots->tokens(),
-			participantResolver: $participantResolver,
-			amendmentOrder: $amendmentOrder,
 			objectService: $objectService,
-			l10n: $l10n
-		);
-		$this->seats = new SeatHolderGuard(
-			amendmentOrder: $amendmentOrder,
-			participantResolver: $participantResolver,
-			objectService: $objectService,
-			logger: $logger,
+			container: $container,
 			l10n: $l10n
 		);
 
@@ -134,41 +107,74 @@ class VoteCastingService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	public function castVote(VoteCast $cast, ?string $callerUid = null): array {
-		$round = $this->guard->loadOpenRound(votingRoundId: $cast->votingRoundId);
+		$round = $this->parts->guard->loadOpenRound(votingRoundId: $cast->votingRoundId);
 
 		// A ranked-choice round takes a full ranking and stores value `ranked`;
 		// any other round refuses a ranking (REQ-PRF-002). Checked before
 		// anything is read or written for the ballot.
 		$cast = $cast->forRound(
-			value: $this->guard->ballotValue(round: $round, value: $cast->value(), ranking: $cast->ranking()),
+			value: $this->parts->ballotValue(round: $round, value: $cast->value(), ranking: $cast->ranking()),
 			isSecret: (bool)($round['isSecret'] ?? false)
 		);
 
-		$this->guard->assertMeetingMembership(round: $round, participantId: $cast->participantId);
-		$this->seats->assertHoldsSeat(round: $round, participantId: $cast->participantId);
+		$this->assertMayCast(round: $round, cast: $cast, callerUid: $callerUid);
+
+		return $this->persistVote(round: $round, cast: $cast);
+	}//end castVote()
+
+	/**
+	 * Refuse a ballot the caster may not cast: not a member, no seat, recused, or a proxy without a grant.
+	 *
+	 * @param array<string, mixed> $round     The open voting round.
+	 * @param VoteCast             $cast      The ballot.
+	 * @param string|null          $callerUid The signed-in user, for the proxy grant check.
+	 *
+	 * @return void
+	 */
+	private function assertMayCast(array $round, VoteCast $cast, ?string $callerUid): void {
+		$this->parts->guard->assertMeetingMembership(round: $round, participantId: $cast->participantId);
+		$this->parts->seats->assertHoldsSeat(round: $round, participantId: $cast->participantId);
 
 		// The ballot counts for the delegator on a proxy vote, for the caster
 		// otherwise; a member recused on the matter does not vote (bod-10).
 		$this->recusal->assertNotRecused(round: $round, participantId: $cast->ballotOwner());
 
-		if ($cast->isDelegated() === true) {
-			$this->guard->assertGrant(
-				round: $round,
-				participantId: $cast->participantId,
-				delegatorId: (string)$cast->delegatorId(),
-				callerUid: $callerUid
-			);
-			$this->guard->assertNotAlreadyRegistered(
-				votingRoundId: $cast->votingRoundId,
-				delegatorId: (string)$cast->delegatorId(),
-				isSecret: $cast->isSecret()
-			);
+		$this->assertProxyGrant(round: $round, cast: $cast, callerUid: $callerUid);
+	}//end assertMayCast()
+
+	/**
+	 * For a proxy ballot: the delegator granted the caster the vote and has not voted already.
+	 *
+	 * @param array<string, mixed> $round     The open voting round.
+	 * @param VoteCast             $cast      The ballot.
+	 * @param string|null          $callerUid The signed-in user.
+	 *
+	 * @return void
+	 */
+	private function assertProxyGrant(array $round, VoteCast $cast, ?string $callerUid): void {
+		if ($cast->isDelegated() === false) {
+			return;
 		}
 
-		$vote = $this->ballots->buildVote(
+		$delegatorId = (string)$cast->delegatorId();
+		$guard       = $this->parts->guard;
+		$guard->assertGrant(round: $round, participantId: $cast->participantId, delegatorId: $delegatorId, callerUid: $callerUid);
+		$guard->assertNotAlreadyRegistered(votingRoundId: $cast->votingRoundId, delegatorId: $delegatorId, isSecret: $cast->isSecret());
+	}//end assertProxyGrant()
+
+	/**
+	 * Build the vote record and save it.
+	 *
+	 * @param array<string, mixed> $round The open voting round.
+	 * @param VoteCast             $cast  The ballot, already fitted to the round.
+	 *
+	 * @return array<string, mixed> The saved vote
+	 */
+	private function persistVote(array $round, VoteCast $cast): array {
+		$vote = $this->parts->ballots->buildVote(
 			cast: $cast,
 			existingVote: $this->existingOwnVote(cast: $cast),
 			votingMethod: (string)($round['votingMethod'] ?? '')
@@ -176,12 +182,12 @@ class VoteCastingService {
 
 		$saved = $this->objectService()->saveObject(
 			object: $vote,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'vote'))
+			options: (new RegisterOptions())->save(schema: 'vote')
 		);
 
 		// The saveObject() call returns an ObjectEntity; normalise to satisfy the `: array` return type.
 		return $this->normaliseSaved(saved: $saved, fallback: $vote);
-	}//end castVote()
+	}//end persistVote()
 
 	/**
 	 * The ballot this cast overwrites, when there is one.
@@ -246,7 +252,7 @@ class VoteCastingService {
 			return $this->votesInRound(
 				votingRoundId: $cast->votingRoundId,
 				extraFilters: [
-					'voterToken' => $this->ballots->tokens()->voterToken(
+					'voterToken' => $this->parts->ballots->tokens()->voterToken(
 						participantId: $cast->participantId,
 						votingRoundId: $cast->votingRoundId
 					),

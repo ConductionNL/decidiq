@@ -24,6 +24,8 @@ namespace OCA\Decidiq\Tests\Unit\Support;
 
 use OCA\Decidiq\Exception\PaperStampRefusedException;
 use OCA\Decidiq\Support\FilinqStamp;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,12 +35,10 @@ use RuntimeException;
  * filinq absent answers null; filinq refusing a paper is a 422 refusal.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Decidiq\Support\FilinqStamp
- *
- * @uses \OCA\Decidiq\Support\FleetAppId
- * @uses \OCA\Decidiq\Exception\PaperStampRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Support\FilinqStamp::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Exception\PaperStampRefusedException::class)]
 class FilinqStampTest extends TestCase {
 
 	/**

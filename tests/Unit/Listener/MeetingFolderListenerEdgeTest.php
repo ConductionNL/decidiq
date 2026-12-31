@@ -29,15 +29,17 @@ use OCA\Decidiq\Kernel\Contracts\MeetingFolderServiceInterface;
 use OCA\Decidiq\Listener\MeetingFolderListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Decidiq\Listener\MeetingFolderListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Listener\MeetingFolderListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class MeetingFolderListenerEdgeTest extends TestCase {
 
 	/**

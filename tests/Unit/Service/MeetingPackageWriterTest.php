@@ -21,16 +21,17 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\MeetingPackageWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for MeetingPackageWriter.
- *
- * @covers \OCA\Decidiq\Service\MeetingPackageWriter
- * @uses   \OCA\Decidiq\Service\PaperRenditionFilter
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingPackageWriter::class)]
+#[UsesClass(\OCA\Decidiq\Service\PaperRenditionFilter::class)]
 class MeetingPackageWriterTest extends TestCase {
 
 	/**

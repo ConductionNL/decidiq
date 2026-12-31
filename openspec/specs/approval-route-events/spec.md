@@ -17,6 +17,8 @@ than creating a second.
 
 #### Scenario: The pair is additive
 
+@e2e exclude a property of the merged register and the seeded route, not of a page; proven by tests/Unit/Settings/ApprovalRouteProvenanceRegisterTest.php (testThePairIsAdditive) (phpunit)
+
 - **GIVEN** the register fragment
 - **WHEN** the register imports
 - **THEN** `ApprovalRoute` has `sourceApp` and `externalReference`
@@ -31,12 +33,16 @@ dispatched instance.
 
 #### Scenario: A command holds a route and answers with its id
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testNoMatchingRowCreatesARoute, testReRunUpdatesTheMatchingRoute: the commanded steps are saved) and tests/Unit/Listener/ApprovalRouteListenersTest.php (testHandledRouteCommandWritesResultSlots: handled, created and routeId) (phpunit)
+
 - **GIVEN** no route for `(dossiq, pr-1)`
 - **WHEN** a producer dispatches `ApprovalRouteRequestedEvent` for it
 - **THEN** an `ApprovalRoute` exists with the commanded steps
 - **AND** the event reports `handled = true`, `created = true` and a non-empty `routeId`
 
 #### Scenario: A repeated command updates rather than duplicating
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testReRunUpdatesTheMatchingRoute: the matching route is saved under its own id, created = false) (phpunit)
 
 - **GIVEN** a handled command for `(dossiq, pr-1)`
 - **WHEN** the identical command is dispatched again
@@ -45,10 +51,14 @@ dispatched instance.
 
 #### Scenario: A route with no steps is refused
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandServiceCoverageTest.php (testIncompleteCommandsAreRefused: refused before anything is read or saved) and tests/Unit/Listener/ApprovalRouteListenersTest.php (testFailingRouteCommandThrowsNothing: handled stays false) (phpunit)
+
 - **WHEN** a command carries an empty `steps[]`
 - **THEN** it is refused, nothing is written, and `handled` is false
 
 #### Scenario: A failure leaves the event unhandled and throws nothing
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Listener/ApprovalRouteListenersTest.php (testFailingRouteCommandThrowsNothing) (phpunit)
 
 - **GIVEN** the store rejects the write
 - **WHEN** the event is dispatched
@@ -62,18 +72,23 @@ instantiate the route against it through the EXISTING
 
 #### Scenario: Naming a subject materialises its stages
 
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAHeldRouteWithASubjectTravelsAsOneRun: a command naming a subject sends one run for it and answers stageCount 2 for a two-step route) (phpunit)
+
 - **GIVEN** a command naming subject `voorstel-1` and a three-step route
 - **WHEN** it is handled
 - **THEN** three `DecisionStage` rows exist for that subject, the first `active`
 - **AND** the event reports `stageCount = 3`
 
 #### Scenario: Instantiating twice does not double the stages
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAReRunWhileTheRunIsOpenStartsNothing: a repeated command while the run is open starts nothing and answers the same stage count) (phpunit)
 
 - **GIVEN** a subject already travelling the route
 - **WHEN** the identical command is dispatched again
 - **THEN** the subject still has exactly three stages
 
 #### Scenario: An edited template does not rewrite a sign-off in flight
+
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteTemplateEditInFlightTest.php (testAnEditedTemplateWithoutASubjectTouchesNoRun: a four-step template for a stored three-step route updates that route and sends, reads and completes no run) (phpunit)
 
 - **GIVEN** a subject travelling a three-step route, with step 1 decided
 - **WHEN** a command updates the template to four steps WITHOUT naming that subject
@@ -91,25 +106,33 @@ the seam delegates to them.
 
 #### Scenario: An approval advances the route
 
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAnActionCompletesTheActorsStepTask and testTheDirectorTheStepNamesInitialsItAndTheNextStepStaysOpen: the actor's step task is completed and the answer says the run still waits) and tests/Unit/Service/ApprovalRouteSeamParityTest.php (the listener reports what the service answered) (phpunit)
+
 - **GIVEN** a subject on step 1 of three
 - **WHEN** an approval by the named actor is dispatched
 - **THEN** step 1 is `decided`, step 2 is `active`
 - **AND** the event reports `handled = true`, `completed = false`
 
 #### Scenario: The last approval completes the route
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testTheLastStepCompletesTheRouteAndNamesItsOutcome: the action answers completed = true and no step is left open) (phpunit)
 
 - **GIVEN** a subject on the final step
 - **WHEN** an approval is dispatched
 - **THEN** no stage is left active
 - **AND** the event reports `completed = true`
 
+
 #### Scenario: An actor the stage does not name is refused
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused: refused and no task is completed) (phpunit)
 
 - **GIVEN** a stage assigned to another person
 - **WHEN** a different actor dispatches an action
 - **THEN** it is refused, no action row is written, no stage changes, and `handled` is false
 
+
 #### Scenario: A return sends the route back through the same engine
+
+@e2e exclude a typed in-process command with no screen; the retired stage rows are now one OpenRegister flow run and its step tasks; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAnActionCompletesTheActorsStepTask: the return is handed to the flow as returnToStep with the step task's completion, and the flow engine re-opens that step) (phpunit)
 
 - **GIVEN** a subject on step 3
 - **WHEN** a `returned` action naming step 2 is dispatched
@@ -123,6 +146,8 @@ directly.
 
 #### Scenario: Both paths agree
 
+@e2e exclude a typed in-process command against the in-app record path, with no screen of its own; proven by tests/Unit/Service/ApprovalRouteSeamParityTest.php (testBothPathsAgree: the same action through ApprovalActionRequestedListener and through ApprovalRouteController::record makes identical gateway calls and gives the same answer or refusal; the retired stage rows are now the run's step task) (phpunit)
+
 - **GIVEN** two identical subjects each travelling the same route
 - **WHEN** one is advanced through the seam and the other through the service
 - **THEN** their stage rows are identical apart from their ids
@@ -135,11 +160,15 @@ subject, and the final outcome.
 
 #### Scenario: The conclusion echoes the correlation
 
+@e2e exclude an event announced at a run's end, with no screen; proven by tests/Unit/Service/ApprovalRunConclusionTest.php (testAnEndedRunIsAnnouncedWithItsRecord: the ApprovalRouteConcludedEvent carries the route's reference voorstel-12 as its correlationId, with subject, outcome and actor) (phpunit)
+
 - **GIVEN** a final approval carrying `correlationId = abc`
 - **WHEN** it is handled
 - **THEN** an `ApprovalRouteConcludedEvent` is dispatched with `correlationId = abc`
 
 #### Scenario: A non-final action announces nothing
+
+@e2e exclude an event listener with no screen; proven by tests/Unit/Listener/ApprovalRouteListenersTest.php (testNonFinalActionAnnouncesNothing) (phpunit)
 
 - **GIVEN** an approval on step 1 of three
 - **WHEN** it is handled

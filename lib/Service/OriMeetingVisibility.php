@@ -41,6 +41,8 @@ use Override;
  * on an agenda item, which the schema treats as public.
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+ *
+ * @psalm-api Reached through OriMeetingVisibilityInterface, so psalm sees no caller of its public methods.
  */
 final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 
@@ -129,11 +131,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 
 		$visible = [];
 		foreach ($objects as $object) {
-			$data = $object;
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$data = $object->jsonSerialize();
-			}
-
+			$data = self::objectData(object: $object);
 			if (is_array($data) === true && $this->shows(resource: $resource, object: $data) === true) {
 				$visible[] = $data;
 			}
@@ -141,6 +139,21 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 
 		return $visible;
 	}//end visibleObjects()
+
+	/**
+	 * An object as data: its serialised form when it can serialise itself.
+	 *
+	 * @param mixed $object An object or row from the listing
+	 *
+	 * @return mixed The data to judge
+	 */
+	private static function objectData(mixed $object): mixed {
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			return $object->jsonSerialize();
+		}
+
+		return $object;
+	}//end objectData()
 
 	/**
 	 * Whether an anonymous caller may see one meeting or agenda item.

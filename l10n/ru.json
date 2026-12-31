@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "В Decidiq произошло событие управления (решение, собрание, голосование или постановление)",
         "Aangenomen": "Принято",
+        "Abstain": "Воздержаться",
         "Accept": "Принять",
         "Add action item": "Добавить пункт действия",
         "Adopted": "Принято",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Делегирование не включает право голоса. Для голосования требуется официальная доверенность (volmacht).",
         "Email": "Электронная почта",
         "Enter a valid email address.": "Введите действительный адрес электронной почты.",
+        "Failed to load the meeting.": "Не удалось загрузить заседание.",
         "For": "За",
         "Guest": "Гость",
         "Location": "Место",
@@ -239,6 +241,7 @@
         "Broadcast": "Трансляция",
         "Time": "Время",
         "Incoming document": "Входящий документ",
+        "Only the chair or the secretary of this meeting can take the next step.": "Следующий шаг может сделать только председатель или секретарь этого заседания.",
         "Review": "Проверить",
         "Council and participation": "Совет и участие",
         "My consultation reactions": "Мои отклики на консультации",
@@ -287,6 +290,7 @@
         "Response date": "Дата ответа",
         "Consent": "Согласие",
         "unanimous": "единогласно",
+        "positions": "должности",
         "Term end date": "Дата окончания срока",
         "Period": "Период",
         "No terms end in this period.": "В этом периоде сроки полномочий не заканчиваются.",
@@ -699,7 +703,11 @@
         "Transcript": "Стенограмма",
         "Oral question": "Устный вопрос",
         "Technical question": "Технический вопрос",
-        "Video call: %s": "Видеозвонок: %s"
+        "Video call: %s": "Видеозвонок: %s",
+        "A proxy you held to vote for another member was revoked": "Доверенность голосовать за другого участника, которая у вас была, отозвана",
+        "There is already an open voting round for this item.": "По этому вопросу уже идёт открытое голосование.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Предложение «%1$s» передано в %2$s",
+        "Motion {object} was forwarded to %1$s": "Предложение {object} передано в %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

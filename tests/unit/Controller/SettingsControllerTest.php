@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for SettingsController.
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.4
  */
 class SettingsControllerTest extends TestCase {
 
@@ -86,12 +86,12 @@ class SettingsControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->publicationConfigService = $this->createMock(originalClassName: PublicationConfigService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->publicationConfigService = $this->createMock(type: PublicationConfigService::class);
 
-		$this->nonAdminUser = $this->createMock(originalClassName: IUser::class);
+		$this->nonAdminUser = $this->createMock(type: IUser::class);
 		$this->nonAdminUser->method('getUID')->willReturn('regularuser');
 
 		$this->controller = new SettingsController(

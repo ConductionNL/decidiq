@@ -27,17 +27,19 @@ use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Decidiq\Listener\ApprovalRouteSavedListener
- * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
- * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
- * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
- * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
  */
+#[CoversClass(\OCA\Decidiq\Listener\ApprovalRouteSavedListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCompiler::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteFlowCapabilities::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteRefusals::class)]
 class ApprovalRouteSavedListenerTest extends TestCase {
 
 	/**

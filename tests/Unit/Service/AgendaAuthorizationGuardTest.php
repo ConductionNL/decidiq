@@ -24,11 +24,10 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\AgendaAuthorizationGuard
- */
+#[CoversClass(\OCA\Decidiq\Service\AgendaAuthorizationGuard::class)]
 class AgendaAuthorizationGuardTest extends TestCase {
 
 	/**

@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Lifecycle\UrgencyTriggerGuard;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
@@ -42,6 +43,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
  */
 class ExpeditedRoundService {
+	use TranslatesText;
+
 
 	/**
 	 * Stage states that can no longer take a round.
@@ -73,17 +76,6 @@ class ExpeditedRoundService {
 	}//end __construct()
 
 	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Open the expedited written round.
 	 *
 	 * @param string $decisionId The urgent decision.
@@ -101,6 +93,25 @@ class ExpeditedRoundService {
 			return self::envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: 'OpenRegister is not available.');
 		}
 
+		$ready = $this->readyRound(objectService: $objectService, request: ['decisionId' => $decisionId, 'userId' => $userId, 'hours' => $hours]);
+		if (isset($ready['stage']) === false) {
+			return $ready;
+		}
+
+		return $this->writeRound(objectService: $objectService, ready: $ready);
+	}//end open()
+
+	/**
+	 * The decision with its meeting and the body's urgency policy, or the refusal envelope.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision.
+	 *
+	 * @return array<string, mixed> `decision`, `meeting` and `policy`, or an envelope with `status`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function policyContext(object $objectService, string $decisionId): array {
 		$decision = $this->context->loadDecision(objectService: $objectService, decisionId: $decisionId);
 		if ($decision === null) {
 			return self::envelope(status: Http::STATUS_NOT_FOUND, message: sprintf('Decision "%s" not found.', $decisionId));
@@ -113,50 +124,94 @@ class ExpeditedRoundService {
 			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'The urgent procedure is not configured for this body.');
 		}
 
-		$refused = $this->refusal(objectService: $objectService, decision: $decision, meeting: $meeting, policy: $policy, userId: $userId);
+		return ['decision' => $decision, 'meeting' => $meeting, 'policy' => $policy];
+	}//end policyContext()
+
+	/**
+	 * The decisive stage and the deadline in hours when the round may open, or the refusal envelope.
+	 *
+	 * @param object                                                  $objectService OpenRegister's object service.
+	 * @param array{decisionId: string, userId: string, hours: mixed} $request       The request.
+	 *
+	 * @return array<string, mixed> `stage`, `hours` and `decisionId`, or an envelope with `status`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function readyRound(object $objectService, array $request): array {
+		$found = $this->policyContext(objectService: $objectService, decisionId: $request['decisionId']);
+		if (isset($found['policy']) === false) {
+			return $found;
+		}
+
+		$refused = $this->refusal(objectService: $objectService, found: $found + ['userId' => $request['userId']]);
 		if ($refused !== null) {
 			return self::envelope(status: $refused['status'], message: $refused['message']);
 		}
 
-		$deadline = self::deadlineHours(policy: $policy, hours: $hours);
+		return $this->stagedRound(objectService: $objectService, request: $request + ['policy' => $found['policy']]);
+	}//end readyRound()
+
+	/**
+	 * The deadline within the policy's bounds and the decisive stage, or the refusal envelope.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $request       The request with the body's `policy`.
+	 *
+	 * @return array<string, mixed> `stage`, `hours` and `decisionId`, or an envelope with `status`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function stagedRound(object $objectService, array $request): array {
+		$deadline = self::deadlineHours(policy: $request['policy'], hours: $request['hours']);
 		if ($deadline === null) {
-			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: self::boundsMessage(bounds: self::bounds(policy: $policy)));
+			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: self::boundsMessage(bounds: self::bounds(policy: $request['policy'])));
 		}
 
-		$stage = $this->decisiveStage(objectService: $objectService, decisionId: $decisionId);
+		$stage = $this->decisiveStage(objectService: $objectService, decisionId: $request['decisionId']);
 		if ($stage === null) {
 			return self::envelope(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'The decision has no open decisive stage to hold the round.');
 		}
 
+		return ['stage' => $stage, 'hours' => $deadline, 'decisionId' => $request['decisionId']];
+	}//end stagedRound()
+
+	/**
+	 * Write the round on the decisive stage.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $ready         The `stage`, the deadline in `hours` and the `decisionId`.
+	 *
+	 * @return array{status: int, data: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
+	 */
+	private function writeRound(object $objectService, array $ready): array {
 		try {
-			$round = $this->writer->write(objectService: $objectService, stage: $stage, hours: $deadline);
+			$round = $this->writer->write(objectService: $objectService, stage: (array) $ready['stage'], hours: (int) $ready['hours']);
 		} catch (Throwable $e) {
-			$this->logger->error('Decidiq: opening an expedited round failed', ['decision' => $decisionId, 'reason' => $e->getMessage()]);
+			$this->logger->error('Decidiq: opening an expedited round failed', ['decision' => $ready['decisionId'], 'reason' => $e->getMessage()]);
 			return self::envelope(status: Http::STATUS_INTERNAL_SERVER_ERROR, message: 'The expedited round could not be opened.');
 		}
 
 		return ['status' => Http::STATUS_CREATED, 'data' => $round];
-	}//end open()
+	}//end writeRound()
 
 	/**
 	 * Why the user may not open the round on this decision, or null when they may.
 	 *
-	 * @param object                    $objectService OpenRegister's object service.
-	 * @param array<string, mixed>      $decision      The decision.
-	 * @param array<string, mixed>|null $meeting       Its meeting.
-	 * @param array<string, mixed>      $policy        The body's urgency policy.
-	 * @param string                    $userId        The acting user.
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $found         The `decision`, its `meeting` (or null), the body's `policy` and the acting `userId`.
 	 *
 	 * @return array{status: int, message: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
 	 */
-	private function refusal(object $objectService, array $decision, ?array $meeting, array $policy, string $userId): ?array {
+	private function refusal(object $objectService, array $found): ?array {
 		$allowed = $this->guard->mayTrigger(
-			policy: $policy,
-			meetingId: $this->context->resolveRelationId(value: $this->context->readMeetingReference(decision: $decision)),
-			chairUserId: $this->context->resolveChairUserId(objectService: $objectService, meeting: $meeting),
-			userId: $userId
+			policy: $found['policy'],
+			meetingId: $this->context->resolveRelationId(value: $this->context->readMeetingReference(decision: $found['decision'])),
+			chairUserId: $this->context->resolveChairUserId(objectService: $objectService, meeting: $found['meeting']),
+			userId: $found['userId']
 		);
 		if ($allowed === false) {
 			return [
@@ -165,7 +220,7 @@ class ExpeditedRoundService {
 			];
 		}
 
-		if (($decision['isUrgent'] ?? false) !== true) {
+		if (($found['decision']['isUrgent'] ?? false) !== true) {
 			return ['status' => Http::STATUS_UNPROCESSABLE_ENTITY, 'message' => $this->translate(text: 'Only an urgent decision has an expedited round.')];
 		}
 
@@ -183,7 +238,7 @@ class ExpeditedRoundService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
 	 */
 	private static function deadlineHours(array $policy, mixed $hours): ?int {
-		if (is_int($hours) === false && (is_string($hours) === false || preg_match('/^\d+$/', $hours) !== 1)) {
+		if (self::isWholeNumber(hours: $hours) === false) {
 			return null;
 		}
 
@@ -197,6 +252,17 @@ class ExpeditedRoundService {
 	}//end deadlineHours()
 
 	/**
+	 * Whether a deadline is a whole number of hours: an int or a digits-only string.
+	 *
+	 * @param mixed $hours The posted deadline.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isWholeNumber(mixed $hours): bool {
+		return is_int($hours) === true || (is_string($hours) === true && preg_match('/^\d+$/', $hours) === 1);
+	}//end isWholeNumber()
+
+	/**
 	 * The decisive stage the round belongs to: the first one not yet decided or skipped.
 	 *
 	 * @param object $objectService OpenRegister's object service.
@@ -206,24 +272,59 @@ class ExpeditedRoundService {
 	 */
 	private function decisiveStage(object $objectService, string $decisionId): ?array {
 		$result = $objectService->findAll(['filters' => ['register' => 'decidiq', 'schema' => 'decision-stage', 'decision' => $decisionId]]);
-		if (is_array($result) === true && isset($result['results']) === true) {
-			$result = $result['results'];
-		}
 
 		$found = null;
-		foreach ((array)$result as $item) {
-			$stage = (array)$item;
-			if (is_object($item) === true && method_exists($item, 'jsonSerialize') === true) {
-				$stage = (array)$item->jsonSerialize();
-			}
-
-			if (self::isOpenDecisive(stage: $stage) === true && ($found === null || (int)($stage['sequence'] ?? 0) < (int)($found['sequence'] ?? 0))) {
+		foreach (self::resultsOf(result: $result) as $item) {
+			$stage = self::rowOf(item: $item);
+			if (self::isOpenDecisive(stage: $stage) === true && self::precedes(stage: $stage, found: $found) === true) {
 				$found = $stage;
 			}
 		}
 
 		return $found;
 	}//end decisiveStage()
+
+	/**
+	 * The rows of a findAll() answer, paged (`results`) or plain.
+	 *
+	 * @param mixed $result The answer.
+	 *
+	 * @return array<mixed> The rows.
+	 */
+	private static function resultsOf(mixed $result): array {
+		if (is_array($result) === true && isset($result['results']) === true) {
+			return (array)$result['results'];
+		}
+
+		return (array)$result;
+	}//end resultsOf()
+
+	/**
+	 * A findAll() item as an array, whether it came back as an entity or a row.
+	 *
+	 * @param mixed $item The item.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowOf(mixed $item): array {
+		if (is_object($item) === true && method_exists($item, 'jsonSerialize') === true) {
+			return (array)$item->jsonSerialize();
+		}
+
+		return (array)$item;
+	}//end rowOf()
+
+	/**
+	 * Whether a stage comes before the current pick (or there is no pick yet).
+	 *
+	 * @param array<string, mixed>      $stage The candidate.
+	 * @param array<string, mixed>|null $found The current pick.
+	 *
+	 * @return bool True when the candidate has the lower sequence.
+	 */
+	private static function precedes(array $stage, ?array $found): bool {
+		return $found === null || (int)($stage['sequence'] ?? 0) < (int)($found['sequence'] ?? 0);
+	}//end precedes()
 
 	/**
 	 * Whether a stage is decisive and can still take a round.

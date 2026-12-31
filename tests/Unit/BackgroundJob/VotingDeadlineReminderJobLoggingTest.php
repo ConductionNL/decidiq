@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 use OCA\Decidiq\BackgroundJob\VotingDeadlineReminderJob;
 use OCA\Decidiq\Service\VotingDeadlineReminderService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * The hourly job sends what is due now, logs only when it sent something, and never throws.
- *
- * @covers \OCA\Decidiq\BackgroundJob\VotingDeadlineReminderJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\VotingDeadlineReminderJob::class)]
 class VotingDeadlineReminderJobLoggingTest extends TestCase {
 
 	/**

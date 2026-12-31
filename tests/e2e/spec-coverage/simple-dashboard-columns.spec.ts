@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @e2e openspec/specs/dashboard/spec.md#two-columns-under-the-counters
  */
+
 import type {
 	APIRequestContext,
 	Locator,

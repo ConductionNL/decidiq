@@ -25,21 +25,18 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
  * Copies KascommissieVerklaring rows onto the generic AuditStatement.
  *
- * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md
+ * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md
  */
-class MigrateKascommissieToAuditStatement implements IRepairStep {
+class MigrateKascommissieToAuditStatement extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -64,67 +61,17 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	private const TARGET_SCHEMA = 'audit-statement';
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq kascommissie verklaringen onto the generic audit statement';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`, so
-	 * every failure here is logged and reported, never raised. That is also why
-	 * this migration must be verifiable WITHOUT running it — see the
-	 * setSchema-slug guard in RegisterJsonTest, which exists because exactly this
-	 * shape hid a slug typo for the life of another repair step.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-	}//end run()
 
 	/**
 	 * Copy every legacy configuration, inside the caller's system scope.
@@ -134,9 +81,10 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$migrated = 0;
 		$skipped  = 0;
 
@@ -149,59 +97,12 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 		}
 
 		foreach ($sources as $source) {
-			// 🔴 RESOLVE BEFORE COMPARING, OR IDEMPOTENCY IS A LIE.
-			//
-			// A legacy row holds the body as a SLUG; the row this migration
-			// writes holds the resolved UUID. Comparing the source's slug against
-			// an index of UUIDs never matches, so a second run created a THIRD
-			// configuration for a body that already had one — measured on a live
-			// instance, and the exact defect this idempotency check exists to
-			// prevent. Both sides must speak the same identifier.
-			$bodyRef = $this->resolveBody(
-				objectService: $objectService,
-				reference: (string)($source['governanceBody'] ?? '')
-			);
-			if ($bodyRef === '') {
-				$skipped++;
-				continue;
-			}
-
-			// IDENTITY IS (BODY, FINANCIAL YEAR), NOT THE SOURCE UUID. A body
-			// files one statement per year, so that pair is what makes two rows
-			// the same record; keying on the source uuid would let a re-seeded
-			// source produce a second statement for a year that already has one.
-			// Same defect class as the duplicated decision templates, and the
-			// same resolve-before-compare rule as the sibling body-configuration
-			// migration: the body is resolved to a uuid FIRST, because the legacy
-			// rows hold a slug while the rows this writes hold a uuid.
-			$year = trim((string)($source['financialYear'] ?? ''));
-			if ($year === '') {
-				$skipped++;
-				continue;
-			}
-
-			if (($existingBodies[$bodyRef . '|' . $year] ?? false) === true) {
-				$skipped++;
-				continue;
-			}
-
-			try {
-				$objectService->setRegister(self::REGISTER);
-				$objectService->setSchema(self::TARGET_SCHEMA);
-				$objectService->saveObject(
-					object: $this->mapStatement(body: $bodyRef, source: $source),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
-				);
-				$existingBodies[$bodyRef . '|' . $year] = true;
+			if ($this->migrateOne(objectService: $objectService, output: $output, existingBodies: $existingBodies, source: $source) === true) {
 				$migrated++;
-			} catch (Throwable $e) {
-				$skipped++;
-				$output->warning('Failed to migrate a kascommissie verklaring: ' . $e->getMessage());
-				$this->logger->warning(
-					'Decidiq: AuditStatement migration failed for one row',
-					['error' => $e->getMessage(), 'governanceBody' => $bodyRef]
-				);
-			}//end try
+				continue;
+			}
+
+			$skipped++;
 		}//end foreach
 
 		$output->info(
@@ -209,6 +110,93 @@ class MigrateKascommissieToAuditStatement implements IRepairStep {
 		);
 
 	}//end migrateAll()
+
+	/**
+	 * Copy one source row unless it has no identity or was already carried across.
+	 *
+	 * @param object              $objectService  The OR ObjectService.
+	 * @param IOutput             $output         Progress reporting.
+	 * @param array<string, bool> $existingBodies Index of migrated body and year pairs, updated on success.
+	 * @param array<string, mixed> $source        The legacy row.
+	 *
+	 * @return bool True when the row was migrated, false when it was skipped.
+	 *
+	 * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 */
+	private function migrateOne(object $objectService, IOutput $output, array &$existingBodies, array $source): bool {
+		$identity = $this->identityOf(objectService: $objectService, source: $source);
+		if ($identity === null) {
+			return false;
+		}
+
+		[$bodyRef, $year] = $identity;
+		if (($existingBodies[$bodyRef . '|' . $year] ?? false) === true) {
+			return false;
+		}
+
+		try {
+			$objectService->setRegister(self::REGISTER);
+			$objectService->setSchema(self::TARGET_SCHEMA);
+			$objectService->saveObject(
+				object: $this->mapStatement(body: $bodyRef, source: $source),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
+			);
+			$existingBodies[$bodyRef . '|' . $year] = true;
+			return true;
+		} catch (Throwable $e) {
+			$output->warning('Failed to migrate a kascommissie verklaring: ' . $e->getMessage());
+			$this->logger->warning(
+				'Decidiq: AuditStatement migration failed for one row',
+				['error' => $e->getMessage(), 'governanceBody' => $bodyRef]
+			);
+			return false;
+		}//end try
+
+	}//end migrateOne()
+
+	/**
+	 * A source row's identity: its resolved body and financial year, or null
+	 * when either is missing.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $source        The legacy row.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 *
+	 * @spec openspec/changes/archive/2026-10-10-generic-audit-statement/specs/generic-audit-statement/spec.md#requirement-existing-statements-are-carried-across
+	 */
+	private function identityOf(object $objectService, array $source): ?array {
+		// 🔴 RESOLVE BEFORE COMPARING, OR IDEMPOTENCY IS A LIE.
+		//
+		// A legacy row holds the body as a SLUG; the row this migration
+		// writes holds the resolved UUID. Comparing the source's slug against
+		// an index of UUIDs never matches, so a second run created a THIRD
+		// configuration for a body that already had one — measured on a live
+		// instance, and the exact defect this idempotency check exists to
+		// prevent. Both sides must speak the same identifier.
+		$bodyRef = $this->resolveBody(
+			objectService: $objectService,
+			reference: (string)($source['governanceBody'] ?? '')
+		);
+		if ($bodyRef === '') {
+			return null;
+		}
+
+		// IDENTITY IS (BODY, FINANCIAL YEAR), NOT THE SOURCE UUID. A body
+		// files one statement per year, so that pair is what makes two rows
+		// the same record; keying on the source uuid would let a re-seeded
+		// source produce a second statement for a year that already has one.
+		// Same defect class as the duplicated decision templates, and the
+		// same resolve-before-compare rule as the sibling body-configuration
+		// migration: the body is resolved to a uuid FIRST, because the legacy
+		// rows hold a slug while the rows this writes hold a uuid.
+		$year = trim((string)($source['financialYear'] ?? ''));
+		if ($year === '') {
+			return null;
+		}
+
+		return [$bodyRef, $year];
+	}//end identityOf()
 
 	/**
 	 * Governance bodies that already have a generic configuration.

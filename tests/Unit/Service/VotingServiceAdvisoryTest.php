@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Tests advisory tally reuse: value enum, duplicate rejection (shared dedup
  * path), and atomic recount onto the BudgetProposal.
  *
- * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
  */
 class VotingServiceAdvisoryTest extends TestCase {
 
@@ -83,7 +83,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testInvalidAdvisoryValueRejected(): void {
 		$this->expectException(\InvalidArgumentException::class);
@@ -96,7 +96,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testFirstAdvisoryVoteTallies(): void {
 		$voteRecord = $this->entity(
@@ -115,12 +115,40 @@ class VotingServiceAdvisoryTest extends TestCase {
 	}//end testFirstAdvisoryVoteTallies()
 
 	/**
+	 * The stored CitizenVote counts once, is not a proxy and carries a per-voter slug.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
+	 */
+	public function testTheStoredVoteCountsOnceUnderAPerVoterSlug(): void {
+		$voteRecord = $this->entity(['voteValue' => 'tegen', 'voterId' => 'alice', 'relations' => [['schema' => 'budget-proposal', 'id' => 'p1']]]);
+		$this->objectService->method('findAll')->willReturnOnConsecutiveCalls([], [$voteRecord]);
+		$this->objectService->method('find')->willReturn($this->entity(['id' => 'p1', 'votesFor' => 0, 'votesAgainst' => 0]));
+		$stored = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$stored) {
+				$stored[] = $object;
+				return $this->entity($object);
+			}
+		);
+
+		$this->service->applyAdvisoryTally(proposalId: 'p1', voterId: 'alice', value: 'tegen');
+
+		self::assertSame(1, $stored[0]['weight']);
+		self::assertFalse($stored[0]['isProxy']);
+		self::assertSame('tegen', $stored[0]['voteValue']);
+		self::assertSame('cvote-p1-'.substr(hash('sha256', 'alice'), 0, 16), $stored[0]['@self']['slug']);
+
+	}//end testTheStoredVoteCountsOnceUnderAPerVoterSlug()
+
+	/**
 	 * A duplicate advisory vote by the same voter is rejected via the shared
 	 * dedup path; the tally is unchanged.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testDuplicateAdvisoryVoteRejected(): void {
 		$existing = $this->entity(
@@ -140,7 +168,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/voting-system/spec.md
 	 */
 	public function testAdvisoryRecount(): void {
 		$votes = [
@@ -153,7 +181,7 @@ class VotingServiceAdvisoryTest extends TestCase {
 		$inScope = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (...$a) use (&$inScope) {
-				$inScope[] = \OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen();
+				$inScope[] = (new \OCA\Decidiq\Service\ProposalTallyWriteScope())->isOpen();
 				return $this->entity($a[0] ?? []);
 			}
 		);

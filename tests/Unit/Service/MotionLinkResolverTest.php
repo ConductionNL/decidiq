@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\MotionLinkResolver;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,9 +34,8 @@ use RuntimeException;
 /**
  * Reading the meeting link of a motion and the parent link of an amendment,
  * in every shape the register has stored them.
- *
- * @covers \OCA\Decidiq\Service\MotionLinkResolver
  */
+#[CoversClass(\OCA\Decidiq\Service\MotionLinkResolver::class)]
 class MotionLinkResolverTest extends TestCase {
 
 	/**

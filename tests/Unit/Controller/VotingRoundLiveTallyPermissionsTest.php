@@ -63,7 +63,7 @@ class VotingRoundLiveTallyPermissionsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->results = $this->createMock(originalClassName: VotingRoundResults::class);
+		$this->results = $this->createMock(type: VotingRoundResults::class);
 
 	}//end setUp()
 
@@ -76,18 +76,18 @@ class VotingRoundLiveTallyPermissionsTest extends TestCase {
 	 * @return VotingRoundLiveController
 	 */
 	private function liveControllerFor(?string $uid, bool $isAdmin=false): VotingRoundLiveController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
 		$participants = [
@@ -113,23 +113,23 @@ class VotingRoundLiveTallyPermissionsTest extends TestCase {
 			'round-M'  => ['id' => 'round-M', 'relations' => [['schema' => 'motion', 'id' => 'motion-M']]],
 			'motion-M' => ['id' => 'motion-M', 'decisionType' => 'motion', 'meeting' => 'M'],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			function (mixed $id) use ($objects): ?ObjectEntity {
 				if (isset($objects[(string)$id]) === false) {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($objects[(string)$id]);
 				return $entity;
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new VotingRoundLiveController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			results: $this->results,
 			userSession: $session,
 			guard: new VotingRoundGuard(

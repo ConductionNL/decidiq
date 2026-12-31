@@ -242,6 +242,7 @@ resolved). No session-verification theater is performed.
 **Feature tier**: MVP
 
 #### Scenario: Cast vote remotely during hybrid meeting
+@e2e exclude a property of the stored vote, not of a page; proven by tests/Unit/Service/VotingServiceCastAsTest.php (testCastVoteStampsRemoteAttendanceMode: a ballot cast by a remote participant is stored with castAs remote, alongside in-person and unknown) (phpunit)
 
 - GIVEN a hybrid meeting where member is attending remotely
 - WHEN the chair initiates a vote
@@ -314,13 +315,17 @@ A governance body SHALL carry `chairHasVote` (boolean, default true). A membersh
 - AND Anna Burgemeester is its chair and Bram Griffier its secretary
 - WHEN portaliq reads the member list
 - THEN neither Anna Burgemeester nor Bram Griffier is listed, and neither has a record
+@e2e exclude a portal read with no decidiq screen; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testACouncilChairWithoutAVoteAndTheGriffierAreNotListed: with chairHasVote false only marie is listed, mayor and griffier have no record) (phpunit)
 
 #### Scenario: A committee chair votes
 - GIVEN Commissie ruimte publishes its voting records and does not set `chairHasVote`
 - WHEN portaliq reads the member list
 - THEN its chair is listed with the subtitle "Chair, Commissie ruimte", and its secretary is not
+@e2e exclude a portal read with no decidiq screen; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testACommitteeChairVotesUnlessTheBodySaysOtherwise: chair listed with subtitle 'Chair, Commissie ruimte', secretary absent) (phpunit)
 
 #### Scenario: Every councillor of the example set shows named votes
+
+@e2e exclude the public records the example set seeds, asserted on the record data; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testTheExampleSetShowsEveryCouncillorsNamedVotes) (phpunit)
 - GIVEN the shipped example set is installed
 - WHEN portaliq reads the record of each voting councillor
 - THEN each record holds one named vote per public round, and the named votes add up to each round's totals
@@ -333,6 +338,7 @@ When an object a public vote list walks past refers to an object that does not e
 - GIVEN a closed open round whose stage names the decision `besluit-by-slug`, which does not exist, and Marie voted in it
 - WHEN portaliq reads Marie's record
 - THEN that round is not in her rows, and her other public votes are
+@e2e exclude a portal read with no decidiq screen; proven by tests/Unit/Portal/PortalPublicRecordsTest.php (testADanglingDecisionReferenceSkipsOnlyThatRound: the dangling round is skipped, her other vote still shows) (phpunit)
 
 ## User Stories
 

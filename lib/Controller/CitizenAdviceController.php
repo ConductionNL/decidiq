@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+ * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,9 +31,8 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\CitizenAdviceServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -41,6 +40,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Open and close a residents' advisory vote on a motion.
@@ -49,9 +49,14 @@ use Psr\Log\LoggerInterface;
  * secretary of the motion's own meeting. Anyone else gets 403 before the
  * motion is read.
  *
- * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+ * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class CitizenAdviceController extends Controller {
+	use TranslatesText;
+	use MissingObjectPassThrough;
+	use HttpStatuses;
 
 	/**
 	 * The group of the griffie (the secretariat).
@@ -74,7 +79,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	public function __construct(
 		IRequest $request,
@@ -90,17 +95,6 @@ class CitizenAdviceController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Open the advisory vote on a motion.
 	 *
 	 * POST /api/motions/{id}/citizen-advice/open
@@ -109,7 +103,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the motion, 403, 404, or 422 with the reason.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	#[NoAdminRequired]
 	public function open(string $id): JSONResponse {
@@ -130,7 +124,7 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the motion, 403, 404, or 422 with the reason.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 */
 	#[NoAdminRequired]
 	public function close(string $id): JSONResponse {
@@ -150,12 +144,12 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse|null A 401 or 403, or null when the caller may proceed.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	private function requireMotionManager(string $motionId): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$uid = $user->getUID();
@@ -176,7 +170,7 @@ class CitizenAdviceController extends Controller {
 			['message' => $this->translate(
 				text: 'Only the secretariat, or the chair or secretary of this motion\'s meeting, can open or close the advisory vote'
 			)],
-			Http::STATUS_FORBIDDEN
+			self::STATUS_FORBIDDEN
 		);
 	}//end requireMotionManager()
 
@@ -187,21 +181,19 @@ class CitizenAdviceController extends Controller {
 	 *
 	 * @return JSONResponse 200, 404, 422 or 500.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
 	private function respond(callable $operation): JSONResponse {
 		try {
 			return new JSONResponse(['motion' => $operation()]);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		} catch (ParticipationValidationException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
-		} catch (\Throwable $e) {
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			$this->logger->error('Decidiq: opening or closing the advisory vote failed', ['exception' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate(text: 'The advisory vote could not be changed')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The advisory vote could not be changed')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

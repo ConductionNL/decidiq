@@ -90,8 +90,8 @@ class RatificationPlacedReportListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->grant         = new UrgencyWriteGrant();
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->logger        = $this->createMock(type: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options=new ObjectSaveOptions(), bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 				self::assertSame(expected: ['decidiq', 'decision'], actual: [$options->target->register, $options->target->schema]);
@@ -120,14 +120,14 @@ class RatificationPlacedReportListenerTest extends TestCase {
 				return $schema;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-15T10:00:00+02:00'));
 
 		$this->listener = new RatificationPlacedReportListener(
 			objectService: $this->objectService,
-			schemaResolver: new ListenerSchemaResolver(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			schemaResolver: new ListenerSchemaResolver(container: $container, logger: $this->createMock(type: LoggerInterface::class)),
 			report: new RatifyingBodyReport(timeFactory: $time, grant: $this->grant),
 			logger: $this->logger,
 		);

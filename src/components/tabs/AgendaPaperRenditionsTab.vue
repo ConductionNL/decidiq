@@ -157,7 +157,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-003-members-read-and-download-the-pdf */
+		/**
+		 * @param {string} meetingId
+		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-003-members-read-and-download-the-pdf
+		 */
 		async fetchRoles(meetingId) {
 			try {
 				const { data } = await axios.get(
@@ -169,7 +172,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays */
+		/**
+		 * @param {object} entry
+		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
+		 */
 		async retry(entry) {
 			this.retrying = entry.key
 			this.notice = ''
@@ -189,13 +195,19 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-003-members-read-and-download-the-pdf */
+		/**
+		 * @param {string} kind
+		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-003-members-read-and-download-the-pdf
+		 */
 		originalLabel(kind) {
 			if (!kind) return this.t('decidiq', 'Original')
 			return this.t('decidiq', 'Original ({kind})', { kind })
 		},
 
-		/** @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays */
+		/**
+		 * @param {object} failure
+		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
+		 */
 		reasonText(failure) {
 			if (failure === 'No backend could convert this file') {
 				return this.t('decidiq', 'no backend could convert this file')

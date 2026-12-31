@@ -81,7 +81,7 @@ class EIDASSignatureServiceTest extends TestCase {
 		bool $present = true,
 		?\Throwable $payload = null
 	): EIDASSignatureService {
-		$request = $this->createMock(originalClassName: FilinqSigningRequest::class);
+		$request = $this->createMock(type: FilinqSigningRequest::class);
 		if ($payload !== null) {
 			$request->method('payload')->willThrowException($payload);
 		} else {
@@ -99,7 +99,7 @@ class EIDASSignatureServiceTest extends TestCase {
 			);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
 				FilinqSigningRequest::class => $request,
@@ -107,7 +107,7 @@ class EIDASSignatureServiceTest extends TestCase {
 			}
 		);
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event) use ($filinq): void {
 				$this->dispatched[] = $event;
@@ -117,7 +117,7 @@ class EIDASSignatureServiceTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($stages): array {
 				$this->finds[] = $config['filters'];
@@ -131,12 +131,12 @@ class EIDASSignatureServiceTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(originalClassName: AuditLogService::class);
+		$audit = $this->createMock(type: AuditLogService::class);
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => 'ok']);
 
 		$args = [
 			'container' => $container,
-			'logger' => $this->createMock(originalClassName: LoggerInterface::class),
+			'logger' => $this->createMock(type: LoggerInterface::class),
 			'auditLogService' => $audit,
 			'objectService' => $objectService,
 			'dispatcher' => $dispatcher,

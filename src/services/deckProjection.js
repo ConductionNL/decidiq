@@ -1,4 +1,4 @@
-/**
+/*!
  * Action-item → real Nextcloud Deck card projection.
  *
  * Action items are read-only CalDAV-VTODO projections (the `action-item`

@@ -50,6 +50,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Public, declarative health endpoint — REQ-API-004 body shape.
@@ -62,6 +63,8 @@ use Psr\Container\ContainerInterface;
  * class-declaration time.
  *
  * @spec openspec/specs/apphost-adoption/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class HealthController extends CorsJsonController {
 
@@ -196,7 +199,7 @@ class HealthController extends CorsJsonController {
 				'openregister' => $openregister,
 				'httpStatus' => (int)$result->httpStatusCode,
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return null;
 		}//end try
 

@@ -187,21 +187,7 @@ class McpActionItemTools {
 			$allowedUuids = $this->gate->callerMeetingUuids(userId: $currentUserId);
 		}
 
-		$items = [];
-		$sources = [];
-		foreach ($rawItems as $raw) {
-			$item = $this->formatter->toArray(item: $raw);
-			if ($this->isVisible(item: $item, allowedUuids: $allowedUuids) === false) {
-				continue;
-			}
-
-			$items[] = $item;
-			$sources[] = $this->formatter->source(
-				type: 'decidesk.actionItem',
-				uuid: $this->formatter->extractUuid(item: $item),
-				label: (string)($item['title'] ?? $item['name'] ?? 'Action item'),
-			);
-		}//end foreach
+		[$items, $sources] = $this->visibleItems(rawItems: $rawItems, allowedUuids: $allowedUuids);
 
 		return $this->formatter->withSources(
 			payload: [
@@ -212,6 +198,33 @@ class McpActionItemTools {
 		);
 
 	}//end collectOpenActionItems()
+
+	/**
+	 * The action items inside the caller's scope, shaped, with their sources.
+	 *
+	 * @param iterable<mixed>    $rawItems     What findAll returned
+	 * @param array<string>|null $allowedUuids The caller's meetings, or null for no meeting limit
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, mixed>} The items and their sources.
+	 *
+	 * @spec openspec/specs/mcp-tools/spec.md
+	 */
+	private function visibleItems(iterable $rawItems, ?array $allowedUuids): array {
+		$items = [];
+		$sources = [];
+		foreach ($rawItems as $raw) {
+			$item = $this->formatter->toArray(item: $raw);
+			if ($this->isVisible(item: $item, allowedUuids: $allowedUuids) === false) {
+				continue;
+			}
+
+			$items[]   = $item;
+			$label     = (string)($item['title'] ?? $item['name'] ?? 'Action item');
+			$sources[] = $this->formatter->source(type: 'decidesk.actionItem', uuid: $this->formatter->extractUuid(item: $item), label: $label);
+		}//end foreach
+
+		return [$items, $sources];
+	}//end visibleItems()
 
 	/**
 	 * Decide whether one action item falls inside the caller's meeting scope.
@@ -285,25 +298,8 @@ class McpActionItemTools {
 	 * @spec openspec/specs/mcp-tools/spec.md
 	 */
 	private function createActionItem(array $args, array $meeting, string $meetingUuid): array {
-		$title = (string)$args['title'];
-		$actionItemData = [
-			'title' => $title,
-			'taskStatus' => 'open',
-			'relations' => ['Meeting' => [$meetingUuid]],
-		];
-
-		$assigneeUserId = (string)($args['assigneeUserId'] ?? '');
-		if ($assigneeUserId !== '') {
-			$actionItemData['assignee'] = $assigneeUserId;
-		}
-
-		$dueDate = (string)($args['dueDate'] ?? '');
-		if ($dueDate !== '') {
-			$actionItemData['dueDate'] = $dueDate;
-		}
-
 		$writer = $this->container->get(ActionItemWriterInterface::class);
-		$saved = $writer->create(item: $actionItemData);
+		$saved  = $writer->create(item: self::actionItemData(args: $args, meetingUuid: $meetingUuid));
 		if ($saved === null) {
 			return $this->formatter->error(
 				code: 'create_failed',
@@ -311,6 +307,45 @@ class McpActionItemTools {
 			);
 		}
 
+		return $this->createdResult(saved: $saved, about: ['title' => (string)$args['title'], 'meetingUuid' => $meetingUuid, 'meeting' => $meeting]);
+
+	}//end createActionItem()
+
+	/**
+	 * The action item to create: open, on the meeting, with the optional assignee and due date.
+	 *
+	 * @param array<string, mixed> $args        The validated tool arguments
+	 * @param string               $meetingUuid The meeting UUID
+	 *
+	 * @return array<string, mixed> The action item data.
+	 */
+	private static function actionItemData(array $args, string $meetingUuid): array {
+		$actionItemData = [
+			'title' => (string)$args['title'],
+			'taskStatus' => 'open',
+			'relations' => ['Meeting' => [$meetingUuid]],
+		];
+
+		foreach (['assigneeUserId' => 'assignee', 'dueDate' => 'dueDate'] as $arg => $field) {
+			$value = (string)($args[$arg] ?? '');
+			if ($value !== '') {
+				$actionItemData[$field] = $value;
+			}
+		}
+
+		return $actionItemData;
+
+	}//end actionItemData()
+
+	/**
+	 * The tool result for a created action item, with its sources.
+	 *
+	 * @param array<string, mixed> $saved The created action item
+	 * @param array<string, mixed> $about Its `title`, and the `meetingUuid` and `meeting` it is on
+	 *
+	 * @return array<string, mixed> The tool result.
+	 */
+	private function createdResult(array $saved, array $about): array {
 		$itemUuid = (string)($saved['uid'] ?? $saved['id'] ?? '');
 
 		return [
@@ -318,10 +353,10 @@ class McpActionItemTools {
 			'created' => true,
 			'actionItem' => $saved,
 			'sources' => [
-				$this->formatter->source(type: 'decidesk.actionItem', uuid: $itemUuid, label: $title),
-				$this->formatter->meetingSource(meetingUuid: $meetingUuid, meeting: $meeting),
+				$this->formatter->source(type: 'decidesk.actionItem', uuid: $itemUuid, label: $about['title']),
+				$this->formatter->meetingSource(meetingUuid: $about['meetingUuid'], meeting: $about['meeting']),
 			],
 		];
 
-	}//end createActionItem()
+	}//end createdResult()
 }//end class

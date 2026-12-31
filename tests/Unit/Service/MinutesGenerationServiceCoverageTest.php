@@ -24,19 +24,22 @@ use OCA\Decidiq\Service\MinutesDraftRenderer;
 use OCA\Decidiq\Service\MinutesGenerationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An expanded meeting reference, an unidentifiable one, and a second signer.
- *
- * @covers \OCA\Decidiq\Service\MinutesGenerationService
- * @uses   \OCA\Decidiq\Service\MinutesDraftRenderer
- * @uses   \OCA\Decidiq\Service\MinutesRecordReader
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\MeetingScopedRecords
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesGenerationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesDraftRenderer::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesRecordReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(RegisterOptions::class)]
 class MinutesGenerationServiceCoverageTest extends TestCase {
 
 	/**

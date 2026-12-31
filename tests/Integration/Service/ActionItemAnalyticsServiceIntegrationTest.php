@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * produces non-zero analytics when at least one action-item exists in the register.
  * The suite skips gracefully when OpenRegister is not available.
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
  */
 class ActionItemAnalyticsServiceIntegrationTest extends TestCase {
 
@@ -122,7 +122,7 @@ class ActionItemAnalyticsServiceIntegrationTest extends TestCase {
 	 * container key 'OCA\OpenRegister\Service\ObjectService' resolves and the service
 	 * does not silently swallow all results.
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -160,12 +160,12 @@ class ActionItemAnalyticsServiceIntegrationTest extends TestCase {
 
 		self::assertIsArray(actual: $result, message: 'getSummary() must return an array.');
 		self::assertGreaterThanOrEqual(
-			expected: 1,
+			minimum: 1,
 			actual: $result['totalOpen'],
 			message: 'totalOpen must be >= 1 when at least one open action-item exists.'
 		);
 		self::assertGreaterThanOrEqual(
-			expected: 1,
+			minimum: 1,
 			actual: $result['totalOverdue'],
 			message: 'totalOverdue must be >= 1 when at least one overdue action-item exists.'
 		);

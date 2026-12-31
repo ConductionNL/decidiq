@@ -133,22 +133,30 @@ class ObjectRelationFilter {
 	private function references(array $relations, string $schema, string $targetId): bool {
 		// Structured list form: [{ 'id' => ..., 'schema' => ... }, ...].
 		foreach ($relations as $value) {
-			if (is_array($value) === true) {
-				$relSchema = ($value['schema'] ?? null);
-				$relId = ($value['id'] ?? null);
-				if ($relId === $targetId && ($relSchema === null || $relSchema === $schema)) {
-					return true;
-				}
-
-				continue;
-			}
-
-			// Flat scalar form: '<field>' => '<id>' or 'relations.N.id' => '<id>'.
-			if (is_string($value) === true && $value === $targetId) {
+			if (self::pointsAt(value: $value, schema: $schema, targetId: $targetId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end references()
+
+	/**
+	 * Whether one relation entry (structured or flat scalar) points at the target.
+	 *
+	 * @param mixed  $value    The relation entry
+	 * @param string $schema   The expected related schema slug
+	 * @param string $targetId The related UUID to look for
+	 *
+	 * @return bool
+	 */
+	private static function pointsAt(mixed $value, string $schema, string $targetId): bool {
+		if (is_array($value) === true) {
+			$relSchema = ($value['schema'] ?? null);
+			return ($value['id'] ?? null) === $targetId && ($relSchema === null || $relSchema === $schema);
+		}
+
+		// Flat scalar form: '<field>' => '<id>' or 'relations.N.id' => '<id>'.
+		return is_string($value) === true && $value === $targetId;
+	}//end pointsAt()
 }//end class

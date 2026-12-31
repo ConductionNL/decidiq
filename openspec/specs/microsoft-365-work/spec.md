@@ -74,12 +74,14 @@ integriq for an online meeting with the meeting's title, start and end and
 stores the answer. Without a linked source the button SHALL NOT be shown.
 
 #### Scenario: The clerk creates the Teams meeting
+@e2e exclude the call and what it stores, which the Planning widget only shows; proven by tests/Unit/Controller/TeamsMeetingControllerTest.php (testTheSecretaryCreatesTheTeamsMeeting: 201 with the join address, the secretary's name and the time, stored on the meeting, a second create refused with 409) (phpunit)
 
 - GIVEN a digital meeting on 16 April and a linked `microsoft-365` source
 - WHEN the secretary presses "Create a Teams meeting" on the meeting page
 - THEN the Planning widget shows the Teams join address, the secretary's name and the time
 
 #### Scenario: A pasted address that is not Teams is refused
+@e2e exclude covered in part by tests/vitest/microsoft365Work.spec.js::accepts only Teams join addresses (vitest): the join-address check accepts only an https://teams.microsoft.com/ address and rejects https://example.org/meet/123; that the Planning widget refuses the save and shows the message is not drawn in a browser
 
 - GIVEN the Planning widget of a meeting
 - WHEN the secretary pastes `https://example.org/meet/123` as the Teams join address

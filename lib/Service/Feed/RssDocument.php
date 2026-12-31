@@ -114,12 +114,12 @@ class RssDocument {
 	 * @return string|null
 	 */
 	private static function rfc822(?string $value): ?string {
-		if ($value === null || $value === '') {
+		if ((string)$value === '') {
 			return null;
 		}
 
 		try {
-			return (new DateTimeImmutable($value))->format(DateTimeInterface::RSS);
+			return (new DateTimeImmutable((string)$value))->format(DateTimeInterface::RSS);
 		} catch (Exception $e) {
 			return null;
 		}

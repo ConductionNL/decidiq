@@ -28,17 +28,18 @@ use OCA\Decidiq\Service\ConfidentialityRatifier;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * A restriction whose payload cannot be read is not found.
- *
- * @covers \OCA\Decidiq\Service\ConfidentialityRatifier
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Exception\ConfidentialityImposeRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\ConfidentialityRatifier::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ConfidentialityImposeRefusedException::class)]
 class ConfidentialityRatifierCoverageTest extends TestCase {
 
 	/**

@@ -24,15 +24,16 @@ use OCA\Decidiq\Service\ActionItemAnalyticsService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the personal action item analytics endpoint.
  *
- * @covers \OCA\Decidiq\Controller\AnalyticsController
  *
  * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
  */
+#[CoversClass(\OCA\Decidiq\Controller\AnalyticsController::class)]
 class AnalyticsControllerTest extends TestCase {
 	public function testReturnsTheItemsOfTheSignedInUser(): void {
 		$user = $this->createMock(IUser::class);

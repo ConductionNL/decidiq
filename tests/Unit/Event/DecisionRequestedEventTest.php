@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\DecisionRequestedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the decision request: the decision type defaults to contract, other optional fields to empty, and the result slots start unanswered (decision id null).
- *
- * @covers \OCA\Decidiq\Event\DecisionRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\DecisionRequestedEvent::class)]
 class DecisionRequestedEventTest extends TestCase {
 	/**
 	 * A minimal request is a contract decision with empty optional fields.

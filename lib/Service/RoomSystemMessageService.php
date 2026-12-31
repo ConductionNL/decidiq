@@ -28,7 +28,6 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\EngagementServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -46,6 +45,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md
  */
 class RoomSystemMessageService {
+	use ReadsRoomSystemObjects;
 
 	public const SCHEMA = 'room-system-message';
 
@@ -238,8 +238,28 @@ class RoomSystemMessageService {
 			throw new RoomSystemRefusal(message: 'The vote names no voting round or no vote.', participant: $participant);
 		}
 
+		$this->assertOpenRound(roundId: $roundId, participant: $participant);
+
+		$vote = $this->votes->castVote(cast: new VoteCast(votingRoundId: $roundId, participantId: $participant, value: $value));
+		$voteId = (string)($vote['id'] ?? ($vote['@self']['id'] ?? ''));
+		if ($voteId !== '') {
+			$this->markCastInPerson(voteId: $voteId, vote: $vote);
+		}
+	}//end castDeskVote()
+
+	/**
+	 * Refuse a round that cannot be read or that is a secret ballot.
+	 *
+	 * @param string $roundId     The voting round.
+	 * @param string $participant The member.
+	 *
+	 * @return void
+	 *
+	 * @throws RoomSystemRefusal For an unreadable or secret round.
+	 */
+	private function assertOpenRound(string $roundId, string $participant): void {
 		// A round that cannot be read is refused, never cast: the secret check
-		// below must not be skipped because the lookup failed.
+		// must not be skipped because the lookup failed.
 		$round = $this->find(id: $roundId, schema: 'voting-round');
 		if ($round === null) {
 			throw new RoomSystemRefusal(message: 'The voting round could not be found', participant: $participant);
@@ -248,13 +268,17 @@ class RoomSystemMessageService {
 		if ((bool)($round['isSecret'] ?? false) === true) {
 			throw new RoomSystemRefusal(message: 'A secret ballot cannot be read from the desk units', participant: $participant);
 		}
+	}//end assertOpenRound()
 
-		$vote = $this->votes->castVote(cast: new VoteCast(votingRoundId: $roundId, participantId: $participant, value: $value));
-		$voteId = (string)($vote['id'] ?? ($vote['@self']['id'] ?? ''));
-		if ($voteId === '') {
-			return;
-		}
-
+	/**
+	 * Mark a stored ballot as cast in person through the room system.
+	 *
+	 * @param string               $voteId The vote id.
+	 * @param array<string, mixed> $vote   The vote as cast.
+	 *
+	 * @return void
+	 */
+	private function markCastInPerson(string $voteId, array $vote): void {
 		$stored = ($this->find(id: $voteId, schema: 'vote') ?? $vote);
 		unset($stored['id'], $stored['@self']);
 		$this->objects->saveObject(
@@ -263,7 +287,7 @@ class RoomSystemMessageService {
 			_rbac: false,
 			_multitenancy: false
 		);
-	}//end castDeskVote()
+	}//end markCastInPerson()
 
 	/**
 	 * Refuse a message whose external id was already applied in this meeting.
@@ -345,39 +369,8 @@ class RoomSystemMessageService {
 			_multitenancy: false
 		);
 
-		return ['id' => (string)$saved->getUuid()] + (array)$saved->getObject();
+		return ['id' => (string)$saved->getUuid()] + $saved->getObject();
 	}//end record()
-
-	/**
-	 * One object as an array with its `id`, or null when it does not exist.
-	 *
-	 * @param string $id     The object UUID.
-	 * @param string $schema The schema slug.
-	 *
-	 * @return array<string, mixed>|null The object.
-	 */
-	private function find(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		try {
-			$entity = $this->objects->find(
-				id: $id,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return ['id' => (string)$entity->getUuid()] + (array)$entity->getObject();
-	}//end find()
 
 	/**
 	 * The objects of a schema matching the filters, as arrays with their `id`.
@@ -388,12 +381,6 @@ class RoomSystemMessageService {
 	 * @return list<array<string, mixed>> The objects.
 	 */
 	private function rows(string $schema, array $filters): array {
-		$found = $this->objects->findAll(
-			config: ['filters' => (['register' => self::REGISTER, 'schema' => $schema] + $filters), 'limit' => 50],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		return (new ObjectRows())->rowsOf(found: $found);
+		return $this->rowsLimited(filters: (['schema' => $schema] + $filters), limit: 50);
 	}//end rows()
 }//end class

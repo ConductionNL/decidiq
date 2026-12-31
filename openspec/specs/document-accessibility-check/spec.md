@@ -12,12 +12,16 @@ The system SHALL scan uploaded meeting/agenda document attachments of MIME type 
 
 #### Scenario: Untagged scanned PDF fails the scan
 
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAnUntaggedScannedPdfFails) (phpunit)
+
 - GIVEN a secretary uploads a PDF that is a scanned image without a text layer and without a structure tree
 - WHEN the scan runs
 - THEN the resulting status is `fail`
 - AND the findings include `no-text-layer` and `not-tagged`, each with the evidence observed (e.g. "0 extractable characters across 12 pages")
 
 #### Scenario: Well-formed tagged PDF passes
+
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAWellFormedTaggedPdfPasses) (phpunit)
 
 - GIVEN an uploaded PDF with a structure tree, `/Lang` set to `nl`, a document title, and extractable text on every page
 - WHEN the scan runs
@@ -26,12 +30,16 @@ The system SHALL scan uploaded meeting/agenda document attachments of MIME type 
 
 #### Scenario: Malformed PDF yields not-scanned, not a crash
 
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testAMalformedPdfIsNotScanned: status not-scanned with a parse-failure finding, no exception) (phpunit)
+
 - GIVEN an uploaded file with a `.pdf` extension whose content the parser cannot read
 - WHEN the scan runs
 - THEN no exception escapes the scan job
 - AND the resulting status is `not-scanned` with a `parse-failure` finding
 
 #### Scenario: Non-PDF attachment gets a basic sanity report only
+
+@e2e exclude a server-side PDF scan; proven by tests/Unit/Service/DocumentAccessibilityScanServiceTest.php (testANonPdfGetsATypeNoteOnly: not-scanned with only a size/type note saying content checks apply to PDF only) (phpunit)
 
 - GIVEN a secretary uploads a `.docx` attachment
 - WHEN the scan runs
@@ -72,12 +80,15 @@ When an agenda, meeting, or publication payload referencing document attachments
 
 #### Scenario: Override publishes and records the reason
 
+@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testBlockWithAReasonRecordsTheOverride) and tests/Unit/Service/PublicationAccessibilityGateTest.php (testAnOverrideIsRecordedOnThePublicationRecord: actor, reason, time and report references on the record) (phpunit)
+
 - GIVEN enforcement mode `block` and a failing attachment
 - WHEN an authorised user publishes with override reason "Origineel bij leverancier opgevraagd, publicatie wettelijk termijngebonden"
 - THEN the publication proceeds
 - AND the override actor, reason, timestamp, and failing report references are recorded on the `PublicationRecord`
 
 #### Scenario: Warn mode requires acknowledgement, not override
+@e2e exclude partly covered by tests/Unit/Service/DocumentPublicationGateTest.php::testWarnNeedsAcknowledgement and ::testWarnWithAcknowledgementPublishes (phpunit: in warn mode a `fail` and a `not-scanned` paper are both listed with their ids and the publication proceeds only with the acknowledgement) and tests/vitest/documentAccessibility.spec.js 'needs a reason in block mode and nothing more in warn mode' and 'answers with the fields the server reads' (vitest: warn mode asks for no reason and answers with the acknowledgement); the dialog itself in a browser is not asserted here
 
 - GIVEN enforcement mode `warn` and an agenda with one `fail` and one `not-scanned` attachment
 - WHEN the secretary clicks publish
@@ -93,6 +104,8 @@ When an agenda, meeting, or publication payload referencing document attachments
 
 #### Scenario: Mode off preserves current behaviour
 
+@e2e exclude a server-side publication gate; proven by tests/Unit/Service/DocumentPublicationGateTest.php (testOffChangesNothing: no report read, no scan, publication passes) (phpunit)
+
 - GIVEN enforcement mode `off`
 - WHEN an agenda with a failing attachment is published
 - THEN publication behaves exactly as specified in `agenda-publication` with no accessibility dialog or refusal
@@ -104,6 +117,7 @@ When an agenda, meeting, or publication payload referencing document attachments
 Each finding in a scan report SHALL carry remediation guidance describing what is wrong and how to fix it at the source (e.g. `no-text-layer`: "Dit lijkt een gescand document zonder tekstlaag — exporteer opnieuw vanuit het bronbestand of pas OCR toe voordat u uploadt"). The guidance SHALL be shown in the scan detail view and in the publication-gate warning dialog, and SHALL be translated (Dutch and English).
 
 #### Scenario: Warning dialog explains how to fix
+@e2e exclude covered by tests/vitest/accessibilityWarningExplainsTheFix.spec.js 'explains each finding and says what to do at the source, not just its code' (vitest: `not-tagged` and `no-language` each give an explanation and a concrete instruction at the source); the dialog opening in a browser is not asserted here
 
 - GIVEN a publication gate warning for a document with findings `not-tagged` and `no-language`
 - WHEN the secretary opens the warning detail
@@ -116,6 +130,7 @@ Each finding in a scan report SHALL carry remediation guidance describing what i
 The system SHALL provide an aggregate accessibility report per governance body and selectable period, computed declaratively from `AccessibilityScanReport` objects (`x-openregister-aggregations`, ADR-031): counts and percentages of `pass` / `warnings` / `fail` / `not-scanned` documents, and the number of publication overrides in the period. The report SHALL be exportable to CSV so it can support the organisation's toegankelijkheidsverklaring. The report SHALL state that figures derive from a heuristic scan.
 
 #### Scenario: Body report over a quarter
+@e2e exclude the report's figures and export, not a page interaction; proven by tests/vitest/accessibilityReportQuarter.spec.js (40 Q1 documents read as 30/6/3/1 with 75/15/7.5/2.5% and 2 overrides, and the CSV carries the same figures and the disclaimer) (vitest)
 
 - GIVEN a governance body with 40 scanned attachments in Q1 (30 pass, 6 warnings, 3 fail, 1 not-scanned) and 2 recorded overrides
 - WHEN staff open the accessibility report for that body and period
@@ -129,6 +144,7 @@ The system SHALL provide an aggregate accessibility report per governance body a
 Admins SHALL configure, via decidiq admin settings stored in `IAppConfig` (per the existing `SettingsService` pattern): the enforcement mode (`off` / `warn` / `block`; default `warn`) and the scan-on-upload toggle (default on). When scan-on-upload is enabled, newly uploaded attachments SHALL be queued for scanning via a background job; when disabled, documents remain `not-scanned` until scanned on demand or at publish time.
 
 #### Scenario: Admin switches to block mode
+@e2e exclude partly covered by tests/Unit/Service/DocumentPublicationGateTest.php::testBlockRefusesAFailingDocument (phpunit: in block mode a failing paper refuses the publication with the 409 `accessibility-gate` payload) and ::testAnUnknownModeReadsAsWarn; that the admin's saved mode reaches the gate without a deployment is the settings service's read of the configured value and is not driven end to end here
 
 - GIVEN an admin on the decidiq admin settings page
 - WHEN they set enforcement mode to `block` and save

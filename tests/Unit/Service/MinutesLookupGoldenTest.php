@@ -39,23 +39,26 @@ use OCA\Decidiq\Service\MinutesGenerationService;
 use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use Throwable;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for the minutes and meeting lookups of the two minutes services.
- *
- * @covers \OCA\Decidiq\Service\MinutesGenerationService
- * @covers \OCA\Decidiq\Service\MinutesDocumentService
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\MinutesRecordReader
- * @uses   \OCA\Decidiq\Exception\MissingObjectException
- * @uses   \OCA\Decidiq\Exception\MissingRelationException
- * @uses \OCA\Decidiq\Service\MeetingScopedRecords
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesGenerationService::class)]
+#[CoversClass(\OCA\Decidiq\Service\MinutesDocumentService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesRecordReader::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingRelationException::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(RegisterOptions::class)]
 class MinutesLookupGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/minutes-lookup-golden.json';

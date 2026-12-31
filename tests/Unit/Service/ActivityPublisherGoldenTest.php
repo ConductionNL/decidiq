@@ -36,6 +36,7 @@ use OCP\Activity\IEvent;
 use OCP\Activity\IManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,9 +44,8 @@ use RuntimeException;
 
 /**
  * Golden test for publishing a governance event.
- *
- * @covers \OCA\Decidiq\Service\ActivityPublisherService
  */
+#[CoversClass(\OCA\Decidiq\Service\ActivityPublisherService::class)]
 class ActivityPublisherGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/activity-publisher-golden.json';

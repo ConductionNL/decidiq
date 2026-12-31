@@ -36,8 +36,9 @@ use OCA\Decidiq\Service\SigningConclusion;
 use OCA\Decidiq\Support\FleetAppId;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use Psr\Log\LoggerInterface;
 use Override;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Hands filinq's signing outcome for a request decidiq raised to SigningConclusion.
@@ -45,6 +46,8 @@ use Override;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class SigningConcludedListener implements IEventListener {
 
@@ -102,7 +105,7 @@ class SigningConcludedListener implements IEventListener {
 			if ($recorded === 'ignored') {
 				$this->logger->info('Decidiq: a filinq signing outcome matched no record out for signature', $conclusion);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// A failure here must never surface in filinq's signing flow.
 			$this->logger->error(
 				'Decidiq: recording a filinq signing outcome failed',

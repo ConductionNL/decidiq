@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use Exception;
 use OCA\Decidiq\Exception\CaseSystemException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\CaseDocumentServiceInterface;
@@ -29,10 +30,10 @@ use OCA\Decidiq\Kernel\Contracts\CaseExchangeRecordsInterface;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemClientInterface;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemExchangeServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -43,8 +44,12 @@ use OCP\IRequest;
  * Every action but the status belongs to the meeting's chair or secretary.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class CaseSystemController extends Controller {
+	use TranslatesText;
+	use HttpStatuses;
 	/**
 	 * Constructor.
 	 *
@@ -71,17 +76,6 @@ class CaseSystemController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Whether a case system is connected, so the screens know whether to offer case actions.
@@ -161,7 +155,7 @@ class CaseSystemController extends Controller {
 		}
 
 		$userId = $this->guard->currentUserId();
-		return $this->run(action: fn (): array => $this->exchange->requestSend(meetingId: $id, userId: $userId), status: Http::STATUS_ACCEPTED);
+		return $this->run(action: fn (): array => $this->exchange->requestSend(meetingId: $id, userId: $userId), status: self::STATUS_ACCEPTED);
 	}//end send()
 
 	/**
@@ -187,7 +181,7 @@ class CaseSystemController extends Controller {
 		}
 
 		$userId = $this->guard->currentUserId();
-		return $this->run(action: fn (): array => $this->exchange->requestResend(recordId: $id, userId: $userId), status: Http::STATUS_ACCEPTED);
+		return $this->run(action: fn (): array => $this->exchange->requestResend(recordId: $id, userId: $userId), status: self::STATUS_ACCEPTED);
 	}//end resend()
 
 	/**
@@ -206,12 +200,12 @@ class CaseSystemController extends Controller {
 	private function forItem(string $itemId, callable $action): JSONResponse {
 		try {
 			$item = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
-		} catch (\Exception $e) {
-			return new JSONResponse(['message' => $this->translate(text: 'The agenda item could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
+		} catch (Exception $e) {
+			return new JSONResponse(['message' => $this->translate(text: 'The agenda item could not be read.')], self::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		if ($item === null) {
-			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found')], self::STATUS_NOT_FOUND);
 		}
 
 		$denied = $this->guard->forMeeting(meetingId: (string)($item->getObject()['meeting'] ?? ''));
@@ -220,10 +214,10 @@ class CaseSystemController extends Controller {
 		}
 
 		if ($this->client->isConnected() === false) {
-			return new JSONResponse(['message' => CaseSystemClientInterface::NOT_CONNECTED], Http::STATUS_CONFLICT);
+			return new JSONResponse(['message' => CaseSystemClientInterface::NOT_CONNECTED], self::STATUS_CONFLICT);
 		}
 
-		return $this->run(action: $action, status: Http::STATUS_OK);
+		return $this->run(action: $action, status: self::STATUS_OK);
 	}//end forItem()
 
 	/**

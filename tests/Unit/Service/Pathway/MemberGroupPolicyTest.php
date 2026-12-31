@@ -27,17 +27,19 @@ use OCA\Decidiq\Service\Pathway\MemberGroupPolicy;
 use OCA\Decidiq\Service\Pathway\PathwayResult;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MemberGroupPolicy.
  *
- * @covers \OCA\Decidiq\Service\Pathway\MemberGroupPolicy
- * @uses   \OCA\Decidiq\Service\Pathway\PathwayResult
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
  */
+#[CoversClass(\OCA\Decidiq\Service\Pathway\MemberGroupPolicy::class)]
+#[UsesClass(\OCA\Decidiq\Service\Pathway\PathwayResult::class)]
 class MemberGroupPolicyTest extends TestCase {
 
 	/**

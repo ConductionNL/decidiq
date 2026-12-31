@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\GovernanceBodyCommandServiceInterface;
+use Override;
 use RuntimeException;
 
 /**
@@ -40,6 +41,8 @@ use RuntimeException;
  * run is completed by the next one rather than duplicated by it.
  *
  * @spec openspec/specs/governance-body-events/spec.md
+ *
+ * @psalm-api Reached through GovernanceBodyCommandServiceInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceBodyCommandService implements GovernanceBodyCommandServiceInterface {
 
@@ -117,7 +120,7 @@ class GovernanceBodyCommandService implements GovernanceBodyCommandServiceInterf
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function upsert(
 		string $sourceApp,
 		string $externalReference,

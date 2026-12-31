@@ -5,7 +5,7 @@
  * paths: a membership without person, a person that cannot be read, and a
  * person named only by first and last name.
  *
- * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
+ * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -18,13 +18,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
 use OCA\Decidiq\Service\WrittenRoundStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\WrittenElectorateResolver
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
- */
+#[CoversClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
 class WrittenElectorateResolverCoverageTest extends TestCase {
 
 	public function testMembersWithoutAReadablePersonAreUnreachableUnderTheBestNameAvailable(): void {

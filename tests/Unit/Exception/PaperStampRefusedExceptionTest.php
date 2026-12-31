@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Exception;
 
 use OCA\Decidiq\Exception\PaperStampRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal is a 503 unless it names another status.
- *
- * @covers \OCA\Decidiq\Exception\PaperStampRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Exception\PaperStampRefusedException::class)]
 class PaperStampRefusedExceptionTest extends TestCase {
 
 	/**

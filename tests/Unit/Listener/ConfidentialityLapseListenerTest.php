@@ -25,18 +25,20 @@ use OCA\Decidiq\Service\ConfidentialityRestrictions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
- * @covers \OCA\Decidiq\Listener\ConfidentialityLapseListener
- * @uses   \OCA\Decidiq\Service\ConfidentialityRestrictions
- * @uses   \OCA\Decidiq\Service\SystemObjectRows
- * @uses   \OCA\Decidiq\Listener\LapseMoment
  *
  * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-021-a-restriction-the-ratifying-body-did-not-ratify-lapses
  */
+#[CoversClass(\OCA\Decidiq\Listener\ConfidentialityLapseListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\ConfidentialityRestrictions::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectRows::class)]
+#[UsesClass(\OCA\Decidiq\Listener\LapseMoment::class)]
 class ConfidentialityLapseListenerTest extends TestCase {
 
 	/**

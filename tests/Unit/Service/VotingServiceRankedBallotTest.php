@@ -46,6 +46,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -97,11 +98,18 @@ class VotingServiceRankedBallotTest extends TestCase {
 
 		// VoteBallotFactory (behind VoteCastingService) still resolves OpenRegister
 		// through the container, so the same double is served both ways.
+		// The secret-ballot path derives its voter token from this secret.
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn(str_repeat('ab', 32));
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($objectService): object {
+			static function (string $id) use ($objectService, $appConfig): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
 					return $objectService;
+				}
+
+				if ($id === IAppConfig::class) {
+					return $appConfig;
 				}
 
 				// Notification/activity lookups are fail-soft in the service.
@@ -403,6 +411,39 @@ class VotingServiceRankedBallotTest extends TestCase {
 	}//end testARankedRoundOpensWithItsOptions()
 
 	/**
+	 * The chair opens a ranked-choice round for a board election, adding three
+	 * members as options by picking their Person records: the round stores
+	 * three options with distinct keys, each with its person reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/preferential-ballot/spec.md
+	 */
+	public function testARankedRoundForABoardElectionStoresEachCandidatesPerson(): void {
+		$service    = $this->buildService(self::store());
+		$candidates = [
+			['key' => 'van-der-meer', 'label' => 'Van der Meer', 'person' => 'person-1'],
+			['key' => 'hoekstra', 'label' => 'Hoekstra', 'person' => 'person-2'],
+			['key' => 'de-vries', 'label' => 'De Vries', 'person' => 'person-3'],
+		];
+
+		$this->openRoundOn($service, motionId: 'motion-1',
+			meetingId: 'meeting-1',
+			votingMethod: 'ranked-choice',
+			isSecret: false,
+			closedAt: null,
+			roundRules: new VotingRoundRules(tieBreakRule: 'rejected', options: $candidates)
+		);
+
+		$round = $this->lastSaved(schema: 'voting-round');
+		self::assertNotNull($round);
+		self::assertSame('ranked-choice', $round['votingMethod']);
+		self::assertCount(3, $round['options']);
+		self::assertCount(3, array_unique(array_column($round['options'], 'key')));
+		self::assertSame(['person-1', 'person-2', 'person-3'], array_column($round['options'], 'person'));
+	}//end testARankedRoundForABoardElectionStoresEachCandidatesPerson()
+
+	/**
 	 * One option, twenty-one, duplicate keys, options on another method and
 	 * chair-decides on a ranked round are refused, and nothing is written.
 	 *
@@ -628,4 +669,28 @@ class VotingServiceRankedBallotTest extends TestCase {
 		$service->closeVotingRound(votingRoundId: 'round-1');
 		self::assertSame('adopted', $this->lastSaved(schema: 'voting-round')['result'] ?? null, 'One for vote adopts under the ordinary count');
 	}//end testARankedChoiceRoundWithoutOptionsKeepsItsForAndAgainstVotes()
+
+	/**
+	 * A secret ranked round stores the ranking without naming who cast it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/preferential-ballot/spec.md#scenario-secret-ranked-choice-result-shows-only-point-table
+	 */
+	public function testASecretRankedBallotIsStoredWithoutItsParticipant(): void {
+		$service = $this->buildService(self::store(['round-1' => self::rankedRound(['relations' => [], 'isSecret' => true])]));
+
+		$this->castVoteOn($service, votingRoundId: 'round-1',
+			participantId: 'part-1',
+			value: 'ranked',
+			isProxy: false,
+			delegatorId: null,
+			ranking: ['nieuwbouw', 'renoveren', 'huren']
+		);
+
+		$vote = $this->lastSaved(schema: 'vote');
+		self::assertNotNull($vote);
+		self::assertSame(['nieuwbouw', 'renoveren', 'huren'], $vote['ranking']);
+		self::assertStringNotContainsString('part-1', (string)json_encode($vote), 'a secret ballot never names its participant');
+	}//end testASecretRankedBallotIsStoredWithoutItsParticipant()
 }//end class

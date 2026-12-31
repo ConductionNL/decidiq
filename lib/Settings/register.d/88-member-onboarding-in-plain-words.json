@@ -387,6 +387,13 @@
 						"nullable": true,
 						"readOnly": true,
 						"description": "The title of the open step that is due first; set by the server with nextStepDueDate."
+					},
+					"migratedFromObject": {
+						"title": "Migrated from",
+						"type": "string",
+						"facetable": true,
+						"nullable": true,
+						"description": "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created."
 					}
 				}
 			},
@@ -758,6 +765,13 @@
 						"nullable": true,
 						"readOnly": true,
 						"description": "The title of the open step that is due first; set by the server with nextStepDueDate."
+					},
+					"migratedFromObject": {
+						"title": "Migrated from",
+						"type": "string",
+						"facetable": true,
+						"nullable": true,
+						"description": "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created."
 					}
 				}
 			},

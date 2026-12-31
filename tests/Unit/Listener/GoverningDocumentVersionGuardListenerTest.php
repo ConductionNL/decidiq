@@ -30,20 +30,25 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Through the listener and the real rules; deleting the call site or the
  * subscription turns a test red, not only deleting the rule.
- *
- * @covers \OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener
- * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses \OCA\Decidiq\Listener\SaveGuardEvent
  */
+#[CoversClass(\OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
+#[CoversClass(GoverningDocumentProjection::class)]
+#[CoversClass(GoverningDocumentRules::class)]
 class GoverningDocumentVersionGuardListenerTest extends TestCase {
 
 	/**
@@ -88,6 +93,13 @@ class GoverningDocumentVersionGuardListenerTest extends TestCase {
 		return new GoverningDocumentVersionGuardListener(new GoverningDocumentConsolidationService($objects), new NullLogger());
 	}//end listener()
 
+	/**
+	 * An amendment without its decision is stopped before it is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-amendment-version-without-enacting-decision-refused
+	 */
 	public function testAnAmendmentWithoutItsDecisionIsStoppedBeforeItIsSaved(): void {
 		$event = new ObjectCreatingEvent($this->entity(['_schemaSlug' => 'governing-document-versie', 'document' => 'doc', 'versionNumber' => 2, 'status' => 'draft']));
 
@@ -148,6 +160,13 @@ class GoverningDocumentVersionGuardListenerTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 	}//end testAnotherSchemaIsLeftAlone()
 
+	/**
+	 * Editing the effective date of a sealed version is stopped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
+	 */
 	public function testEditingTheEffectiveDateOfASealedVersionIsStopped(): void {
 		$sealed = ['document' => 'doc', 'versionNumber' => 1, 'effectiveDate' => '2022-01-01', 'status' => 'in-effect', 'notary' => 'mr. A. de Wit'];
 		$edited = array_merge($sealed, ['effectiveDate' => '2022-02-01']);

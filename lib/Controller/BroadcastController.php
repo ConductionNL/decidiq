@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,6 +34,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\BroadcastCaptionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingBroadcastServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -50,9 +51,13 @@ use OCP\IRequest;
  * a broadcast id that resolves to no meeting. A refused caller reaches neither
  * the streaming service nor the register.
  *
- * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class BroadcastController extends Controller {
+	use TranslatesText;
+
 
 	/**
 	 * Constructor.
@@ -76,17 +81,6 @@ class BroadcastController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Whether a streaming service is connected, and the meeting's broadcast.
 	 *
 	 * GET /api/meetings/{meetingId}/broadcast
@@ -97,7 +91,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 200 { connected, broadcast }; 401 or 403
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 */
 	#[NoAdminRequired]
 	public function status(string $meetingId): JSONResponse {
@@ -115,7 +109,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 201 the broadcast; 401, 403, 404, 409 or 502 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 */
 	#[NoAdminRequired]
 	public function test(string $meetingId): JSONResponse {
@@ -138,7 +132,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 200 the broadcast; 401, 403, 409 or 422 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 */
 	#[NoAdminRequired]
 	public function testResult(string $id): JSONResponse {
@@ -163,7 +157,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 200 the broadcast; 401, 403, 409, 422 or 502 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-003-going-live-needs-a-public-meeting-and-a-connected-streaming-service
 	 */
 	#[NoAdminRequired]
 	public function start(string $id): JSONResponse {
@@ -184,7 +178,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 200 the broadcast; 401, 403, 409 or 502 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 */
 	#[NoAdminRequired]
 	public function pause(string $id): JSONResponse {
@@ -205,7 +199,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 200 the broadcast; 401, 403, 409 or 502 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 */
 	#[NoAdminRequired]
 	public function resume(string $id): JSONResponse {
@@ -226,7 +220,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 200 the broadcast; 401, 403, 409 or 502 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-004-a-closed-session-pauses-the-broadcast-and-closes-the-public-window
 	 */
 	#[NoAdminRequired]
 	public function stop(string $id): JSONResponse {
@@ -247,7 +241,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 201 the caption file; 401, 403, 404, 409, 422 or 500 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-006-subtitles-for-the-recording-come-from-the-aligned-transcript-and-cover-only-the-public-windows
 	 */
 	#[NoAdminRequired]
 	public function captions(string $id): JSONResponse {
@@ -271,7 +265,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse 200 the broadcast; 401, 403, 404, 409 or 422 with a message
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-007-a-caption-track-is-public-only-after-the-clerk-releases-it
 	 */
 	#[NoAdminRequired]
 	public function releaseCaptions(string $id, string $language): JSONResponse {
@@ -290,7 +284,7 @@ class BroadcastController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-002-the-clerk-runs-a-test-broadcast-that-only-staff-can-see
 	 */
 	private function guarded(string $meetingId, Closure $action, int $status=Http::STATUS_OK): JSONResponse {
 		$denied = $this->guard->forMeeting(meetingId: $meetingId);

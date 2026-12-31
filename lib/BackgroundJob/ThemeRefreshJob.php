@@ -30,6 +30,7 @@ use OCA\Decidiq\Kernel\Contracts\SystemWhenNobodySignedInInterface;
 use OCA\Decidiq\Kernel\Contracts\ThemeRefreshServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -37,6 +38,8 @@ use Throwable;
  * The nightly theme refresh.
  *
  * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ThemeRefreshJob extends TimedJob {
 	/**
@@ -76,7 +79,7 @@ class ThemeRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$outcome = $this->system->run(fn (): array => $this->refresh->refresh());

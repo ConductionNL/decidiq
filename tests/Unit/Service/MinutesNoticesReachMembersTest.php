@@ -38,24 +38,28 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Service\InAppNoticeSender;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Body 1 has chair Anna, secretary Bert, member Cees and former chair Oud;
  * body 2 has chair Dirk. Participants carry the body as a flat relation,
  * the shape the OpenRegister object API writes.
- *
- * @covers \OCA\Decidiq\Service\MinutesService
- * @covers \OCA\Decidiq\Service\ALVMinutesService
- * @uses   \OCA\Decidiq\Service\MinutesContextResolver
- * @uses   \OCA\Decidiq\Service\ParticipantResolver
- * @uses   \OCA\Decidiq\Service\NotificationPreferenceService
- * @uses \OCA\Decidiq\Service\AlvDraftRun
- * @uses \OCA\Decidiq\Service\OpenRegisterNotificationPreferenceSync
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesService::class)]
+#[CoversClass(\OCA\Decidiq\Service\ALVMinutesService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MinutesContextResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\NotificationPreferenceService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AlvDraftRun::class)]
+#[UsesClass(\OCA\Decidiq\Service\OpenRegisterNotificationPreferenceSync::class)]
+#[CoversClass(InAppNoticeSender::class)]
+#[UsesClass(\OCA\Decidiq\Service\DelegationWindow::class)]
 class MinutesNoticesReachMembersTest extends TestCase {
 
 	/**

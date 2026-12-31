@@ -30,6 +30,8 @@ use OCA\Decidiq\Service\NextcloudTranslationAdapter;
 use OCA\Decidiq\Service\Registrar\DomainServiceRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,12 +42,11 @@ use RuntimeException;
  * service only when integriq's CallService resolves (else the dormant log
  * service), and that the translation adapter is the log adapter built from the
  * container and logger.
- *
- * @covers \OCA\Decidiq\Service\Registrar\DomainServiceRegistrar
- * @uses   \OCA\Decidiq\Service\ContractBindings
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Service\NextcloudTranslationAdapter
  */
+#[CoversClass(\OCA\Decidiq\Service\Registrar\DomainServiceRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Service\ContractBindings::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Service\NextcloudTranslationAdapter::class)]
 class DomainServiceRegistrarTest extends TestCase {
 
 	/**
@@ -166,7 +167,7 @@ class DomainServiceRegistrarTest extends TestCase {
 	 * @return IAppManager
 	 */
 	private function appManager(array $enabled): IAppManager {
-		$manager = $this->createMock(originalClassName: IAppManager::class);
+		$manager = $this->createMock(type: IAppManager::class);
 		$manager->method('isEnabledForAnyone')->willReturnCallback(static fn (string $app): bool => in_array($app, $enabled, true));
 		return $manager;
 	}//end appManager()

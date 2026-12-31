@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,7 +14,7 @@
  * src/utils/agendaItemTypeFields.js and is tested here; the wiring into the
  * agenda form and the detail page is asserted against the sources.
  *
- * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md
+ * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md
  */
 
 import { readFileSync } from 'node:fs'

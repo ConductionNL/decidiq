@@ -27,14 +27,15 @@ use OCA\Decidiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AdminSettings.
- *
- * @covers \OCA\Decidiq\Settings\AdminSettings
- * @uses \OCA\Decidiq\Service\Settings\MenuStructure
  */
+#[CoversClass(\OCA\Decidiq\Settings\AdminSettings::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\MenuStructure::class)]
 final class AdminSettingsTest extends TestCase {
 	/**
 	 * Build the settings page over mocked boundaries, recording what it publishes.

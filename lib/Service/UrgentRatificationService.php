@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -46,6 +47,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
  */
 class UrgentRatificationService {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The register every object lives in.
@@ -66,24 +69,14 @@ class UrgentRatificationService {
 	 *
 	 * @param ITimeFactory $timeFactory The current time, for "next" meeting.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param RatificationRows $reader Reads ids, relations and result envelopes off rows
 	 */
 	public function __construct(
 		private readonly ITimeFactory $timeFactory,
 		private readonly ?IL10N $l10n=null,
+		private readonly RatificationRows $reader=new RatificationRows(),
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Append the ratifying stage for an urgent decision and place it on the agenda.
@@ -105,47 +98,131 @@ class UrgentRatificationService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
 	 */
 	public function appendRatification(object $objectService, array $decision, array $policy, ?string $bodyOverride=null): ?array {
-		if (($policy['ratificationRequired'] ?? true) === false) {
+		if ($this->ratificationRequired(policy: $policy) === false) {
 			return null;
 		}
 
-		$decisionId = self::idOf(row: $decision);
-		$body       = trim((string)($bodyOverride ?? ($policy['ratifyingBody'] ?? '')));
-		if ($decisionId === '' || $body === '') {
-			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
+		['decision' => $decisionId, 'body' => $body] = $this->namedRatification(decision: $decision, policy: $policy, override: $bodyOverride);
+
+		$stages = $this->stagesOf(objectService: $objectService, decisionId: $decisionId);
+		if ($stages['ratifying'] !== null) {
+			return ['stage' => $stages['ratifying'], 'agendaItem' => null, 'meeting' => null];
 		}
 
-		$stages = $this->rows(
-			result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
+		return $this->appendNewStage(
+			objectService: $objectService,
+			decision: $decision,
+			placement: ['decision' => $decisionId, 'body' => $body, 'sequence' => ($stages['last'] + 1)]
 		);
-		$last   = 0;
-		foreach ($stages as $stage) {
-			if (($stage['stageType'] ?? '') === 'ratifying') {
-				return ['stage' => $stage, 'agendaItem' => null, 'meeting' => null];
-			}
+	}//end appendRatification()
 
-			$last = max($last, (int)($stage['sequence'] ?? 0));
-		}
+	/**
+	 * Save the ratifying stage and put it on the body's next regular meeting, when there is one.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $decision      The decision row.
+	 * @param array<string, mixed> $placement     The stage's `decision`, `body` and `sequence`.
+	 *
+	 * @return array{stage: array<string, mixed>, agendaItem: array<string, mixed>|null, meeting: array<string, mixed>|null}
+	 *
+	 * @throws RuntimeException When a write fails.
+	 */
+	private function appendNewStage(object $objectService, array $decision, array $placement): array {
+		$stage = $this->saveRatifyingStage(objectService: $objectService, placement: $placement);
 
-		$stage = $this->save(objectService: $objectService, schema: 'decision-stage', object: [
-			'decision'          => $decisionId,
-			'sequence'          => ($last + 1),
-			'stageType'         => 'ratifying',
-			'status'            => 'pending',
-			'mandatory'         => true,
-			'decisionMakerType' => 'body',
-			'assignedBody'      => $body,
-			'label'             => 'Ratification',
-			'placementPending'  => true,
-		]);
-
-		$meeting = $this->nextRegularMeeting(objectService: $objectService, bodyId: $body);
+		$meeting = $this->nextRegularMeeting(objectService: $objectService, bodyId: $placement['body']);
 		if ($meeting === null) {
 			return ['stage' => $stage, 'agendaItem' => null, 'meeting' => null];
 		}
 
 		return $this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
-	}//end appendRatification()
+	}//end appendNewStage()
+
+	/**
+	 * Whether the body's urgency policy asks for a ratification stage (it does unless it says not).
+	 *
+	 * @param array<string, mixed> $policy The body's urgency policy.
+	 *
+	 * @return bool
+	 */
+	private function ratificationRequired(array $policy): bool {
+		return ($policy['ratificationRequired'] ?? true) !== false;
+	}//end ratificationRequired()
+
+	/**
+	 * The decision id and ratifying body a ratification is appended for.
+	 *
+	 * @param array<string, mixed> $decision The decision row.
+	 * @param array<string, mixed> $policy   The body's urgency policy.
+	 * @param string|null          $override The body chosen at trigger time, or null.
+	 *
+	 * @return array{decision: string, body: string} The two ids, both non-empty.
+	 *
+	 * @throws RuntimeException When the decision has no id or no ratifying body is known.
+	 */
+	private function namedRatification(array $decision, array $policy, ?string $override): array {
+		$decisionId = $this->reader->idOf(row: $decision);
+		$body       = $this->ratifyingBodyOf(policy: $policy, override: $override);
+		if ($decisionId === '' || $body === '') {
+			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
+		}
+
+		return ['decision' => $decisionId, 'body' => $body];
+	}//end namedRatification()
+
+	/**
+	 * The ratifying body: the one chosen at trigger time, else the policy's.
+	 *
+	 * @param array<string, mixed> $policy   The body's urgency policy.
+	 * @param string|null          $override The body chosen at trigger time, or null.
+	 *
+	 * @return string The body id, or '' when none is named.
+	 */
+	private function ratifyingBodyOf(array $policy, ?string $override): string {
+		return trim((string)($override ?? ($policy['ratifyingBody'] ?? '')));
+	}//end ratifyingBodyOf()
+
+	/**
+	 * Scan the stages a decision already has.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision's id.
+	 *
+	 * @return array{ratifying: array<string, mixed>|null, last: int} The ratifying stage, if any, and the last sequence.
+	 */
+	private function stagesOf(object $objectService, string $decisionId): array {
+		return $this->reader->stageScan(
+			stages: $this->reader->rows(
+				result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'decision-stage', 'decision' => $decisionId]])
+			)
+		);
+
+	}//end stagesOf()
+
+	/**
+	 * Save a pending, mandatory ratifying stage for the body, awaiting placement.
+	 *
+	 * @param object                                                $objectService OpenRegister's object service.
+	 * @param array{decision: string, body: string, sequence: int} $placement     The decision, ratifying body and stage sequence.
+	 *
+	 * @return array<string, mixed> The saved stage.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function saveRatifyingStage(object $objectService, array $placement): array {
+		return $this->save(objectService: $objectService, schema: 'decision-stage', object: [
+			'decision'          => $placement['decision'],
+			'sequence'          => $placement['sequence'],
+			'stageType'         => 'ratifying',
+			'status'            => 'pending',
+			'mandatory'         => true,
+			'decisionMakerType' => 'body',
+			'assignedBody'      => $placement['body'],
+			'label'             => 'Ratification',
+			'placementPending'  => true,
+		]);
+
+	}//end saveRatifyingStage()
 
 	/**
 	 * Place every pending ratification of a meeting's body on that meeting.
@@ -161,12 +238,12 @@ class UrgentRatificationService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
 	 */
 	public function placePending(object $objectService, array $meeting): int {
-		$body = self::refOf(value: ($meeting['governanceBody'] ?? null));
+		$body = $this->reader->refOf(value: ($meeting['governanceBody'] ?? null));
 		if ($body === '' || $this->qualifies(meeting: $meeting) === false) {
 			return 0;
 		}
 
-		$pending = $this->rows(result: $objectService->findAll(['filters' => [
+		$pending = $this->reader->rows(result: $objectService->findAll(['filters' => [
 			'register'     => self::REGISTER,
 			'schema'       => 'decision-stage',
 			'stageType'    => 'ratifying',
@@ -175,26 +252,65 @@ class UrgentRatificationService {
 
 		$placed = 0;
 		foreach ($pending as $stage) {
-			if (($stage['placementPending'] ?? false) !== true || ($stage['status'] ?? 'pending') !== 'pending') {
-				continue;
+			if ($this->placeWhenPending(objectService: $objectService, stage: $stage, meeting: $meeting) === true) {
+				$placed++;
 			}
-
-			$decisionId = self::refOf(value: ($stage['decision'] ?? null));
-			$decision   = null;
-			if ($decisionId !== '') {
-				$decision = $this->find(objectService: $objectService, schema: 'decision', id: $decisionId);
-			}
-
-			if ($decision === null) {
-				continue;
-			}
-
-			$this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
-			$placed++;
 		}
 
 		return $placed;
 	}//end placePending()
+
+	/**
+	 * Place a ratifying stage on the meeting when it still waits and its decision exists.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $stage         The decision stage.
+	 * @param array<string, mixed> $meeting       The meeting just created.
+	 *
+	 * @return bool Whether the stage was placed.
+	 */
+	private function placeWhenPending(object $objectService, array $stage, array $meeting): bool {
+		if ($this->awaitsPlacement(stage: $stage) === false) {
+			return false;
+		}
+
+		$decision = $this->decisionOfStage(objectService: $objectService, stage: $stage);
+		if ($decision === null) {
+			return false;
+		}
+
+		$this->place(objectService: $objectService, stage: $stage, decision: $decision, meeting: $meeting);
+
+		return true;
+	}//end placeWhenPending()
+
+	/**
+	 * Whether a ratifying stage still waits to be placed on a meeting.
+	 *
+	 * @param array<string, mixed> $stage The decision stage.
+	 *
+	 * @return bool
+	 */
+	private function awaitsPlacement(array $stage): bool {
+		return ($stage['placementPending'] ?? false) === true && ($stage['status'] ?? 'pending') === 'pending';
+	}//end awaitsPlacement()
+
+	/**
+	 * The decision a stage belongs to, or null when it names none or it is gone.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $stage         The decision stage.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function decisionOfStage(object $objectService, array $stage): ?array {
+		$decisionId = $this->reader->refOf(value: ($stage['decision'] ?? null));
+		if ($decisionId === '') {
+			return null;
+		}
+
+		return $this->find(objectService: $objectService, schema: 'decision', id: $decisionId);
+	}//end decisionOfStage()
 
 	/**
 	 * The ratifying body's next regular meeting that is still open, or null.
@@ -207,7 +323,7 @@ class UrgentRatificationService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
 	 */
 	public function nextRegularMeeting(object $objectService, string $bodyId): ?array {
-		$meetings = $this->rows(result: $objectService->findAll(['filters' => [
+		$meetings = $this->reader->rows(result: $objectService->findAll(['filters' => [
 			'register'       => self::REGISTER,
 			'schema'         => 'meeting',
 			'governanceBody' => $bodyId,
@@ -220,13 +336,25 @@ class UrgentRatificationService {
 				continue;
 			}
 
-			if ($next === null || strtotime((string)$meeting['scheduledDate']) < strtotime((string)$next['scheduledDate'])) {
+			if ($this->startsBefore(meeting: $meeting, other: $next) === true) {
 				$next = $meeting;
 			}
 		}
 
 		return $next;
 	}//end nextRegularMeeting()
+
+	/**
+	 * Whether a meeting is scheduled before another, or there is no other yet.
+	 *
+	 * @param array<string, mixed>      $meeting The meeting.
+	 * @param array<string, mixed>|null $other   The earliest meeting so far, or null.
+	 *
+	 * @return bool
+	 */
+	private function startsBefore(array $meeting, ?array $other): bool {
+		return $other === null || strtotime((string)$meeting['scheduledDate']) < strtotime((string)$other['scheduledDate']);
+	}//end startsBefore()
 
 	/**
 	 * Whether a meeting can take a ratification: regular, in the future, not closed.
@@ -268,9 +396,9 @@ class UrgentRatificationService {
 	 * @return array{stage: array<string, mixed>, agendaItem: array<string, mixed>, meeting: array<string, mixed>}
 	 */
 	private function place(object $objectService, array $stage, array $decision, array $meeting): array {
-		$meetingId  = self::idOf(row: $meeting);
-		$decisionId = self::idOf(row: $decision);
-		$items      = $this->rows(
+		$meetingId  = $this->reader->idOf(row: $meeting);
+		$decisionId = $this->reader->idOf(row: $decision);
+		$items      = $this->reader->rows(
 			result: $objectService->findAll(['filters' => ['register' => self::REGISTER, 'schema' => 'agenda-item', 'meeting' => $meetingId]])
 		);
 		$order      = 0;
@@ -287,10 +415,11 @@ class UrgentRatificationService {
 			'description'      => (string)($decision['urgencyReason'] ?? ''),
 		]);
 
-		$placed                     = $this->withoutMeta(row: $stage);
-		$placed['agendaItem']       = self::idOf(row: $agendaItem);
+		$placed                     = $this->reader->withoutMeta(row: $stage);
+		$placed['agendaItem']       = $this->reader->idOf(row: $agendaItem);
 		$placed['placementPending'] = false;
-		$placed                     = $this->save(objectService: $objectService, schema: 'decision-stage', object: $placed, uuid: self::idOf(row: $stage));
+		$stageId                    = $this->reader->idOf(row: $stage);
+		$placed                     = $this->save(objectService: $objectService, schema: 'decision-stage', object: $placed, uuid: $stageId);
 
 		return ['stage' => $placed, 'agendaItem' => $agendaItem, 'meeting' => $meeting];
 	}//end place()
@@ -317,7 +446,7 @@ class UrgentRatificationService {
 			throw new RuntimeException('The ' . $schema . ' of the ratification could not be saved: ' . $e->getMessage(), 0, $e);
 		}
 
-		return $this->rowOf(value: $saved);
+		return $this->reader->rowOf(value: $saved);
 	}//end save()
 
 	/**
@@ -340,55 +469,8 @@ class UrgentRatificationService {
 			return null;
 		}
 
-		return $this->rowOf(value: $found);
+		return $this->reader->rowOf(value: $found);
 	}//end find()
-
-	/**
-	 * A findAll result as a list of arrays.
-	 *
-	 * @param mixed $result The result: a list, or an envelope with `results`.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function rows(mixed $result): array {
-		if (is_array($result) === true && isset($result['results']) === true && is_array($result['results']) === true) {
-			$result = $result['results'];
-		}
-
-		$rows = [];
-		foreach ((array)$result as $item) {
-			$rows[] = $this->rowOf(value: $item);
-		}
-
-		return $rows;
-	}//end rows()
-
-	/**
-	 * An object entity or array as an array.
-	 *
-	 * @param mixed $value The entity or array.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function rowOf(mixed $value): array {
-		if (is_object($value) === true && method_exists($value, 'jsonSerialize') === true) {
-			$value = $value->jsonSerialize();
-		}
-
-		return (array)$value;
-	}//end rowOf()
-
-	/**
-	 * An object without its `@self` metadata, ready to save back.
-	 *
-	 * @param array<string, mixed> $row The object.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withoutMeta(array $row): array {
-		unset($row['@self']);
-		return $row;
-	}//end withoutMeta()
 
 	/**
 	 * An object's uuid: `@self.id`, else `id`, else `uuid`.
@@ -400,31 +482,7 @@ class UrgentRatificationService {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-004-mandatory-ratification-stage-is-auto-appended
 	 */
 	public static function idOf(array $row): string {
-		foreach ([($row['@self']['id'] ?? null), ($row['id'] ?? null), ($row['uuid'] ?? null)] as $candidate) {
-			if (is_scalar($candidate) === true && (string)$candidate !== '') {
-				return (string)$candidate;
-			}
-		}
-
-		return '';
+		return (new RatificationRows())->idOf(row: $row);
 	}//end idOf()
 
-	/**
-	 * A relation value (uuid or `{id}`) as a uuid string.
-	 *
-	 * @param mixed $value The relation value.
-	 *
-	 * @return string
-	 */
-	private static function refOf(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? null);
-		}
-
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return (string)$value;
-	}//end refOf()
 }//end class

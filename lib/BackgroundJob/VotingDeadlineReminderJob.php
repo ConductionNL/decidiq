@@ -28,13 +28,17 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\VotingDeadlineReminderServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Hourly sweep for 24-hour pre-deadline voting reminders. Registered in
  * appinfo/info.xml <background-jobs> (the proven Decidiq job pattern).
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class VotingDeadlineReminderJob extends TimedJob {
 
@@ -75,14 +79,14 @@ class VotingDeadlineReminderJob extends TimedJob {
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with
 	 * no argument, so the parameter cannot be removed.
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$sent = $this->reminderService->run(now: $this->time->getTime());
 			if ($sent > 0) {
 				$this->logger->info('Decidiq: voting deadline reminder job sent notifications', ['sent' => $sent]);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: voting deadline reminder job failed',
 				['exception' => $e->getMessage()]

@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Un événement de gouvernance (décision, réunion, vote ou résolution) s'est produit dans Decidiq",
         "Aangenomen": "Adopté",
+        "Abstain": "Abstention",
         "Accept": "Accepter",
         "Add action item": "Ajouter une action",
         "Adopted": "Adopté",
@@ -25,6 +26,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "La délégation n'inclut pas les droits de vote. Un mandat formel (volmacht) est requis pour voter.",
         "Email": "Courriel",
         "Enter a valid email address.": "Saisissez une adresse courriel valide.",
+        "Failed to load the meeting.": "Échec du chargement de la réunion.",
         "For": "Pour",
         "Guest": "Invité",
         "Location": "Lieu",
@@ -224,6 +226,7 @@
         "skipped": "ignoré",
         "Depublication date": "Date de dépublication",
         "Incoming document": "Document entrant",
+        "Only the chair or the secretary of this meeting can take the next step.": "Seul le président ou le secrétaire de cette réunion peut passer à l'étape suivante.",
         "Review": "Examiner",
         "Council and participation": "Conseil et participation",
         "My consultation reactions": "Mes réactions aux consultations",
@@ -270,6 +273,7 @@
         "Response date": "Date de réponse",
         "Consent": "Consentement",
         "unanimous": "unanime",
+        "positions": "fonctions",
         "Term end date": "Date de fin du mandat",
         "Period": "Période",
         "No terms end in this period.": "Aucun mandat ne se termine pendant cette période.",
@@ -682,7 +686,11 @@
         "Transcript": "Transcription",
         "Oral question": "Question orale",
         "Technical question": "Question technique",
-        "Video call: %s": "Appel vidéo : %s"
+        "Video call: %s": "Appel vidéo : %s",
+        "A proxy you held to vote for another member was revoked": "La procuration que vous déteniez pour voter au nom d'un autre membre a été révoquée",
+        "There is already an open voting round for this item.": "Un tour de vote est déjà ouvert pour ce point.",
+        "Motion \"%1$s\" was forwarded to %2$s": "La motion « %1$s » a été transmise à %2$s",
+        "Motion {object} was forwarded to %1$s": "La motion {object} a été transmise à %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

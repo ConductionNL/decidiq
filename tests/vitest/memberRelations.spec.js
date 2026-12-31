@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,8 +11,9 @@
  * on plain Vite with no @vitejs/plugin-vue registered — see
  * registerDetailWidgets.spec.js's own note on the same constraint).
  *
- * @spec openspec/changes/model-debt-cleanup-code/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/specs/admin-settings/spec.md
  */
+
 import { describe, expect, it, vi } from 'vitest'
 
 // useRelationStore.js's module-level import of src/store/store.js pulls in

@@ -32,8 +32,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Daily retention sweep over `done` Transcripts whose meeting's minutes are
@@ -48,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * transcripts).
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class TranscriptRetentionJob extends TimedJob {
 
@@ -112,11 +116,11 @@ class TranscriptRetentionJob extends TimedJob {
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with
 	 * no argument, so the parameter cannot be removed.
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptRetentionJob: OpenRegister unavailable, skipping.',
 				['exception' => $e->getMessage()]
@@ -130,7 +134,7 @@ class TranscriptRetentionJob extends TimedJob {
 		foreach ($transcripts as $transcript) {
 			try {
 				$this->enforceForTranscript(objectService: $objectService, transcript: $transcript, now: $now);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->error(
 					'Decidiq TranscriptRetentionJob: enforcement failed for a transcript',
 					['exception' => $e->getMessage()]
@@ -162,36 +166,15 @@ class TranscriptRetentionJob extends TimedJob {
 			return 'purged';
 		}
 
-		$meetingId = $this->resolveMeetingId(transcript: $transcript);
-		if ($meetingId === null) {
-			return $currentState;
-		}
-
-		$meeting = $this->fetchObject(objectService: $objectService, id: $meetingId, schema: 'meeting');
-		if ($meeting === null) {
-			return $currentState;
-		}
-
-		$approvedAt = $this->resolveMinutesApprovedAt(objectService: $objectService, meetingId: $meetingId);
-		if ($approvedAt === null) {
-			// Minutes not approved yet — retention window has not started.
-			return $currentState;
-		}
-
-		[$policy, $days] = $this->resolveBodyPolicy(objectService: $objectService, meeting: $meeting);
-		if ($policy === 'keep') {
-			return $currentState;
-		}
-
-		$threshold = $approvedAt->modify('+' . $days . ' days');
-		if ($now < $threshold) {
+		$retention = $this->retentionOf(objectService: $objectService, transcript: $transcript);
+		if ($this->isDue(retention: $retention, now: $now) === false) {
 			return $currentState;
 		}
 
 		[$transcript, $currentState, $deleted] = $this->applyDeletions(
 			transcript: $transcript,
 			state: $currentState,
-			policy: $policy
+			policy: $retention['policy']
 		);
 
 		if ($deleted === []) {
@@ -199,6 +182,79 @@ class TranscriptRetentionJob extends TimedJob {
 		}
 
 		$transcript['retentionState'] = $currentState;
+		$this->saveTranscript(objectService: $objectService, transcript: $transcript);
+		$this->appendAudit(meetingId: $retention['meetingId'], deleted: $deleted, policy: $retention['policy']);
+
+		return $currentState;
+	}//end enforceForTranscript()
+
+	/**
+	 * The retention a transcript falls under: its meeting, the body's policy
+	 * and the moment that policy takes effect; [] while the meeting is
+	 * unknown or its minutes are not approved.
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $transcript    The Transcript object.
+	 *
+	 * @return array{meetingId: string, policy: string, threshold: DateTimeImmutable}|array{}
+	 */
+	private function retentionOf(object $objectService, array $transcript): array {
+		$meetingId = $this->resolveMeetingId(transcript: $transcript);
+		if ($meetingId === null) {
+			return [];
+		}
+
+		return $this->meetingRetention(objectService: $objectService, meetingId: $meetingId);
+	}//end retentionOf()
+
+	/**
+	 * The retention of a meeting's transcripts, or [] while the meeting is
+	 * unknown or its minutes are not approved.
+	 *
+	 * @param object $objectService The OR ObjectService.
+	 * @param string $meetingId     The meeting id.
+	 *
+	 * @return array{meetingId: string, policy: string, threshold: DateTimeImmutable}|array{}
+	 */
+	private function meetingRetention(object $objectService, string $meetingId): array {
+		$meeting = $this->fetchObject(objectService: $objectService, id: $meetingId, schema: 'meeting');
+		if ($meeting === null) {
+			return [];
+		}
+
+		// Minutes not approved yet: the retention window has not started.
+		$approvedAt = $this->resolveMinutesApprovedAt(objectService: $objectService, meetingId: $meetingId);
+		if ($approvedAt === null) {
+			return [];
+		}
+
+		[$policy, $days] = $this->resolveBodyPolicy(objectService: $objectService, meeting: $meeting);
+
+		return ['meetingId' => $meetingId, 'policy' => $policy, 'threshold' => $approvedAt->modify('+' . $days . ' days')];
+	}//end meetingRetention()
+
+	/**
+	 * Whether a retention calls for deleting now: it is known, not 'keep',
+	 * and its moment has come.
+	 *
+	 * @param array<string,mixed> $retention The retention from retentionOf().
+	 * @param DateTimeImmutable   $now       Current time.
+	 *
+	 * @return bool
+	 */
+	private function isDue(array $retention, DateTimeImmutable $now): bool {
+		return $retention !== [] && $retention['policy'] !== 'keep' && $now >= $retention['threshold'];
+	}//end isDue()
+
+	/**
+	 * Save a transcript with its new retention state.
+	 *
+	 * @param object              $objectService The OR ObjectService.
+	 * @param array<string,mixed> $transcript    The Transcript object.
+	 *
+	 * @return void
+	 */
+	private function saveTranscript(object $objectService, array $transcript): void {
 		$objectService->saveObject(
 			object: $transcript,
 			options: new ObjectSaveOptions(
@@ -206,11 +262,7 @@ class TranscriptRetentionJob extends TimedJob {
 				uuid: $this->objectId(object: $transcript)
 			)
 		);
-
-		$this->appendAudit(meetingId: $meetingId, deleted: $deleted, policy: $policy);
-
-		return $currentState;
-	}//end enforceForTranscript()
+	}//end saveTranscript()
 
 	/**
 	 * Delete the files the policy calls for and advance the retention state.
@@ -232,8 +284,8 @@ class TranscriptRetentionJob extends TimedJob {
 		$deleted = [];
 
 		// Delete the source recording (both deleting policies).
-		$recordingPath = (string)($transcript['sourceFilePath'] ?? '');
-		if ($recordingPath !== '' && $state === 'active' && $this->deleteFile(path: $recordingPath) === true) {
+		$recordingPath = $this->deletedPath(transcript: $transcript, field: 'sourceFilePath', allowed: $state === 'active');
+		if ($recordingPath !== '') {
 			$deleted[] = $recordingPath;
 			$transcript['sourceFilePath'] = '';
 			$state = 'recording-deleted';
@@ -244,14 +296,32 @@ class TranscriptRetentionJob extends TimedJob {
 		}
 
 		// Delete-both also removes the raw transcript text file.
-		$transcriptPath = (string)($transcript['transcriptFilePath'] ?? '');
-		if ($transcriptPath !== '' && $this->deleteFile(path: $transcriptPath) === true) {
+		$transcriptPath = $this->deletedPath(transcript: $transcript, field: 'transcriptFilePath', allowed: true);
+		if ($transcriptPath !== '') {
 			$deleted[] = $transcriptPath;
 			$transcript['transcriptFilePath'] = '';
 		}
 
 		return [$transcript, 'purged', $deleted];
 	}//end applyDeletions()
+
+	/**
+	 * Delete the file a transcript field points at, when that is allowed.
+	 *
+	 * @param array<string, mixed> $transcript The transcript row.
+	 * @param string               $field      The field that holds the file path.
+	 * @param bool                 $allowed    Whether the transcript's state allows the deletion.
+	 *
+	 * @return string The deleted path, or an empty string when nothing was deleted.
+	 */
+	private function deletedPath(array $transcript, string $field, bool $allowed): string {
+		$path = (string)($transcript[$field] ?? '');
+		if ($path === '' || $allowed === false || $this->deleteFile(path: $path) === false) {
+			return '';
+		}
+
+		return $path;
+	}//end deletedPath()
 
 	/**
 	 * Resolve the per-body retention policy and window (days).
@@ -326,7 +396,7 @@ class TranscriptRetentionJob extends TimedJob {
 
 			try {
 				return new DateTimeImmutable($approvedAt);
-			} catch (\Throwable) {
+			} catch (Throwable) {
 				continue;
 			}
 		}
@@ -380,7 +450,7 @@ class TranscriptRetentionJob extends TimedJob {
 			$node = $folderNode->get(basename($path));
 			$node->delete();
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptRetentionJob: file delete failed',
 				['path' => $path, 'error' => $e->getMessage()]
@@ -413,7 +483,7 @@ class TranscriptRetentionJob extends TimedJob {
 				[$meetingId],
 				['policy' => $policy, 'deletedFiles' => $deleted]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptRetentionJob: audit append failed',
 				['meetingId' => $meetingId, 'error' => $e->getMessage()]
@@ -436,7 +506,7 @@ class TranscriptRetentionJob extends TimedJob {
 	private function fetchObject(object $objectService, string $id, string $schema): ?array {
 		try {
 			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

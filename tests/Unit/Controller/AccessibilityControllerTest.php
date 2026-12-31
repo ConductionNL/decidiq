@@ -33,6 +33,8 @@ use OCP\Files\File;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,11 +45,11 @@ use RuntimeException;
 /**
  * The scan endpoint scans a paper of an object the caller may read, and nothing else.
  *
- * @covers \OCA\Decidiq\Controller\AccessibilityController
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
  */
+#[CoversClass(\OCA\Decidiq\Controller\AccessibilityController::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class AccessibilityControllerTest extends TestCase {
 
 	/**
@@ -76,15 +78,15 @@ class AccessibilityControllerTest extends TestCase {
 	 * @return AccessibilityController
 	 */
 	private function controller(array $params, bool $loggedIn=true, bool $installed=true): AccessibilityController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user    = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
@@ -98,7 +100,7 @@ class AccessibilityControllerTest extends TestCase {
 			'item-meetbroken' => ['agenda-item', ['id' => 'item-meetbroken', 'meeting' => 'meeting-broken']],
 			'item-filesbroken' => ['agenda-item', ['id' => 'item-filesbroken', 'meeting' => 'meeting-1']],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null, bool $_rbac=true) use ($objects): ?ObjectEntity {
 				$this->finds[] = [(string)$id, $_rbac];
@@ -110,14 +112,14 @@ class AccessibilityControllerTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('getSchema')->willReturn($objects[$id][0]);
 				$entity->method('getObject')->willReturn($objects[$id][1]);
 				return $entity;
 			}
 		);
 
-		$paper = $this->createMock(originalClassName: File::class);
+		$paper = $this->createMock(type: File::class);
 		$paper->method('getId')->willReturn(11);
 		$fileService = new class ($paper) {
 			/**
@@ -147,20 +149,20 @@ class AccessibilityControllerTest extends TestCase {
 				return [];
 			}
 		};
-		$files = $this->createMock(originalClassName: OpenRegisterFiles::class);
+		$files = $this->createMock(type: OpenRegisterFiles::class);
 		$files->method('installed')->willReturn($installed);
 		$files->method('fileService')->willReturn($fileService);
 
-		$this->scanner = $this->createMock(originalClassName: DocumentAccessibilityScanService::class);
+		$this->scanner = $this->createMock(type: DocumentAccessibilityScanService::class);
 
 		return new AccessibilityController(
 			request: $request,
 			userSession: $session,
 			objectService: $objectService,
-			schemaResolver: new ListenerSchemaResolver(container: $this->createMock(originalClassName: ContainerInterface::class), logger: new NullLogger()),
+			schemaResolver: new ListenerSchemaResolver(container: $this->createMock(type: ContainerInterface::class), logger: new NullLogger()),
 			files: $files,
 			scanner: $this->scanner,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end controller()
 

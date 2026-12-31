@@ -22,13 +22,14 @@ namespace OCA\Decidiq\Tests\Unit\Exception;
 
 
 use OCA\Decidiq\Exception\DossierRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal that the dossier's state causes is a conflict; one the request causes is not.
- *
- * @covers \OCA\Decidiq\Exception\DossierRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
 class DossierRefusedExceptionTest extends TestCase {
 
 	/**
@@ -58,9 +59,8 @@ class DossierRefusedExceptionTest extends TestCase {
 	 * @param bool   $conflict Whether it is a conflict.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider reasons
 	 */
+	#[DataProvider('reasons')]
 	public function testWhichReasonsAreConflicts(string $reason, bool $conflict): void {
 		self::assertSame($conflict, (new DossierRefusedException(message: 'Refused', reason: $reason))->isConflict());
 	}//end testWhichReasonsAreConflicts()

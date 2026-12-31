@@ -142,6 +142,7 @@ import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import CaseSystemSendButton from '../CaseSystemSendButton.vue'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
@@ -154,9 +155,7 @@ export default {
 		NcSelect,
 	},
 
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -195,16 +194,6 @@ export default {
 			if (!relation) return ''
 			if (typeof relation === 'string') return relation
 			return relation.id || ''
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/resolution-minutes/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

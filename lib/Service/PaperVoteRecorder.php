@@ -28,11 +28,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\PaperVoteRecorderInterface;
+use Override;
+use RuntimeException;
 
 /**
  * Records paper ballots through VoteCastingService.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Reached through PaperVoteRecorderInterface, so psalm sees no caller of its public methods.
  */
 class PaperVoteRecorder implements PaperVoteRecorderInterface {
 	/**
@@ -65,18 +69,12 @@ class PaperVoteRecorder implements PaperVoteRecorderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function recordVotes(string $votingRoundId, array $votes, string $callerUid): array {
 		$recorded = 0;
 		$refused = [];
 		foreach ($votes as $row) {
-			$participant = '';
-			$value = '';
-			if (is_array($row) === true) {
-				$participant = trim((string)($row['participant'] ?? ''));
-				$value = (string)($row['value'] ?? '');
-			}
-
+			[$participant, $value] = $this->rowParts(row: $row);
 			if ($participant === '' || in_array($value, ['for', 'against', 'abstain'], true) === false) {
 				$refused[] = ['participant' => $participant, 'message' => 'A row needs a member and for, against or abstain'];
 				continue;
@@ -88,11 +86,26 @@ class PaperVoteRecorder implements PaperVoteRecorderInterface {
 					callerUid: $callerUid
 				);
 				$recorded++;
-			} catch (\RuntimeException $e) {
+			} catch (RuntimeException $e) {
 				$refused[] = ['participant' => $participant, 'message' => $e->getMessage()];
 			}
 		}//end foreach
 
 		return ['recorded' => $recorded, 'refused' => $refused];
 	}//end recordVotes()
+
+	/**
+	 * The participant and value of one row, empty strings for a row that is no array.
+	 *
+	 * @param mixed $row One entered row.
+	 *
+	 * @return array{0: string, 1: string} The participant id and the value.
+	 */
+	private function rowParts(mixed $row): array {
+		if (is_array($row) === false) {
+			return ['', ''];
+		}
+
+		return [trim((string)($row['participant'] ?? '')), (string)($row['value'] ?? '')];
+	}//end rowParts()
 }//end class

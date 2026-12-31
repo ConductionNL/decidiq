@@ -164,6 +164,19 @@ class RosterTurnoverServiceTest extends TestCase {
 	}//end testSuggestDiffsTheRosterAgainstTheActiveMembers()
 
 	/**
+	 * A finished onboarding no longer hides the person: Fien joins again.
+	 *
+	 * @return void
+	 */
+	public function testAFinishedOnboardingDoesNotHideThePerson(): void {
+		$this->data['member-onboarding'][0]['lifecycle'] = 'completed';
+
+		$result = $this->service->suggest(bodyId: 'body-1', rows: $this->roster());
+
+		$this->assertContains('Fien', array_column($result['joining'], 'name'));
+	}//end testAFinishedOnboardingDoesNotHideThePerson()
+
+	/**
 	 * The diff costs the same few bulk reads however many members there are.
 	 *
 	 * @return void

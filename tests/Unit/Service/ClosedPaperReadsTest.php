@@ -46,7 +46,7 @@ class ClosedPaperReadsTest extends TestCase {
 	 * @return ClosedPaperReads
 	 */
 	private function reads(bool $succeeds=true): ClosedPaperReads {
-		$audit = $this->createMock(originalClassName: AuditLogServiceInterface::class);
+		$audit = $this->createMock(type: AuditLogServiceInterface::class);
 		$audit->method('append')->willReturnCallback(
 			function (string $actor, string $action, array $objectUids, array $payload=[]) use ($succeeds): array {
 				$this->appended[] = [$actor, $action, $objectUids, $payload];

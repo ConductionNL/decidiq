@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use RuntimeException;
+
 /**
  * Thrown when an authenticated user attempts to access an object they do not own.
  *
@@ -26,5 +28,5 @@ namespace OCA\Decidiq\Exception;
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
  */
-class AccessDeniedException extends \RuntimeException {
+class AccessDeniedException extends RuntimeException {
 }//end class

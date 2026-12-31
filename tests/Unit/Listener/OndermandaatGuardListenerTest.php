@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
@@ -38,15 +40,14 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 /**
  * Through the listener and the real guard; deleting the call site or the
  * subscription turns a test red, not only deleting the guard.
- *
- * @covers \OCA\Decidiq\Listener\OndermandaatGuardListener
- * @covers \OCA\Decidiq\Service\OndermandaatGuardService
- * @covers \OCA\Decidiq\Service\AnyOfFieldsGuard
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @covers \OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  */
+#[CoversClass(\OCA\Decidiq\Listener\OndermandaatGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Service\OndermandaatGuardService::class)]
+#[CoversClass(\OCA\Decidiq\Service\AnyOfFieldsGuard::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
 class OndermandaatGuardListenerTest extends TestCase {
 
 	/**

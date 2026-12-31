@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
@@ -119,6 +120,10 @@ class VotingRoundProjection {
 		// Only rounds that have been explicitly published are visible to
 		// unauthenticated callers. Draft, open, and closed-but-unpublished
 		// rounds must not leak to the public projection endpoint.
+		if (($round['projectionPublished'] ?? false) === true) {
+			return true;
+		}
+
 		$lifecycle = $round['lifecycle'] ?? $round['status'] ?? '';
 
 		return $lifecycle === 'published';
@@ -167,20 +172,41 @@ class VotingRoundProjection {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function preselectedOption(int $votesFor, int $votesAgainst, int $votesAbstain): ?string {
-		if ($votesFor > $votesAgainst && $votesFor > $votesAbstain) {
-			return 'for';
-		}
-
-		if ($votesAgainst > $votesFor && $votesAgainst > $votesAbstain) {
-			return 'against';
-		}
-
-		if ($votesAbstain > $votesFor && $votesAbstain > $votesAgainst) {
-			return 'abstain';
+		$counts  = ['for' => $votesFor, 'against' => $votesAgainst, 'abstain' => $votesAbstain];
+		$leaders = array_keys(array: $counts, filter_value: max(value: $counts), strict: true);
+		if (count(value: $leaders) === 1) {
+			return $leaders[0];
 		}
 
 		return null;
 	}//end preselectedOption()
+
+	/**
+	 * Make a round visible on the public projector page.
+	 *
+	 * A secret ballot is refused, so the chair cannot expose its counts.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return bool True when the round is now shown; false when it does not exist or is secret.
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
+	 */
+	public function publishForProjection(string $votingRoundId): bool {
+		$round = $this->findObject(objectId: $votingRoundId, schema: 'voting-round');
+		if ($round === null || (bool)($round['isSecret'] ?? false) === true) {
+			return false;
+		}
+
+		$round['projectionPublished'] = true;
+		$this->objectService->saveObject(
+			object: $round,
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
+			_rbac: false
+		);
+
+		return true;
+	}//end publishForProjection()
 
 	/**
 	 * Load any Decidiq object as an array.

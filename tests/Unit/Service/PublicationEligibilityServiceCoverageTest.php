@@ -27,18 +27,19 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Empty file names, unknown source types and a failing object lookup.
- *
- * @covers \OCA\Decidiq\Service\PublicationEligibilityService
- * @uses   \OCA\Decidiq\Service\ConfidentialityRestrictions
- * @uses   \OCA\Decidiq\Service\ThemeTimelineBuilder
- * @uses   \OCA\Decidiq\Service\Records\SecurityClassification
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationEligibilityService::class)]
+#[UsesClass(\OCA\Decidiq\Service\ConfidentialityRestrictions::class)]
+#[UsesClass(\OCA\Decidiq\Service\ThemeTimelineBuilder::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
 class PublicationEligibilityServiceCoverageTest extends TestCase {
 
 	/**

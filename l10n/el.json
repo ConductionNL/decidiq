@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Ένα γεγονός διακυβέρνησης (απόφαση, συνεδρίαση, ψηφοφορία ή ψήφισμα) έγινε στο Decidiq",
         "Aangenomen": "Εγκρίθηκε",
+        "Abstain": "Αποχή",
         "Accept": "Αποδοχή",
         "Add action item": "Προσθήκη στοιχείου δράσης",
         "Adopted": "Εγκρίθηκε",
@@ -25,6 +26,7 @@
         "Decisions awaiting your vote": "Αποφάσεις που αναμένουν την ψήφο σας",
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Η εντολή δεν περιλαμβάνει δικαίωμα ψήφου. Απαιτείται επίσημη πληρεξουσιότητα (volmacht) για ψηφοφορία.",
         "Enter a valid email address.": "Εισαγάγετε έγκυρη διεύθυνση email.",
+        "Failed to load the meeting.": "Αποτυχία φόρτωσης συνεδρίασης.",
         "For": "Υπέρ",
         "Guest": "Επισκέπτης",
         "Location": "Τοποθεσία",
@@ -238,6 +240,7 @@
         "Broadcast": "Μετάδοση",
         "Time": "Ώρα",
         "Incoming document": "Εισερχόμενο έγγραφο",
+        "Only the chair or the secretary of this meeting can take the next step.": "Μόνο ο πρόεδρος ή ο γραμματέας αυτής της συνεδρίασης μπορεί να κάνει το επόμενο βήμα.",
         "Review": "Έλεγχος",
         "Council and participation": "Συμβούλιο και συμμετοχή",
         "My consultation reactions": "Οι αντιδράσεις μου σε διαβουλεύσεις",
@@ -285,6 +288,7 @@
         "Response date": "Ημερομηνία απάντησης",
         "Consent": "Συναίνεση",
         "unanimous": "ομόφωνα",
+        "positions": "θέσεις",
         "Term end date": "Ημερομηνία λήξης θητείας",
         "Period": "Περίοδος",
         "No terms end in this period.": "Καμία θητεία δεν λήγει σε αυτή την περίοδο.",
@@ -697,7 +701,11 @@
         "Transcript": "Απομαγνητοφώνηση",
         "Oral question": "Προφορική ερώτηση",
         "Technical question": "Τεχνική ερώτηση",
-        "Video call: %s": "Βιντεοκλήση: %s"
+        "Video call: %s": "Βιντεοκλήση: %s",
+        "A proxy you held to vote for another member was revoked": "Ανακλήθηκε η εξουσιοδότηση που είχατε να ψηφίσετε για άλλο μέλος",
+        "There is already an open voting round for this item.": "Υπάρχει ήδη ανοιχτός γύρος ψηφοφορίας για αυτό το θέμα.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Η πρόταση «%1$s» διαβιβάστηκε στο %2$s",
+        "Motion {object} was forwarded to %1$s": "Η πρόταση {object} διαβιβάστηκε στο %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

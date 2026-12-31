@@ -25,15 +25,15 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ITranslationAdapter;
 use OCA\Decidiq\Service\TranslationQueueEntryProcessor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Failure paths of one translation queue entry.
- *
- * @covers \OCA\Decidiq\Service\TranslationQueueEntryProcessor
  */
+#[CoversClass(\OCA\Decidiq\Service\TranslationQueueEntryProcessor::class)]
 class TranslationQueueEntryProcessorTest extends TestCase {
 
 	/**

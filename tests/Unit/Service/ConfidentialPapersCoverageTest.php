@@ -25,15 +25,15 @@ use OCA\Decidiq\Service\ConfidentialPapers;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Blank ids, papers without a file, entity rows, unreadable schemas and unmatched portal accounts.
- *
- * @covers \OCA\Decidiq\Service\ConfidentialPapers
  */
+#[CoversClass(\OCA\Decidiq\Service\ConfidentialPapers::class)]
 class ConfidentialPapersCoverageTest extends TestCase {
 
 	/**

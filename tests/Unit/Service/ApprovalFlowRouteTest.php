@@ -12,19 +12,21 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\ApprovalFlowRoute;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A route as the caller sent it, prepared for the flow compiler.
  *
- * @covers \OCA\Decidiq\Service\ApprovalFlowRoute
- * @uses   \OCA\Decidiq\Service\ApprovalNomination
- * @uses   \OCA\Decidiq\Service\ApprovalRouteStepMapper
- * @uses   \OCA\Decidiq\Service\WorkingDayDeadlineSplitter
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalFlowRoute::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalNomination::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteStepMapper::class)]
+#[UsesClass(\OCA\Decidiq\Service\WorkingDayDeadlineSplitter::class)]
 class ApprovalFlowRouteTest extends TestCase {
 
 	/**
@@ -35,7 +37,7 @@ class ApprovalFlowRouteTest extends TestCase {
 	 * @return ApprovalFlowRoute The preparer.
 	 */
 	private function prepare(array $members=[]): ApprovalFlowRoute {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $user, string $group): bool => in_array(needle: $user, haystack: ($members[$group] ?? []), strict: true)
 		);
@@ -80,7 +82,7 @@ class ApprovalFlowRouteTest extends TestCase {
 		$dueAt    = array_column($prepared['steps'], 'dueAt');
 
 		$this->assertCount(expectedCount: 2, haystack: $dueAt);
-		$this->assertLessThan(expected: $dueAt[1], actual: $dueAt[0]);
+		$this->assertLessThan(maximum: $dueAt[1], actual: $dueAt[0]);
 		$this->assertSame(expected: '2026-12-18', actual: substr(string: $dueAt[1], offset: 0, length: 10));
 	}//end testAnAdhocDeadlineIsDividedOverTheSteps()
 

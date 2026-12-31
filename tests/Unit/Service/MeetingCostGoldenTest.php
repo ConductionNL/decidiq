@@ -40,6 +40,8 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\MeetingCostService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -48,13 +50,12 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for the meeting cost.
- *
- * @covers \OCA\Decidiq\Service\MeetingCostService
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\MeetingAttendeeTally
- * @uses \OCA\Decidiq\Service\MeetingScopedRecords
- * @uses \OCA\Decidiq\Service\ReferenceId
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingCostService::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendeeTally::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
+#[UsesClass(\OCA\Decidiq\Service\ReferenceId::class)]
 class MeetingCostGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/meeting-cost-golden.json';

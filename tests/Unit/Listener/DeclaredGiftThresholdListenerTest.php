@@ -57,7 +57,7 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * @return DeclaredGiftThresholdListener
 	 */
 	private function listener(array $thresholds = [], bool $broken = false): DeclaredGiftThresholdListener {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true) use ($thresholds, $broken): array {
 				self::assertFalse(condition: $_rbac, message: 'the threshold is policy, read whoever saves the gift');
@@ -97,6 +97,9 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * A gift of EUR 75 under the default EUR 50 threshold is above; EUR 15 is below.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-above-threshold-gift-is-badged
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-below-threshold-gift-stays-quiet
 	 */
 	public function testAGiftIsStampedAgainstTheDefaultThreshold(): void {
 		$above = new ObjectCreatingEvent($this->entity(payload: ['_schemaSlug' => 'declared-gift', 'governanceBody' => 'raad', 'estimatedValue' => 75]));
@@ -197,6 +200,9 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * The merged gift schema carries the stamp, and its notification fires only above the threshold.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-above-threshold-gift-is-badged
+	 * @spec openspec/specs/interests-and-integrity/spec.md#scenario-below-threshold-gift-stays-quiet
 	 */
 	public function testTheGiftNotificationFiresOnlyAboveTheThreshold(): void {
 		$schema = MergedRegisterSchema::forSlug(slug: 'declared-gift');
@@ -250,7 +256,7 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConfigurationAnsweredAsARowIsRead(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn([['governanceBody' => 'rvc', 'giftThresholdAmount' => '12.5']]);
 		$listener = new DeclaredGiftThresholdListener(configurations: $objects, logger: new NullLogger());
 

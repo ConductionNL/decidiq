@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\BordaCount;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class RankedPreferenceBallotExampleSetTest extends TestCase {
 
 	private const PROFILE = __DIR__ . '/../../../lib/Settings/profiles/association.json';

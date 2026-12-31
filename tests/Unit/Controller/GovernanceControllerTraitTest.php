@@ -25,11 +25,11 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Controller\GovernanceControllerTrait
- */
+#[CoversTrait(\OCA\Decidiq\Controller\GovernanceControllerTrait::class)]
 class GovernanceControllerTraitTest extends TestCase {
 
 	/**

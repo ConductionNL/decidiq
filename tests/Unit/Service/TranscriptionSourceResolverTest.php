@@ -22,14 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\MeetingFolderService;
 use OCA\Decidiq\Service\TranscriptionSourceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\TranscriptionSourceResolver
- */
+#[CoversClass(\OCA\Decidiq\Service\TranscriptionSourceResolver::class)]
 class TranscriptionSourceResolverTest extends TestCase {
 
 	/**

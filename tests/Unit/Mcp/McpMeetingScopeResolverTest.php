@@ -28,6 +28,8 @@ namespace OCA\Decidiq\Tests\Unit\Mcp;
 use OCA\Decidiq\Mcp\McpMeetingScopeResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +37,9 @@ use RuntimeException;
 
 /**
  * Tests for McpMeetingScopeResolver.
- *
- * @covers \OCA\Decidiq\Mcp\McpMeetingScopeResolver
- * @uses \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\McpMeetingScopeResolver::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class McpMeetingScopeResolverTest extends TestCase {
 
 	/**

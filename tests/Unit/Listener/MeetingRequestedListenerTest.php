@@ -51,14 +51,14 @@ class MeetingRequestedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommandIsAnsweredWithTheMeetingId(): void {
-		$service = $this->createMock(originalClassName: MeetingCommandServiceInterface::class);
+		$service = $this->createMock(type: MeetingCommandServiceInterface::class);
 		$service->expects($this->once())->method('upsert')->with(
 			['register' => 'dossiq', 'schema' => 'hearingSession', 'id' => 'session-1'],
 			['title' => 'Hoorzitting', 'scheduledDate' => '2026-12-10T10:00:00+01:00', 'location' => 'Raadzaal'],
 		)->willReturn(['id' => 'meeting-9', 'created' => true]);
 
 		$event = $this->command();
-		$listener = new MeetingRequestedListener(commandService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$listener = new MeetingRequestedListener(commandService: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$listener->handle(event: $event);
 
 		$this->assertTrue(condition: $event->isHandled());
@@ -73,9 +73,9 @@ class MeetingRequestedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalLeavesTheEventUnhandledAndThrowsNothing(): void {
-		$service = $this->createMock(originalClassName: MeetingCommandServiceInterface::class);
+		$service = $this->createMock(type: MeetingCommandServiceInterface::class);
 		$service->method('upsert')->willThrowException(new RuntimeException('A meeting command needs a title'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$event = $this->command();
@@ -92,10 +92,10 @@ class MeetingRequestedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$service = $this->createMock(originalClassName: MeetingCommandServiceInterface::class);
+		$service = $this->createMock(type: MeetingCommandServiceInterface::class);
 		$service->expects($this->never())->method('upsert');
 
-		$listener = new MeetingRequestedListener(commandService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$listener = new MeetingRequestedListener(commandService: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$listener->handle(event: new Event());
 
 	}//end testAnotherEventIsIgnored()

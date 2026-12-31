@@ -23,14 +23,14 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\IntegriqConnection;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for IntegriqConnection.
- *
- * @covers \OCA\Decidiq\Service\IntegriqConnection
  */
+#[CoversClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
 class IntegriqConnectionTest extends TestCase {
 
 	/**

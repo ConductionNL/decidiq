@@ -52,8 +52,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Portal;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\ConfidentialPapersInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicMeetingRecordsInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicVotingRecordsInterface;
@@ -82,6 +80,8 @@ use OCP\L10N\IFactory;
  *
  * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/specs/portal-citizen-create-actions/spec.md
+ *
+ * @psalm-api Portaliq discovers this class by its conventional class name.
  */
 class PortalContributionProvider {
 	/**
@@ -89,7 +89,7 @@ class PortalContributionProvider {
 	 *
 	 * @var string
 	 */
-	private const REGISTER = 'decidiq';
+	public const REGISTER = 'decidiq';
 
 	/**
 	 * The heading portaliq renders over this app's portal section: what the
@@ -302,7 +302,7 @@ class PortalContributionProvider {
 	 * `actions` carries three `type: create` entries. The first two
 	 * (portal-citizen-create-actions, REQ-DKPCA-001/002/003/004) are
 	 * `minTrust: low`; the third, `castMotionAdvice`, is described on
-	 * {@see citizenActions()}:
+	 * {@see PortalActions::citizenActions()}:
 	 *
 	 * - `createReaction` (`consultation-reaction`) — client whitelist
 	 *   `{consultation, body}`; the scope field `submitterId` is stamped from the
@@ -339,7 +339,7 @@ class PortalContributionProvider {
 		return [
 			'label' => self::LABEL,
 			'collections' => $this->citizenCollections(),
-			'actions' => $this->citizenActions(),
+			'actions' => (new PortalActions())->citizenActions(),
 			'notifications' => [],
 			'publicRecords' => $this->publicRecords(),
 		];
@@ -564,8 +564,8 @@ class PortalContributionProvider {
 	 * broadcast carries its evening's title (eveningTitle), so the evening's
 	 * sessions list together (planning-parallel-sessions, REQ-PPS-004).
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-008-residents-see-live-and-recent-broadcasts-through-portaliq
-	 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-004-each-sessions-broadcast-names-its-evening-for-residents
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-broadcast/spec.md#requirement-req-lstr-008-residents-see-live-and-recent-broadcasts-through-portaliq
+	 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-004-each-sessions-broadcast-names-its-evening-for-residents
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -593,7 +593,7 @@ class PortalContributionProvider {
 	 * with the motion so the portal shows the advisory result after the vote
 	 * closes; who voted is never listed.
 	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
+	 * @spec openspec/changes/archive/2026-10-10-participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -641,114 +641,6 @@ class PortalContributionProvider {
 		];
 
 	}//end publicAncillaryPositionsCollection()
-
-	/**
-	 * The three `type: create` actions on the `citizen` manifest (see
-	 * {@see citizenContribution()} for the documented whitelist/stamp/
-	 * parentConstraint rationale, portal-citizen-create-actions
-	 * REQ-DKPCA-001/002).
-	 *
-	 * `castMotionAdvice` (issue #1418, REQ-CAV-002) lets a resident give
-	 * voor, tegen or onthoud on a motion whose advisory vote the griffie has
-	 * opened. It asks for trust level substantial (DigiD or an equivalent),
-	 * because one vote per person needs a verified person; the voter id is
-	 * stamped from the subject and never sent by the client. The open motion,
-	 * the value and the one vote per resident are enforced server side by
-	 * PortalCreateOpenParentGuardListener, whatever path the vote arrives by.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
-	 */
-	private function citizenActions(): array {
-		return [
-			$this->createReactionAction(),
-			$this->createBudgetProposalAction(),
-			$this->castMotionAdviceAction(),
-			...$this->subscriptionActions(),
-		];
-
-	}//end citizenActions()
-
-	/**
-	 * React to an open consultation; the reaction starts pending moderation.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function createReactionAction(): array {
-		return [
-			'id' => 'createReaction',
-			'type' => 'create',
-			'label' => 'React to this consultation',
-			'register' => self::REGISTER,
-			'schema' => 'consultation-reaction',
-			'scopeField' => 'submitterId',
-			'minTrust' => 'low',
-			'fields' => PortalFieldSets::REACTION_CREATE_FIELDS,
-			'defaults' => [
-				'moderationStatus' => 'pending',
-				'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
-			'parentConstraint' => PortalFieldSets::OPEN_CONSULTATION,
-		];
-
-	}//end createReactionAction()
-
-	/**
-	 * Submit a proposal to a budget that takes submissions.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function createBudgetProposalAction(): array {
-		return [
-			'id' => 'createBudgetProposal',
-			'type' => 'create',
-			'label' => 'Submit a budget proposal',
-			'register' => self::REGISTER,
-			'schema' => 'budget-proposal',
-			'scopeField' => 'submitter',
-			'minTrust' => 'low',
-			'fields' => PortalFieldSets::BUDGET_PROPOSAL_CREATE_FIELDS,
-			'defaults' => [
-				'status' => 'submitted',
-			],
-			'parentConstraint' => PortalFieldSets::BUDGET_IN_SUBMISSION,
-		];
-
-	}//end createBudgetProposalAction()
-
-	/**
-	 * Give one advisory vote on a motion open for advice; asks for a
-	 * verified person (trust level substantial).
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-002-a-verified-resident-gives-one-advisory-vote-while-it-is-open
-	 */
-	private function castMotionAdviceAction(): array {
-		return [
-			'id' => 'castMotionAdvice',
-			'type' => 'create',
-			'label' => 'Give your advice on this motion',
-			'register' => self::REGISTER,
-			'schema' => 'citizen-vote',
-			'scopeField' => 'voterId',
-			'minTrust' => 'substantial',
-			'fields' => PortalFieldSets::ADVICE_CREATE_FIELDS,
-			'defaults' => [
-				'weight' => 1,
-				'isProxy' => false,
-				'castAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
-			'parentConstraint' => PortalFieldSets::MOTION_OPEN_FOR_ADVICE,
-		];
-
-	}//end castMotionAdviceAction()
 	/**
 	 * The resident's own publication subscriptions (REQ-PSD-001).
 	 *
@@ -772,69 +664,4 @@ class PortalContributionProvider {
 		];
 
 	}//end subscriptionsCollection()
-
-	/**
-	 * Subscribe to agendas, papers, decisions and minutes per body, and stop again (REQ-PSD-001).
-	 *
-	 * The portal stamps subscriberRef from the signed-in subject; the client
-	 * sends only the bodies, the kinds and how often. Stopping sets `active`
-	 * to false and nothing else.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-001-anyone-can-subscribe-per-body-and-kind-and-choose-how-often
-	 */
-	private function subscriptionActions(): array {
-		return [
-			$this->subscribeAction(),
-			$this->unsubscribeAction(),
-		];
-
-	}//end subscriptionActions()
-
-	/**
-	 * Follow bodies and kinds of publication; the subscription starts active.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-001-anyone-can-subscribe-per-body-and-kind-and-choose-how-often
-	 */
-	private function subscribeAction(): array {
-		return [
-			'id' => 'subscribeToPublications',
-			'type' => 'create',
-			'label' => 'Follow agendas and decisions',
-			'register' => self::REGISTER,
-			'schema' => 'publication-subscription',
-			'scopeField' => 'subscriberRef',
-			'minTrust' => 'low',
-			'fields' => PortalFieldSets::SUBSCRIBE_FIELDS,
-			'defaults' => [
-				'active' => true,
-			],
-		];
-
-	}//end subscribeAction()
-
-	/**
-	 * Stop following: sets `active` to false and nothing else.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-001-anyone-can-subscribe-per-body-and-kind-and-choose-how-often
-	 */
-	private function unsubscribeAction(): array {
-		return [
-			'id' => 'unsubscribeFromPublications',
-			'type' => 'update',
-			'label' => 'Stop following',
-			'register' => self::REGISTER,
-			'schema' => 'publication-subscription',
-			'scopeField' => 'subscriberRef',
-			'minTrust' => 'low',
-			'fields' => ['active'],
-			'set' => ['active' => false],
-		];
-
-	}//end unsubscribeAction()
 }//end class

@@ -68,7 +68,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		return $user;
 	}//end user()
@@ -93,7 +93,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		bool $failWalk = false,
 		bool &$byValueUsed = false,
 	): MigrateUserPreferences {
-		$config = $this->createMock(originalClassName: IUserConfig::class);
+		$config = $this->createMock(type: IUserConfig::class);
 
 		$config->method('getKeys')->willReturnCallback(
 			static function (string $uid, string $app) use ($old): array {
@@ -138,7 +138,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			}
 		);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 		$users = array_map(fn (string $uid): IUser => $this->user($uid), array_keys($old));
 		$userManager->method('callForSeenUsers')->willReturnCallback(
 			static function (callable $cb) use ($users, $failWalk): void {
@@ -155,7 +155,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		return new MigrateUserPreferences(
 			$config,
 			$userManager,
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end step()
@@ -176,7 +176,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			written: $written,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertSame('false', $written['alice/' . self::NEW . '/pref_notify-vote-open'] ?? null);
 		self::assertSame('2026-09-01', $written['alice/' . self::NEW . '/pref_delegate-until'] ?? null);
@@ -206,7 +206,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			byValueUsed: $byValueUsed,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertFalse($byValueUsed, 'searchUsersByValueString() must never be used to enumerate an open-valued key.');
 		self::assertSame('an-arbitrary-value', $written['alice/' . self::NEW . '/pref_some-open-valued-key'] ?? null);
@@ -226,7 +226,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			written: $written,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertArrayNotHasKey('alice/' . self::NEW . '/pref_notify-vote-open', $written);
 
@@ -252,7 +252,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			failReads: ['pref_broken'],
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertSame('true', $written['bob/' . self::NEW . '/pref_notify-vote-open'] ?? null);
 		self::assertArrayNotHasKey('alice/' . self::NEW . '/pref_broken', $written);
@@ -273,7 +273,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			failWalk: true,
 		);
 
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(type: IOutput::class));
 
 		self::assertSame([], $written);
 
@@ -286,7 +286,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableKeyListSkipsOnlyThatUser(): void {
-		$config = $this->createMock(originalClassName: IUserConfig::class);
+		$config = $this->createMock(type: IUserConfig::class);
 		$config->method('getKeys')->willReturnCallback(
 			static function (string $uid, string $app): array {
 				if ($uid === 'alice') {
@@ -304,7 +304,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			->with('bob', 'decidiq', 'pref_view', 'grid')
 			->willReturn(true);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 		$alice = $this->user('alice');
 		$bob = $this->user('bob');
 		$userManager->method('callForSeenUsers')->willReturnCallback(
@@ -314,7 +314,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -322,7 +322,7 @@ class MigrateUserPreferencesTest extends TestCase {
 				['exception' => 'keys unreadable']
 			);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('warning');
 		$output->expects($this->once())
 			->method('info')
@@ -339,9 +339,9 @@ class MigrateUserPreferencesTest extends TestCase {
 	 */
 	public function testGetName(): void {
 		$step = new MigrateUserPreferences(
-			$this->createMock(originalClassName: IUserConfig::class),
-			$this->createMock(originalClassName: IUserManager::class),
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(type: IUserConfig::class),
+			$this->createMock(type: IUserManager::class),
+			$this->createMock(type: LoggerInterface::class)
 		);
 
 		self::assertSame('Copy Decidiq per-user preferences from the decidesk app id', $step->getName());

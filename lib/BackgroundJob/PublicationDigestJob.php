@@ -31,6 +31,7 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\PublicationDigestServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -38,6 +39,8 @@ use Throwable;
  * Runs the publication digest every fifteen minutes.
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class PublicationDigestJob extends TimedJob {
 
@@ -77,7 +80,7 @@ class PublicationDigestJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$sent = $this->digest->run(now: $this->time->getTime());

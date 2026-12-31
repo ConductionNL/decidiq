@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\GovernanceBodyQueryService;
 use OCA\Decidiq\Service\RegisterObjectStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for GovernanceBodyQueryService.
- *
- * @covers \OCA\Decidiq\Service\GovernanceBodyQueryService
  */
+#[CoversClass(\OCA\Decidiq\Service\GovernanceBodyQueryService::class)]
 class GovernanceBodyQueryServiceCoverageTest extends TestCase {
 
 	/**

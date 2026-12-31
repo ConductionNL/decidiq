@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "W Decidiq nastąpiło zdarzenie zarządcze (decyzja, spotkanie, głosowanie lub uchwała)",
         "Aangenomen": "Przyjęty",
+        "Abstain": "Wstrzymaj się",
         "Accept": "Akceptuj",
         "Add action item": "Dodaj element działania",
         "Adopted": "Przyjęty",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegowanie nie obejmuje prawa głosu. Do głosowania wymagane jest formalne pełnomocnictwo (volmacht).",
         "Email": "E-mail",
         "Enter a valid email address.": "Wprowadź prawidłowy adres e-mail.",
+        "Failed to load the meeting.": "Nie udało się załadować spotkania.",
         "For": "Za",
         "Guest": "Gość",
         "Location": "Lokalizacja",
@@ -237,6 +239,7 @@
         "Broadcast": "Transmisja",
         "Time": "Godzina",
         "Incoming document": "Dokument przychodzący",
+        "Only the chair or the secretary of this meeting can take the next step.": "Tylko przewodniczący lub sekretarz tego spotkania może wykonać następny krok.",
         "Review": "Przejrzyj",
         "Council and participation": "Rada i udział",
         "My consultation reactions": "Moje reakcje na konsultacje",
@@ -285,6 +288,7 @@
         "Response date": "Data odpowiedzi",
         "Consent": "Zgoda",
         "unanimous": "jednomyślnie",
+        "positions": "stanowiska",
         "Term end date": "Data zakończenia kadencji",
         "Period": "Okres",
         "No terms end in this period.": "W tym okresie nie kończy się żadna kadencja.",
@@ -696,7 +700,11 @@
         "Transcript": "Transkrypcja",
         "Oral question": "Pytanie ustne",
         "Technical question": "Pytanie techniczne",
-        "Video call: %s": "Rozmowa wideo: %s"
+        "Video call: %s": "Rozmowa wideo: %s",
+        "A proxy you held to vote for another member was revoked": "Pełnomocnictwo do głosowania za innego członka, które miałeś, zostało cofnięte",
+        "There is already an open voting round for this item.": "Dla tego punktu trwa już otwarte głosowanie.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Wniosek „%1$s” przekazano do: %2$s",
+        "Motion {object} was forwarded to %1$s": "Wniosek {object} przekazano do: %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

@@ -27,12 +27,12 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalIntakeStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\ApprovalIntakeStep
- * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
- */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalIntakeStep::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
 class ApprovalIntakeStepTest extends TestCase {
 
 	/**

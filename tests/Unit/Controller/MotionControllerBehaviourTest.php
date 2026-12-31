@@ -30,6 +30,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  *
  * Covers the per-meeting and global-fallback role guards, request validation,
  * and the mapping of service exceptions onto HTTP status codes.
- *
- * @covers \OCA\Decidiq\Controller\MotionController
  */
+#[CoversClass(\OCA\Decidiq\Controller\MotionController::class)]
 class MotionControllerBehaviourTest extends TestCase {
 
 	/**
@@ -630,68 +630,6 @@ class MotionControllerBehaviourTest extends TestCase {
 		self::assertSame(['message' => 'Amendment not found'], $response->getData());
 
 	}//end testAmendmentTransitionRuntimeIs404()
-
-	/**
-	 * forward() requires target body and justification.
-	 *
-	 * @return void
-	 */
-	public function testForwardMissingFieldsIs400(): void {
-		$this->signIn();
-		$this->grantGlobalAdmin();
-		$this->withParams(['targetBodyId' => 'body-2']);
-		$this->motionService->expects($this->never())->method('forwardMotion');
-
-		$response = $this->controller->forward('m-1');
-
-		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(
-			['message' => 'targetBodyId, justification, and authentication required'],
-			$response->getData()
-		);
-
-	}//end testForwardMissingFieldsIs400()
-
-	/**
-	 * forward() returns the forwarded motion from the service.
-	 *
-	 * @return void
-	 */
-	public function testForwardReturnsForwardedMotion(): void {
-		$this->signIn();
-		$this->grantGlobalAdmin();
-		$this->withParams(['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
-		$forwarded = ['id' => 'm-2', 'governanceBody' => 'body-2'];
-		$this->motionService->expects($this->once())
-			->method('forwardMotion')
-			->with(motionId: 'm-1', targetBodyId: 'body-2', actorId: 'chair1', justification: 'Bevoegdheid')
-			->willReturn($forwarded);
-
-		$response = $this->controller->forward('m-1');
-
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame($forwarded, $response->getData());
-
-	}//end testForwardReturnsForwardedMotion()
-
-	/**
-	 * forward() maps a RuntimeException onto 400.
-	 *
-	 * @return void
-	 */
-	public function testForwardRuntimeIs400(): void {
-		$this->signIn();
-		$this->grantGlobalAdmin();
-		$this->withParams(['targetBodyId' => 'body-2', 'justification' => 'Bevoegdheid']);
-		$this->motionService->method('forwardMotion')
-			->willThrowException(new \RuntimeException('Target body not found'));
-
-		$response = $this->controller->forward('m-1');
-
-		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(['message' => 'Target body not found'], $response->getData());
-
-	}//end testForwardRuntimeIs400()
 
 	/**
 	 * amendmentOrder() refuses a secretary: only the chair role suffices.

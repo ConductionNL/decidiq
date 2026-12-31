@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -38,15 +38,16 @@ namespace OCA\Decidiq\Tests\Unit;
 
 use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Service\DecisionTypeRegistry;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for decidesk_register.json schema definitions.
  *
- * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
  */
+#[UsesClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class RegisterJsonTest extends TestCase {
 
 	/**
@@ -278,11 +279,43 @@ class RegisterJsonTest extends TestCase {
 	}//end testEverySchemaSlugTheCodeAsksForIsDeclared()
 
 	/**
+	 * A register correction the description announces reaches existing installs.
+	 *
+	 * OpenRegister's importFromJson() skips a register whose info.version is not
+	 * newer than the stored one, so a correction described in the register but
+	 * shipped under an old version stays inert. Every version the description
+	 * names is therefore at or below info.version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/declarative-dialect-integrity/spec.md#requirement-req-dialect-003-a-corrected-register-reaches-existing-installs
+	 */
+	public function testRegisterVersionIsNotOlderThanAnyCorrectionItDescribes(): void {
+		$version = $this->register['info']['version'];
+		self::assertMatchesRegularExpression(pattern: '/^\d+\.\d+\.\d+$/', string: $version);
+
+		$matched = preg_match_all(
+			pattern: '/\bv(\d+\.\d+\.\d+)\b/',
+			subject: (string) $this->register['info']['description'],
+			matches: $found
+		);
+		self::assertGreaterThan(minimum: 0, actual: $matched, message: 'the description names the versions of its corrections');
+
+		foreach ($found[1] as $described) {
+			self::assertGreaterThanOrEqual(
+				minimum: 0,
+				actual: version_compare($version, $described),
+				message: 'info.version ' . $version . ' is older than the correction v' . $described . ' the description announces'
+			);
+		}
+	}//end testRegisterVersionIsNotOlderThanAnyCorrectionItDescribes()
+
+	/**
 	 * Test that the register JSON is valid OpenAPI 3.0.0 with x-openregister extensions.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testRegisterIsValidOpenApi(): void {
 		self::assertSame(expected: '3.0.0', actual: $this->register['openapi']);
@@ -422,7 +455,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testSchemaOrgTypeAnnotations(): void {
 		$expectedTypes = [
@@ -463,7 +496,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testGovernanceBodySchema(): void {
 		$schema = $this->schemas['GovernanceBody'];
@@ -501,7 +534,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testMeetingLifecycleEnum(): void {
 		$lifecycle = $this->schemas['Meeting']['properties']['lifecycle']['enum'];
@@ -611,11 +644,81 @@ class RegisterJsonTest extends TestCase {
 	}//end testDecisionSupertypeSchema()
 
 	/**
+	 * Scenarios "Every decision type has a seed" and "Migrated amendment seed links to its motion":
+	 * the example sets demonstrate each of the eight decision types, and the
+	 * municipality amendment amends a seeded motion.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function testEveryDecisionTypeHasASeedAndTheAmendmentLinksToItsMotion(): void {
+		$decisions = $this->profileSeeds()['decision'] ?? [];
+		self::assertNotEmpty(actual: $decisions, message: 'The example sets must seed decisions');
+
+		$seededTypes = array_unique(array: array_column(array: $decisions, column_key: 'decisionType'));
+		foreach (['motion', 'amendment', 'resolution', 'contract', 'appointment', 'management-point', 'policy', 'meeting-outcome'] as $type) {
+			self::assertContains(needle: $type, haystack: $seededTypes, message: 'No decision seed has decisionType ' . $type);
+		}
+
+		$bySlug = [];
+		foreach ($decisions as $decision) {
+			$bySlug[($decision['slug'] ?? '')] = $decision;
+		}
+
+		self::assertArrayHasKey(key: 'amendement-cultuursubsidie', array: $bySlug);
+		$amendment = $bySlug['amendement-cultuursubsidie'];
+		self::assertSame(expected: 'amendment', actual: $amendment['decisionType']);
+		self::assertArrayHasKey(key: $amendment['amends'], array: $bySlug, message: 'The amended decision must be seeded');
+		self::assertSame(expected: 'motion', actual: $bySlug[$amendment['amends']]['decisionType']);
+
+	}//end testEveryDecisionTypeHasASeedAndTheAmendmentLinksToItsMotion()
+
+	/**
+	 * Scenario "Create a standalone decision outside a meeting": a decision
+	 * starts as a draft, references its governance body and needs no meeting or
+	 * agenda item.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function testStandaloneDecisionNeedsNoMeetingOrAgendaItem(): void {
+		$schema = $this->schemas['Decision'];
+
+		self::assertSame(expected: 'draft', actual: $schema['properties']['lifecycle']['default']);
+		self::assertSame(expected: 'governance-body', actual: $schema['properties']['governanceBody']['$ref']);
+		foreach ($schema['required'] as $field) {
+			self::assertStringNotContainsStringIgnoringCase(needle: 'meeting', haystack: $field);
+			self::assertStringNotContainsStringIgnoringCase(needle: 'agenda', haystack: $field);
+		}
+
+	}//end testStandaloneDecisionNeedsNoMeetingOrAgendaItem()
+
+	/**
+	 * Scenario "Fail to create a decision without a title": the Decision schema
+	 * requires a non-empty string title, so OpenRegister refuses an untitled
+	 * decision and creates no object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 */
+	public function testDecisionWithoutTitleIsRefusedBySchema(): void {
+		$schema = $this->schemas['Decision'];
+
+		self::assertContains(needle: 'title', haystack: $schema['required']);
+		self::assertSame(expected: 'string', actual: $schema['properties']['title']['type']);
+		self::assertNotEmpty(actual: $schema['properties']['title']['description'] ?? '');
+
+	}//end testDecisionWithoutTitleIsRefusedBySchema()
+
+	/**
 	 * Test VotingRound has votingMethod enum and isSecret boolean.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testVotingRoundSchema(): void {
 		$schema = $this->schemas['VotingRound'];
@@ -636,7 +739,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testDecisionMailEnabled(): void {
 		$schema = $this->schemas['Decision'];
@@ -661,7 +764,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-2
 	 */
 	public function testSeedDataPresent(): void {
 		// Seed data lives under the top-level `x-openregister.seedData.objects` map, keyed by
@@ -690,7 +793,7 @@ class RegisterJsonTest extends TestCase {
 		foreach ($coreSchemaSlugs as $slug) {
 			$seeds = ($seedObjects[$slug] ?? []);
 			self::assertGreaterThanOrEqual(
-				expected: 3,
+				minimum: 3,
 				actual: count($seeds),
 				message: "Schema '{$slug}' must have at least 3 seed objects"
 			);
@@ -767,7 +870,7 @@ class RegisterJsonTest extends TestCase {
 		$seeds = $this->everyShippedObject(slug: 'decision', name: 'Decision');
 		self::assertNotEmpty(actual: $seeds, message: 'The example sets must seed decision objects');
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: count(array_filter($seeds, static fn (array $s): bool => $s['source'] === 'generated set')),
 			message: 'The sweep must reach the GENERATED set too — that is where three of the six contradictions were'
 		);
@@ -834,12 +937,12 @@ class RegisterJsonTest extends TestCase {
 		}//end foreach
 
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $terminalSeen,
 			message: 'The seeds must include at least one terminal decision'
 		);
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $inFlightSeen,
 			message: 'The seeds must include at least one IN-FLIGHT decision — that is the case this change unblocks, '
 				. 'and without one the register would never exercise it'
@@ -910,12 +1013,12 @@ class RegisterJsonTest extends TestCase {
 		}//end foreach
 
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $decidedSeen,
 			message: 'The seeds must include at least one DECIDED stage'
 		);
 		self::assertGreaterThan(
-			expected: 0,
+			minimum: 0,
 			actual: $openSeen,
 			message: 'The seeds must include at least one stage still open — a route where every step is '
 				. 'already answered demonstrates nothing about a route in progress'
@@ -932,7 +1035,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fix-inert-seeds/specs/register-seed-data/spec.md
+	 * @spec openspec/changes/archive/2026-07-16-fix-inert-seeds/specs/register-seed-data/spec.md
 	 */
 	public function testNoOutOfVocabularySeedAnnotation(): void {
 		$encoded = json_encode($this->register);
@@ -963,7 +1066,7 @@ class RegisterJsonTest extends TestCase {
 	 */
 	public function testRelationsAreConfigured(): void {
 		$expectedRelations = [
-			'Meeting' => ['governanceBody'],
+			'Meeting' => ['governanceBody', 'chair'],
 			'Participant' => ['governanceBody'],
 			'AgendaItem' => ['meeting'],
 			'VotingRound' => ['decisionStage'],
@@ -1025,7 +1128,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testSchemasHaveSlugsAndVersions(): void {
 		foreach ($this->schemas as $name => $schema) {
@@ -1051,7 +1154,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-1
 	 */
 	public function testParticipantRoleEnum(): void {
 		$roles = $this->schemas['Participant']['properties']['role']['enum'];
@@ -1065,7 +1168,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
 	 */
 	public function testEngagementRecordSchemaExists(): void {
 		$schema = $this->schemas['EngagementRecord'];
@@ -1118,7 +1221,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/done-spec-fixes/specs/declarative-dialect-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-07-16-done-spec-fixes/specs/declarative-dialect-integrity/spec.md
 	 */
 	public function testNotificationTriggersUseCanonicalVocabulary(): void {
 		$validTriggers = ['created', 'updated', 'transition', 'scheduled', 'threshold', 'calculatedChange'];
@@ -1146,7 +1249,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
 	 */
 	public function testMeetingSchemaHasAnalyticsLeafAggregations(): void {
 		$aggs = ($this->schemas['Meeting']['x-openregister-aggregations'] ?? []);
@@ -1182,13 +1285,13 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-2.2
 	 */
 	public function testEngagementRecordHasSeedData(): void {
 		// Keyed by schema slug under the seedData map — the location the importer reads.
 		$seeds = ($this->profileSeeds()['engagement-record'] ?? []);
 		self::assertGreaterThanOrEqual(
-			expected: 3,
+			minimum: 3,
 			actual: count($seeds),
 			message: 'EngagementRecord must have at least 3 seed objects'
 		);
@@ -1222,7 +1325,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
 	 */
 	public function testNoExampleSetSeedsARetiredSchema(): void {
 		$settingsDir = __DIR__ . '/../../lib/Settings';
@@ -1308,7 +1411,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
+	 * @spec openspec/changes/archive/2026-10-07-questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-no-example-set-seeds-a-retired-schema
 	 */
 	public function testExampleSetsCountTheirOwnObjects(): void {
 		$files = glob(__DIR__ . '/../../lib/Settings/profiles/*.json');
@@ -1433,7 +1536,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
+	 * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
 	 */
 	public function testAVotingRoundCanBeHeldInWriting(): void {
 		$json = file_get_contents(filename: __DIR__ . '/../../lib/Settings/register.d/132-written-resolution.json');
@@ -1472,7 +1575,7 @@ class RegisterJsonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
+	 * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
 	 */
 	public function testTheCompanyBoardSetHoldsAWrittenResolution(): void {
 		$json = file_get_contents(filename: __DIR__ . '/../../lib/Settings/profiles/corporate.json');

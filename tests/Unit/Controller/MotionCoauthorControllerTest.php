@@ -51,7 +51,7 @@ use PHPUnit\Framework\TestCase;
  * their own uid. Passing the admin's uid straight through would make the admin
  * bypass silently stop working while every status code stayed correct.
  *
- * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+ * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
  */
 class MotionCoauthorControllerTest extends TestCase {
 
@@ -133,7 +133,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testAddCoauthorWithoutSessionIs401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -150,7 +150,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testAddCoauthorWithoutPersonIdIs422(): void {
 		$this->signIn();
@@ -170,7 +170,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testAddCoauthorForwardsCallerUidAndReturnsMotion(): void {
 		$this->signIn(uid: 'raadslid');
@@ -194,7 +194,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testAddCoauthorAsAdminBypassesOwnership(): void {
 		$this->signIn(uid: 'admin', isAdmin: true);
@@ -215,7 +215,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testAddCoauthorNonOwnerIs403(): void {
 		$this->signIn();
@@ -234,7 +234,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testRemoveCoauthorReturnsUpdatedMotion(): void {
 		$this->signIn(uid: 'raadslid');
@@ -256,7 +256,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testRemoveCoauthorUnknownMotionIs404(): void {
 		$this->signIn();
@@ -275,7 +275,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testUpdateTextWithEmptyBodyIs422(): void {
 		$this->signIn();
@@ -294,7 +294,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testUpdateTextForwardsBodyAndReturnsMotion(): void {
 		$this->signIn(uid: 'raadslid');
@@ -324,13 +324,38 @@ class MotionCoauthorControllerTest extends TestCase {
 	}//end testUpdateTextForwardsBodyAndReturnsMotion()
 
 	/**
+	 * Scenario: Non-author cannot edit motion text. The service's refusal of a
+	 * caller who is not an author answers 403.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p4-collaboration/spec.md
+	 */
+	public function testUpdateTextByANonAuthorIs403(): void {
+		$this->signIn(uid: 'buitenstaander');
+		$this->request->method('getParam')->willReturnMap(
+			[
+				['text', '', 'Gekaapt.'],
+				['summary', '', ''],
+			]
+		);
+		$this->coauthorService->method('updateMotionText')
+			->willThrowException(new \InvalidArgumentException('You may not change this motion.'));
+
+		$response = $this->controller->updateText(id: 'motion-1');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+
+	}//end testUpdateTextByANonAuthorIs403()
+
+	/**
 	 * A concurrent-edit rejection on updateText is 409 — NOT the 404 the same
 	 * RuntimeException maps to on the coauthor routes. The client needs the two
 	 * apart to decide between "reload and merge" and "this motion is gone".
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testUpdateTextConflictIs409(): void {
 		$this->signIn();
@@ -354,7 +379,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testHistoryReturnsVersionList(): void {
 		$this->signIn(uid: 'raadslid');
@@ -380,7 +405,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testHistoryNonAuthorIs403(): void {
 		$this->signIn();
@@ -405,7 +430,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testHistoryAsAdminBypassesOwnership(): void {
 		$this->signIn(uid: 'admin', isAdmin: true);
@@ -427,7 +452,7 @@ class MotionCoauthorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
 	public function testHistoryUnknownMotionIs404(): void {
 		$this->signIn();

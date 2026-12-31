@@ -36,6 +36,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\EngagementService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -46,9 +47,8 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden test for the engagement records.
- *
- * @covers \OCA\Decidiq\Service\EngagementService
  */
+#[CoversClass(\OCA\Decidiq\Service\EngagementService::class)]
 class EngagementGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/engagement-golden.json';

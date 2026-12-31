@@ -219,6 +219,8 @@ export default {
 		 *
 		 * @param {object} meeting The meeting object.
 		 * @return {number} Agenda-item count.
+		 *
+		 * @spec openspec/specs/dashboard/spec.md#requirement-upcoming-meetings-list-widget
 		 */
 		agendaCount(meeting) {
 			if (Array.isArray(meeting.agendaItems)) {

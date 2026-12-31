@@ -31,7 +31,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * verify(), finalize() and certStatus() without a session, and a refused finalisation.
  */
 #[CoversClass(EIDASSignatureController::class)]
-#[UsesClass(GovernanceControllerTrait::class)]
+#[UsesTrait(GovernanceControllerTrait::class)]
 final class EIDASSignatureControllerRefusalTest extends TestCase {
 
 	/**

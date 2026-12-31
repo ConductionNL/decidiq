@@ -1,9 +1,10 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Reach the Video call widget on a meeting page.
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'

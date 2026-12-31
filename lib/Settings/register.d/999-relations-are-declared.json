@@ -19,13 +19,19 @@
               "type": "object",
               "properties": {
                 "register": {
-                  "type": "string"
+                  "title": "Register",
+                  "type": "string",
+                  "description": "Slug of the register the related object lives in."
                 },
                 "schema": {
-                  "type": "string"
+                  "title": "Schema",
+                  "type": "string",
+                  "description": "Slug of the schema the related object is stored under."
                 },
                 "id": {
-                  "type": "string"
+                  "title": "Object id",
+                  "type": "string",
+                  "description": "Identifier of the related object."
                 }
               }
             }
@@ -46,13 +52,19 @@
               "type": "object",
               "properties": {
                 "register": {
-                  "type": "string"
+                  "title": "Register",
+                  "type": "string",
+                  "description": "Slug of the register the related object lives in."
                 },
                 "schema": {
-                  "type": "string"
+                  "title": "Schema",
+                  "type": "string",
+                  "description": "Slug of the schema the related object is stored under."
                 },
                 "id": {
-                  "type": "string"
+                  "title": "Object id",
+                  "type": "string",
+                  "description": "Identifier of the related object."
                 }
               }
             }
@@ -73,13 +85,19 @@
               "type": "object",
               "properties": {
                 "register": {
-                  "type": "string"
+                  "title": "Register",
+                  "type": "string",
+                  "description": "Slug of the register the related object lives in."
                 },
                 "schema": {
-                  "type": "string"
+                  "title": "Schema",
+                  "type": "string",
+                  "description": "Slug of the schema the related object is stored under."
                 },
                 "id": {
-                  "type": "string"
+                  "title": "Object id",
+                  "type": "string",
+                  "description": "Identifier of the related object."
                 }
               }
             }
@@ -138,13 +156,19 @@
               "type": "object",
               "properties": {
                 "register": {
-                  "type": "string"
+                  "title": "Register",
+                  "type": "string",
+                  "description": "Slug of the register the related object lives in."
                 },
                 "schema": {
-                  "type": "string"
+                  "title": "Schema",
+                  "type": "string",
+                  "description": "Slug of the schema the related object is stored under."
                 },
                 "id": {
-                  "type": "string"
+                  "title": "Object id",
+                  "type": "string",
+                  "description": "Identifier of the related object."
                 }
               }
             }
@@ -165,13 +189,19 @@
               "type": "object",
               "properties": {
                 "register": {
-                  "type": "string"
+                  "title": "Register",
+                  "type": "string",
+                  "description": "Slug of the register the related object lives in."
                 },
                 "schema": {
-                  "type": "string"
+                  "title": "Schema",
+                  "type": "string",
+                  "description": "Slug of the schema the related object is stored under."
                 },
                 "id": {
-                  "type": "string"
+                  "title": "Object id",
+                  "type": "string",
+                  "description": "Identifier of the related object."
                 }
               }
             }
@@ -192,13 +222,19 @@
               "type": "object",
               "properties": {
                 "register": {
-                  "type": "string"
+                  "title": "Register",
+                  "type": "string",
+                  "description": "Slug of the register the related object lives in."
                 },
                 "schema": {
-                  "type": "string"
+                  "title": "Schema",
+                  "type": "string",
+                  "description": "Slug of the schema the related object is stored under."
                 },
                 "id": {
-                  "type": "string"
+                  "title": "Object id",
+                  "type": "string",
+                  "description": "Identifier of the related object."
                 }
               }
             }
@@ -219,13 +255,19 @@
               "type": "object",
               "properties": {
                 "register": {
-                  "type": "string"
+                  "title": "Register",
+                  "type": "string",
+                  "description": "Slug of the register the related object lives in."
                 },
                 "schema": {
-                  "type": "string"
+                  "title": "Schema",
+                  "type": "string",
+                  "description": "Slug of the schema the related object is stored under."
                 },
                 "id": {
-                  "type": "string"
+                  "title": "Object id",
+                  "type": "string",
+                  "description": "Identifier of the related object."
                 }
               }
             }

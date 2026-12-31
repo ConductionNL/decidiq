@@ -45,7 +45,7 @@ class VotingRoundResultsLiveCountsTest extends TestCase {
 	 * @return VotingRoundResults
 	 */
 	private function results(?array $round, array $ballots): VotingRoundResults {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('setRegister')->willReturnSelf();
 		$objectService->method('setSchema')->willReturnSelf();
 		$entity = null;
@@ -59,8 +59,8 @@ class VotingRoundResultsLiveCountsTest extends TestCase {
 		$objectService->expects($this->never())->method('saveObject');
 
 		return new VotingRoundResults(
-			motionService: $this->createMock(originalClassName: MotionService::class),
-			participantResolver: $this->createMock(originalClassName: ParticipantResolver::class),
+			motionService: $this->createMock(type: MotionService::class),
+			participantResolver: $this->createMock(type: ParticipantResolver::class),
 			objectService: $objectService,
 		);
 

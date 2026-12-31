@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * @e2e openspec/specs/governance-body-crud/spec.md#no-retirement-schedule-yet
  * @e2e openspec/specs/governance-body-crud/spec.md#no-facet-widget-errors-when-its-register-is-empty-for-this-body
  */
+
 import type {
 	APIRequestContext,
 	Locator,

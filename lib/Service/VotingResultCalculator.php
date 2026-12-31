@@ -39,6 +39,9 @@ namespace OCA\Decidiq\Service;
  *   'tied' until the round carries a chairCastingVote; 'revote' -> 'tied'.
  * - base == 0 -> 'rejected' (nothing can carry; guards unanimous vacuity).
  * - simple-majority: adopted iff 2F > base (strict "50%+1").
+ * - absolute-majority: base = the round's eligibleVoters (recorded when it
+ *   opened); adopted iff 2F > eligibleVoters. No recorded electorate -> base 0
+ *   -> 'rejected' (fail closed, REQ-MSM-003).
  * - qualified-majority-two-thirds: adopted iff 3F >= 2*base.
  * - qualified-majority-three-quarters: adopted iff 4F >= 3*base.
  * - unanimous: adopted iff F == base.
@@ -84,9 +87,10 @@ class VotingResultCalculator {
 		$rules = $this->rulesOf(round: $round);
 		$tally = new VoteTally(votesFor: $for, votesAgainst: $against);
 		$tally->abstentions = $abstain;
+		$tally->eligibleVoters = (int)($round['eligibleVoters'] ?? 0);
 
 		$meta = [
-			'base' => $tally->base(abstentionHandling: $rules->abstentionHandling),
+			'base' => $tally->baseUnder(rules: $rules),
 			'voteThreshold' => $rules->threshold,
 			'abstentionHandling' => $rules->abstentionHandling,
 			'tieBreakRule' => $rules->tieBreakRule,
@@ -245,10 +249,10 @@ class VotingResultCalculator {
 		}
 
 		return match ($threshold) {
-			'qualified-majority-two-thirds' => (3 * $forWeight) >= (2 * $base),
-			'qualified-majority-three-quarters' => (4 * $forWeight) >= (3 * $base),
+			'qualified-majority-two-thirds' => (3.0 * $forWeight) >= (2.0 * $base),
+			'qualified-majority-three-quarters' => (4.0 * $forWeight) >= (3.0 * $base),
 			'unanimous' => $forWeight >= $base,
-			default => (2 * $forWeight) > $base,
+			default => (2.0 * $forWeight) > $base,
 		};
 	}//end meetsWrittenThreshold()
 
@@ -383,7 +387,7 @@ class VotingResultCalculator {
 	 */
 	private function meetsThreshold(VoteTally $tally, EffectiveVoteRules $rules): bool {
 		$for = $tally->votesFor;
-		$base = $tally->base(abstentionHandling: $rules->abstentionHandling);
+		$base = $tally->baseUnder(rules: $rules);
 		if ($base === 0) {
 			return false;
 		}

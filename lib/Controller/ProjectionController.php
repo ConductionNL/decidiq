@@ -25,12 +25,14 @@ namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 
@@ -38,8 +40,12 @@ use OCP\IRequest;
  * Public projection controller (no authentication required).
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ProjectionController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor for ProjectionController.
 	 *
@@ -61,15 +67,28 @@ class ProjectionController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
+	 * Render the fullscreen projector page for a VotingRound.
 	 *
-	 * @param string $text The English source.
+	 * The page holds no data of its own: it polls {@see publicState()} every
+	 * three seconds, so it carries no vote, name or title in its markup.
 	 *
-	 * @return string The translated text, or the source without a translator.
+	 * @param string $id The voting round UUID
+	 *
+	 * @return TemplateResponse The blank-layout projector page
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
 	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function page(string $id): TemplateResponse {
+		return new TemplateResponse(
+			appName: AppIdentity::APP_ID,
+			templateName: 'projection',
+			params: ['id' => $id],
+			renderAs: TemplateResponse::RENDER_AS_BLANK,
+		);
+	}//end page()
 
 	/**
 	 * Get public-state for a VotingRound for projection display.

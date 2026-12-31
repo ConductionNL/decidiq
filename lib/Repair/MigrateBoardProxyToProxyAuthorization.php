@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -57,6 +58,8 @@ use Throwable;
  * Migrates board-proxy rows into proxy-authorization objects.
  *
  * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairmigrateboardproxytoproxyauthorization
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 
@@ -120,7 +123,7 @@ class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairmigrateboardproxytoproxyauthorization
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Migrate board-proxy rows into proxy-authorization objects';
 	}//end getName()
@@ -134,7 +137,7 @@ class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairmigrateboardproxytoproxyauthorization
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			$sourceRows = $this->objectService->findAll(
@@ -364,23 +367,37 @@ class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 
 		$index = [];
 		foreach ($rows as $entity) {
-			$row = $this->toArray(entity: $entity);
-			if ($row === null) {
-				continue;
+			$key = $this->targetKey(entity: $entity);
+			if ($key !== null) {
+				$index[$key] = true;
 			}
-
-			$grantor = (string)($row['grantor'] ?? '');
-			$holder = (string)($row['holder'] ?? '');
-			$meeting = (string)($row['meeting'] ?? '');
-			if ($grantor === '' || $holder === '' || $meeting === '') {
-				continue;
-			}
-
-			$index[$grantor . '|' . $holder . '|' . $meeting] = true;
 		}
 
 		return $index;
 	}//end buildTargetIndex()
+
+	/**
+	 * The index key of a stored proxy authorization.
+	 *
+	 * @param mixed $entity A stored proxy authorization.
+	 *
+	 * @return string|null The `grantor|holder|meeting` key, or null when one of the three is missing.
+	 */
+	private function targetKey(mixed $entity): ?string {
+		$row = $this->toArray(entity: $entity);
+		if ($row === null) {
+			return null;
+		}
+
+		$grantor = (string)($row['grantor'] ?? '');
+		$holder  = (string)($row['holder'] ?? '');
+		$meeting = (string)($row['meeting'] ?? '');
+		if ($grantor === '' || $holder === '' || $meeting === '') {
+			return null;
+		}
+
+		return $grantor . '|' . $holder . '|' . $meeting;
+	}//end targetKey()
 
 	/**
 	 * Whether an id currently resolves to a live object of the given schema.

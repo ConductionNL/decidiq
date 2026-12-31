@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\ApprovalRouteConcludedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the route-concluded announcement: only subject, source app and outcome are required; the rest default empty.
- *
- * @covers \OCA\Decidiq\Event\ApprovalRouteConcludedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\ApprovalRouteConcludedEvent::class)]
 class ApprovalRouteConcludedEventTest extends TestCase {
 	/**
 	 * A minimal announcement carries empty actor, references and collections.

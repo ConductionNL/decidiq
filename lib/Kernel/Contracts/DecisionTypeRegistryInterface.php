@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Kernel\Contracts;
 
+use InvalidArgumentException;
+
 /**
  * Contract of DecisionTypeRegistry.
  *
@@ -104,7 +106,7 @@ interface DecisionTypeRegistryInterface {
 	 *
 	 * @return array<int,string> The stored vocabulary
 	 *
-	 * @throws \InvalidArgumentException When an entry is not a slug, or nothing is left
+	 * @throws InvalidArgumentException When an entry is not a slug, or nothing is left
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */

@@ -40,6 +40,8 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,15 +49,14 @@ use ReflectionObject;
 
 /**
  * Golden test for DecidiqToolProvider.
- *
- * @covers \OCA\Decidiq\Mcp\DecidiqToolProvider
- * @uses   \OCA\Decidiq\Mcp\McpActionItemTools
- * @uses   \OCA\Decidiq\Mcp\McpMeetingTools
- * @uses   \OCA\Decidiq\Mcp\McpMeetingGate
- * @uses   \OCA\Decidiq\Mcp\McpMeetingScopeResolver
- * @uses   \OCA\Decidiq\Mcp\McpArgumentValidator
- * @uses   \OCA\Decidiq\Mcp\McpSourceFormatter
  */
+#[CoversClass(\OCA\Decidiq\Mcp\DecidiqToolProvider::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpActionItemTools::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpMeetingTools::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpMeetingGate::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpMeetingScopeResolver::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\Decidiq\Mcp\McpSourceFormatter::class)]
 class DecidiqToolProviderGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/mcp-tool-provider-golden.json';

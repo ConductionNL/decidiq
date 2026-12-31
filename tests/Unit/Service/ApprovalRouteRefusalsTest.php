@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteRefusals;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ApprovalRouteRefusals.
- *
- * @covers \OCA\Decidiq\Service\ApprovalRouteRefusals
  */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteRefusals::class)]
 class ApprovalRouteRefusalsTest extends TestCase {
 
 	/**

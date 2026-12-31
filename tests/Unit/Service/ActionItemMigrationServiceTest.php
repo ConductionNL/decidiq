@@ -23,6 +23,7 @@ use OCA\Decidiq\Kernel\Contracts\ActionItemWriterInterface;
 use OCA\Decidiq\Service\ActionItemMigrationService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +33,10 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 /**
  * Mapping, markers, archive-after-success and delegation folding.
  *
- * @covers \OCA\Decidiq\Service\ActionItemMigrationService
  *
  * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-011-idempotent-archive-not-delete
  */
+#[CoversClass(\OCA\Decidiq\Service\ActionItemMigrationService::class)]
 class ActionItemMigrationServiceTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objectService;

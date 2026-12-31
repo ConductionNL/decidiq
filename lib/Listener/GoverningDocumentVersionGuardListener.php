@@ -28,6 +28,7 @@ use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -37,6 +38,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class GoverningDocumentVersionGuardListener implements IEventListener {
 
@@ -61,7 +64,7 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		// The new object on an update, the object on a create, null on any other event.
 		$entity = (new SaveGuardEvent())->entityOf(event: $event);
@@ -142,6 +145,6 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 			return false;
 		}
 
-		return strtolower((string) reset($slugs)) !== GoverningDocumentConsolidationService::VERSION_SCHEMA;
+		return strtolower(reset($slugs)) !== GoverningDocumentConsolidationService::VERSION_SCHEMA;
 	}//end isAnotherSchema()
 }//end class

@@ -28,14 +28,14 @@ use OCA\Decidiq\Service\TranscriptionStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The chair or secretary guard runs on the message's own meeting before anything is read or applied.
- *
- * @covers \OCA\Decidiq\Controller\RoomSystemController
  */
+#[CoversClass(\OCA\Decidiq\Controller\RoomSystemController::class)]
 class RoomSystemControllerTest extends TestCase {
 
 	/**
@@ -69,7 +69,7 @@ class RoomSystemControllerTest extends TestCase {
 			}
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -78,7 +78,7 @@ class RoomSystemControllerTest extends TestCase {
 			request: $request,
 			messages: $messages,
 			guard: $guard,
-			feed: ($feed ?? $this->createMock(originalClassName: RoomSystemFeed::class)),
+			feed: ($feed ?? $this->createMock(type: RoomSystemFeed::class)),
 		);
 	}//end controller()
 
@@ -167,11 +167,11 @@ class RoomSystemControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChairGivingTheFloorTellsTheRoomSystem(): void {
-		$feed = $this->createMock(originalClassName: RoomSystemFeed::class);
+		$feed = $this->createMock(type: RoomSystemFeed::class);
 		$feed->expects($this->once())->method('floorGiven')->with('meet-1', 'p-sem')->willReturn(true);
 
 		$response = $this->controller(
-			messages: $this->createMock(originalClassName: RoomSystemMessageService::class),
+			messages: $this->createMock(type: RoomSystemMessageService::class),
 			denied: null,
 			feed: $feed,
 			params: ['participant' => 'p-sem'],
@@ -187,12 +187,12 @@ class RoomSystemControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyStaffGiveTheFloor(): void {
-		$feed = $this->createMock(originalClassName: RoomSystemFeed::class);
+		$feed = $this->createMock(type: RoomSystemFeed::class);
 		$feed->expects($this->never())->method('floorGiven');
 		$denied = new JSONResponse(['message' => 'Forbidden: chair or secretary role required.'], Http::STATUS_FORBIDDEN);
 
 		$response = $this->controller(
-			messages: $this->createMock(originalClassName: RoomSystemMessageService::class),
+			messages: $this->createMock(type: RoomSystemMessageService::class),
 			denied: $denied,
 			feed: $feed,
 			params: ['participant' => 'p-sem'],
@@ -207,11 +207,11 @@ class RoomSystemControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFloorNeedsAParticipant(): void {
-		$feed = $this->createMock(originalClassName: RoomSystemFeed::class);
+		$feed = $this->createMock(type: RoomSystemFeed::class);
 		$feed->expects($this->never())->method('floorGiven');
 
 		$response = $this->controller(
-			messages: $this->createMock(originalClassName: RoomSystemMessageService::class),
+			messages: $this->createMock(type: RoomSystemMessageService::class),
 			denied: null,
 			feed: $feed,
 			params: ['participant' => '  '],

@@ -42,6 +42,8 @@ use OCP\IUserSession;
  * Thin controller for the roll call entered by name.
  *
  * @spec openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-002-the-chair-or-secretary-records-each-members-choice
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class NamedVotesController extends Controller {
 	/**
@@ -83,32 +85,66 @@ class NamedVotesController extends Controller {
 			return $guard;
 		}
 
-		$params  = $this->request->getParams();
-		$entries = ($params['entries'] ?? []);
-		if (is_array($entries) === false) {
-			$entries = [];
-		}
-
-		$heldAt = ($params['heldAt'] ?? null);
-		if (is_string($heldAt) === false) {
-			$heldAt = null;
-		}
-
-		try {
-			return new JSONResponse(
-				data: $this->writer->record(
-					votingRoundId: $id,
-					entries: array_values($entries),
-					heldAt: $heldAt,
-					recordedBy: (string) $this->userSession->getUser()?->getUID()
-				)
-			);
-		} catch (RecordedVotesRefusedException $refusal) {
-			return new JSONResponse(
-				data: ['message' => $refusal->getMessage(), 'participantIds' => $refusal->participantIds],
-				statusCode: $refusal->status
-			);
-		}
+		return $this->recordFor(votingRoundId: $id, params: $this->request->getParams());
 
 	}//end record()
+
+	/**
+	 * Record the entries the request carries, or answer the refusal.
+	 *
+	 * @param string               $votingRoundId The voting round UUID
+	 * @param array<string, mixed> $params        The request parameters
+	 *
+	 * @return JSONResponse The recorded votes, or the refusal with its status
+	 */
+	private function recordFor(string $votingRoundId, array $params): JSONResponse {
+		try {
+			$recorded = $this->writer->record(
+				votingRoundId: $votingRoundId,
+				entries: $this->requestedEntries(params: $params),
+				heldAt: $this->requestedHeldAt(params: $params),
+				recordedBy: (string) $this->userSession->getUser()?->getUID()
+			);
+		} catch (RecordedVotesRefusedException $refusal) {
+			$data = ['message' => $refusal->getMessage(), 'participantIds' => $refusal->participantIds];
+			return new JSONResponse(data: $data, statusCode: $refusal->status);
+		}
+
+		return new JSONResponse(data: $recorded);
+
+	}//end recordFor()
+
+	/**
+	 * The requested entries as a list; anything else is no entries.
+	 *
+	 * @param array<string, mixed> $params The request parameters
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function requestedEntries(array $params): array {
+		$entries = ($params['entries'] ?? []);
+		if (is_array($entries) === false) {
+			return [];
+		}
+
+		return array_values($entries);
+
+	}//end requestedEntries()
+
+	/**
+	 * The requested held-at time, or null when none was sent as a string.
+	 *
+	 * @param array<string, mixed> $params The request parameters
+	 *
+	 * @return string|null
+	 */
+	private function requestedHeldAt(array $params): ?string {
+		$heldAt = ($params['heldAt'] ?? null);
+		if (is_string($heldAt) === false) {
+			return null;
+		}
+
+		return $heldAt;
+
+	}//end requestedHeldAt()
 }//end class

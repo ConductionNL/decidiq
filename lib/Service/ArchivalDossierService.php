@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\DossierRefusedException;
 use OCA\Decidiq\Exception\MissingObjectException;
@@ -47,11 +46,14 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Form, gather and close a meeting's archival dossier.
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ *
+ * @psalm-api Reached through ArchivalDossierServiceInterface, so psalm sees no caller of its public methods.
  */
 class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	/**
@@ -102,7 +104,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
-	#[\Override]
+	#[Override]
 	public function formForMeeting(string $meetingId): array {
 		$meeting = $this->read(schema: 'meeting', id: $meetingId);
 		if ($meeting === null) {
@@ -111,33 +113,62 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 
 		$this->requireAuthority(meetingId: $meetingId);
 
+		$existing = $this->existingDossier(meetingId: $meetingId);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		$dossier = $this->gathered(dossier: $this->newDossier(meeting: $meeting, meetingId: $meetingId), meeting: $meeting);
+		$saved   = $this->write(dossier: $dossier, uuid: null);
+		$this->linkMeeting(meetingId: $meetingId, dossierId: (string)$saved['id']);
+
+		return $saved;
+	}//end formForMeeting()
+
+	/**
+	 * The meeting's dossier when one was formed already, linking the meeting to it.
+	 *
+	 * @param string $meetingId The meeting UUID
+	 *
+	 * @return array<string, mixed>|null The dossier with its id, or null when none exists
+	 */
+	private function existingDossier(string $meetingId): ?array {
 		$existing = $this->objectService->findAll(
 			config: ['filters' => ['register' => 'decidiq', 'schema' => self::SCHEMA, 'meeting' => $meetingId], 'limit' => 1],
 			_rbac: false,
 			_multitenancy: false
 		);
-		if ($existing !== []) {
-			$dossierId = (string)$existing[0]->getUuid();
-			$this->linkMeeting(meetingId: $meetingId, dossierId: $dossierId);
-			return ['id' => $dossierId] + $existing[0]->jsonSerialize();
+		if ($existing === []) {
+			return null;
 		}
 
+		$dossierId = (string)$existing[0]->getUuid();
+		$this->linkMeeting(meetingId: $meetingId, dossierId: $dossierId);
+		return ['id' => $dossierId] + $existing[0]->jsonSerialize();
+	}//end existingDossier()
+
+	/**
+	 * The dossier a meeting starts with: title, meeting, forming lifecycle, classification and governance body.
+	 *
+	 * @param array<string, mixed> $meeting   The meeting
+	 * @param string               $meetingId The meeting UUID
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function newDossier(array $meeting, string $meetingId): array {
 		$dossier = [
 			'title' => (string)($meeting['title'] ?? $meetingId),
 			'meeting' => $meetingId,
 			'lifecycle' => self::FORMING,
 			'securityClassification' => (string)($meeting['securityClassification'] ?? 'openbaar'),
 		];
-		$body = ($meeting['governanceBody'] ?? null);
+		$body    = ($meeting['governanceBody'] ?? null);
 		if (is_string($body) === true && $body !== '') {
 			$dossier['governanceBody'] = $body;
 		}
 
-		$saved = $this->write(dossier: $this->gathered(dossier: $dossier, meeting: $meeting), uuid: null);
-		$this->linkMeeting(meetingId: $meetingId, dossierId: (string)$saved['id']);
-
-		return $saved;
-	}//end formForMeeting()
+		return $dossier;
+	}//end newDossier()
 
 	/**
 	 * Gather a forming dossier's records again.
@@ -152,7 +183,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
-	#[\Override]
+	#[Override]
 	public function assemble(string $dossierId): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
 
@@ -174,12 +205,28 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
-	#[\Override]
+	#[Override]
 	public function close(string $dossierId, ?string $overrideReason): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
 		$dossier = $this->gathered(dossier: $dossier, meeting: $meeting);
 
 		$reason = trim((string)$overrideReason);
+		$this->assertCloseable(dossier: $dossier, reason: $reason);
+
+		return $this->write(dossier: $this->closedDossier(dossier: $dossier, reason: $reason), uuid: $dossierId);
+	}//end close()
+
+	/**
+	 * Refuse to close a dossier that has gaps unless a reason was given.
+	 *
+	 * @param array<string, mixed> $dossier The gathered dossier
+	 * @param string               $reason  The trimmed override reason, '' when none
+	 *
+	 * @return void
+	 *
+	 * @throws DossierRefusedException When the dossier has gaps and no reason was given
+	 */
+	private function assertCloseable(array $dossier, string $reason): void {
 		if ($dossier['gaps'] !== [] && $reason === '') {
 			throw new DossierRefusedException(
 				message: $this->l10n->t('The dossier cannot be closed yet: %1$s. Give a reason to close it anyway.', [$this->gapList(gaps: $dossier['gaps'])]),
@@ -187,9 +234,19 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 				gaps: $dossier['gaps']
 			);
 		}
+	}//end assertCloseable()
 
+	/**
+	 * The dossier as closed: lifecycle, moment and closer, the override reason when it has gaps, the TMLO status when the register keeps it.
+	 *
+	 * @param array<string, mixed> $dossier The gathered dossier
+	 * @param string               $reason  The trimmed override reason
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function closedDossier(array $dossier, string $reason): array {
 		$dossier['lifecycle'] = 'closed';
-		$dossier['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$dossier['closedAt'] = date(DATE_ATOM);
 		$dossier['closedBy'] = (string)$this->userSession->getUser()?->getUID();
 		unset($dossier['closeOverrideReason']);
 		if ($dossier['gaps'] !== []) {
@@ -203,8 +260,8 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 			$dossier['@self'] = ['tmlo' => ['archiefstatus' => 'semi_statisch']];
 		}
 
-		return $this->write(dossier: $dossier, uuid: $dossierId);
-	}//end close()
+		return $dossier;
+	}//end closedDossier()
 
 	/**
 	 * A dossier the caller may change, with its meeting, while it is forming.
@@ -257,7 +314,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 */
 	private function gathered(array $dossier, array $meeting): array {
 		$gathered = $this->members->collect(meetingId: (string)$dossier['meeting'], meeting: $meeting);
-		$gathered['assembledAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$gathered['assembledAt'] = date(DATE_ATOM);
 
 		// The dossier must be at least as restrictive as its most restrictive
 		// record; when it is not, the warning names that record (REQ-RMA-008).

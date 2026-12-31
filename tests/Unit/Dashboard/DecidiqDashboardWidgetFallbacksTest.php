@@ -28,6 +28,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Dashboard\Model\WidgetButton;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,10 +36,10 @@ use RuntimeException;
  * The widget's link survives a missing route, and the next meeting is named
  * and dated from whatever the summary carries.
  *
- * @covers \OCA\Decidiq\Dashboard\DecidiqDashboardWidget
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Dashboard\DecidiqDashboardWidget::class)]
 class DecidiqDashboardWidgetFallbacksTest extends TestCase {
 
 	/**

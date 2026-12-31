@@ -36,19 +36,24 @@ use OCA\Decidiq\Service\VotingRoundCloser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Behaviour of the close-a-round path.
- *
- * @covers \OCA\Decidiq\Service\VotingRoundCloser
- * @uses   \OCA\Decidiq\Service\AmendmentOrderService
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingRoundCloser::class)]
+#[UsesClass(\OCA\Decidiq\Service\AmendmentOrderService::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
+#[UsesClass(RegisterOptions::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
 class VotingRoundCloserTest extends TestCase {
 
 	/**
@@ -242,6 +247,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * An open round gets closedAt stamped; an unknown round closes to an empty array.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-chair-performs-atomic-close-publish-anonymise-on-a-roll-call-vote
 	 */
 	public function testCloseStampsClosedAtAndReturnsEmptyForUnknownRound(): void {
 		$closer = $this->closer(['round-1' => ['id' => 'round-1']]);
@@ -257,6 +264,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * An adopted motion is decided and gets a dossier folder named after its title.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-adopted-motion-gets-a-dossier-folder
 	 */
 	public function testAdoptedMotionIsDecidedAndGetsADossierFolder(): void {
 		$closer = $this->closer(
@@ -282,6 +291,8 @@ class VotingRoundCloserTest extends TestCase {
 	 * A rejected motion is decided with outcome rejected and gets no folder.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/voting-result-publication/spec.md#scenario-rejected-motion-does-not-get-a-folder
 	 */
 	public function testRejectedMotionGetsNoDossierFolder(): void {
 		$closer = $this->closer(['round-1' => $this->round('motion', 'mot-1')]);
@@ -392,14 +403,63 @@ class VotingRoundCloserTest extends TestCase {
 	}//end testAdoptedAmendmentIsIncorporatedIntoItsParentMotion()
 
 	/**
+	 * Scenario "Amendment adoption updates parent motion": closing the amendment's
+	 * round as adopted decides the amendment with outcome adopted and has the
+	 * parent motion's text worked through MotionService::applyAmendment().
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/amendment-workflow/spec.md
+	 */
+	public function testAnAdoptedAmendmentIsDecidedAdoptedAndAppliedToItsParent(): void {
+		$closer = $this->closer(
+			[
+				'round-1' => $this->round('amendment', 'am-1'),
+				'am-1' => ['id' => 'am-1', 'decisionType' => 'amendment', 'amends' => 'mot-9'],
+			]
+		);
+
+		$this->motionService->expects(self::once())
+			->method('transitionLifecycle')
+			->with(objectId: 'am-1', objectType: self::anything(), newState: 'decided', actorId: 'system', outcome: 'adopted');
+		$this->motionService->expects(self::once())->method('applyAmendment')->with(motionId: 'mot-9', amendmentId: 'am-1');
+
+		$closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'adopted']);
+	}//end testAnAdoptedAmendmentIsDecidedAdoptedAndAppliedToItsParent()
+
+	/**
+	 * Scenario "Failed amendment vote rejects the amendment only": the amendment
+	 * is decided as rejected, its parent motion's text is never touched, and the
+	 * parent's lifecycle is not moved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/amendment-workflow/spec.md
+	 */
+	public function testARejectedAmendmentLeavesItsParentMotionAlone(): void {
+		$closer = $this->closer(
+			[
+				'round-1' => $this->round('amendment', 'am-1'),
+				'am-1' => ['id' => 'am-1', 'decisionType' => 'amendment', 'amends' => 'mot-9'],
+			]
+		);
+
+		$this->motionService->expects(self::once())
+			->method('transitionLifecycle')
+			->with(objectId: 'am-1', objectType: self::anything(), newState: 'decided', actorId: 'system', outcome: 'rejected');
+		$this->motionService->expects(self::never())->method('applyAmendment');
+
+		$closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'rejected']);
+	}//end testARejectedAmendmentLeavesItsParentMotionAlone()
+
+	/**
 	 * An amendment that is not a decision of type amendment, or has no parent, is not applied.
 	 *
 	 * @param array<string, mixed>|null $amendment The stored amendment, or null when missing
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unapplicableAmendmentProvider
 	 */
+	#[DataProvider('unapplicableAmendmentProvider')]
 	public function testUnapplicableAmendmentIsNotApplied(?array $amendment): void {
 		$objects = ['round-1' => $this->round('amendment', 'am-1')];
 		if ($amendment !== null) {
@@ -563,6 +623,10 @@ class VotingRoundCloserTest extends TestCase {
 	 * Anonymisation nulls the value and ranking of every vote that references the round.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-chair-performs-atomic-close-publish-anonymise-on-a-roll-call-vote
+	 * @spec openspec/specs/roll-call-publication/spec.md#scenario-audit-trail-records-the-anonymisation-event
+	 * @spec openspec/specs/secret-ballot/spec.md#scenario-secretary-tries-to-read-votes-on-a-secret-round
 	 */
 	public function testAnonymiseNullsMatchingVotes(): void {
 		$closer = $this->closer(objects: ['round-1' => ['id' => 'round-1', 'closedAt' => '2026-01-01T00:00:00+00:00']]);
@@ -606,4 +670,24 @@ class VotingRoundCloserTest extends TestCase {
 		$round = $closer->close(votingRoundId: 'round-1', anonymise: true, tally: []);
 		self::assertSame('round-1', $round['id']);
 	}//end testAnonymiseFailureIsLogged()
+
+	/**
+	 * Closing without anonymisation publishes the round and leaves every vote
+	 * as cast: no vote is read or written (roll-call-publication, "Anonymisation
+	 * is skipped when checkbox is unchecked").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roll-call-publication/spec.md
+	 */
+	public function testClosingWithoutAnonymiseLeavesTheVotesAsCast(): void {
+		$closer = $this->closer(objects: ['round-1' => ['id' => 'round-1']]);
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->oriService->expects(self::once())->method('publish');
+
+		$round = $closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'adopted']);
+
+		self::assertNotEmpty($round['closedAt']);
+		self::assertSame([], array_values(array_filter($this->saved, static fn (array $s): bool => $s['schema'] === 'vote')));
+	}//end testClosingWithoutAnonymiseLeavesTheVotesAsCast()
 }//end class

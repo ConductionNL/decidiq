@@ -10,7 +10,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
+ * @spec openspec/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -25,6 +25,8 @@ use OCA\Decidiq\Service\VotingResultCalculator;
 use OCA\Decidiq\Service\WrittenRoundCloser;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -34,13 +36,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Settling, the deadline close, and what a close writes.
- *
- * @covers \OCA\Decidiq\Service\WrittenRoundCloser
- * @uses   \OCA\Decidiq\Service\WrittenRoundStore
- * @uses   \OCA\Decidiq\Service\VotingResultCalculator
- * @uses   \OCA\Decidiq\Service\EffectiveVoteRules
- * @uses   \OCA\Decidiq\Service\VoteTally
  */
+#[CoversClass(\OCA\Decidiq\Service\WrittenRoundCloser::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingResultCalculator::class)]
+#[UsesClass(\OCA\Decidiq\Service\EffectiveVoteRules::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteTally::class)]
 class WrittenRoundCloserTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * dashboardRefreshMixin — shared load/refresh lifecycle for v2 dashboard
  * widgets (pipelinq pattern, REQ-006).
  *

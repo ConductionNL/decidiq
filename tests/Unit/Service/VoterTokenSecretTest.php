@@ -15,12 +15,11 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VoterTokenSecret;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\Decidiq\Service\VoterTokenSecret
- */
+#[CoversClass(\OCA\Decidiq\Service\VoterTokenSecret::class)]
 class VoterTokenSecretTest extends TestCase {
 
 	/**

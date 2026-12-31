@@ -6,7 +6,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for ActionItemExtractionService.
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
  */
 class ActionItemExtractionServiceTest extends TestCase {
 	private ActionItemExtractionService $service;
@@ -40,7 +40,7 @@ class ActionItemExtractionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -54,7 +54,7 @@ class ActionItemExtractionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
 	 */
 	public function testExtractFromContentDetectsActieMarker(): void {
 		$content = <<<'CONTENT'
@@ -79,7 +79,7 @@ CONTENT;
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
 	 */
 	public function testExtractFromContentDetectsWordtVerzoechtPhrase(): void {
 		$content = <<<'CONTENT'
@@ -103,11 +103,29 @@ CONTENT;
 	}
 
 	/**
+	 * Test that every Dutch action phrase marks a line as an action item.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+	 */
+	public function testExtractFromContentDetectsEveryActionPhrase(): void {
+		$content = "Jan is toegezegd de notulen te sturen.\nPiet dient te bellen met de gemeente.\nDe voorzitter moet het verslag tekenen.";
+
+		$candidates = $this->service->extractFromContent($content);
+
+		$this->assertCount(3, $candidates);
+		$this->assertStringContainsString('toegezegd', $candidates[0]['title']);
+		$this->assertStringContainsString('dient te', $candidates[1]['title']);
+		$this->assertStringContainsString('moet', $candidates[2]['title']);
+	}
+
+	/**
 	 * Test that extractFromContent returns empty for content with no markers.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
 	 */
 	public function testExtractFromContentReturnsEmptyForUnmatchedContent(): void {
 		$content = <<<'CONTENT'
@@ -128,7 +146,7 @@ CONTENT;
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.5
 	 */
 	public function testExtractFromContentMatchesKnownParticipantName(): void {
 		$content = 'Actie: Jan de Vries bereikt bestuursbesluit op 1 mei';

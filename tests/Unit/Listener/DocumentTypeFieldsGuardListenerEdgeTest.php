@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +37,10 @@ use RuntimeException;
  * checked for duplicates; a type that does not exist and a duplicate check
  * that cannot run are refused, the latter logged.
  *
- * @covers \OCA\Decidiq\Listener\DocumentTypeFieldsGuardListener
  *
  * @spec openspec/specs/document-metadata-fields/spec.md#requirement-req-dmf-004-a-required-field-is-enforced-on-save
  */
+#[CoversClass(\OCA\Decidiq\Listener\DocumentTypeFieldsGuardListener::class)]
 class DocumentTypeFieldsGuardListenerEdgeTest extends TestCase {
 
 	/**

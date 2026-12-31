@@ -41,7 +41,7 @@ class CommitmentsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-001-toezegging-schema-on-openregister
+	 * @spec openspec/specs/toezeggingen-register/spec.md#requirement-req-001-toezegging-schema-on-openregister
 	 */
 	public function testTheCommitmentCarriesItsFields(): void {
 		$schema     = MergedRegisterSchema::forSlug(slug: self::SLUG);
@@ -80,7 +80,7 @@ class CommitmentsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-002-lifecycle-is-declarative-with-four-states
+	 * @spec openspec/specs/toezeggingen-register/spec.md#requirement-req-002-lifecycle-is-declarative-with-four-states
 	 */
 	public function testTheLifecycleIsDeclaredInTheCanonicalDialect(): void {
 		$schema    = MergedRegisterSchema::forSlug(slug: self::SLUG);
@@ -110,7 +110,7 @@ class CommitmentsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-004-deadline-rappels-are-declarative-notifications
+	 * @spec openspec/specs/toezeggingen-register/spec.md#requirement-req-004-deadline-rappels-are-declarative-notifications
 	 */
 	public function testTheNotificationsAreDeclared(): void {
 		$rules = MergedRegisterSchema::forSlug(slug: self::SLUG)['x-openregister-notifications'];
@@ -151,7 +151,7 @@ class CommitmentsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-005-public-toezeggingenlijst-via-the-or-published-predicate
+	 * @spec openspec/specs/toezeggingen-register/spec.md#requirement-req-005-public-toezeggingenlijst-via-the-or-published-predicate
 	 */
 	public function testThePublicReadsOnlyPublishedCommitments(): void {
 		$read = MergedRegisterSchema::forSlug(slug: self::SLUG)['authorization']['read'];
@@ -194,7 +194,7 @@ class CommitmentsRegisterTest extends TestCase {
 		$seeds = self::seededCommitments();
 		$today = (new DateTimeImmutable('today'))->format('Y-m-d');
 
-		self::assertGreaterThanOrEqual(expected: 3, actual: count($seeds));
+		self::assertGreaterThanOrEqual(minimum: 3, actual: count($seeds));
 		foreach ($seeds as $seed) {
 			$payload = array_diff_key($seed, ['@self' => true, 'slug' => true]);
 			$refused = MergedRegisterSchema::violations(slug: self::SLUG, payload: $payload);

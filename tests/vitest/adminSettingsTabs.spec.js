@@ -1,4 +1,4 @@
-/**
+/*!
  * The admin page splits into the tabs of board DcAdminSystem (hydra
  * admin-settings-tabs): General, Meetings and voting, People and rights,
  * Publication, Documents and Accessibility. The version card comes first,

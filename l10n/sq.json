@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Një ngjarje qeverisje (vendim, mbledhje, votë ose rezolutë) ka ndodhur në Decidiq",
         "Aangenomen": "Miratuar",
+        "Abstain": "Abstenim",
         "Accept": "Prano",
         "Add action item": "Shto pikë veprimi",
         "Adopted": "Miratuar",
@@ -25,6 +26,7 @@
         "Decisions awaiting your vote": "Vendime që presin votën tuaj",
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegimi nuk përfshin të drejta votimi. Kërkohet autorizim formal (volmacht) për votim.",
         "Enter a valid email address.": "Shkruani një adresë email të vlefshme.",
+        "Failed to load the meeting.": "Ngarkimi i mbledhjes dështoi.",
         "For": "Për",
         "Guest": "Mysafir",
         "Location": "Vendndodhja",
@@ -236,6 +238,7 @@
         "Broadcast": "Transmetim",
         "Time": "Ora",
         "Incoming document": "Dokument hyrës",
+        "Only the chair or the secretary of this meeting can take the next step.": "Vetëm kryetari ose sekretari i kësaj mbledhjeje mund të bëjë hapin tjetër.",
         "Review": "Rishiko",
         "Council and participation": "Këshilli dhe pjesëmarrja",
         "My consultation reactions": "Reagimet e mia në konsultime",
@@ -283,6 +286,7 @@
         "Response date": "Data e përgjigjes",
         "Consent": "Pëlqimi",
         "unanimous": "njëzëri",
+        "positions": "pozicione",
         "Term end date": "Data e përfundimit të mandatit",
         "Period": "Periudha",
         "No terms end in this period.": "Asnjë mandat nuk përfundon në këtë periudhë.",
@@ -695,7 +699,11 @@
         "Transcript": "Transkriptim",
         "Oral question": "Pyetje me gojë",
         "Technical question": "Pyetje teknike",
-        "Video call: %s": "Thirrje video: %s"
+        "Video call: %s": "Thirrje video: %s",
+        "A proxy you held to vote for another member was revoked": "Prokura që kishit për të votuar për një anëtar tjetër u revokua",
+        "There is already an open voting round for this item.": "Për këtë pikë ka tashmë një raund votimi të hapur.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Mocioni \"%1$s\" u përcoll te %2$s",
+        "Motion {object} was forwarded to %1$s": "Mocioni {object} u përcoll te %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

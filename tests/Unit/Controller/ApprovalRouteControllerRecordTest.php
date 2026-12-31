@@ -29,16 +29,18 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Recording an approval action, and the refusals around it.
- *
- * @covers \OCA\Decidiq\Controller\ApprovalRouteController
- * @uses   \OCA\Decidiq\Service\SubjectClearanceService
  */
+#[CoversClass(\OCA\Decidiq\Controller\ApprovalRouteController::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubjectClearanceService::class)]
 class ApprovalRouteControllerRecordTest extends TestCase {
 
 	/**
@@ -311,10 +313,10 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @dataProvider incompleteInstantiateRequests
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteInstantiateRequests')]
 	public function testInstantiateIncompleteRequestIs400(array $params): void {
 		$this->session->method('getUser')->willReturn($this->user('alice'));
 		$this->params($params);

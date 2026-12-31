@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCP\IL10N;
-use OCP\WorkflowEngine\IManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -59,8 +59,12 @@ use UnexpectedValueException;
  * heartbeat; only an answered "no such decision" fails the step.
  *
  * @spec openspec/specs/flow-request-decision/spec.md
+ *
+ * @psalm-api Reached through ICallFlowNode, so psalm sees no caller of its public methods.
  */
 class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
+	use HeartbeatFlowNode;
+
 
 	/**
 	 * The catalogue id. Fixed: dossiq's repair step rewrites flows onto it.
@@ -123,25 +127,13 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	}//end __construct()
 
 	/**
-	 * This node's catalogue id.
-	 *
-	 * @return string The namespaced node id
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
-	 */
-	#[\Override]
-	public function getId(): string {
-		return self::NODE_ID;
-	}//end getId()
-
-	/**
 	 * The node's display name.
 	 *
 	 * @return string The translated name
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Request a decision');
 	}//end getDisplayName()
@@ -153,7 +145,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Ask Decidiq to decide about this item, and pause the flow until it has.');
 	}//end getDescription()
@@ -165,36 +157,10 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function getIcon(): string {
 		return 'gavel';
 	}//end getIcon()
-
-	/**
-	 * Where this node may be offered.
-	 *
-	 * @param int $scope The Nextcloud workflow scope
-	 *
-	 * @return bool True when available in this scope
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
-	 */
-	#[\Override]
-	public function isAvailableForScope(int $scope): bool {
-		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
-	}//end isAvailableForScope()
-
-	/**
-	 * Every config key this node reads.
-	 *
-	 * @return array<int, string> The accepted top-level config keys
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
-	 */
-	#[\Override]
-	public function configKeys(): array {
-		return self::CONFIG_KEYS;
-	}//end configKeys()
 
 	/**
 	 * Refuse a decision request with no question.
@@ -207,7 +173,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
-	#[\Override]
+	#[Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['question'] ?? '')) === '') {
 			throw new UnexpectedValueException(
@@ -230,7 +196,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
-	#[\Override]
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$items   = $call->items;
 		$config  = $call->config;
@@ -251,7 +217,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw $this->suspension(config: $config);
 		}
 
-		return $this->onReEntry(items: $items, config: $config, context: $context, resume: $resume, ref: $ref);
+		return $this->onReEntry(call: $call, resume: $resume, ref: $ref);
 	}//end execute()
 
 	/**
@@ -261,11 +227,9 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * WITHDRAWN, GONE and REFUSED fail, because no number of heartbeats changes
 	 * any of them.
 	 *
-	 * @param array $items The input items
-	 * @param array $config The step configuration
-	 * @param array $context Run-level metadata
+	 * @param FlowNodeCall        $call   The node call: input items, step configuration and run-level metadata
 	 * @param FlowNodeResumeState $resume This node's resume slot
-	 * @param string $ref The decision this node raised
+	 * @param string              $ref    The decision this node raised
 	 *
 	 * @return array The items, each carrying the outcome
 	 *
@@ -274,7 +238,36 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
-	private function onReEntry(array $items, array $config, array $context, FlowNodeResumeState $resume, string $ref): array {
+	private function onReEntry(FlowNodeCall $call, FlowNodeResumeState $resume, string $ref): array {
+		$config  = $call->config;
+		$context = $call->context;
+		$actor   = $this->actorOrWait(context: $context, config: $config, ref: $ref, resume: $resume);
+		$read = $this->readOrWait(ref: $ref, actor: $actor, config: $config, resume: $resume);
+		$this->failOnDeadEnd(state: $read['state'], ref: $ref, actor: $actor);
+
+		if ($read['state'] !== FlowDecisionServiceInterface::STATE_DECIDED) {
+			// Still open. Suspend again, and do NOT touch the slot.
+			throw $this->suspension(config: $config);
+		}
+
+		return $this->placeOutcome(
+			items: $call->items,
+			config: $config,
+			outcome: $this->outcomeFor(read: $read, ref: $ref, context: $context, resume: $resume)
+		);
+	}//end onReEntry()
+
+	/**
+	 * The acting identity of the run, or a suspension (logged) when it names none.
+	 *
+	 * @param array<string, mixed> $context The flow context
+	 * @param array<string, mixed> $config  The node's configuration
+	 * @param string               $ref     The decision id
+	 * @param FlowNodeResumeState  $resume  The node's resume state
+	 *
+	 * @return string The acting identity
+	 */
+	private function actorOrWait(array $context, array $config, string $ref, FlowNodeResumeState $resume): string {
 		$actor = $this->actorFor(context: $context, resume: $resume);
 		if ($actor === '') {
 			$this->logger->warning(
@@ -286,10 +279,22 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw $this->suspension(config: $config);
 		}
 
-		$read = $this->decisions->readState(decisionId: $ref, actorId: $actor);
-		$state = $read['state'];
+		return $actor;
+	}//end actorOrWait()
 
-		if ($state === FlowDecisionServiceInterface::STATE_UNREADABLE) {
+	/**
+	 * Read the decision back, or suspend for another heartbeat when it cannot be read.
+	 *
+	 * @param string               $ref    The decision id
+	 * @param string               $actor  The acting identity
+	 * @param array<string, mixed> $config The node's configuration
+	 * @param FlowNodeResumeState  $resume The node's resume state
+	 *
+	 * @return array<string, mixed> What the decision service read
+	 */
+	private function readOrWait(string $ref, string $actor, array $config, FlowNodeResumeState $resume): array {
+		$read = $this->decisions->readState(decisionId: $ref, actorId: $actor);
+		if ($read['state'] === FlowDecisionServiceInterface::STATE_UNREADABLE) {
 			$this->logger->warning(
 				'Decidiq request-decision: could not read decision ' . $ref . '; waiting another heartbeat',
 				['node' => $resume->nodeId(), 'actor' => $actor]
@@ -298,19 +303,8 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw $this->suspension(config: $config);
 		}
 
-		$this->failOnDeadEnd(state: $state, ref: $ref, actor: $actor);
-
-		if ($state !== FlowDecisionServiceInterface::STATE_DECIDED) {
-			// Still open. Suspend again, and do NOT touch the slot.
-			throw $this->suspension(config: $config);
-		}
-
-		return $this->placeOutcome(
-			items: $items,
-			config: $config,
-			outcome: $this->outcomeFor(read: $read, ref: $ref, context: $context, resume: $resume)
-		);
-	}//end onReEntry()
+		return $read;
+	}//end readOrWait()
 
 	/**
 	 * Fail the step on a state no heartbeat can change.
@@ -438,40 +432,8 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			$key = self::DEFAULT_SIGNAL_KEY;
 		}
 
-		$out = [];
-		foreach ($items as $item) {
-			if (is_array($item) === true) {
-				$json = (array)($item['json'] ?? []);
-				$json[$key] = $outcome;
-				$item['json'] = $json;
-			}
-
-			$out[] = $item;
-		}
-
-		return $out;
+		return self::withOutcome(items: $items, key: $key, outcome: $outcome);
 	}//end placeOutcome()
-
-	/**
-	 * The suspension this node parks on, naming what it waits for.
-	 *
-	 * @param array $config The step configuration
-	 *
-	 * @return FlowSuspension The suspension to throw
-	 *
-	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
-	 */
-	private function suspension(array $config): FlowSuspension {
-		$minutes = (int)($config['heartbeatMinutes'] ?? self::DEFAULT_HEARTBEAT_MINUTES);
-		if ($minutes < self::MIN_HEARTBEAT_MINUTES) {
-			$minutes = self::MIN_HEARTBEAT_MINUTES;
-		}
-
-		return new FlowSuspension(
-			resumeAt: (new DateTime())->modify('+' . $minutes . ' minutes'),
-			reason: sprintf('waiting for a decision: %s', trim((string)($config['question'] ?? '')))
-		);
-	}//end suspension()
 
 	/**
 	 * Raise the decision once, and remember which one it is.
@@ -494,60 +456,124 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw new RuntimeException(self::NODE_ID . ' had no object to decide on');
 		}
 
+		$request = $this->decisionRequest(config: $config, context: $context);
+		$request['subject'] = $subject;
+		$request['externalReference'] = $this->externalReference(context: $context, resume: $resume, subjectId: $subject['subjectId']);
+		$request['governanceBody']    = $this->governanceBodyFor(items: $items, config: $config);
+
+		$request['decisionRef'] = $this->raiseOrStop(request: $request);
+		$this->suspendOn(resume: $resume, raised: $request);
+	}//end raise()
+
+	/**
+	 * What the step asks: the decision type, the question and who asks it.
+	 *
+	 * @param array $config  The step configuration
+	 * @param array $context Run-level metadata
+	 *
+	 * @return array{decisionType: string, context: array{question: string, advisor: string}, actorId: string}
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private function decisionRequest(array $config, array $context): array {
 		$decisionType = trim((string)($config['decisionType'] ?? ''));
 		if ($decisionType === '') {
 			$decisionType = self::DEFAULT_DECISION_TYPE;
 		}
 
-		$raisedBy = trim((string)($context[FlowRunService::RUN_AS_CONTEXT_KEY] ?? ''));
-		$question = trim((string)($config['question'] ?? ''));
+		return [
+			'decisionType' => $decisionType,
+			'context'      => [
+				'question' => trim((string)($config['question'] ?? '')),
+				'advisor'  => trim((string)($config['advisor'] ?? '')),
+			],
+			'actorId'      => trim((string)($context[FlowRunService::RUN_AS_CONTEXT_KEY] ?? '')),
+		];
+	}//end decisionRequest()
 
+	/**
+	 * Raise the decision, or stop the run.
+	 *
+	 * Runs under the run's `runAs`: OpenRegister's RegistryStepDispatcher
+	 * executes every contributed node inside ObjectService::runAs(), so the
+	 * decision's owner is the run's acting identity, which is the identity the
+	 * read back names.
+	 *
+	 * @param array $request The decision request, as {@see raise()} builds it
+	 *
+	 * @return string The decision reference
+	 *
+	 * @throws RuntimeException When the decision cannot be raised
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-003-the-step-fails-closed
+	 */
+	private function raiseOrStop(array $request): string {
 		try {
-			// Runs under the run's `runAs`: OpenRegister's RegistryStepDispatcher
-			// executes every contributed node inside ObjectService::runAs(), so
-			// the decision's owner is the run's acting identity, which is the
-			// identity the read back names.
-			$ref = $this->decisions->raise(
-				decisionType: $decisionType,
-				externalReference: $this->externalReference(context: $context, resume: $resume, subjectId: $subject['subjectId']),
-				subject: $subject,
-				context: [
-					'question' => $question,
-					'advisor' => trim((string)($config['advisor'] ?? '')),
-				],
-				actorId: $raisedBy,
-				governanceBody: $this->governanceBodyFor(items: $items, config: $config)
+			return $this->decisions->raise(
+				decisionType: $request['decisionType'],
+				externalReference: $request['externalReference'],
+				subject: $request['subject'],
+				context: $request['context'],
+				actorId: $request['actorId'],
+				governanceBody: $request['governanceBody']
 			);
 		} catch (Throwable $e) {
-			// NOT swallowed: softening a failed raise would let the run proceed
-			// past a decision nobody made.
-			$this->logger->error(
-				'Decidiq request-decision: could not raise the decision; the run stops here',
-				['subject' => $subject['subjectId'], 'error' => $e->getMessage()]
-			);
+			throw $this->raiseFailed(subjectId: $request['subject']['subjectId'], error: $e);
+		}
+	}//end raiseOrStop()
 
-			throw new RuntimeException('decision_could_not_be_raised: ' . $e->getMessage(), 0, $e);
-		}//end try
+	/**
+	 * Log a failed raise and name it as the reason the run stops.
+	 *
+	 * NOT swallowed: softening a failed raise would let the run proceed past a
+	 * decision nobody made.
+	 *
+	 * @param string    $subjectId The object the decision was about
+	 * @param Throwable $error     Why the raise failed
+	 *
+	 * @return RuntimeException The exception that stops the run
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-003-the-step-fails-closed
+	 */
+	private function raiseFailed(string $subjectId, Throwable $error): RuntimeException {
+		$this->logger->error(
+			'Decidiq request-decision: could not raise the decision; the run stops here',
+			['subject' => $subjectId, 'error' => $error->getMessage()]
+		);
 
+		return new RuntimeException('decision_could_not_be_raised: ' . $error->getMessage(), 0, $error);
+	}//end raiseFailed()
+
+	/**
+	 * Remember which decision was raised, so the run resumes on it.
+	 *
+	 * @param FlowNodeResumeState $resume This node's resume slot
+	 * @param array               $raised The request, with its `decisionRef`
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private function suspendOn(FlowNodeResumeState $resume, array $raised): void {
 		$slot = [
-			'decisionRef' => $ref,
-			'askedAt' => (new DateTime())->format('c'),
-			'question' => $question,
+			'decisionRef' => $raised['decisionRef'],
+			'askedAt'     => (new DateTime())->format('c'),
+			'question'    => $raised['context']['question'],
 		];
 
 		// Recorded only when the run names one, so a run naming none falls
 		// back to its live `runAs` rather than to a stored empty string.
-		if ($raisedBy !== '') {
-			$slot['raisedBy'] = $raisedBy;
+		if ($raised['actorId'] !== '') {
+			$slot['raisedBy'] = $raised['actorId'];
 		}
 
 		$resume->merge(values: $slot);
 
 		$this->logger->info(
-			'Decidiq request-decision: raised decision ' . $ref . ' and suspended the run',
-			['subject' => $subject['subjectId'], 'node' => $resume->nodeId()]
+			'Decidiq request-decision: raised decision ' . $raised['decisionRef'] . ' and suspended the run',
+			['subject' => $raised['subject']['subjectId'], 'node' => $resume->nodeId()]
 		);
-	}//end raise()
+	}//end suspendOn()
 
 	/**
 	 * The governance body that decides: the step's, else the object's own.
@@ -642,24 +668,70 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 */
 	private function subjectOf(array $items): array {
-		$first = ($items[0] ?? null);
-		$json = [];
-		if (is_array($first) === true) {
-			$json = (array)($first['json'] ?? []);
-		}
-
-		$self = ($json['@self'] ?? []);
-		if (is_array($self) === false) {
-			$self = [];
-		}
+		$json = self::itemJson(items: $items);
+		$self = self::selfOf(json: $json);
 
 		return [
 			'subjectRegister' => $this->nameOf(value: ($self['register'] ?? '')),
 			'subjectSchema' => $this->nameOf(value: ($self['schema'] ?? '')),
-			'subjectId' => $this->firstString(candidates: [($self['id'] ?? null), ($json['id'] ?? null), ($json['uuid'] ?? null)]),
-			'subjectLabel' => $this->firstString(candidates: [($json['title'] ?? null), ($json['name'] ?? null), ($self['name'] ?? null)]),
+			'subjectId' => $this->firstString(
+				candidates: [...self::valuesOf(from: $self, keys: ['id']), ...self::valuesOf(from: $json, keys: ['id', 'uuid'])]
+			),
+			'subjectLabel' => $this->firstString(
+				candidates: [...self::valuesOf(from: $json, keys: ['title', 'name']), ...self::valuesOf(from: $self, keys: ['name'])]
+			),
 		];
 	}//end subjectOf()
+
+	/**
+	 * The object the first input item carries; empty when there is none.
+	 *
+	 * @param array $items The input items
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function itemJson(array $items): array {
+		$first = ($items[0] ?? null);
+		if (is_array($first) === false) {
+			return [];
+		}
+
+		return (array)($first['json'] ?? []);
+	}//end itemJson()
+
+	/**
+	 * The object's `@self` metadata; empty when it has none.
+	 *
+	 * @param array<string, mixed> $json The object
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function selfOf(array $json): array {
+		$self = ($json['@self'] ?? []);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		return $self;
+	}//end selfOf()
+
+	/**
+	 * The values of the keys, in order, null where a key is unset.
+	 *
+	 * @param array<string, mixed> $from The array to read
+	 * @param list<string>         $keys The keys
+	 *
+	 * @return list<mixed>
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
+	 */
+	private static function valuesOf(array $from, array $keys): array {
+		return array_map(static fn (string $key): mixed => ($from[$key] ?? null), $keys);
+	}//end valuesOf()
 
 	/**
 	 * A register or schema reference as a string, expanded or not.
@@ -692,4 +764,19 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 
 		return '';
 	}//end firstString()
+
+	/**
+	 * What the paused run waits for, for the suspension's reason.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return string The reason.
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
+	 */
+	#[Override]
+	protected function waitingFor(array $config): string {
+		return sprintf('waiting for a decision: %s', trim((string)($config['question'] ?? '')));
+
+	}//end waitingFor()
 }//end class

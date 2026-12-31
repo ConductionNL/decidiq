@@ -47,14 +47,18 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Signs through filinq's signing rail.
  *
  * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
  * @spec openspec/changes/archive/2026-06-14-decision-methods/tasks.md#4-eidas-signature-method-wiring-code
+ *
+ * @psalm-api Reached through IEIDASSignatureService, so psalm sees no caller of its public methods.
  */
 class EIDASSignatureService implements IEIDASSignatureService {
 
@@ -125,7 +129,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{success: bool, requestId: ?string, signingUrl: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function initializeSigningRequest(string $minutesId, array $signatories, string $subjectType = 'minutes'): array {
 		if ($minutesId === '' || $signatories === []) {
 			return $this->refused(message: 'minutesId and at least one signatory are required.');
@@ -179,7 +183,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 				signatories: $signatories
 			);
 			$this->dispatcher->dispatchTyped($event);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: the signing request could not be handed to filinq',
 				['minutesId' => $minutesId, 'exception' => $e->getMessage()]
@@ -302,7 +306,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 
 				$this->saveStage(stage: array_merge($current, ['signingReference' => $requestId, 'signingOutcome' => null]), stageId: $stageId);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not name the signing request on the signature stage',
 				['minutesId' => $minutesId, 'requestId' => $requestId, 'exception' => $e->getMessage()]
@@ -322,7 +326,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{status: string, document: ?string, fileName: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function fetchSigningResult(string $requestId): array {
 		if ($requestId === '') {
 			return ['status' => 'pending', 'document' => null, 'fileName' => null, 'message' => 'requestId is required.'];
@@ -349,7 +353,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{valid: bool, certificateThumbprint: ?string, timestamp: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function verifySignature(string $requestId, string $signature): array {
 		$message = self::FILINQ_CHECKS;
 		if ($requestId === '' || $signature === '') {
@@ -378,7 +382,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{success: bool, pdfArchiveReference: ?string, hashSha256: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function finalizeMinutes(string $minutesId, array $signatureList): array {
 		$message = 'Minutes are finalised when filinq reports the signing concluded.';
 		if ($minutesId === '' || $signatureList === []) {
@@ -405,7 +409,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @return array{valid: bool, issuer: ?string, trustListLevel: ?string, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function validateCertificateChain(string $certThumbprint): array {
 		$message = self::FILINQ_CHECKS;
 		if ($certThumbprint === '') {
@@ -444,7 +448,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 			foreach ($this->signatureStages(filters: $this->stageFilters(minutesId: $minutesId, signingReference: $signingReference)) as $stage) {
 				$this->decideStage(stage: $stage, signing: ['minutesId' => $minutesId, 'signingReference' => $signingReference, 'decidedAt' => $decidedAt]);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: failed to resolve the method=signature DecisionStage',
 				['minutesId' => $minutesId, 'exception' => $e->getMessage()]
@@ -502,7 +506,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 				);
 				$recorded++;
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not record the signing outcome on the signature stage',
 				['signingReference' => $signingReference, 'outcome' => $outcome, 'exception' => $e->getMessage()]
@@ -566,6 +570,18 @@ class EIDASSignatureService implements IEIDASSignatureService {
 			return;
 		}
 
+		$this->saveStage(stage: array_merge($current, $this->decisionPatch(signing: $signing)), stageId: $stageId);
+		$this->auditStageDecision(signing: $signing, stageId: $stageId);
+	}//end decideStage()
+
+	/**
+	 * The fields recording the decision on the stage; a signing reference adds the signed outcome.
+	 *
+	 * @param array<string, mixed> $signing The signing: `decidedAt`, `signingReference` and `minutesId`
+	 *
+	 * @return array<string, string>
+	 */
+	private function decisionPatch(array $signing): array {
 		$patch = [
 			'outcome' => 'adopted',
 			'decidedAt' => $signing['decidedAt'],
@@ -576,8 +592,18 @@ class EIDASSignatureService implements IEIDASSignatureService {
 			$patch['signingOutcome']   = 'signed';
 		}
 
-		$this->saveStage(stage: array_merge($current, $patch), stageId: $stageId);
+		return $patch;
+	}//end decisionPatch()
 
+	/**
+	 * Append the signature audit entry for the decided stage.
+	 *
+	 * @param array<string, mixed> $signing The signing: `decidedAt`, `signingReference` and `minutesId`
+	 * @param string               $stageId The stage UUID
+	 *
+	 * @return void
+	 */
+	private function auditStageDecision(array $signing, string $stageId): void {
 		$this->auditLogService->append(
 			actor: 'system',
 			action: 'signature',
@@ -588,7 +614,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 				'decidedAt' => $signing['decidedAt'],
 			]
 		);
-	}//end decideStage()
+	}//end auditStageDecision()
 
 	/**
 	 * Save a DecisionStage.

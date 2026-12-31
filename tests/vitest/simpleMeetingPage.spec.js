@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,7 +15,7 @@
  * `evaluateVisibleWhenLocal`) answer the questions about stages and
  * visibility, so this file does not hold a second opinion on how they work.
  *
- * @spec openspec/changes/simple-meeting-page/specs/meeting-detail-view/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-meeting-page/specs/meeting-detail-view/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -294,6 +294,7 @@ describe('the meeting page in the simple structure', () => {
 			'open',
 			'resume',
 			'close',
+			'cancel',
 		])
 		for (const move of moves) {
 			expect(move.type).toBe('api-call')
@@ -341,10 +342,10 @@ describe('the meeting page in the simple structure', () => {
 		// one would be a step this page offers and a domain can refuse.
 		const workflow = read('lib', 'Service', 'WorkflowService.php')
 		const allowed = workflow.slice(
-			workflow.indexOf('public function isTransitionAllowed('),
-			workflow.indexOf('}//end isTransitionAllowed()'),
+			workflow.indexOf('private static function allowFlagFor('),
+			workflow.indexOf('}//end allowFlagFor()'),
 		)
-		const targets = [...allowed.matchAll(/\$toState === '(\w+)'/g)].map(
+		const targets = [...allowed.matchAll(/'(\w+)' => 'allow\w+'/g)].map(
 			(match) => match[1],
 		)
 		expect(targets).toEqual(['paused', 'adjourned'])

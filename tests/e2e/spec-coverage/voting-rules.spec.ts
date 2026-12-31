@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  * @e2e openspec/specs/voting-system/spec.md#configure-voting-rules-when-opening-a-round
  * @e2e openspec/specs/voting-system/spec.md#display-active-rules-and-computed-base
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

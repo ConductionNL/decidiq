@@ -28,6 +28,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -35,9 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Who may manage transcripts and play recordings.
- *
- * @covers \OCA\Decidiq\Service\TranscriptionStaffGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\TranscriptionStaffGuard::class)]
 class TranscriptionStaffGuardTest extends TestCase {
 
 	/**

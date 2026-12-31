@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -42,16 +44,15 @@ use RuntimeException;
 /**
  * OpenRegister is an in-memory store behind its contract; integriq's call service
  * is the boundary, so every call it receives is asserted.
- *
- * @covers \OCA\Decidiq\Service\RoomSystemFeed
- * @covers \OCA\Decidiq\Service\RoomSystemClient
- * @covers \OCA\Decidiq\Listener\RoomSystemFeedListener
- * @uses   \OCA\Decidiq\Service\IntegriqConnection
- * @uses   \OCA\Decidiq\Support\FleetAppId
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
- * @uses \OCA\Decidiq\Service\ObjectRows
  */
+#[CoversClass(\OCA\Decidiq\Service\RoomSystemFeed::class)]
+#[CoversClass(\OCA\Decidiq\Service\RoomSystemClient::class)]
+#[CoversClass(\OCA\Decidiq\Listener\RoomSystemFeedListener::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRows::class)]
 final class RoomSystemFeedTest extends TestCase {
 
 	/**

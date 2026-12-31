@@ -71,6 +71,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -80,6 +81,8 @@ use Throwable;
  * @spec exclude No canonical spec covers the `decidesk` -> `decidiq`
  *  administrators-group migration. Pointing this at an existing spec would
  *  report conformance to a requirement that says nothing about it.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateAdminGroup implements IRepairStep {
 
@@ -125,7 +128,7 @@ class MigrateAdminGroup implements IRepairStep {
 	 *       mirrors group memberships between the old-id and new-id
 	 *       administrators groups and adds no behaviour of its own.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy the Decidiq administrators group from the decidesk group id';
 	}//end getName()
@@ -144,7 +147,7 @@ class MigrateAdminGroup implements IRepairStep {
 	 *       authorization the groups feed is specified in
 	 *       lib/Settings/decidesk_register.json's register-level baseline.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			$oldGroup = $this->oldAdministratorsGroup();

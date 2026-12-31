@@ -26,13 +26,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A guest invitation refused, carrying the HTTP status to answer with.
  *
  * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
  */
-class GuestInvitationRefusedException extends \RuntimeException {
+class GuestInvitationRefusedException extends RuntimeException {
 
 	/**
 	 * Constructor.

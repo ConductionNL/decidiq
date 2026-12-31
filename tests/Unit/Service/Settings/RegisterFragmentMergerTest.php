@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-crud-operations/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service\Settings;
 
 use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the register fragment merger.
- *
- * @covers \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 class RegisterFragmentMergerTest extends TestCase {
 
 	/**

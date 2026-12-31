@@ -16,11 +16,11 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Decidiq\Service\LegalRemedyResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\LegalRemedyResolver
- */
+#[CoversClass(\OCA\Decidiq\Service\LegalRemedyResolver::class)]
 class LegalRemedyResolverCoverageTest extends TestCase {
 
 	/**
@@ -33,16 +33,17 @@ class LegalRemedyResolverCoverageTest extends TestCase {
 			'not an object' => ['bezwaar', 'Each declared remedy is an object with at least a kind.'],
 			'unknown kind'  => [['kind' => 'klacht'], 'Unknown remedy "klacht"; expected one of bezwaar, beroep, administratief-beroep, geen.'],
 			'no kind'       => [[], 'Unknown remedy ""; expected one of bezwaar, beroep, administratief-beroep, geen.'],
+			'zero term'     => [['kind' => 'beroep', 'termDays' => 0, 'body' => 'het college'], 'The beroep remedy needs the term in days; a remedy with no term cannot be acted on in time.'],
 			'no body'       => [['kind' => 'beroep', 'termDays' => 42, 'body' => '  '], 'The beroep remedy needs the body it is lodged with.'],
 		];
 	}//end unusable()
 
 	/**
-	 * @dataProvider unusable
 	 *
 	 * @param mixed  $remedy  The declared remedy.
 	 * @param string $message The refusal.
 	 */
+	#[DataProvider('unusable')]
 	public function testAnUnusableRemedyIsRefused(mixed $remedy, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -65,11 +66,11 @@ class LegalRemedyResolverCoverageTest extends TestCase {
 	}//end terms()
 
 	/**
-	 * @dataProvider terms
 	 *
 	 * @param int    $days   The term in days.
 	 * @param string $clause The composed clause.
 	 */
+	#[DataProvider('terms')]
 	public function testTheTermIsWrittenOut(int $days, string $clause): void {
 		$resolved = (new LegalRemedyResolver())->resolve(['legalRemedies' => [['kind' => 'bezwaar', 'termDays' => $days, 'body' => ' het college ']]]);
 

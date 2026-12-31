@@ -27,13 +27,12 @@ use OCA\Decidiq\Service\OndermandaatGuardService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Decidiq\Service\OndermandaatGuardService
- */
+#[CoversClass(\OCA\Decidiq\Service\OndermandaatGuardService::class)]
 class OndermandaatGuardServiceTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  *
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#the-server-tells-the-spa-whether-the-account-is-an-administrator
  */
+
 import type { APIResponse, Browser, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

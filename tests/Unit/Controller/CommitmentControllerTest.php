@@ -28,6 +28,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * Tests for CommitmentController.
- *
- * @covers \OCA\Decidiq\Controller\CommitmentController
  */
+#[CoversClass(\OCA\Decidiq\Controller\CommitmentController::class)]
 class CommitmentControllerTest extends TestCase {
 
 	/**

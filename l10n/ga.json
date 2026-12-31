@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Tharla imeacht rialachais (cinneadh, cruinniú, vóta nó rún) in Decidiq",
         "Aangenomen": "Glactha",
+        "Abstain": "Staonadh",
         "Accept": "Glacadh",
         "Add action item": "Cuir mír gníomhaíochta leis",
         "Adopted": "Glactha",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Ní áirítear cearta vótála sa tarmligean. Teastaíonn ionadaí foirmiúil (volmacht) chun vótáil.",
         "Email": "Ríomhphost",
         "Enter a valid email address.": "Iontráil seoladh ríomhphoist bailí.",
+        "Failed to load the meeting.": "Theip ar chruinniú a luchtú.",
         "For": "Ar son",
         "Guest": "Aoi",
         "Location": "Suíomh",
@@ -239,6 +241,7 @@
         "Broadcast": "Craoladh",
         "Time": "Am",
         "Incoming document": "Doiciméad isteach",
+        "Only the chair or the secretary of this meeting can take the next step.": "Ní féidir ach le cathaoirleach nó le rúnaí an chruinnithe seo an chéad chéim eile a ghlacadh.",
         "Review": "Athbhreithnigh",
         "Council and participation": "Comhairle agus rannpháirtíocht",
         "My consultation reactions": "M'imoibrithe ar chomhairliúcháin",
@@ -287,6 +290,7 @@
         "Response date": "Dáta freagartha",
         "Consent": "Toiliú",
         "unanimous": "d'aon ghuth",
+        "positions": "poist",
         "Term end date": "Dáta deiridh an téarma",
         "Period": "Tréimhse",
         "No terms end in this period.": "Ní chríochnaíonn aon téarma sa tréimhse seo.",
@@ -699,7 +703,11 @@
         "Transcript": "Tras-scríbhinn",
         "Oral question": "Ceist ó bhéal",
         "Technical question": "Ceist theicniúil",
-        "Video call: %s": "Glao físe: %s"
+        "Video call: %s": "Glao físe: %s",
+        "A proxy you held to vote for another member was revoked": "Cúlghaireadh seachvótáil a bhí agat chun vótáil thar ceann comhalta eile",
+        "There is already an open voting round for this item.": "Tá babhta vótála oscailte don mhír seo cheana féin.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Cuireadh an rún \"%1$s\" ar aghaidh chuig %2$s",
+        "Motion {object} was forwarded to %1$s": "Cuireadh an rún {object} ar aghaidh chuig %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

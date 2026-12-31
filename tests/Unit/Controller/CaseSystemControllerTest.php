@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -41,12 +42,11 @@ use Psr\Container\ContainerInterface;
  * secretary guard runs before anything else.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
- *
- * @uses \OCA\Decidiq\Service\CaseSystemClient
- * @uses \OCA\Decidiq\Service\SigningAnswer
- * @uses \OCA\Decidiq\Service\IntegriqConnection
- * @uses \OCA\Decidiq\Exception\CaseSystemException
  */
+#[UsesClass(\OCA\Decidiq\Service\CaseSystemClient::class)]
+#[UsesClass(\OCA\Decidiq\Service\SigningAnswer::class)]
+#[UsesClass(\OCA\Decidiq\Service\IntegriqConnection::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class CaseSystemControllerTest extends TestCase {
 
 	/**

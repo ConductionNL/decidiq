@@ -31,15 +31,16 @@ use OCA\Decidiq\Support\OpenRegisterFiles;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Meeting file assembly: missing meeting, agenda versions, generated minutes,
  * an unreadable proof package and restrictions on items and decisions.
- *
- * @covers \OCA\Decidiq\Service\MeetingFileService
- * @uses \OCA\Decidiq\Exception\CaseSystemException
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingFileService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class MeetingFileServiceCoverageTest extends TestCase {
 
 	/**

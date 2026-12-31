@@ -26,6 +26,8 @@ use OCA\Decidiq\Listener\SubmissionDeadlineListener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -35,12 +37,12 @@ use Psr\Log\NullLogger;
  * a string, an object reference or a relation, and for an amendment through
  * its parent motion. Whatever cannot be resolved lets the save through.
  *
- * @covers \OCA\Decidiq\Listener\SubmissionDeadlineListener
- * @uses   \OCA\Decidiq\Listener\SubmissionWindow
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  *
  * @spec openspec/specs/motion-amendment/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Listener\SubmissionDeadlineListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SubmissionWindow::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class SubmissionDeadlineListenerResolutionTest extends TestCase {
 
 	/**

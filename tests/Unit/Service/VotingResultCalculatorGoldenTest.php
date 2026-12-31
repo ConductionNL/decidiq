@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VotingResultCalculator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,9 +74,8 @@ final class VotingResultCalculatorGoldenTest extends TestCase {
 	 * @param int                  $base    The expected base.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTheResult(int $for, int $against, int $abstain, array $round, string $result, int $base): void {
 		$this->assertSame(
 			[

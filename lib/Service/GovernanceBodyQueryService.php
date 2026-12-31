@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\GovernanceBodyQueryServiceInterface;
+use Override;
+use RuntimeException;
 
 /**
  * Keyed read of one governance body and its roster.
@@ -36,6 +38,8 @@ use OCA\Decidiq\Kernel\Contracts\GovernanceBodyQueryServiceInterface;
  * answers exactly like one that does not exist.
  *
  * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
+ *
+ * @psalm-api Reached through GovernanceBodyQueryServiceInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface {
 
@@ -92,12 +96,36 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 	 *         `members`: list of {uid, name, role, external, label?, startDate?, endDate?}),
 	 *         or null when there is none for this consumer.
 	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
+	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
 	 */
-	#[\Override]
+	#[Override]
 	public function lookup(string $sourceApp, string $externalReference, string $governanceBodyId): ?array {
+		$row = $this->ownBodyRow(sourceApp: $sourceApp, externalReference: $externalReference, governanceBodyId: $governanceBodyId);
+		if ($row === null) {
+			return null;
+		}
+
+		$bodyId = $this->idOf(row: $row);
+		if ($bodyId === '') {
+			return null;
+		}
+
+		return $this->bodyWithMembers(row: $row, bodyId: $bodyId);
+
+	}//end lookup()
+
+	/**
+	 * The body row the source app itself registered, or null.
+	 *
+	 * @param string $sourceApp         The consumer app id
+	 * @param string $externalReference The consumer's reference
+	 * @param string $governanceBodyId  The body id
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function ownBodyRow(string $sourceApp, string $externalReference, string $governanceBodyId): ?array {
 		if ($sourceApp === '') {
 			return null;
 		}
@@ -107,11 +135,18 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 			return null;
 		}
 
-		$bodyId = $this->idOf(row: $row);
-		if ($bodyId === '') {
-			return null;
-		}
+		return $row;
+	}//end ownBodyRow()
 
+	/**
+	 * The exposed body fields of a row plus its roster.
+	 *
+	 * @param array<string,mixed> $row    The body row
+	 * @param string              $bodyId The body id
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function bodyWithMembers(array $row, string $bodyId): array {
 		$body = ['id' => $bodyId];
 		foreach (self::BODY_FIELDS as $field) {
 			if (array_key_exists($field, $row) === true) {
@@ -122,8 +157,7 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 		$body['members'] = $this->rosterOf(bodyId: $bodyId);
 
 		return $body;
-
-	}//end lookup()
+	}//end bodyWithMembers()
 
 	/**
 	 * Find the body row by id or by the consumer's key.
@@ -143,6 +177,18 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 			return null;
 		}
 
+		return $this->findByReference(sourceApp: $sourceApp, externalReference: $externalReference);
+	}//end findBody()
+
+	/**
+	 * The body that source app and external reference name, or null.
+	 *
+	 * @param string $sourceApp         The source app.
+	 * @param string $externalReference The reference in that app.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function findByReference(string $sourceApp, string $externalReference): ?array {
 		$rows = $this->store->findAll(
 			schema: self::SCHEMA_BODY,
 			filters: ['sourceApp' => $sourceApp, 'externalReference' => $externalReference],
@@ -157,8 +203,7 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 		}
 
 		return null;
-
-	}//end findBody()
+	}//end findByReference()
 
 	/**
 	 * The roster of one body: one entry per membership, with the person's uid.

@@ -21,14 +21,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Service\AppointmentPositionHolds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -36,7 +33,7 @@ use Throwable;
  *
  * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
-class MigratePostsToPositions implements IRepairStep {
+class MigratePostsToPositions extends SystemRepairStep {
 	use ReadsLegacyRows;
 
 	/**
@@ -61,64 +58,17 @@ class MigratePostsToPositions implements IRepairStep {
 	private const LIMIT = 10000;
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SettingsServiceInterface $settingsService Reports whether OpenRegister is usable.
-	 * @param ContainerInterface       $container       Resolves OpenRegister's ObjectService.
-	 * @param LoggerInterface          $logger          Records what was migrated.
-	 *
-	 * @return void
-	 */
-	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * The logger the shared legacy-row reads report through.
-	 *
-	 * @return LoggerInterface The logger.
-	 *
-	 * @spec exclude Trait accessor; exposes an already-injected dependency.
-	 */
-	#[\Override]
-	protected function migrationLogger(): LoggerInterface {
-		return $this->logger;
-
-	}//end migrationLogger()
-
-	/**
 	 * Repair-step label.
 	 *
 	 * @return string The label.
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq posts onto positions and position holds';
 
 	}//end getName()
-
-	/**
-	 * Run the copy.
-	 *
-	 * 🔴 FAIL SOFT. A repair step that throws fails the whole `occ upgrade`.
-	 *
-	 * @param IOutput $output Progress reporting.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
-	 */
-	#[\Override]
-	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
-
-	}//end run()
 
 	/**
 	 * Copy positions, then holds, then repoint appointments, inside the caller's system scope.
@@ -130,7 +80,8 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
-	private function migrateAll(object $objectService, IOutput $output): void {
+	#[Override]
+	protected function migrateAll(object $objectService, IOutput $output): void {
 		$posts     = $this->postsById(objectService: $objectService);
 		$positions = $this->copyPositions(objectService: $objectService, output: $output, posts: $posts);
 		$holds     = $this->copyHolds(objectService: $objectService, output: $output, posts: $posts, positions: $positions);
@@ -195,8 +146,7 @@ class MigratePostsToPositions implements IRepairStep {
 			$saved = $this->save(
 				objectService: $objectService,
 				output: $output,
-				schema: 'position-type',
-				payload: self::positionPayload(post: $post, body: $body, origin: $postId)
+				write: ['schema' => 'position-type', 'payload' => self::positionPayload(post: $post, body: $body, origin: $postId)]
 			);
 			if ($saved !== '') {
 				$positions[$postId] = $saved;
@@ -273,30 +223,17 @@ class MigratePostsToPositions implements IRepairStep {
 		$written  = 0;
 
 		foreach ($this->readRows(objectService: $objectService, schema: 'membership', limit: self::LIMIT) as $membership) {
-			$postId = $this->postIdentifier(
+			$planned = $this->plannedHold(
 				objectService: $objectService,
-				posts: $posts,
-				reference: (string)($membership['post'] ?? '')
-			);
-			$membershipId = $this->identifierOf(object: $membership);
-			$position     = ($positions[$postId] ?? '');
-			if ($membershipId === '' || $position === '' || isset($existing[$membershipId . '|' . $position]) === true) {
-				continue;
-			}
-
-			$hold = self::holdPayload(
 				membership: $membership,
-				membershipId: $membershipId,
-				post: ($posts[$postId] ?? []),
-				position: $position,
-				body: $this->resolveBody(objectService: $objectService, reference: (string)($membership['governanceBody'] ?? ''))
+				lookups: ['posts' => $posts, 'positions' => $positions, 'existing' => $existing]
 			);
-			if ($hold === null) {
+			if ($planned === null) {
 				continue;
 			}
 
-			if ($this->save(objectService: $objectService, output: $output, schema: 'position-hold', payload: $hold) !== '') {
-				$existing[$membershipId . '|' . $position] = true;
+			if ($this->save(objectService: $objectService, output: $output, write: ['schema' => 'position-hold', 'payload' => $planned['payload']]) !== '') {
+				$existing[$planned['key']] = true;
 				$written++;
 			}
 		}//end foreach
@@ -304,6 +241,41 @@ class MigratePostsToPositions implements IRepairStep {
 		return $written;
 
 	}//end copyHolds()
+
+	/**
+	 * The position hold a membership still needs, with the key that marks it as written.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $membership    The membership row.
+	 * @param array<string, mixed> $lookups       The `posts` by id, the `positions` by post id and the `existing` hold keys.
+	 *
+	 * @return array{key: string, payload: array<string, mixed>}|null Null when the membership needs no hold.
+	 */
+	private function plannedHold(object $objectService, array $membership, array $lookups): ?array {
+		$postId = $this->postIdentifier(
+			objectService: $objectService,
+			posts: $lookups['posts'],
+			reference: (string)($membership['post'] ?? '')
+		);
+		$membershipId = $this->identifierOf(object: $membership);
+		$position     = ($lookups['positions'][$postId] ?? '');
+		if ($membershipId === '' || $position === '' || isset($lookups['existing'][$membershipId . '|' . $position]) === true) {
+			return null;
+		}
+
+		$hold = self::holdPayload(
+			membership: $membership,
+			membershipId: $membershipId,
+			post: ($lookups['posts'][$postId] ?? []),
+			position: $position,
+			body: $this->resolveBody(objectService: $objectService, reference: (string)($membership['governanceBody'] ?? ''))
+		);
+		if ($hold === null) {
+			return null;
+		}
+
+		return ['key' => $membershipId . '|' . $position, 'payload' => $hold];
+	}//end plannedHold()
 
 	/**
 	 * The identifier of the post a stored reference names.
@@ -420,7 +392,11 @@ class MigratePostsToPositions implements IRepairStep {
 			$payload['targetPosts'] = $targets;
 			unset($payload['@self']);
 
-			if ($this->save(objectService: $objectService, output: $output, schema: 'decision', payload: $payload, uuid: $id) !== '') {
+			if ($this->save(
+				objectService: $objectService,
+				output: $output,
+				write: ['schema' => 'decision', 'payload' => $payload, 'uuid' => $id]
+			) !== '') {
 				$rewritten++;
 			}
 		}
@@ -474,13 +450,14 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @param object              $objectService The OR ObjectService.
 	 * @param IOutput             $output        Progress reporting.
-	 * @param string              $schema        The target schema.
-	 * @param array<string,mixed> $payload       The object.
-	 * @param string|null         $uuid          The object to update, null to create.
+	 * @param array<string,mixed> $write         The target `schema`, the object `payload` and the `uuid` to update (absent to create).
 	 *
 	 * @return string The saved object's identifier, or '' on failure.
 	 */
-	private function save(object $objectService, IOutput $output, string $schema, array $payload, ?string $uuid = null): string {
+	private function save(object $objectService, IOutput $output, array $write): string {
+		$schema  = $write['schema'];
+		$payload = $write['payload'];
+		$uuid    = ($write['uuid'] ?? null);
 		try {
 			$objectService->setRegister(self::REGISTER);
 			$objectService->setSchema($schema);

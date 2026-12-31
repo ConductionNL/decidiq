@@ -20,11 +20,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\BodyProvenance;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\BodyProvenance
- */
+#[CoversClass(\OCA\Decidiq\Service\BodyProvenance::class)]
 class BodyProvenanceTest extends TestCase {
 
 	/**
@@ -43,10 +43,10 @@ class BodyProvenanceTest extends TestCase {
 	}//end rows()
 
 	/**
-	 * @dataProvider rows
 	 *
 	 * @param array<string, mixed> $row The candidate row
 	 */
+	#[DataProvider('rows')]
 	public function testMatchesOnlyWhenBothAppAndReferenceAgree(array $row, bool $expected): void {
 		$provenance = new BodyProvenance(sourceApp: 'pipelinq', externalReference: 'ext-7');
 

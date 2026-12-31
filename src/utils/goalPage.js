@@ -119,44 +119,53 @@ function countWhere(list, test) {
  */
 export function progressLines(goal, lists = {}) {
 	const g = goal || {}
-	const target = toNumber(g.targetValue)
 	const lines = [
 		{
 			key: 'target',
 			label: 'Target value',
 			current: toNumber(g.currentValue) ?? 0,
-			total: target ?? 0,
+			total: toNumber(g.targetValue) ?? 0,
 			unit: unitOf(g),
 		},
-		{
-			key: 'commitments',
-			label: 'Commitments settled',
-			current: countWhere(
-				lists.commitments,
-				(c) => c.lifecycle === 'disposed',
-			),
-			total: countWhere(lists.commitments, () => true),
-			unit: '',
-		},
-		{
-			key: 'action-items',
-			label: 'Action items done',
-			current: countWhere(
-				lists.actionItems,
-				(a) => a.taskStatus === 'completed',
-			),
-			total: countWhere(lists.actionItems, () => true),
-			unit: '',
-		},
-		{
-			key: 'subgoals',
-			label: 'Sub-goals reached',
-			current: countWhere(lists.subgoals, (s) => s.status === 'achieved'),
-			total: countWhere(lists.subgoals, () => true),
-			unit: '',
-		},
+		countLine(
+			'commitments',
+			'Commitments settled',
+			lists.commitments,
+			(c) => c.lifecycle === 'disposed',
+		),
+		countLine(
+			'action-items',
+			'Action items done',
+			lists.actionItems,
+			(a) => a.taskStatus === 'completed',
+		),
+		countLine(
+			'subgoals',
+			'Sub-goals reached',
+			lists.subgoals,
+			(s) => s.status === 'achieved',
+		),
 	]
 	return lines.filter((line) => line.total > 0)
+}
+
+/**
+ * One "x of y" line counting a list.
+ *
+ * @param {string} key The line's key.
+ * @param {string} label The line's label.
+ * @param {Array<object>} list The list the line counts.
+ * @param {(item: object) => boolean} isDone Whether an item counts as done.
+ * @return {{key: string, label: string, current: number, total: number, unit: string}} The line.
+ */
+function countLine(key, label, list, isDone) {
+	return {
+		key,
+		label,
+		current: countWhere(list, isDone),
+		total: countWhere(list, () => true),
+		unit: '',
+	}
 }
 
 /**

@@ -324,6 +324,24 @@ class MeetingFileService {
 	 * @return list<array<string,mixed>>
 	 */
 	private function markConfidential(array $documents): array {
+		$grounds = $this->groundsByKey();
+		foreach ($documents as $index => $document) {
+			$ground = self::groundOf(document: $document, grounds: $grounds);
+			if ($ground !== null) {
+				$documents[$index]['confidential'] = true;
+				$documents[$index]['ground']       = $ground;
+			}
+		}
+
+		return $documents;
+	}//end markConfidential()
+
+	/**
+	 * The ground name per restricted key (file, item or decision) of every active restriction.
+	 *
+	 * @return array<string,string>
+	 */
+	private function groundsByKey(): array {
 		$grounds = [];
 		foreach ($this->rows(schema: 'confidentiality-restriction', filters: []) as $restriction) {
 			if (in_array((string)($restriction['lifecycle'] ?? ''), self::ACTIVE, true) === false) {
@@ -336,23 +354,31 @@ class MeetingFileService {
 			}
 		}
 
-		foreach ($documents as $index => $document) {
-			$keys = [
-				'file:' . (string)($document['fileId'] ?? ''),
-				'item:' . (string)($document['agendaItem'] ?? ''),
-				'decision:' . (string)($document['decision'] ?? ''),
-			];
-			foreach ($keys as $key) {
-				if (isset($grounds[$key]) === true) {
-					$documents[$index]['confidential'] = true;
-					$documents[$index]['ground']       = $grounds[$key];
-					break;
-				}
+		return $grounds;
+	}//end groundsByKey()
+
+	/**
+	 * The ground of the first restriction covering a document's file, item or decision, or null.
+	 *
+	 * @param array<string,mixed> $document The document.
+	 * @param array<string,string> $grounds The ground name per restricted key.
+	 *
+	 * @return string|null
+	 */
+	private static function groundOf(array $document, array $grounds): ?string {
+		$keys = [
+			'file:' . (string)($document['fileId'] ?? ''),
+			'item:' . (string)($document['agendaItem'] ?? ''),
+			'decision:' . (string)($document['decision'] ?? ''),
+		];
+		foreach ($keys as $key) {
+			if (isset($grounds[$key]) === true) {
+				return $grounds[$key];
 			}
 		}
 
-		return $documents;
-	}//end markConfidential()
+		return null;
+	}//end groundOf()
 
 	/**
 	 * The keys a restriction covers: its item, its decision, or its document's file.

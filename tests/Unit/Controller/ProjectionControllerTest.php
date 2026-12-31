@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ use OCA\Decidiq\Controller\ProjectionController;
 use OCA\Decidiq\Service\VotingService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -30,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for ProjectionController.
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
  */
 class ProjectionControllerTest extends TestCase {
 
@@ -76,7 +77,7 @@ class ProjectionControllerTest extends TestCase {
 	/**
 	 * publicState() returns 404 when the VotingRound does not exist.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -98,7 +99,7 @@ class ProjectionControllerTest extends TestCase {
 	/**
 	 * publicState() returns 200 with aggregate state for an existing round.
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -124,5 +125,25 @@ class ProjectionControllerTest extends TestCase {
 		self::assertSame($publicState, $result->getData());
 
 	}//end testPublicStateReturns200WithAggregateState()
+
+	/**
+	 * page() renders the blank-layout projector template for the round and
+	 * carries no vote data itself (REQ-LVP-001).
+	 *
+	 * @spec openspec/specs/live-voting-projection/spec.md
+	 *
+	 * @return void
+	 */
+	public function testPageRendersTheBlankProjectorTemplate(): void {
+		$this->votingService->expects($this->never())->method('getPublicState');
+
+		$result = $this->controller->page(id: 'round-uuid');
+
+		self::assertInstanceOf(TemplateResponse::class, $result);
+		self::assertSame('projection', $result->getTemplateName());
+		self::assertSame(TemplateResponse::RENDER_AS_BLANK, $result->getRenderAs());
+		self::assertSame(['id' => 'round-uuid'], $result->getParams());
+
+	}//end testPageRendersTheBlankProjectorTemplate()
 
 }//end class

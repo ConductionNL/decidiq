@@ -109,6 +109,38 @@ class MeetingDefaultsListenerTest extends TestCase {
 	}//end creating()
 
 	/**
+	 * A type default that is not a positive whole number fills nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
+	 */
+	public function testNonPositiveTypeDefaultsFillNothing(): void {
+		$type = array_merge(self::COMMISSIE, ['defaultQuorum' => 0, 'defaultDurationMinutes' => '90']);
+
+		$event = $this->creating([
+			'title' => 'Commissie Ruimte',
+			'type' => self::TYPE,
+			'scheduledDate' => '2026-10-06T19:30:00+02:00',
+		]);
+		$this->listener([self::TYPE => $type])->handle($event);
+
+		$patch = $event->getModifiedData();
+		self::assertArrayNotHasKey('quorumRequired', $patch);
+		self::assertArrayNotHasKey('endDate', $patch);
+
+		$type['defaultDurationMinutes'] = 0;
+		$event = $this->creating([
+			'title' => 'Commissie Ruimte',
+			'type' => self::TYPE,
+			'scheduledDate' => '2026-10-06T19:30:00+02:00',
+		]);
+		$this->listener([self::TYPE => $type])->handle($event);
+		self::assertArrayNotHasKey('endDate', $event->getModifiedData());
+
+	}//end testNonPositiveTypeDefaultsFillNothing()
+
+	/**
 	 * Scenario: the clerk plans a committee meeting without entering the
 	 * duration or the quorum; the type fills them.
 	 *

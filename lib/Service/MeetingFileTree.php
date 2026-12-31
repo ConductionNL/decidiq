@@ -94,20 +94,12 @@ final class MeetingFileTree {
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	public function bodyName(object $objectService, mixed $bodyId): string {
-		if (is_array($bodyId) === true) {
-			$bodyId = ($bodyId['id'] ?? null);
-		}
-
-		if (is_string($bodyId) === false || $bodyId === '') {
+		$bodyId = $this->referenceId(reference: $bodyId);
+		if ($bodyId === '') {
 			return '';
 		}
 
-		try {
-			$entity = $objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
-		} catch (Throwable) {
-			return '';
-		}
-
+		$entity = $this->findBody(objectService: $objectService, bodyId: $bodyId);
 		if ($entity === null) {
 			return '';
 		}
@@ -115,4 +107,39 @@ final class MeetingFileTree {
 		$body = (array)$entity->jsonSerialize();
 		return (string)($body['name'] ?? ($body['title'] ?? ''));
 	}//end bodyName()
+
+	/**
+	 * The governance body entity, or null when it is missing or the lookup fails.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService
+	 * @param string $bodyId        The body uuid
+	 *
+	 * @return object|null
+	 */
+	private function findBody(object $objectService, string $bodyId): ?object {
+		try {
+			return $objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findBody()
+
+	/**
+	 * The id a reference names: a uuid string, or a relation array's `id`.
+	 *
+	 * @param mixed $reference The reference
+	 *
+	 * @return string The id, empty when it names none
+	 */
+	private function referenceId(mixed $reference): string {
+		if (is_array($reference) === true) {
+			$reference = ($reference['id'] ?? null);
+		}
+
+		if (is_string($reference) === false) {
+			return '';
+		}
+
+		return $reference;
+	}//end referenceId()
 }//end class

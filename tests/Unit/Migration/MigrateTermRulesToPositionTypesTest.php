@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The move of term rules onto the positions they govern.
  *
- * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md
+ * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md
  */
 class MigrateTermRulesToPositionTypesTest extends TestCase {
 
@@ -48,10 +48,10 @@ class MigrateTermRulesToPositionTypesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->container       = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger          = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output          = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->container       = $this->createMock(type: ContainerInterface::class);
+		$this->logger          = $this->createMock(type: LoggerInterface::class);
+		$this->output          = $this->createMock(type: IOutput::class);
 
 		$this->migration = new MigrateTermRulesToPositionTypes(
 			$this->settingsService,
@@ -66,7 +66,7 @@ class MigrateTermRulesToPositionTypesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
 	 */
 	public function testATermRuleBecomesANamedPosition(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -110,7 +110,7 @@ class MigrateTermRulesToPositionTypesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
 	 */
 	public function testABodyWideRuleBecomesTheMemberPosition(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -137,7 +137,7 @@ class MigrateTermRulesToPositionTypesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
 	 */
 	public function testARuleWithNoBodyIsSkipped(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -164,7 +164,7 @@ class MigrateTermRulesToPositionTypesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-the-projection-is-not-promoted-to-source-data
+	 * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-the-projection-is-not-promoted-to-source-data
 	 */
 	public function testNoPositionHoldIsInventedFromTheProjection(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -189,7 +189,7 @@ class MigrateTermRulesToPositionTypesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-retire-the-unbuilt-rooster/specs/retire-the-unbuilt-rooster/spec.md#requirement-term-rules-are-carried-across
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

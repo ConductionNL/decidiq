@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Command;
 
 use OCA\Decidiq\Kernel\Contracts\OriImportServiceInterface;
 use OCA\Decidiq\Service\Ori\OriImportReport;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -61,7 +62,7 @@ class ImportOriCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'decidiq:import-ori')
 			->setDescription(description: 'Import council information from an ORI register into decidiq (the source register is only read)')
@@ -81,7 +82,7 @@ class ImportOriCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ($input->getOption('dry-run') === true);
 
@@ -90,10 +91,28 @@ class ImportOriCommand extends Command {
 		}
 
 		$source = (string)$input->getOption('source-register');
-		if ($input->getOption('strict') === true && $dryRun === false && $this->strictPreviewFails(output: $output, source: $source) === true) {
+		$strict = ($input->getOption('strict') === true);
+		if ($strict === true && $dryRun === false && $this->strictPreviewFails(output: $output, source: $source) === true) {
 			return self::FAILURE;
 		}
 
+		return $this->importOrPreview(output: $output, source: $source, dryRun: $dryRun, strict: $strict);
+
+	}//end execute()
+
+	/**
+	 * Run the import, or preview it in a dry run.
+	 *
+	 * @param OutputInterface $output Where the report goes.
+	 * @param string          $source The source register.
+	 * @param bool            $dryRun Whether to preview only.
+	 * @param bool            $strict Whether problems make the run fail.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+	 */
+	private function importOrPreview(OutputInterface $output, string $source, bool $dryRun, bool $strict): int {
 		if ($dryRun === true) {
 			$this->write(output: $output, report: $this->import->preview(sourceRegister: $source));
 			return self::SUCCESS;
@@ -101,12 +120,14 @@ class ImportOriCommand extends Command {
 
 		$report = $this->import->import(sourceRegister: $source);
 		$this->write(output: $output, report: $report);
-		if ($input->getOption('strict') === true && $report->problems() !== []) {
+
+		if ($strict === true && $report->problems() !== []) {
 			return self::FAILURE;
 		}
 
 		return self::SUCCESS;
-	}//end execute()
+
+	}//end importOrPreview()
 
 	/**
 	 * Roll the import back, or preview the rollback in a dry run.

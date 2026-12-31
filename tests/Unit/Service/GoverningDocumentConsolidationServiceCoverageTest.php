@@ -22,16 +22,21 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Versions without a document, non-numeric numbers, odd files and integer ids.
- *
- * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
- * @uses   \OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocumentConsolidationService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException::class)]
+#[CoversClass(GoverningDocumentProjection::class)]
+#[CoversClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 
 	/**
@@ -68,23 +73,25 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 	 */
 	public function testANonNumericNumberIsNotCheckedForUniqueness(): void {
 		$others = [['id' => 'v1', 'versionNumber' => 'concept']];
-		GoverningDocumentConsolidationService::assertUniqueNumber($others, ['versionNumber' => 'concept']);
+		(new GoverningDocumentRules())->assertUniqueNumber($others, ['versionNumber' => 'concept']);
 
 		$this->expectException(GoverningDocumentVersionRefusedException::class);
-		GoverningDocumentConsolidationService::assertUniqueNumber([['id' => 'v1', 'versionNumber' => '2']], ['versionNumber' => 2]);
+		(new GoverningDocumentRules())->assertUniqueNumber([['id' => 'v1', 'versionNumber' => '2']], ['versionNumber' => 2]);
 	}//end testANonNumericNumberIsNotCheckedForUniqueness()
 
 	/**
-	 * Non-array files are skipped and a missing expiry date is null.
+	 * Non-array files are skipped, a file named only by its filename keeps it, and a missing expiry date is null.
 	 *
 	 * @return void
 	 */
 	public function testThePublicPayloadSkipsOddFilesAndHasNoExpiry(): void {
-		$payload = GoverningDocumentConsolidationService::publicPayload(
-			['id' => 7, 'citationTitle' => 'Statuten', 'type' => 'statutes'],
-			['versionNumber' => 2, 'effectiveDate' => '2022-01-01'],
-			'Algemene ledenvergadering',
-			['stray', ['name' => 'statuten.pdf', 'mimeType' => 'application/pdf']]
+		$payload = (new GoverningDocumentProjection())->publicPayload(
+			[
+				'document' => ['id' => 7, 'citationTitle' => 'Statuten', 'type' => 'statutes'],
+				'version' => ['versionNumber' => 2, 'effectiveDate' => '2022-01-01'],
+				'bodyName' => 'Algemene ledenvergadering',
+				'files' => ['stray', ['name' => 'statuten.pdf', 'mimeType' => 'application/pdf'], ['filename' => 'bijlage.odt', 'downloadUrl' => '/d/bijlage.odt']],
+			]
 		);
 
 		self::assertSame('7', $payload['id']);
@@ -92,11 +99,14 @@ class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 		self::assertNull($payload['currentVersion']['expiryDate']);
 		self::assertSame('2022-01-01', $payload['currentVersion']['effectiveDate']);
 		self::assertSame(
-			[['title' => 'statuten.pdf', 'type' => 'application/pdf', 'accessUrl' => null, 'downloadUrl' => null]],
+			[
+				['title' => 'statuten.pdf', 'type' => 'application/pdf', 'accessUrl' => null, 'downloadUrl' => null],
+				['title' => 'bijlage.odt', 'type' => null, 'accessUrl' => null, 'downloadUrl' => '/d/bijlage.odt'],
+			],
 			$payload['currentVersion']['consolidatedText']
 		);
 
-		$expiring = GoverningDocumentConsolidationService::publicPayload(['id' => 'd'], ['effectiveDate' => '2022-01-01', 'expiryDate' => '2030-01-01'], '', []);
+		$expiring = (new GoverningDocumentProjection())->publicPayload(['document' => ['id' => 'd'], 'version' => ['effectiveDate' => '2022-01-01', 'expiryDate' => '2030-01-01'], 'bodyName' => '', 'files' => []]);
 		self::assertSame('2030-01-01', $expiring['currentVersion']['expiryDate']);
 		self::assertSame([], $expiring['currentVersion']['consolidatedText']);
 	}//end testThePublicPayloadSkipsOddFilesAndHasNoExpiry()

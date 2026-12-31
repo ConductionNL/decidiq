@@ -29,13 +29,13 @@ use OCA\Decidiq\Service\UrgentReportService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * 401 without a user, otherwise the service's status and body verbatim.
- *
- * @covers \OCA\Decidiq\Controller\UrgentProcedureController
  */
+#[CoversClass(\OCA\Decidiq\Controller\UrgentProcedureController::class)]
 class UrgentProcedureControllerTest extends TestCase {
 
 	/**
@@ -71,7 +71,7 @@ class UrgentProcedureControllerTest extends TestCase {
 			userSession: $session,
 			declarations: ($declarations ?? $this->createMock(UrgencyDeclarationService::class)),
 			rounds: ($rounds ?? $this->createMock(ExpeditedRoundService::class)),
-			reports: ($reports ?? $this->createMock(originalClassName: UrgentReportService::class)),
+			reports: ($reports ?? $this->createMock(type: UrgentReportService::class)),
 		);
 	}//end controller()
 
@@ -151,7 +151,7 @@ class UrgentProcedureControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 	 */
 	public function testTheReportActionNeedsAUser(): void {
-		$reports = $this->createMock(originalClassName: UrgentReportService::class);
+		$reports = $this->createMock(type: UrgentReportService::class);
 		$reports->expects($this->never())->method('report');
 
 		$this->assertSame(expected: 401, actual: $this->controller(params: [], uid: null, reports: $reports)->reported(decisionId: 'dec-1')->getStatus());
@@ -166,7 +166,7 @@ class UrgentProcedureControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 	 */
 	public function testTheReportIsPassedThrough(): void {
-		$reports = $this->createMock(originalClassName: UrgentReportService::class);
+		$reports = $this->createMock(type: UrgentReportService::class);
 		$reports->expects($this->once())->method('report')->with('dec-1', 'raadslid')->willReturn(['status' => 403, 'data' => ['message' => 'no']]);
 
 		$response = $this->controller(params: [], uid: 'raadslid', reports: $reports)->reported(decisionId: 'dec-1');

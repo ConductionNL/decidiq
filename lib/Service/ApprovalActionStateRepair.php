@@ -37,11 +37,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ApprovalActionStateRepairInterface;
+use Override;
 
 /**
  * Writes the terminal state onto stored approval actions that record an act.
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+ *
+ * @psalm-api Reached through ApprovalActionStateRepairInterface, so psalm sees no caller of its public methods.
  */
 class ApprovalActionStateRepair implements ApprovalActionStateRepairInterface {
 	/**
@@ -67,7 +70,7 @@ class ApprovalActionStateRepair implements ApprovalActionStateRepairInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
-	#[\Override]
+	#[Override]
 	public function repair(): int {
 		$repaired = 0;
 		foreach ($this->store->findAll(schema: 'approval-action', filters: []) as $action) {

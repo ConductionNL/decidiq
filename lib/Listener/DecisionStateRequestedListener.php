@@ -39,7 +39,9 @@ use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Reports one Decision's outcome state to the consumer that asks for it.
@@ -63,6 +65,8 @@ use Psr\Log\LoggerInterface;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/decidesk-decision-events/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionStateRequestedListener implements IEventListener {
 
@@ -95,7 +99,7 @@ class DecisionStateRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DecisionStateRequestedEvent === false) {
 			return;
@@ -119,7 +123,7 @@ class DecisionStateRequestedListener implements IEventListener {
 
 		try {
 			$this->answerRead(event: $event, decisionId: $decisionId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Left UNHANDLED on purpose. A consumer reads that as "could not
 			// read", which buys it another attempt; reading a failed lookup as
 			// "no such decision" would strand a run whose decision is sitting

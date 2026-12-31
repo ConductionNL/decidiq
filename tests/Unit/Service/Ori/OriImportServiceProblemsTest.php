@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+ * @spec openspec/specs/ori-adoption/spec.md
  */
 
 declare(strict_types=1);
@@ -16,6 +16,7 @@ namespace OCA\Decidiq\Tests\Unit\Service\Ori;
 use OCA\Decidiq\Service\Ori\OriExportMapper;
 use OCA\Decidiq\Service\Ori\OriImportReport;
 use OCA\Decidiq\Service\Ori\OriImportService;
+use OCA\Decidiq\Service\Ori\OriRecordRefusal;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(OriImportService::class)]
 #[UsesClass(OriExportMapper::class)]
 #[UsesClass(OriImportReport::class)]
+#[UsesClass(OriRecordRefusal::class)]
 final class OriImportServiceProblemsTest extends TestCase {
 
 	private InMemoryObjects $store;

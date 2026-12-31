@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -161,6 +161,8 @@ describe('remaining / over-time', () => {
 		const t = startTimer(createTimer(null), sec(0))
 		expect(remainingSeconds(t, sec(9999))).toBeNull()
 		expect(isOverTime(t, sec(9999))).toBe(false)
+		// The elapsed time is still tracked for analytics.
+		expect(elapsedSeconds(t, sec(120))).toBe(120)
 	})
 })
 

@@ -33,6 +33,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use RuntimeException;
+use Throwable;
 
 /**
  * Compose a filinq signing request for a minutes record or a decision list.
@@ -203,7 +204,7 @@ class FilinqSigningRequest {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

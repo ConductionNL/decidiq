@@ -36,11 +36,24 @@
 					{{ t('decidiq', 'Open live meeting') }}
 				</NcButton>
 				<NcButton
-					v-if="canManage"
+					v-if="canManage && !agendaIsPublished"
 					data-testid="agenda-publish"
 					:disabled="publishing"
 					@click="publishAgenda()">
 					{{ t('decidiq', 'Publish agenda') }}
+				</NcButton>
+				<NcButton
+					v-if="canManage && agendaIsPublished"
+					data-testid="agenda-revise"
+					:disabled="publishing"
+					@click="reviseAgenda()">
+					{{ t('decidiq', 'Revise agenda') }}
+				</NcButton>
+				<NcButton
+					v-if="canManage"
+					data-testid="agenda-export-csv"
+					:href="exportCsvUrl">
+					{{ t('decidiq', 'Export (CSV)') }}
 				</NcButton>
 				<NcButton
 					data-testid="agenda-assemble-package"
@@ -312,11 +325,19 @@ import {
 	templateFromItems,
 } from '../../utils/agendaCopy.js'
 import {
+	agendaKindDisplay,
 	findItemType,
+	itemTypeNameIndex,
 	missingRequiredTypeFields,
 	typeFieldInputs,
 } from '../../utils/agendaItemTypeFields.js'
-import { publishAgendaPath, publishedOn } from '../../utils/agendaPublication.js'
+import {
+	exportAgendaPath,
+	isAgendaPublished,
+	publishAgendaPath,
+	publishedOn,
+	reviseAgendaPath,
+} from '../../utils/agendaPublication.js'
 import { countOf } from '../../utils/annotations.js'
 import {
 	isClosedPlaceholder,
@@ -341,41 +362,6 @@ function agendaRows(items) {
 		...item,
 		titleDisplay: item.parentItem ? `↳ ${item.title}` : item.title,
 	}))
-}
-
-/**
- * Index one agenda-item type's name by its id and by its slug.
- *
- * @param {Object<string, string>} names The index (mutated in place).
- * @param {object} type The type.
- * @return {void}
- */
-function indexTypeName(names, type) {
-	// 🔴 INDEXED BY BOTH, BECAUSE A SEED WRITES THE SLUG.
-	// A row created through the UI holds the type's uuid, but
-	// seedData stores a reference exactly as the file wrote it:
-	// measured on a live instance, seeded agenda items carry
-	// `meeting: "raadsvergadering-2025-01-15"`, the slug, not a
-	// uuid. Keying on `id` alone would leave every example-set
-	// item falling back to the coarse enum, so the set that
-	// exists to demonstrate configurable kinds would show none.
-	if (type.id) names[type.id] = type.name
-	const slug = type['@self']?.slug
-	if (slug) names[slug] = type.name
-}
-
-/**
- * The names of the named agenda-item types, by id and by slug.
- *
- * @param {Array<object>|null} types The configured types.
- * @return {Object<string, string>} The names.
- */
-function itemTypeNameIndex(types) {
-	const names = {}
-	for (const itemType of types || []) {
-		if (itemType?.name) indexTypeName(names, itemType)
-	}
-	return names
 }
 
 /**
@@ -514,6 +500,25 @@ export default {
 		},
 
 		/**
+		 * Where the agenda downloads as CSV.
+		 *
+		 * @spec openspec/specs/agenda-publication/spec.md
+		 */
+		exportCsvUrl() {
+			return generateUrl(exportAgendaPath(this.objectId))
+		},
+
+		/**
+		 * True while a published agenda has not been opened for revision;
+		 * the Publish button then gives way to Revise agenda.
+		 *
+		 * @spec openspec/specs/agenda-publication/spec.md
+		 */
+		agendaIsPublished() {
+			return isAgendaPublished(this.meeting)
+		},
+
+		/**
 		 * Agenda rows, with the Type column resolved against the configured
 		 * kinds.
 		 *
@@ -527,7 +532,7 @@ export default {
 		rows() {
 			return this.rawRows.map((item) => ({
 				...item,
-				kindDisplay: this.itemTypeNames[item.type] || item.itemType,
+				kindDisplay: agendaKindDisplay(this.itemTypeNames, item),
 				formalityDisplay: this.formalityLabel(item),
 			}))
 		},
@@ -1083,6 +1088,24 @@ export default {
 			} catch (e) {
 				this.publishError =
 					e?.message || this.t('decidiq', 'The agenda was not published.')
+			} finally {
+				this.publishing = false
+			}
+		},
+
+		/**
+		 * Open the published agenda for revision, so it can be edited and published again.
+		 *
+		 * @spec openspec/specs/agenda-publication/spec.md
+		 */
+		async reviseAgenda() {
+			this.publishError = ''
+			this.publishing = true
+			try {
+				await acceptedOrThrow(await putJson(reviseAgendaPath(this.objectId)))
+				await this.loadMeeting()
+			} catch (e) {
+				this.publishError = e?.message || String(e)
 			} finally {
 				this.publishing = false
 			}

@@ -81,7 +81,7 @@ class AppointmentPositionHolds {
 	 */
 	public static function payload(string $membershipId, ?string $positionId, array $appointment): ?array {
 		$day = self::day(value: (string)($appointment['startDate'] ?? ''));
-		if ($membershipId === '' || $positionId === null || $positionId === '' || $day === '') {
+		if ($positionId === null || self::lacksRequired(membershipId: $membershipId, positionId: $positionId, day: $day) === true) {
 			return null;
 		}
 
@@ -98,6 +98,19 @@ class AppointmentPositionHolds {
 		);
 
 	}//end payload()
+
+	/**
+	 * Whether the membership, position or start day is missing.
+	 *
+	 * @param string $membershipId The membership uuid.
+	 * @param string $positionId   The position uuid.
+	 * @param string $day          The start day.
+	 *
+	 * @return bool
+	 */
+	private static function lacksRequired(string $membershipId, string $positionId, string $day): bool {
+		return $membershipId === '' || $positionId === '' || $day === '';
+	}//end lacksRequired()
 
 	/**
 	 * Write the hold for one appointed membership; a failure is logged, never thrown.

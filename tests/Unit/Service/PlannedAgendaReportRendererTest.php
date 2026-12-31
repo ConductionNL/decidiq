@@ -21,13 +21,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\PlannedAgendaReportRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Decidiq\Service\PlannedAgendaReportRenderer
  *
  * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-004-the-filtered-list-downloads-as-a-formatted-report
  */
+#[CoversClass(\OCA\Decidiq\Service\PlannedAgendaReportRenderer::class)]
 class PlannedAgendaReportRendererTest extends TestCase {
 
 	/**
@@ -49,6 +50,23 @@ class PlannedAgendaReportRendererTest extends TestCase {
 		self::assertSame(['Standalone', 'Energietransitie', 'Undated'], array_column($groups, 'heading'));
 		self::assertSame(['topic', 'warmte', 'res'], array_column($groups[1]['rows'], 'id'));
 	}//end testGroupsTracksUnderTheirTopicByPeriod()
+
+	/**
+	 * Ids that are whole numbers become integer array keys; grouping still works under strict types.
+	 *
+	 * @return void
+	 */
+	public function testNumericIdsGroupLikeAnyOtherId(): void {
+		$rows = [
+			['id' => '12', 'subject' => 'Track', 'parentItem' => '7', 'plannedPeriod' => '2027-Q1'],
+			['id' => '7', 'subject' => 'Topic', 'plannedPeriod' => '2026-Q3'],
+		];
+
+		$groups = (new PlannedAgendaReportRenderer())->group(rows: $rows);
+
+		self::assertSame(['Topic'], array_column($groups, 'heading'));
+		self::assertSame(['7', '12'], array_column($groups[0]['rows'], 'id'));
+	}//end testNumericIdsGroupLikeAnyOtherId()
 
 	/**
 	 * A track whose topic is outside the rows groups under the topic's known name; an unknown topic leaves it alone.

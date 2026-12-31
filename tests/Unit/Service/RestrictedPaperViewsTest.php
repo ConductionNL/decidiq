@@ -102,7 +102,7 @@ class RestrictedPaperViewsTest extends TestCase {
 	 * @return RestrictedPaperViews
 	 */
 	private function views(array $authorityOver=['body-college']): RestrictedPaperViews {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null): ?ObjectEntity {
 				$row = ($this->objects[(string)($options?->schema ?? '')][(string)$id] ?? null);
@@ -129,7 +129,7 @@ class RestrictedPaperViewsTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(originalClassName: AuditLogServiceInterface::class);
+		$audit = $this->createMock(type: AuditLogServiceInterface::class);
 		$audit->method('append')->willReturnCallback(
 			function (string $actor, string $action, array $objectUids, array $payload=[]): array {
 				$this->appended[] = [$actor, $action, $objectUids, $payload];
@@ -138,7 +138,7 @@ class RestrictedPaperViewsTest extends TestCase {
 		);
 		$audit->method('query')->willReturnCallback(fn (array $filters=[]): array => $this->queryAnswer);
 
-		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer = $this->createMock(type: ConfidentialityImposer::class);
 		$imposer->method('mayImpose')->willReturnCallback(static fn (string $uid, string $body): bool => in_array($body, $authorityOver, true));
 
 		return new RestrictedPaperViews(objectService: $objects, auditLog: $audit, imposer: $imposer, logger: new NullLogger());

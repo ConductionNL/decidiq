@@ -25,18 +25,21 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
+use OCA\Decidiq\Service\RegistrationDeadline;
 use OCA\Decidiq\Service\SpeakingRequestService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Decidiq\Service\SpeakingPolicyRules;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Decidiq\Service\SpeakingRequestService
- * @uses   \OCA\Decidiq\Exception\SpeakingRequestRefusedException
- * @uses   \OCA\Decidiq\Service\SpeakingSlots
- */
+#[CoversClass(\OCA\Decidiq\Service\SpeakingRequestService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\SpeakingRequestRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SpeakingSlots::class)]
+#[CoversClass(SpeakingPolicyRules::class)]
 final class SpeakingRequestServiceTest extends TestCase {
 
 	/**
@@ -214,6 +217,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 	/**
 	 * A body without a policy, or with speaking switched off, refuses.
 	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-body-without-a-policy-object-refuses-registration
+	 *
 	 * @return void
 	 */
 	public function testABodyWithoutSpeakingRightsRefuses(): void {
@@ -243,6 +248,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 	/**
 	 * Registration closes at meeting start minus the deadline hours.
 	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-late-registration-refused
+	 *
 	 * @return void
 	 */
 	public function testRegistrationClosesAtTheDeadline(): void {
@@ -258,18 +265,20 @@ final class SpeakingRequestServiceTest extends TestCase {
 	/**
 	 * The secretariat's override registers past the deadline and says so on the request.
 	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-griffier-override-after-the-deadline
+	 *
 	 * @return void
 	 */
 	public function testTheOverrideRegistersLateAndRecordsIt(): void {
 		$this->now = strtotime('2026-11-13T16:30:00+00:00');
 
-		$stored = $this->service->register(input: $this->input(), override: true);
+		$stored = $this->service->register(input: $this->input(), deadline: RegistrationDeadline::Waived);
 
 		self::assertTrue($stored['registeredAfterDeadline']);
 		self::assertSame('registered', $stored['lifecycle']);
 
 		$this->now = strtotime('2026-11-10T16:30:00+00:00');
-		self::assertArrayNotHasKey('registeredAfterDeadline', $this->service->register(input: $this->input(), override: true), 'an override in time is not late');
+		self::assertArrayNotHasKey('registeredAfterDeadline', $this->service->register(input: $this->input(), deadline: RegistrationDeadline::Waived), 'an override in time is not late');
 	}//end testTheOverrideRegistersLateAndRecordsIt()
 
 	/**
@@ -317,6 +326,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 	/**
 	 * A rejection needs a reason, and only a registered request is moderated.
 	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-rejection-requires-a-reason
+	 *
 	 * @return void
 	 */
 	public function testRejectionNeedsAReasonAndARegisteredRequest(): void {
@@ -345,6 +356,8 @@ final class SpeakingRequestServiceTest extends TestCase {
 
 	/**
 	 * A referral retargets the meeting and item and keeps the status.
+	 *
+	 * @spec openspec/specs/inspraak-register/spec.md#scenario-referral-to-a-commissievergadering
 	 *
 	 * @return void
 	 */

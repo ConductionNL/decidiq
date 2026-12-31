@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Kernel\Contracts\ActionItemWriterInterface;
 use OCA\Decidiq\Service\ActionItemMigrationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * Every failing read and write leaves the legacy object for the next run, and is counted.
- *
- * @covers \OCA\Decidiq\Service\ActionItemMigrationService
  */
+#[CoversClass(\OCA\Decidiq\Service\ActionItemMigrationService::class)]
 class ActionItemMigrationServiceCoverageTest extends TestCase {
 
 	/**

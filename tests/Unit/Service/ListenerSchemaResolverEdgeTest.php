@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ListenerSchemaResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Throwing accessors, integer schema ids in a row and a declared getSchemaSlug().
- *
- * @covers \OCA\Decidiq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class ListenerSchemaResolverEdgeTest extends TestCase {
 
 	/**

@@ -10,7 +10,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\BackgroundJob
  *
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Tests for TranscriptRetentionJob.
  *
- * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
  */
 class TranscriptRetentionJobTest extends TestCase {
 
@@ -155,13 +155,13 @@ class TranscriptRetentionJobTest extends TestCase {
 	 * @return object The FileService mock.
 	 */
 	private function buildFileService(): object {
-		$fileService = $this->getMockBuilder(\stdClass::class)->addMethods(['createFolder'])->getMock();
+		$fileService = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 		$fileService->method('createFolder')->willReturnCallback(
 			function () {
-				$folder = $this->getMockBuilder(\stdClass::class)->addMethods(['get'])->getMock();
+				$folder = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 				$folder->method('get')->willReturnCallback(
 					function (string $name) {
-						$node = $this->getMockBuilder(\stdClass::class)->addMethods(['delete'])->getMock();
+						$node = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 						$node->method('delete')->willReturnCallback(
 							function () use ($name): void {
 								$this->deleted[] = $name;
@@ -183,7 +183,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	 * @return object The AuditLogService mock.
 	 */
 	private function buildAuditLog(): object {
-		$audit = $this->getMockBuilder(\stdClass::class)->addMethods(['append'])->getMock();
+		$audit = $this->createMock(\OCA\Decidiq\Tests\Support\MethodDouble::class);
 		$audit->method('append')->willReturnCallback(
 			function (string $actor, string $action, array $uids, array $payload = []): array {
 				$this->audits[] = ['action' => $action, 'payload' => $payload];
@@ -237,7 +237,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	/**
 	 * Test delete-both purges recording + transcript and audits after the window.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -284,7 +284,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	 * The caption file follows the public recording, not the transcript
 	 * (meeting-transcription, "Retention keeps a released caption track").
 	 *
-	 * @spec openspec/changes/live-public-livestream/specs/meeting-transcription/spec.md#requirement-confidentiality-and-retention-of-recordings-and-transcripts
+	 * @spec openspec/changes/archive/2026-10-10-live-public-livestream/specs/meeting-transcription/spec.md#requirement-confidentiality-and-retention-of-recordings-and-transcripts
 	 *
 	 * @return void
 	 */
@@ -315,7 +315,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	/**
 	 * Test delete-recording removes only the recording.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -377,7 +377,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	/**
 	 * Test keep policy deletes nothing.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -427,7 +427,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	/**
 	 * Test that retention is a no-op before the window elapses.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
@@ -457,7 +457,7 @@ class TranscriptRetentionJobTest extends TestCase {
 	/**
 	 * Test that retention is a no-op when minutes are not yet approved.
 	 *
-	 * @spec openspec/changes/meeting-transcription-ai-minutes/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-06-15-meeting-transcription-ai-minutes/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */

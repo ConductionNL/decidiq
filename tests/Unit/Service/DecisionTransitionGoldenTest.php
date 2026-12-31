@@ -49,6 +49,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionObject;
@@ -56,19 +57,23 @@ use RuntimeException;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\DecisionOutcomeEffects;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Golden test for a decision lifecycle transition.
- *
- * @covers \OCA\Decidiq\Service\DecisionLifecycleService
- * @uses   \OCA\Decidiq\Service\DecisionContextResolver
- * @uses   \OCA\Decidiq\Service\DecisionTransitionRun
- * @uses   \OCA\Decidiq\Lifecycle\DecisionTransitionGuard
- * @uses   \OCA\Decidiq\Event\DecisionConcludedEvent
- * @uses   \OCA\Decidiq\Service\AppointmentMemberships
- * @uses   \OCA\Decidiq\Service\AppointmentPositionHolds
- * @uses   \OCA\Decidiq\Service\DomainRefusalSentence
  */
+#[CoversClass(\OCA\Decidiq\Service\DecisionLifecycleService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionContextResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionTransitionRun::class)]
+#[UsesClass(\OCA\Decidiq\Lifecycle\DecisionTransitionGuard::class)]
+#[UsesClass(\OCA\Decidiq\Event\DecisionConcludedEvent::class)]
+#[UsesClass(\OCA\Decidiq\Service\AppointmentMemberships::class)]
+#[UsesClass(\OCA\Decidiq\Service\AppointmentPositionHolds::class)]
+#[UsesClass(\OCA\Decidiq\Service\DomainRefusalSentence::class)]
+#[CoversClass(DecisionOutcomeEffects::class)]
+#[UsesClass(RegisterOptions::class)]
 class DecisionTransitionGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../fixtures/decision-transition-golden.json';

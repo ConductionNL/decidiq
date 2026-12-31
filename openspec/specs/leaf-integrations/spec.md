@@ -26,6 +26,9 @@ registry's calendar leaf. The system SHALL NOT add a calendar surface for action
 - **THEN** the calendar leaf widget renders next to the existing deck/talk/files/notes widgets
 
 #### Scenario: No duplicate deadline surface
+
+@e2e exclude manifest configuration, not a rendered page; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testTheMeetingOffersTheOnlyCalendarLeaf: one calendar leaf, on MeetingIntegrations) (phpunit)
+
 - **GIVEN** the manifest after this change
 - **WHEN** all `integrationId: "calendar"` widgets are collected
 - **THEN** exactly one exists, on `MeetingIntegrations`, and none on `ActionItemDetail` or `AgendaItemIntegrations`
@@ -65,6 +68,7 @@ SHALL be advisory only: it SHALL NOT create, mutate or substitute for `VotingRou
 `CitizenVote` objects.
 
 #### Scenario: Straw poll on a consultation
+@e2e exclude The widget is manifest configuration; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testThePollIsAnAdvisoryStrawPoll: the polls leaf widget sits on ConsultationDetail and DecisionIntegrations, titled Straw poll on each) (phpunit)
 - **GIVEN** a `PublicConsultation` and the Nextcloud Polls app enabled
 - **WHEN** staff open the consultation detail page
 - **THEN** the polls leaf widget renders with an advisory ("Straw poll") title
@@ -97,6 +101,7 @@ structured intake channel of a `PublicConsultation`. Imported form responses SHA
 - **THEN** the forms leaf widget renders and a form can be linked to the consultation
 
 #### Scenario: Imported responses land in the moderation queue
+@e2e exclude an occ import with no screen; proven by tests/Unit/Service/Forms/FormResponseImportServiceTest.php (testThreeResponsesBecomeThreePendingReactionsOnce: three reactions with moderationStatus pending and the consultation set) (phpunit)
 - **GIVEN** a linked form with 3 responses
 - **WHEN** the responses are imported
 - **THEN** 3 `ConsultationReaction` objects exist with `moderationStatus: pending` and the `consultation` ref set
@@ -109,6 +114,7 @@ the registry's mail linked-type id, on exactly `Meeting`, `Decision`, `AgendaIte
 `ActionItem`, and SHALL bump the register `version` in the same change.
 
 #### Scenario: The Mail sidebar offers the four schemas
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testExactlyTheFourSchemasWithAnEmailSurfaceAreMailLinkable) (phpunit)
 - **GIVEN** the register has been re-imported after the version bump
 - **WHEN** a user opens the Mail sidebar's link action on an email
 - **THEN** `meeting`, `decision`, `agenda-item` and `action-item` are offered as link targets
@@ -138,6 +144,7 @@ declare `mailObjectTemplate`.
 - **AND** no lifecycle notification, publication or voting side effect fires
 
 #### Scenario: Exactly one schema is creatable from email
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/Settings/LeafIntegrationsTest.php (testOnlyADraftDecisionCanBeCreatedFromAMail: Decision is the only schema with a mailObjectTemplate) (phpunit)
 - **GIVEN** the register JSON after this change
 - **WHEN** all `mailObjectTemplate` declarations are collected
 - **THEN** exactly one exists, on the `Decision` schema

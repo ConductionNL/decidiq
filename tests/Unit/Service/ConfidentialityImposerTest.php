@@ -125,7 +125,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 * @return ConfidentialityImposer
 	 */
 	private function imposer(array $groups=[], bool $signatory=true, bool $admin=false): ConfidentialityImposer {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null, bool $_rbac=true): ?ObjectEntity {
 				$schema        = (string)($options?->schema ?? '');
@@ -165,14 +165,14 @@ class ConfidentialityImposerTest extends TestCase {
 			}
 		);
 
-		$scopes = $this->createMock(originalClassName: GovernanceScopeGuard::class);
+		$scopes = $this->createMock(type: GovernanceScopeGuard::class);
 		$scopes->method('isInBodyScope')->willReturnCallback(
 			static fn (string $userId, string $bodyId, string $scope): bool => $signatory && $bodyId === 'body-college' && $scope === 'signatory'
 		);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($admin);
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => ($groups[$group] ?? false));
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-21T10:00:00+01:00'));
 
 		return new ConfidentialityImposer(

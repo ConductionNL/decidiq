@@ -16,38 +16,39 @@ Defines the GovernanceBody as the universal model for any decision-making body �
 
 ### Requirement: REQ-GBD-001 — Governance body workflowTemplate property
 
-The GovernanceBody entity SHALL include a `workflowTemplate` property (string, optional) that stores the governance domain preset key. Valid values: `legislative`, `association`, `corporate`, `operations`, `citizen`. This property determines which meeting lifecycle transitions are allowed for meetings of this body (see meeting-workflow spec).
+The GovernanceBody entity SHALL include a `workflowTemplate` property (string, optional) that stores the governance domain preset key. Valid values: `legislative`, `association`, `corporate`, `operations`, `citizen`. This property determines which meeting lifecycle transitions are allowed for meetings of this body (see meeting-workflow spec). When it holds one of these keys it wins over the body's `domain` and `bodyType`. Without one, the template follows from the body's `domain` when that is a preset key, otherwise from the preset its `bodyType` names; this default is derived when a meeting's transitions are checked, not stored on the body.
 
 **Entity property (ADR-000):**
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | workflowTemplate | string | No | Domain preset key: legislative, association, corporate, operations, citizen |
 
-@e2e exclude no current e2e or PHPUnit test asserts the domain→workflowTemplate default-on-create behaviour or an admin override of it; genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+@e2e exclude the preset a meeting's transitions follow, not a page; proven by tests/Unit/Service/MeetingDomainFromBodyTest.php (testABodyWithoutATemplateFollowsItsDomain, testAMeetingFollowsItsBodysChangedTemplate, and the workflowTemplate cases of testTheBodyPicksTheWorkflowPreset) (phpunit)
 
 #### Scenario: REQ-GBD-001-S1 — Set workflowTemplate on body creation
-- **GIVEN** the user creates a GovernanceBody with domain "legislative"
-- **WHEN** the body is saved
-- **THEN** workflowTemplate defaults to "legislative" based on the domain value
+- **GIVEN** the user creates a GovernanceBody with domain "legislative" and no workflowTemplate
+- **WHEN** a meeting of that body checks its transitions
+- **THEN** it follows the "legislative" preset, derived from the domain value
 
 #### Scenario: REQ-GBD-001-S2 — Custom workflowTemplate override
+
+@e2e exclude not built as written: workflowTemplate is a free string an admin may set, and no code or test ties a meeting's workflow preset to it here; no test can prove it until it is built
+
 - **GIVEN** a GovernanceBody exists with domain "legislative" and workflowTemplate "legislative"
 - **WHEN** the admin updates workflowTemplate to "association"
 - **THEN** future meetings for this body follow the association workflow preset
 
 ### Requirement: REQ-GBD-002 — Governance body meetings section
 
-The GovernanceBody detail page SHALL include a "Scheduled Meetings" `CnDetailCard` section displaying upcoming and recent meetings for the body. The section SHALL use a `CnDataTable` with columns: title, scheduledDate, lifecycle status. Meetings SHALL be fetched via reverse lookup (`fetchUsed`) from the Meeting wrapper's relation to GovernanceBody.
-
-@e2e exclude no current e2e test asserts the "Scheduled Meetings" section on GovernanceBodyDetail or its row-click navigation; same gap as governance-body-crud's `related-meetings-shown-in-detail` scenario — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+The GovernanceBody detail page SHALL include a "Meetings" tab listing the body's meetings, newest first by `scheduledDate`, with the columns meeting title, type, date and status. The section is a manifest `object-list` widget over the `meeting` schema filtered on `governanceBody`, so meetings of other bodies never appear, and a row opens that meeting's detail page.
 
 #### Scenario: REQ-GBD-002-S1 — Meetings listed on body detail page
-- **GIVEN** GovernanceBody "Gemeenteraad Delft" has 3 upcoming and 2 recent meetings
+- **GIVEN** GovernanceBody "Gemeenteraad Delft" has meetings in April and March, and another body has a meeting in May
 - **WHEN** the user views the GovernanceBody detail page
-- **THEN** the "Scheduled Meetings" section displays 5 meetings sorted by scheduledDate
+- **THEN** the "Meetings" tab lists the April and March meetings, April first, and not the other body's meeting
 
 #### Scenario: REQ-GBD-002-S2 — Navigate to meeting from body
-- **GIVEN** the meetings section displays meeting "Vergadering april 2026"
+- **GIVEN** the "Meetings" tab displays meeting "Vergadering april 2026"
 - **WHEN** the user clicks the meeting row
 - **THEN** the router navigates to `/meetings/{meetingId}`
 
@@ -60,11 +61,17 @@ demonstrable on install.
 
 
 #### Scenario: Pre-filled meeting from a corporate governance body
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testASupervisoryBoardMeetsInTheUniversalMeeting: no board-meeting schema, a meeting referencing the body fits) (phpunit)
+
 - GIVEN a `governance-body` with `bodyType=supervisory-board`
 - WHEN a meeting is created from it
 - THEN a universal `meeting` is created (no `board-meeting` schema is used)
 
 #### Scenario: Corporate meeting + minutes seeded
+
+@e2e exclude seed data, not a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheCorporateSetSeedsTheBoardMeetingAndItsMinutes) (phpunit)
+
 - GIVEN the register is imported on a clean instance
 - WHEN meetings and minutes are listed
 - THEN a `meeting` seed `rvc-vergadering-2025-q2` and a `minutes` seed `notulen-rvc-2025-q2` exist
@@ -80,11 +87,17 @@ ContactDetail MUST declare `x-openregister-relations` to `Person` and `Governanc
 @e2e exclude schema/register-shape assertion (relation resolution at the API layer) — no UI surface distinct from existing e2e coverage; no dedicated PHPUnit test exists for the ContactDetail relations either, but this is pure OpenRegister relation-resolution behaviour, not app UI.
 
 #### Scenario: Typed multi-value contact for a person
+
+@e2e exclude the schema is proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testAContactDetailBelongsToAPersonOrABody: a type from a closed list, a value, and a person reference) (phpunit); no test links two contact details to one person and resolves them
+
 - GIVEN a Person exists
 - WHEN two ContactDetails of type "email" and "phone" are linked to the Person
 - THEN both resolve their `Person` relation and carry distinct `type`/`value`
 
 #### Scenario: Contact linked to a governance body
+
+@e2e exclude the schema is proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testAContactDetailBelongsToAPersonOrABody: a governanceBody reference) (phpunit); the relation resolving an address is OpenRegister's and not tested here
+
 - GIVEN a GovernanceBody exists
 - WHEN a ContactDetail of type "address" is linked to the GovernanceBody
 - THEN it resolves its `GovernanceBody` relation
@@ -120,6 +133,9 @@ universal `governance-body`.
 @e2e exclude schema/seed-data assertion — the "no Board/BoardMember schema exists" half is covered by tests/Unit/RegisterJsonTest.php::testAllSchemasExist; the "`raad-van-commissarissen-acme-bv` seed exists" and the bodyType-enum halves have no dedicated assertion (the enum content is covered separately by testGovernanceBodySchema, see the scenario below) — no UI surface for the schema-listing assertion itself.
 
 #### Scenario: Corporate board uses the universal governance-body
+
+@e2e exclude proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testACorporateBoardIsAGovernanceBody: no board or board-member schema, the supervisory-board body type, and the corporate profile seeds raad-van-commissarissen-acme-bv with that type) (phpunit)
+
 - GIVEN the register is imported on a clean instance
 - WHEN the schemas are listed
 - THEN no `Board` or `BoardMember` schema exists
@@ -160,6 +176,9 @@ faction membership.
 @e2e exclude schema/register-shape assertion, covered by tests/Unit/RegisterJsonTest.php::testGovernanceBodySchema (asserts `faction` is a member of the bodyType enum) — no dedicated assertion that a `Fractie` schema is absent, but no such schema was ever declared; no UI surface for this schema-listing assertion.
 
 #### Scenario: A faction references its parent council via parentBody
+
+@e2e exclude the schema is proven by tests/Unit/Settings/GovernanceBodiesRegisterScenarioTest.php (testAFactionNamesItsParentBody: the faction body type and a nullable parentBody reference to governance-body) (phpunit); the relation resolving to the parent object is OpenRegister's and not tested here
+
 - **GIVEN** a `GovernanceBody` "Gemeenteraad Amsterdam" (`bodyType=legislative`)
 - **WHEN** a `GovernanceBody` "GroenLinks-fractie" is created with `bodyType=faction`
   and `parentBody` set to the Gemeenteraad Amsterdam object id
@@ -216,13 +235,17 @@ The Leden add and edit form on a body's page SHALL ask "Termijn begint" and "Ter
 The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en integriteit. The list MUST union the body's memberships and position holds whose end date falls in the chosen window, sorted by end date ascending, with name, position or "Lid", term number, end date and Herbenoembaar. The list MUST be computed on read; the system MUST NOT store a copy of it.
 
 #### Scenario: a position term ends before a membership term
+@e2e exclude The order of the schedule rows; proven by tests/vitest/stepDownSchedule.spec.js (lists a position term ending before a membership term first: the 2027-01-01 Plaatsvervanger hold precedes the 2030-03-29 membership line) (vitest)
 
 - GIVEN Lars de Koning's membership ends on 29 March 2030
 - AND his hold of Plaatsvervanger ends on 1 January 2027
 - WHEN the griffier opens Rooster van aftreden with the window "alles"
 - THEN the Plaatsvervanger line for 1 January 2027 is listed before the membership line for 29 March 2030
 
+
 #### Scenario: nothing is stored
+@e2e exclude a register property, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored: no step-down-schedule or term-of-office schema exists to store one) (phpunit)
+
 
 - GIVEN the griffier opened the schedule
 - WHEN the register is searched for a schedule object
@@ -233,6 +256,7 @@ The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en inte
 For a position hold, Herbenoembaar MUST read "nee" when the position type is not reappointable, "laatste termijn" when the term number equals the position type's maximum consecutive terms, and "ja" otherwise.
 
 #### Scenario: a treasurer in the last allowed term
+@e2e exclude a property of the schedule's lines, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleScenariosTest.php (testATreasurerInTheLastAllowedTerm: term 2 of a 2-term Penningmeester is last-term, worded Laatste termijn in Dutch) (phpunit)
 
 - GIVEN position type Penningmeester allows 2 consecutive terms
 - AND Joost Hendriks holds it in term 2
@@ -244,6 +268,8 @@ For a position hold, Herbenoembaar MUST read "nee" when the position type is not
 The register SHALL declare a notification to the body's secretary group a number of days before a membership or position hold ends. The number of days MUST come from the body's `termReminderDays`, default 90.
 
 #### Scenario: a reminder 90 days ahead
+@e2e exclude a scheduled notification declared in the register, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheReminderFiresNinetyDaysBeforeTheEndDate, testTheReminderNamesExistingProperties, testTheReminderGoesToTheSecretariat: daily sweep, endDate within P90D, subject naming the end date, sent to the secretariat group) (phpunit)
+
 
 - GIVEN a body without its own reminder setting
 - AND a position hold ending on 1 January 2027
@@ -266,6 +292,7 @@ A membership whose end date has passed MUST be listed under "Oud-leden" on the b
 The griffier SHALL be able to export a body's step-down schedule for the chosen window as a PDF. The export MUST take a publication date and MAY take a depublication date, MUST refuse a depublication date before the publication date, and MUST print both dates in the document header. The exported lines MUST equal the lines the schedule shows for that window. The export MUST NOT store a schedule or an export object; the publication and depublication dates exist only on the exported document.
 
 #### Scenario: an export carries its publication dates
+@e2e exclude a PDF export, not a page; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testExportCarriesDatesAndLinesAndStoresNothing: Commissie Ruimte, header shows 2027-01-15 and 2027-12-31, the rows equal the schedule's lines in order) (phpunit)
 
 - GIVEN the Commissie Ruimte has two terms ending in the next 12 months
 - WHEN the griffier exports the schedule with publication date 15 January 2027 and depublication date 31 December 2027
@@ -274,11 +301,15 @@ The griffier SHALL be able to export a body's step-down schedule for the chosen 
 
 #### Scenario: a depublication date before the publication date is refused
 
+@e2e exclude a refusal of the export request, before anything is read; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testDepublicationBeforePublicationIsRefused) (phpunit)
+
 - GIVEN the griffier exports with publication date 15 January 2027
 - WHEN the depublication date is 1 January 2027
 - THEN the export is refused with a message naming both dates
 
 #### Scenario: an export stores nothing
+
+@e2e exclude a property of the export service, not of a page; proven by tests/Unit/Service/StepDown/StepDownScheduleTest.php (testExportCarriesDatesAndLinesAndStoresNothing) (phpunit)
 
 - GIVEN the griffier exported the schedule
 - WHEN the register is searched for a schedule or export object
@@ -296,6 +327,8 @@ A user in a body's signatory scope SHALL be able to create, edit and deactivate 
 
 #### Scenario: A member cannot change the profile
 
+@e2e exclude a server refusal; proven by tests/Unit/Service/MemberCompetenceServiceTest.php (testOnlyASignatoryChangesTheBodysCompetences: mark is refused, nothing saved) (phpunit)
+
 - GIVEN Mark van den Berg is an ordinary member of the board
 - WHEN Mark tries to edit the required holders of "Legal"
 - THEN the change is refused and the competence is unchanged
@@ -312,6 +345,8 @@ A member SHALL be able to record their own competence against their membership w
 - AND after chair Janneke de Bruin confirms it, the cell shows "expert" and names her as confirmer
 
 #### Scenario: A member cannot confirm their own competence
+
+@e2e exclude an authorisation refusal in the service; proven by tests/Unit/Service/MemberCompetenceServiceTest.php (testTheMemberCannotConfirmTheirOwn) (phpunit)
 
 - GIVEN Mark's unconfirmed competence
 - WHEN Mark tries to confirm it
@@ -350,16 +385,21 @@ The "Composition" widget SHALL show the current members by gender, age band, nat
 The app SHALL let the secretariat record, per position hold and year, a fixed annual fee, a fee per meeting, an expense allowance, the currency, the decision that set them, and whether the record is disclosed with a publication date. Only the secretariat and administrators SHALL read these records, except that anyone SHALL read a record that is disclosed and whose publication date has passed.
 
 #### Scenario: The company secretary records the chair's fee
+
+@e2e exclude a property of the merged register and seed, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheSecretaryRecordsTheChairsFeeOnTheHold) (phpunit)
+
 - GIVEN the general meeting decided the supervisory board's fees for 2026
 - WHEN the company secretary records 32000 EUR fixed and 1500 EUR expenses for the chair, linked to that decision
 - THEN the record is saved and shows on the chair's position hold
 
 #### Scenario: A member cannot read a colleague's pay
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: neither authenticated nor public reads an undisclosed record) (phpunit)
 - GIVEN the chair's record is not disclosed
 - WHEN a member of the supervisory board lists remuneration
 - THEN the chair's record is not returned
 
 #### Scenario: Disclosed pay is public
+@e2e exclude the read rule is register configuration OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: the public group reads a record once disclosed and its publicationDate has passed) (phpunit)
 - GIVEN the chair's record is disclosed with publication date 30 April 2026
 - WHEN an anonymous visitor reads it on 1 May 2026
 - THEN the record is returned
@@ -378,6 +418,7 @@ The governance body page SHALL show the remuneration records of the current year
 The position hold page SHALL list that hold's remuneration records, newest year first.
 
 #### Scenario: Two years of fees
+@e2e exclude a reading of the page's declaration; proven by tests/vitest/holdRemunerationNewestFirst.spec.js (lists the hold's own remuneration records, newest year first: PositionHoldDetail's hold-remuneration list filters on the hold and sorts on year descending) (vitest)
 - GIVEN the chair's hold has records for 2025 and 2026
 - WHEN the company secretary opens the hold
 - THEN 2026 is listed above 2025

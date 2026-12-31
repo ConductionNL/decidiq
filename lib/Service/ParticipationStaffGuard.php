@@ -42,6 +42,8 @@ use OCP\IUserSession;
  * citizen-participation endpoints. Fail-closed.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Built by the container for ParticipationResponder, which is itself reached only through its interface.
  */
 class ParticipationStaffGuard {
 	/**

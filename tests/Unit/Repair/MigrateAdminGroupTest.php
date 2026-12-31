@@ -42,15 +42,15 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for MigrateAdminGroup.
- *
- * @covers \OCA\Decidiq\Repair\MigrateAdminGroup
  */
+#[CoversClass(\OCA\Decidiq\Repair\MigrateAdminGroup::class)]
 class MigrateAdminGroupTest extends TestCase {
 
 	/**
@@ -75,7 +75,7 @@ class MigrateAdminGroupTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		return $user;
 	}//end user()
@@ -90,17 +90,17 @@ class MigrateAdminGroupTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOldGroupMeansNoWork(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(false);
 		$groupManager->expects($this->never())->method('createGroup');
 		$groupManager->expects($this->never())->method('get');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$step = new MigrateAdminGroup(
 			groupManager: $groupManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		$step->run(output: $output);
 	}//end testNoOldGroupMeansNoWork()
@@ -114,11 +114,11 @@ class MigrateAdminGroupTest extends TestCase {
 		$alice = $this->user(uid: 'alice');
 		$bob = $this->user(uid: 'bob');
 
-		$oldGroup = $this->createMock(originalClassName: IGroup::class);
+		$oldGroup = $this->createMock(type: IGroup::class);
 		$oldGroup->method('getUsers')->willReturn([$alice, $bob]);
 		$oldGroup->expects($this->never())->method('removeUser');
 
-		$newGroup = $this->createMock(originalClassName: IGroup::class);
+		$newGroup = $this->createMock(type: IGroup::class);
 		$newGroup->method('inGroup')->willReturn(false);
 		$added = [];
 		$newGroup->method('addUser')->willReturnCallback(
@@ -127,7 +127,7 @@ class MigrateAdminGroupTest extends TestCase {
 			}
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnMap(
 			[
 				[self::OLD_GROUP, true],
@@ -144,13 +144,13 @@ class MigrateAdminGroupTest extends TestCase {
 			]
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with($this->stringContains(string: 'copied 2 member(s)'));
 
 		$step = new MigrateAdminGroup(
 			groupManager: $groupManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		$step->run(output: $output);
 
@@ -166,14 +166,14 @@ class MigrateAdminGroupTest extends TestCase {
 	public function testRerunCopiesNothing(): void {
 		$alice = $this->user(uid: 'alice');
 
-		$oldGroup = $this->createMock(originalClassName: IGroup::class);
+		$oldGroup = $this->createMock(type: IGroup::class);
 		$oldGroup->method('getUsers')->willReturn([$alice]);
 
-		$newGroup = $this->createMock(originalClassName: IGroup::class);
+		$newGroup = $this->createMock(type: IGroup::class);
 		$newGroup->method('inGroup')->willReturn(true);
 		$newGroup->expects($this->never())->method('addUser');
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		$groupManager->expects($this->never())->method('createGroup');
 		$groupManager->method('get')->willReturnMap(
@@ -183,13 +183,13 @@ class MigrateAdminGroupTest extends TestCase {
 			]
 		);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with($this->stringContains(string: 'copied 0 member(s)'));
 
 		$step = new MigrateAdminGroup(
 			groupManager: $groupManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		$step->run(output: $output);
 	}//end testRerunCopiesNothing()
@@ -204,10 +204,10 @@ class MigrateAdminGroupTest extends TestCase {
 		$alice = $this->user(uid: 'alice');
 		$bob = $this->user(uid: 'bob');
 
-		$oldGroup = $this->createMock(originalClassName: IGroup::class);
+		$oldGroup = $this->createMock(type: IGroup::class);
 		$oldGroup->method('getUsers')->willReturn([$alice, $bob]);
 
-		$newGroup = $this->createMock(originalClassName: IGroup::class);
+		$newGroup = $this->createMock(type: IGroup::class);
 		$newGroup->method('inGroup')->willReturn(false);
 		$added = [];
 		$newGroup->method('addUser')->willReturnCallback(
@@ -220,7 +220,7 @@ class MigrateAdminGroupTest extends TestCase {
 			}
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		$groupManager->method('get')->willReturnMap(
 			[
@@ -229,10 +229,10 @@ class MigrateAdminGroupTest extends TestCase {
 			]
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with($this->stringContains(string: 'copied 1 member(s)'));
 
@@ -249,10 +249,10 @@ class MigrateAdminGroupTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnresolvableNewGroupLogsAndReturns(): void {
-		$oldGroup = $this->createMock(originalClassName: IGroup::class);
+		$oldGroup = $this->createMock(type: IGroup::class);
 		$oldGroup->expects($this->never())->method('getUsers');
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturnMap(
 			[
 				[self::OLD_GROUP, true],
@@ -266,10 +266,10 @@ class MigrateAdminGroupTest extends TestCase {
 			]
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$step = new MigrateAdminGroup(groupManager: $groupManager, logger: $logger);
@@ -283,8 +283,8 @@ class MigrateAdminGroupTest extends TestCase {
 	 */
 	public function testGetName(): void {
 		$step = new MigrateAdminGroup(
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$this->assertNotSame(expected: '', actual: $step->getName());

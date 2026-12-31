@@ -33,6 +33,7 @@ use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\Files\Node;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * A PDF created or rewritten in the folder of a decidiq meeting or agenda
@@ -43,6 +44,8 @@ use OCP\IAppConfig;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DocumentScanOnUploadListener implements IEventListener {
 
@@ -76,7 +79,7 @@ class DocumentScanOnUploadListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#scenario-scan-on-upload-queues-a-background-scan
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$node = $this->scannablePdf(event: $event);
 		if ($node === null) {

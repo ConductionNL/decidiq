@@ -30,6 +30,7 @@ use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -43,10 +44,11 @@ class ApprovalRunConclusionTest extends TestCase {
 	 * @param list<array<string, mixed>> $steps     The subject's run steps.
 	 * @param array<string, mixed>|null  $ran       What the gateway says the run ran on.
 	 * @param array<int, Event>          $announced Collector.
+	 * @param IAppConfig|null            $appConfig Remembers announced runs.
 	 *
 	 * @return ApprovalRouteConclusionAnnouncer
 	 */
-	private function announcer(array $steps, ?array $ran, array &$announced): ApprovalRouteConclusionAnnouncer {
+	private function announcer(array $steps, ?array $ran, array &$announced, ?IAppConfig $appConfig = null): ApprovalRouteConclusionAnnouncer {
 		$engine = $this->createMock(ApprovalRouteService::class);
 		$engine->method('runStepsFor')->willReturn($steps);
 		$engine->method('stagesFor')->willReturn([]);
@@ -70,6 +72,7 @@ class ApprovalRunConclusionTest extends TestCase {
 			dispatcher: $dispatcher,
 			logger: $this->createMock(LoggerInterface::class),
 			flows: $flows,
+			appConfig: $appConfig,
 		);
 	}
 
@@ -193,5 +196,56 @@ class ApprovalRunConclusionTest extends TestCase {
 		);
 		$announcer->announceRunEnded(run: 'run-1');
 		$announcer->announceRunEnded(run: 'run-1');
+	}
+
+	/**
+	 * Each decided step is an action with its record, oldest decision first; open and cancelled steps are not actions.
+	 *
+	 * @return void
+	 */
+	public function testActionsCarryTheirRecordOldestDecisionFirst(): void {
+		$steps = [
+			['run' => 'run-1', 'route' => 'route-7', 'sequence' => 2, 'status' => 'approved', 'decidedBy' => 'late', 'decidedAt' => '2026-12-07T12:00:00+00:00', 'comment' => 'Later'],
+			['run' => 'run-1', 'route' => 'route-7', 'sequence' => 3, 'status' => 'active'],
+			['run' => 'run-1', 'route' => 'route-7', 'sequence' => 4, 'status' => 'cancelled', 'decidedAt' => '2026-12-07T13:00:00+00:00'],
+			['run' => 'run-1', 'route' => 'route-7', 'sequence' => 1, 'status' => 'returned', 'decidedBy' => 'early', 'decidedAt' => '2026-12-07T08:00:00+00:00', 'comment' => 'Eerst'],
+		];
+		$announced = [];
+		$this->announcer(steps: $steps, ran: ['subject' => 'doc-1', 'schema' => 'document'], announced: $announced)->announceRunEnded(run: 'run-1');
+
+		$this->assertSame(
+			[
+				['step' => 1, 'action' => 'returned', 'actor' => 'early', 'comment' => 'Eerst', 'recordedAt' => '2026-12-07T08:00:00+00:00'],
+				['step' => 2, 'action' => 'approved', 'actor' => 'late', 'comment' => 'Later', 'recordedAt' => '2026-12-07T12:00:00+00:00'],
+			],
+			$announced[0]->getActions()
+		);
+		$this->assertSame('approved', $announced[0]->getOutcome());
+		$this->assertSame('late', $announced[0]->getActor());
+	}
+
+	/**
+	 * A run's conclusion reaches the producer once, even when its end event fires twice.
+	 *
+	 * @return void
+	 */
+	public function testAConclusionIsAnnouncedOnce(): void {
+		$seen   = [];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(static function (string $app, string $key, string $default) use (&$seen): string {
+			return ($seen[$key] ?? $default);
+		});
+		$config->method('setValueString')->willReturnCallback(static function (string $app, string $key, string $value) use (&$seen): bool {
+			$seen[$key] = $value;
+			return true;
+		});
+
+		$announced = [];
+		$announcer = $this->announcer(steps: self::steps('approved'), ran: ['subject' => 'doc-1', 'schema' => 'document'], announced: $announced, appConfig: $config);
+		$announcer->announceRunEnded(run: 'run-1');
+		$announcer->announceRunEnded(run: 'run-1');
+
+		$this->assertCount(1, $announced);
+		$this->assertSame(['approval_run_announced_run-1' => 'approved'], $seen);
 	}
 }

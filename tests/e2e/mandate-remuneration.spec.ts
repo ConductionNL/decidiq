@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  * @e2e governance-bodies/requirement-req-drm-002-the-body-page-shows-this-years-remuneration-and-its-total/the-secretary-checks-the-boards-cost
  * @e2e governance-bodies/requirement-req-drm-003-a-position-hold-lists-its-remuneration-over-the-years/two-years-of-fees
  */
+
 import type { Browser, Locator, Page } from '@playwright/test'
 import type { Actor } from './support/api-actors.ts'
 

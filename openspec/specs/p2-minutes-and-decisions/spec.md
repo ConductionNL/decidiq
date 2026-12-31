@@ -47,6 +47,8 @@ The system SHALL allow a secretary to transition draft minutes to `review` state
 - **THEN** Anna and Bert each get a notice "Minutes wait for your approval" linking the minutes, through their notification preferences
 - **AND** a plain member of X, a former chair of X and Dirk get nothing
 
+@e2e exclude a server-side notification with no screen; proven by tests/Unit/Service/MinutesNoticesReachMembersTest.php (testSubmittedMinutesReachTheChairAndSecretaryOfTheBody: exactly Anna and Bert are notified, each notice links /minutes/min-14 and names the meeting, and the other body's chair, a plain member and a former chair get nothing; letting a former holder through fails it) (phpunit)
+
 ### Requirement: REQ-ML-004 Approve minutes
 The system SHALL allow a chair or secretary to approve minutes in `review` state. On approval the `approvedAt` timestamp SHALL be set and the approver's display name SHALL be appended to `signedBy`. `version` SHALL increment by 1.
 
@@ -131,6 +133,7 @@ The system SHALL provide a "Concept genereren" action on the Minutes detail page
 - **WHEN** `MinutesGenerationService::generateDraft()` is called
 - **THEN** a minimal Dutch template is returned (meeting metadata only, no agenda sections)
 - **AND** no error is thrown
+@e2e exclude a generator with no screen of its own; proven by tests/Unit/Service/MinutesGenerationServiceTest.php (testGenerateDraftWithNoAgendaItemsReturnsMinimalTemplate: the meeting title, Opening and Sluiting, no agenda section, no exception) (phpunit)
 
 #### Scenario: No linked meeting
 - **GIVEN** the Minutes object has no linked Meeting relation
@@ -142,6 +145,7 @@ The system SHALL provide a "Concept genereren" action on the Minutes detail page
 <!-- Schema.org: custom:Decision (ORI: meeting:DecisionItem)     -->
 <!-- ORI API fields: title, text, decisionDate, outcome          -->
 <!-- ============================================================ -->
+@e2e exclude a server refusal with no screen of its own; proven by tests/Unit/Service/MinutesGenerationServiceTest.php (testGenerateDraftMissingMeetingThrowsRuntimeException: 'No linked Meeting') and tests/Unit/Controller/MinutesControllerTest.php (testGenerateDraftWithMissingMeetingReturns422: HTTP 422 with a message) (phpunit)
 
 ### Requirement: REQ-DR-001 Record a formal decision
 The system SHALL allow a clerk to create a Decision linked to a Meeting, specifying title, text, decisionDate, outcome (adopted / rejected), and optional legalBasis. The Decision SHALL be created with `isPublished: false`.
@@ -184,9 +188,12 @@ The system SHALL allow creating and viewing ActionItems linked to a Decision. Th
 The system SHALL display a "Publiceren" button on Decision detail pages where `outcome: adopted` and `isPublished: false`. Clicking SHALL set `isPublished: true` and `publishedAt` to the current date-time via `ObjectService::saveObject()`. The change SHALL be recorded in the audit trail.
 
 #### Scenario: Publish adopted decision
-- **GIVEN** a Decision with `outcome: adopted` and `isPublished: false` is open
+
+@e2e exclude a service write with no screen of its own; proven by tests/Unit/Service/DecisionPublicationServiceCoverageTest.php (testAnAdoptedDecisionIsStampedPublicWithItsTime: one save with isPublished public and publishedAt now, answered 200 with what was stored, logged with who published) (phpunit); the audit trail entry is OpenRegister's own on that save
+
+- **GIVEN** a Decision with `outcome: adopted` and `isPublished: internal` is open
 - **WHEN** the user clicks "Publiceren"
-- **THEN** `isPublished` is set to `true`
+- **THEN** `isPublished` is set to `public`
 - **AND** `publishedAt` is set to the current ISO 8601 date-time
 - **AND** an audit trail entry is created recording the publication action
 - **AND** the "Publiceren" button is replaced with the formatted publication timestamp
@@ -381,6 +388,7 @@ Every new PHP class and public method introduced by this change SHALL carry a `@
 - **THEN** the class and `generateDraft()` method both carry a `@spec` PHPDoc tag
 
 ---
+@e2e exclude a source check with no screen; proven by tests/Unit/Service/MinutesGenerationServiceTest.php (testTheServiceAndGenerateDraftCarryASpecTag: the class and generateDraft() docblocks both hold @spec openspec/...) (phpunit)
 
 ### Requirement: REQ-AF-001 Register object stores for Minutes, Decision, and ActionItem
 The `initializeStores()` function in `src/store/store.js` SHALL register Pinia object stores for Minutes, Decision, and ActionItem (using `createObjectStore(name)` with `files`, `auditTrails`, and `relations` plugins) after fetching settings from `SettingsService`.
@@ -433,6 +441,8 @@ An AI draft from the transcript SHALL be writable into the minutes record, keepi
 Approved minutes SHALL be sendable to the body members from the minutes page.
 
 #### Scenario: Members receive the minutes
+
+
 - GIVEN the minutes of 14 October were approved
 - WHEN the secretary presses Send to members
 - THEN each member is notified with a link to the minutes

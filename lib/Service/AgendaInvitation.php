@@ -125,7 +125,26 @@ final class AgendaInvitation {
 	 * @spec openspec/specs/agenda-publication/spec.md#requirement-req-apim-001-publishing-the-agenda-invites-the-members
 	 */
 	public function calendarFile(string $meetingId, array $meeting, array $itemTitles): string {
-		$lines = [
+		$lines = array_merge(
+			$this->calendarHead(meetingId: $meetingId),
+			$this->eventTimes(meeting: $meeting),
+			$this->eventDetails(meeting: $meeting, itemTitles: $itemTitles),
+			['END:VEVENT', 'END:VCALENDAR']
+		);
+
+		return implode('', array_map(fn (string $line): string => $this->fold(line: $line) . "\r\n", $lines));
+
+	}//end calendarFile()
+
+	/**
+	 * The calendar header lines up to the event's stamp.
+	 *
+	 * @param string $meetingId The meeting UUID
+	 *
+	 * @return array<int, string>
+	 */
+	private function calendarHead(string $meetingId): array {
+		return [
 			'BEGIN:VCALENDAR',
 			'VERSION:2.0',
 			'PRODID:-//Conduction//Decidiq//NL',
@@ -134,15 +153,35 @@ final class AgendaInvitation {
 			'UID:' . $meetingId . '@decidiq',
 			'DTSTAMP:' . $this->utc(time: new DateTimeImmutable('now')),
 		];
+	}//end calendarHead()
 
+	/**
+	 * The event's start and end lines; none when the meeting has no start. The end defaults to an hour later.
+	 *
+	 * @param array<string, mixed> $meeting The meeting
+	 *
+	 * @return array<int, string>
+	 */
+	private function eventTimes(array $meeting): array {
 		$start = $this->parse(value: ($meeting['scheduledDate'] ?? null));
-		if ($start !== null) {
-			$lines[] = 'DTSTART:' . $this->utc(time: $start);
-			$end = ($this->parse(value: ($meeting['endDate'] ?? null)) ?? $start->modify('+1 hour'));
-			$lines[] = 'DTEND:' . $this->utc(time: $end);
+		if ($start === null) {
+			return [];
 		}
 
-		$lines[] = 'SUMMARY:' . $this->text(value: (string)($meeting['title'] ?? ''));
+		$end = ($this->parse(value: ($meeting['endDate'] ?? null)) ?? $start->modify('+1 hour'));
+		return ['DTSTART:' . $this->utc(time: $start), 'DTEND:' . $this->utc(time: $end)];
+	}//end eventTimes()
+
+	/**
+	 * The event's summary, location (when there is one) and numbered agenda description.
+	 *
+	 * @param array<string, mixed> $meeting    The meeting
+	 * @param array<int, string>   $itemTitles The agenda item titles in order
+	 *
+	 * @return array<int, string>
+	 */
+	private function eventDetails(array $meeting, array $itemTitles): array {
+		$lines = ['SUMMARY:' . $this->text(value: (string)($meeting['title'] ?? ''))];
 		$place = trim((string)($meeting['location'] ?? ''));
 		if ($place !== '') {
 			$lines[] = 'LOCATION:' . $this->text(value: $place);
@@ -154,12 +193,8 @@ final class AgendaInvitation {
 		}
 
 		$lines[] = 'DESCRIPTION:' . $this->text(value: implode("\n", $numbered));
-		$lines[] = 'END:VEVENT';
-		$lines[] = 'END:VCALENDAR';
-
-		return implode('', array_map(fn (string $line): string => $this->fold(line: $line) . "\r\n", $lines));
-
-	}//end calendarFile()
+		return $lines;
+	}//end eventDetails()
 
 	/**
 	 * Parse a date-time, or null.

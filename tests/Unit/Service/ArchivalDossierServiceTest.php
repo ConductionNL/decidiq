@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,6 +42,8 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -52,16 +54,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for the archival dossier of a meeting.
- *
- * @covers \OCA\Decidiq\Service\ArchivalDossierService
- * @covers \OCA\Decidiq\Service\DossierMemberCollector
- * @covers \OCA\Decidiq\Exception\DossierRefusedException
- * @covers \OCA\Decidiq\Service\Records\OpenRegisterArchive
- * @covers \OCA\Decidiq\Service\Records\MeetingDossierLink
- * @uses   \OCA\Decidiq\Service\ParticipantResolver
- * @uses   \OCA\Decidiq\Service\Records\SecurityClassification
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
  */
+#[CoversClass(\OCA\Decidiq\Service\ArchivalDossierService::class)]
+#[CoversClass(\OCA\Decidiq\Service\DossierMemberCollector::class)]
+#[CoversClass(\OCA\Decidiq\Exception\DossierRefusedException::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\OpenRegisterArchive::class)]
+#[CoversClass(\OCA\Decidiq\Service\Records\MeetingDossierLink::class)]
+#[UsesClass(\OCA\Decidiq\Service\ParticipantResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\Records\SecurityClassification::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 class ArchivalDossierServiceTest extends TestCase {
 
 	private const MEETING = '5d1f0a10-0000-4000-8000-000000000001';
@@ -436,7 +437,7 @@ class ArchivalDossierServiceTest extends TestCase {
 	 * Forming the dossier points the meeting at it, in system context, and
 	 * keeps the rest of the meeting as it was; forming again writes nothing.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+	 * @spec openspec/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 *
 	 * @return void
 	 */
@@ -460,7 +461,7 @@ class ArchivalDossierServiceTest extends TestCase {
 	 * A dossier formed before meetings named their dossier gets the link the
 	 * next time the meeting's dossier is asked for.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+	 * @spec openspec/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 *
 	 * @return void
 	 */

@@ -24,14 +24,15 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Service\MinutesContextResolver;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Minutes, their meeting and its reference shapes.
- *
- * @covers \OCA\Decidiq\Service\MinutesContextResolver
- * @uses   \OCA\Decidiq\Exception\MissingObjectException
  */
+#[CoversClass(\OCA\Decidiq\Service\MinutesContextResolver::class)]
+#[UsesClass(\OCA\Decidiq\Exception\MissingObjectException::class)]
 class MinutesContextResolverTest extends TestCase {
 
 	/**

@@ -67,6 +67,7 @@
 import { CnDataTable, CnNoteCard, CnStatusBadge } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { breakdownUrl, factionRows } from '../../utils/voteBreakdown.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -89,7 +90,7 @@ function roundTally(round) {
  *
  * @param {object} round The voting round
  * @return {{votesFor: number, votesAgainst: number, votesAbstain: number}} The counts.
- * @spec openspec/changes/refactor-decidesk-ia-alignment/specs.md#scenario-listing-voting-rounds-for-the-meeting
+ * @spec openspec/changes/archive/2026-06-10-refactor-decidesk-ia-alignment/specs.md#scenario-listing-voting-rounds-for-the-meeting
  */
 function voteCounts(round) {
 	return {
@@ -128,9 +129,7 @@ function idOf(object) {
 export default {
 	name: 'MeetingVotesTab',
 	components: { CnDataTable, CnNoteCard, CnStatusBadge },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -160,16 +159,6 @@ export default {
 		/** @spec openspec/changes/archive/2026-06-10-refactor-decidesk-ia-alignment/specs.md#scenario-listing-voting-rounds-for-the-meeting */
 		resultColors() {
 			return { adopted: 'success', rejected: 'error', tied: 'warning' }
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/archive/2026-06-10-refactor-decidesk-ia-alignment/specs.md#scenario-listing-voting-rounds-for-the-meeting */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

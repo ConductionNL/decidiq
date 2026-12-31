@@ -41,12 +41,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 use RuntimeException;
+use Throwable;
 
 /**
  * Accept or reject a change recommendation.
  *
  * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
+ *
+ * @psalm-api Reached through its interface from ChangeRecommendationController, a routes.php entry point psalm cannot see.
  */
 class ChangeRecommendationService implements ChangeRecommendationServiceInterface {
 	/**
@@ -95,7 +99,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
 	 */
-	#[\Override]
+	#[Override]
 	public function motionIdOf(string $recommendationId): ?string {
 		$recommendation = $this->data(id: $recommendationId, schema: self::SCHEMA);
 		if ($recommendation === null) {
@@ -126,30 +130,10 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-003-the-chair-or-secretary-accepts-a-recommendation-into-the-text-without-a-vote
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-005-a-recommendation-whose-passage-has-changed-cannot-be-accepted
 	 */
-	#[\Override]
+	#[Override]
 	public function accept(string $recommendationId, string $deciderUid): array {
 		[$recommendation, $motionId, $motion] = $this->decidable(recommendationId: $recommendationId);
-		if (trim((string) ($recommendation['targetPassage'] ?? '')) === '') {
-			throw new ChangeRecommendationRefusedException(message: 'This recommendation names no passage to replace', status: 422);
-		}
-
-		try {
-			$merged = $this->merger->merge(
-				motionData: $motion,
-				amendmentData: [
-					'targetPassage' => (string) $recommendation['targetPassage'],
-					'proposedText'  => (string) ($recommendation['proposedText'] ?? ''),
-				],
-				amendmentId: $recommendationId,
-				kind: AmendmentTextMerger::KIND_RECOMMENDATION
-			);
-		} catch (RuntimeException $e) {
-			throw new ChangeRecommendationRefusedException(message: 'The passage has changed since this recommendation was made');
-		}
-
-		if ($merged === null) {
-			throw new ChangeRecommendationRefusedException(message: 'This recommendation is already in the motion text');
-		}
+		$merged = $this->mergedText(recommendation: ['id' => $recommendationId] + $recommendation, motion: $motion);
 
 		$savedMotion = $this->objectService->saveObject(
 			object: array_merge($motion, $merged),
@@ -171,6 +155,52 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	}//end accept()
 
 	/**
+	 * The motion fields after a recommendation's passage is replaced.
+	 *
+	 * @param array<string, mixed> $recommendation The recommendation, with its uuid under `id`
+	 * @param array<string, mixed> $motion         The motion
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws ChangeRecommendationRefusedException 422 without a passage, 409 when the passage changed or is already in the text
+	 */
+	private function mergedText(array $recommendation, array $motion): array {
+		if (trim((string) ($recommendation['targetPassage'] ?? '')) === '') {
+			throw new ChangeRecommendationRefusedException(message: 'This recommendation names no passage to replace', status: 422);
+		}
+
+		$merged = $this->merge(recommendation: $recommendation, motion: $motion);
+		if ($merged === null) {
+			throw new ChangeRecommendationRefusedException(message: 'This recommendation is already in the motion text');
+		}
+
+		return $merged;
+	}//end mergedText()
+
+	/**
+	 * Replace the recommendation's passage in the motion text.
+	 *
+	 * @param array<string, mixed> $recommendation The recommendation, with its uuid under `id`
+	 * @param array<string, mixed> $motion         The motion
+	 *
+	 * @return array<string, mixed>|null Null when the recommendation is already in the text
+	 *
+	 * @throws ChangeRecommendationRefusedException 409 when the passage changed
+	 */
+	private function merge(array $recommendation, array $motion): ?array {
+		try {
+			return $this->merger->merge(
+				motionData: $motion,
+				amendmentData: ['targetPassage' => (string) $recommendation['targetPassage'], 'proposedText' => (string) ($recommendation['proposedText'] ?? '')],
+				amendmentId: (string) $recommendation['id'],
+				kind: AmendmentTextMerger::KIND_RECOMMENDATION
+			);
+		} catch (RuntimeException $e) {
+			throw new ChangeRecommendationRefusedException(message: 'The passage has changed since this recommendation was made');
+		}
+	}//end merge()
+
+	/**
 	 * Mark a pending recommendation rejected; the motion is not touched.
 	 *
 	 * @param string $recommendationId The recommendation uuid
@@ -182,7 +212,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-004-a-rejected-recommendation-changes-nothing
 	 */
-	#[\Override]
+	#[Override]
 	public function reject(string $recommendationId, string $deciderUid): array {
 		[$recommendation] = $this->decidable(recommendationId: $recommendationId);
 
@@ -209,6 +239,21 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 		}
 
 		$motionId = trim((string) ($recommendation['motion'] ?? ''));
+		$motion = $this->openMotion(motionId: $motionId);
+
+		return [$recommendation, $motionId, $motion];
+	}//end decidable()
+
+	/**
+	 * The motion a recommendation targets, refusing a missing or closed one.
+	 *
+	 * @param string $motionId The motion uuid, possibly empty
+	 *
+	 * @return array<string, mixed> The motion data
+	 *
+	 * @throws ChangeRecommendationRefusedException When it is missing or past deliberation.
+	 */
+	private function openMotion(string $motionId): array {
 		$motion = null;
 		if ($motionId !== '') {
 			$motion = $this->data(id: $motionId, schema: 'decision');
@@ -222,8 +267,8 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 			throw new ChangeRecommendationRefusedException(message: 'The motion text can no longer be changed');
 		}
 
-		return [$recommendation, $motionId, $motion];
-	}//end decidable()
+		return $motion;
+	}//end openMotion()
 
 	/**
 	 * Write the decision onto the recommendation.
@@ -260,7 +305,7 @@ class ChangeRecommendationService implements ChangeRecommendationServiceInterfac
 	private function data(string $id, string $schema): ?array {
 		try {
 			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return null;
 		}
 

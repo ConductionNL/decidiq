@@ -6,7 +6,7 @@
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for LiveDecisionService.
  *
- * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
  */
 class LiveDecisionServiceTest extends TestCase {
 	private ContainerInterface|\PHPUnit\Framework\MockObject\MockObject $container;
@@ -39,7 +39,7 @@ class LiveDecisionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
 	 */
 	protected function setUp(): void {
 		parent::setUp();
@@ -80,7 +80,7 @@ class LiveDecisionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
 	 */
 	public function testRecordDecisionCreatesDecisionAndLinksToMeeting(): void {
 		$meetingEntity = $this->makeEntity([
@@ -123,11 +123,42 @@ class LiveDecisionServiceTest extends TestCase {
 	}
 
 	/**
+	 * A recorded decision is announced in the activity feed with its title,
+	 * outcome and id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	public function testRecordDecisionAnnouncesTheDecisionInTheActivityFeed(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn($this->makeEntity(['id' => 'meeting-1', 'lifecycle' => 'opened']));
+		$objectService->method('findAll')->willReturn([]);
+		$objectService->method('saveObject')->willReturn(
+			$this->makeEntity(['id' => 'decision-1', 'title' => 'Budget Approved', 'outcome' => 'adopted', '@self' => ['slug' => 'budget']])
+		);
+		$publisher = $this->createMock(\OCA\Decidiq\Service\ActivityPublisherService::class);
+		$publisher->expects($this->once())->method('publishGovernanceEvent')->with(
+			[
+				'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_DECISION_RECORDED,
+				'title' => 'Budget Approved',
+				'status' => 'adopted',
+				'objectType' => 'decision',
+				'objectUuid' => 'decision-1',
+				'segment' => 'decisions',
+			]
+		);
+		$this->container->method('get')->willReturn($publisher);
+
+		$this->assertSame('budget', $this->makeService($objectService)->recordDecision('meeting-1', ['title' => 'Budget Approved']));
+	}
+
+	/**
 	 * Test that recordDecision throws 409 when Meeting not opened.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.5
 	 */
 	public function testRecordDecisionThrows409ForNonOpenedMeeting(): void {
 		$meetingEntity = $this->makeEntity([
@@ -166,7 +197,7 @@ class LiveDecisionServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordDecisionUnknownMeetingNamesNoId(): void {
-		$mockObjectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mockObjectService = $this->createMock(type: ObjectServiceInterface::class);
 		$mockObjectService->method('find')->willReturn(null);
 
 		$this->expectException(exception: \OCA\Decidiq\Exception\MissingObjectException::class);

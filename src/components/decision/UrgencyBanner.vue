@@ -387,6 +387,7 @@ export default {
 }
 
 .urgency-banner__notice {
+	position: relative;
 	display: flex;
 	gap: 12px;
 	align-items: flex-start;
@@ -398,7 +399,16 @@ export default {
 
 .urgency-banner__notice--awaiting {
 	background-color: var(--color-background-hover);
-	box-shadow: inset 4px 0 0 0 var(--color-warning);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.urgency-banner__notice--awaiting::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 4px solid var(--color-warning);
+	pointer-events: none;
 }
 
 .urgency-banner__notice--awaiting .urgency-banner__icon {

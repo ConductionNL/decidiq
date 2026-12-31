@@ -15,11 +15,15 @@ Installing or upgrading the app SHALL therefore create registers and schemas and
 
 #### Scenario: A fresh install seeds nothing
 
+@e2e exclude a property of the shipped register, not of a page; proven by tests/Unit/Settings/SeedProfilesRegisterTest.php (testTheInstalledRegisterCarriesNoSeedData) (phpunit)
+
 - **WHEN** the app is installed and `SettingsService::loadConfiguration()` runs
 - **THEN** the merged configuration carries no `x-openregister.seedData` key
 - **AND** no example object is created
 
 #### Scenario: The seeds still ship
+
+@e2e exclude covered in part by tests/Unit/Service/SeedProfileServiceTest.php::testTheAssociationSetIsOfferedAndFillsTheAppWithBodiesMeetingsAndDecisions (phpunit): the shipped sets are read from lib/Settings/profiles/ and the association set carries governance-body, meeting and decision objects, counted in its offer. Not asserted: that every object a register fragment formerly seeded is in some set, because no list of those objects is kept to compare against
 
 - **WHEN** the example sets are read from `lib/Settings/profiles/`
 - **THEN** every object formerly seeded by a register fragment is present in at least one set
@@ -38,11 +42,15 @@ code, so a set that ships without being offered is impossible.
 
 #### Scenario: Every shipped set is offered
 
+@e2e exclude the profiles API answer; proven by tests/Unit/Service/SeedProfileServiceTest.php (testEveryShippedSetIsOffered) (phpunit)
+
 - **WHEN** an administrator requests the setup status
 - **THEN** the response lists one entry per descriptor in `lib/Settings/profiles/`
 - **AND** each entry names a non-empty label and a positive object count
 
 #### Scenario: The generated set is offered only when it ships
+
+@e2e exclude the offered list is computed server-side and the wizard renders whatever it lists; proven by tests/Unit/Service/SeedProfileServiceTest.php (testTheGeneratedSetIsOfferedOnlyWhenItShips: absent descriptor, no generated entry) (phpunit)
 
 - **WHEN** `decidiq_mock_register.json` is absent
 - **THEN** the `generated` option is not offered
@@ -63,11 +71,15 @@ The value MAY name several sets. A value that names neither a shipped set nor
 SHALL reject the whole pick.
 
 #### Scenario: A pick is persisted
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testTheChoiceIsPersisted: example_profile is stored and echoed back)
+
 
 - **WHEN** an administrator posts `example_profile: municipality`
 - **THEN** the value is stored and echoed back
 
 #### Scenario: An unknown set is refused
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testAnUnknownSetIsRejectedRatherThanStored: 400 and nothing written)
+
 
 - **WHEN** an administrator posts an id no descriptor declares
 - **THEN** the response is 400 and nothing is stored
@@ -83,21 +95,29 @@ A failure SHALL be reported to the operator and SHALL NOT record the step as dec
 Running the action with no set chosen SHALL be refused with 400 rather than defaulting to one.
 
 #### Scenario: Loading reports what landed
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadReportsHowMuchLanded: the message names the 199 objects that landed)
+
 
 - **WHEN** an administrator runs `load-example-set` after choosing a set
 - **THEN** the response names a non-zero object count
 
 #### Scenario: Loading twice adds nothing
 
+@e2e exclude not asserted: a second load skipping what exists is OpenRegister's import matching seeds by slug, which needs a running OpenRegister. The unit tests run an install once; tests/Unit/Controller/SetupControllerTest.php::testTheSameSetTickedTwiceIsImportedOnce (phpunit) only shows a set ticked twice is stored once, which is the selection, not a second load
+
 - **WHEN** the action runs a second time
 - **THEN** it succeeds and the object count in the register is unchanged
 
 #### Scenario: Loading without a choice refuses
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testLoadingWithoutAChoiceRefusesRatherThanGuessing: 400 and install is never called)
+
 
 - **WHEN** the action runs and no set has been chosen
 - **THEN** the response is 400 and no object is created
 
 #### Scenario: A failed import leaves the step open
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED: 500 naming the failure, nothing written)
+
 
 - **WHEN** the import throws
 - **THEN** the response reports the failure
@@ -114,6 +134,8 @@ thanks" has to be expressible.
 Choosing it alongside a set SHALL NOT be an error: the set wins.
 
 #### Scenario: Choosing none closes the wizard
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Controller/SetupControllerTest.php (testSkippingClosesBOTHStepsOrTheWizardNeverCloses: both steps decided, none recorded; testChoosingNoneClosesTheStepWithoutRunningAnything: nothing imported)
+
 
 - **WHEN** an administrator chooses `none`
 - **THEN** both setup steps report `done: true`
@@ -129,10 +151,14 @@ Descriptors SHALL live in `lib/Settings/profiles/`, not `lib/Settings/`, because
 
 #### Scenario: Importing a set leaves the register untouched
 
+@e2e exclude a property of the shipped descriptors; proven by tests/Unit/Settings/SeedProfilesRegisterTest.php (testNoExampleSetDeclaresTheRegister: no descriptor declares components.registers, so the import cannot rewrite it) (phpunit)
+
 - **WHEN** an example set is imported
 - **THEN** the register's `application`, version and `authorization` are unchanged
 
 #### Scenario: Every seed resolves its own register
+
+@e2e exclude a property of the shipped descriptors; proven by tests/Unit/Settings/SeedProfilesRegisterTest.php (testEverySeedNamesTheDecidiqRegisterAndItsSchema) (phpunit)
 
 - **WHEN** a shipped example set is read
 - **THEN** every object carries `@self` naming the `decidiq` register and its own schema slug
@@ -142,6 +168,8 @@ Descriptors SHALL live in `lib/Settings/profiles/`, not `lib/Settings/`, because
 The set id arrives from an HTTP request. The system SHALL resolve a descriptor by matching the id declared INSIDE each file, and SHALL NOT build a path by concatenating the id.
 
 #### Scenario: A traversal id resolves to nothing
+@e2e exclude the setup API answer, which the wizard only renders; proven by tests/Unit/Service/SeedProfileServiceTest.php (testASetIdCannotEscapeTheProfileDirectory)
+
 
 - **WHEN** an id such as `../../config/config` is submitted
 - **THEN** it is not recognised as a set and the import throws

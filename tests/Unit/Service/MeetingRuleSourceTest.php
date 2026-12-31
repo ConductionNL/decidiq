@@ -24,19 +24,20 @@ use OCA\Decidiq\Service\MeetingRuleSource;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for MeetingRuleSource.
- *
- * @covers \OCA\Decidiq\Service\MeetingRuleSource
- * @uses   \OCA\Decidiq\Service\MeetingAttendanceReader
- * @uses   \OCA\Decidiq\Service\BodyQuorum
- * @uses   \OCA\Decidiq\Service\SubstitutionResolver
- * @uses   \OCA\Decidiq\Service\MeetingScopedRecords
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingRuleSource::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingAttendanceReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\BodyQuorum::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubstitutionResolver::class)]
+#[UsesClass(\OCA\Decidiq\Service\MeetingScopedRecords::class)]
 class MeetingRuleSourceTest extends TestCase {
 
 	/**
@@ -156,6 +157,81 @@ class MeetingRuleSourceTest extends TestCase {
 		$this->assertSame('body-1', $this->source()->bodyIdOf('m1'));
 		$this->assertNull($this->source()->bodyIdOf('m1'));
 	}//end testBodyIdOf()
+
+	/**
+	 * A round's electorate is its presets, else the body's current members;
+	 * an unreadable body counts nobody (REQ-MSM-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function testEligibleVoters(): void {
+		$this->participants->expects($this->exactly(2))
+			->method('resolveMeetingParticipants')
+			->willReturnOnConsecutiveCalls(
+				[['id' => 'p1'], ['id' => 'p2', 'leftAt' => null], ['id' => 'p3', 'leftAt' => '2026-01-01T00:00:00+00:00'], 'not-a-row'],
+				$this->throwException(new RuntimeException('x'))
+			);
+
+		$absolute = ['rules' => ['voteThreshold' => 'absolute-majority'], 'presets' => ['eligible' => [], 'excluded' => []]];
+
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', ['rules' => ['voteThreshold' => 'simple-majority'], 'presets' => ['eligible' => ['a']]]));
+		$this->assertSame(3, $this->source()->eligibleVoters('m1', ['presets' => ['eligible' => ['a', 'b', 'c']]] + $absolute));
+		$this->assertSame(2, $this->source()->eligibleVoters('m1', $absolute));
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', $absolute));
+	}//end testEligibleVoters()
+
+	/**
+	 * A round without presets counts the body's current members without the ones
+	 * recused on its matter: Anna is recused on M-12, so two of three remain (REQ-COIR-002).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function testARoundWithoutPresetsLeavesOutARecusedMember(): void {
+		$this->participants->method('resolveMeetingParticipants')->willReturn(
+			[['id' => 'P-anna'], ['id' => 'P-bert'], ['@self' => ['id' => 'P-cora']], ['id' => 'P-gone', 'leftAt' => '2026-01-01T00:00:00+00:00']]
+		);
+		$asked = [];
+		$recusedAmong = static function (array $ids) use (&$asked): array {
+			$asked = $ids;
+			// P-gone left the body and is not counted, so naming it changes nothing.
+			return ['P-anna', 'P-anna', 'P-gone'];
+		};
+
+		$absolute = ['rules' => ['voteThreshold' => 'absolute-majority'], 'presets' => ['eligible' => [], 'excluded' => []]];
+
+		$this->assertSame(2, $this->source()->eligibleVoters('m1', $absolute, $recusedAmong));
+		$this->assertSame(['P-anna', 'P-bert', 'P-cora'], $asked);
+		$this->assertSame(3, $this->source()->eligibleVoters('m1', $absolute, static fn (array $ids): array => []));
+	}//end testARoundWithoutPresetsLeavesOutARecusedMember()
+
+	/**
+	 * Presets, another threshold or no members: the recusal lookup is not asked,
+	 * and a lookup that cannot read the declarations stops the count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function testTheRecusalLookupIsAskedOnlyForTheMemberFallback(): void {
+		$this->participants->method('resolveMeetingParticipants')
+			->willReturnOnConsecutiveCalls([], [['id' => 'P-anna']]);
+		$never = function (array $ids): array {
+			$this->fail('The recusal lookup should not be asked.');
+		};
+
+		$absolute = ['rules' => ['voteThreshold' => 'absolute-majority'], 'presets' => ['eligible' => [], 'excluded' => []]];
+
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', ['rules' => ['voteThreshold' => 'simple-majority']], $never));
+		$this->assertSame(1, $this->source()->eligibleVoters('m1', ['presets' => ['eligible' => ['P-bert']]] + $absolute, $never));
+		$this->assertSame(0, $this->source()->eligibleVoters('m1', $absolute, $never));
+
+		$this->expectException(RuntimeException::class);
+		$this->source()->eligibleVoters('m1', $absolute, static fn (array $ids): array => throw new RuntimeException('unavailable'));
+	}//end testTheRecusalLookupIsAskedOnlyForTheMemberFallback()
 
 	/**
 	 * A meeting type stored as an object reference is followed to its threshold.

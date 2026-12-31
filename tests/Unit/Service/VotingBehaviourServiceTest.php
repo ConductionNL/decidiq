@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Covers VotingBehaviourService::getStats().
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 class VotingBehaviourServiceTest extends TestCase {
 	/**
@@ -74,9 +74,7 @@ class VotingBehaviourServiceTest extends TestCase {
 	 * @return object
 	 */
 	private function makeEntity(array $data): object {
-		$entity = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['jsonSerialize'])
-			->getMock();
+		$entity = $this->createMock(\JsonSerializable::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end makeEntity()
@@ -115,7 +113,7 @@ class VotingBehaviourServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function testEmptyBodyYieldsZeroedStats(): void {
 		$this->respondPerSchema([]);
@@ -145,7 +143,7 @@ class VotingBehaviourServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function testOpenRoundsAreExcludedFromTheDenominator(): void {
 		$this->respondPerSchema(
@@ -178,7 +176,7 @@ class VotingBehaviourServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function testVotesAreTalliedPerBucketAndProxyCountsAsGiven(): void {
 		$this->respondPerSchema(
@@ -216,7 +214,7 @@ class VotingBehaviourServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function testParticipationRateIsAPercentageOfClosedRounds(): void {
 		$rounds = [];
@@ -247,7 +245,7 @@ class VotingBehaviourServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function testMotionWithoutAnIdIsSkipped(): void {
 		$this->respondPerSchema(

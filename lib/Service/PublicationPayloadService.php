@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless payload builder.
@@ -41,6 +42,13 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/public-publication/spec.md
  */
 class PublicationPayloadService {
+	/**
+	 * Reads the publishable facts of a decision.
+	 *
+	 * @var DecisionPublicationFacts
+	 */
+	private readonly DecisionPublicationFacts $facts;
+
 	/**
 	 * Constructor.
 	 *
@@ -57,6 +65,7 @@ class PublicationPayloadService {
 		private readonly PublicationConfigService $configService,
 		private readonly AgendaPapers $agendaPapers,
 	) {
+		$this->facts = new DecisionPublicationFacts();
 	}//end __construct()
 
 	/**
@@ -78,28 +87,15 @@ class PublicationPayloadService {
 	 * @return array<string,mixed> The allow-list payload, ready to persist.
 	 */
 	public function build(string $sourceType, array $source, ?string $bodyId, int $version = 1): array {
-		switch ($sourceType) {
-			case 'decision':
-				$payload = $this->buildDecisionPayload(source: $source, version: $version);
-				break;
-			case 'agenda':
-				$payload = $this->buildAgendaPayload(source: $source, version: $version);
-				break;
-			case 'minutes':
-				$payload = $this->buildMinutesPayload(source: $source, bodyId: $bodyId, version: $version);
-				break;
-			case 'activity':
-				$payload = $this->buildActivityPayload(source: $source, version: $version);
-				break;
-			case 'theme':
-				$payload = $this->buildThemePayload(source: $source, version: $version);
-				break;
-			case 'incoming-document':
-				$payload = self::buildIncomingDocumentPayload(source: $source, version: $version);
-				break;
-			default:
-				throw new InvalidArgumentException('Unknown publication source type: ' . $sourceType);
-		}
+		$payload = match ($sourceType) {
+			'decision' => $this->buildDecisionPayload(source: $source, version: $version),
+			'agenda' => $this->buildAgendaPayload(source: $source, version: $version),
+			'minutes' => $this->buildMinutesPayload(source: $source, bodyId: $bodyId, version: $version),
+			'activity' => $this->buildActivityPayload(source: $source, version: $version),
+			'theme' => $this->buildThemePayload(source: $source, version: $version),
+			'incoming-document' => self::buildIncomingDocumentPayload(source: $source, version: $version),
+			default => throw new InvalidArgumentException('Unknown publication source type: ' . $sourceType),
+		};
 
 		$payload['documentType'] = $sourceType;
 		return $payload;
@@ -154,10 +150,10 @@ class PublicationPayloadService {
 			'decisionDate' => ($source['decisionDate'] ?? null),
 			'legalBasis' => (string)($source['legalBasis'] ?? ''),
 			'bodyName' => $this->resolveBodyName(source: $source),
-			'voteTotals' => $this->extractVoteTotals(source: $source),
+			'voteTotals' => $this->facts->voteTotals(source: $source),
 		];
 
-		$clause = $this->extractRemedyClause(source: $source);
+		$clause = $this->facts->remedyClause(source: $source);
 		if ($clause !== null) {
 			$payload['legalRemedyClause'] = $clause;
 		}
@@ -165,42 +161,6 @@ class PublicationPayloadService {
 		return $payload;
 
 	}//end buildDecisionPayload()
-
-	/**
-	 * The remedy clause to publish, or null when the decision carries none.
-	 *
-	 * Copied field by field rather than passed through, so a clause that grew
-	 * an internal field upstream cannot arrive on the public feed by accident.
-	 * Omitted entirely when the decision was never stamped: an empty clause on
-	 * a publication would read as "no remedy is open", which is a statement
-	 * `geen` exists to make deliberately.
-	 *
-	 * @param array<string,mixed> $source Decision object data.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
-	 *
-	 * @return array<string,mixed>|null The clause, or null.
-	 */
-	private function extractRemedyClause(array $source): ?array {
-		$clause = ($source['legalRemedyClause'] ?? null);
-		if (is_array($clause) === false || $clause === []) {
-			return null;
-		}
-
-		$kind = trim((string)($clause['kind'] ?? ''));
-		$text = trim((string)($clause['text'] ?? ''));
-		if ($kind === '' && $text === '') {
-			return null;
-		}
-
-		return [
-			'kind' => $kind,
-			'termDays' => (int)($clause['termDays'] ?? 0),
-			'body' => trim((string)($clause['body'] ?? '')),
-			'text' => $text,
-		];
-
-	}//end extractRemedyClause()
 
 	/**
 	 * Build a Vergadering (agenda) payload — confidential items stripped, the
@@ -217,45 +177,7 @@ class PublicationPayloadService {
 	 * @return array<string,mixed>
 	 */
 	private function buildAgendaPayload(array $source, int $version): array {
-		$items      = $this->resolveAgendaItems(meeting: $source);
-		$restricted = $this->agendaPapers->restrictedItemIds();
-		$published  = [];
-		$paperRefs  = [];
-		foreach ($items as $item) {
-			$itemId = (string)($item['id'] ?? ($item['@self']['id'] ?? ''));
-			if ($this->isConfidentialItem(item: $item) === true || isset($restricted[$itemId]) === true) {
-				// Strip the confidential item and ALL of its document references.
-				continue;
-			}
-
-			if (($item['public'] ?? true) === false) {
-				// A closed item is listed by its place only: no title, no papers.
-				$published[] = [
-					'oriType' => 'AgendaPunt',
-					'order' => (int)($item['orderNumber'] ?? 0),
-					'title' => 'Besloten punt',
-					'papers' => [],
-				];
-				continue;
-			}
-
-			$papers      = $this->agendaPapers->publish(itemId: $itemId);
-			$paperRefs   = array_merge($paperRefs, $papers['refs']);
-			$published[] = [
-				'oriType' => 'AgendaPunt',
-				'order' => (int)($item['orderNumber'] ?? 0),
-				'title' => (string)($item['title'] ?? ''),
-				'papers' => $papers['papers'],
-			];
-		}
-
-		// Preserve agenda order.
-		usort(
-			$published,
-			static function (array $a, array $b): int {
-				return ($a['order'] <=> $b['order']);
-			}
-		);
+		$published = $this->publishableItems(source: $source);
 
 		return [
 			'oriType' => 'Vergadering',
@@ -265,11 +187,73 @@ class PublicationPayloadService {
 			'bodyName' => $this->resolveBodyName(source: $source),
 			'meetingDate' => ($source['scheduledDate'] ?? null),
 			'meetingType' => (string)($source['meetingType'] ?? ''),
-			'agendaItems' => $published,
-			'_publishedPapers' => $paperRefs,
+			'agendaItems' => $published['items'],
+			'_publishedPapers' => $published['refs'],
 		];
 
 	}//end buildAgendaPayload()
+
+	/**
+	 * The meeting's agenda items that may be published, in agenda order, with their paper references.
+	 *
+	 * A confidential or restricted item is stripped together with ALL of its document references.
+	 *
+	 * @param array<string, mixed> $source The meeting
+	 *
+	 * @return array{items: array<int, array<string, mixed>>, refs: array<int, mixed>}
+	 */
+	private function publishableItems(array $source): array {
+		$restricted = $this->agendaPapers->restrictedItemIds();
+		$published  = [];
+		$paperRefs  = [];
+		foreach ($this->resolveAgendaItems(meeting: $source) as $item) {
+			$itemId = (string)($item['id'] ?? ($item['@self']['id'] ?? ''));
+			if ($this->isConfidentialItem(item: $item) === true || isset($restricted[$itemId]) === true) {
+				continue;
+			}
+
+			$entry       = $this->publishedItem(item: $item, itemId: $itemId);
+			$paperRefs   = array_merge($paperRefs, $entry['refs']);
+			$published[] = $entry['item'];
+		}
+
+		return ['items' => $this->inAgendaOrder(items: $published), 'refs' => $paperRefs];
+	}//end publishableItems()
+
+	/**
+	 * The published items in agenda order.
+	 *
+	 * @param array<int, array<string, mixed>> $items The published items
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function inAgendaOrder(array $items): array {
+		usort($items, static fn (array $a, array $b): int => ($a['order'] <=> $b['order']));
+		return $items;
+	}//end inAgendaOrder()
+
+	/**
+	 * One agenda item as the payload lists it, with the references of the papers it publishes.
+	 *
+	 * A closed item is listed by its place only: no title, no papers.
+	 *
+	 * @param array<string,mixed> $item   The agenda item.
+	 * @param string              $itemId Its id.
+	 *
+	 * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-001-public-papers-are-published-with-the-agenda
+	 *
+	 * @return array{item: array<string,mixed>, refs: array<int,mixed>}
+	 */
+	private function publishedItem(array $item, string $itemId): array {
+		$entry = ['oriType' => 'AgendaPunt', 'order' => (int)($item['orderNumber'] ?? 0)];
+		if (($item['public'] ?? true) === false) {
+			return ['item' => $entry + ['title' => 'Besloten punt', 'papers' => []], 'refs' => []];
+		}
+
+		$papers = $this->agendaPapers->publish(itemId: $itemId);
+
+		return ['item' => $entry + ['title' => (string)($item['title'] ?? ''), 'papers' => $papers['papers']], 'refs' => $papers['refs']];
+	}//end publishedItem()
 
 	/**
 	 * The public payload of a theme: its text and a timeline of only the linked
@@ -360,7 +344,7 @@ class PublicationPayloadService {
 				id: $typeId,
 				options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting-type')
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: the meeting type could not be read', ['type' => $typeId, 'error' => $e->getMessage()]);
 			return [];
 		}
@@ -438,28 +422,6 @@ class PublicationPayloadService {
 	}//end buildIncomingDocumentPayload()
 
 	/**
-	 * Extract for/against/abstain totals from a decision; never per-member votes.
-	 *
-	 * @param array<string,mixed> $source Decision object data.
-	 *
-	 * @spec openspec/specs/public-publication/spec.md
-	 *
-	 * @return array{for:int,against:int,abstain:int}
-	 */
-	private function extractVoteTotals(array $source): array {
-		// Prefer explicit aggregate fields on the decision; fall back to a
-		// nested voteResult object. Per-member vote records are never read.
-		$result = ($source['voteResult'] ?? $source['votingResult'] ?? $source);
-
-		return [
-			'for' => (int)($result['votesFor'] ?? $result['for'] ?? 0),
-			'against' => (int)($result['votesAgainst'] ?? $result['against'] ?? 0),
-			'abstain' => (int)($result['votesAbstain'] ?? $result['abstain'] ?? 0),
-		];
-
-	}//end extractVoteTotals()
-
-	/**
 	 * Render attendance for a minutes payload per the configured policy.
 	 *
 	 * 'counts' returns only a present count; 'role-holders' returns the names
@@ -473,34 +435,13 @@ class PublicationPayloadService {
 	 * @return array<string,mixed>
 	 */
 	private function renderAttendance(array $source, string $policy): array {
-		$attendees = ($source['attendees'] ?? $source['attendance'] ?? []);
-		if (is_array($attendees) === false) {
-			$attendees = [];
-		}
-
+		$attendees = $this->attendeesOf(source: $source);
 		if ($policy === 'role-holders') {
-			$names = [];
-			foreach ($attendees as $attendee) {
-				if (is_array($attendee) === false) {
-					continue;
-				}
-
-				$role = (string)($attendee['role'] ?? '');
-				if (in_array($role, ['chair', 'secretary', 'voorzitter', 'griffier'], true) === false) {
-					continue;
-				}
-
-				$name = (string)($attendee['displayName'] ?? $attendee['name'] ?? '');
-				if ($name !== '') {
-					$names[] = $name;
-				}
-			}
-
 			return [
 				'policy' => 'role-holders',
-				'roleHolders' => $names,
+				'roleHolders' => $this->roleHolderNames(attendees: $attendees),
 			];
-		}//end if
+		}
 
 		return [
 			'policy' => 'counts',
@@ -508,6 +449,46 @@ class PublicationPayloadService {
 		];
 
 	}//end renderAttendance()
+
+	/**
+	 * The attendance rows of a minutes payload, empty when malformed.
+	 *
+	 * @param array<string,mixed> $source Minutes object data.
+	 *
+	 * @return array<int|string,mixed> The rows.
+	 */
+	private function attendeesOf(array $source): array {
+		$attendees = ($source['attendees'] ?? $source['attendance'] ?? []);
+		if (is_array($attendees) === true) {
+			return $attendees;
+		}
+
+		return [];
+	}//end attendeesOf()
+
+	/**
+	 * The names of the chair and secretary among the attendees.
+	 *
+	 * @param array<int|string,mixed> $attendees The attendance rows.
+	 *
+	 * @return array<int,string> The names, never a UID or contact detail.
+	 */
+	private function roleHolderNames(array $attendees): array {
+		$names = [];
+		foreach ($attendees as $attendee) {
+			if (is_array($attendee) === false) {
+				continue;
+			}
+
+			$role = (string)($attendee['role'] ?? '');
+			$name = (string)($attendee['displayName'] ?? $attendee['name'] ?? '');
+			if ($name !== '' && in_array($role, ['chair', 'secretary', 'voorzitter', 'griffier'], true) === true) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end roleHolderNames()
 
 	/**
 	 * Resolve the agenda items linked to a meeting.
@@ -530,6 +511,17 @@ class PublicationPayloadService {
 			return [];
 		}
 
+		return $this->agendaItemsOfMeeting(meetingId: $meetingId);
+	}//end resolveAgendaItems()
+
+	/**
+	 * Read a meeting's agenda items from OpenRegister; none when the read fails.
+	 *
+	 * @param mixed $meetingId The meeting's id.
+	 *
+	 * @return array<int, array<string, mixed>> The agenda items.
+	 */
+	private function agendaItemsOfMeeting(mixed $meetingId): array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$entities = $objectService->findAll(
@@ -544,7 +536,7 @@ class PublicationPayloadService {
 					],
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: failed to resolve agenda items', ['exception' => $e->getMessage()]);
 			return [];
 		}
@@ -555,7 +547,7 @@ class PublicationPayloadService {
 		}
 
 		return $items;
-	}//end resolveAgendaItems()
+	}//end agendaItemsOfMeeting()
 
 	/**
 	 * Determine whether an agenda item is confidential and must be stripped.

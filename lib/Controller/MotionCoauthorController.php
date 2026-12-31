@@ -26,8 +26,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MotionCoauthorServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -35,13 +37,18 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * Controller for motion co-authoring endpoints.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MotionCoauthorController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -62,17 +69,6 @@ class MotionCoauthorController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A relayed refusal in the reader's language.
-	 *
-	 * @param string $text The English source the service threw.
-	 *
-	 * @return string The translated text; a sentence without a catalogue entry stays as it is.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Add a coauthor to a motion.
@@ -264,9 +260,9 @@ class MotionCoauthorController extends Controller {
 	private function serviceAnswer(callable $call, int $runtimeStatus): JSONResponse {
 		try {
 			return new JSONResponse($call());
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $runtimeStatus);
 		}
 	}//end serviceAnswer()

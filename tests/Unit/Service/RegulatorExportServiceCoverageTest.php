@@ -28,17 +28,17 @@ use OCA\Decidiq\Service\RegulatorExportService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\RegulatorExportService
- * @uses   \OCA\Decidiq\Service\RegulatorExportRenderer
- * @uses   \OCA\Decidiq\Service\RowListNormaliser
- * @uses   \OCA\Decidiq\Service\CsvCell
- */
+#[CoversClass(\OCA\Decidiq\Service\RegulatorExportService::class)]
+#[UsesClass(\OCA\Decidiq\Service\RegulatorExportRenderer::class)]
+#[UsesClass(\OCA\Decidiq\Service\RowListNormaliser::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
 class RegulatorExportServiceCoverageTest extends TestCase {
 
 	/**
@@ -174,4 +174,34 @@ class RegulatorExportServiceCoverageTest extends TestCase {
 			$this->service($objects)->listExports('b-1')
 		);
 	}//end testListExportsReportsFailure()
+
+	/**
+	 * A listing without OpenRegister returns an empty, unsuccessful list and logs why.
+	 *
+	 * @return void
+	 */
+	public function testListExportsReportsFailureWhenObjectServiceIsUnavailable(): void {
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no service'));
+
+		$messages = [];
+		$logger   = $this->createMock(type: LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string $message) use (&$messages): void {
+				$messages[] = $message;
+			}
+		);
+
+		$service = new RegulatorExportService(
+			container: $container,
+			logger: $logger,
+			auditLogService: $this->createMock(type: AuditLogService::class),
+		);
+
+		$this->assertSame(
+			expected: ['success' => false, 'exports' => [], 'count' => 0],
+			actual: $service->listExports('b-1')
+		);
+		$this->assertContains(needle: 'Decidiq: RegulatorExportService unable to resolve ObjectService', haystack: $messages);
+	}//end testListExportsReportsFailureWhenObjectServiceIsUnavailable()
 }//end class

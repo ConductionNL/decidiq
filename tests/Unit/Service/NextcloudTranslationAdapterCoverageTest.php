@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\NextcloudTranslationAdapter;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * Tests for NextcloudTranslationAdapter.
- *
- * @covers \OCA\Decidiq\Service\NextcloudTranslationAdapter
  */
+#[CoversClass(\OCA\Decidiq\Service\NextcloudTranslationAdapter::class)]
 class NextcloudTranslationAdapterCoverageTest extends TestCase {
 
 	/**

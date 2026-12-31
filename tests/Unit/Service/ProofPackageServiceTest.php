@@ -78,6 +78,13 @@ class ProofPackageServiceTest extends TestCase {
 	private array $minutesRows = [];
 
 	/**
+	 * Voting round rows the meeting carries; null keeps the single default round.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private ?array $roundRows = null;
+
+	/**
 	 * Set up test fixtures.
 	 *
 	 * @return void
@@ -152,6 +159,10 @@ class ProofPackageServiceTest extends TestCase {
 						$this->createEntityMock(['id' => 'ai-2', 'title' => 'Begroting 2027', 'orderNumber' => 2]),
 						$this->createEntityMock(['id' => 'ai-1', 'title' => 'Opening', 'orderNumber' => 1]),
 					];
+				}
+
+				if ($schema === 'voting-round' && $this->roundRows !== null) {
+					return array_map(fn (array $row): ObjectEntity => $this->createEntityMock($row), $this->roundRows);
 				}
 
 				if ($schema === 'voting-round') {
@@ -550,4 +561,30 @@ class ProofPackageServiceTest extends TestCase {
 		self::assertSame(['signed' => false, 'signedBy' => []], $package['signatures']);
 	}//end testAMeetingWithoutMinutesSaysSo()
 
+	/**
+	 * Scenario "The secretary makes a proof package": signed approved minutes
+	 * and two closed rounds give one package with both round results, the
+	 * attendance list and the signatures, and its hash recomputes.
+	 *
+	 * @spec openspec/specs/resolution-minutes/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTwoClosedRoundsAndSignedMinutesGiveOneSealedPackage(): void {
+		$this->minutesRows = [
+			['id' => 'min-2', 'title' => 'Notulen juni', 'lifecycle' => 'signed', 'version' => 2, 'approvedAt' => '2026-07-01T10:00:00Z', 'content' => 'De raad besluit.', 'signedBy' => ['Roos de Vries']],
+		];
+		$this->roundRows = [
+			['id' => 'vr-1', 'votingMethod' => 'roll-call', 'votesFor' => 14, 'votesAgainst' => 5, 'votesAbstain' => 1, 'result' => 'passed'],
+			['id' => 'vr-2', 'votingMethod' => 'secret', 'votesFor' => 3, 'votesAgainst' => 17, 'votesAbstain' => 0, 'result' => 'rejected'],
+		];
+
+		[$package] = $this->assembleWritten();
+
+		self::assertSame(['vr-1', 'vr-2'], array_column($package['votes'], 'id'));
+		self::assertSame(['passed', 'rejected'], array_column($package['votes'], 'result'));
+		self::assertSame('A', $package['quorum']['participants'][0]['displayName']);
+		self::assertSame(['signed' => true, 'signedBy' => ['Roos de Vries']], $package['signatures']);
+		self::assertTrue($package['minutes']['approved']);
+	}//end testTwoClosedRoundsAndSignedMinutesGiveOneSealedPackage()
 }//end class

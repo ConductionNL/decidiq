@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -35,12 +35,15 @@ use OCA\OpenRegister\Service\Integration\LeafAvailability;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafIdentity;
 use OCA\OpenRegister\Service\Integration\LeafRendering;
+use Override;
 
 /**
  * Contributes the `decidiq-approval-chain` render leaf to OpenRegister's
  * catalogue.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+ *
+ * @psalm-api Nextcloud builds this listener from its event registration.
  */
 class RegisterApprovalChainLeafListener extends AbstractRenderLeafListener {
 
@@ -95,7 +98,7 @@ class RegisterApprovalChainLeafListener extends AbstractRenderLeafListener {
 	 *
 	 * @var array<int, string>
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
 	public const SURFACES = [
 		'user-dashboard',
@@ -111,9 +114,9 @@ class RegisterApprovalChainLeafListener extends AbstractRenderLeafListener {
 	 *
 	 * @return LeafDescriptor The descriptor.
 	 *
-	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
+	 * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
-	#[\Override]
+	#[Override]
 	protected function descriptor(array $optional): LeafDescriptor {
 		// The optional half is UNPACKED FIRST into the rendering value object,
 		// and every agreed field stays a written-out named argument, for two

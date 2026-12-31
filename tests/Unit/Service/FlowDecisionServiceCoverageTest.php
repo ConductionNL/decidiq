@@ -25,15 +25,15 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard;
 use OCA\Decidiq\Service\DecisionIntegrationService;
 use OCA\Decidiq\Service\FlowDecisionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A read that throws is unreadable; an unknown status waits as open.
- *
- * @covers \OCA\Decidiq\Service\FlowDecisionService
  */
+#[CoversClass(\OCA\Decidiq\Service\FlowDecisionService::class)]
 class FlowDecisionServiceCoverageTest extends TestCase {
 
 	private DecisionIntegrationService&MockObject $integration;
@@ -50,9 +50,9 @@ class FlowDecisionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
-		$this->guard       = $this->createMock(originalClassName: DecisionIntegrationAuthorizationGuard::class);
-		$this->logger      = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->integration = $this->createMock(type: DecisionIntegrationService::class);
+		$this->guard       = $this->createMock(type: DecisionIntegrationAuthorizationGuard::class);
+		$this->logger      = $this->createMock(type: LoggerInterface::class);
 		$this->service     = new FlowDecisionService(integrationService: $this->integration, authorizationGuard: $this->guard, logger: $this->logger);
 	}//end setUp()
 

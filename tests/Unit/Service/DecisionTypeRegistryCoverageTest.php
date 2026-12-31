@@ -25,13 +25,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Service\DecisionTypeRegistry;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A submitted type that is not text is refused before anything is stored.
- *
- * @covers \OCA\Decidiq\Service\DecisionTypeRegistry
  */
+#[CoversClass(\OCA\Decidiq\Service\DecisionTypeRegistry::class)]
 class DecisionTypeRegistryCoverageTest extends TestCase {
 
 	/**

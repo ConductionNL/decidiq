@@ -27,6 +27,7 @@ use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 
 /**
  * Stateless service computing voting behaviour statistics on-demand from Vote objects.
@@ -41,6 +42,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * their relations array — there are no scalar foreign-key fields.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+ *
+ * @psalm-api Reached through VotingBehaviourServiceInterface, so psalm sees no caller of its public methods.
  */
 class VotingBehaviourService implements VotingBehaviourServiceInterface {
 
@@ -155,7 +158,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function getStats(string $participantId, string $governanceBodyId): array {
 		$closedRounds = $this->closedRoundsForBody(governanceBodyId: $governanceBodyId);
 		$totalRounds = count($closedRounds);
@@ -228,7 +231,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 			return 0.0;
 		}
 
-		return round((($participated / $totalRounds) * 100), 1);
+		return round((((float)$participated / (float)$totalRounds) * 100.0), 1);
 	}//end participationRate()
 
 	/**
@@ -438,15 +441,26 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 */
 	private function namesDelegator(mixed $relations, string $participantId): bool {
 		foreach (($relations ?? []) as $rel) {
-			if (is_array($rel) === true
-				&& ($rel['schema'] ?? '') === 'participant'
-				&& ($rel['id'] ?? '') === $participantId
-				&& ($rel['type'] ?? '') === 'delegator'
-			) {
+			if ($this->isDelegatorRelation(rel: $rel, participantId: $participantId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end namesDelegator()
+
+	/**
+	 * Whether one relations entry marks the participant as the delegator.
+	 *
+	 * @param mixed  $rel           One relations entry
+	 * @param string $participantId The participant UUID
+	 *
+	 * @return bool True when the entry names the participant as delegator.
+	 */
+	private function isDelegatorRelation(mixed $rel, string $participantId): bool {
+		return (is_array($rel) === true
+			&& ($rel['schema'] ?? '') === 'participant'
+			&& ($rel['id'] ?? '') === $participantId
+			&& ($rel['type'] ?? '') === 'delegator');
+	}//end isDelegatorRelation()
 }//end class

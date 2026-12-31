@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Service\PublicationDigestSchedule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * When a digest is due and which events it carries.
- *
- * @covers \OCA\Decidiq\Service\PublicationDigestSchedule
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationDigestSchedule::class)]
 class PublicationDigestScheduleTest extends TestCase {
 
 	/**

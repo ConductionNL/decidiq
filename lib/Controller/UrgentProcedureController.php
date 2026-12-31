@@ -48,6 +48,8 @@ use OCP\IUserSession;
  * administrators, hence NoAdminRequired with the guard in the services.
  *
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md
+ *
+ * @psalm-api Nextcloud builds this controller from appinfo/routes.php, which psalm cannot see.
  */
 class UrgentProcedureController extends Controller {
 

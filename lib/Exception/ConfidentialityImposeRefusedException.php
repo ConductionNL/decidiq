@@ -24,13 +24,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A refused imposition and its HTTP status.
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
-class ConfidentialityImposeRefusedException extends \RuntimeException {
+class ConfidentialityImposeRefusedException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

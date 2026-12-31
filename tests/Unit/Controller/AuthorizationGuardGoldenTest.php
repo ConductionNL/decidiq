@@ -15,7 +15,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
+ * @spec openspec/changes/archive/2026-10-07-conflict-of-interest-authorization-guard/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -111,9 +112,8 @@ final class AuthorizationGuardGoldenTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllers
 	 */
+	#[DataProvider('controllers')]
 	public function testTheGuardIsAskedAboutTheCaller(string $class): void {
 		$this->assertNull($this->call($this->controller($class, null), 'resolveCallerUid'));
 		$this->assertNull($this->call($this->controller($class, 'root', ['root']), 'resolveCallerUid'));

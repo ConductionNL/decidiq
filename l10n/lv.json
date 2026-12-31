@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Decidiq notika pārvaldības pasākums (lēmums, sanāksme, balsojums vai rezolūcija)",
         "Aangenomen": "Pieņemts",
+        "Abstain": "Atturēties",
         "Accept": "Pieņemt",
         "Add action item": "Pievienot rīcības punktu",
         "Adopted": "Pieņemts",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Pilnvarojums neietver balsošanas tiesības. Balsošanai nepieciešama formāla pilnvara (volmacht).",
         "Email": "E-pasts",
         "Enter a valid email address.": "Ievadiet derīgu e-pasta adresi.",
+        "Failed to load the meeting.": "Neizdevās ielādēt sanāksmi.",
         "For": "Par",
         "Guest": "Viesis",
         "Location": "Atrašanās vieta",
@@ -238,6 +240,7 @@
         "Broadcast": "Tiešraide",
         "Time": "Laiks",
         "Incoming document": "Ienākošais dokuments",
+        "Only the chair or the secretary of this meeting can take the next step.": "Nākamo soli var veikt tikai šīs sanāksmes priekšsēdētājs vai sekretārs.",
         "Review": "Pārskatīt",
         "Council and participation": "Dome un līdzdalība",
         "My consultation reactions": "Manas reakcijas konsultācijās",
@@ -286,6 +289,7 @@
         "Response date": "Atbildes datums",
         "Consent": "Piekrišana",
         "unanimous": "vienbalsīgi",
+        "positions": "amati",
         "Term end date": "Pilnvaru beigu datums",
         "Period": "Periods",
         "No terms end in this period.": "Šajā periodā neviens pilnvaru laiks nebeidzas.",
@@ -698,7 +702,11 @@
         "Transcript": "Atšifrējums",
         "Oral question": "Mutisks jautājums",
         "Technical question": "Tehnisks jautājums",
-        "Video call: %s": "Videozvans: %s"
+        "Video call: %s": "Videozvans: %s",
+        "A proxy you held to vote for another member was revoked": "Jums piešķirtā pilnvara balsot cita locekļa vietā ir atsaukta",
+        "There is already an open voting round for this item.": "Par šo jautājumu jau notiek atvērta balsošanas kārta.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Priekšlikums “%1$s” tika pārsūtīts: %2$s",
+        "Motion {object} was forwarded to %1$s": "Priekšlikums {object} tika pārsūtīts: %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

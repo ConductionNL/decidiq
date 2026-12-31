@@ -27,13 +27,13 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Payloads without an id or of another ORI type, and meetings without a date.
- *
- * @covers \OCA\Decidiq\Service\PublicMeetingRecords
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicMeetingRecords::class)]
 class PublicMeetingRecordsCoverageTest extends TestCase {
 
 	/**
@@ -79,4 +79,25 @@ class PublicMeetingRecordsCoverageTest extends TestCase {
 			$records->meetings()
 		);
 	}//end testPayloadsWithoutIdOrOfAnotherTypeAreSkipped()
+
+	/**
+	 * A payload that is not yet published, already withdrawn, or has no publication date is not listed.
+	 *
+	 * @return void
+	 */
+	public function testPayloadsOutsideTheirPublicationWindowAreSkipped(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn([
+			$this->payload(['id' => 'f-1', 'oriType' => 'Vergadering', 'title' => 'Toekomst', 'publicationDate' => '2999-01-01T10:00:00+00:00']),
+			$this->payload(['id' => 'w-1', 'oriType' => 'Vergadering', 'title' => 'Ingetrokken', 'publicationDate' => '2020-01-01T10:00:00+00:00', 'depublicationDate' => '2020-06-01T10:00:00+00:00']),
+			$this->payload(['id' => 'n-1', 'oriType' => 'Vergadering', 'title' => 'Zonder datum']),
+			$this->payload(['id' => 'ok-1', 'oriType' => 'Vergadering', 'title' => 'Live', 'publicationDate' => '2020-01-01T10:00:00+00:00', 'depublicationDate' => '2999-01-01T10:00:00+00:00']),
+		]);
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->willReturn($this->createMock(IL10N::class));
+
+		$records = new PublicMeetingRecords(objectService: $objects, l10nFactory: $factory);
+
+		self::assertSame([['id' => 'ok-1', 'title' => 'Live', 'subtitle' => '']], $records->meetings());
+	}//end testPayloadsOutsideTheirPublicationWindowAreSkipped()
 }//end class

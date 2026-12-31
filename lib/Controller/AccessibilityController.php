@@ -27,16 +27,17 @@ use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Decidiq\Service\DocumentAccessibilityScanService;
 use OCA\Decidiq\Service\PaperFolderOwner;
 use OCA\Decidiq\Support\OpenRegisterFiles;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * POST /api/accessibility/scan scans one paper of a meeting or agenda item now
@@ -46,8 +47,12 @@ use Psr\Log\LoggerInterface;
  * reports stays on the OpenRegister object API.
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class AccessibilityController extends Controller {
+	use TranslatesText;
+	use HttpStatuses;
 
 	/**
 	 * Constructor.
@@ -77,17 +82,6 @@ class AccessibilityController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Scan one paper now.
 	 *
 	 * Body: `{sourceObject, fileId}`. 200 with the stored report; 413 with the
@@ -99,25 +93,55 @@ class AccessibilityController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function scan(): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
-		}
-
 		$sourceObject = (string)$this->request->getParam('sourceObject', '');
 		$fileId       = (int)$this->request->getParam('fileId', 0);
-		if ($sourceObject === '' || $fileId <= 0) {
-			return new JSONResponse(['message' => 'sourceObject and fileId are required.'], Http::STATUS_BAD_REQUEST);
+		$refusal      = $this->refusalOf(sourceObject: $sourceObject, fileId: $fileId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$source = $this->readableSource(objectId: $sourceObject);
 		if ($source === null) {
-			return new JSONResponse(['message' => $this->translate(text: 'You may not scan the papers of this object.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'You may not scan the papers of this object.')], self::STATUS_FORBIDDEN);
 		}
 
 		if ($this->holdsPaper(objectId: $sourceObject, fileId: $fileId) === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this object.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this object.')], self::STATUS_NOT_FOUND);
 		}
 
+		return $this->scanPaper(sourceObject: $sourceObject, fileId: $fileId, source: $source);
+	}//end scan()
+
+	/**
+	 * The answer that refuses a scan request, or null when the request may go on.
+	 *
+	 * @param string $sourceObject The object whose paper is scanned.
+	 * @param int    $fileId       The paper's file id.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusalOf(string $sourceObject, int $fileId): ?JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
+		}
+
+		if ($sourceObject === '' || $fileId <= 0) {
+			return new JSONResponse(['message' => 'sourceObject and fileId are required.'], self::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+	}//end refusalOf()
+
+	/**
+	 * Scan the paper and answer with the report.
+	 *
+	 * @param string               $sourceObject The object whose paper is scanned.
+	 * @param int                  $fileId       The paper's file id.
+	 * @param array<string, mixed> $source       The readable source object, with its `schema`.
+	 *
+	 * @return JSONResponse
+	 */
+	private function scanPaper(string $sourceObject, int $fileId, array $source): JSONResponse {
 		try {
 			$report = $this->scanner->scanFile(
 				fileId: $fileId,
@@ -125,13 +149,13 @@ class AccessibilityController extends Controller {
 				sourceSchema: $source['schema'],
 				governanceBody: $this->bodyOf(source: $source)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: an on-demand accessibility scan broke off', ['fileId' => $fileId, 'error' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate(text: 'The paper could not be scanned.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The paper could not be scanned.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse($report, $this->statusOf(report: $report));
-	}//end scan()
+	}//end scanPaper()
 
 	/**
 	 * The meeting or agenda item the caller may read, with its schema, or null.
@@ -146,7 +170,7 @@ class AccessibilityController extends Controller {
 	private function readableSource(string $objectId): ?array {
 		try {
 			$found = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq'), _rbac: true, _multitenancy: true);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -154,7 +178,7 @@ class AccessibilityController extends Controller {
 			return null;
 		}
 
-		$object = (array)$found->getObject();
+		$object = $found->getObject();
 		$schema = $this->schemaResolver->schemaSlug(entity: $found, row: $object);
 		if (in_array($schema, PaperFolderOwner::SCHEMAS, true) === false) {
 			return null;
@@ -172,17 +196,7 @@ class AccessibilityController extends Controller {
 	 * @return bool
 	 */
 	private function holdsPaper(string $objectId, int $fileId): bool {
-		if ($this->files->installed() === false) {
-			return false;
-		}
-
-		try {
-			$nodes = (array)$this->files->fileService()->getFiles($objectId);
-		} catch (\Throwable) {
-			return false;
-		}
-
-		foreach ($nodes as $node) {
+		foreach ($this->paperNodes(objectId: $objectId) as $node) {
 			if (is_object($node) === true && method_exists($node, 'getId') === true && (int)$node->getId() === $fileId) {
 				return true;
 			}
@@ -190,6 +204,25 @@ class AccessibilityController extends Controller {
 
 		return false;
 	}//end holdsPaper()
+
+	/**
+	 * The file nodes attached to the object, none when the files app is missing or fails.
+	 *
+	 * @param string $objectId The object whose papers are listed.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function paperNodes(string $objectId): array {
+		if ($this->files->installed() === false) {
+			return [];
+		}
+
+		try {
+			return (array)$this->files->fileService()->getFiles($objectId);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end paperNodes()
 
 	/**
 	 * The governance body of the source's meeting, or null.
@@ -231,7 +264,7 @@ class AccessibilityController extends Controller {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return [];
 		}
 
@@ -239,7 +272,7 @@ class AccessibilityController extends Controller {
 			return [];
 		}
 
-		return (array)$found->getObject();
+		return $found->getObject();
 	}//end meeting()
 
 	/**
@@ -252,10 +285,10 @@ class AccessibilityController extends Controller {
 	private function statusOf(array $report): int {
 		foreach ((array)($report['findings'] ?? []) as $finding) {
 			if (is_array($finding) === true && ($finding['code'] ?? '') === 'too-large') {
-				return Http::STATUS_REQUEST_ENTITY_TOO_LARGE;
+				return self::STATUS_REQUEST_ENTITY_TOO_LARGE;
 			}
 		}
 
-		return Http::STATUS_OK;
+		return self::STATUS_OK;
 	}//end statusOf()
 }//end class

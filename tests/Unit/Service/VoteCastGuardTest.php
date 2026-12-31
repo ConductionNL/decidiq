@@ -31,8 +31,13 @@ use OCA\Decidiq\Service\ObjectRelationFilter;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VoteCastGuard;
 use OCA\Decidiq\Service\VoterTokenSecret;
+use OCA\Decidiq\Service\VotingErrorResponder;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,10 +47,10 @@ use RuntimeException;
 /**
  * The pre-cast checks: an open round, meeting membership, a proxy grant, and
  * one proxy per delegator per round.
- *
- * @covers \OCA\Decidiq\Service\VoteCastGuard
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
  */
+#[CoversClass(\OCA\Decidiq\Service\VoteCastGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
+#[UsesClass(\OCA\Decidiq\Service\VotingErrorResponder::class)]
 class VoteCastGuardTest extends TestCase {
 
 	/**
@@ -182,6 +187,49 @@ class VoteCastGuardTest extends TestCase {
 		$this->assertRefused('The voting round has not been opened yet.', fn () => $guard->loadOpenRound(votingRoundId: 'unopened'));
 		$this->assertRefused('The voting round is closed.', fn () => $guard->loadOpenRound(votingRoundId: 'just'));
 	}//end testLoadOpenRoundRefusesUnknownClosedAndUnopenedRounds()
+
+	/**
+	 * A vote on a round whose closedAt has passed is answered 400 with the
+	 * catalogue's refusal, in the reader's language, and nothing is written.
+	 *
+	 * @spec openspec/specs/vote-casting/spec.md#scenario-vote-is-rejected-after-round-closes
+	 *
+	 * @return void
+	 */
+	public function testAVoteOnAClosedRoundIsAnswered400WithTheTranslatedRefusal(): void {
+		$closed = ['id' => 'closed', 'openedAt' => '2026-03-09T09:00:00+00:00', 'closedAt' => '2026-03-09T10:00:00+00:00'];
+		$this->objects->method('find')->willReturn($this->entity(data: $closed));
+		$this->objects->expects(self::never())->method('saveObject');
+		$this->objects->expects(self::never())->method('saveObjects');
+
+		$dutch = $this->createMock(type: IL10N::class);
+		$dutch->method('t')->willReturnCallback(
+			static fn (string $text): string => [
+				'The voting round is closed.' => 'De stemronde is gesloten.',
+			][$text] ?? $text
+		);
+		$guard = new VoteCastGuard(
+			container: $this->container,
+			logger: $this->logger,
+			relationFilter: new ObjectRelationFilter(),
+			tokens: $this->tokens,
+			participantResolver: $this->participants,
+			amendmentOrder: $this->amendmentOrder,
+			objectService: $this->objects,
+			l10n: $dutch,
+		);
+		$responder = new VotingErrorResponder(logger: $this->logger, l10n: $dutch);
+
+		$response = $responder->badRequest(
+			function () use ($guard): JSONResponse {
+				$guard->loadOpenRound(votingRoundId: 'closed');
+				return new JSONResponse(['recorded' => true], 201);
+			}
+		);
+
+		self::assertSame(expected: 400, actual: $response->getStatus());
+		self::assertSame(expected: ['message' => 'De stemronde is gesloten.'], actual: $response->getData());
+	}//end testAVoteOnAClosedRoundIsAnswered400WithTheTranslatedRefusal()
 
 	/**
 	 * A round with a meeting admits only that meeting's participants; a round

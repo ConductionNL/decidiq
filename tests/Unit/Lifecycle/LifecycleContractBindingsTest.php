@@ -28,13 +28,13 @@ use OCA\Decidiq\Lifecycle\LifecycleContractBindings;
 use OCA\Decidiq\Lifecycle\MeetingTransitionGuard;
 use OCA\Decidiq\Lifecycle\ProcessTemplatePolicyResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for LifecycleContractBindings.
- *
- * @covers \OCA\Decidiq\Lifecycle\LifecycleContractBindings
  */
+#[CoversClass(\OCA\Decidiq\Lifecycle\LifecycleContractBindings::class)]
 class LifecycleContractBindingsTest extends TestCase {
 
 	/**

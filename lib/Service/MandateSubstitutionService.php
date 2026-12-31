@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+ * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -34,16 +34,22 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\SubstitutionRefusedException;
 use OCA\Decidiq\Kernel\Contracts\MandateSubstitutionServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
+use Override;
 
 /**
  * Start, end and read the seats of a meeting.
  *
- * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+ * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+ *
+ * @psalm-api Reached through MandateSubstitutionServiceInterface, so psalm sees no caller of its public methods.
  */
 class MandateSubstitutionService implements MandateSubstitutionServiceInterface {
+	use TranslatesText;
+
 
 	/**
 	 * The roles that vote in a body. A substitute holds none of them.
@@ -73,17 +79,6 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * The meeting's participants with their seats, every substitution of the
 	 * meeting, and whether the caller may swap.
 	 *
@@ -92,9 +87,9 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @return array{participants: list<array<string, mixed>>, substitutions: list<array<string, mixed>>, canSubstitute: bool}
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 	 */
-	#[\Override]
+	#[Override]
 	public function seats(string $meetingId, string $userId): array {
 		$resolver = $this->resolver();
 		$participants = [];
@@ -136,9 +131,9 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @throws SubstitutionRefusedException 403 not presiding, 409 a vote is open or a seat is taken, 400 the seat plan does not allow it
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
 	 */
-	#[\Override]
+	#[Override]
 	public function start(string $meetingId, string $outgoingId, string $incomingId, string $reason, string $userId): array {
 		$this->assertPresiding(meetingId: $meetingId, userId: $userId);
 		$this->assertNoOpenRound(meetingId: $meetingId);
@@ -177,7 +172,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @throws SubstitutionRefusedException 400 the seat plan does not allow it, 409 a seat is already taken
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
 	 */
 	private function checkedSeat(string $meetingId, string $outgoingId, string $incomingId): array {
 		$resolver = $this->resolver();
@@ -198,6 +193,23 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 			);
 		}
 
+		$this->requireEligibleSubstitute(byId: $byId, incomingId: $incomingId, active: $resolver->activeSubstitutes(meetingId: $meetingId));
+
+		return $outgoing;
+	}//end checkedSeat()
+
+	/**
+	 * Refuse a substitute who is not a participant, already votes, or already holds a seat.
+	 *
+	 * @param array<string, array<string, mixed>> $byId       The meeting's participants by id.
+	 * @param string                              $incomingId The proposed substitute.
+	 * @param array<int, string>                  $active     The participants already substituting.
+	 *
+	 * @return void
+	 *
+	 * @throws SubstitutionRefusedException When the substitute is not eligible.
+	 */
+	private function requireEligibleSubstitute(array $byId, string $incomingId, array $active): void {
 		if (isset($byId[$incomingId]) === false) {
 			throw new SubstitutionRefusedException(
 				message: $this->translate(text: 'The substitute is not a participant of the meeting\'s body.'),
@@ -209,12 +221,10 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 			throw new SubstitutionRefusedException(message: $this->translate(text: 'The substitute already votes in this body.'), status: 400);
 		}
 
-		if (in_array($incomingId, $resolver->activeSubstitutes(meetingId: $meetingId), true) === true) {
+		if (in_array($incomingId, $active, true) === true) {
 			throw new SubstitutionRefusedException(message: $this->translate(text: 'The substitute already holds another seat.'), status: 409);
 		}
-
-		return $outgoing;
-	}//end checkedSeat()
+	}//end requireEligibleSubstitute()
 
 	/**
 	 * End a substitution: the seat goes back to the member, and the record stays.
@@ -227,9 +237,9 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @throws SubstitutionRefusedException 403 not presiding, 404 no such substitution in the meeting, 409 a vote is open or it has ended
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
 	 */
-	#[\Override]
+	#[Override]
 	public function end(string $meetingId, string $substitutionId, string $userId): array {
 		$this->assertPresiding(meetingId: $meetingId, userId: $userId);
 		$this->assertNoOpenRound(meetingId: $meetingId);
@@ -270,7 +280,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @throws SubstitutionRefusedException 403
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 	 */
 	private function assertPresiding(string $meetingId, string $userId): void {
 		if ($this->roleGate->isChairOrSecretary(meetingId: $meetingId, userId: $userId) === false) {
@@ -290,7 +300,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @throws SubstitutionRefusedException 409
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
 	 */
 	private function assertNoOpenRound(string $meetingId): void {
 		$rounds = $this->objectService->findAll(['filters' => ['register' => 'decidiq', 'schema' => 'voting-round'], 'limit' => 1000]);
@@ -314,7 +324,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
 	 */
 	private function isOpen(array $round): bool {
 		if ((string)($round['openedAt'] ?? '') === '') {
@@ -330,7 +340,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @return SubstitutionResolver
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	private function resolver(): SubstitutionResolver {
 		return new SubstitutionResolver(objectService: $this->objectService);
@@ -341,7 +351,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
 	 */
 	private function now(): string {
 		return (new DateTimeImmutable())->format(DATE_ATOM);
@@ -355,7 +365,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @return array<string, mixed> The stored object, with its id
 	 *
-	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
+	 * @spec openspec/changes/archive/2026-10-10-bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 	 */
 	private function write(array $object, ?string $id): array {
 		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: SubstitutionResolver::SCHEMA, object: $object, uuid: $id);

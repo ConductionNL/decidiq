@@ -76,6 +76,8 @@ read-only (edit and delete refused) but MUST be duplicable into an editable copy
 
 #### Scenario: Built-in templates are read-only
 
+@e2e exclude a service refusal with no screen of its own; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testUpdateRefusesBuiltIn and testDeleteRefusesBuiltIn: refused and nothing saved or deleted; testDuplicateClearsBuiltInAndIdentity: a built-in template can still be duplicated) (phpunit)
+
 - GIVEN a built-in template (`builtIn: true`)
 - WHEN the administrator attempts to edit or delete it
 - THEN the system MUST refuse the operation
@@ -197,6 +199,7 @@ until the consumer-rewrite change lands.
 @e2e exclude register-shape assertions with no browser flow of their own. MigrateLegacyTemplatesToDecisionTemplateTest covers the port: ::testRunMigratesProcessTemplateFieldsVerbatim for a generic default and ::testRunMapsVveDecisionTemplateFields for a VvE template. The schema lives in `lib/Settings/register.d/68-unified-decision-templates.json`. The `/decision-templates` pages added since are only opened by every-index-route-resolves.spec.ts; nothing checks the schema's properties in a browser.
 
 #### Scenario: Fragment adds DecisionTemplate without touching existing schemas
+@e2e exclude register-shape assertions with no browser flow of their own; proven in part by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testTheDecisionTemplateCarriesTheNamedFields and ::testTheSupersededSchemasAreInactiveButKept (phpunit); the claim that three services are byte-for-byte unchanged is a review fact, not a test
 
 - **GIVEN** the register fragment `68-unified-decision-templates.json` is loaded
 - **WHEN** the decidesk register imports
@@ -281,6 +284,7 @@ requirement.
 @e2e exclude schema/register-shape assertions (an `x-openregister.active` flag flip and its ADR-037 deep-merge rollback semantics) — no UI surface; "No PHP or Vue file is edited by this requirement" is explicit in this requirement's own text, and the existing admin `ProcessTemplates.vue` surface it describes as unaffected is already exercised by tests/e2e/spec-coverage/process-configuration.spec.ts's pre-existing (covered) scenarios.
 
 #### Scenario: ProcessTemplate is marked inactive but remains fully functional
+@e2e exclude register-shape assertions with no browser flow of their own; the inactive flag and the named successor are proven by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testTheSupersededSchemasAreInactiveButKept (phpunit); the service reads are covered by tests/Unit/Service/ProcessTemplateServiceTest.php
 
 - **GIVEN** the `68-unified-decision-templates.json` fragment is loaded
 - **WHEN** the `process-template` schema is inspected
@@ -291,6 +295,7 @@ requirement.
   `::resolvePolicyForBody()` behave identically to before this change
 
 #### Scenario: Rollback restores ProcessTemplate to active
+@e2e exclude a register-shape property with no browser flow; proven by tests/Unit/Settings/DecisionTemplateFragmentRegisterTest.php::testNothingButTheFragmentSetsTheInactiveFlag (phpunit): no other fragment sets the flag, so dropping this one leaves the schema active
 
 - **GIVEN** the `68-unified-decision-templates.json` fragment is removed
   (rollback)
@@ -327,6 +332,8 @@ The migration SHALL never modify or delete the source `process-template` /
 
 #### Scenario: Re-running the migration is a no-op
 
+@e2e exclude a repair migration with no screen of its own; proven by tests/Unit/Migration/MigrateLegacyTemplatesToDecisionTemplateTest.php (testRunSkipsAlreadyMigratedObject: a source already migrated saves nothing; testRunNeverDeletesSourceObjects) (phpunit)
+
 - **GIVEN** an install where the repair migration has already run once
 - **WHEN** the migration runs again
 - **THEN** no additional `decision-template` objects are created and the
@@ -338,11 +345,15 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Administrator configures urgency for a municipal council template
 
+@e2e exclude a server save with the policy echoed back; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testUpdateChecksTheUrgencyPolicy: the Gemeenteraad policy with chair, 24 hours, 12-96 hours saves and is returned unchanged) (phpunit)
+
 - GIVEN an administrator editing a custom "Municipal council" process template
 - WHEN they set `urgencyPolicy` with `allowedTriggerRoles=["chair"]`, `minimumNoticeFloorHours=24`, `responseDeadlineHours={min:12, max:96}`, `ratificationRequired=true`, `ratifyingBody=Gemeenteraad`
 - THEN the template saves and bodies assigned this template can run the urgent procedure within those limits
 
 #### Scenario: Malformed urgency policy is rejected
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testCreateRejectsInvertedUrgencyBounds: refused naming min 96 above max 12, nothing saved) (phpunit)
 
 - GIVEN an administrator editing a template's `urgencyPolicy`
 - WHEN they set `responseDeadlineHours={min: 96, max: 12}`
@@ -350,11 +361,15 @@ The `ProcessTemplate` schema SHALL gain an optional `urgencyPolicy` object with:
 
 #### Scenario: Absent policy means the procedure is unavailable
 
+@e2e exclude a server refusal; proven by tests/Unit/Lifecycle/UrgencyTriggerGuardTest.php (testWithoutAPolicyTheProcedureIsUnavailable: 422 not configured, for the chair too) (phpunit)
+
 - GIVEN a body whose assigned template has no `urgencyPolicy` (including all unmodified built-in templates)
 - WHEN any actor attempts to declare a decision of that body urgent
 - THEN the trigger is rejected as not configured — the absence of configuration never falls back to permissive defaults
 
 #### Scenario: Ratification requirement needs a ratifying body
+
+@e2e exclude a server refusal; proven by tests/Unit/Service/ProcessTemplateServiceTest.php (testCreateRejectsRatificationWithoutARatifyingBody: refused naming the missing ratifying body, nothing saved) (phpunit)
 
 - GIVEN an administrator saving an `urgencyPolicy` with `ratificationRequired=true` and no `ratifyingBody`
 - WHEN the template is validated

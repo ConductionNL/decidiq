@@ -53,21 +53,21 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Controller\AnnotationController
- * @uses   \OCA\Decidiq\Service\AnnotationService
- * @uses   \OCA\Decidiq\Service\AnnotationInput
- * @uses   \OCA\Decidiq\Service\AnnotationStore
- * @uses   \OCA\Decidiq\Service\AnnotationVisibilityService
- * @uses   \OCA\Decidiq\Service\DocumentVersionReader
- * @uses   \OCA\Decidiq\Service\PaperLocator
- * @uses   \OCA\Decidiq\Service\CsvCell
- * @uses   \OCA\Decidiq\Exception\AnnotationRefusedException
- */
+#[CoversClass(\OCA\Decidiq\Controller\AnnotationController::class)]
+#[UsesClass(\OCA\Decidiq\Service\AnnotationService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AnnotationInput::class)]
+#[UsesClass(\OCA\Decidiq\Service\AnnotationStore::class)]
+#[UsesClass(\OCA\Decidiq\Service\AnnotationVisibilityService::class)]
+#[UsesClass(\OCA\Decidiq\Service\DocumentVersionReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\PaperLocator::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
+#[UsesClass(\OCA\Decidiq\Exception\AnnotationRefusedException::class)]
 class AnnotationControllerTest extends TestCase {
 
 	private const FILE = 4711;
@@ -603,7 +603,7 @@ class AnnotationControllerTest extends TestCase {
 	 * @return IUserMountCache
 	 */
 	private function noMounts(): IUserMountCache {
-		$mounts = $this->createMock(originalClassName: IUserMountCache::class);
+		$mounts = $this->createMock(type: IUserMountCache::class);
 		$mounts->method('getMountsForFileId')->willReturn(value: []);
 		return $mounts;
 	}//end noMounts()

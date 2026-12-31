@@ -142,14 +142,27 @@ class GoverningDocumentSuccession {
 			$id        = self::idOf(value: $version);
 			$document  = self::idOf(value: ($version['document'] ?? null));
 			$effective = substr((string)($version['effectiveDate'] ?? ''), 0, 10);
-			$usable    = ($version['status'] ?? null) === self::IN_EFFECT && $id !== '' && $document !== '' && strlen($effective) === 10;
-			if ($usable === true) {
+			if (self::isUsable(version: $version, ids: [$id, $document, $effective]) === true) {
 				$dated[$document][$id] = $effective;
 			}
 		}
 
 		return $dated;
 	}//end datedByDocument()
+
+	/**
+	 * Whether a version is in effect and has an id, a document and a full effective date.
+	 *
+	 * @param mixed                $version The version
+	 * @param array<int, string>   $ids     Its id, its document id and its effective date, in that order
+	 *
+	 * @return bool
+	 */
+	private static function isUsable(mixed $version, array $ids): bool {
+		[$id, $document, $effective] = $ids;
+
+		return ($version['status'] ?? null) === self::IN_EFFECT && $id !== '' && $document !== '' && strlen($effective) === 10;
+	}//end isUsable()
 
 	/**
 	 * An id: a plain string, or the id an object carries.

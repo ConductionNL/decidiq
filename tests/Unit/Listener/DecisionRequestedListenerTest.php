@@ -27,6 +27,8 @@ use OCA\Decidiq\Listener\DecisionRequestedListener;
 use OCA\Decidiq\Service\DecisionIntegrationService;
 use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -37,11 +39,11 @@ use Psr\Log\LoggerInterface;
  * from it. Dropping the context left flow-raised decisions without a text,
  * schema-invalid from birth (observed live: decision 7f2dc8f4).
  *
- * @covers \OCA\Decidiq\Listener\DecisionRequestedListener
- * @uses \OCA\Decidiq\Event\DecisionRequestedEvent
  *
  * @spec openspec/specs/decidesk-decision-events/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Listener\DecisionRequestedListener::class)]
+#[UsesClass(\OCA\Decidiq\Event\DecisionRequestedEvent::class)]
 class DecisionRequestedListenerTest extends TestCase {
 
 	/**
@@ -104,7 +106,7 @@ class DecisionRequestedListenerTest extends TestCase {
 	/**
 	 * A record block in the payload reaches createDecision() as `record`.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -125,7 +127,7 @@ class DecisionRequestedListenerTest extends TestCase {
 		);
 
 		$captured = null;
-		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration = $this->createMock(type: DecisionIntegrationService::class);
 		$integration->method('createDecision')->willReturnCallback(
 			function (array $decisionData) use (&$captured): array {
 				$captured = $decisionData;
@@ -135,7 +137,7 @@ class DecisionRequestedListenerTest extends TestCase {
 
 		(new DecisionRequestedListener(
 			integrationService: $integration,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		))->handle($event);
 
 		self::assertIsArray(actual: $captured);
@@ -157,7 +159,7 @@ class DecisionRequestedListenerTest extends TestCase {
 	 */
 	public function testHandleForwardsTheGovernanceBody(): void {
 		$captured = [];
-		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration = $this->createMock(type: DecisionIntegrationService::class);
 		$integration->method('createDecision')->willReturnCallback(
 			function (array $decisionData) use (&$captured): array {
 				$captured[] = $decisionData;
@@ -166,7 +168,7 @@ class DecisionRequestedListenerTest extends TestCase {
 		);
 		$listener = new DecisionRequestedListener(
 			integrationService: $integration,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		foreach ([' body-ops-1 ', '  '] as $body) {
@@ -234,13 +236,13 @@ class DecisionRequestedListenerTest extends TestCase {
 	 * non-initial start; a request without a record is created outside it.
 	 * Observed live: every ZGW besluit dossiq's BRC raised answered 503.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
 	public function testOnlyARecordIsCreatedInsideTheKeepStatesScope(): void {
 		$scopes = [];
-		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration = $this->createMock(type: DecisionIntegrationService::class);
 		$integration->method('createDecision')->willReturnCallback(
 			function () use (&$scopes): array {
 				$scopes[] = KeepLifecycleStatesScope::isActive();
@@ -249,7 +251,7 @@ class DecisionRequestedListenerTest extends TestCase {
 		);
 		$listener = new DecisionRequestedListener(
 			integrationService: $integration,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$payloads = [
@@ -279,12 +281,12 @@ class DecisionRequestedListenerTest extends TestCase {
 	/**
 	 * A refused record create still ends the scope and leaves the event unhandled.
 	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
 	public function testARefusedRecordCreateEndsTheScopeUnhandled(): void {
-		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration = $this->createMock(type: DecisionIntegrationService::class);
 		$integration->method('createDecision')->willThrowException(new \RuntimeException('refused'));
 		$event = new DecisionRequestedEvent(
 			sourceApp: 'dossiq',
@@ -299,7 +301,7 @@ class DecisionRequestedListenerTest extends TestCase {
 
 		(new DecisionRequestedListener(
 			integrationService: $integration,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		))->handle($event);
 
 		self::assertFalse(condition: $event->isHandled());

@@ -9,7 +9,7 @@
  its body preset. On a session's page the widget names its evening and links
  the other sessions. The server keeps the shape (ParallelSessionListener).
 
- @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+ @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
 -->
 <template>
 	<div class="sessions" data-testid="meeting-sessions">
@@ -119,14 +119,13 @@ import {
 	siblingsOf,
 } from '../../utils/meetingSessions.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'MeetingSessionsTab',
 	components: { NcButton, NcLoadingIcon, NcTextField },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -142,37 +141,33 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/** @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		columns() {
 			return sessionColumns(this.sessions, this.related)
 		},
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/** @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		siblings() {
 			return this.meeting ? siblingsOf(this.meeting, this.sessions) : []
 		},
 	},
 
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
-			handler() {
-				this.refresh()
-			},
-		},
-	},
-
 	methods: {
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/** @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		sessionLabel,
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/**
+		 * @param {string} id
+		 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+		 */
 		meetingRoute(id) {
 			return { name: 'MeetingDetail', params: { id } }
 		},
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/**
+		 * @param {string} lifecycle
+		 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+		 */
 		liveLabel(lifecycle) {
 			const labels = {
 				live: this.t('decidiq', 'Live now'),
@@ -182,7 +177,7 @@ export default {
 			return labels[lifecycle] || ''
 		},
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/** @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		async refresh() {
 			if (!this.objectId) return
 			this.loading = true
@@ -210,7 +205,7 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/** @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		async loadRelated() {
 			const items = ensureRelationType('agenda-item')
 			const casts = ensureRelationType('meeting-broadcast')
@@ -242,7 +237,7 @@ export default {
 			this.related = related
 		},
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/** @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		async addSession() {
 			if (!this.meeting) return
 			this.saving = true

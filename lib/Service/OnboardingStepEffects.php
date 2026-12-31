@@ -14,7 +14,7 @@
  * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
- * @spec     openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
+ * @spec     openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
  */
 
 declare(strict_types=1);
@@ -27,11 +27,12 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Throwable;
 
 /**
  * Register reads and writes of OnboardingChecklistService, and its membership effects.
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
  */
 class OnboardingStepEffects {
 
@@ -58,7 +59,7 @@ class OnboardingStepEffects {
 	 *
 	 * @return array<string, mixed> The record, with the membership it now refers to.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
 	 */
 	public function apply(array $record, string $effect): array {
 		if ($effect === 'onboarding:installation') {
@@ -81,7 +82,7 @@ class OnboardingStepEffects {
 	 *
 	 * @throws OnboardingStepRefusedException When the installation is not recorded yet.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
 	 */
 	private function createMembership(array $record): array {
 		self::assertInstallationRecorded(record: $record);
@@ -128,7 +129,7 @@ class OnboardingStepEffects {
 	 *
 	 * @throws OnboardingStepRefusedException When the end date or the membership is missing.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-002-installation-and-exit-steps-change-the-membership
 	 */
 	private function endMembership(array $record): void {
 		$endDate = ($record['endDate'] ?? null);
@@ -169,7 +170,7 @@ class OnboardingStepEffects {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function findData(string $id, string $schema): ?array {
 		try {
@@ -179,7 +180,7 @@ class OnboardingStepEffects {
 				_rbac: false,
 				_multitenancy: false
 			)?->getObject();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -199,7 +200,7 @@ class OnboardingStepEffects {
 	 *
 	 * @return ObjectEntityInterface The saved object.
 	 *
-	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
+	 * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
 	public function persist(array $object, string $schema, ?string $uuid=null): ObjectEntityInterface {
 		return $this->objectService->saveObject(

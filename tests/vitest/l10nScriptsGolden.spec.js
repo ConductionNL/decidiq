@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec exclude build tooling, not product behaviour
  */
+
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -151,6 +152,12 @@ function runCase(spec) {
 			})
 		}
 		writeFiles(root, spec.files)
+		// build-l10n-js.js also merges the library's strings; an empty
+		// stand-in keeps this record independent of the library version.
+		writeFiles(root, {
+			'node_modules/@conduction/nextcloud-vue/scripts/library-l10n-entries.js':
+				'module.exports = { libraryEntries: () => ({}) }\n',
+		})
 		const run = spawnSync(
 			process.execPath,
 			[path.join(root, 'scripts', spec.script), ...(spec.args || [])],

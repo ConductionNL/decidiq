@@ -26,8 +26,6 @@ use RuntimeException;
 
 /**
  * The repair step that backfills governance RBAC scopes.
- *
- * @covers \OCA\Decidiq\Migration\ProjectGovernanceRoleScopes
  */
 final class ProjectGovernanceRoleScopesTest extends TestCase {
 

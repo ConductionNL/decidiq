@@ -24,16 +24,17 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the notifier's less common paths.
  *
- * @covers \OCA\Decidiq\Notification\Notifier
  *
  * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
  */
+#[CoversClass(\OCA\Decidiq\Notification\Notifier::class)]
 class NotifierEdgeCasesTest extends TestCase {
 	/**
 	 * Values handed to the notification's setters, by setter name.

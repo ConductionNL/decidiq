@@ -36,6 +36,9 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,10 +49,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Behaviour of the email vote reply processor.
- *
- * @covers \OCA\Decidiq\Service\MailVoteReplyProcessor
- * @uses   \OCA\Decidiq\Service\VoteCast
  */
+#[CoversClass(\OCA\Decidiq\Service\MailVoteReplyProcessor::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCast::class)]
 class MailVoteReplyProcessorTest extends TestCase {
 
 	/**
@@ -488,9 +490,8 @@ class MailVoteReplyProcessorTest extends TestCase {
 	 * @param string|null $expected The canonical value, or null
 	 *
 	 * @return void
-	 *
-	 * @dataProvider keywordProvider
 	 */
+	#[DataProvider('keywordProvider')]
 	public function testParseVoteKeyword(string $body, ?string $expected): void {
 		self::assertSame($expected, $this->processor->parseVoteKeyword(body: $body));
 	}//end testParseVoteKeyword()

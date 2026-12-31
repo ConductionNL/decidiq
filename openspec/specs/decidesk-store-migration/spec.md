@@ -23,6 +23,7 @@ helpers MUST reach the same store instance through `useObjectStore()`
 (re-exported from `src/store/store.js`).
 
 #### Scenario: One store id
+@e2e exclude A fact of the source tree; proven by tests/vitest/storeMigrationShape.spec.js (creates one object store, under the id decidiq-objects, and none under object: every createObjectStore/defineStore id under src/ is read) (vitest)
 
 - **GIVEN** the decidiq frontend bundle
 - **WHEN** the bundle is loaded in the browser
@@ -69,6 +70,7 @@ All Vue files that fetch collections MUST call
 `fetchObjects` shim.
 
 #### Scenario: No fetchObjects calls
+@e2e exclude A search of src/, as the scenario says; proven by tests/vitest/storeMigrationShape.spec.js (has no call to objectStore.fetchObjects anywhere under src/) (vitest)
 
 - **GIVEN** the decidiq source tree under `src/`
 - **WHEN** searched for the substring `objectStore.fetchObjects`
@@ -83,6 +85,7 @@ to `/apps/decidiq/api/settings` and exposes
 and to gate admin-only UI.
 
 #### Scenario: Settings store still importable
+@e2e exclude A module binding, not a screen; proven by tests/vitest/storeMigrationShape.spec.js (re-exports the settings store from store.js as the binding of modules/settings.js) (vitest)
 
 - **GIVEN** `src/store/store.js`
 - **WHEN** a component imports `{ useSettingsStore } from '../store/store.js'`

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +36,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Refusals of send and collect, signer normalisation and the sweep's failure handling.
  *
- * @covers \OCA\Decidiq\Service\SigningRoundService
  *
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
  */
+#[CoversClass(\OCA\Decidiq\Service\SigningRoundService::class)]
 class SigningRoundServiceCoverageTest extends TestCase {
 
 	/**

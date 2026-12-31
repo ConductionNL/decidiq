@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,6 +50,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/tasks.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class DecisionRemedyStampListener implements IEventListener {
 
@@ -82,7 +85,7 @@ class DecisionRemedyStampListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent) {
 			$this->stampInto(event: $event, entity: $event->getNewObject());
@@ -220,7 +223,7 @@ class DecisionRemedyStampListener implements IEventListener {
 			return null;
 		}
 
-		return (array)$found->getObject();
+		return $found->getObject();
 	}//end typeOf()
 
 	/**

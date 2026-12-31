@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ExampleSetSeedOrderTest extends TestCase {
@@ -167,10 +168,10 @@ class ExampleSetSeedOrderTest extends TestCase {
 	 *
 	 * @param string $file The profile file.
 	 *
-	 * @dataProvider profiles
 	 *
 	 * @return void
 	 */
+	#[DataProvider('profiles')]
 	public function testReferencedSchemasAreSeededFirst(string $file): void {
 		self::assertSame(expected: [], actual: self::forwardReferences(file: $file));
 	}//end testReferencedSchemasAreSeededFirst()

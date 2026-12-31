@@ -70,6 +70,6 @@ final class DelegationRequest {
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
 	public function clears(): bool {
-		return $this->delegate !== null && (string)$this->delegate === '';
+		return is_scalar($this->delegate) === true && (string)$this->delegate === '';
 	}//end clears()
 }//end class

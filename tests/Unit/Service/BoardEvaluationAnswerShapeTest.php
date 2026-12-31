@@ -166,6 +166,24 @@ final class BoardEvaluationAnswerShapeTest extends TestCase {
 	}//end testALikertAnswerOmitsFreeTextInsteadOfWritingNull()
 
 	/**
+	 * A likert value posted as a string is stored as an integer, the type the schema declares.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md
+	 */
+	public function testALikertValuePostedAsStringIsStoredAsInteger(): void {
+		$result = $this->service->submitResponse(
+			evaluationId: 'eval-1',
+			participantId: 'participant-1',
+			answers: [['questionId' => 'q-strategy-likert', 'dimension' => 'strategy-and-oversight', 'likertValue' => '4']]
+		);
+
+		self::assertTrue($result['success'], (string)($result['message'] ?? ''));
+		self::assertSame(4, $this->captured['answers'][0]['likertValue']);
+	}//end testALikertValuePostedAsStringIsStoredAsInteger()
+
+	/**
 	 * A free-text-only answer must persist WITHOUT a `likertValue` key — the
 	 * mirror case, so the fix is not just "drop freeText".
 	 *

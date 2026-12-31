@@ -38,6 +38,9 @@ For `discussion` and `decision` type AgendaItems, the chair SHALL be able to adv
 
 
 #### Scenario: Chair advances BOB phase
+
+@e2e exclude the service step is proven by tests/Unit/Service/AgendaServicePhaseAndOrderTest.php (testAnItemWithoutStatusAdvancesFromBeeldvorming: beeldvorming moves to oordeelsvorming and the log names both phases; testTheDeclaredPhaseWinsOverALegacyStatus: the next phase is written to `phase` alone, since REQ-LIV-010 `status` is no longer written) (phpunit); the Volgende fase button and the highlighted CnTimelineStages stage need the live view on a provisioned instance
+
 - **GIVEN** an AgendaItem with `itemType: "discussion"` and `status: "beeldvorming"`
 - **WHEN** the chair clicks "Volgende fase" in the live meeting view
 - **THEN** `AgendaService::advanceBobPhase()` is called, the `status` is updated to `oordeelsvorming`
@@ -48,6 +51,9 @@ For `discussion` and `decision` type AgendaItems, the chair SHALL be able to adv
 - **THEN** the `CnTimelineStages` component shows three stages (Beeldvorming, Oordeelsvorming, Besluitvorming) with the second stage highlighted as active
 
 #### Scenario: Informational items do not show BOB phase
+
+@e2e exclude the service refusal is proven by tests/Unit/Service/AgendaServicePhaseAndOrderTest.php (testAnInformationalItemHasNoPhaseToAdvance: an informational item cannot be advanced and nothing is written) (phpunit); that the timeline is not drawn needs the live view on a provisioned instance
+
 - **GIVEN** an AgendaItem with `itemType: "informational"`
 - **WHEN** the user views the item during a meeting
 - **THEN** no BOB phase timeline is displayed
@@ -104,6 +110,8 @@ The live meeting view SHALL indicate which AgendaItem is currently active (being
 The chair or secretary SHALL be able to mark agenda items as formalities, and the live screen SHALL adopt all formalities in one step, recording the outcome on each item.
 
 #### Scenario: The chair adopts the formalities
+
+
 - GIVEN items 3, 4 and 7 are marked as formalities
 - WHEN the chair presses Adopt formalities on the live screen
 - THEN each of the three shows adopted without debate with the time
@@ -156,6 +164,8 @@ The `AgendaItem` schema SHALL declare a `phase` property, an enum of `voorstel`,
 - AND the agenda list can filter items on that phase
 
 #### Scenario: An item from before the upgrade keeps its phase
+
+@e2e exclude a repair step, not a page; proven by tests/Unit/Repair/MoveAgendaItemStatusToPhaseTest.php (testAPhaseInStatusIsMovedToPhase: status besluitvorming becomes phase besluitvorming) (phpunit)
 
 - GIVEN an agenda item with the undeclared `status` value `besluitvorming`
 - WHEN the upgrade runs

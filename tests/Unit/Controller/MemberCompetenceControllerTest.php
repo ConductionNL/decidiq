@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,19 +34,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Decidiq\Controller\MemberCompetenceController
- * @uses   \OCA\Decidiq\Service\CompetenceConfirmationGuard
- * @uses   \OCA\Decidiq\Service\GovernanceScopeGuard
- * @uses   \OCA\Decidiq\Service\MemberCompetenceService
- * @uses   \OCA\Decidiq\Service\SystemObjectStore
- */
+#[CoversClass(\OCA\Decidiq\Controller\MemberCompetenceController::class)]
+#[UsesClass(\OCA\Decidiq\Service\CompetenceConfirmationGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\GovernanceScopeGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\MemberCompetenceService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectStore::class)]
 class MemberCompetenceControllerTest extends TestCase {
 
 	private const BOARD = '6a1c0000-0000-4000-8000-000000000001';

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
+ * @spec openspec/specs/written-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\VotingResultCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scenarios of REQ-WRS-003 and REQ-WRS-004, and their edges.
- *
- * @covers \OCA\Decidiq\Service\VotingResultCalculator
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingResultCalculator::class)]
 class WrittenRoundResultTest extends TestCase {
 
 	/**

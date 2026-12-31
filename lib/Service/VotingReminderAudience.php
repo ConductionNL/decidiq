@@ -32,6 +32,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions as FindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Resolves the Nextcloud users a voting-deadline reminder should reach.
@@ -95,41 +96,64 @@ class VotingReminderAudience {
 	 * @return string[]
 	 */
 	private function resolveVotedUserIds(object $objectService, string $roundId): array {
-		$relationFilter = new ObjectRelationFilter();
-		try {
-			$votes = $relationFilter->matching(
-				entities: $objectService->findAll(
-					[
-						'filters' => (['register' => 'decidiq', 'schema' => 'vote'] + $relationFilter->filterFor(targetId: $roundId)),
-					]
-				),
-				schema: 'voting-round',
-				targetId: $roundId
-			);
-		} catch (\Throwable) {
-			return [];
-		}
-
 		$uids = [];
-		foreach ($votes as $entity) {
-			$row = $this->rowToArray(entity: $entity);
-			$ownerId = null;
-			if ($row !== null) {
-				$ownerId = $this->ballotOwnerId(vote: $row);
-			}
-
-			if ($ownerId === null) {
-				continue;
-			}
-
-			$uid = $this->participantUserId(objectService: $objectService, participantId: $ownerId);
+		foreach ($this->roundVotes(objectService: $objectService, roundId: $roundId) as $entity) {
+			$uid = $this->voterUid(objectService: $objectService, entity: $entity);
 			if ($uid !== null) {
 				$uids[] = $uid;
 			}
-		}//end foreach
+		}
 
 		return array_values(array_unique($uids));
 	}//end resolveVotedUserIds()
+
+	/**
+	 * The ballots cast in the round, or none when they cannot be read.
+	 *
+	 * @param object $objectService OpenRegister ObjectService instance
+	 * @param string $roundId       UUID of the voting round
+	 *
+	 * @return iterable<mixed>
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function roundVotes(object $objectService, string $roundId): iterable {
+		$relationFilter = new ObjectRelationFilter();
+		$filters        = (['register' => 'decidiq', 'schema' => 'vote'] + $relationFilter->filterFor(targetId: $roundId));
+		try {
+			return $relationFilter->matching(
+				entities: $objectService->findAll(['filters' => $filters]),
+				schema: 'voting-round',
+				targetId: $roundId
+			);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end roundVotes()
+
+	/**
+	 * The Nextcloud user of the member a ballot counts for, or null.
+	 *
+	 * @param object $objectService OpenRegister ObjectService instance
+	 * @param mixed  $entity        One ballot as read
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function voterUid(object $objectService, mixed $entity): ?string {
+		$row = $this->rowToArray(entity: $entity);
+		if ($row === null) {
+			return null;
+		}
+
+		$ownerId = $this->ballotOwnerId(vote: $row);
+		if ($ownerId === null) {
+			return null;
+		}
+
+		return $this->participantUserId(objectService: $objectService, participantId: $ownerId);
+	}//end voterUid()
 
 	/**
 	 * The participant UUID a vote counts for, read from its relations.
@@ -141,27 +165,51 @@ class VotingReminderAudience {
 	 * @return string|null The ballot owner's participant UUID, or null when not recorded
 	 */
 	private function ballotOwnerId(array $vote): ?string {
-		$relations = ($vote['relations'] ?? ($vote['@self']['relations'] ?? []));
-		if (is_array($relations) === false) {
-			return null;
-		}
-
 		$wantedType = null;
 		if (($vote['isProxy'] ?? false) === true) {
 			$wantedType = 'delegator';
 		}
 
-		foreach ($relations as $relation) {
-			if (is_array($relation) === true
-				&& ($relation['schema'] ?? '') === 'participant'
-				&& ($relation['type'] ?? null) === $wantedType
-			) {
+		foreach (self::relationsOf(vote: $vote) as $relation) {
+			if (self::isParticipantOfType(relation: $relation, type: $wantedType) === true) {
 				return $this->refId(ref: $relation);
 			}
 		}
 
 		return null;
 	}//end ballotOwnerId()
+
+	/**
+	 * The vote's relations structure, or an empty list when it has none.
+	 *
+	 * @param array<string, mixed> $vote One vote payload
+	 *
+	 * @return array<mixed> The relations.
+	 */
+	private static function relationsOf(array $vote): array {
+		$relations = ($vote['relations'] ?? ($vote['@self']['relations'] ?? []));
+		if (is_array($relations) === false) {
+			return [];
+		}
+
+		return $relations;
+	}//end relationsOf()
+
+	/**
+	 * Whether a relations entry is a participant link of the wanted type.
+	 *
+	 * @param mixed       $relation One relations entry.
+	 * @param string|null $type     The wanted relation type (null: the plain voter link).
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @psalm-assert-if-true array $relation
+	 */
+	private static function isParticipantOfType(mixed $relation, ?string $type): bool {
+		return is_array($relation) === true
+			&& ($relation['schema'] ?? '') === 'participant'
+			&& ($relation['type'] ?? null) === $type;
+	}//end isParticipantOfType()
 
 	/**
 	 * Nextcloud UIDs of the members of the meeting behind this round.
@@ -185,7 +233,7 @@ class VotingReminderAudience {
 			}
 
 			$participants = $this->container->get(ParticipantResolver::class)->resolveMeetingParticipants(meetingId: $meetingId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not resolve the members to remind for a voting round',
 				['exception' => $e->getMessage()]
@@ -195,19 +243,27 @@ class VotingReminderAudience {
 
 		$uids = [];
 		foreach ($participants as $entity) {
-			$row = $this->rowToArray(entity: $entity);
-			$uid = null;
-			if ($row !== null) {
-				$uid = $this->rowUserId(row: $row);
-			}
-
-			if ($uid !== null) {
-				$uids[] = $uid;
-			}
+			$uids[] = $this->entityUserId(entity: $entity);
 		}
 
-		return array_values(array_unique($uids));
+		return array_values(array_unique(array_filter($uids, static fn ($uid) => $uid !== null)));
 	}//end resolveParticipantUserIds()
+
+	/**
+	 * The Nextcloud user id of one participant entity, or null when it has none.
+	 *
+	 * @param mixed $entity The participant entity
+	 *
+	 * @return string|null The user id
+	 */
+	private function entityUserId(mixed $entity): ?string {
+		$row = $this->rowToArray(entity: $entity);
+		if ($row === null) {
+			return null;
+		}
+
+		return $this->rowUserId(row: $row);
+	}//end entityUserId()
 
 	/**
 	 * Resolve a participant UUID to its linked Nextcloud UID.
@@ -222,7 +278,7 @@ class VotingReminderAudience {
 	private function participantUserId(object $objectService, string $participantId): ?string {
 		try {
 			$entity = $objectService->find(id: $participantId, options: new FindOptions(register: 'decidiq', schema: 'participant'));
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

@@ -37,6 +37,8 @@ use OCA\Decidiq\Service\VotingRecordService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,16 +47,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Tests for VotingRecordService.
  *
- * @covers \OCA\Decidiq\Service\VotingRecordService
- * @covers \OCA\Decidiq\Service\PersonParticipantLookup
- * @covers \OCA\Decidiq\Service\VoteContextReader
- * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
- * @uses   \OCA\Decidiq\Service\VoteBallotFactory
- * @uses   \OCA\Decidiq\Service\VoteCast
- * @uses   \OCA\Decidiq\Service\VoterTokenSecret
  *
  * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingRecordService::class)]
+#[CoversClass(\OCA\Decidiq\Service\PersonParticipantLookup::class)]
+#[CoversClass(\OCA\Decidiq\Service\VoteContextReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ObjectRelationFilter::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteBallotFactory::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoteCast::class)]
+#[UsesClass(\OCA\Decidiq\Service\VoterTokenSecret::class)]
 class VotingRecordServiceTest extends TestCase {
 
 	/**

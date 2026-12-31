@@ -39,6 +39,7 @@ use OCA\Decidiq\Service\VotingRoundCloser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -143,9 +144,8 @@ class VotingRoundCloserStageOutcomeTest extends TestCase {
 	 * @param string|null $expected The outcome the stage must end up with, or null for none
 	 *
 	 * @return void
-	 *
-	 * @dataProvider resultProvider
 	 */
+	#[DataProvider('resultProvider')]
 	public function testResultMapsToTheStageOutcome(string $result, ?string $expected): void {
 		$saved = [];
 		$closer = $this->buildCloser($this->fixture('active'), $saved);

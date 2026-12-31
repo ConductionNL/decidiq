@@ -88,33 +88,7 @@ class McpMeetingScopeResolver {
 		}
 
 		try {
-			// Find all participant records for this Nextcloud user.
-			$participants = $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => 'decidiq',
-						'schema' => 'participant',
-						'nextcloudUserId' => $userId,
-					],
-				]
-			);
-
-			// Participants have no direct meeting relation; canonical path is
-			// participant -> governance-body -> meeting (ParticipantResolver docblock).
-			$meetingUuids = [];
-			foreach ($participants as $raw) {
-				$bodyId = $this->governanceBodyId(participant: $this->formatter->toArray(item: $raw));
-				if ($bodyId === null) {
-					continue;
-				}
-
-				$meetingUuids = array_merge(
-					$meetingUuids,
-					$this->meetingUuidsForBody(objectService: $this->objectService, bodyId: $bodyId)
-				);
-			}
-
-			return array_unique(array_filter($meetingUuids));
+			return $this->meetingUuidsOf(userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq MCP: could not resolve caller meeting UUIDs, defaulting to empty',
@@ -125,6 +99,45 @@ class McpMeetingScopeResolver {
 		}//end try
 
 	}//end callerMeetingUuids()
+
+	/**
+	 * The meetings of every governance body the user takes part in.
+	 *
+	 * Participants have no direct meeting relation; canonical path is
+	 * participant -> governance-body -> meeting (ParticipantResolver docblock).
+	 *
+	 * @param string $userId The Nextcloud user id
+	 *
+	 * @return array<int|string, string> The meeting UUIDs, without duplicates or blanks.
+	 */
+	private function meetingUuidsOf(string $userId): array {
+		$participants = $this->objectService->findAll(
+			['filters' => ['register' => 'decidiq', 'schema' => 'participant', 'nextcloudUserId' => $userId]]
+		);
+
+		$meetingUuids = [];
+		foreach ($participants as $raw) {
+			$meetingUuids = array_merge($meetingUuids, $this->meetingUuidsOfParticipant(raw: $raw));
+		}
+
+		return array_unique(array_filter($meetingUuids));
+	}//end meetingUuidsOf()
+
+	/**
+	 * The meetings of one participant record's governance body; none without a body.
+	 *
+	 * @param mixed $raw A participant record, as OpenRegister returned it
+	 *
+	 * @return array<int, string> The meeting UUIDs.
+	 */
+	private function meetingUuidsOfParticipant(mixed $raw): array {
+		$bodyId = $this->governanceBodyId(participant: $this->formatter->toArray(item: $raw));
+		if ($bodyId === null) {
+			return [];
+		}
+
+		return $this->meetingUuidsForBody(objectService: $this->objectService, bodyId: $bodyId);
+	}//end meetingUuidsOfParticipant()
 
 	/**
 	 * Pick the governance-body id out of a participant's relations.

@@ -29,18 +29,19 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Through the real before-save events, the listener and its subscription.
- *
- * @covers \OCA\Decidiq\Listener\PlannedAgendaTrackGuardListener
- * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  */
+#[CoversClass(\OCA\Decidiq\Listener\PlannedAgendaTrackGuardListener::class)]
+#[CoversClass(\OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Listener\SaveGuardEvent::class)]
 class PlannedAgendaTrackGuardListenerTest extends TestCase {
 
 	/**

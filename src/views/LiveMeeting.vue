@@ -195,7 +195,7 @@
 					v-if="['discussion', 'decision'].includes(activeItem.itemType)">
 					<CnTimelineStages
 						:stages="bobStages"
-						:current="currentBobStageIndex(activeItem)"
+						:currentStage="currentBobStage(activeItem)"
 						:aria-label="
 							t('decidiq', 'BOB phase for {title}', {
 								title: activeItem.title,
@@ -313,7 +313,7 @@ import { useObjectStore } from '../store/store.js'
 import {
 	AGENDA_PHASE_STAGES,
 	canAdvancePhase,
-	phaseOf,
+	phaseStageId,
 } from '../utils/agendaPhase.js'
 import {
 	formalityUrl,
@@ -648,12 +648,15 @@ export default {
 		},
 
 		/**
-		 * @param item
-		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.3
+		 * The stage the phase line marks as current, by id: CnTimelineStages
+		 * reads `currentStage`, not an index.
+		 *
+		 * @param {object} item The active agenda item.
+		 * @return {string} The stage id.
+		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-liv-002-bob-phase-is-tracked-per-agenda-item-during-the-meeting
 		 */
-		currentBobStageIndex(item) {
-			const idx = BOB_STAGES.findIndex((s) => s.id === phaseOf(item))
-			return idx === -1 ? 0 : idx
+		currentBobStage(item) {
+			return phaseStageId(item)
 		},
 
 		/**

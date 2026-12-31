@@ -16,6 +16,9 @@ second.
 
 #### Scenario: The pair is additive
 
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/GovernanceBodyProvenanceRegisterTest.php (testThePairIsAdditive: both fields optional with no default, required list unchanged) (phpunit)
+
+
 - **GIVEN** the register fragment
 - **WHEN** the register imports
 - **THEN** `GovernanceBody` has `sourceApp` and `externalReference`
@@ -31,6 +34,8 @@ dispatch.
 
 #### Scenario: A request raises a body and answers with its id
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testCommandRaisesBodyAndReportsId: one body with the mapped fields) and tests/Unit/Listener/GovernanceBodyRequestedListenerTest.php (testHandledCommandWritesResultSlotsAndAnnounces: handled, created, governanceBodyId) (phpunit)
+
 - **GIVEN** an installed decidiq and no body for `(dossiq, cmte-1)`
 - **WHEN** a producer dispatches `GovernanceBodyRequestedEvent` for it
 - **THEN** a `GovernanceBody` exists with the mapped fields
@@ -38,6 +43,8 @@ dispatch.
   `governanceBodyId`
 
 #### Scenario: A failure leaves the event unhandled and throws nothing
+
+@e2e exclude an event listener failure path; proven by tests/Unit/Listener/GovernanceBodyRequestedListenerTest.php (testFailureLeavesEventUnhandledAndThrowsNothing) (phpunit)
 
 - **GIVEN** OpenRegister rejects the write
 - **WHEN** the event is dispatched
@@ -54,6 +61,8 @@ and SHALL NOT create another. The same rule applies to each roster member: a
 
 #### Scenario: Dispatching the same command twice creates one body
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testSecondIdenticalCommandCreatesOneBody: one body, same id, created false on the second run) (phpunit)
+
 - **GIVEN** a command for `(dossiq, cmte-1)` that has already been handled
 - **WHEN** the identical command is dispatched again
 - **THEN** exactly one `GovernanceBody` exists for that pair
@@ -61,12 +70,16 @@ and SHALL NOT create another. The same rule applies to each roster member: a
 
 #### Scenario: Dispatching the same command twice creates one seat per member
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testSecondIdenticalCommandCreatesOneSeatPerMember: three roster members, three persons and three memberships after two identical commands) (phpunit)
+
 - **GIVEN** a command whose roster names `alice` as chair, already handled
 - **WHEN** the identical command is dispatched again
 - **THEN** exactly one `Person` exists with `nextcloudUserId = alice`
 - **AND** exactly one `Membership` links that person to that body
 
 #### Scenario: A changed role updates the seat rather than adding one
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testChangedRoleUpdatesTheSeat: three memberships after both commands, alice's one reads chair) (phpunit)
 
 - **GIVEN** a handled command naming `alice` as `member`
 - **WHEN** a command with the same `externalReference` names `alice` as `chair`
@@ -78,6 +91,8 @@ The service SHALL persist the `GovernanceBody` and obtain its id BEFORE writing
 any `Membership`. A membership SHALL never be written against an unsaved body.
 
 #### Scenario: A crash mid-fan-out leaves a completable body
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testCrashMidRosterLeavesACompletableBody) (phpunit)
 
 - **GIVEN** a roster of three where the second membership write fails
 - **WHEN** the command is dispatched
@@ -93,10 +108,14 @@ refuse a command that omits it rather than assuming `true`.
 
 #### Scenario: An omitted active is refused
 
+@e2e exclude a command seam with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testOmittedActiveIsRefused) (phpunit)
+
 - **WHEN** a command is dispatched with no `active`
 - **THEN** the seam refuses it, no body is written, and `handled` is false
 
 #### Scenario: An archived committee stays archived across a re-run
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testArchivedBodyStaysArchivedAcrossRerun) (phpunit)
 
 - **GIVEN** a handled command that set `active = false`
 - **WHEN** the identical command is dispatched again
@@ -109,6 +128,8 @@ After a successful command the listener SHALL dispatch
 resulting `governanceBodyId`, and whether the body was created or matched.
 
 #### Scenario: The conclusion echoes the correlation
+
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Listener/GovernanceBodyRequestedListenerTest.php (testHandledCommandWritesResultSlotsAndAnnounces: GovernanceBodyCreatedEvent with corr-1 and the same id) (phpunit)
 
 - **GIVEN** a command carrying `correlationId = abc`
 - **WHEN** it is handled

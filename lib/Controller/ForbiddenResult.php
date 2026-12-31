@@ -56,17 +56,37 @@ final class ForbiddenResult {
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-2
 	 */
 	public function response(): ?JSONResponse {
-		if (($this->result['success'] ?? false) === false && ($this->result['forbidden'] ?? false) === true) {
+		if (($this->result['success'] ?? false) !== false) {
+			return null;
+		}
+
+		if (($this->result['forbidden'] ?? false) === true) {
 			// A refusal the service marked as an authorization failure keeps its own message.
 			return new JSONResponse(['message' => (string)($this->result['message'] ?? '')], Http::STATUS_FORBIDDEN);
 		}
 
-		if (($this->result['success'] ?? false) === false
-			&& stripos((string)($this->result['message'] ?? ''), 'Forbidden:') === 0
-		) {
-			return new JSONResponse(['message' => ($this->l10n?->t('Forbidden.') ?? 'Forbidden.')], Http::STATUS_FORBIDDEN);
+		if ($this->messageStartsForbidden() === true) {
+			return new JSONResponse(['message' => $this->staticMessage()], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end response()
+
+	/**
+	 * Whether the result's message starts with `Forbidden:`, in any case.
+	 *
+	 * @return bool
+	 */
+	private function messageStartsForbidden(): bool {
+		return stripos((string)($this->result['message'] ?? ''), 'Forbidden:') === 0;
+	}//end messageStartsForbidden()
+
+	/**
+	 * The static refusal message, translated when a translator is set.
+	 *
+	 * @return string
+	 */
+	private function staticMessage(): string {
+		return ($this->l10n?->t('Forbidden.') ?? 'Forbidden.');
+	}//end staticMessage()
 }//end class

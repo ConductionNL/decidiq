@@ -19,9 +19,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Repair;
 
+use OCP\IGroup;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -36,6 +39,8 @@ use Throwable;
  *       between an old-id and a new-id group and adds no behaviour of its own.
  *       The authorization these groups feed is specified in
  *       lib/Settings/decidesk_register.json's register-level baseline.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateGovernanceGroupNames implements IRepairStep {
 
@@ -79,7 +84,7 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy the Decidiq governance notification groups onto names in plain words';
 
@@ -96,7 +101,7 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 	 *
 	 * @spec exclude One-off group-id rename plumbing; see the class docblock.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$copied = 0;
 
@@ -137,6 +142,28 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 			return 0;
 		}
 
+		$newGroup = $this->targetGroup(new: $new);
+		if ($newGroup === null) {
+			return 0;
+		}
+
+		$copied = 0;
+		foreach ($oldGroup->getUsers() as $user) {
+			$copied += $this->copyMember(user: $user, group: $newGroup);
+		}
+
+		return $copied;
+
+	}//end mirror()
+
+	/**
+	 * Resolve the group the schemas now name, creating it when it is missing.
+	 *
+	 * @param string $new The group id the schemas now name.
+	 *
+	 * @return IGroup|null The group, or null (logged) when it cannot be resolved.
+	 */
+	private function targetGroup(string $new): ?IGroup {
 		if ($this->groupManager->groupExists($new) === false) {
 			$this->groupManager->createGroup($new);
 		}
@@ -147,27 +174,35 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 				'Decidiq: could not resolve the renamed group; the old group keeps its members',
 				['group' => $new]
 			);
+		}
+
+		return $newGroup;
+
+	}//end targetGroup()
+
+	/**
+	 * Add one user to the renamed group unless they are already in it.
+	 *
+	 * @param IUser  $user  The member of the retired group.
+	 * @param IGroup $group The renamed group.
+	 *
+	 * @return int 1 when the membership was added, 0 otherwise.
+	 */
+	private function copyMember(IUser $user, IGroup $group): int {
+		try {
+			if ($group->inGroup($user) === true) {
+				return 0;
+			}
+
+			$group->addUser($user);
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: could not copy a user into the renamed group',
+				['user' => $user->getUID(), 'group' => $group->getGID(), 'exception' => $e->getMessage()]
+			);
 			return 0;
 		}
 
-		$copied = 0;
-		foreach ($oldGroup->getUsers() as $user) {
-			try {
-				if ($newGroup->inGroup($user) === true) {
-					continue;
-				}
-
-				$newGroup->addUser($user);
-				$copied++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Decidiq: could not copy a user into the renamed group',
-					['user' => $user->getUID(), 'group' => $new, 'exception' => $e->getMessage()]
-				);
-			}
-		}
-
-		return $copied;
-
-	}//end mirror()
+	}//end copyMember()
 }//end class

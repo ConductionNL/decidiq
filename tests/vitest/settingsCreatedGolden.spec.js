@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec exclude golden test of the settings form seeding, no behaviour of its own
  */
+
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'

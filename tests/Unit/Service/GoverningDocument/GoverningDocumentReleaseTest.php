@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRelease;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +36,10 @@ use RuntimeException;
 /**
  * The release on a frozen clock: approved documents take effect on their date, others are overdue.
  *
- * @covers \OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRelease
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
  */
+#[CoversClass(\OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRelease::class)]
 class GoverningDocumentReleaseTest extends TestCase {
 
 	private RegisterObjectStore&MockObject $store;

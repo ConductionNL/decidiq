@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Support;
 
 use OCA\Decidiq\Support\FilinqPdf;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,11 +45,9 @@ use RuntimeException;
  * Repair tests next door take.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Decidiq\Support\FilinqPdf
- *
- * @uses \OCA\Decidiq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Decidiq\Support\FilinqPdf::class)]
+#[UsesClass(\OCA\Decidiq\Support\FleetAppId::class)]
 class FilinqPdfTest extends TestCase {
 
 	/**

@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the InitializeSettings repair step.
  *
- * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
  */
 class InitializeSettingsTest extends TestCase {
 
@@ -79,10 +79,10 @@ class InitializeSettingsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->repairStep = new InitializeSettings(
 			settingsService: $this->settingsService,
@@ -97,7 +97,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testGetNameReturnsDescription(): void {
 		self::assertStringContainsString(
@@ -112,7 +112,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testRunSkipsWhenOpenRegisterUnavailable(): void {
 		$this->settingsService->expects($this->once())
@@ -134,7 +134,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testRunImportsWhenOpenRegisterAvailable(): void {
 		$this->settingsService->expects($this->once())
@@ -163,7 +163,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p1-schemas-and-data-model/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-05-11-p1-schemas-and-data-model/tasks.md#task-3
 	 */
 	public function testRunHandlesExceptionGracefully(): void {
 		$this->settingsService->expects($this->once())

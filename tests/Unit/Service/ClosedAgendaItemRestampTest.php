@@ -54,7 +54,7 @@ class ClosedAgendaItemRestampTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyClosedItemsWithoutABodyAreSavedAgain(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(
 				config: ['filters' => ['register' => 'decidiq', 'schema' => 'agenda-item', 'public' => false], 'limit' => 5000],

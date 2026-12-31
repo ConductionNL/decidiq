@@ -17,12 +17,12 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\Service\ApprovalRouteStepMapper;
 use OCA\Decidiq\Service\DecisionStageLabelRepair;
 use OCA\Decidiq\Service\RegisterObjectStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\DecisionStageLabelRepair
- * @uses   \OCA\Decidiq\Service\ApprovalRouteStepMapper
- */
+#[CoversClass(\OCA\Decidiq\Service\DecisionStageLabelRepair::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteStepMapper::class)]
 class DecisionStageLabelRepairTest extends TestCase {
 
 	public function testOnlyUnlabelledStagesAreRepairedWithTheDerivedLabel(): void {

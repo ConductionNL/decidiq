@@ -33,6 +33,7 @@ use RuntimeException;
  */
 #[CoversClass(SeedProfileService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\UrgentSeedImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\OpenRegisterAppImport::class)]
 class SeedProfileServiceEdgesTest extends TestCase {
 	private const IMPORTER = 'OCA\OpenRegister\Service\ConfigurationService';
 

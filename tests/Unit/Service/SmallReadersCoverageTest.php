@@ -20,14 +20,13 @@ use OCA\Decidiq\Service\BroadcastWindows;
 use OCA\Decidiq\Service\RecordingRange;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\Decidiq\Service\ThemeTimelineDates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\ThemeTimelineDates
- * @covers \OCA\Decidiq\Service\RecordingRange
- * @covers \OCA\Decidiq\Service\BroadcastWindows
- * @covers \OCA\Decidiq\Service\AllocationInForce
- */
+#[CoversClass(\OCA\Decidiq\Service\ThemeTimelineDates::class)]
+#[CoversClass(\OCA\Decidiq\Service\RecordingRange::class)]
+#[CoversClass(\OCA\Decidiq\Service\BroadcastWindows::class)]
+#[CoversClass(\OCA\Decidiq\Service\AllocationInForce::class)]
 class SmallReadersCoverageTest extends TestCase {
 
 	public function testTimelineDatesOrderUndatedLastThenByDayThenByMoment(): void {
@@ -45,6 +44,9 @@ class SmallReadersCoverageTest extends TestCase {
 		$this->assertNull((new RecordingRange())->parse('bytes=-', 1000));
 		$this->assertNull((new RecordingRange())->parse(null, 1000));
 		$this->assertNull((new RecordingRange())->parse('items=0-1', 1000));
+		// A suffix longer than the file starts at byte 0; a range may start on the last byte.
+		$this->assertSame([0, 99], (new RecordingRange())->parse('bytes=-500', 100));
+		$this->assertSame([99, 99], (new RecordingRange())->parse('bytes=99-', 100));
 	}//end testARangeWithoutEitherEndIsNoRange()
 
 	public function testABroadcastWindowWithoutStartIsSkipped(): void {

@@ -31,14 +31,12 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use Exception;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MinutesAccessGuardInterface;
+use OCA\Decidiq\Support\RegisterOptions;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -52,8 +50,12 @@ use OCP\IUserSession;
  * Correction suggestions on a Minutes record.
  *
  * @spec openspec/specs/resolution-minutes/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MinutesCorrectionController extends Controller {
+	use TranslatesText;
+
 	/**
 	 * Constructor for MinutesCorrectionController.
 	 *
@@ -77,17 +79,6 @@ class MinutesCorrectionController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Submit a correction suggestion on a Minutes record.
@@ -175,7 +166,7 @@ class MinutesCorrectionController extends Controller {
 		// `?ObjectEntity`, so null remains reachable in principle, and a
 		// guard that costs nothing should not be removed on the strength of
 		// current behaviour alone.
-		$minutesEntity = $this->objectService->find(id: $minutesId, options: new ObjectFindOptions(register: 'decidiq', schema: 'minutes'));
+		$minutesEntity = $this->objectService->find(id: $minutesId, options: (new RegisterOptions())->find(schema: 'minutes'));
 		if ($minutesEntity === null) {
 			return $this->minutesNotFound();
 		}
@@ -202,7 +193,7 @@ class MinutesCorrectionController extends Controller {
 			'authorName' => $user->getDisplayName(),
 			'text' => trim($text),
 			'status' => 'proposed',
-			'createdAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'createdAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		$minutes['corrections'] = $corrections;
@@ -284,7 +275,7 @@ class MinutesCorrectionController extends Controller {
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
 	private function applyCorrectionResolution(string $minutesId, string $correctionId, string $status): JSONResponse {
-		$minutesEntity = $this->objectService->find(id: $minutesId, options: new ObjectFindOptions(register: 'decidiq', schema: 'minutes'));
+		$minutesEntity = $this->objectService->find(id: $minutesId, options: (new RegisterOptions())->find(schema: 'minutes'));
 		if ($minutesEntity === null) {
 			return $this->minutesNotFound();
 		}
@@ -353,7 +344,7 @@ class MinutesCorrectionController extends Controller {
 	private function markCorrectionResolved(array $correction, string $status): array {
 		$correction['status'] = $status;
 		$correction['resolvedBy'] = $this->userSession->getUser()->getUID();
-		$correction['resolvedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$correction['resolvedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 
 		return $correction;
 	}//end markCorrectionResolved()
@@ -411,10 +402,7 @@ class MinutesCorrectionController extends Controller {
 	private function saveMinutes(array $minutes, string $minutesId): void {
 		$this->objectService->saveObject(
 			object: $minutes,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'),
-				uuid: $minutesId
-			)
+			options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 		);
 	}//end saveMinutes()
 }//end class

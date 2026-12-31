@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VotingOpenedNotifier;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The activity entry and participant notices sent when a vote opens.
- *
- * @covers \OCA\Decidiq\Service\VotingOpenedNotifier
  */
+#[CoversClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
 class VotingOpenedNotifierTest extends TestCase {
 
 	/**
@@ -167,6 +167,9 @@ class VotingOpenedNotifierTest extends TestCase {
 	 * Opening a vote publishes an activity and notifies every active participant with an account.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#scenario-chair-opens-a-voting-round-and-participants-receive-notifications
+	 * @spec openspec/specs/real-time-ballot-distribution/spec.md#scenario-inactive-participants-leftat-set-do-not-receive-notifications
 	 */
 	public function testAnnouncePublishesActivityAndNotifiesActiveParticipants(): void {
 		$this->activity->expects($this->once())
@@ -205,10 +208,7 @@ class VotingOpenedNotifierTest extends TestCase {
 
 		$this->notifier()->announce(
 			['uuid' => 'round-uuid', 'votingMethod' => 'majority'],
-			'motion-1',
-			'meeting-1',
-			'2026-02-01T12:00:00Z',
-			'motion'
+			['motionId' => 'motion-1', 'meetingId' => 'meeting-1', 'closedAt' => '2026-02-01T12:00:00Z', 'subjectType' => 'motion']
 		);
 
 		$expected = static fn (string $person): array => [
@@ -245,7 +245,7 @@ class VotingOpenedNotifierTest extends TestCase {
 		$this->participantResolver->method('resolveMeetingParticipants')->willReturn([['nextcloudUserId' => 'alice']]);
 		$calls = $this->captureDispatches();
 
-		$this->notifier()->announce([], 'amend-1', 'meeting-1', '', 'amendment');
+		$this->notifier()->announce([], ['motionId' => 'amend-1', 'meetingId' => 'meeting-1', 'closedAt' => '', 'subjectType' => 'amendment']);
 
 		$this->assertSame('Pending vote: Amendment', $calls[0]['title']);
 		$this->assertSame('A new vote is open in your body (meeting meeting-1). Voting deadline: no deadline set.', $calls[0]['message']);
@@ -263,7 +263,7 @@ class VotingOpenedNotifierTest extends TestCase {
 		$this->participantResolver->method('resolveMeetingParticipants')->willReturn([['nextcloudUserId' => 'alice']]);
 		$calls = $this->captureDispatches();
 
-		$this->notifier()->announce(['id' => 'r-1'], 'motion-1', 'meeting-1', null, 'motion');
+		$this->notifier()->announce(['id' => 'r-1'], ['motionId' => 'motion-1', 'meetingId' => 'meeting-1', 'closedAt' => null, 'subjectType' => 'motion']);
 
 		$this->assertSame('Pending vote: Motion', $calls[0]['title']);
 		$this->assertStringEndsWith('Voting deadline: no deadline set.', $calls[0]['message']);
@@ -283,7 +283,7 @@ class VotingOpenedNotifierTest extends TestCase {
 			->method('debug')
 			->with('Decidiq: motion lookup for vote notification failed', ['error' => 'no OR']);
 
-		$this->notifier()->announce(['id' => 'r-1'], 'motion-1', 'meeting-1', null, 'motion');
+		$this->notifier()->announce(['id' => 'r-1'], ['motionId' => 'motion-1', 'meetingId' => 'meeting-1', 'closedAt' => null, 'subjectType' => 'motion']);
 
 		$this->assertSame('Pending vote: Motion', $calls[0]['title']);
 
@@ -303,7 +303,7 @@ class VotingOpenedNotifierTest extends TestCase {
 			->method('debug')
 			->with('Decidiq: activity publish skipped', ['error' => 'activity down']);
 
-		$this->notifier()->announce(['id' => 'r-1'], 'motion-1', 'meeting-1', null, 'motion');
+		$this->notifier()->announce(['id' => 'r-1'], ['motionId' => 'motion-1', 'meetingId' => 'meeting-1', 'closedAt' => null, 'subjectType' => 'motion']);
 
 		$this->assertCount(1, $calls);
 
@@ -319,7 +319,7 @@ class VotingOpenedNotifierTest extends TestCase {
 		$this->participantResolver->expects($this->never())->method('resolveMeetingParticipants');
 		$this->logger->expects($this->never())->method('warning');
 
-		$this->notifier()->announce(['id' => 'r-1'], 'motion-1', 'meeting-1', null, 'motion');
+		$this->notifier()->announce(['id' => 'r-1'], ['motionId' => 'motion-1', 'meetingId' => 'meeting-1', 'closedAt' => null, 'subjectType' => 'motion']);
 
 	}//end testMissingPreferenceServiceSkipsNotices()
 
@@ -336,7 +336,7 @@ class VotingOpenedNotifierTest extends TestCase {
 			->method('warning')
 			->with('Decidiq: votingOpened notification dispatch failed', ['error' => 'mail down']);
 
-		$this->notifier()->announce(['id' => 'r-1'], 'motion-1', 'meeting-1', null, 'motion');
+		$this->notifier()->announce(['id' => 'r-1'], ['motionId' => 'motion-1', 'meetingId' => 'meeting-1', 'closedAt' => null, 'subjectType' => 'motion']);
 
 	}//end testDispatchFailureIsLogged()
 }//end class

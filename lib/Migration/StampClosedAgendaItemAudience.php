@@ -25,10 +25,10 @@ namespace OCA\Decidiq\Migration;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * Re-saves each non-public agenda item without a governance body, so the confidentiality
@@ -36,6 +36,8 @@ use Override;
  * InitializeSettings has imported the register, so the field and the read rules exist.
  *
  * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/tasks.md#task-1-fields-and-read-rules
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class StampClosedAgendaItemAudience implements IRepairStep {
 	/**

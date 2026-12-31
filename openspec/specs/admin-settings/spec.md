@@ -117,6 +117,7 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 - AND unmatched members MUST be flagged for manual linking or invitation
 
 #### Scenario: Imported member is stored as Person + Membership
+@e2e exclude partly covered by tests/vitest/memberImportRunGolden.spec.js 'writes, says and marks exactly as recorded' (vitest, against tests/fixtures/member-import-run-golden.json: both the CSV and the group import dialogs resolve or create a Person by email, save a Membership for it on the target body with the assigned role, and write no Participant); the golden pins what the dialogs call, so a change to it has to be recorded on purpose; not asserted: the import in a running instance
 
 - **GIVEN** an administrator imports a member (from a Nextcloud group, CSV, or the "Add member" action) after this change
 - **WHEN** the import completes
@@ -126,6 +127,7 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 
 
 #### Scenario: Members tab lists active memberships, not Participant rows
+@e2e exclude partly covered by tests/vitest/memberRemoveEndsTheMembership.spec.js 'saves the same membership again with an end date, and keeps what it said' (vitest: "Remove from body" saves the membership with `endDate` set to now and its role, start date, faction and party kept, and deletes nothing) and tests/vitest/membersTabRefreshGolden.spec.js (the list is read from `membership` filtered on the governance body and joined to each person; the current-only filter is applied to the rows, not by an `endDate: null` query parameter, so the spec's wording of the query differs from the code); a render of the tab in a browser is not asserted
 
 - **GIVEN** a `GovernanceBody` with active `Membership` objects (no `endDate`) for several `Person` records
 - **WHEN** the administrator opens the Members tab (`GovernanceBodyMembersTab.vue`)
@@ -241,6 +243,7 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=decidiq` and `link=1`
 
 #### Scenario: A status renders as a word
+@e2e exclude covered by tests/vitest/connectionStatusWord.spec.js 'is drawn by the connectionStatus formatter, which reads limited as a word' (vitest: the Integrations page's status column names the `connectionStatus` formatter and that formatter reads `limited` as Limited); a render of the page in a browser is not asserted
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it
@@ -250,6 +253,7 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with the version card first and an underline tab strip General, Meetings and voting, People and rights, Publication, Documents and Accessibility (board DcAdminSystem, hydra admin-settings-tabs). It MUST mount only the open tab's sections, MUST keep the open tab in the URL fragment, MUST draw every part of the page in a settings section, and MUST keep every part the page had on one of the tabs: General holds the organisation, the process templates, the organisation defaults, the menu structure and the decision types; Meetings and voting holds email voting, the voting groups, motion forwarding and office papers; People and rights holds member provisioning and the rights per record type; Publication holds the public publication, the ORI endpoint, the citizen participation defaults and the full export; Documents holds the confidential papers, the document accessibility check and the case system; Accessibility holds the accessibility settings.
 
 #### Scenario: An admin opens the Publication tab
+@e2e exclude The tab wiring is template configuration; proven by tests/vitest/adminSettingsTabs.spec.js (the tab in the fragment with lazyTabs, so only the open tab mounts; the publication panel holds PublicationSettings, the publication settings incl. ORI endpoint and citizen participation defaults, and FullExportSettings) (vitest)
 - **GIVEN** an administrator on /settings/admin/decidiq
 - **WHEN** they open the Publication tab
 - **THEN** the address MUST end in `#publication`
@@ -257,6 +261,7 @@ The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with
 - **AND** the sections of the other tabs MUST NOT be mounted
 
 #### Scenario: The ORI connection opens its tab
+@e2e exclude A reading of lib/Settings/connections.json; proven by tests/vitest/adminSettingsTabs.spec.js (links the ORI connection to the Publication tab: settingsUrl is /settings/admin/decidiq#publication) (vitest)
 - **GIVEN** the ORI connection declared in lib/Settings/connections.json
 - **WHEN** an administrator follows its settings link
 - **THEN** the link MUST be /settings/admin/decidiq#publication

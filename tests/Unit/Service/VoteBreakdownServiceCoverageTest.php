@@ -19,11 +19,10 @@ use OCA\Decidiq\Service\VoteBreakdownService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\VoteBreakdownService
- */
+#[CoversClass(\OCA\Decidiq\Service\VoteBreakdownService::class)]
 class VoteBreakdownServiceCoverageTest extends TestCase {
 
 	/**

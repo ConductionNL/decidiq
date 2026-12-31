@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\EngagementServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -40,6 +41,8 @@ use Throwable;
  * Service for capturing and querying participant engagement data.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.1
+ *
+ * @psalm-api Reached through EngagementServiceInterface, so psalm sees no caller of its public methods.
  */
 class EngagementService implements EngagementServiceInterface {
 
@@ -95,7 +98,7 @@ class EngagementService implements EngagementServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.1
 	 */
-	#[\Override]
+	#[Override]
 	public function captureEngagement(
 		string $meetingId,
 		string $participant,
@@ -309,7 +312,7 @@ class EngagementService implements EngagementServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.1
 	 */
-	#[\Override]
+	#[Override]
 	public function findEngagementForMeeting(string $meetingId): array {
 		try {
 			$results = $this->queryEngagement(query: ['filters' => ['meeting' => $meetingId], 'limit' => 500, 'offset' => 0]);
@@ -338,7 +341,7 @@ class EngagementService implements EngagementServiceInterface {
 		$questions = $this->countOf(record: $record, key: 'questionsRaised');
 		$topics = $this->countOf(record: $record, key: 'topicsSuggested');
 
-		$score = (int)min(100, ($speakingMinutes * 2) + ($speeches * 5) + ($questions * 4) + ($topics * 6));
+		$score = (int)min(100, ((float)$speakingMinutes * 2.0) + ((float)$speeches * 5.0) + ((float)$questions * 4.0) + ((float)$topics * 6.0));
 		return max(0, $score);
 	}//end calculateScore()
 

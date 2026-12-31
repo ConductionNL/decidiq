@@ -30,11 +30,14 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\BackgroundJob\TranscriptionJob;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionQueueInterface;
 use OCP\BackgroundJob\IJobList;
+use Override;
 
 /**
  * Enqueues the asynchronous transcription background job.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Reached through TranscriptionQueueInterface, so psalm sees no caller of its public methods.
  */
 class TranscriptionQueue implements TranscriptionQueueInterface {
 	/**
@@ -59,7 +62,7 @@ class TranscriptionQueue implements TranscriptionQueueInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function enqueue(string $transcriptId): void {
 		$this->jobList->add(TranscriptionJob::class, ['transcriptId' => $transcriptId]);
 

@@ -31,7 +31,6 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Exception\ConfidentialityImposeRefusedException;
 use OCA\Decidiq\Listener\EntityPayloadReader;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
@@ -50,8 +49,13 @@ use Throwable;
  * restriction, and the ratifying body's agenda is not the caller's to write.
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ *
+ * @psalm-api Reached from ConfidentialityRestrictionController, a routes.php entry point psalm cannot see.
  */
 class ConfidentialityRatifier {
+	use ReadsRestrictionObjects;
+	use RequiresReadableRestriction;
+
 
 	/**
 	 * The schema of a restriction.
@@ -59,13 +63,6 @@ class ConfidentialityRatifier {
 	 * @var string
 	 */
 	private const SCHEMA = 'confidentiality-restriction';
-
-	/**
-	 * Meeting states that still take agenda items.
-	 *
-	 * @var list<string>
-	 */
-	private const OPEN_MEETING_STATES = ['draft', 'scheduled'];
 
 	/**
 	 * Constructor.
@@ -106,22 +103,10 @@ class ConfidentialityRatifier {
 				return ['status' => 'not-needed', 'restriction' => $restriction];
 			}
 
-			$body    = self::text(value: ($params['ratifyingBody'] ?? null)) ?? (string)($restriction['imposedByBody'] ?? '');
-			$meeting = $this->nextMeeting(bodyId: $body);
-			$changes = [];
-			$status  = 'no-meeting';
-			if ($meeting !== null) {
-				$changes = [
-					'ratificationAgendaItem' => $this->createItem(meeting: $meeting, restriction: $restriction),
-					'ratificationDeadline'   => substr((string)$meeting['scheduledDate'], 0, 10),
-				];
-				$status  = 'placed';
-			}
-
-			$deadline = self::date(value: ($params['ratificationDeadline'] ?? null));
-			if ($deadline !== null) {
-				$changes['ratificationDeadline'] = $deadline;
-			}
+			$body      = self::text(value: ($params['ratifyingBody'] ?? null)) ?? (string)($restriction['imposedByBody'] ?? '');
+			$placement = $this->placement(restriction: $restriction, bodyId: $body);
+			$status    = $placement['status'];
+			$changes   = $this->withDeadline(changes: $placement['changes'], params: $params);
 
 			if ($changes !== []) {
 				$restriction = $this->save(restriction: array_merge($restriction, $changes));
@@ -133,6 +118,46 @@ class ConfidentialityRatifier {
 
 		return ['status' => $status, 'restriction' => $restriction];
 	}//end place()
+
+	/**
+	 * Put the restriction on the body's next meeting, when there is one.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 * @param string               $bodyId      The ratifying body.
+	 *
+	 * @return array{status: string, changes: array<string, mixed>}
+	 */
+	private function placement(array $restriction, string $bodyId): array {
+		$meeting = $this->nextMeeting(bodyId: $bodyId);
+		if ($meeting === null) {
+			return ['status' => 'no-meeting', 'changes' => []];
+		}
+
+		return [
+			'status'  => 'placed',
+			'changes' => [
+				'ratificationAgendaItem' => $this->createItem(meeting: $meeting, restriction: $restriction),
+				'ratificationDeadline'   => substr((string)$meeting['scheduledDate'], 0, 10),
+			],
+		];
+	}//end placement()
+
+	/**
+	 * Let an explicit deadline in the params override the meeting date.
+	 *
+	 * @param array<string, mixed> $changes The changes so far.
+	 * @param array<string, mixed> $params  The request params.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withDeadline(array $changes, array $params): array {
+		$deadline = self::date(value: ($params['ratificationDeadline'] ?? null));
+		if ($deadline !== null) {
+			$changes['ratificationDeadline'] = $deadline;
+		}
+
+		return $changes;
+	}//end withDeadline()
 
 	/**
 	 * Record the ratifying decision: the restriction moves to ratified.
@@ -150,6 +175,36 @@ class ConfidentialityRatifier {
 	public function ratify(string $userId, string $restrictionId, array $params): array {
 		$restriction = $this->readable(id: $restrictionId);
 
+		$this->assertMayRatify(userId: $userId, restriction: $restriction);
+
+		$decision = $this->ratifyingDecisionOf(params: $params);
+
+		$this->assertRatifiable(restriction: $restriction);
+
+		if ($this->load(id: $decision, schema: 'decision', asCaller: true) === null) {
+			throw new ConfidentialityImposeRefusedException(message: 'The ratifying decision was not found.');
+		}
+
+		$ratified = [
+			'lifecycle'            => 'ratified',
+			'ratificationDecision' => $decision,
+			'ratificationDate'     => $this->time->getDateTime()->format(DATE_ATOM),
+		];
+
+		return $this->save(restriction: array_merge($restriction, $ratified));
+	}//end ratify()
+
+	/**
+	 * Refuse a ratification by someone who is not the chair, vice-chair, secretary, secretariat or an administrator.
+	 *
+	 * @param string               $userId      The user recording the ratification
+	 * @param array<string, mixed> $restriction The restriction being ratified
+	 *
+	 * @return void
+	 *
+	 * @throws ConfidentialityImposeRefusedException When the user may not ratify
+	 */
+	private function assertMayRatify(string $userId, array $restriction): void {
 		if ($this->mayRatify(userId: $userId, restriction: $restriction) === false) {
 			throw new ConfidentialityImposeRefusedException(
 				message: 'Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator '
@@ -157,7 +212,18 @@ class ConfidentialityRatifier {
 				status: Http::STATUS_FORBIDDEN
 			);
 		}
+	}//end assertMayRatify()
 
+	/**
+	 * The ratifying decision a ratification names, refused when there is none.
+	 *
+	 * @param array<string, mixed> $params The request parameters
+	 *
+	 * @return string The decision UUID
+	 *
+	 * @throws ConfidentialityImposeRefusedException When no decision is named
+	 */
+	private function ratifyingDecisionOf(array $params): string {
 		$decision = self::text(value: ($params['ratificationDecision'] ?? null));
 		if ($decision === null) {
 			throw new ConfidentialityImposeRefusedException(
@@ -166,6 +232,19 @@ class ConfidentialityRatifier {
 			);
 		}
 
+		return $decision;
+	}//end ratifyingDecisionOf()
+
+	/**
+	 * Refuse a restriction that is not imposed, or whose ground needs no ratification.
+	 *
+	 * @param array<string, mixed> $restriction The restriction.
+	 *
+	 * @return void
+	 *
+	 * @throws ConfidentialityImposeRefusedException 409.
+	 */
+	private function assertRatifiable(array $restriction): void {
 		if (($restriction['lifecycle'] ?? null) !== 'imposed') {
 			throw new ConfidentialityImposeRefusedException(message: 'Only an imposed restriction can be ratified.', status: Http::STATUS_CONFLICT);
 		}
@@ -173,22 +252,7 @@ class ConfidentialityRatifier {
 		if ($this->needsRatification(restriction: $restriction) === false) {
 			throw new ConfidentialityImposeRefusedException(message: 'The ground of this restriction needs no ratification.', status: Http::STATUS_CONFLICT);
 		}
-
-		if ($this->load(id: $decision, schema: 'decision', asCaller: true) === null) {
-			throw new ConfidentialityImposeRefusedException(message: 'The ratifying decision was not found.');
-		}
-
-		return $this->save(
-			restriction: array_merge(
-				$restriction,
-				[
-					'lifecycle'            => 'ratified',
-					'ratificationDecision' => $decision,
-					'ratificationDate'     => $this->time->getDateTime()->format(DATE_ATOM),
-				]
-			)
-		);
-	}//end ratify()
+	}//end assertRatifiable()
 
 	/**
 	 * Whether the restriction's ground requires ratification. A ground that cannot be read counts as requiring it.
@@ -241,23 +305,9 @@ class ConfidentialityRatifier {
 			return null;
 		}
 
-		$today = $this->time->getDateTime()->format('Y-m-d');
-		$next  = null;
-		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]) as $meeting) {
-			$date = substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
-			if (($meeting['governanceBody'] ?? null) !== $bodyId
-				|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
-				|| $date === '' || $date < $today
-			) {
-				continue;
-			}
+		$scope = ['body' => $bodyId, 'from' => $this->time->getDateTime()->format('Y-m-d'), 'until' => '9999-12-31'];
 
-			if ($next === null || $date < substr((string)$next['scheduledDate'], 0, 10)) {
-				$next = $meeting;
-			}
-		}
-
-		return $next;
+		return (new NextOpenMeeting())->pick(meetings: $this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $bodyId]), scope: $scope);
 	}//end nextMeeting()
 
 	/**
@@ -318,32 +368,6 @@ class ConfidentialityRatifier {
 	}//end subjectOf()
 
 	/**
-	 * The restriction, read with the caller's rights.
-	 *
-	 * @param string $id The restriction.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws ConfidentialityImposeRefusedException With 404.
-	 *
-	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
-	 */
-	private function readable(string $id): array {
-		try {
-			$restriction = $this->load(id: $id, schema: self::SCHEMA, asCaller: true);
-		} catch (Throwable) {
-			// OpenRegister answers an object the caller may not read with an exception or with null.
-			$restriction = null;
-		}
-
-		if ($restriction === null) {
-			throw new ConfidentialityImposeRefusedException(message: 'The restriction was not found.', status: Http::STATUS_NOT_FOUND);
-		}
-
-		return $restriction;
-	}//end readable()
-
-	/**
 	 * Save a restriction as the system.
 	 *
 	 * @param array<string, mixed> $restriction The restriction, with its id.
@@ -398,21 +422,10 @@ class ConfidentialityRatifier {
 		}
 
 		try {
-			$entity = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
-				_rbac: $asCaller,
-				_multitenancy: $asCaller
-			);
+			return $this->loadObject(id: $id, source: ['schema' => $schema, 'asCaller' => $asCaller]);
 		} catch (Throwable) {
 			return null;
 		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return (new EntityPayloadReader())->payloadOf(entity: $entity);
 	}//end load()
 
 	/**

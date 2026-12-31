@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use Throwable;
 
 /**
  * Re-runnable derivations over transcript segments.
@@ -149,14 +150,9 @@ class TranscriptAlignmentService {
 			// Drop any prior assignment so re-runs reflect the current timeline.
 			unset($segment['agendaItem']);
 
-			$start = (float)($segment['startTime'] ?? 0);
-			foreach ($timeline as $window) {
-				$wStart = (float)($window['start'] ?? 0);
-				$wEnd = (float)($window['end'] ?? 0);
-				if ($start >= $wStart && ($wEnd === 0.0 || $start < $wEnd)) {
-					$segment['agendaItem'] = (string)($window['agendaItem'] ?? '');
-					break;
-				}
+			$match = $this->firstWindowAt(start: (float)($segment['startTime'] ?? 0), timeline: $timeline);
+			if ($match !== []) {
+				$segment['agendaItem'] = (string)($match[0]['agendaItem'] ?? '');
 			}
 
 			$aligned[] = $segment;
@@ -164,6 +160,25 @@ class TranscriptAlignmentService {
 
 		return $aligned;
 	}//end alignSegments()
+
+	/**
+	 * The first timeline window a start time falls in, as a one-item list.
+	 *
+	 * @param float                          $start    The start time in seconds.
+	 * @param array<int, array<string,mixed>> $timeline The conduct timeline windows.
+	 *
+	 * @return array<int, array<string,mixed>> A list holding the window, empty when none matches.
+	 */
+	private function firstWindowAt(float $start, array $timeline): array {
+		foreach ($timeline as $window) {
+			$wEnd = (float)($window['end'] ?? 0);
+			if ($start >= (float)($window['start'] ?? 0) && ($wEnd === 0.0 || $start < $wEnd)) {
+				return [$window];
+			}
+		}
+
+		return [];
+	}//end firstWindowAt()
 
 	/**
 	 * Build the conduct timeline windows from a meeting's agenda items.
@@ -228,7 +243,7 @@ class TranscriptAlignmentService {
 
 			try {
 				$itemStart = (new DateTimeImmutable((string)$rawStart))->getTimestamp();
-			} catch (\Throwable) {
+			} catch (Throwable) {
 				continue;
 			}
 

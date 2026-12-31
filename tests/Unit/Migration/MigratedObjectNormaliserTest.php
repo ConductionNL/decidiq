@@ -22,8 +22,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Turning whatever OpenRegister hands back into an array, or null.
- *
- * @covers \OCA\Decidiq\Migration\MigratedObjectNormaliser
  */
 final class MigratedObjectNormaliserTest extends TestCase {
 

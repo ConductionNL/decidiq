@@ -51,6 +51,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\IL10N;
 use RuntimeException;
 use Throwable;
@@ -61,6 +62,8 @@ use Throwable;
  * @spec openspec/specs/parafering-route-runtime/spec.md
  */
 class MandateDirectory {
+	use TranslatesText;
+
 
 	/**
 	 * The one status under which a toedeling grants anything.
@@ -78,17 +81,6 @@ class MandateDirectory {
 		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Refuse a delegate whose LOCAL mandate does not actually authorise them.

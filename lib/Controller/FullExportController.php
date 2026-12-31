@@ -26,8 +26,8 @@ use OCA\Decidiq\BackgroundJob\FullExportJob;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
 use OCA\Decidiq\Settings\AdminSettings;
+use OCA\Decidiq\Support\TranslatesText;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -43,8 +43,12 @@ use OCP\IUserSession;
  * Admin only: start the full data export, see the newest one, download it.
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class FullExportController extends Controller {
+	use TranslatesText;
+	use HttpStatuses;
 	/**
 	 * Constructor.
 	 *
@@ -67,17 +71,6 @@ class FullExportController extends Controller {
 	}//end __construct()
 
 	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Queue the export; the administrator is notified when it is ready.
 	 *
 	 * POST /api/export/full
@@ -90,11 +83,11 @@ class FullExportController extends Controller {
 	public function start(): JSONResponse {
 		$uid = $this->userSession->getUser()?->getUID();
 		if ($uid === null) {
-			return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$this->jobList->add(FullExportJob::class, ['uid' => $uid]);
-		return new JSONResponse(['queued' => true], Http::STATUS_ACCEPTED);
+		return new JSONResponse(['queued' => true], self::STATUS_ACCEPTED);
 	}//end start()
 
 	/**
@@ -128,7 +121,7 @@ class FullExportController extends Controller {
 		try {
 			$file = $this->exportService->open(name: $name);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate(text: 'No such export.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'No such export.')], self::STATUS_NOT_FOUND);
 		}
 
 		// Streamed: a full export can be larger than the PHP memory limit.

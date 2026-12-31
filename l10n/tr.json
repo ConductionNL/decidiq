@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Decidiq'te bir yönetişim olayı (karar, toplantı, oy veya karar) gerçekleşti",
         "Aangenomen": "Kabul Edildi",
+        "Abstain": "Çekimser",
         "Accept": "Kabul Et",
         "Add action item": "Eylem maddesi ekle",
         "Adopted": "Kabul Edildi",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Yetkilendirme oy hakkını kapsamaz. Oy kullanmak için resmi vekâlet (volmacht) gereklidir.",
         "Email": "E-posta",
         "Enter a valid email address.": "Geçerli bir e-posta adresi girin.",
+        "Failed to load the meeting.": "Toplantı yüklenemedi.",
         "For": "Lehte",
         "Guest": "Misafir",
         "Location": "Konum",
@@ -239,6 +241,7 @@
         "Broadcast": "Yayın",
         "Time": "Saat",
         "Incoming document": "Gelen belge",
+        "Only the chair or the secretary of this meeting can take the next step.": "Sonraki adımı yalnızca bu toplantının başkanı veya sekreteri atabilir.",
         "Review": "İncele",
         "Council and participation": "Meclis ve katılım",
         "My consultation reactions": "Danışma tepkilerim",
@@ -284,6 +287,7 @@
         "Response date": "Yanıt tarihi",
         "Consent": "Onay",
         "unanimous": "oybirliği",
+        "positions": "görev",
         "Term end date": "Dönem bitiş tarihi",
         "Period": "Süre",
         "No terms end in this period.": "Bu sürede biten dönem yok.",
@@ -696,7 +700,11 @@
         "Transcript": "Döküm",
         "Oral question": "Sözlü soru",
         "Technical question": "Teknik soru",
-        "Video call: %s": "Görüntülü görüşme: %s"
+        "Video call: %s": "Görüntülü görüşme: %s",
+        "A proxy you held to vote for another member was revoked": "Başka bir üye adına oy kullanmak için sahip olduğunuz vekâlet geri alındı",
+        "There is already an open voting round for this item.": "Bu madde için zaten açık bir oylama turu var.",
+        "Motion \"%1$s\" was forwarded to %2$s": "\"%1$s\" önergesi %2$s organına iletildi",
+        "Motion {object} was forwarded to %1$s": "{object} önergesi %1$s organına iletildi"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

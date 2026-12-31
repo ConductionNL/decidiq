@@ -98,12 +98,8 @@ class AnnotationInput {
 			throw new AnnotationRefusedException(message: 'Choose a highlight, a sticky note or a drawing.');
 		}
 
-		$page = $data['page'] ?? null;
-		if (is_numeric($page) === false || (int)$page < 1 || (float)$page !== (float)(int)$page) {
-			throw new AnnotationRefusedException(message: 'The page number must be 1 or higher.');
-		}
-
-		$anchor = ['annotationType' => $type, 'page' => (int)$page];
+		$page = $this->pageOf(data: $data);
+		$anchor = ['annotationType' => $type, 'page' => $page];
 
 		return match ($type) {
 			'highlight' => $anchor + $this->highlight(data: $data),
@@ -111,6 +107,24 @@ class AnnotationInput {
 			default => $anchor + $this->drawing(data: $data),
 		};
 	}//end anchor()
+
+	/**
+	 * The page number of a new annotation.
+	 *
+	 * @param array<string, mixed> $data The request body
+	 *
+	 * @return int
+	 *
+	 * @throws AnnotationRefusedException When the page is not a whole number of 1 or higher.
+	 */
+	private function pageOf(array $data): int {
+		$page = ($data['page'] ?? null);
+		if (is_numeric($page) === false || (int)$page < 1 || (float)$page !== (float)(int)$page) {
+			throw new AnnotationRefusedException(message: 'The page number must be 1 or higher.');
+		}
+
+		return (int)$page;
+	}//end pageOf()
 
 	/**
 	 * The position of a highlight: its areas, and the quoted text when given.
@@ -215,24 +229,9 @@ class AnnotationInput {
 	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 	 */
 	public function context(array $data): array {
-		$context = [];
-		foreach (['document', 'agendaItem', 'meeting'] as $field) {
-			$value = trim((string)($data[$field] ?? ''));
-			if ($value !== '') {
-				$context[$field] = $value;
-			}
-		}
-
+		$context = self::givenReferences(data: $data);
 		if (isset($context['agendaItem']) === true) {
-			$item = $this->readable(schema: 'agenda-item', id: $context['agendaItem']);
-			if ($item === null) {
-				throw new AnnotationRefusedException(message: 'The agenda item was not found.');
-			}
-
-			$context['meeting'] = ($context['meeting'] ?? trim((string)($item['meeting'] ?? '')));
-			if ($context['meeting'] === '') {
-				unset($context['meeting']);
-			}
+			$context = $this->withItemMeeting(context: $context);
 		}
 
 		if (isset($context['meeting']) === true && $this->readable(schema: 'meeting', id: $context['meeting']) === null) {
@@ -241,6 +240,48 @@ class AnnotationInput {
 
 		return $context;
 	}//end context()
+
+	/**
+	 * The non-empty document, agenda item and meeting references of the input.
+	 *
+	 * @param array<string, mixed> $data The input.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function givenReferences(array $data): array {
+		$context = [];
+		foreach (['document', 'agendaItem', 'meeting'] as $field) {
+			$value = trim((string)($data[$field] ?? ''));
+			if ($value !== '') {
+				$context[$field] = $value;
+			}
+		}
+
+		return $context;
+	}//end givenReferences()
+
+	/**
+	 * The context with the agenda item checked and, when no meeting was given, the item's meeting.
+	 *
+	 * @param array<string, string> $context The references; agendaItem is set.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @throws AnnotationRefusedException When the agenda item does not resolve.
+	 */
+	private function withItemMeeting(array $context): array {
+		$item = $this->readable(schema: 'agenda-item', id: $context['agendaItem']);
+		if ($item === null) {
+			throw new AnnotationRefusedException(message: 'The agenda item was not found.');
+		}
+
+		$context['meeting'] = ($context['meeting'] ?? trim((string)($item['meeting'] ?? '')));
+		if ($context['meeting'] === '') {
+			unset($context['meeting']);
+		}
+
+		return $context;
+	}//end withItemMeeting()
 
 	/**
 	 * Read an object as the acting user, null when it resolves to nothing.
@@ -283,24 +324,53 @@ class AnnotationInput {
 
 		$points = [];
 		foreach ($value as $entry) {
-			if (is_array($entry) === false || count($entry) !== $size) {
-				throw new AnnotationRefusedException(message: 'Each entry of ' . $label . ' must hold ' . $size . ' numbers.');
-			}
-
-			$numbers = [];
-			foreach ($entry as $number) {
-				if ($this->normalised(value: $number) === false) {
-					throw new AnnotationRefusedException(message: 'Positions in ' . $label . ' must lie between 0 and 1.');
-				}
-
-				$numbers[] = (float)$number;
-			}
-
-			$points[] = $numbers;
+			$points[] = $this->pointOf(entry: $entry, size: $size, label: $label);
 		}
 
 		return $points;
 	}//end points()
+
+	/**
+	 * One entry of a point list, as numbers.
+	 *
+	 * @param mixed  $entry The entry as submitted.
+	 * @param int    $size  How many numbers it must hold.
+	 * @param string $label The field's name, for the refusal.
+	 *
+	 * @return float[]
+	 *
+	 * @throws AnnotationRefusedException When the entry is not a list of that many numbers.
+	 */
+	private function pointOf(mixed $entry, int $size, string $label): array {
+		if (is_array($entry) === false || count($entry) !== $size) {
+			throw new AnnotationRefusedException(message: 'Each entry of ' . $label . ' must hold ' . $size . ' numbers.');
+		}
+
+		return $this->numbersOf(entry: $entry, label: $label);
+	}//end pointOf()
+
+	/**
+	 * The positions of one entry as floats, each between 0 and 1.
+	 *
+	 * @param array  $entry The entry's positions
+	 * @param string $label The field label used in refusals
+	 *
+	 * @return float[]
+	 *
+	 * @throws AnnotationRefusedException When a position lies outside 0..1
+	 */
+	private function numbersOf(array $entry, string $label): array {
+		$numbers = [];
+		foreach ($entry as $number) {
+			if ($this->normalised(value: $number) === false) {
+				throw new AnnotationRefusedException(message: 'Positions in ' . $label . ' must lie between 0 and 1.');
+			}
+
+			$numbers[] = (float)$number;
+		}
+
+		return $numbers;
+	}//end numbersOf()
 
 	/**
 	 * Whether a value is a number between 0 and 1.

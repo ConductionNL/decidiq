@@ -29,12 +29,12 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Controller\GoverningDocumentController
- */
+#[CoversClass(\OCA\Decidiq\Controller\GoverningDocumentController::class)]
 class GoverningDocumentControllerTest extends TestCase {
 
 	private GoverningDocumentConsolidatorInterface&MockObject $consolidation;
@@ -92,9 +92,7 @@ class GoverningDocumentControllerTest extends TestCase {
 		];
 	}//end malformedDates()
 
-	/**
-	 * @dataProvider malformedDates
-	 */
+	#[DataProvider('malformedDates')]
 	public function testAMalformedDateIsRefusedBeforeAnythingIsRead(string $date): void {
 		$this->consolidation->expects(self::never())->method('readableDocument');
 		$this->consolidation->expects(self::never())->method('inForceOn');

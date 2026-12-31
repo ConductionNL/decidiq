@@ -27,16 +27,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract tests for `POST /api/action-items` and `PUT /api/action-items/{uid}`.
  *
- * @covers \OCA\Decidiq\Controller\ActionItemController
  *
  * @spec openspec/specs/action-item-board-via-deck-leaf/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Controller\ActionItemController::class)]
 class ActionItemControllerWriteTest extends TestCase {
 
 	/**

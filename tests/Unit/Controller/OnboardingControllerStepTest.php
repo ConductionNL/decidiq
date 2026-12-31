@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md
+ * @spec openspec/changes/archive/2026-11-17-bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -83,7 +83,11 @@ final class OnboardingControllerStepTest extends TestCase {
 		$this->request      = $this->createMock(IRequest::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->scopeGuard   = $this->createMock(GovernanceScopeGuardInterface::class);
-		$this->checklist    = $this->createMock(OnboardingChecklistService::class);
+		// bodyOf stays real: it only reads the record's body field.
+		$this->checklist = $this->getMockBuilder(OnboardingChecklistService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['record', 'completeStep'])
+			->getMock();
 
 	}//end setUp()
 

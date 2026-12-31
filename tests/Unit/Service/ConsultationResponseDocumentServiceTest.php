@@ -30,6 +30,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -38,13 +40,12 @@ use OCA\Decidiq\Tests\Support\AddFileArgs;
 /**
  * The document is written only for an adopted response, stored on the traject,
  * recorded and linked with every field kept, and the PDF falls back honestly.
- *
- * @covers \OCA\Decidiq\Service\ConsultationResponseDocumentService
- * @covers \OCA\Decidiq\Controller\WorksCouncilConsultationController
- * @covers \OCA\Decidiq\Exception\ConsultationResponseRefusedException
- * @uses   \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\ConsultationResponseDocumentService::class)]
+#[CoversClass(\OCA\Decidiq\Controller\WorksCouncilConsultationController::class)]
+#[CoversClass(\OCA\Decidiq\Exception\ConsultationResponseRefusedException::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 final class ConsultationResponseDocumentServiceTest extends TestCase {
 
 	private const ID = '11111111-1111-4111-8111-111111111111';

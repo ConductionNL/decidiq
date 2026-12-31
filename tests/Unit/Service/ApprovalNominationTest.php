@@ -36,7 +36,7 @@ class ApprovalNominationTest extends TestCase {
 	 * @return ApprovalNomination The service.
 	 */
 	private function nomination(): ApprovalNomination {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $user, string $group): bool => ($user === 'dirk' && $group === 'tekenbevoegden')
 		);
@@ -184,7 +184,7 @@ class ApprovalNominationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMapperAppliesTheNominationsTheRouteCarries(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn(true);
 
 		$route = $this->route() + ['nominations' => ['2' => 'dirk'], 'nominatedBy' => 'bea'];

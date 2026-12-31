@@ -30,6 +30,9 @@ The dashboard MUST use the `CnDashboardPage` component to render a configurable 
 
 #### Scenario: Default grid layout on first load
 
+@e2e exclude the first row is as written, proven by tests/vitest/dashboardKpiRow.spec.js (vitest); the rest of the grid has grown past the spec: the lists sit at gridY=4 and below, minutes-in-review is a stats-block in row 2 beside the commitments stat, and the dashboard holds 25 cells, so the other rows are not asserted and no test renders the page
+
+
 @e2e annotate REQ-dashboard-layout-default-grid
 
 - GIVEN the user has not customized their dashboard layout
@@ -63,6 +66,9 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 
 #### Scenario: Display active decisions count
 
+@e2e exclude the card is placed at column 0, row 0, three wide and two high and drawn by ActiveDecisionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the count of decisions whose outcome is null is the widget's own query, which no test runs
+
+
 @e2e annotate REQ-kpi-active-decisions
 
 - WHEN the user views the dashboard
@@ -71,6 +77,9 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 
 #### Scenario: Display upcoming meetings KPI
 
+@e2e exclude the card is placed at column 3, row 0, three wide and two high and drawn by UpcomingMeetingsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
+
 @e2e annotate REQ-kpi-upcoming-meetings
 
 - WHEN the user views the dashboard
@@ -78,12 +87,18 @@ The dashboard MUST display four KPI summary cards in Row 1 (gridY=0, each gridWi
 
 #### Scenario: Display pending votes KPI
 
+@e2e exclude the card is placed at column 6, row 0, three wide and two high and drawn by PendingVotesKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
+
 @e2e annotate REQ-kpi-pending-votes
 
 - WHEN the user views the dashboard
 - THEN the "Pending votes" KPI card (id: `pending-votes-kpi`, type: `custom`, slot: `PendingVotesKpiWidget`) MUST be rendered in the grid at gridX=6, gridY=0, gridWidth=3, gridHeight=2
 
 #### Scenario: Display overdue actions KPI
+
+@e2e exclude the card is placed at column 9, row 0, three wide and two high and drawn by OverdueActionsKpiWidget through the page's slots, proven by tests/vitest/dashboardKpiRow.spec.js (the dashboard's first row is four KPI cards) (vitest); the number inside it is the widget's own query, which no test runs
+
 
 @e2e annotate REQ-kpi-overdue-actions
 
@@ -99,6 +114,9 @@ The dashboard MUST include a widget showing decisions awaiting the current user'
 **Feature tier**: MVP
 
 #### Scenario: Show pending votes with urgency indicators
+
+@e2e exclude the list of rounds the user has not voted in is proven by tests/vitest/dashboard/widgetLogic.spec.js (pendingVotingRounds returns open rounds the participant has not voted in) (vitest); the title, body and time remaining and the under-24-hours mark are drawn by the widget, which the vitest environment cannot render
+
 
 - GIVEN the user has 3 decisions pending their vote
 - WHEN the dashboard loads
@@ -276,6 +294,9 @@ All dashboard widget components MUST respond to a dashboard-wide refresh signal 
 
 #### Scenario: Widget refreshes when dashboard refresh is triggered
 
+@e2e exclude proven by tests/vitest/dashboard/dashboardRefreshMixin.spec.js (calls load() on mount; calls load() when the refresh token changes; bumpDashboardRefresh increments the shared token) (vitest)
+
+
 - GIVEN a dashboard widget is rendered and displaying data
 - WHEN the user triggers a dashboard refresh (e.g., via a header refresh action)
 - THEN each widget MUST re-execute its `load()` method and update its displayed data
@@ -291,6 +312,9 @@ All user-visible strings in dashboard widget components MUST use `t('decidiq', '
 
 
 #### Scenario: All widget labels use i18n
+
+@e2e exclude proven by tests/vitest/dashboard/widgetI18n.spec.js (uses English source strings, none of them Dutch) (vitest)
+
 
 - GIVEN any dashboard widget component
 - WHEN inspecting the component template and script
@@ -323,6 +347,8 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 
 #### Scenario: Count open voting rounds pending user's vote
 
+@e2e exclude the list behind the count is proven by tests/vitest/dashboard/dashboardData.spec.js (getPendingVotingRounds reads only the user's participant and only their votes: of the open rounds the one already voted in is left out, so one is pending) (vitest); the widget's displayed count and the warning variant need the widget mounted on a provisioned instance
+
 - GIVEN 2 voting-rounds with lifecycle=open exist and the current user has voted in 1 of them
 - WHEN the `PendingVotesKpiWidget` loads
 - THEN it SHALL display count 1
@@ -335,6 +361,8 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 - THEN count SHALL be 0 and variant SHALL be "default"
 
 #### Scenario: User without participant record sees zero
+
+@e2e exclude the list behind the count is proven by tests/vitest/dashboard/dashboardData.spec.js (getPendingVotingRounds: a user who is no voting member gets an empty list and costs no vote read) (vitest); the displayed 0 and the default variant need the widget mounted on a provisioned instance
 
 - GIVEN open voting-rounds exist
 - AND no participant record has `nextcloudUserId` matching the current user
@@ -397,6 +425,9 @@ The dashboard MUST include a `PendingVotesListWidget` component listing decision
 
 #### Scenario: List decisions pending the user's vote with urgency
 
+@e2e exclude the open rounds the user has not voted in are proven by tests/vitest/dashboard/widgetLogic.spec.js (isOpenVotingRound, pendingVotingRounds) (vitest); the deadline badge is drawn by the widget, which the vitest environment cannot render
+
+
 - GIVEN 2 voting-rounds are open and the user has not voted in either
 - AND one has a deadline within 24 hours
 - WHEN the `PendingVotesListWidget` loads
@@ -442,17 +473,20 @@ The dashboard MUST include an `ActiveDecisionsKpiWidget` component showing the c
 In the simple structure the dashboard MUST show, from the top: a greeting, an attention card when decisions are open for voting, the four counters on one row, and then two columns as the board draws them: a main column (eight of twelve) with the proposals per step, the pending votes and the reader's action items, and a side column (four) with the upcoming meetings and the commitments with a deadline. It MUST keep every widget of the full dashboard; the widgets the board does not show MUST follow below at full width, in the order they had. The full structure MUST keep the dashboard as the manifest declares it.
 
 #### Scenario: Nothing is open for voting
+@e2e exclude the card's condition is met on a total count and the count itself is a request; proven by tests/vitest/dashboardCountRequests.spec.js (is met on the total, not on the one row a _limit=1 read returns: a count of zero leaves the condition unmet) (vitest)
 - **GIVEN** no decision has the lifecycle `voting`
 - **WHEN** somebody opens the dashboard
 - **THEN** the attention card MUST NOT show
 
 #### Scenario: No widget is dropped
+@e2e exclude A build of the manifest, not a screen; proven by tests/vitest/simpleListAndDashboard.spec.js (keeps every widget the full dashboard has, as it was; lays every old card out once; puts no two cards on one cell, and every card on a widget that exists) (vitest)
 - **GIVEN** the widgets and the layout of the full dashboard
 - **WHEN** the simple dashboard is built
 - **THEN** every widget MUST be there unchanged
 - **AND** every widget MUST be laid out once, and no two cards MUST share a cell
 
 #### Scenario: Two columns under the counters
+@e2e exclude the layout and the card configuration are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (lays every old card out once, in two columns as the board draws them; makes opening the decisions the primary action of the attention card, drawn last; fits the commitments into the side column: the text wraps, the date keeps a fixed width) (vitest)
 - **GIVEN** the simple dashboard
 - **WHEN** its layout is read
 - **THEN** the proposals per step, the pending votes and my action items MUST sit in a column eight wide at the left
@@ -465,12 +499,14 @@ In the simple structure the dashboard MUST show, from the top: a greeting, an at
 Every number the simple dashboard adds MUST be a plain-equality filter on stored fields of its schema. A link from a number MUST carry the same filter to a list of the same schema.
 
 #### Scenario: The attention card and the Voting view
+@e2e exclude the link and the counted view are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (opens, from the attention card, the list that counts the same decisions) (vitest)
 - **GIVEN** the attention card counts decisions with lifecycle `voting`
 - **WHEN** its link is read
 - **THEN** it MUST open Decisions with `lifecycle=voting`
 - **AND** the Decisions list MUST have a counted view with that filter
 
 #### Scenario: Open commitments
+@e2e exclude the list, its order and the view it opens are read from the manifest overlay; proven by tests/vitest/simpleListAndDashboard.spec.js (lists open commitments by deadline, and "view all" opens the same ones) (vitest)
 - **GIVEN** the commitments list shows lifecycle `open`, earliest deadline first
 - **WHEN** "view all" is chosen
 - **THEN** Commitments MUST open with `lifecycle=open`
@@ -513,6 +549,7 @@ In the simple structure the proposals list and the decisions list MUST show five
 A decision SHALL carry `decidingBody`, a reference to a governance body. When a decision is saved with a meeting and no deciding body, the app SHALL set it to the meeting's governance body. A body set by hand SHALL not be overwritten. Existing decisions with a meeting SHALL be filled once by a repair step.
 
 #### Scenario: A decision taken in a council meeting
+@e2e exclude A save listener, not a screen; proven by tests/Unit/Listener/DecisionDecidingBodyListenerTest.php (testADecisionTakenInACouncilMeetingNamesTheCouncil: a decision created with the council meeting of 14 October gets decidingBody body-council) (phpunit)
 - GIVEN the griffier records a decision from the Decisions widget of the council meeting of 14 October
 - WHEN the decision is saved
 - THEN its deciding body is the municipal council
@@ -531,6 +568,7 @@ The Decisions report SHALL offer a period picker with this year, last year, this
 The Decisions report SHALL offer a picker listing the installation's governance bodies, and every figure SHALL count only the chosen body's decisions when one is picked. A By body chart SHALL show the count per deciding body.
 
 #### Scenario: Only the college
+@e2e exclude The cut is the request each tile and chart sends; proven by tests/vitest/decisionsReportCut.spec.js (counts only the picked body's decisions: the adopted tile and recent list filter on decidingBody; cuts the outcome, type and stage donuts through the grouped aggregation with filter[decidingBody] set to the college) (vitest)
 - GIVEN decisions of the council and of the college
 - WHEN the griffier picks the college
 - THEN every tile and chart counts the college's decisions only

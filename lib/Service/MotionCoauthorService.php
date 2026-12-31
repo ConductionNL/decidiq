@@ -37,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -46,6 +47,8 @@ use Throwable;
  * and conflict detection on overlapping paragraph edits.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
+ *
+ * @psalm-api Reached through its interface from MotionCoauthorController, a routes.php entry point psalm cannot see.
  */
 class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	/**
@@ -168,7 +171,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the caller is not authorised
+	 * @throws InvalidArgumentException When the caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
@@ -177,22 +180,56 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 			return;
 		}
 
-		// Check whether caller is the motion's owner (proposer, stored in @self.owner).
-		$owner = (string)($motion['@self']['owner'] ?? $motion['owner'] ?? '');
-		if ($owner !== '' && $owner === $callerUid) {
-			return;
+		if ($this->mayAccess(motion: $motion, callerUid: $callerUid) === false) {
+			throw new InvalidArgumentException(self::ACCESS_REFUSED);
 		}
-
-		// Check whether caller's participant UUID is listed as a coAuthor.
-		$participantUuid = $this->resolveParticipantUuid(nextcloudUid: $callerUid);
-		$coauthors = ($motion['coAuthors'] ?? []);
-		if ($participantUuid !== null && in_array($participantUuid, $coauthors, true) === true) {
-			return;
-		}
-
-		throw new InvalidArgumentException(self::ACCESS_REFUSED);
 
 	}//end checkMotionAccess()
+
+	/**
+	 * The access rule: the owner or a listed co-author, nobody else.
+	 *
+	 * @param array<string, mixed> $motion    The motion object
+	 * @param string               $callerUid NC UID of the requester
+	 *
+	 * @return bool Whether the caller may touch the co-author list
+	 */
+	private function mayAccess(array $motion, string $callerUid): bool {
+		if (self::isOwner(motion: $motion, callerUid: $callerUid) === true) {
+			return true;
+		}
+
+		return $this->isCoauthor(motion: $motion, callerUid: $callerUid);
+	}//end mayAccess()
+
+	/**
+	 * Whether the caller is the motion's owner (proposer, stored in @self.owner).
+	 *
+	 * @param array<string, mixed> $motion    The motion object
+	 * @param string               $callerUid NC UID of the requester
+	 *
+	 * @return bool
+	 */
+	private static function isOwner(array $motion, string $callerUid): bool {
+		$owner = (string)($motion['@self']['owner'] ?? $motion['owner'] ?? '');
+
+		return $owner !== '' && $owner === $callerUid;
+	}//end isOwner()
+
+	/**
+	 * Whether the caller's participant UUID is listed as a coAuthor of the motion.
+	 *
+	 * @param array<string, mixed> $motion    The motion object
+	 * @param string               $callerUid NC UID of the requester
+	 *
+	 * @return bool
+	 */
+	private function isCoauthor(array $motion, string $callerUid): bool {
+		$participantUuid = $this->resolveParticipantUuid(nextcloudUid: $callerUid);
+		$coauthors = ($motion['coAuthors'] ?? []);
+
+		return $participantUuid !== null && in_array($participantUuid, $coauthors, true) === true;
+	}//end isCoauthor()
 
 	/**
 	 * Find a motion and assert the caller may act on it.
@@ -203,7 +240,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When the motion cannot be found
-	 * @throws \InvalidArgumentException When the caller is not authorised
+	 * @throws InvalidArgumentException When the caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
@@ -257,11 +294,11 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
-	#[\Override]
+	#[Override]
 	public function addCoauthor(
 		string $motionId,
 		string $personId,
@@ -299,11 +336,11 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
-	#[\Override]
+	#[Override]
 	public function removeCoauthor(
 		string $motionId,
 		string $personId,
@@ -342,12 +379,12 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When the caller is not authorised
+	 * @throws InvalidArgumentException When the caller is not authorised
 	 * @throws RuntimeException When an overlapping edit conflict is detected
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
-	#[\Override]
+	#[Override]
 	public function updateMotionText(
 		string $motionId,
 		string $newText,
@@ -358,23 +395,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 		$motion = $this->accessibleMotion(motionId: $motionId, callerUid: $callerUid);
 		$previousText = (string)($motion['text'] ?? '');
 		$previousHistory = ($motion['versionHistory'] ?? []);
-
-		$conflict = $this->detectParagraphConflict(
-			previousText: $previousText,
-			newText: $newText,
-			history: $previousHistory,
-			currentAuthor: $author,
-		);
-
-		if ($conflict !== null) {
-			$this->logger->warning(
-				'Decidiq: Motion edit conflict detected',
-				['motionId' => $motionId, 'paragraph' => $conflict]
-			);
-			throw new RuntimeException(
-				"Overlapping edit conflict on paragraph: $conflict"
-			);
-		}
+		$this->assertNoConflict(motion: $motion, edit: ['motionId' => $motionId, 'newText' => $newText, 'author' => $author]);
 
 		$previousHistory[] = [
 			'author' => $author,
@@ -395,6 +416,31 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 
 		return $motion;
 	}//end updateMotionText()
+
+	/**
+	 * Refuse an edit that overlaps a paragraph another author changed.
+	 *
+	 * @param array<string, mixed>                                   $motion The motion as stored
+	 * @param array{motionId: string, newText: string, author: string} $edit   The edit
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException On an overlapping edit
+	 */
+	private function assertNoConflict(array $motion, array $edit): void {
+		$conflict = $this->detectParagraphConflict(
+			previousText: (string)($motion['text'] ?? ''),
+			newText: $edit['newText'],
+			history: ($motion['versionHistory'] ?? []),
+			currentAuthor: $edit['author'],
+		);
+		if ($conflict === null) {
+			return;
+		}
+
+		$this->logger->warning('Decidiq: Motion edit conflict detected', ['motionId' => $edit['motionId'], 'paragraph' => $conflict]);
+		throw new RuntimeException("Overlapping edit conflict on paragraph: $conflict");
+	}//end assertNoConflict()
 
 	/**
 	 * Detect paragraph-level conflicts between previous and new text.
@@ -450,23 +496,36 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 		}
 
 		$latest = end($history);
-		if (is_array($latest) === false) {
+		if (is_array($latest) === false || ($latest['author'] ?? '') === $currentAuthor) {
 			return false;
 		}
 
-		$latestTimestamp = ($latest['timestamp'] ?? null);
-		if (($latest['author'] ?? '') === $currentAuthor || $latestTimestamp === null) {
-			return false;
-		}
-
-		try {
-			$latestTime = new DateTimeImmutable((string)$latestTimestamp);
-		} catch (Throwable $e) {
+		$latestTime = $this->timeOf(value: ($latest['timestamp'] ?? null));
+		if ($latestTime === null) {
 			return false;
 		}
 
 		return ((new DateTimeImmutable())->getTimestamp() - $latestTime->getTimestamp()) <= 300;
 	}//end isConcurrentForeignEdit()
+
+	/**
+	 * The moment a history entry was written, or null when it has no readable timestamp.
+	 *
+	 * @param mixed $value The raw timestamp.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function timeOf(mixed $value): ?DateTimeImmutable {
+		if ($value === null) {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable((string)$value);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end timeOf()
 
 	/**
 	 * The index and opening snippet of the first paragraph that differs.
@@ -556,11 +615,11 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
-	#[\Override]
+	#[Override]
 	public function getHistory(string $motionId, ?string $callerUid = null): array {
 		$motion = $this->accessibleMotion(motionId: $motionId, callerUid: $callerUid);
 		return ($motion['versionHistory'] ?? []);

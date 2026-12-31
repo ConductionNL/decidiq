@@ -20,15 +20,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ClearableField;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for a clearable settings field's validation.
  *
- * @covers \OCA\Decidiq\Service\ClearableField
  *
  * @spec openspec/specs/user-settings/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Service\ClearableField::class)]
 class ClearableFieldTest extends TestCase {
 	private function field(): ClearableField {
 		return new ClearableField('locale', static fn (string $raw): bool => $raw === 'nl', 'Invalid locale');

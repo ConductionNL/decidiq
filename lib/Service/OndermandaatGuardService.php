@@ -105,31 +105,74 @@ class OndermandaatGuardService {
 			return;
 		}
 
-		$ownId   = self::reference(value: ($toedeling['id'] ?? ($toedeling['uuid'] ?? ($toedeling['@self']['id'] ?? null))));
-		$visited = [];
-		if ($ownId !== '') {
-			$visited[$ownId] = true;
-		}
-
+		$visited = self::ownVisit(toedeling: $toedeling);
 		$current = $parentId;
 		for ($depth = 0; $current !== ''; $depth++) {
-			if (isset($visited[$current]) === true || $depth >= self::MAX_DEPTH) {
-				throw new OndermandaatRefusedException(
-					message: 'The toedeling was not saved: its parent chain leads back to itself. An ondermandaat chain may not loop.'
-				);
-			}
-
+			self::assertNoLoop(visited: $visited, step: ['id' => $current, 'depth' => $depth]);
 			$visited[$current] = true;
 			$parent = $this->parent(parentId: $current);
-			if ($depth === 0 && ($parent['subMandatePermitted'] ?? false) !== true) {
-				throw new OndermandaatRefusedException(
-					message: 'The toedeling was not saved: its parent does not permit ondermandaat.'
-				);
-			}
-
+			self::assertPermitsSubMandate(parent: $parent, depth: $depth);
 			$current = self::reference(value: ($parent['parentAllocation'] ?? null));
 		}
 	}//end assertAllowed()
+
+	/**
+	 * The chain's visited set, starting with the toedeling itself when it has an id.
+	 *
+	 * @param array<string, mixed> $toedeling The toedeling about to be saved.
+	 *
+	 * @return array<string, bool>
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
+	 */
+	private static function ownVisit(array $toedeling): array {
+		$ownId = self::reference(value: ($toedeling['id'] ?? ($toedeling['uuid'] ?? ($toedeling['@self']['id'] ?? null))));
+		if ($ownId === '') {
+			return [];
+		}
+
+		return [$ownId => true];
+	}//end ownVisit()
+
+	/**
+	 * Refuse a step that returns to a toedeling already in the chain, or goes too deep.
+	 *
+	 * @param array<string, bool>              $visited The chain so far.
+	 * @param array{id: string, depth: int} $step    The parent about to be visited and its depth.
+	 *
+	 * @return void
+	 *
+	 * @throws OndermandaatRefusedException When the chain loops.
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
+	 */
+	private static function assertNoLoop(array $visited, array $step): void {
+		if (isset($visited[$step['id']]) === true || $step['depth'] >= self::MAX_DEPTH) {
+			throw new OndermandaatRefusedException(
+				message: 'The toedeling was not saved: its parent chain leads back to itself. An ondermandaat chain may not loop.'
+			);
+		}
+	}//end assertNoLoop()
+
+	/**
+	 * Refuse a direct parent that does not permit ondermandaat.
+	 *
+	 * @param array<string, mixed> $parent The parent toedeling.
+	 * @param int                  $depth  Its depth in the chain; 0 is the direct parent.
+	 *
+	 * @return void
+	 *
+	 * @throws OndermandaatRefusedException When the direct parent forbids it.
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
+	 */
+	private static function assertPermitsSubMandate(array $parent, int $depth): void {
+		if ($depth === 0 && ($parent['subMandatePermitted'] ?? false) !== true) {
+			throw new OndermandaatRefusedException(
+				message: 'The toedeling was not saved: its parent does not permit ondermandaat.'
+			);
+		}
+	}//end assertPermitsSubMandate()
 
 	/**
 	 * A parent toedeling, read on the current schema and then on the old Dutch slug.

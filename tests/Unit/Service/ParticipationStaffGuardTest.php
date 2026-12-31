@@ -25,13 +25,13 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who counts as participation staff.
- *
- * @covers \OCA\Decidiq\Service\ParticipationStaffGuard
  */
+#[CoversClass(\OCA\Decidiq\Service\ParticipationStaffGuard::class)]
 class ParticipationStaffGuardTest extends TestCase {
 
 	/**

@@ -27,14 +27,14 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 
 use OCA\Decidiq\Service\ApprovalRouteStepMapper;
 use OCA\Decidiq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Decidiq\Service\SettingsService::shippedRegisterDescriptor
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
- * @uses   \OCA\Decidiq\Service\ApprovalRouteStepMapper
- * @uses   \OCA\Decidiq\Service\SettingsService
- */
+#[CoversMethod(\OCA\Decidiq\Service\SettingsService::class, 'shippedRegisterDescriptor')]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalRouteStepMapper::class)]
+#[UsesClass(\OCA\Decidiq\Service\SettingsService::class)]
 class StagePersonIsAUserIdTest extends TestCase {
 
 	/**
@@ -90,6 +90,6 @@ class StagePersonIsAUserIdTest extends TestCase {
 				self::assertMatchesRegularExpression(pattern: '/^\{\{cast:[a-z]+\.uid\}\}$/', string: (string)$value);
 			}
 		);
-		self::assertGreaterThan(expected: 0, actual: $found);
+		self::assertGreaterThan(minimum: 0, actual: $found);
 	}//end testTheZuiddrechtStagesNameTheirPersonByUserId()
 }//end class

@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,12 +41,12 @@ use RuntimeException;
  * other events, objects and schemas reconcile nothing, and a failing
  * projector is logged instead of breaking the write.
  *
- * @covers \OCA\Decidiq\Listener\GovernanceRoleProjectionListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
- * @uses   \OCA\Decidiq\Service\ListenerSchemaResolver
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Listener\GovernanceRoleProjectionListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
+#[UsesClass(\OCA\Decidiq\Service\ListenerSchemaResolver::class)]
 class GovernanceRoleProjectionListenerRosterTest extends TestCase {
 
 	/**

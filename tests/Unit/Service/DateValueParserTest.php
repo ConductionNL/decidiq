@@ -20,15 +20,16 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\DateValueParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for lenient parsing of stored date values.
  *
- * @covers \OCA\Decidiq\Service\DateValueParser
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-backend-service-access
  */
+#[CoversClass(\OCA\Decidiq\Service\DateValueParser::class)]
 class DateValueParserTest extends TestCase {
 	public function testParsesAnIsoDate(): void {
 		$date = (new DateValueParser())->parse('2026-03-01T10:00:00+01:00');

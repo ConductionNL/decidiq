@@ -116,7 +116,7 @@ class BoardBookAgendaTest extends TestCase {
 	 */
 	public function testTheLinkedReadsAreScopedInTheFilters(): void {
 		$queries = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $query) use (&$queries): array {
 				$queries[] = $query;
@@ -125,8 +125,8 @@ class BoardBookAgendaTest extends TestCase {
 		);
 		$agenda = new BoardBookAgenda(
 			objectService: $objects,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			container: $this->createMock(type: ContainerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$agenda->items(meetingId: 'm1');
@@ -148,7 +148,7 @@ class BoardBookAgendaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMeetingIsReadAndThePackSavedThroughTheContract(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ObjectEntity {
 				$entity = new ObjectEntity();
@@ -173,8 +173,8 @@ class BoardBookAgendaTest extends TestCase {
 		);
 		$agenda = new BoardBookAgenda(
 			objectService: $objects,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			container: $this->createMock(type: ContainerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$meeting = $agenda->meeting(meetingId: 'm1');
@@ -210,7 +210,7 @@ class BoardBookAgendaTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
 		$caches->method('isAvailable')->willReturn(true);
-		$state = new BoardBookJobState(caches: $caches, appConfig: $this->createMock(originalClassName: IAppConfig::class));
+		$state = new BoardBookJobState(caches: $caches, appConfig: $this->createMock(type: IAppConfig::class));
 
 		$this->assertSame(expected: ['state' => 'idle', 'outcome' => []], actual: $state->get(meetingId: 'm1'));
 		$this->assertFalse(condition: $state->inFlight(meetingId: 'm1'));
@@ -230,7 +230,7 @@ class BoardBookAgendaTest extends TestCase {
 	 */
 	public function testWithoutADistributedCacheTheStateLivesInTheAppConfig(): void {
 		$store  = [];
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('setValueString')->willReturnCallback(
 			static function (string $app, string $key, string $value) use (&$store): bool {
 				$store[$key] = $value;
@@ -247,8 +247,8 @@ class BoardBookAgendaTest extends TestCase {
 				unset($store[$key]);
 			}
 		);
-		$caches = $this->createMock(originalClassName: ICacheFactory::class);
-		$caches->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$caches = $this->createMock(type: ICacheFactory::class);
+		$caches->method('createDistributed')->willReturn($this->createMock(type: ICache::class));
 		$caches->method('isAvailable')->willReturn(false);
 
 		// The cron job writes with one instance, the web request reads with another.

@@ -28,17 +28,21 @@ use OCA\Decidiq\Service\ParticipationLifecycleService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Missing records, wrong states, ranking ties and the ways a proposal names its round.
- *
- * @covers \OCA\Decidiq\Service\BudgetVotingService
- * @uses   \OCA\Decidiq\Service\SavedObjectNormaliser
- * @uses   \OCA\Decidiq\Exception\ParticipationValidationException
  */
+#[CoversClass(\OCA\Decidiq\Service\BudgetVotingService::class)]
+#[UsesClass(\OCA\Decidiq\Service\SavedObjectNormaliser::class)]
+#[UsesClass(\OCA\Decidiq\Exception\ParticipationValidationException::class)]
+#[UsesClass(\OCA\Decidiq\Service\ProposalTallyWriteScope::class)]
+#[UsesClass(RegisterOptions::class)]
 class BudgetVotingServiceCoverageTest extends TestCase {
 
 	/**
@@ -159,6 +163,22 @@ class BudgetVotingServiceCoverageTest extends TestCase {
 		$this->assertSame('Park', $result['title']);
 		$this->assertSame('green', $result['category']);
 	}//end testSubmitStoresTheCategory()
+
+	/**
+	 * A proposal may ask for exactly the round's total amount.
+	 *
+	 * @return void
+	 */
+	public function testSubmitAcceptsTheWholeRoundTotal(): void {
+		$this->objects->method('find')->willReturn($this->entity(['totalAmount' => 100]));
+		$this->lifecycle->method('budgetAcceptsProposals')->willReturn(true);
+		$this->objects->expects(self::once())->method('saveObject')
+			->willReturnCallback(fn (array $object): ObjectEntity => $this->entity($object));
+
+		$result = $this->service->submitProposal(budgetId: 'b1', title: 'Park', description: '', requested: 100, submitterId: 'alice');
+
+		$this->assertSame(100.0, $result['requestedAmount']);
+	}//end testSubmitAcceptsTheWholeRoundTotal()
 
 	/**
 	 * Validating a missing proposal is refused.

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\OriMeetingVisibility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,9 +56,8 @@ class OriMeetingVisibilityTest extends TestCase {
 	 * @param bool   $expected  Whether it is public
 	 *
 	 * @return void
-	 *
-	 * @dataProvider lifecycleProvider
 	 */
+	#[DataProvider('lifecycleProvider')]
 	public function testAPublicMeetingIsShownByItsLifecycle(string $lifecycle, bool $expected): void {
 		self::assertSame(expected: $expected, actual: OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => true, 'lifecycle' => $lifecycle]));
 	}//end testAPublicMeetingIsShownByItsLifecycle()
@@ -141,4 +141,30 @@ class OriMeetingVisibilityTest extends TestCase {
 		self::assertSame(expected: $items, actual: $visible);
 		self::assertSame(expected: ['m-1'], actual: $store->reads);
 	}//end testAMeetingIsReadOncePerVisibility()
+
+	/**
+	 * An object that serialises itself is judged, and returned, as its data.
+	 *
+	 * @return void
+	 */
+	public function testASerialisableObjectIsJudgedAsItsData(): void {
+		$store = new class {
+			public function find(string $id, mixed $options=null): object {
+				return new class {
+					public function jsonSerialize(): array {
+						return ['isPublic' => true, 'lifecycle' => 'opened'];
+					}
+				};
+			}
+		};
+		$item = new class {
+			public function jsonSerialize(): array {
+				return ['id' => 'a1', 'meeting' => 'm-1'];
+			}
+		};
+
+		$visible = (new OriMeetingVisibility(objectService: $store))->visibleObjects(resource: 'agendaitems', objects: [$item]);
+
+		self::assertSame(expected: [['id' => 'a1', 'meeting' => 'm-1']], actual: $visible);
+	}//end testASerialisableObjectIsJudgedAsItsData()
 }//end class

@@ -55,7 +55,7 @@ class SeedUrgencyGrantsTest extends TestCase {
 	 * @return SeedUrgencyGrants
 	 */
 	private function grants(UrgencyWriteGrant $grant): SeedUrgencyGrants {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('patchObject')->willReturnCallback(
 			function (ObjectPatch $patch) use ($grant): ObjectEntity {
 				$this->saves[] = [$patch->objectId, $grant->isGranted(decisionId: $patch->objectId)];
@@ -141,7 +141,7 @@ class SeedUrgencyGrantsTest extends TestCase {
 	 */
 	public function testAroundUsesTheContainersGrantsOrImportsAsIs(): void {
 		$grant     = new UrgencyWriteGrant();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->grants(grant: $grant));
 		$seen = (new UrgentSeedImport())->run(
 			container: $container,
@@ -150,7 +150,7 @@ class SeedUrgencyGrantsTest extends TestCase {
 		);
 		self::assertTrue(condition: $seen);
 
-		$empty = $this->createMock(originalClassName: ContainerInterface::class);
+		$empty = $this->createMock(type: ContainerInterface::class);
 		$empty->method('get')->willThrowException(new RuntimeException(message: 'not wired'));
 		self::assertSame(
 			expected: 'as is',

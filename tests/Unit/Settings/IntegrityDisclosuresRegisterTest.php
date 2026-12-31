@@ -201,8 +201,8 @@ class IntegrityDisclosuresRegisterTest extends TestCase {
 		}
 
 		$decisions = array_column($gifts, 'estimatedValue', 'decision');
-		self::assertLessThan(expected: 50, actual: $decisions['accepted']);
-		self::assertGreaterThanOrEqual(expected: 50, actual: $decisions['refused']);
+		self::assertLessThan(maximum: 50, actual: $decisions['accepted']);
+		self::assertGreaterThanOrEqual(minimum: 50, actual: $decisions['refused']);
 		self::assertArrayHasKey(key: 'transferred', array: $decisions);
 
 		foreach ($positions as $row) {

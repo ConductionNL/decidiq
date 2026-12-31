@@ -26,6 +26,8 @@ use OCA\Decidiq\Listener\RatificationPlacementListener;
 use OCA\Decidiq\Service\UrgentRatificationService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,10 +35,9 @@ use RuntimeException;
 
 /**
  * Regular meetings are handed to the placement, others are not, failures are logged.
- *
- * @covers \OCA\Decidiq\Listener\RatificationPlacementListener
- * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  */
+#[CoversClass(\OCA\Decidiq\Listener\RatificationPlacementListener::class)]
+#[UsesClass(\OCA\Decidiq\Listener\EntityPayloadReader::class)]
 class RatificationPlacementListenerTest extends TestCase {
 
 	/**
@@ -107,6 +108,45 @@ class RatificationPlacementListenerTest extends TestCase {
 		(new RatificationPlacementListener(container: $container, ratification: $ratification, logger: $logger))
 			->handle($this->event(['meetingType' => 'regular']));
 	}//end testAFailedPlacementIsLogged()
+
+	/**
+	 * A placement that places ratifications logs how many.
+	 *
+	 * @return void
+	 */
+	public function testThePlacedCountIsLogged(): void {
+		$ratification = $this->createMock(UrgentRatificationService::class);
+		$ratification->method('placePending')->willReturn(2);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'Decidiq: pending ratifications placed on a new meeting',
+			['meeting' => 'raad-1', 'placed' => 2]
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new \stdClass());
+
+		(new RatificationPlacementListener(container: $container, ratification: $ratification, logger: $logger))
+			->handle($this->event(['meetingType' => 'regular']));
+	}//end testThePlacedCountIsLogged()
+
+	/**
+	 * Placing nothing logs nothing.
+	 *
+	 * @return void
+	 */
+	public function testPlacingNothingLogsNothing(): void {
+		$ratification = $this->createMock(UrgentRatificationService::class);
+		$ratification->method('placePending')->willReturn(0);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('info');
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new \stdClass());
+
+		(new RatificationPlacementListener(container: $container, ratification: $ratification, logger: $logger))
+			->handle($this->event(['meetingType' => 'regular']));
+	}//end testPlacingNothingLogsNothing()
 
 	/**
 	 * An event other than a creation is ignored without reading anything.

@@ -26,13 +26,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A paper that cannot be stamped, and the HTTP status to answer.
  *
  * @spec openspec/changes/archive/2026-11-24-agenda-paper-watermark/specs/agenda-paper-watermark/spec.md#requirement-req-wmk-002-a-paper-opened-through-decidiq-carries-the-readers-name-and-the-date
  */
-class PaperStampRefusedException extends \RuntimeException {
+class PaperStampRefusedException extends RuntimeException {
 
 	/**
 	 * The message when no stamping service is installed.

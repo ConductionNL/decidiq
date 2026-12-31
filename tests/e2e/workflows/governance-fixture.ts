@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * chair-role resolution returns an empty member set. The workflow specs assert
  * the observable consequence of this rather than pretending it resolves.
  */
+
 import type { Page } from '@playwright/test'
 
 import { randomInt } from 'node:crypto'

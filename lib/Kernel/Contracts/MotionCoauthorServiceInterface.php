@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Kernel\Contracts;
 
+use InvalidArgumentException;
 use RuntimeException;
 
 /**
@@ -52,7 +53,7 @@ interface MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
@@ -78,7 +79,7 @@ interface MotionCoauthorServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
@@ -97,7 +98,7 @@ interface MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When caller is not authorised
+	 * @throws InvalidArgumentException When caller is not authorised
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
@@ -126,7 +127,7 @@ interface MotionCoauthorServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws \InvalidArgumentException When the caller is not authorised
+	 * @throws InvalidArgumentException When the caller is not authorised
 	 * @throws RuntimeException When an overlapping edit conflict is detected
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2

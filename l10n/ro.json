@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Un eveniment de guvernanță (decizie, ședință, vot sau rezoluție) a avut loc în Decidiq",
         "Aangenomen": "Adoptat",
+        "Abstain": "Abținere",
         "Accept": "Acceptă",
         "Add action item": "Adaugă element de acțiune",
         "Adopted": "Adoptat",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegarea nu include drepturi de vot. Este necesară o împuternicire formală (volmacht) pentru vot.",
         "Email": "E-mail",
         "Enter a valid email address.": "Introduceți o adresă de e-mail validă.",
+        "Failed to load the meeting.": "Încărcarea ședinței a eșuat.",
         "For": "Pentru",
         "Guest": "Oaspete",
         "Location": "Locație",
@@ -235,6 +237,7 @@
         "Broadcast": "Transmisiune",
         "Time": "Ora",
         "Incoming document": "Document primit",
+        "Only the chair or the secretary of this meeting can take the next step.": "Doar președintele sau secretarul acestei ședințe poate face pasul următor.",
         "Review": "Revizuiește",
         "Council and participation": "Consiliu și participare",
         "My consultation reactions": "Reacțiile mele la consultări",
@@ -283,6 +286,7 @@
         "Response date": "Data răspunsului",
         "Consent": "Acord",
         "unanimous": "unanim",
+        "positions": "funcții",
         "Term end date": "Data încheierii mandatului",
         "Period": "Perioadă",
         "No terms end in this period.": "Niciun mandat nu se încheie în această perioadă.",
@@ -694,7 +698,11 @@
         "Transcript": "Transcriere",
         "Oral question": "Întrebare orală",
         "Technical question": "Întrebare tehnică",
-        "Video call: %s": "Apel video: %s"
+        "Video call: %s": "Apel video: %s",
+        "A proxy you held to vote for another member was revoked": "Împuternicirea pe care o aveați de a vota pentru alt membru a fost revocată",
+        "There is already an open voting round for this item.": "Există deja o rundă de vot deschisă pentru acest punct.",
+        "Motion \"%1$s\" was forwarded to %2$s": "Moțiunea „%1$s” a fost transmisă către %2$s",
+        "Motion {object} was forwarded to %1$s": "Moțiunea {object} a fost transmisă către %1$s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

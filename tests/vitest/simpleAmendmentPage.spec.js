@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,8 +11,8 @@
  * library's own resolvers answer the questions about stages, visibility and
  * filters, so this file holds no second opinion on how they work.
  *
- * @spec openspec/changes/simple-amendment-page/specs/amendment-workflow/spec.md
- * @spec openspec/changes/simple-amendment-page/specs/app-navigation/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-amendment-page/specs/amendment-workflow/spec.md
+ * @spec openspec/changes/archive/2026-10-07-simple-amendment-page/specs/app-navigation/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -313,7 +313,13 @@ describe('the amendment page in the simple structure', () => {
 			controller.indexOf('public function amendmentTransition('),
 			controller.indexOf('}//end amendmentTransition()'),
 		)
-		expect(method).toContain('$guard = $this->requireChairOrSecretary();')
+		expect(method).toContain(
+			"$guard = $this->requireRole(guard: 'chairOrSecretary');",
+		)
+		// The named guard is the chair-or-secretary role check.
+		expect(controller).toContain(
+			"'chairOrSecretary' => [['chair', 'secretary'],",
+		)
 	})
 
 	it('leaves the vote to the Voting round block, where the server holds the order and writes the text', () => {

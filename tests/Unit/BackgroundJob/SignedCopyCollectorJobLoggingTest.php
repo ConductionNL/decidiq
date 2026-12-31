@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 use OCA\Decidiq\BackgroundJob\SignedCopyCollectorJob;
 use OCA\Decidiq\Service\SigningRoundService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * Every quarter hour the job collects signed copies and logs only what it stored.
- *
- * @covers \OCA\Decidiq\BackgroundJob\SignedCopyCollectorJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\SignedCopyCollectorJob::class)]
 class SignedCopyCollectorJobLoggingTest extends TestCase {
 
 	/**

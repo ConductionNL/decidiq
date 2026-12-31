@@ -27,6 +27,8 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,11 +39,10 @@ use Psr\Log\LoggerInterface;
  * level and in the register baseline that schemas without rules inherit.
  *
  * Runs over the real merged register (decidesk_register.json + register.d).
- *
- * @covers \OCA\Decidiq\Service\RoleGroupMapping
- * @covers \OCA\Decidiq\Service\SettingsService
- * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  */
+#[CoversClass(\OCA\Decidiq\Service\RoleGroupMapping::class)]
+#[CoversClass(\OCA\Decidiq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Decidiq\Service\Settings\RegisterFragmentMerger::class)]
 class RoleGroupMappingTest extends TestCase {
 
 	/**

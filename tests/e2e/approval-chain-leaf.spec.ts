@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,10 +34,11 @@
  * (tests/Unit/Service/ApprovalRouteServiceTest.php), and the two halves of the
  * descriptor are compared in tests/Unit/Listener/ApprovalChainLeafParityTest.php.
  *
- * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-10-10-document-approval-chain-leaf/specs/approval-routes/spec.md
  * @e2e document-approval-chain-leaf/requirement-req-ar-010-the-route-is-a-render-surface-leaf/a-reviewer-approves-from-the-cases-documents-tab
  * @e2e document-approval-chain-leaf/requirement-req-ar-010-the-route-is-a-render-surface-leaf/a-user-who-is-not-the-current-actor-sees-no-buttons
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

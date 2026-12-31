@@ -5,7 +5,7 @@
  * secretariat and admins only, writes closed on the object API, and example
  * objects that fit them.
  *
- * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+ * @spec openspec/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -18,7 +18,7 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+ * @spec openspec/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
  */
 class SyncBindingsRegisterTest extends TestCase {
 
@@ -132,8 +132,8 @@ class SyncBindingsRegisterTest extends TestCase {
 	public function testTheExampleObjectsFitTheSchemas(): void {
 		$bindings = $this->seeds(slug: 'external-identifier');
 		$conflicts = $this->seeds(slug: 'sync-conflict');
-		self::assertGreaterThanOrEqual(expected: 2, actual: count($bindings));
-		self::assertGreaterThanOrEqual(expected: 2, actual: count($conflicts));
+		self::assertGreaterThanOrEqual(minimum: 2, actual: count($bindings));
+		self::assertGreaterThanOrEqual(minimum: 2, actual: count($conflicts));
 
 		$objects = json_decode((string)file_get_contents(self::SETTINGS . 'profiles/municipality.json'), true)['x-openregister']['seedData']['objects'];
 		$bindingSlugs = array_column($bindings, 'slug');

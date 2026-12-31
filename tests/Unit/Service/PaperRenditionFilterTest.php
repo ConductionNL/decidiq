@@ -22,13 +22,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\PaperRenditionFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Decidiq\Service\PaperRenditionFilter
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-003-members-read-and-download-the-pdf
  */
+#[CoversClass(\OCA\Decidiq\Service\PaperRenditionFilter::class)]
 class PaperRenditionFilterTest extends TestCase {
 
 	/**

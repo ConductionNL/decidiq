@@ -32,17 +32,18 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Decidiq\Controller\DecisionController::withdraw
- * @uses   \OCA\Decidiq\Controller\DecisionController::__construct
- * @uses   \OCA\Decidiq\Controller\DecisionController
- * @uses   \OCA\Decidiq\Service\DecisionPublicationService
- */
+#[CoversMethod(\OCA\Decidiq\Controller\DecisionController::class, 'withdraw')]
+#[UsesMethod(\OCA\Decidiq\Controller\DecisionController::class, '__construct')]
+#[UsesClass(\OCA\Decidiq\Controller\DecisionController::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionPublicationService::class)]
 class DecisionWithdrawEndpointTest extends TestCase {
 
 	/**
@@ -72,9 +73,9 @@ class DecisionWithdrawEndpointTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->flow = $this->createMock(originalClassName: DecisionWithdrawFlow::class);
+		$this->groups = $this->createMock(type: IGroupManager::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->flow = $this->createMock(type: DecisionWithdrawFlow::class);
 	}
 
 	/**
@@ -88,7 +89,7 @@ class DecisionWithdrawEndpointTest extends TestCase {
 	private function signIn(?string $uid, bool $admin): void {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -104,10 +105,10 @@ class DecisionWithdrawEndpointTest extends TestCase {
 	 * @return DecisionController
 	 */
 	private function controller(array $params): DecisionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn(value: $this->flow);
 
 		return new DecisionController(
@@ -115,8 +116,8 @@ class DecisionWithdrawEndpointTest extends TestCase {
 			container: $container,
 			userSession: $this->session,
 			groupManager: $this->groups,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			lifecycleService: $this->createMock(originalClassName: DecisionLifecycleService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			lifecycleService: $this->createMock(type: DecisionLifecycleService::class),
 		);
 	}
 

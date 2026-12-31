@@ -24,11 +24,13 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Exception\CaseSystemException;
 use OCA\Decidiq\Kernel\Contracts\CaseDocumentServiceInterface;
+use OCA\Decidiq\Support\TranslatesText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -37,8 +39,12 @@ use Throwable;
  * item, once each.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-003-the-griffier-fetches-case-documents-onto-the-item-once-each
+ *
+ * @psalm-api Bound to CaseDocumentServiceInterface in ContractBindings and built by the container, which psalm cannot see.
  */
 class CaseDocumentService implements CaseDocumentServiceInterface {
+	use TranslatesText;
+
 	/**
 	 * Constructor.
 	 *
@@ -60,17 +66,6 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
-
-	/**
 	 * Link an agenda item to a case, after reading the case once.
 	 *
 	 * @param string $itemId    The agenda item.
@@ -82,7 +77,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	 *
 	 * @return array{url:string,identification:string,title:string} The stored case reference.
 	 */
-	#[\Override]
+	#[Override]
 	public function link(string $itemId, string $reference): array {
 		$reference = trim($reference);
 		if ($reference === '') {
@@ -116,7 +111,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	 *
 	 * @return list<array{url:string,name:string,fetched:bool}>
 	 */
-	#[\Override]
+	#[Override]
 	public function listDocuments(string $itemId): array {
 		$case    = $this->caseOf(item: $this->item(itemId: $itemId));
 		$fetched = $this->fetchedUrls(itemId: $itemId);
@@ -142,7 +137,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	 *
 	 * @return array<string,mixed> The exchange record.
 	 */
-	#[\Override]
+	#[Override]
 	public function fetch(string $itemId, array $urls, string $userId): array {
 		$item    = $this->item(itemId: $itemId);
 		$case    = $this->caseOf(item: $item);

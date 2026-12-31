@@ -104,10 +104,10 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testWriteSavesOnThePositionHoldSchema(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'hold-1']);
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects(self::once())->method('saveObject')->willReturnCallback(
 			static function (array $object, ObjectSaveOptions $options) use ($entity) {
 				self::assertSame(expected: 'decidiq', actual: $options->target->register);
@@ -117,7 +117,7 @@ class AppointmentPositionHoldsTest extends TestCase {
 			}
 		);
 
-		$holds = new AppointmentPositionHolds(objectService: $objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$holds = new AppointmentPositionHolds(objectService: $objectService, logger: $this->createMock(type: LoggerInterface::class));
 
 		$holds->write(membershipId: 'm-1', positionId: 'pt-1', appointment: self::APPOINTMENT);
 
@@ -131,10 +131,10 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testWriteWithoutAPositionSavesNothing(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects(self::never())->method('saveObject');
 
-		$holds = new AppointmentPositionHolds(objectService: $objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$holds = new AppointmentPositionHolds(objectService: $objectService, logger: $this->createMock(type: LoggerInterface::class));
 
 		$holds->write(membershipId: 'm-1', positionId: null, appointment: self::APPOINTMENT);
 
@@ -148,10 +148,10 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAFailedSaveIsLoggedNotThrown(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('saveObject')->willThrowException(new RuntimeException('position not on this body'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('error');
 
 		$holds = new AppointmentPositionHolds(objectService: $objectService, logger: $logger);

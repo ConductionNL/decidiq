@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\ApprovalActionRequestedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the approval-action request: optional fields default to a plain user action, and the result slots start unanswered and record what the engine answered without touching the request.
- *
- * @covers \OCA\Decidiq\Event\ApprovalActionRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\ApprovalActionRequestedEvent::class)]
 class ApprovalActionRequestedEventTest extends TestCase {
 	/**
 	 * Optional request fields default to a plain user action with no extras.

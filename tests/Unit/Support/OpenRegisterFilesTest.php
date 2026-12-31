@@ -13,6 +13,7 @@ namespace OCA\Decidiq\Tests\Unit\Support;
 
 use OCA\Decidiq\Support\OpenRegisterFiles;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -20,9 +21,8 @@ use stdClass;
 
 /**
  * The installed check asks for openregister, and the file service comes from the container.
- *
- * @covers \OCA\Decidiq\Support\OpenRegisterFiles
  */
+#[CoversClass(\OCA\Decidiq\Support\OpenRegisterFiles::class)]
 final class OpenRegisterFilesTest extends TestCase {
 
 	/**

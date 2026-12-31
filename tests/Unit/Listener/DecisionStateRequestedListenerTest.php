@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,6 +31,8 @@ use OCA\Decidiq\Service\DecisionTypeRegistry;
 use OCA\Decidiq\Service\DelegatedDecisionDefaults;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,13 +54,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * names, and returns no rows for a top-level id filter. A fake that accepted
  * more than that would pass whatever the caller happened to write.
  *
- * @covers \OCA\Decidiq\Listener\DecisionStateRequestedListener
- * @uses   \OCA\Decidiq\Event\DecisionStateRequestedEvent
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard
- * @uses   \OCA\Decidiq\Service\DecisionIntegrationService
  *
- * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
  */
+#[UsesClass(\OCA\Decidiq\Service\ObjectRef::class)]
+#[UsesClass(\OCA\Decidiq\Support\RegisterOptions::class)]
+#[CoversClass(\OCA\Decidiq\Listener\DecisionStateRequestedListener::class)]
+#[UsesClass(\OCA\Decidiq\Event\DecisionStateRequestedEvent::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationAuthorizationGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\DecisionIntegrationService::class)]
 class DecisionStateRequestedListenerTest extends TestCase {
 
 	/**
@@ -217,7 +221,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAnOutstandingDecisionReportsPending(): void {
 		$this->store(
@@ -241,7 +245,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAConcludedDecisionReportsItsOutcome(): void {
 		$this->store(
@@ -270,7 +274,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testARejectedDecisionReportsRejected(): void {
 		$this->store(
@@ -288,7 +292,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAWithdrawnDecisionIsReportedAsWithdrawnNotRejected(): void {
 		$this->store('dec-4', ['lifecycle' => 'withdrawn', '@self' => ['owner' => 'behandelaar']]);
@@ -306,7 +310,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAVanishedDecisionIsHandledAndNotFound(): void {
 		$event = $this->ask('dec-gone', 'behandelaar');
@@ -324,7 +328,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testACallerWhoDidNotRaiseTheDecisionIsRefused(): void {
 		$this->store(
@@ -353,7 +357,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAPublishedDecisionIsReadableByAnyCaller(): void {
 		$this->store(
@@ -380,7 +384,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAReadWithNoActorIsRefusedRatherThanElevated(): void {
 		$this->store(
@@ -400,7 +404,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAReadWithNoDecisionIdIsRefused(): void {
 		$event = $this->ask('  ', 'behandelaar');
@@ -418,7 +422,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAnUnreachableStoreLeavesTheEventUnhandled(): void {
 		$this->store(
@@ -442,7 +446,7 @@ class DecisionStateRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-state-read-seam/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-decision-state-read-seam/specs/decidesk-decision-events/spec.md
 	 */
 	public function testAnUnrelatedEventIsIgnored(): void {
 		$other = new \OCP\EventDispatcher\Event();

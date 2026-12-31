@@ -38,6 +38,7 @@ use OCA\Decidiq\Service\ThemeRefreshService;
 use OCA\Decidiq\Service\WrittenRoundCloser;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,9 +46,8 @@ use PHPUnit\Framework\TestCase;
  * listener or command type-hints without an alias fails to resolve at
  * runtime. Pins the aliases of the contracts those callers use and that every
  * alias points at a class implementing its contract.
- *
- * @covers \OCA\Decidiq\Service\ContractBindings
  */
+#[CoversClass(\OCA\Decidiq\Service\ContractBindings::class)]
 class ContractBindingsTest extends TestCase {
 
 	/**

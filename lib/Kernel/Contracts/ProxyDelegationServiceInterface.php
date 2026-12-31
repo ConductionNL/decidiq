@@ -24,6 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Kernel\Contracts;
 
+use InvalidArgumentException;
+use RuntimeException;
+
 /**
  * Contract of ProxyDelegationService.
  *
@@ -51,8 +54,8 @@ interface ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the receiver cannot receive proxies or the cap is reached
-	 * @throws \RuntimeException When the voting round does not exist
+	 * @throws InvalidArgumentException When the receiver cannot receive proxies or the cap is reached
+	 * @throws RuntimeException When the voting round does not exist
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
@@ -67,7 +70,7 @@ interface ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \RuntimeException When the round is already open
+	 * @throws RuntimeException When the round is already open
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 */

@@ -24,15 +24,14 @@ use OCA\Decidiq\Service\DemoDataService;
 use OCA\Decidiq\Service\SeedProfileService;
 use OCA\Decidiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\DemoDataService
- * @covers \OCA\Decidiq\Service\SeedProfileService
- */
+#[CoversClass(\OCA\Decidiq\Service\DemoDataService::class)]
+#[CoversClass(\OCA\Decidiq\Service\SeedProfileService::class)]
 class ShippedFileReadFailuresTest extends TestCase {
 
 	/**

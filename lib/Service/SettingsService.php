@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use JsonException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Service\Settings\MenuStructure;
@@ -32,13 +33,17 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Service for managing Decidiq application configuration and settings.
  *
  * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
+ *
+ * @psalm-api Reached through SettingsServiceInterface, so psalm sees no caller of its public methods.
  */
 class SettingsService implements SettingsServiceInterface {
 
@@ -93,6 +98,10 @@ class SettingsService implements SettingsServiceInterface {
 		// 'true' makes a motion forwarded to another body wait for that body's
 		// chair (MotionForwardingService).
 		'motion_forwarding_requires_approval',
+		// @spec openspec/specs/motion-forwarding-controls/spec.md#requirement-req-mfc-001-admin-can-configure-which-roles-may-forward-a-motion-to-another-governancebody
+		// JSON list of the body roles that may forward a motion; MotionForwardingRoles reads it
+		// and a value that is not a list of known roles grants nobody.
+		'motion_forwarding_roles',
 		// @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-006-admin-settings-for-enforcement-and-scanning
 		// off|warn|block: how the document accessibility gate treats a publication.
 		'accessibility_enforcement_mode',
@@ -150,6 +159,7 @@ class SettingsService implements SettingsServiceInterface {
 		'organisatie_modus' => 'gov',
 		'convert_office_papers' => 'true',
 		'motion_forwarding_requires_approval' => 'false',
+		'motion_forwarding_roles' => '["chair","secretary"]',
 		'accessibility_enforcement_mode' => 'warn',
 		'accessibility_scan_on_upload' => 'true',
 		'portal_confidential_min_trust' => 'substantial',
@@ -186,7 +196,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return bool
 	 */
-	#[\Override]
+	#[Override]
 	public function isOpenRegisterAvailable(): bool {
 		return $this->appManager->isEnabledForAnyone('openregister');
 	}//end isOpenRegisterAvailable()
@@ -208,7 +218,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
-	#[\Override]
+	#[Override]
 	public function getSettings(): array {
 		$settings = $this->storedSettings();
 		$user = $this->userSession->getUser();
@@ -263,7 +273,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated settings
 	 */
-	#[\Override]
+	#[Override]
 	public function updateSettings(array $data): array {
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true) {
@@ -287,7 +297,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 */
-	#[\Override]
+	#[Override]
 	public function loadConfiguration(): array {
 		return $this->importConfiguration(force: false);
 	}//end loadConfiguration()
@@ -305,7 +315,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 */
-	#[\Override]
+	#[Override]
 	public function reloadConfiguration(): array {
 		return $this->importConfiguration(force: true);
 	}//end reloadConfiguration()
@@ -328,7 +338,7 @@ class SettingsService implements SettingsServiceInterface {
 
 		try {
 			return $this->importMergedConfig(force: $force);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: configuration import failed', ['exception' => $e->getMessage()]);
 			return self::failure(message: 'Configuration import failed. See server log for details.');
 		}//end try
@@ -355,10 +365,32 @@ class SettingsService implements SettingsServiceInterface {
 		$version    = $this->configVersion(configData: $configData, fragmentSig: $fragmentSig);
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Service\ConfigurationService');
-		return $this->importResult(
-			result: $configurationService->importFromApp(appId: AppIdentity::APP_ID, data: $configData, version: $version, force: $force)
-		);
+		$import = ['appId' => AppIdentity::APP_ID, 'data' => $configData, 'version' => $version, 'force' => $force];
+		return $this->importResult(result: $this->importIntoOpenRegister(importer: $configurationService, import: $import));
 	}//end importMergedConfig()
+
+	/**
+	 * OpenRegisterAppImport::run(), with the value object named as a string: one more
+	 * class name would take this class to the phpmd coupling ceiling (14).
+	 *
+	 * @param mixed                                                                $importer OpenRegister's ConfigurationService.
+	 * @param array{appId: string, data: array, version: string, force: bool} $import   The import, named as AppImport names it.
+	 *
+	 * @return array The importer's result.
+	 *
+	 * @psalm-suppress TypeDoesNotContainType AppImport ships only with OpenRegister builds that have
+	 *                 importApp(); the class_exists() check is the guard for older ones.
+	 *
+	 * @spec openspec/specs/app-foundation/spec.md#requirement-register-import-on-install
+	 */
+	private function importIntoOpenRegister(mixed $importer, array $import): array {
+		$valueClass = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\AppImport';
+		if (class_exists($valueClass) === true && method_exists($importer, 'importApp') === true) {
+			return $importer->importApp(import: new $valueClass(...$import));
+		}
+
+		return $importer->importFromApp(...$import);
+	}//end importIntoOpenRegister()
 
 	/**
 	 * The groups an administrator added to each decidiq role.
@@ -367,7 +399,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, list<string>> Role => group ids, every role present.
 	 */
-	#[\Override]
+	#[Override]
 	public function roleGroupMapping(): array {
 		return $this->roleMapping->decode(
 			json: $this->appConfig->getValueString(AppIdentity::APP_ID, RoleGroupMapping::CONFIG_KEY, '')
@@ -382,7 +414,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
-	#[\Override]
+	#[Override]
 	public function mergedRegisterConfig(): array {
 		[$configData, $failure] = $this->readBaseRegisterConfig();
 		if ($failure !== null) {
@@ -486,7 +518,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function baseDescriptorPath(): string {
-		return __DIR__ . '/../Settings/decidesk_register.json';
+		return RegisterFragmentMerger::BASE_PATH;
 	}//end baseDescriptorPath()
 
 	/**
@@ -497,7 +529,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function fragmentDirectory(): string {
-		return __DIR__ . '/../Settings/register.d';
+		return RegisterFragmentMerger::FRAGMENT_DIR;
 	}//end fragmentDirectory()
 
 	/**
@@ -514,21 +546,12 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The merged configuration.
 	 *
-	 * @throws \JsonException When the base descriptor does not parse.
+	 * @throws JsonException When the base descriptor does not parse.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function shippedRegisterDescriptor(): array {
-		$base = json_decode(
-			(string)file_get_contents(self::baseDescriptorPath()),
-			true,
-			512,
-			JSON_THROW_ON_ERROR
-		);
-
-		[$merged] = (new RegisterFragmentMerger())->mergeDirectory(configData: $base, fragmentDir: self::fragmentDirectory());
-
-		return $merged;
+		return (new RegisterFragmentMerger())->shippedDescriptor();
 	}//end shippedRegisterDescriptor()
 
 	/**

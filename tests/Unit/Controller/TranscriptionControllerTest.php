@@ -29,6 +29,7 @@ use OCA\Decidiq\Service\TranscriptionStaffGuard;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -259,10 +260,10 @@ class TranscriptionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider nonConsentingValues
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[DataProvider('nonConsentingValues')]
 	public function testAttachWithoutConsentIs422(mixed $consent): void {
 		$this->request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($consent): mixed {
@@ -320,6 +321,22 @@ class TranscriptionControllerTest extends TestCase {
 		self::assertSame('queued', $response->getData()['status']);
 
 	}//end testTranscribeEnqueuesAndReturnsQueued()
+
+	/**
+	 * The job is queued for the id of the transcript that was submitted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-transcription/spec.md
+	 */
+	public function testTranscribeEnqueuesTheSubmittedTranscriptId(): void {
+		$this->transcriptionService->method('submit')->willReturn(['id' => 'transcript-9', 'status' => 'submitted']);
+		$this->queue->expects($this->once())->method('enqueue')->with(transcriptId: 'transcript-9');
+
+		$response = $this->controller->transcribe(transcriptId: 'transcript-1');
+
+		self::assertSame('queued', $response->getData()['status']);
+	}//end testTranscribeEnqueuesTheSubmittedTranscriptId()
 
 	/**
 	 * A missing consent precondition surfaces as 422 and NOTHING is enqueued —

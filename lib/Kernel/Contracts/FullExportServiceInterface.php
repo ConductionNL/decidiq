@@ -48,8 +48,6 @@ interface FullExportServiceInterface {
 	 *
 	 * @throws RuntimeException When the archive cannot be written.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SettingsService::shippedRegisterDescriptor() is a pure read of the schemas this app ships.
-	 *
 	 * @return string The export's file name.
 	 */
 	public function build(): string;

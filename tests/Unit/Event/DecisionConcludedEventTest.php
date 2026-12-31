@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the decision-concluded announcement, mainly fromEnvelope(): which envelope keys map where, the defaults for a missing key, and the casts.
- *
- * @covers \OCA\Decidiq\Event\DecisionConcludedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\DecisionConcludedEvent::class)]
 class DecisionConcludedEventTest extends TestCase {
 	/**
 	 * A full envelope maps key for key, with outcome, source and correlation from the arguments.

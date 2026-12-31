@@ -29,10 +29,12 @@ use InvalidArgumentException;
 use OCA\Decidiq\Service\Pathway\PathwaySteps;
 use OCA\Decidiq\Service\Pathway\RosterMatcher;
 use OCA\Decidiq\Service\Pathway\TurnoverPathwayWriter;
+use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
+use Throwable;
 
 /**
  * The incoming roster is the list the member import reads (a CSV or a
@@ -57,6 +59,8 @@ use OCP\IL10N;
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
  */
 class RosterTurnoverService {
+	use TranslatesParameterisedText;
+
 
 	/**
 	 * The trigger written on every record the run creates.
@@ -128,18 +132,6 @@ class RosterTurnoverService {
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
 	 * Whether the governance body exists (and the caller may read it).
 	 *
 	 * @param string $bodyId The governance body uuid.
@@ -155,7 +147,7 @@ class RosterTurnoverService {
 
 		try {
 			return $this->objectService->find(id: $bodyId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'governance-body')) !== null;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return false;
 		}
 	}//end bodyExists()
@@ -335,42 +327,55 @@ class RosterTurnoverService {
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 	 */
 	private function openPathways(string $bodyId): array {
-		$open = ['onboarding' => [], 'offboarding' => []];
-		foreach ($this->rows(schema: OnboardingProvisioningService::ONBOARDING, filters: ['targetBody' => $bodyId]) as $row) {
-			if ($this->isOpen(row: $row) === true && $this->pathwaySteps->relationId(value: ($row['targetBody'] ?? null)) === $bodyId) {
-				$open['onboarding'][$this->pathwaySteps->relationId(value: ($row['person'] ?? null))] = true;
-			}
-		}
-
-		foreach ($this->rows(schema: OnboardingProvisioningService::OFFBOARDING, filters: ['body' => $bodyId]) as $row) {
-			if ($this->isOpen(row: $row) === true && $this->pathwaySteps->relationId(value: ($row['body'] ?? null)) === $bodyId) {
-				$open['offboarding'][$this->pathwaySteps->relationId(value: ($row['membership'] ?? null))] = true;
-			}
-		}
-
-		return $open;
+		return [
+			'onboarding'  => $this->openPathwayKeys(
+				schema: OnboardingProvisioningService::ONBOARDING,
+				bodyField: 'targetBody',
+				keyField: 'person',
+				bodyId: $bodyId
+			),
+			'offboarding' => $this->openPathwayKeys(
+				schema: OnboardingProvisioningService::OFFBOARDING,
+				bodyField: 'body',
+				keyField: 'membership',
+				bodyId: $bodyId
+			),
+		];
 	}//end openPathways()
+
+	/**
+	 * The keys of the unfinished pathways of one schema that belong to the body.
+	 *
+	 * @param string $schema    The pathway schema.
+	 * @param string $bodyField The field holding the body relation.
+	 * @param string $keyField  The field holding the person or membership relation.
+	 * @param string $bodyId    The governance body uuid.
+	 *
+	 * @return array<string, true>
+	 */
+	private function openPathwayKeys(string $schema, string $bodyField, string $keyField, string $bodyId): array {
+		$keys = [];
+		foreach ($this->rows(schema: $schema, filters: [$bodyField => $bodyId]) as $row) {
+			if ($this->isOpen(row: $row) === true && $this->pathwaySteps->relationId(value: ($row[$bodyField] ?? null)) === $bodyId) {
+				$keys[$this->pathwaySteps->relationId(value: ($row[$keyField] ?? null))] = true;
+			}
+		}
+
+		return $keys;
+	}//end openPathwayKeys()
 
 	/**
 	 * The existing Person records the roster people match, keyed by match key.
 	 *
-	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string}> $roster The roster people.
+	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string, name: string, role: string}> $roster The roster people.
 	 *
 	 * @return array<string, string> Match key => person uuid.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 	 */
 	private function personsFor(array $roster): array {
-		$found = [];
-		foreach (['nextcloudUserId', 'email'] as $field) {
-			$values = array_values(array_filter(array_column($roster, $field), static fn (string $value): bool => $value !== ''));
-			if ($values !== []) {
-				$found = array_merge($found, $this->rows(schema: 'person', filters: [$field => $values]));
-			}
-		}
-
 		$byKey = [];
-		foreach ($found as $row) {
+		foreach ($this->personRows(roster: $roster) as $row) {
 			$id = (string) ($row['id'] ?? '');
 			if ($id === '') {
 				continue;
@@ -383,6 +388,25 @@ class RosterTurnoverService {
 
 		return $byKey;
 	}//end personsFor()
+
+	/**
+	 * The person rows the roster's user ids and e-mail addresses match.
+	 *
+	 * @param array<string, array{keys: list<string>, email: string, nextcloudUserId: string, name: string, role: string}> $roster The roster people.
+	 *
+	 * @return list<array<string, mixed>> The matching person rows.
+	 */
+	private function personRows(array $roster): array {
+		$found = [];
+		foreach (['nextcloudUserId', 'email'] as $field) {
+			$values = array_values(array_filter(array_column($roster, $field), static fn (string $value): bool => $value !== ''));
+			if ($values !== []) {
+				$found = array_merge($found, $this->rows(schema: 'person', filters: [$field => $values]));
+			}
+		}
+
+		return $found;
+	}//end personRows()
 
 	/**
 	 * One bulk read, as plain arrays.
@@ -405,19 +429,46 @@ class RosterTurnoverService {
 			$config['ids'] = $ids;
 		}
 
-		$rows = [];
-		foreach ($this->objectService->findAll($config) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
+		return $this->plainRows(found: $this->objectService->findAll($config));
+	}//end rows()
 
-			if (is_array($row) === true) {
-				$rows[] = $row;
+	/**
+	 * The rows of an object service answer as plain arrays, leaving out those that cannot be read as one.
+	 *
+	 * @param iterable<mixed> $found What the object service returned.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function plainRows(iterable $found): array {
+		$rows = [];
+		foreach ($found as $row) {
+			$plain = $this->asPlainRow(row: $row);
+			if ($plain !== null) {
+				$rows[] = $plain;
 			}
 		}
 
 		return $rows;
-	}//end rows()
+	}//end plainRows()
+
+	/**
+	 * One result row as a plain array, or null when it cannot be read as one.
+	 *
+	 * @param object|array<string,mixed>|scalar|null $row A row as the object service returned it.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function asPlainRow($row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end asPlainRow()
 
 	/**
 	 * Rows keyed by id.

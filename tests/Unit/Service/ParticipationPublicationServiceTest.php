@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
  * Tests the PII-free reaction digest, setting the RBAC published predicate
  * (publicationDate), and the OpenCatalogi-absent graceful degradation.
  *
- * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+ * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
  */
 class ParticipationPublicationServiceTest extends TestCase {
 
@@ -129,7 +129,7 @@ class ParticipationPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testReactionDigestIsPiiFree(): void {
 		// Reactions carry the structured relations array ReactionIntakeService
@@ -165,7 +165,7 @@ class ParticipationPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testPublishConsultationDegradesWithoutOpenCatalogi(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'c1', 'title' => 'Visie', 'status' => 'closed']));
@@ -220,7 +220,7 @@ class ParticipationPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/citizen-participation/specs/citizen-participation/spec.md
+	 * @spec openspec/changes/archive/2026-06-15-citizen-participation/specs/citizen-participation/spec.md
 	 */
 	public function testPublishReactionRefusesNonApproved(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'r1', 'moderationStatus' => 'pending']));
@@ -317,6 +317,54 @@ class ParticipationPublicationServiceTest extends TestCase {
 		self::assertTrue($result['summary']['suppressed']);
 
 	}//end testPublishEvaluationStillReadsAJsonStringScoreSummary()
+
+	/**
+	 * A figure the scoreSummary does not hold falls back to the safe default:
+	 * suppressed, no score, and the evaluation's own respondent count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md
+	 */
+	public function testPublishEvaluationDefaultsWhatTheScoreSummaryLeavesOut(): void {
+		$this->objectService->method('find')->willReturn(
+			$this->entity(
+				[
+					'id' => 'be3',
+					'lifecycle' => 'closed',
+					'cycleLabel' => '2026',
+					'respondedCount' => 5,
+					'scoreSummary' => [
+						'themes' => ['governance'],
+						'overallScore' => null,
+						'suppressed' => null,
+						'respondentCount' => null,
+						'responses' => [['respondent' => 'u1', 'score' => 1]],
+					],
+				]
+			)
+		);
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('saveObject')->willReturnCallback(fn (...$args) => $this->entity($args[0] ?? []));
+
+		$summary = $this->makeService(openCatalogi: false)->publishEvaluationResults(evaluationId: 'be3')['summary'];
+
+		self::assertTrue($summary['suppressed']);
+		self::assertNull($summary['overallScore']);
+		self::assertNull($summary['dimensionScores']);
+		self::assertSame(5, $summary['respondentCount']);
+		self::assertSame(['governance'], $summary['themes']);
+		self::assertSame('Board evaluation 2026', $summary['title']);
+		self::assertSame('2026', $summary['cycleLabel']);
+		self::assertSame('be3', $summary['sourceId']);
+		// Raw responses never reach the published summary.
+		self::assertArrayNotHasKey('responses', $summary);
+		self::assertSame(
+			['summaryType', 'title', 'cycleLabel', 'overallScore', 'respondentCount', 'dimensionScores', 'themes', 'suppressed', 'sourceId', 'generatedAt'],
+			array_slice(array_keys($summary), 0, 10)
+		);
+
+	}//end testPublishEvaluationDefaultsWhatTheScoreSummaryLeavesOut()
 
 	/**
 	 * A failed predicate write must be VISIBLE. It is caught on purpose — a catalog

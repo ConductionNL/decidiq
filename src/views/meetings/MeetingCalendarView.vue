@@ -256,7 +256,10 @@ export default {
 				return this.audienceOptions.find((o) => o.id === id) || null
 			},
 
-			/** @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body */
+			/**
+			 * @param {*} option
+			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
+			 */
 			set(option) {
 				this.setQuery('audience', option ? option.id : '')
 			},
@@ -274,7 +277,10 @@ export default {
 				return this.bodyOptions.find((o) => o.id === id) || null
 			},
 
-			/** @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body */
+			/**
+			 * @param {*} option
+			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
+			 */
 			set(option) {
 				this.setQuery('body', option ? option.id : '')
 			},
@@ -315,7 +321,7 @@ export default {
 		 *
 		 * @return {Array<object>} Meetings, each with a `sessions` array.
 		 *
-		 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
+		 * @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening
 		 */
 		events() {
 			return groupSessions(this.meetings)
@@ -426,7 +432,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening */
+		/** @spec openspec/changes/archive/2026-11-17-planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-003-the-calendar-and-the-meetings-list-group-sessions-under-their-evening */
 		sessionLabel,
 
 		/**

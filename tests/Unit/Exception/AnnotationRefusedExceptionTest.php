@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Exception;
 
 use OCA\Decidiq\Exception\AnnotationRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnotationRefusedException.
- *
- * @covers \OCA\Decidiq\Exception\AnnotationRefusedException
  */
+#[CoversClass(\OCA\Decidiq\Exception\AnnotationRefusedException::class)]
 class AnnotationRefusedExceptionTest extends TestCase {
 
 	/**

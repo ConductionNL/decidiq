@@ -22,14 +22,14 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\PublicationConfigService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Per-body publication settings read from and written to app config.
- *
- * @covers \OCA\Decidiq\Service\PublicationConfigService
  */
+#[CoversClass(\OCA\Decidiq\Service\PublicationConfigService::class)]
 class PublicationConfigServiceTest extends TestCase {
 
 	/**

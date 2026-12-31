@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\AuditHashService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,12 +46,12 @@ use Psr\Log\LoggerInterface;
  * OR audit entry that can be read back (verifiable), and a broken audit
  * surface fails LOUDLY (error log + success=false), never silently.
  *
- * @covers \OCA\Decidiq\Service\AuditLogService
- * @uses   \OCA\Decidiq\Service\AuditRowFormat
- * @uses   \OCA\Decidiq\Service\CsvCell
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Decidiq\Service\AuditLogService::class)]
+#[UsesClass(\OCA\Decidiq\Service\AuditRowFormat::class)]
+#[UsesClass(\OCA\Decidiq\Service\CsvCell::class)]
 class AuditLogServiceTest extends TestCase {
 
 	/**
@@ -465,6 +467,28 @@ class AuditLogServiceTest extends TestCase {
 		self::assertSame(['7'], $result['tampered']);
 
 	}//end testVerifyReportsBrokenChain()
+
+	/**
+	 * Scenario "Audit trail entries are immutable": the trail offers only append, read, export
+	 * and verify, so no caller can modify or delete an entry through it, and a tampered chain
+	 * is reported by verify().
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTrailOffersNoWayToChangeAnEntry(): void {
+		$allowed = ['__construct', 'append', 'verify', 'export', 'query'];
+
+		foreach ([AuditLogService::class, \OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface::class] as $type) {
+			$methods = array_map(
+				static fn (\ReflectionMethod $method): string => $method->getName(),
+				(new \ReflectionClass($type))->getMethods(\ReflectionMethod::IS_PUBLIC)
+			);
+			self::assertSame(expected: [], actual: array_values(array_diff($methods, $allowed)), message: $type . ' must stay append-only');
+		}
+
+	}//end testTheTrailOffersNoWayToChangeAnEntry()
 
 	/**
 	 * verify() with an entry uuid resolves the entry's row id and bounds the

@@ -22,13 +22,13 @@ namespace OCA\Decidiq\Tests\Unit\Event;
 
 use OCA\Decidiq\Event\GovernanceBodyStateRequestedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contract of the governance-body state query: lookup keys default empty, and found is derived from whether a body was set.
- *
- * @covers \OCA\Decidiq\Event\GovernanceBodyStateRequestedEvent
  */
+#[CoversClass(\OCA\Decidiq\Event\GovernanceBodyStateRequestedEvent::class)]
 class GovernanceBodyStateRequestedEventTest extends TestCase {
 	/**
 	 * Unanswered, nothing is handled or found, and lookup keys default empty.

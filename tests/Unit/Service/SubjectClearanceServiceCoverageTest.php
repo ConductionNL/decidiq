@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\SubjectClearanceService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Malformed routes and stages, and a waiting step with no actor.
- *
- * @covers \OCA\Decidiq\Service\SubjectClearanceService
  */
+#[CoversClass(\OCA\Decidiq\Service\SubjectClearanceService::class)]
 class SubjectClearanceServiceCoverageTest extends TestCase {
 
 	/**

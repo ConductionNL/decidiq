@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -36,7 +37,9 @@ use Throwable;
 /**
  * Renames two disclosure schemas and folds a third into the body configuration.
  *
- * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md
+ * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateIntegrityDisclosures implements IRepairStep {
 	use ReadsLegacyRows;
@@ -110,7 +113,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
-	#[\Override]
+	#[Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -123,7 +126,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq integrity disclosures onto schemas named in plain words';
 
@@ -138,9 +141,9 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->info('OpenRegister unavailable — nothing to migrate.');
@@ -177,7 +180,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @return int How many rows were copied.
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
 	private function copyRenamed(object $objectService, IOutput $output): int {
 		$copied = 0;
@@ -233,7 +236,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @return int How many policies were folded.
 	 *
-	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
+	 * @spec openspec/changes/archive/2026-10-10-integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-the-integrity-policy-folds-into-the-body-configuration
 	 */
 	private function foldPolicies(object $objectService, IOutput $output): int {
 		$configurations = $this->configurationsByBody(objectService: $objectService);
@@ -376,13 +379,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 				continue;
 			}
 
-			if (isset(self::REFERENCES[$key]) === true && is_string($value) === true) {
-				$value = $this->resolveReference(
-					objectService: $objectService,
-					schema: self::REFERENCES[$key],
-					reference: $value
-				);
-			}
+			$value = $this->resolved(objectService: $objectService, key: $key, value: $value);
 
 			if ($value === null || $value === '') {
 				continue;
@@ -396,4 +393,26 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 		return $payload;
 
 	}//end mapRow()
+
+	/**
+	 * The value, with a reference to a retired row resolved onto its replacement.
+	 *
+	 * @param object $objectService The OR ObjectService.
+	 * @param string $key           The source property name.
+	 * @param mixed  $value         The value as the source holds it.
+	 *
+	 * @return mixed The value to copy.
+	 */
+	private function resolved(object $objectService, string $key, mixed $value): mixed {
+		if (isset(self::REFERENCES[$key]) === true && is_string($value) === true) {
+			return $this->resolveReference(
+				objectService: $objectService,
+				schema: self::REFERENCES[$key],
+				reference: $value
+			);
+		}
+
+		return $value;
+
+	}//end resolved()
 }//end class

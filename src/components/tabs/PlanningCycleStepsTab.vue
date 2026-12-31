@@ -84,14 +84,12 @@
 
 <script>
 import { stepRows } from '../../utils/planningCycleSteps.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'PlanningCycleStepsTab',
-
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return { loading: false, error: '', steps: [] }
@@ -101,16 +99,6 @@ export default {
 		/** @spec openspec/specs/planning-cycle/spec.md#requirement-req-pcg-001-a-cycle-made-from-a-template-gets-its-steps */
 		rows() {
 			return stepRows(this.steps, new Date())
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/planning-cycle/spec.md#requirement-req-pcg-001-a-cycle-made-from-a-template-gets-its-steps */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

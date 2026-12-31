@@ -25,13 +25,12 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use JsonSerializable;
 use OCA\Decidiq\Service\SystemObjectRows;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\SystemObjectRows
- */
+#[CoversClass(\OCA\Decidiq\Service\SystemObjectRows::class)]
 class SystemObjectRowsTest extends TestCase {
 
 	/**
@@ -78,7 +77,7 @@ class SystemObjectRowsTest extends TestCase {
 			[['id' => 'a'], ['id' => 'b']],
 			(new SystemObjectRows())->read(
 				objectService: $objects,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(type: LoggerInterface::class),
 				filters: [],
 				warning: 'w'
 			)

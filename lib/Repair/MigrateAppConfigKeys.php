@@ -71,6 +71,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -80,6 +81,8 @@ use Throwable;
  * @spec exclude One-off decidesk->decidiq app-id rename plumbing: it moves
  *       IAppConfig rows between app-id namespaces and adds no behaviour of
  *       its own.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateAppConfigKeys implements IRepairStep {
 
@@ -135,7 +138,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 * @spec exclude One-off decidesk->decidiq app-id rename plumbing: it moves
 	 *       IAppConfig rows between namespaces and adds no behaviour of its own.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq app configuration from the decidesk namespace to decidiq';
 	}//end getName()
@@ -154,7 +157,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 *       openspec/specs/decision-methods/spec.md, and the admin surface in
 	 *       openspec/specs/admin-settings/spec.md.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$keys = $this->oldKeys();
 		if ($keys === []) {

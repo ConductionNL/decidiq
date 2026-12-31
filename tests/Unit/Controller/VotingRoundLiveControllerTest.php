@@ -60,7 +60,7 @@ class VotingRoundLiveControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->results = $this->createMock(originalClassName: VotingRoundResults::class);
+		$this->results = $this->createMock(type: VotingRoundResults::class);
 
 	}//end setUp()
 
@@ -70,19 +70,19 @@ class VotingRoundLiveControllerTest extends TestCase {
 	 * @return VotingRoundLiveController
 	 */
 	private function buildAnonymousController(): VotingRoundLiveController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
 		return new VotingRoundLiveController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			results: $this->results,
 			userSession: $session,
 			guard: new VotingRoundGuard(
 				userSession: $session,
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
-				participantResolver: $this->createMock(originalClassName: ParticipantResolver::class),
+				groupManager: $this->createMock(type: IGroupManager::class),
+				appConfig: $this->createMock(type: IAppConfig::class),
+				participantResolver: $this->createMock(type: ParticipantResolver::class),
 				container: $container,
 			),
 		);

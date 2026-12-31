@@ -31,11 +31,14 @@ use OCA\Decidiq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 
 /**
  * Daily connection report to integriq.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ConnectionReportJob extends TimedJob {
 
@@ -72,7 +75,7 @@ class ConnectionReportJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$this->reporter->reportBindings();
 	}//end run()

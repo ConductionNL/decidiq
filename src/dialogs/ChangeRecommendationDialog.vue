@@ -112,14 +112,20 @@ export default {
 	},
 
 	watch: {
-		/** @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-002-a-recommendation-names-its-lines-its-passage-and-its-new-wording */
+		/**
+		 * @param {*} option
+		 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-002-a-recommendation-names-its-lines-its-passage-and-its-new-wording
+		 */
 		from(option) {
 			if (option && (!this.to || this.to.id < option.id)) {
 				this.to = option
 			}
 		},
 
-		/** @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-002-a-recommendation-names-its-lines-its-passage-and-its-new-wording */
+		/**
+		 * @param {*} value
+		 * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-002-a-recommendation-names-its-lines-its-passage-and-its-new-wording
+		 */
 		passage(value) {
 			if (this.proposedText === '') {
 				this.proposedText = value

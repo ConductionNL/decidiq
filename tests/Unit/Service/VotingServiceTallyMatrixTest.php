@@ -45,6 +45,7 @@ use OCA\Decidiq\Service\VotingRoundResults;
 use OCA\Decidiq\Service\VotingService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -160,6 +161,8 @@ class VotingServiceTallyMatrixTest extends TestCase {
 			'simple/exclude adopted' => [4, 3, 2, 'simple-majority', 'exclude', 'adopted', 7, '4>3.5 strict majority'],
 			'simple/exclude rejected' => [3, 4, 2, 'simple-majority', 'exclude', 'rejected', 7, 'minority fails'],
 			'simple/exclude abstain-neutral' => [2, 1, 17, 'simple-majority', 'exclude', 'adopted', 3, 'abstentions do not block under exclude'],
+			'simple/exclude voting-round-management clear majority' => [23, 8, 1, 'simple-majority', 'exclude', 'adopted', 31, 'voting-round-management: 23 for, 8 against, 1 abstain carries'],
+			'simple/exclude motion-status spec example' => [25, 20, 5, 'simple-majority', 'exclude', 'adopted', 45, 'motion-status-management: 25 For, 20 Against, 5 Abstain carries'],
 			// -------- simple-majority × count --------
 			'simple/count adopted' => [6, 3, 2, 'simple-majority', 'count', 'adopted', 11, '12>11'],
 			'simple/count abstentions-harder' => [4, 3, 3, 'simple-majority', 'count', 'rejected', 10, '8>10 false — abstentions make majority harder'],
@@ -167,6 +170,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 			// -------- two-thirds × exclude --------
 			'twothirds/exclude spec example' => [14, 5, 1, 'qualified-majority-two-thirds', 'exclude', 'adopted', 19, 'BW 2:42 worked example 73.7% >= 66.7%'],
 			'twothirds/exclude boundary adopted' => [2, 1, 0, 'qualified-majority-two-thirds', 'exclude', 'adopted', 3, 'exactly 2/3 carries'],
+			'twothirds/exclude motion-status spec example' => [24, 12, 0, 'qualified-majority-two-thirds', 'exclude', 'adopted', 36, 'motion-status-management: 24 of 36 is exactly two thirds and carries'],
 			'twothirds/exclude rejected' => [3, 2, 0, 'qualified-majority-two-thirds', 'exclude', 'rejected', 5, '60% < 66.7%'],
 			'twothirds/exclude no-tie concept' => [5, 5, 0, 'qualified-majority-two-thirds', 'exclude', 'rejected', 10, 'qualified thresholds have no tie: failing = rejected'],
 			// -------- two-thirds × count --------
@@ -204,7 +208,6 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	/**
 	 * Every threshold × abstention combination produces the documented result.
 	 *
-	 * @dataProvider matrixProvider
 	 *
 	 * @param int $for Weighted for-votes
 	 * @param int $against Weighted against-votes
@@ -219,6 +222,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('matrixProvider')]
 	public function testTallyMatrix(int $for, int $against, int $abstain, string $voteThreshold, string $abstentionHandling, string $expected, int $base, string $label): void {
 		$this->assertCase(
 			for: $for,
@@ -262,7 +266,6 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	/**
 	 * The spec's 10–10 tie resolves per the configured tie-break rule.
 	 *
-	 * @dataProvider tieProvider
 	 *
 	 * @param string $abstentionHandling Abstention mode under test
 	 * @param string $tieBreakRule Tie-break rule under test
@@ -273,6 +276,7 @@ class VotingServiceTallyMatrixTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tieProvider')]
 	public function testTieScenarios(string $abstentionHandling, string $tieBreakRule, ?string $chairCastingVote, string $expected): void {
 		$round = [
 			'voteThreshold' => 'simple-majority',
@@ -391,4 +395,38 @@ class VotingServiceTallyMatrixTest extends TestCase {
 		);
 
 	}//end testWeightedCountsHonoured()
+
+	/**
+	 * An absolute majority counts For against half of the round's eligible
+	 * voters, not against the votes cast (REQ-MSM-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function testAbsoluteMajorityCountsAgainstTheEligibleVoters(): void {
+		$round = ['voteThreshold' => 'absolute-majority', 'abstentionHandling' => 'exclude', 'eligibleVoters' => 40];
+
+		// The spec example: 18 < 20 (half of 40), although 18 For beat 15 Against.
+		$this->assertCase(for: 18, against: 15, abstain: 7, round: $round, expected: 'rejected', base: 40, message: 'motion-status-management: 18 of 40 eligible is no absolute majority');
+		// Exactly half is not more than half.
+		$this->assertCase(for: 20, against: 0, abstain: 0, round: $round, expected: 'rejected', base: 40, message: '40>40 false');
+		$this->assertCase(for: 21, against: 0, abstain: 0, round: $round, expected: 'adopted', base: 40, message: '42>40');
+		// Abstention handling does not move the base.
+		$this->assertCase(for: 21, against: 10, abstain: 9, round: (['abstentionHandling' => 'count'] + $round), expected: 'adopted', base: 40, message: 'base stays the electorate');
+		// A tie is no tie-break case under an absolute majority.
+		$this->assertCase(for: 10, against: 10, abstain: 0, round: (['tieBreakRule' => 'chair-decides', 'chairCastingVote' => 'for'] + $round), expected: 'rejected', base: 40, message: 'no casting vote');
+	}//end testAbsoluteMajorityCountsAgainstTheEligibleVoters()
+
+	/**
+	 * An absolute majority without a recorded electorate fails closed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-msm-003-majority-rule-is-configurable-per-governancebody
+	 */
+	public function testAbsoluteMajorityWithoutElectorateIsRejected(): void {
+		$this->assertCase(for: 9, against: 0, abstain: 0, round: ['voteThreshold' => 'absolute-majority'], expected: 'rejected', base: 0, message: 'no eligibleVoters');
+		$this->assertCase(for: 9, against: 0, abstain: 0, round: ['voteThreshold' => 'absolute-majority', 'eligibleVoters' => -3], expected: 'rejected', base: 0, message: 'negative eligibleVoters');
+	}//end testAbsoluteMajorityWithoutElectorateIsRejected()
 }//end class

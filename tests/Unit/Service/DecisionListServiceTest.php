@@ -27,14 +27,15 @@ use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DecisionListService.
- *
- * @covers \OCA\Decidiq\Service\DecisionListService
- * @uses   \OCA\Decidiq\Exception\CaseSystemException
  */
+#[CoversClass(\OCA\Decidiq\Service\DecisionListService::class)]
+#[UsesClass(\OCA\Decidiq\Exception\CaseSystemException::class)]
 class DecisionListServiceTest extends TestCase {
 
 	/**

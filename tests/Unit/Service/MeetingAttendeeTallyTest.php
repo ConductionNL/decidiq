@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\MeetingAttendeeTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who counts as an attendee of a body's meeting.
- *
- * @covers \OCA\Decidiq\Service\MeetingAttendeeTally
  */
+#[CoversClass(\OCA\Decidiq\Service\MeetingAttendeeTally::class)]
 class MeetingAttendeeTallyTest extends TestCase {
 
 	/**

@@ -30,7 +30,9 @@ use OCA\Decidiq\Kernel\Contracts\MeetingFolderServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Forwards meeting OR creation events to MeetingFolderService
@@ -39,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class MeetingFolderListener implements IEventListener {
 
@@ -72,7 +76,7 @@ class MeetingFolderListener implements IEventListener {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false) {
 			return;
@@ -101,7 +105,7 @@ class MeetingFolderListener implements IEventListener {
 			}
 
 			$this->folderService->ensureMeetingFolders(meeting: $row);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail soft: folder creation must never break the object write path.
 			$this->logger->warning(
 				'Decidiq: meeting folder listener failed',

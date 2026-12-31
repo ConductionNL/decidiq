@@ -24,15 +24,15 @@ use OCA\Decidiq\Sections\SettingsSection;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Behaviour of the admin settings section: identifier, translated name,
  * ordering priority and the icon resolved through the URL generator.
- *
- * @covers \OCA\Decidiq\Sections\SettingsSection
  */
+#[CoversClass(\OCA\Decidiq\Sections\SettingsSection::class)]
 class SettingsSectionTest extends TestCase {
 	/**
 	 * Localisation mock.

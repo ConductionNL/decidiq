@@ -32,17 +32,17 @@ use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\Decidiq\Service\SubjectClearanceService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Decidiq\Service\ApprovalRouteConclusionAnnouncer
- * @uses   \OCA\Decidiq\Event\ApprovalRouteConcludedEvent
- * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
- * @uses   \OCA\Decidiq\Service\SubjectClearanceService
- */
+#[CoversClass(\OCA\Decidiq\Service\ApprovalRouteConclusionAnnouncer::class)]
+#[UsesClass(\OCA\Decidiq\Event\ApprovalRouteConcludedEvent::class)]
+#[UsesClass(\OCA\Decidiq\Service\ApprovalFlowSubject::class)]
+#[UsesClass(\OCA\Decidiq\Service\SubjectClearanceService::class)]
 class ApprovalRouteConclusionAnnouncerCoverageTest extends TestCase {
 	/** @var ApprovalRouteService&MockObject */
 	private ApprovalRouteService&MockObject $engine;

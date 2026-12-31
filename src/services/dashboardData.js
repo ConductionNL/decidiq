@@ -1,4 +1,4 @@
-/**
+/*!
  * dashboardData — centralised OpenRegister fetch helpers for the v2
  * dashboard widgets (Decision 3).
  *
@@ -84,6 +84,8 @@ export function getMeetings(params = {}) {
  * @param {object} [params] Extra OR filter params.
  *
  * @return {Promise<Array<object>>} Agenda-item objects.
+ *
+ * @spec openspec/specs/dashboard/spec.md#requirement-upcoming-meetings-list-widget
  */
 export function getAgendaItems(params = {}) {
 	return fetchShared('agenda-item', params)

@@ -29,6 +29,8 @@ use OCA\Decidiq\BackgroundJob\ConfidentialityLiftBySweep;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -38,10 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The lifting sweep over an in-memory register.
- *
- * @covers \OCA\Decidiq\BackgroundJob\ConfidentialityLiftBySweep
- * @uses   \OCA\Decidiq\Service\SystemObjectRows
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\ConfidentialityLiftBySweep::class)]
+#[UsesClass(\OCA\Decidiq\Service\SystemObjectRows::class)]
 class ConfidentialityLiftBySweepTest extends TestCase {
 	/**
 	 * The objects per schema.
@@ -53,7 +54,7 @@ class ConfidentialityLiftBySweepTest extends TestCase {
 	/**
 	 * Every save, in order: schema and object.
 	 *
-	 * @var list<array{0: string, 1: array<string, mixed>}>
+	 * @var list<array{0: string, 1: array<string, mixed>, 2: string|null}>
 	 */
 	private array $saves = [];
 
@@ -159,7 +160,7 @@ class ConfidentialityLiftBySweepTest extends TestCase {
 				$id     = (string)($uuid ?? ($object['id'] ?? ($schema . '-new-' . (count($this->saves) + 1))));
 				$object['id'] = $id;
 				$this->store[$schema][$id] = $object;
-				$this->saves[] = [$schema, $object];
+				$this->saves[] = [$schema, $object, $uuid];
 				return $this->entity(row: $object);
 			}
 		);
@@ -211,6 +212,8 @@ class ConfidentialityLiftBySweepTest extends TestCase {
 		self::assertSame([3, 'decision', 'Na gunning van de grondexploitatie'], [$items[0]['orderNumber'], $items[0]['itemType'], $items[0]['description']]);
 		$restriction = $this->store['confidentiality-restriction']['cr-1'];
 		self::assertSame([$items[0]['id'], 'preparing', 'ratified'], [$restriction['liftingAgendaItem'], $restriction['liftStatus'], $restriction['lifecycle']]);
+		$restrictionSaves = array_values(array_filter($this->saves, static fn (array $save): bool => $save[0] === 'confidentiality-restriction'));
+		self::assertSame('cr-1', $restrictionSaves[0][2], 'the restriction is updated in place, by its own uuid');
 	}//end testThirtyDaysBeforeTheEndDate()
 
 	/**

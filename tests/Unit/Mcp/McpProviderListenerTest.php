@@ -34,7 +34,7 @@ class McpProviderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheProviderIsRegisteredOnTheEvent(): void {
-		$provider = $this->createMock(originalClassName: DecidiqToolProvider::class);
+		$provider = $this->createMock(type: DecidiqToolProvider::class);
 		$event = new RegisterMcpToolProvidersEvent();
 
 		(new McpProviderListener(provider: $provider))->handle(event: $event);
@@ -48,7 +48,7 @@ class McpProviderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$provider = $this->createMock(originalClassName: DecidiqToolProvider::class);
+		$provider = $this->createMock(type: DecidiqToolProvider::class);
 
 		(new McpProviderListener(provider: $provider))->handle(event: new Event());
 

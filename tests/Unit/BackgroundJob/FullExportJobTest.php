@@ -25,16 +25,17 @@ use OCA\Decidiq\Service\FullExportService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
 /**
- * @covers \OCA\Decidiq\BackgroundJob\FullExportJob
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\FullExportJob::class)]
 class FullExportJobTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,9 +37,8 @@ use RuntimeException;
 /**
  * The staff timeline: the caller's own read of the theme decides, every
  * entry keeps whether it is published.
- *
- * @covers \OCA\Decidiq\Controller\ThemeController
  */
+#[CoversClass(\OCA\Decidiq\Controller\ThemeController::class)]
 class ThemeControllerTest extends TestCase {
 
 	/** @var ObjectServiceInterface&MockObject */

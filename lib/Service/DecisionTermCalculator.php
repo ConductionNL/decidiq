@@ -102,14 +102,30 @@ final class DecisionTermCalculator {
 	 * @return DateTimeImmutable|null
 	 */
 	private static function objectionPeriodEnd(?array $contested): ?DateTimeImmutable {
-		$days = ($contested['legalRemedyClause']['termDays'] ?? null);
+		$days = self::termDays(contested: $contested);
 		$known = self::day(value: ($contested['publishedAt'] ?? ($contested['decisionDate'] ?? null)));
-		if (is_numeric($days) === false || (int)$days < 1 || $known === null) {
+		if ($days === null || $known === null) {
 			return null;
 		}
 
-		return $known->add(new DateInterval('P' . (int)$days . 'D'));
+		return $known->add(new DateInterval('P' . $days . 'D'));
 	}//end objectionPeriodEnd()
+
+	/**
+	 * The remedy term of the contested decision in whole days, or null when it is not a positive number.
+	 *
+	 * @param array<string, mixed>|null $contested The contested decision.
+	 *
+	 * @return int|null
+	 */
+	private static function termDays(?array $contested): ?int {
+		$days = ($contested['legalRemedyClause']['termDays'] ?? null);
+		if (is_numeric($days) === false || (int)$days < 1) {
+			return null;
+		}
+
+		return (int)$days;
+	}//end termDays()
 
 	/**
 	 * An ISO 8601 date-period, or null when the value is not one.
@@ -142,11 +158,22 @@ final class DecisionTermCalculator {
 			return null;
 		}
 
-		$day = date_create_immutable_from_format(format: '!Y-m-d', datetime: substr($value, 0, 10));
-		if ($day === false || $day->format('Y-m-d') !== substr($value, 0, 10)) {
+		return self::strictDay(date: substr($value, 0, 10));
+	}//end day()
+
+	/**
+	 * The day of a Y-m-d string, or null when the calendar rejects it (30 February).
+	 *
+	 * @param string $date The ten character date.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private static function strictDay(string $date): ?DateTimeImmutable {
+		$day = date_create_immutable_from_format(format: '!Y-m-d', datetime: $date);
+		if ($day === false || $day->format('Y-m-d') !== $date) {
 			return null;
 		}
 
 		return $day;
-	}//end day()
+	}//end strictDay()
 }//end class

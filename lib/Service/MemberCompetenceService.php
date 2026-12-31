@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,11 +37,14 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\MemberCompetenceServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Competence writes behind the guard.
  *
- * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+ *
+ * @psalm-api Reached through MemberCompetenceServiceInterface, so psalm sees no caller of its public methods.
  */
 class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	/**
@@ -61,7 +64,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @param CompetenceConfirmationGuard $guard         The write rules
 	 * @param IUserSession                $userSession   The signed-in account
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -83,9 +86,9 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws AccessDeniedException      When the caller is not a signatory of the body
 	 * @throws CompetenceRefusedException When the name is empty or fewer than one holder is required
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
-	#[\Override]
+	#[Override]
 	public function saveCompetence(array $data, ?string $id): array {
 		$competence = [];
 		if ($id !== null) {
@@ -120,9 +123,9 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws AccessDeniedException      When the caller is neither the member nor a signatory of the body
 	 * @throws CompetenceRefusedException When the level is unknown or the competence belongs to another body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
-	#[\Override]
+	#[Override]
 	public function record(array $data, ?string $id): array {
 		$held = [];
 		if ($id !== null) {
@@ -133,11 +136,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 		[$bodyId, $holderUser] = $this->seat(held: $held);
 		$this->guard->requireRecorder(userId: $this->uid(), bodyId: $bodyId, holderUser: $holderUser);
 
-		$level = (string)($data['level'] ?? ($held['level'] ?? ''));
-		if (in_array($level, self::LEVELS, true) === false) {
-			throw new CompetenceRefusedException(message: 'The level is basic, experienced or expert.');
-		}
-
+		$level = $this->levelFor(data: $data, held: $held);
 		if (($held['level'] ?? $level) !== $level) {
 			unset($held['confirmedBy'], $held['confirmedAt']);
 		}
@@ -151,6 +150,25 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	}//end record()
 
 	/**
+	 * The level to record: the one asked for, else the one already held.
+	 *
+	 * @param array<string, mixed> $data The submitted data.
+	 * @param array<string, mixed> $held The competence as held now.
+	 *
+	 * @return string The level.
+	 *
+	 * @throws CompetenceRefusedException When the level is not one of the known levels.
+	 */
+	private function levelFor(array $data, array $held): string {
+		$level = (string)($data['level'] ?? ($held['level'] ?? ''));
+		if (in_array($level, self::LEVELS, true) === false) {
+			throw new CompetenceRefusedException(message: 'The level is basic, experienced or expert.');
+		}
+
+		return $level;
+	}//end levelFor()
+
+	/**
 	 * Confirm a member competence as the signed-in signatory.
 	 *
 	 * @param string $id The member competence
@@ -160,9 +178,9 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws MissingObjectException When it or its membership does not exist
 	 * @throws AccessDeniedException  When the caller is the holder or not a signatory of the body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
-	#[\Override]
+	#[Override]
 	public function confirm(string $id): array {
 		$held = $this->existing(schema: 'member-competence', id: $id);
 		[$bodyId, $holderUser] = $this->seat(held: $held);
@@ -185,7 +203,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @throws MissingObjectException     When the membership or the competence does not exist
 	 * @throws CompetenceRefusedException When the competence belongs to another body
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function seat(array $held): array {
 		$membership = $this->existing(schema: 'membership', id: (string)($held['membership'] ?? ''));
@@ -208,7 +226,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @throws CompetenceRefusedException When it has no name or fewer than one required holder
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
 	private function checkedCompetence(array $competence): array {
 		$competence['name'] = trim((string)($competence['name'] ?? ''));
@@ -216,15 +234,8 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 			throw new CompetenceRefusedException(message: 'A competence needs a name.');
 		}
 
-		foreach (['requiredHolders', 'order'] as $field) {
-			if (isset($competence[$field]) === true && is_numeric($competence[$field]) === true) {
-				$competence[$field] = (int)$competence[$field];
-			}
-		}
-
-		if (isset($competence['requiredHolders']) === true && (is_int($competence['requiredHolders']) === false || $competence['requiredHolders'] < 1)) {
-			throw new CompetenceRefusedException(message: 'A competence needs at least one required holder.');
-		}
+		$competence = $this->withIntegerFields(competence: $competence);
+		$this->assertHolders(competence: $competence);
 
 		if (isset($competence['active']) === true) {
 			$competence['active'] = filter_var($competence['active'], FILTER_VALIDATE_BOOL);
@@ -234,13 +245,45 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	}//end checkedCompetence()
 
 	/**
+	 * A competence with its numeric holder count and order as integers.
+	 *
+	 * @param array<string, mixed> $competence The competence to write
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withIntegerFields(array $competence): array {
+		foreach (['requiredHolders', 'order'] as $field) {
+			if (isset($competence[$field]) === true && is_numeric($competence[$field]) === true) {
+				$competence[$field] = (int)$competence[$field];
+			}
+		}
+
+		return $competence;
+	}//end withIntegerFields()
+
+	/**
+	 * Refuse a competence that states fewer than one required holder.
+	 *
+	 * @param array<string, mixed> $competence The competence to write
+	 *
+	 * @return void
+	 *
+	 * @throws CompetenceRefusedException When it states fewer than one required holder
+	 */
+	private function assertHolders(array $competence): void {
+		if (isset($competence['requiredHolders']) === true && (is_int($competence['requiredHolders']) === false || $competence['requiredHolders'] < 1)) {
+			throw new CompetenceRefusedException(message: 'A competence needs at least one required holder.');
+		}
+	}//end assertHolders()
+
+	/**
 	 * The signed-in account.
 	 *
 	 * @return string
 	 *
 	 * @throws AccessDeniedException When nobody is signed in
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function uid(): string {
 		$uid = $this->userSession->getUser()?->getUID() ?? '';
@@ -261,7 +304,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @throws MissingObjectException When it does not
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function existing(string $schema, string $id): array {
 		$object = $this->read(schema: $schema, id: $id);
@@ -280,7 +323,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function read(string $schema, string $id): ?array {
 		return (new SystemObjectStore())->readData(objectService: $this->objectService, schema: $schema, id: $id);
@@ -295,7 +338,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored object, with its id
 	 *
-	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
+	 * @spec openspec/changes/archive/2026-11-17-bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function write(string $schema, array $object, ?string $id): array {
 		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: $schema, object: $object, uuid: $id);

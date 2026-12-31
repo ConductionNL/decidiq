@@ -54,7 +54,7 @@ class PaperVoteRecorderTest extends TestCase {
 	 */
 	public function testEachPaperVoteIsCastForItsMemberAndRefusalsAreReported(): void {
 		$cast = [];
-		$caster = $this->createMock(originalClassName: VoteCastingService::class);
+		$caster = $this->createMock(type: VoteCastingService::class);
 		$caster->method('castVote')->willReturnCallback(
 			function (VoteCast $ballot, ?string $callerUid=null) use (&$cast): array {
 				if ($ballot->participantId === 'p-recused') {
@@ -97,7 +97,7 @@ class PaperVoteRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedRowIsRefused(): void {
-		$caster = $this->createMock(originalClassName: VoteCastingService::class);
+		$caster = $this->createMock(type: VoteCastingService::class);
 		$caster->expects($this->never())->method('castVote');
 
 		$result = $this->service(caster: $caster)->recordVotes(
@@ -105,11 +105,12 @@ class PaperVoteRecorderTest extends TestCase {
 			votes: [
 				['participant' => '', 'value' => 'for'],
 				['participant' => 'p-1', 'value' => 'maybe'],
+				'not-a-row',
 			],
 			callerUid: 'griffier'
 		);
 
 		self::assertSame(expected: 0, actual: $result['recorded']);
-		self::assertCount(expectedCount: 2, haystack: $result['refused']);
+		self::assertCount(expectedCount: 3, haystack: $result['refused']);
 	}//end testAMalformedRowIsRefused()
 }//end class

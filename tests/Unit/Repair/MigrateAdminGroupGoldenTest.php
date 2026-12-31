@@ -45,15 +45,15 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for MigrateAdminGroup.
- *
- * @covers \OCA\Decidiq\Repair\MigrateAdminGroup
  */
+#[CoversClass(\OCA\Decidiq\Repair\MigrateAdminGroup::class)]
 final class MigrateAdminGroupGoldenTest extends TestCase {
 
 	/**
@@ -66,14 +66,14 @@ final class MigrateAdminGroupGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnfetchableOldGroupMeansNoWork(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		$groupManager->method('get')->willReturn(null);
 		$groupManager->expects($this->never())->method('createGroup');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$logger->expects($this->never())->method('error');
 
@@ -87,12 +87,12 @@ final class MigrateAdminGroupGoldenTest extends TestCase {
 	 */
 	public function testAThrowingBackendIsLoggedAndSwallowed(): void {
 		$error = new RuntimeException('backend down');
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willThrowException($error);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Decidiq: administrators-group migration failed; members keep access through the old-id group',
 			['exception' => $error]
@@ -112,10 +112,10 @@ final class MigrateAdminGroupGoldenTest extends TestCase {
 		// failures included, so the calls are recorded and asserted after it.
 		$added = [];
 		$reported = [];
-		$old = $this->createMock(originalClassName: IGroup::class);
-		$new = $this->createMock(originalClassName: IGroup::class);
-		$alice = $this->createMock(originalClassName: IUser::class);
-		$bob = $this->createMock(originalClassName: IUser::class);
+		$old = $this->createMock(type: IGroup::class);
+		$new = $this->createMock(type: IGroup::class);
+		$alice = $this->createMock(type: IUser::class);
+		$bob = $this->createMock(type: IUser::class);
 		$old->method('getUsers')->willReturn([$alice, $bob]);
 		$new->method('inGroup')->willReturnCallback(static fn (IUser $user): bool => $user === $alice);
 		$new->method('addUser')->willReturnCallback(
@@ -124,19 +124,19 @@ final class MigrateAdminGroupGoldenTest extends TestCase {
 			}
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('groupExists')->willReturn(true);
 		$groupManager->method('get')->willReturnCallback(static fn (string $gid): IGroup => $gid === 'decidesk-administrators' ? $old : $new);
 		$groupManager->expects($this->never())->method('createGroup');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(
 			static function (string $message) use (&$reported): void {
 				$reported[] = $message;
 			}
 		);
 
-		(new MigrateAdminGroup(groupManager: $groupManager, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(output: $output);
+		(new MigrateAdminGroup(groupManager: $groupManager, logger: $this->createMock(type: LoggerInterface::class)))->run(output: $output);
 
 		self::assertSame([$bob], $added);
 		self::assertSame(['Decidiq administrators group: copied 1 member(s) from decidesk-administrators to decidiq-administrators'], $reported);

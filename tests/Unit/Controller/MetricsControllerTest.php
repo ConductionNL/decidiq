@@ -23,6 +23,7 @@ use OCA\Decidiq\Controller\MetricsController;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TextPlainResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
@@ -31,10 +32,10 @@ use RuntimeException;
 /**
  * Tests for the Prometheus metrics endpoint.
  *
- * @covers \OCA\Decidiq\Controller\MetricsController
  *
  * @spec openspec/specs/apphost-adoption/spec.md
  */
+#[CoversClass(\OCA\Decidiq\Controller\MetricsController::class)]
 class MetricsControllerTest extends TestCase {
 	private function headerOf(TextPlainResponse $response, string $name): ?string {
 		// getHeaders() needs a running server; the raw header list does not.

@@ -55,11 +55,13 @@ response content so non-responders can be chased without linking identity to ans
 content SHALL NOT store a member relation.
 
 #### Scenario: A response cannot be traced to its author
+@e2e exclude a property of the stored record, not a page state; proven by tests/Unit/Service/BoardEvaluationAnonymityTest.php (testTheStoredResponseCarriesNoMemberIdentity: the saved response holds the answers and a 64-character keyed token, no member id, and two members get different tokens) (phpunit)
 - **GIVEN** a member who has submitted an evaluation response
 - **WHEN** an administrator inspects the stored `EvaluationResponse` content
 - **THEN** no member identity is recoverable from the response content.
 
 #### Scenario: Completion is tracked without de-anonymising
+@e2e exclude a server-side roster rule, not a page state; proven by tests/Unit/Service/BoardEvaluationAnonymityTest.php (testCompletionIsCountedApartFromTheAnswers: with 7 invited and a fourth response the count is 4, the 3 others are the non-responders, and the roster is saved apart from the answers) (phpunit)
 - **GIVEN** an open evaluation with 7 invited members and 4 responses
 - **WHEN** the organiser views progress
 - **THEN** `respondedCount` is 4 and the 3 non-responders can be reminded
@@ -74,12 +76,14 @@ score and SHALL suppress per-dimension and free-text breakdowns to prevent de-an
 inference.
 
 #### Scenario: Scores are computed on close
+@e2e exclude a server-side calculation on close, not a page state; proven by tests/unit/Service/BoardEvaluationScoreServiceTest.php (testPerDimensionMean, testOverallWeightedScore: the per-dimension Likert means and the overall score) and tests/Unit/Service/BoardEvaluationScoreServiceCoverageTest.php (testClosingSavesTheEvaluationClosedWithItsScores: closing saves the evaluation closed with scoreSummary on it) (phpunit)
 - **GIVEN** an open evaluation with responses across its dimensions
 - **WHEN** the cycle is closed
 - **THEN** a per-dimension mean and an overall effectiveness score are computed and materialised as
   `scoreSummary` on the `BoardEvaluation`.
 
 #### Scenario: Small-body breakdown is suppressed
+@e2e exclude a server-side rule on the stored summary, not a page state; proven by tests/unit/Service/BoardEvaluationScoreServiceTest.php (testThresholdSuppressionBelowBoundary: below the threshold only the overall score is materialised, no per-dimension scores or themes) and tests/Unit/Service/BoardEvaluationReportServiceTest.php (testSuppressedSummaryOmitsBreakdown: the report stops after the overall score) (phpunit)
 - **GIVEN** a closed evaluation whose respondent count is below the minimum threshold
 - **WHEN** the results are viewed
 - **THEN** only the aggregate overall score is shown

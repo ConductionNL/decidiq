@@ -25,6 +25,7 @@ namespace OCA\Decidiq\BackgroundJob;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemExchangeServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -34,6 +35,8 @@ use Throwable;
  * retried on its own, so a broken mapping does not hammer the case system.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-005-the-meeting-file-goes-back-to-the-case-system-after-approval
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class SendMeetingFileJob extends QueuedJob {
 	/**
@@ -62,7 +65,7 @@ class SendMeetingFileJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		$argument = (array)$argument;
 		try {

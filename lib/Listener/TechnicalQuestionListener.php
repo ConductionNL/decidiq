@@ -37,7 +37,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Tells the official about an assigned question and the member about its answer.
@@ -45,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/motion-management/spec.md#requirement-req-mtq-001-technical-questions-go-to-an-official-with-a-deadline
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class TechnicalQuestionListener implements IEventListener {
 
@@ -84,9 +88,9 @@ class TechnicalQuestionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/motion-management/spec.md#requirement-req-mtq-001-technical-questions-go-to-an-official-with-a-deadline
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {
+		if ($this->isItemWrite(event: $event) === false) {
 			return;
 		}
 
@@ -97,21 +101,50 @@ class TechnicalQuestionListener implements IEventListener {
 				return;
 			}
 
-			$oldFields = [];
-			if ($event instanceof ObjectUpdatedEvent && $event->getOldObject() !== null) {
-				$oldFields = $this->typeFields(row: $this->extractRow(entity: $event->getOldObject()));
-			}
+			$oldFields = $this->previousTypeFields(event: $event);
 
 			$fields = $this->typeFields(row: $row);
 			$link = '/agenda-items/' . (string)$entity->getUuid();
 			$question = trim((string)($fields['question'] ?? ($row['title'] ?? '')));
 
 			$this->tellAssignee(fields: $fields, oldFields: $oldFields, question: $question, link: $link);
-			$this->tellAsker(fields: $fields, oldFields: $oldFields, asker: (string)($entity->getOwner() ?? ''), question: $question, link: $link);
-		} catch (\Throwable $e) {
+			$this->tellAsker(
+			fields: $fields,
+			oldFields: $oldFields,
+			item: ['asker' => (string)($entity->getOwner() ?? ''), 'question' => $question, 'link' => $link]
+		);
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: technical question notice failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Whether the event is the creation or an update of an object.
+	 *
+	 * @param Event $event The event to check.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true ObjectCreatedEvent|ObjectUpdatedEvent $event
+	 */
+	private function isItemWrite(Event $event): bool {
+		return ($event instanceof ObjectCreatedEvent) || ($event instanceof ObjectUpdatedEvent);
+	}//end isItemWrite()
+
+	/**
+	 * The type field values the item had before an update, empty on a creation.
+	 *
+	 * @param Event $event The create or update event.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function previousTypeFields(Event $event): array {
+		if (($event instanceof ObjectUpdatedEvent) === false || $event->getOldObject() === null) {
+			return [];
+		}
+
+		return $this->typeFields(row: $this->extractRow(entity: $event->getOldObject()));
+	}//end previousTypeFields()
 
 	/**
 	 * Tell the official a question was assigned to them, once per assignment.
@@ -143,13 +176,12 @@ class TechnicalQuestionListener implements IEventListener {
 	 *
 	 * @param array<string, mixed> $fields    The new type field values.
 	 * @param array<string, mixed> $oldFields The previous type field values.
-	 * @param string               $asker     The item's owner.
-	 * @param string               $question  The question text.
-	 * @param string               $link      The agenda item link.
+	 * @param array<string, string> $item      The agenda item's `asker` (its owner), `question` text and `link`.
 	 *
 	 * @return void
 	 */
-	private function tellAsker(array $fields, array $oldFields, string $asker, string $question, string $link): void {
+	private function tellAsker(array $fields, array $oldFields, array $item): void {
+		['asker' => $asker, 'question' => $question, 'link' => $link] = $item;
 		$answer = trim((string)($fields['answer'] ?? ''));
 		if ($answer === '' || $asker === '' || trim((string)($oldFields['answer'] ?? '')) !== '') {
 			return;

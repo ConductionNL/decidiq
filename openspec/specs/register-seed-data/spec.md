@@ -17,6 +17,9 @@ annotation: neither spelling exists in OpenRegister's `Schema::ANNOTATION_VOCABU
 - AND the import log records `Importing seed data objects` and no `Seed-data import failed`.
 
 #### Scenario: Seed keys are schema slugs
+
+@e2e exclude a property of the shipped example sets, not of a page; proven by tests/Unit/Settings/SeedProfilesRegisterTest.php (testEverySeedBlockIsKeyedByADeclaredSchemaSlug: every block is keyed by a declared schema slug, none by a component name); seeds moved from the register to lib/Settings/profiles under seed-profiles (phpunit)
+
 - GIVEN a seed block declared under `x-openregister.seedData.objects`
 - WHEN the importer resolves the target schema
 - THEN the key is the schema's slug (e.g. `process-template`, `governance-body`)
@@ -24,6 +27,8 @@ annotation: neither spelling exists in OpenRegister's `Schema::ANNOTATION_VOCABU
   and skip the seed.
 
 #### Scenario: An out-of-vocabulary seed key is not reintroduced
+
+@e2e exclude a property of the register file, not of a page; proven by tests/Unit/RegisterJsonTest.php (testNoOutOfVocabularySeedAnnotation) (phpunit)
 - GIVEN the register configuration files
 - WHEN they are inspected for `x-openregister-seeds` or `x-openregister-seed`
 - THEN neither key is present.
@@ -33,6 +38,7 @@ Seed data declared in a `lib/Settings/register.d/*.json` fragment SHALL survive 
 merge and reach OpenRegister's importer, so a fragment is a first-class place to declare seeds.
 
 #### Scenario: Fragment seed data is merged, not dropped
+@e2e exclude a merge of register configuration with no screen; proven by tests/Unit/Service/RegisterFragmentMergeTest.php (testFragmentSeedObjectsSurviveTheMerge: a fragment's seed objects reach the merged config next to the base's) (phpunit). That the objects then plant is the importer's, not covered here.
 - GIVEN `register.d/43-process-config-v1.json` declares `x-openregister.seedData.objects`
 - WHEN `SettingsService::loadConfiguration()` merges fragments onto the base config
 - THEN the merged config passed to `importFromApp()` still contains the fragment's seed objects

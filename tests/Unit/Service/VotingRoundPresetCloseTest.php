@@ -92,14 +92,14 @@ class VotingRoundPresetCloseTest extends TestCase {
 		$round = ['id' => 'round-1', 'closedAt' => $closedAt];
 		$saved = [];
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id) use ($round): ?ObjectEntity {
 				if ((string)$id !== 'round-1') {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($round);
 				return $entity;
 			}
@@ -107,21 +107,21 @@ class VotingRoundPresetCloseTest extends TestCase {
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object) use (&$saved): ObjectEntity {
 				$saved[] = $object;
-				return $this->createMock(originalClassName: ObjectEntity::class);
+				return $this->createMock(type: ObjectEntity::class);
 			}
 		);
 
-		$motionService = $this->createMock(originalClassName: MotionService::class);
+		$motionService = $this->createMock(type: MotionService::class);
 		$closer = new VotingRoundCloser(
 			logger: new NullLogger(),
-			oriService: $this->createMock(originalClassName: OriPublicationService::class),
+			oriService: $this->createMock(type: OriPublicationService::class),
 			motionService: $motionService,
 			amendmentOrder: new AmendmentOrderService(
 				motionService: $motionService,
-				objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+				objectService: $this->createMock(type: ObjectServiceInterface::class),
 			),
 			relationFilter: new ObjectRelationFilter(),
-			fileService: $this->createMock(originalClassName: FileService::class),
+			fileService: $this->createMock(type: FileService::class),
 			objectService: $objectService,
 		);
 
@@ -146,8 +146,8 @@ class VotingRoundPresetCloseTest extends TestCase {
 		$stamped = $this->closedAtAfterClose(closedAt: gmdate('Y-m-d\TH:i:s\Z', ($before + 86400)));
 
 		self::assertNotNull(actual: $stamped);
-		self::assertLessThanOrEqual(expected: time(), actual: strtotime($stamped));
-		self::assertGreaterThanOrEqual(expected: ($before - 1), actual: strtotime($stamped));
+		self::assertLessThanOrEqual(maximum: time(), actual: strtotime($stamped));
+		self::assertGreaterThanOrEqual(minimum: ($before - 1), actual: strtotime($stamped));
 	}//end testEarlyCloseReplacesAFuturePresetClosingTime()
 
 	/**

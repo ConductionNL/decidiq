@@ -98,8 +98,8 @@ final class ExportBundleServiceGoldenTest extends TestCase {
 			}
 		);
 		$writer->method('mergedPdf')->willReturnCallback(
-			function (object $usedMerger, Folder $target, string $name, array $decisions, string $who) use ($merger, $folder): array {
-				$this->calls[] = ['pdf', $usedMerger === $merger, $target === $folder, $name, self::idsOf($decisions), $who];
+			function (object $usedMerger, Folder $target, array $decisions, array $export) use ($merger, $folder): array {
+				$this->calls[] = ['pdf', $usedMerger === $merger, $target === $folder, $export['name'], self::idsOf($decisions), $export['uid']];
 				return ['status' => 'queued'];
 			}
 		);

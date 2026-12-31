@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/tasks.md#task-3-manifest-fragment--indexdetail-pages--menu-for-both-registers
  */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -98,7 +99,7 @@ describe('commitments pages', () => {
 })
 
 /**
- * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-007-dashboard-kpi-for-overdue-open-commitments
+ * @spec openspec/specs/toezeggingen-register/spec.md#requirement-req-007-dashboard-kpi-for-overdue-open-commitments
  */
 describe('commitments over deadline tile', () => {
 	const lens = indexPage.config.quickFilters.find(

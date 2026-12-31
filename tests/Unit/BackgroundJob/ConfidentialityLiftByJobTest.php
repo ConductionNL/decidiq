@@ -27,15 +27,15 @@ use DateTimeImmutable;
 use OCA\Decidiq\BackgroundJob\ConfidentialityLiftByJob;
 use OCA\Decidiq\BackgroundJob\ConfidentialityLiftBySweep;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The job around a stand-in sweep.
- *
- * @covers \OCA\Decidiq\BackgroundJob\ConfidentialityLiftByJob
  */
+#[CoversClass(\OCA\Decidiq\BackgroundJob\ConfidentialityLiftByJob::class)]
 class ConfidentialityLiftByJobTest extends TestCase {
 	/**
 	 * The job sweeps for the clock's day and logs what it placed.

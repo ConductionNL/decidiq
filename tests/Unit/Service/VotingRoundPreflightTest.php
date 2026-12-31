@@ -137,4 +137,72 @@ class VotingRoundPreflightTest extends TestCase {
 		$this->preflight->assertMethodAllowed(governanceBodyId: 'body-1', votingMethod: 'for-against-abstain');
 
 	}//end testABodyThatCannotBeReadRefuses()
+
+	/**
+	 * Answer the revote lookup with this round, and the revotes already pointing at it with these rows.
+	 *
+	 * @param array<string, mixed>|null      $round   The tied round, or null for none.
+	 * @param list<array<string, mixed>>     $revotes The rounds that already reference it.
+	 *
+	 * @return void
+	 */
+	private function revoteOf(?array $round, array $revotes=[]): void {
+		$entity = null;
+		if ($round !== null) {
+			$entity = $this->createMock(ObjectEntity::class);
+			$entity->method('jsonSerialize')->willReturn($round);
+		}
+
+		$rows = [];
+		foreach ($revotes as $revote) {
+			$row = $this->createMock(ObjectEntity::class);
+			$row->method('jsonSerialize')->willReturn($revote);
+			$rows[] = $row;
+		}
+
+		$this->objects->method('find')->willReturn($entity);
+		$this->objects->method('findAll')->willReturn($rows);
+
+	}//end revoteOf()
+
+	/**
+	 * A revote is refused for each reason with its own message.
+	 *
+	 * @return void
+	 */
+	public function testARevoteIsRefusedForEveryReason(): void {
+		$cases = [
+			'not found'     => [null, [], 'not found'],
+			'not tied'      => [['result' => 'passed'], [], 'is not tied'],
+			'default rule'  => [['result' => 'tied'], [], "tie-break rule is not 'revote'"],
+			'other rule'    => [['result' => 'tied', 'tieBreakRule' => 'chair'], [], "tie-break rule is not 'revote'"],
+			'already done'  => [['result' => 'tied', 'tieBreakRule' => 'revote'], [['revoteOfRound' => 'r-1']], 'already been revoted once'],
+		];
+
+		foreach ($cases as $name => [$round, $revotes, $message]) {
+			$this->setUp();
+			$this->revoteOf(round: $round, revotes: $revotes);
+			try {
+				$this->preflight->assertRevoteAllowed(revoteOfRoundId: 'r-1');
+				self::fail(message: 'Expected a refusal for: ' . $name);
+			} catch (RuntimeException $e) {
+				self::assertStringContainsString(needle: $message, haystack: $e->getMessage());
+			}
+		}
+
+	}//end testARevoteIsRefusedForEveryReason()
+
+	/**
+	 * A tied round with the revote rule and no revote yet may be revoted; a revote of another round does not count.
+	 *
+	 * @return void
+	 */
+	public function testATiedRoundMayBeRevotedOnce(): void {
+		$this->revoteOf(round: ['result' => 'tied', 'tieBreakRule' => 'revote'], revotes: [['revoteOfRound' => 'r-2']]);
+
+		$this->preflight->assertRevoteAllowed(revoteOfRoundId: 'r-1');
+
+		$this->addToAssertionCount(count: 1);
+
+	}//end testATiedRoundMayBeRevotedOnce()
 }//end class
