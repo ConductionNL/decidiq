@@ -178,7 +178,11 @@ final class OwnAddressPath {
 		}
 
 		$rest = substr($path, strlen($webRoot));
-		return ($rest === '') ? '/' : $rest;
+		if ($rest === '') {
+			return '/';
+		}
+
+		return $rest;
 	}//end afterWebRoot()
 
 	/**

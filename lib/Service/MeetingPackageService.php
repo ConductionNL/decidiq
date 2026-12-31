@@ -404,7 +404,11 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	private function linkLine(array $link, string $base): string {
 		$address = $base.$link['path'];
 		$label   = trim((string)($link['label'] ?? ''));
-		return '    - Link: '.(($label === '') ? $address : $label).' <'.$address.'>';
+		if ($label === '') {
+			$label = $address;
+		}
+
+		return '    - Link: '.$label.' <'.$address.'>';
 	}//end linkLine()
 
 	/**

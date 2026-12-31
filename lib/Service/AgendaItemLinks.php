@@ -136,7 +136,15 @@ final class AgendaItemLinks {
 	 * @return string
 	 */
 	private function labelOf(array $link, string $path): string {
-		$label = (is_string($link['label'] ?? null) === true) ? trim($link['label']) : '';
-		return ($label === '') ? $path : $label;
+		$label = '';
+		if (is_string($link['label'] ?? null) === true) {
+			$label = trim($link['label']);
+		}
+
+		if ($label === '') {
+			return $path;
+		}
+
+		return $label;
 	}//end labelOf()
 }//end class
