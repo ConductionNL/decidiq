@@ -67,6 +67,17 @@ class GoverningDocumentCurrentDateListenerTest extends TestCase {
 			->handle(new ObjectUpdatedEvent($this->entity($version), $this->entity(['status' => 'adopted'] + $version)));
 	}//end testAnUpdatedVersionIsHandedOnWithItsNewState()
 
+	public function testAnUpdatedDateIsLogged(): void {
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
+		$consolidation->method('recordCurrentEffectiveDate')->willReturn(true);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('debug')
+			->with(self::stringContains('was updated'), ['document' => 'doc']);
+
+		(new GoverningDocumentCurrentDateListener($consolidation, $logger))
+			->handle(new ObjectCreatedEvent($this->entity(['document' => 'doc', 'status' => 'in-effect'])));
+	}//end testAnUpdatedDateIsLogged()
+
 	public function testACreatedVersionIsHandedOn(): void {
 		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::once())->method('recordCurrentEffectiveDate')->willReturn(false);
