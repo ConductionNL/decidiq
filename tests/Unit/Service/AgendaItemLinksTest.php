@@ -26,15 +26,18 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Exception\AgendaItemLinksRefusedException;
 use OCA\Decidiq\Service\AgendaItemLinks;
+use OCA\Decidiq\Service\OwnAddressPath;
 use OCP\IConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-002-only-places-in-this-nextcloud-are-accepted
  */
+#[UsesClass(OwnAddressPath::class)]
 #[CoversClass(AgendaItemLinks::class)]
 #[CoversClass(AgendaItemLinksRefusedException::class)]
 final class AgendaItemLinksTest extends TestCase {

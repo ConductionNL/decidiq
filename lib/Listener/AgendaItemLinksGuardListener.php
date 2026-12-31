@@ -77,7 +77,7 @@ final class AgendaItemLinksGuardListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		$row = $this->rowOf(event: $event);
-		if ($row === null) {
+		if ($row === null || ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false)) {
 			return;
 		}
 

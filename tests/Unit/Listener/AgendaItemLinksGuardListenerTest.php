@@ -29,6 +29,7 @@ use OCA\Decidiq\Listener\AgendaItemLinksGuardListener;
 use OCA\Decidiq\Listener\EntityPayloadReader;
 use OCA\Decidiq\Listener\SaveGuardEvent;
 use OCA\Decidiq\Service\AgendaItemLinks;
+use OCA\Decidiq\Service\OwnAddressPath;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(AgendaItemLinksGuardListener::class)]
 #[UsesClass(AgendaItemLinks::class)]
+#[UsesClass(OwnAddressPath::class)]
 #[UsesClass(AgendaItemLinksRefusedException::class)]
 #[UsesClass(EntityPayloadReader::class)]
 #[UsesClass(SaveGuardEvent::class)]
