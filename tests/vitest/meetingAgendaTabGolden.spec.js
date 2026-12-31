@@ -116,6 +116,7 @@ function tab(answers) {
 		'../../store/annotation.js': {
 			useAnnotationStore: () => ({ loadCounts: async () => ({}) }),
 		},
+		'../../utils/requestHeaders.js': { readRequestHeaders: () => ({}) },
 		'../../utils/saveOrThrow.js': saveOrThrowModule,
 		'./jsonRequests.js': jsonRequests,
 		'./useRelationStore.js': { ensureRelationType: store },
