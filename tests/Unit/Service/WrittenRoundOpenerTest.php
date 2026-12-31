@@ -26,13 +26,16 @@ use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Service\GovernanceScopeGuard;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use OCA\Decidiq\Service\ParticipantResolver;
+use OCA\Decidiq\Service\VoterTokenSecret;
 use OCA\Decidiq\Service\VotingOpenedNotifier;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
+use OCA\Decidiq\Service\WrittenRoundAnswerLinks;
 use OCA\Decidiq\Service\WrittenRoundOpener;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -48,6 +51,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
 #[UsesClass(\OCA\Decidiq\Service\GovernanceScopeGuard::class)]
 #[UsesClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundAnswerLinks::class)]
 class WrittenRoundOpenerTest extends TestCase {
 
 	/**
@@ -89,9 +93,11 @@ class WrittenRoundOpenerTest extends TestCase {
 	/**
 	 * The opener, with `jan` the only signatory of the board, at 9 March 2026 09:00 UTC.
 	 *
+	 * @param WrittenRoundAnswerLinks|null $answerLinks The answer-link service, or null for none.
+	 *
 	 * @return WrittenRoundOpener
 	 */
-	private function opener(): WrittenRoundOpener {
+	private function opener(?WrittenRoundAnswerLinks $answerLinks=null): WrittenRoundOpener {
 		$objects = $this->world->objectService();
 		$groups  = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
@@ -127,6 +133,7 @@ class WrittenRoundOpenerTest extends TestCase {
 			scopes: new GovernanceScopeGuard(groupManager: $groups, logger: new NullLogger(), objectService: $objects),
 			time: $time,
 			notifier: new VotingOpenedNotifier(container: $container, logger: new NullLogger(), participantResolver: $this->createMock(ParticipantResolver::class)),
+			answerLinks: $answerLinks,
 		);
 	}//end opener()
 
@@ -170,6 +177,31 @@ class WrittenRoundOpenerTest extends TestCase {
 			$this->notified
 		);
 	}//end testTheSecretaryOpensAWrittenRound()
+
+	/**
+	 * Each member's answer-link hash is stored on the round once it has its id (REQ-WRS-008-S1).
+	 *
+	 * @return void
+	 */
+	public function testTheRoundKeepsAnAnswerLinkHashPerMember(): void {
+		$secret = $this->createMock(VoterTokenSecret::class);
+		$secret->method('value')->willReturn('s3cret');
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnArgument(0);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn((new DateTimeImmutable('2026-03-09T09:00:00Z'))->getTimestamp());
+		$links = new WrittenRoundAnswerLinks(secret: $secret, urls: $urls, time: $time);
+
+		$round = $this->opener(answerLinks: $links)->open(params: self::request(), userId: 'jan');
+
+		$this->assertCount(2, $this->world->savesOf('voting-round'));
+		$this->assertSame(['m-janneke', 'm-jan', 'm-mark'], array_column($round['answerLinks'], 'membership'));
+		$this->assertSame(['janneke', 'jan', 'mark'], array_column($round['answerLinks'], 'userId'));
+		$token = $links->token(roundId: (string)$round['id'], membership: 'm-mark', deadline: '2026-03-13T17:00:00+01:00');
+		$this->assertSame(hash('sha256', $token), $round['answerLinks'][2]['tokenHash']);
+		$this->assertStringNotContainsString($token, json_encode($round));
+		$this->assertSame('m-mark', $links->memberForToken(round: $round, token: $token)['membership']);
+	}//end testTheRoundKeepsAnAnswerLinkHashPerMember()
 
 	/**
 	 * An ordinary member is refused and nothing is stored (second scenario).
