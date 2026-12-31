@@ -34,7 +34,6 @@ use Generator;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MeetingSeriesServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCP\IConfig;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -424,7 +423,9 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 			$run['template']['standingAgenda'] = $standing;
 		}
 
-		return $this->planSeries(run: $this->withTimezone(run: $run, actor: $actor), pattern: $pattern);
+		$run = (new SeriesTimezoneSettler($this->container, $this->logger))->settle(run: $run, actor: $actor);
+
+		return $this->planSeries(run: $run, pattern: $pattern);
 
 	}//end startRun()
 
@@ -453,92 +454,6 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		return ['meetingId' => $meetingId, 'objectService' => $objectService, 'template' => $this->templatePayload(entity: $entity)];
 
 	}//end loadTemplate()
-
-	/**
-	 * Settle the series timezone on the template: its own, else its body's, else the creator's.
-	 *
-	 * The writer stamps the template and copies `timezone` onto every instance,
-	 * so the maintenance top-up later generates in the same zone.
-	 *
-	 * @param array<string, mixed> $run   The run so far (objectService, template)
-	 * @param string               $actor Acting user UID
-	 *
-	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
-	 *
-	 * @return array<string, mixed> The run with `template.timezone` set when one is usable
-	 */
-	private function withTimezone(array $run, string $actor): array {
-		$template = $run['template'];
-		if (is_string($template['timezone'] ?? null) === true && $template['timezone'] !== '') {
-			return $run;
-		}
-
-		$timezone = (new SeriesTimezoneResolver())->resolve(
-			template: $template,
-			body: $this->bodyOf(run: $run),
-			userTimezone: $this->userTimezone(actor: $actor)
-		);
-		if ($timezone !== '') {
-			$run['template']['timezone'] = $timezone;
-		}
-
-		return $run;
-
-	}//end withTimezone()
-
-	/**
-	 * The template's governance body payload, or [] when it has none or it cannot be read.
-	 *
-	 * @param array<string, mixed> $run The run so far (objectService, template)
-	 *
-	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
-	 *
-	 * @return array<string, mixed> The body payload
-	 */
-	private function bodyOf(array $run): array {
-		$bodyId = (string)($run['template']['governanceBody'] ?? '');
-		if ($bodyId === '') {
-			return [];
-		}
-
-		try {
-			$entity = $run['objectService']->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
-		} catch (Throwable $e) {
-			$this->logger->warning('Decidiq: series timezone could not read the body', ['bodyId' => $bodyId, 'exception' => $e->getMessage()]);
-			return [];
-		}
-
-		if (is_object($entity) === false) {
-			return [];
-		}
-
-		return $this->templatePayload(entity: $entity);
-
-	}//end bodyOf()
-
-	/**
-	 * The acting user's Nextcloud timezone, or '' when unset or unreadable.
-	 *
-	 * @param string $actor Acting user UID
-	 *
-	 * @spec openspec/specs/meeting-series/spec.md#scenario-the-timezone-comes-from-the-body-then-from-the-creator
-	 *
-	 * @return string The timezone name
-	 */
-	private function userTimezone(string $actor): string {
-		try {
-			$config = $this->container->get(IConfig::class);
-		} catch (Throwable $e) {
-			return '';
-		}
-
-		if (($config instanceof IConfig) === false) {
-			return '';
-		}
-
-		return (string)$config->getUserValue($actor, 'core', 'timezone', '');
-
-	}//end userTimezone()
 
 	/**
 	 * The template meeting's payload.
