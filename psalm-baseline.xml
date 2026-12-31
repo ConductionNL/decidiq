@@ -44,9 +44,4 @@
       <code><![CDATA[bool]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
-    <UnusedProperty>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
 </files>
