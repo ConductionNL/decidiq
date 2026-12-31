@@ -92,7 +92,8 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * than rolled over. Capped at MAX_INSTANCES with a logged warning.
 	 *
 	 * @param string $startDate Template start datetime (ISO-8601)
-	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions, and the optional IANA `timezone` the series keeps its local start time in)
+	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions) and
+	 *   the optional IANA `timezone` the series keeps its local start time in
 	 *
 	 * @throws InvalidArgumentException When the pattern, start date or timezone is invalid
 	 *
