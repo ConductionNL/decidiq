@@ -96,7 +96,7 @@
 				@click="save">
 				{{ t('decidiq', 'Create meeting') }}
 			</NcButton>
-			<NcButton @click="$emit('close')">
+			<NcButton data-testid="meeting-create-cancel" @click="$emit('close')">
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
@@ -104,8 +104,8 @@
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import {
@@ -116,6 +116,32 @@ import {
 	MEETING_MODES,
 	MEETING_TYPES,
 } from './meetingCreate.js'
+
+/**
+ * The form values of a new meeting.
+ *
+ * @return {object} Empty form values, in-person, regular type.
+ */
+function emptyForm() {
+	return {
+		title: '',
+		meetingType: 'regular',
+		governanceBody: null,
+		scheduledDate: '',
+		endDate: '',
+		meetingMode: 'in-person',
+		location: '',
+	}
+}
+
+/**
+ * The values of the Recurrence panel of a new meeting.
+ *
+ * @return {object} A meeting that does not repeat.
+ */
+function emptyRecurrence() {
+	return { frequency: null, interval: '1', until: '', standingAgenda: null }
+}
 
 export default {
 	name: 'MeetingCreateDialog',
@@ -128,17 +154,8 @@ export default {
 			error: '',
 			bodies: [],
 			agendaTemplates: [],
-			form: {
-				title: '',
-				meetingType: 'regular',
-				governanceBody: null,
-				scheduledDate: '',
-				endDate: '',
-				meetingMode: 'in-person',
-				location: '',
-			},
-
-			recurrence: { frequency: null, interval: '1', until: '', standingAgenda: null },
+			form: emptyForm(),
+			recurrence: emptyRecurrence(),
 		}
 	},
 
@@ -192,6 +209,7 @@ export default {
 		},
 	},
 
+	/** @spec openspec/specs/digital-meetings-and-recurrence/spec.md#req-rms-001 */
 	async mounted() {
 		try {
 			const bodies = await ensureRelationType('governance-body').fetchCollection('governance-body', { _limit: 100 })
@@ -210,26 +228,31 @@ export default {
 			this.working = true
 			this.error = ''
 			try {
-				const saved = await ensureRelationType('meeting').saveObject('meeting', buildMeetingPayload(this.form))
-				const id = saved?.id || saved?.['@self']?.id
-				if (!id) {
-					this.error = this.t('decidiq', 'The meeting could not be saved.')
-					return
-				}
-				const request = buildSeriesRequest({
-					...this.recurrence,
-					standingAgenda: this.recurrence.standingAgenda,
-				})
-				if (request && !(await this.makeSeries(id, request))) {
-					return
-				}
-				this.$emit('close')
-				this.$router.push({ name: 'MeetingDetail', params: { id } })
+				await this.saveAndOpen()
 			} catch (e) {
 				this.error = e?.message || this.t('decidiq', 'The meeting could not be saved.')
 			} finally {
 				this.working = false
 			}
+		},
+
+		/**
+		 * Save the meeting and its series, then open the meeting page.
+		 *
+		 * @return {Promise<void>} Resolves once the page is open, or when an error is shown.
+		 * @spec openspec/specs/digital-meetings-and-recurrence/spec.md#req-rms-001
+		 */
+		async saveAndOpen() {
+			const saved = await ensureRelationType('meeting').saveObject('meeting', buildMeetingPayload(this.form))
+			const id = saved?.id || saved?.['@self']?.id
+			if (!id) {
+				this.error = this.t('decidiq', 'The meeting could not be saved.')
+				return
+			}
+			const request = buildSeriesRequest(this.recurrence)
+			if (request && !(await this.makeSeries(id, request))) return
+			this.$emit('close')
+			this.$router.push({ name: 'MeetingDetail', params: { id } })
 		},
 
 		/**

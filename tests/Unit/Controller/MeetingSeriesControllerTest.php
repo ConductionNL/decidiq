@@ -141,7 +141,7 @@ final class MeetingSeriesControllerTest extends TestCase {
 	public function testAStandingAgendaWithoutAPatternChangesTheStandingAgenda(): void {
 		$this->maintenance->expects($this->never())->method('changePattern');
 		$this->maintenance->expects($this->once())->method('changeStandingAgenda')
-			->with('m1', 'tpl-weekly', 'secretary')
+			->with($this->callback(static fn (MeetingSeriesChange $c): bool => $c->meetingId === 'm1' && $c->standingAgenda === 'tpl-weekly' && $c->actor === 'secretary'))
 			->willReturn(['success' => true, 'series' => 's', 'updated' => 3, 'added' => 5, 'message' => 'ok']);
 
 		$response = $this->controller(uid: 'secretary', params: ['standingAgenda' => 'tpl-weekly'])->update(id: 'm1');
@@ -161,7 +161,7 @@ final class MeetingSeriesControllerTest extends TestCase {
 		$pattern = ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-12-31'];
 		$order = [];
 		$this->maintenance->expects($this->once())->method('changeStandingAgenda')
-			->with('m1', 'tpl-weekly', 'secretary')
+			->with($this->callback(static fn (MeetingSeriesChange $c): bool => $c->meetingId === 'm1' && $c->standingAgenda === 'tpl-weekly' && $c->actor === 'secretary'))
 			->willReturnCallback(static function () use (&$order): array {
 				$order[] = 'standing';
 				return ['success' => true, 'series' => 's', 'updated' => 1, 'added' => 4, 'message' => 'ok'];

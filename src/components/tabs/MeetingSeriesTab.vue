@@ -149,6 +149,26 @@ import { expandRecurrence } from '../../services/agendaRules.js'
 import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
+/**
+ * The id of a related object, whether the field holds the id or the object.
+ *
+ * @param {string|object|null|undefined} ref The field's value.
+ * @return {string} The id, or '' when the field is empty.
+ */
+function idOf(ref) {
+	if (!ref) return ''
+	return typeof ref === 'object' ? ref.id || ref['@self']?.id || '' : ref
+}
+
+/**
+ * The standing-agenda part of the tab's state.
+ *
+ * @return {object} The agenda templates, the chosen one and the saving flag.
+ */
+function standingAgendaState() {
+	return { agendaTemplates: [], standingAgenda: null, savingStandingAgenda: false }
+}
+
 export default {
 	name: 'MeetingSeriesTab',
 	components: { CnDataTable, CnNoteCard, NcButton, NcSelect, NcTextField },
@@ -166,9 +186,7 @@ export default {
 			interval: '1',
 			until: '',
 			exceptions: '',
-			agendaTemplates: [],
-			standingAgenda: null,
-			savingStandingAgenda: false,
+			...standingAgendaState(),
 		}
 	},
 
@@ -232,8 +250,7 @@ export default {
 				await this.loadAgendaTemplates()
 				await this.loadInstances()
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'Failed to load the meeting.')
+				this.error = e?.message || this.t('decidiq', 'Failed to load the meeting.')
 			} finally {
 				this.loading = false
 			}
@@ -246,12 +263,10 @@ export default {
 		 * @spec openspec/specs/meeting-series/spec.md
 		 */
 		async typeDefaultTemplate() {
-			const ref = this.meeting?.type
-			const typeId = ref && typeof ref === 'object' ? ref.id || ref['@self']?.id : ref
+			const typeId = idOf(this.meeting?.type)
 			if (!typeId) return ''
 			const type = await ensureRelationType('meeting-type').fetchObject('meeting-type', typeId)
-			const template = type?.defaultAgendaTemplate
-			return (template && typeof template === 'object' ? template.id : template) || ''
+			return idOf(type?.defaultAgendaTemplate)
 		},
 
 		/** @spec openspec/specs/meeting-series/spec.md */
@@ -264,40 +279,35 @@ export default {
 				this.agendaTemplateOptions.find((tpl) => tpl.id === named) || null
 		},
 
+		/**
+		 * Send a request to the meeting's series route.
+		 *
+		 * @param {string} method The HTTP method.
+		 * @param {object} body The JSON body.
+		 * @return {Promise<object>} The answer's payload.
+		 * @throws {Error} When the route refuses the request; its message is the route's, or empty.
+		 * @spec openspec/specs/meeting-series/spec.md
+		 */
+		async sendSeries(method, body) {
+			const url = generateUrl(`/apps/decidiq/api/meetings/${this.objectId}/series`)
+			const headers = { 'Content-Type': 'application/json', Accept: 'application/json', requesttoken: OC.requestToken }
+			const response = await fetch(url, { method, headers, body: JSON.stringify(body) })
+			const payload = await response.json()
+			if (!response.ok || payload?.success === false) throw new Error(payload?.message || '')
+			return payload
+		},
+
 		/** @spec openspec/specs/meeting-series/spec.md */
 		async saveStandingAgenda() {
+			const failure = this.t('decidiq', 'The standing agenda was not saved.')
 			this.savingStandingAgenda = true
 			this.error = ''
 			this.successMessage = ''
 			try {
-				const response = await fetch(
-					generateUrl(
-						`/apps/decidiq/api/meetings/${this.objectId}/series`,
-					),
-					{
-						method: 'PUT',
-						headers: {
-							'Content-Type': 'application/json',
-							Accept: 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({
-							standingAgenda: this.standingAgenda.id,
-						}),
-					},
-				)
-				const payload = await response.json()
-				if (!response.ok || payload?.success === false) {
-					this.error =
-						payload?.message
-						|| this.t('decidiq', 'The standing agenda was not saved.')
-					return
-				}
+				const payload = await this.sendSeries('PUT', { standingAgenda: this.standingAgenda.id })
 				this.successMessage = payload.message
 			} catch (e) {
-				this.error =
-					e?.message
-					|| this.t('decidiq', 'The standing agenda was not saved.')
+				this.error = e?.message || failure
 			} finally {
 				this.savingStandingAgenda = false
 			}
@@ -325,39 +335,16 @@ export default {
 
 		/** @spec openspec/specs/meeting-management/spec.md */
 		async generate() {
+			const failure = this.t('decidiq', 'Series generation failed.')
 			this.generating = true
 			this.error = ''
 			this.successMessage = ''
 			try {
-				const response = await fetch(
-					generateUrl(
-						`/apps/decidiq/api/meetings/${this.objectId}/series`,
-					),
-					{
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-							Accept: 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({
-							pattern: this.pattern,
-							standingAgenda: this.standingAgenda?.id || '',
-						}),
-					},
-				)
-				const payload = await response.json()
-				if (!response.ok || payload?.success === false) {
-					this.error =
-						payload?.message
-						|| this.t('decidiq', 'Series generation failed.')
-					return
-				}
-				this.successMessage = payload.message
+				const body = { pattern: this.pattern, standingAgenda: this.standingAgenda?.id || '' }
+				this.successMessage = (await this.sendSeries('POST', body)).message
 				await this.refresh()
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'Series generation failed.')
+				this.error = e?.message || failure
 			} finally {
 				this.generating = false
 			}

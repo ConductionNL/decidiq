@@ -48,11 +48,10 @@ interface MeetingSeriesServiceInterface {
 	 * @param string $meetingId UUID of the template meeting
 	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions)
 	 * @param string $actor Acting user UID (for the audit log)
-	 * @param string $standingAgenda Agenda template every meeting of the series starts with ('' for none)
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md
 	 *
 	 * @return array{success: bool, series: string|null, instances: array<int, array<string, mixed>>, truncated: bool, message: string}
 	 */
-	public function generateSeries(string $meetingId, array $pattern, string $actor, string $standingAgenda=''): array;
+	public function generateSeries(string $meetingId, array $pattern, string $actor): array;
 }//end interface

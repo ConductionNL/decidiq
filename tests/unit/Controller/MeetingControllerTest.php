@@ -454,7 +454,7 @@ class MeetingControllerTest extends TestCase {
 
 		$this->seriesService->expects($this->once())
 			->method('generateSeries')
-			->with(meetingId: $uuid, pattern: $pattern, actor: 'testuser', standingAgenda: '')
+			->with(meetingId: $uuid, pattern: $pattern + ['standingAgenda' => ''], actor: 'testuser')
 			->willReturn([
 				'success' => true,
 				'series' => 'board-meeting-2026',
@@ -535,7 +535,7 @@ class MeetingControllerTest extends TestCase {
 
 		$this->seriesService->expects($this->once())
 			->method('generateSeries')
-			->with(meetingId: 'some-uuid', pattern: $pattern, actor: 'testuser', standingAgenda: 'tpl-weekly')
+			->with(meetingId: 'some-uuid', pattern: $pattern + ['standingAgenda' => 'tpl-weekly'], actor: 'testuser')
 			->willReturn(['success' => true, 'series' => 's', 'instances' => [], 'truncated' => false, 'message' => 'ok']);
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $this->controller->createSeries(id: 'some-uuid')->getStatus());

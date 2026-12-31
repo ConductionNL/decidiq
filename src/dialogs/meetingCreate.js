@@ -52,24 +52,50 @@ export function canCreateMeeting(form) {
 }
 
 /**
+ * The optional meeting fields the form filled in.
+ *
+ * @param {object} form The dialog's form values.
+ * @return {object} End date, governance body and location, each only when set.
+ */
+function optionalMeetingFields(form) {
+	const optional = {
+		endDate: toIsoDateTime(form.endDate),
+		governanceBody: form.governanceBody,
+		location: String(form.location || '').trim(),
+	}
+	return Object.fromEntries(Object.entries(optional).filter(([, value]) => Boolean(value)))
+}
+
+/**
  * The meeting object to save.
  *
  * @param {object} form The dialog's form values.
  * @return {object} The meeting, in draft.
  */
 export function buildMeetingPayload(form) {
-	const meeting = {
+	return {
 		title: String(form.title).trim(),
 		meetingType: form.meetingType,
 		meetingMode: form.meetingMode || 'in-person',
 		scheduledDate: toIsoDateTime(form.scheduledDate),
 		lifecycle: 'draft',
+		...optionalMeetingFields(form),
 	}
-	const end = toIsoDateTime(form.endDate)
-	if (end) meeting.endDate = end
-	if (form.governanceBody) meeting.governanceBody = form.governanceBody
-	if (String(form.location || '').trim()) meeting.location = String(form.location).trim()
-	return meeting
+}
+
+/**
+ * The recurrence pattern of a series request.
+ *
+ * @param {object} recurrence The Recurrence panel values.
+ * @return {object} Frequency, interval, until and no exceptions.
+ */
+function seriesPattern(recurrence) {
+	return {
+		frequency: recurrence.frequency,
+		interval: Math.max(1, Number(recurrence.interval) || 1),
+		until: recurrence.until || '',
+		exceptions: [],
+	}
 }
 
 /**
@@ -80,13 +106,5 @@ export function buildMeetingPayload(form) {
  */
 export function buildSeriesRequest(recurrence) {
 	if (!recurrence || !FREQUENCIES.includes(recurrence.frequency)) return null
-	return {
-		pattern: {
-			frequency: recurrence.frequency,
-			interval: Math.max(1, Number(recurrence.interval) || 1),
-			until: recurrence.until || '',
-			exceptions: [],
-		},
-		standingAgenda: recurrence.standingAgenda || '',
-	}
+	return { pattern: seriesPattern(recurrence), standingAgenda: recurrence.standingAgenda || '' }
 }

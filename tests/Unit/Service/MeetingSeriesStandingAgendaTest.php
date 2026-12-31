@@ -110,9 +110,8 @@ class MeetingSeriesStandingAgendaTest extends TestCase {
 
 		$result = (new MeetingSeriesService($container, new NullLogger(), $this->createMock(AuditLogService::class)))->generateSeries(
 			'm-01',
-			['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-10-19'],
-			'griffier',
-			($standing ?? '')
+			['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-10-19', 'standingAgenda' => ($standing ?? '')],
+			'griffier'
 		);
 		$this->assertTrue($result['success']);
 

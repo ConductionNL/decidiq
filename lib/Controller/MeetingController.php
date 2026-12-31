@@ -286,21 +286,14 @@ class MeetingController extends Controller {
 
 		$pattern = $this->request->getParam('pattern', null);
 		if (is_array($pattern) === false || count($pattern) === 0) {
-			return new JSONResponse(
-				['message' => "Missing required parameter 'pattern'."],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return new JSONResponse(['message' => "Missing required parameter 'pattern'."], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		// Per-object guard (OWASP A01 / ADR-005): MeetingSeriesServiceInterface loads the
 		// template via ObjectService::find() — OpenRegister RBAC returns null for
 		// callers without read access, which surfaces as a 422 "Meeting not found".
-		$result = $this->meetingSeriesService->generateSeries(
-			meetingId: $id,
-			pattern: $pattern,
-			actor: $user->getUID(),
-			standingAgenda: trim((string)$this->request->getParam('standingAgenda', ''))
-		);
+		$pattern['standingAgenda'] = trim((string)$this->request->getParam('standingAgenda', ''));
+		$result = $this->meetingSeriesService->generateSeries(meetingId: $id, pattern: $pattern, actor: $user->getUID());
 
 		if ($result['success'] === false) {
 			return $this->refused(result: $result);

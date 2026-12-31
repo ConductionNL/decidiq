@@ -378,22 +378,14 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 * @param string $meetingId UUID of the template meeting
 	 * @param array<string, mixed> $pattern Recurrence pattern (frequency, interval, until, exceptions)
 	 * @param string $actor Acting user UID (for the audit log)
-	 * @param string $standingAgenda Agenda template every meeting of the series starts with ('' for none)
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md
 	 *
 	 * @return array{success: bool, series: string|null, instances: array<int, array<string, mixed>>, truncated: bool, message: string}
 	 */
 	#[Override]
-	public function generateSeries(string $meetingId, array $pattern, string $actor, string $standingAgenda=''): array {
-		$run = $this->loadTemplate(meetingId: $meetingId);
-		if (isset($run['failure']) === false && $standingAgenda !== '') {
-			$run['template']['standingAgenda'] = $standingAgenda;
-		}
-
-		if (isset($run['failure']) === false) {
-			$run = $this->planSeries(run: $run, pattern: $pattern);
-		}
+	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
+		$run = $this->startRun(meetingId: $meetingId, pattern: $pattern);
 
 		if (isset($run['failure']) === true) {
 			return $run['failure'];
@@ -408,6 +400,31 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 		return $this->success(run: $run, instances: $instances);
 
 	}//end generateSeries()
+
+	/**
+	 * Load the template, name the standing agenda the pattern carries and plan the series.
+	 *
+	 * @param string               $meetingId UUID of the template meeting
+	 * @param array<string, mixed> $pattern   Recurrence pattern; `standingAgenda` names the agenda template every meeting starts with
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 *
+	 * @return array<string, mixed> The planned run, or a run carrying `failure`
+	 */
+	private function startRun(string $meetingId, array $pattern): array {
+		$run = $this->loadTemplate(meetingId: $meetingId);
+		if (isset($run['failure']) === true) {
+			return $run;
+		}
+
+		$standing = trim((string)($pattern['standingAgenda'] ?? ''));
+		if ($standing !== '') {
+			$run['template']['standingAgenda'] = $standing;
+		}
+
+		return $this->planSeries(run: $run, pattern: $pattern);
+
+	}//end startRun()
 
 	/**
 	 * Load the template meeting through ObjectService.

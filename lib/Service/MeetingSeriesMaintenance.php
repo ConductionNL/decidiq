@@ -110,29 +110,20 @@ class MeetingSeriesMaintenance {
 	 * Name the series' standing agenda: it is saved on the template, and every
 	 * meeting that has not started gets the items it lacks, once.
 	 *
-	 * @param string $meetingId      The template meeting.
-	 * @param string $standingAgenda The agenda template to use.
-	 * @param string $actor          The user making the change.
+	 * @param MeetingSeriesChange $change The template meeting, the agenda template to use (`standingAgenda`) and the actor.
 	 *
 	 * @return array{success: bool, series: string|null, updated: int, added: int, message: string}
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md
 	 */
-	public function changeStandingAgenda(string $meetingId, string $standingAgenda, string $actor): array {
-		$series = $this->templateSeriesOf(meetingId: $meetingId);
+	public function changeStandingAgenda(MeetingSeriesChange $change): array {
+		$series = $this->templateSeriesOf(meetingId: $change->meetingId);
 		if ($series['failure'] !== null) {
 			return ['success' => false, 'series' => null, 'updated' => 0, 'added' => 0, 'message' => $series['failure']];
 		}
 
-		$template = array_merge($series['template'], ['standingAgenda' => $standingAgenda]);
-		$run = ['meetingId' => $meetingId, 'objectService' => $this->objectService, 'template' => $template, 'series' => $series['name']];
-		$this->objectService->saveObject(
-			object: $template,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'), uuid: $meetingId)
-		);
-		$open = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '')['open'];
-		$counts = ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
-		$this->audit(what: ['series-standing-agenda-changed', $actor, $meetingId, $series['name']], counts: $counts);
+		$counts = $this->saveStandingAgenda(series: $series, change: $change);
+		$this->audit(what: ['series-standing-agenda-changed', $change->actor, $change->meetingId, $series['name']], counts: $counts);
 
 		return $counts + [
 			'success' => true,
@@ -140,6 +131,27 @@ class MeetingSeriesMaintenance {
 			'message' => sprintf('Added %d item(s) to %d meeting(s) that had not started.', $counts['added'], $counts['updated']),
 		];
 	}//end changeStandingAgenda()
+
+	/**
+	 * Save the standing agenda on the template and complete the meetings that have not started.
+	 *
+	 * @param array<string, mixed> $series The template series (template, name)
+	 * @param MeetingSeriesChange  $change The change naming the standing agenda
+	 *
+	 * @return array{updated: int, added: int}
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	private function saveStandingAgenda(array $series, MeetingSeriesChange $change): array {
+		$template = array_merge($series['template'], ['standingAgenda' => $change->standingAgenda]);
+		$target = new ObjectFindTarget(register: 'decidiq', schema: 'meeting');
+		$this->objectService->saveObject(object: $template, options: new ObjectSaveOptions(target: $target, uuid: $change->meetingId));
+		$open = $this->split(instances: $this->instancesOf(series: $series['name']), templateId: '')['open'];
+		$run = ['meetingId' => $change->meetingId, 'objectService' => $this->objectService, 'template' => $template, 'series' => $series['name']];
+
+		return ['updated' => count($open), 'added' => (new MeetingSeriesWriter())->completeStandingAgenda(run: $run, instances: $open)];
+
+	}//end saveStandingAgenda()
 
 	/**
 	 * Cancel a whole series: every instance that has not started, the template

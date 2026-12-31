@@ -24,6 +24,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Kernel\Contracts\MeetingServiceInterface;
 use OCA\Decidiq\Service\AuditLogService;
+use OCA\Decidiq\Service\MeetingSeriesChange;
 use OCA\Decidiq\Service\MeetingSeriesMaintenance;
 use OCA\Decidiq\Service\MeetingSeriesService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -175,7 +176,7 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChangedStandingAgendaReachesOnlyMeetingsThatHaveNotStarted(): void {
-		$result = $this->maintenance()->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
+		$result = $this->maintenance()->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
 
 		$this->assertTrue($result['success']);
 		$this->assertSame(3, $result['updated']);
@@ -197,8 +198,8 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 	 */
 	public function testSavingTheSameStandingAgendaTwiceAddsNothingTwice(): void {
 		$maintenance = $this->maintenance();
-		$maintenance->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
-		$again = $maintenance->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
+		$maintenance->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
+		$again = $maintenance->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
 
 		$this->assertSame(0, $again['added']);
 		$this->assertSame(['Opening', 'HR update'], $this->titles(meetingId: 'm-3'));
@@ -214,7 +215,7 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 		$this->store['agenda-item']['a-2'] = ['id' => 'a-2', 'meeting' => 'm-2', 'title' => 'Budget 2027', 'orderNumber' => 2];
 		$this->store['agenda-item']['a-3'] = ['id' => 'a-3', 'meeting' => 'm-2', 'title' => 'Hiring plan', 'orderNumber' => 3];
 
-		$this->maintenance()->changeStandingAgenda(meetingId: 'm-1', standingAgenda: self::TEMPLATE, actor: 'secretary');
+		$this->maintenance()->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-1', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
 
 		$this->assertSame(['Opening', 'Budget 2027', 'Hiring plan', 'HR update'], $this->titles(meetingId: 'm-2'));
 		$added = array_values(array_filter($this->store['agenda-item'], static fn (array $row): bool => $row['meeting'] === 'm-2' && $row['title'] === 'HR update'));
@@ -228,7 +229,7 @@ class MeetingSeriesStandingAgendaChangeTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheTemplateMeetingCanChangeTheStandingAgenda(): void {
-		$result = $this->maintenance()->changeStandingAgenda(meetingId: 'm-3', standingAgenda: self::TEMPLATE, actor: 'secretary');
+		$result = $this->maintenance()->changeStandingAgenda(new MeetingSeriesChange(meetingId: 'm-3', pattern: [], actor: 'secretary', standingAgenda: self::TEMPLATE));
 
 		$this->assertFalse($result['success']);
 		$this->assertSame(0, $result['added']);
