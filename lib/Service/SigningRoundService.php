@@ -48,6 +48,8 @@ use Throwable;
  * Send a record for signature in order and store the signed copy.
  *
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
+ *
+ * @psalm-api Reached through SigningRoundServiceInterface, so psalm sees no caller of its public methods.
  */
 class SigningRoundService implements SigningRoundServiceInterface {
 	use TranslatesText;

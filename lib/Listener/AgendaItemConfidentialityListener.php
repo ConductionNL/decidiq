@@ -54,6 +54,8 @@ use Throwable;
  *   Lifting (ratified, dissolved) changes nothing; reopening is the griffier's choice.
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class AgendaItemConfidentialityListener implements IEventListener {
 

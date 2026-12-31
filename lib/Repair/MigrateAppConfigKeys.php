@@ -81,6 +81,8 @@ use Throwable;
  * @spec exclude One-off decidesk->decidiq app-id rename plumbing: it moves
  *       IAppConfig rows between app-id namespaces and adds no behaviour of
  *       its own.
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class MigrateAppConfigKeys implements IRepairStep {
 

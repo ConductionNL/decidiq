@@ -34,6 +34,8 @@ use Override;
  * One byte range of a file, as a player asks for it.
  *
  * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
+ *
+ * @psalm-api Reached through RecordingRangeInterface, so psalm sees no caller of its public methods.
  */
 class RecordingRange implements RecordingRangeInterface {
 	/**

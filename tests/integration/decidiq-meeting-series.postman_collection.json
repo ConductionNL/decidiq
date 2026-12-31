@@ -1,0 +1,521 @@
+{
+  "info": {
+    "name": "decidiq meeting series (REQ-MSR-003, -004, -005)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Change the pattern of a meeting series, list meetings grouped by series, cancel a whole series. Spec: openspec/changes/meeting-series-edit-group-delete."
+  },
+  "item": [
+    {
+      "name": "seed: template meeting on 3 March 2031 (admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "objects",
+            "decidiq",
+            "meeting"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{msTitle}}\",\n  \"meetingType\": \"regular\",\n  \"meetingMode\": \"in-person\",\n  \"lifecycle\": \"scheduled\",\n  \"scheduledDate\": \"2031-03-03T19:30:00+01:00\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+              "const b = pm.response.json(); const id = b.id || b.uuid || (b['@self'] && b['@self'].id);",
+              "pm.test('has an id', () => pm.expect(id).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('msTemplate', id);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('msTitle')) { pm.collectionVariables.set('msTitle', 'Series route check ' + Date.now()); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "generate: monthly until 31 May 2031",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{msTemplate}}/series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meetings",
+            "{{msTemplate}}",
+            "series"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pattern\": {\n    \"frequency\": \"monthly\",\n    \"interval\": 1,\n    \"until\": \"2031-05-31\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('generated', () => pm.expect(pm.response.code).to.equal(200));",
+              "const b = pm.response.json();",
+              "pm.test('two instances besides the template', () => pm.expect(b.instances.length).to.equal(2));",
+              "pm.collectionVariables.set('msSeries', b.series);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "REQ-MSR-004-S1: the series is listed with its count",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meeting-series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meeting-series"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const g = pm.response.json().results.find(r => r.series === pm.collectionVariables.get('msSeries'));",
+              "pm.test('the series is one group', () => pm.expect(g).to.be.an('object'));",
+              "pm.test('with three meetings', () => pm.expect(g.count).to.equal(3));",
+              "pm.test('ordered by date', () => pm.expect(g.meetings[0].scheduledDate.substring(0, 10)).to.equal('2031-03-03'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "REQ-MSR-004: the grouped list needs a user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meeting-series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meeting-series"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 without a user', () => pm.expect(pm.response.code).to.equal(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "REQ-MSR-003-S1: change the pattern to every two weeks",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{msTemplate}}/series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meetings",
+            "{{msTemplate}}",
+            "series"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pattern\": {\n    \"frequency\": \"weekly\",\n    \"interval\": 2,\n    \"until\": \"2031-04-30\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const b = pm.response.json();",
+              "pm.test('the two scheduled instances are replaced', () => pm.expect(b.removed).to.equal(2));",
+              "pm.test('four bi-weekly instances after the template', () => pm.expect(b.created).to.equal(4));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "REQ-MSR-003: a bad pattern is refused",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{msTemplate}}/series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meetings",
+            "{{msTemplate}}",
+            "series"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pattern\": {\n    \"frequency\": \"yearly\",\n    \"until\": \"2031-12-31\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422', () => pm.expect(pm.response.code).to.equal(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "REQ-MSR-005-S1: cancel the whole series",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{msTemplate}}/series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meetings",
+            "{{msTemplate}}",
+            "series"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const b = pm.response.json();",
+              "pm.test('the template and four instances are cancelled', () => pm.expect(b.cancelled).to.equal(5));",
+              "pm.test('none failed', () => pm.expect(b.failed).to.equal(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "REQ-MSR-005-S1: every meeting of the series is cancelled",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meeting-series",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "decidiq",
+            "api",
+            "meeting-series"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const g = pm.response.json().results.find(r => r.series === pm.collectionVariables.get('msSeries'));",
+              "pm.test('all cancelled', () => pm.expect(g.meetings.every(m => m.lifecycle === 'cancelled')).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "msTitle",
+      "value": ""
+    },
+    {
+      "key": "msTemplate",
+      "value": ""
+    },
+    {
+      "key": "msSeries",
+      "value": ""
+    }
+  ]
+}

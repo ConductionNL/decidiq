@@ -48,6 +48,8 @@ use Throwable;
  * REST controller for the board self-evaluation workflow.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class BoardEvaluationController extends Controller {
 	use TranslatesText;

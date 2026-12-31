@@ -22,7 +22,7 @@ use OCP\EventDispatcher\Event;
  * Stub implementation of ObjectCreatingEvent for unit testing.
  */
 class ObjectCreatingEvent extends Event {
-	private ?ObjectEntity $object;
+	private ObjectEntity $object;
 
 	private bool $propagationStopped = false;
 
@@ -39,12 +39,12 @@ class ObjectCreatingEvent extends Event {
 	 */
 	private array $modifiedData = [];
 
-	public function __construct(?ObjectEntity $object = null) {
+	public function __construct(ObjectEntity $object) {
 		parent::__construct();
 		$this->object = $object;
 	}
 
-	public function getObject(): ?ObjectEntity {
+	public function getObject(): ObjectEntity {
 		return $this->object;
 	}
 

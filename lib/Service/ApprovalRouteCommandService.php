@@ -44,6 +44,8 @@ use RuntimeException;
  * Idempotent upsert of an approval-route template, plus delegated travel.
  *
  * @spec openspec/specs/approval-route-events/spec.md
+ *
+ * @psalm-api Reached through ApprovalRouteCommandServiceInterface, so psalm sees no caller of its public methods.
  */
 class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterface {
 

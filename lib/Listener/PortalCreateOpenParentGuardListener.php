@@ -96,6 +96,8 @@ use Throwable;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/portal-citizen-create-actions/spec.md
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class PortalCreateOpenParentGuardListener implements IEventListener {
 
@@ -190,10 +192,6 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 */
 	private function evaluate(ObjectCreatingEvent $event): void {
 		$entity = $event->getObject();
-		if (is_object($entity) === false) {
-			return;
-		}
-
 		$row    = $this->rowOf(entity: $entity);
 		$schema = $this->schemas->identifySchema(entity: $entity, row: $row);
 		if ($schema === '') {

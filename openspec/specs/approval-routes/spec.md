@@ -59,6 +59,9 @@ A route SHALL be independent of any one subject. It describes a sequence to be t
 
 #### Scenario: One template, many subjects
 
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; proven in part by tests/Unit/Service/ApprovalRouteFlowStarterTest.php (testSendingStartsExactlyOneRunWithTheDecisionAsSubject, testAnAgendaItemIsTheRunsSubjectAndGetsNoWrite, testAnotherAppsSubjectRunsInItsOwnRegister: each send starts its own run for its own subject) (phpunit); no test asserts the route object is unchanged by the runs
+
+
 - GIVEN an `ApprovalRoute` with three steps
 - WHEN it is instantiated against two different subjects
 - THEN each subject gets its own stages
@@ -81,6 +84,9 @@ Recording an action SHALL create a NEW object. An action SHALL NOT overwrite a p
 This is the difference between a stage and a trail. A `DecisionStage` holds where a route IS; the actions hold what happened, including the attempts a return undid. Collapsing them loses precisely the history that makes a sign-off auditable.
 
 #### Scenario: A return preserves what came before
+
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; the actions are rows of the run and no test asserts that a return and a second approval stay as separate rows
+
 
 - GIVEN a route where step 2 was approved and step 3 returned it to step 2
 - WHEN the actions for that subject are read
@@ -105,6 +111,9 @@ Every existing value SHALL keep its meaning, and `required` SHALL be unchanged, 
 
 #### Scenario: An in-flight route is unaffected by a template edit
 
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; proven in part by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testTheShapeThatContinuesInTheRequestIsANewVersion: a changed shape is a new version) (phpunit); no test edits a template under a running subject
+
+
 - GIVEN a subject part-way through a route
 - WHEN the template's step is later made optional
 - THEN the already-instantiated stage keeps the value it was created with
@@ -116,6 +125,9 @@ The system SHALL provide `ApprovalRouteService::instantiate()`, which materialis
 Instantiating a route twice for the same subject SHALL NOT produce a second set of stages.
 
 #### Scenario: The first step is live immediately
+
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; proven in part by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAFourStepRouteCompilesToFourUserTasksInOrder: a four step route compiles to four user tasks in order) (phpunit); no test reads the first task as the only open one
+
 
 - GIVEN a route with three steps
 - WHEN it is instantiated for a subject
@@ -141,6 +153,9 @@ The system SHALL provide `ApprovalRouteService::record()`, which appends an `App
 
 #### Scenario: The route moves one step
 
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAnActionCompletesTheActorsStepTask, testTheLastStepCompletesTheRouteAndNamesItsOutcome: an action completes the actor's task and the last one concludes the route) (phpunit)
+
+
 - GIVEN a subject on step 1 of three
 - WHEN an `approved` action is recorded
 - THEN stage 1 is `decided` with outcome `approved`
@@ -157,6 +172,9 @@ The system SHALL provide `ApprovalRouteService::record()`, which appends an `App
 
 #### Scenario: A mandatory step cannot be skipped
 
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; a verb a step does not offer is refused, proven in part by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAVerbTheStepDoesNotOfferIsRefused) and tests/Unit/Service/ApprovalRouteRefusalsTest.php (testOfStepRefusesUnofferedStepFeatures) (phpunit); no test names a mandatory flag
+
+
 - GIVEN an active stage with `mandatory: true`
 - WHEN a `skipped` action is recorded
 - THEN it is refused
@@ -172,6 +190,9 @@ A `returned` action naming a step at or after the active one SHALL be refused.
 
 #### Scenario: A return rewinds the route
 
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; proven in part by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAReturnReopensTheStepTheApproverNames: a return reopens the step the approver names) (phpunit)
+
+
 - GIVEN a subject on step 3, with steps 1 and 2 decided
 - WHEN a `returned` action naming step 2 is recorded
 - THEN stage 2 is `active` again with no outcome
@@ -179,6 +200,9 @@ A `returned` action naming a step at or after the active one SHALL be refused.
 - AND stage 1 keeps its outcome
 
 #### Scenario: A return cannot go forwards
+
+@e2e exclude since the stage engine was deleted (retire-the-stage-approval-engine) a route runs as an OpenRegister flow of user tasks, not as stages with sequences and an active or pending state; proven in part by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testALaterStepsTaskAsksWhichStepToReturnTo, testTheFirstStepReturnsOnlyToTheSender: a step offers only returns to earlier steps) (phpunit)
+
 
 - GIVEN a subject on step 2
 - WHEN a `returned` action naming step 3 is recorded
@@ -262,12 +286,18 @@ and controller. The leaf SHALL NOT invoke any action in the consuming app
 
 #### Scenario: A reviewer approves from the case's documents tab
 
+@e2e exclude the widget and its writes need a stack with dossiq placing the leaf; proven in part by tests/e2e/approval-chain-leaf.spec.ts (the leaf reaches the page under its own id; an anonymous caller cannot sign off a step) (playwright) and the action itself by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testAnActionCompletesTheActorsStepTask) (phpunit); no test approves in the widget
+
+
 - GIVEN dossiq places `decidiq-approval-chain` on a document and the user is the current actor
 - WHEN the user approves in the widget
 - THEN an `ApprovalAction` is recorded, the next stage becomes current and the widget shows the next actor
 - e2e: `tests/e2e/approval-chain-leaf.spec.ts`
 
 #### Scenario: A user who is not the current actor sees no buttons
+
+@e2e exclude the buttons are drawn by the widget, which the vitest environment cannot render; a person the step does not name is refused on the server, proven by tests/Unit/Service/ApprovalRouteCommandOnFlowTest.php (testSomebodyTheStepDoesNotNameIsRefused) (phpunit)
+
 
 - GIVEN a route whose current stage belongs to someone else
 - WHEN the widget renders for this user
@@ -297,12 +327,18 @@ The leaf SHALL NOT read any app's template library itself.
 
 #### Scenario: A picked template fills the reason
 
+@e2e exclude the picker is a component the vitest environment cannot render; the offer of templates is proven by tests/vitest/approvalChainReasonTemplates.spec.js (maps what the host gave into options; drops an entry without an id or body) (vitest); no test picks one and rejects
+
+
 - **GIVEN** a host passes two reason templates and the route waits on the viewer
 - **WHEN** the viewer picks "Terug: de motivering ontbreekt"
 - **THEN** the reason field SHALL hold that text
 - **AND** rejecting SHALL record it as the reason
 
 #### Scenario: No templates, no picker
+
+@e2e exclude the picker is a component the vitest environment cannot render; the empty offer is proven by tests/vitest/approvalChainReasonTemplates.spec.js (is an empty offer for anything that is not a list) (vitest)
+
 
 - **GIVEN** a host that passes no reason templates
 - **WHEN** the leaf renders a live step
@@ -313,6 +349,9 @@ The leaf SHALL NOT read any app's template library itself.
 The owner SHALL be able to start an active approval route on a decision from its page and see its progress there.
 
 #### Scenario: sending a proposal
+
+@e2e exclude proven in part by tests/Unit/Service/ApprovalRouteFlowStarterTest.php (testSendingStartsExactlyOneRunWithTheDecisionAsSubject: sending starts one run for the decision) (phpunit); the page showing the route with its open step is not asserted by any test
+
 - GIVEN proposal Parkeerbeleid by Anna and an active route Wethouder then Secretaris
 - WHEN Anna presses Send for approval and picks that route
 - THEN the page shows the route with Wethouder as the open step
@@ -329,6 +368,7 @@ The system SHALL compile an `ApprovalRoute` into an OpenRegister flow definition
 
 #### Scenario: a four-step route compiles
 
+@e2e exclude the compiled flow is a document with no screen of its own; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAFourStepRouteCompilesToFourUserTasksInOrder: four user-task nodes in order behind a manual trigger; testEachOfTheFourNodesListsTheOutcomesItsStepAllows: the outcomes of each node) (phpunit); that OpenRegister stores it is checked on a provisioned instance
 
 - GIVEN route "Raadscyclus Zuiddrecht" with steps Team Mobiliteit (advice), College van B&W (vote), Commissie Ruimte (advice) and Gemeenteraad (vote)
 - WHEN the secretary saves the route
@@ -375,6 +415,7 @@ An approver SHALL conclude a step by completing its OpenRegister task with one o
 
 #### Scenario: rejecting concludes the route
 
+@e2e exclude the route's wiring is a compiled document; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testRejectingConcludesTheRoute: a rejected outcome leads to the rejected end and sets the route status, with no edge to a later step) (phpunit); completing a task end to end needs a provisioned instance
 
 - GIVEN step 2 is open for College van B&W
 - WHEN the college completes the task with outcome rejected

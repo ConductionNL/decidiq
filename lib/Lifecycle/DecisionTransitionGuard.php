@@ -40,6 +40,8 @@ use Override;
  * enforcement, chair-only transitions, and decide-without-vote.
  *
  * @spec openspec/specs/decision-management/spec.md
+ *
+ * @psalm-api Reached through DecisionTransitionGuardInterface, so psalm sees no caller of its public methods.
  */
 class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 

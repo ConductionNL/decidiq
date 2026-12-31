@@ -182,6 +182,8 @@ class AgendaItemConfidentialityListenerTest extends TestCase {
 	 * A paper added to a non-public item is saved with public false.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-item-confidentiality/spec.md#scenario-a-paper-added-later
 	 */
 	public function testAPaperAddedToANonPublicItemIsSavedClosed(): void {
 		$this->objectService->expects(self::once())
@@ -248,6 +250,8 @@ class AgendaItemConfidentialityListenerTest extends TestCase {
 	 * An imposed item restriction closes the item and its papers.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-item-confidentiality/spec.md#scenario-geheimhouding-imposed-by-the-college
 	 */
 	public function testAnImposedRestrictionClosesTheItemAndItsPapers(): void {
 		$this->objectService->expects(self::once())
@@ -272,6 +276,8 @@ class AgendaItemConfidentialityListenerTest extends TestCase {
 	 * Lifting a restriction, a restriction on a document, and re-saving an imposed one change nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/agenda-item-confidentiality/spec.md#scenario-lifting-leaves-the-choice-to-the-griffier
 	 */
 	public function testLiftingOrOtherScopesChangeNothing(): void {
 		$this->objectService->expects(self::never())->method('find');
