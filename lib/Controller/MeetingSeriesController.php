@@ -75,7 +75,7 @@ class MeetingSeriesController extends Controller {
 	 * Change the series pattern of a template meeting.
 	 *
 	 * Expects JSON body: { "standingAgenda": "<agenda template uuid>" } to name the standing
-	 * agenda, or { "pattern": { "frequency": "daily|weekly|monthly",
+	 * agenda (saved first when a pattern comes with it), and/or { "pattern": { "frequency": "daily|weekly|monthly",
 	 * "interval": 1, "until": "YYYY-MM-DD", "exceptions": ["YYYY-MM-DD"] } }
 	 *
 	 * @param string $id UUID of the template meeting
@@ -92,12 +92,17 @@ class MeetingSeriesController extends Controller {
 		}
 
 		$pattern = $this->request->getParam('pattern', null);
+		$hasPattern = (is_array($pattern) === true && count($pattern) > 0);
 		$standing = trim((string)$this->request->getParam('standingAgenda', ''));
-		if ($standing !== '' && ($pattern === null || $pattern === [])) {
-			return $this->answer(result: $this->maintenance->changeStandingAgenda(meetingId: $id, standingAgenda: $standing, actor: $this->uid()));
+		if ($standing !== '') {
+			// The standing agenda is saved first, so a pattern change that follows regenerates with it.
+			$saved = $this->maintenance->changeStandingAgenda(meetingId: $id, standingAgenda: $standing, actor: $this->uid());
+			if ($hasPattern === false || $saved['success'] === false) {
+				return $this->answer(result: $saved);
+			}
 		}
 
-		if (is_array($pattern) === false || count($pattern) === 0) {
+		if ($hasPattern === false) {
 			return new JSONResponse(['message' => "Missing required parameter 'pattern'."], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 

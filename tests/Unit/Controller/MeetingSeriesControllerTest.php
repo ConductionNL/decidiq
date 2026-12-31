@@ -151,6 +151,35 @@ final class MeetingSeriesControllerTest extends TestCase {
 	}//end testAStandingAgendaWithoutAPatternChangesTheStandingAgenda()
 
 	/**
+	 * A request with both a pattern and a standing agenda saves the standing agenda, then changes the pattern.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
+	 */
+	public function testAPatternWithAStandingAgendaSavesBoth(): void {
+		$pattern = ['frequency' => 'weekly', 'interval' => 1, 'until' => '2026-12-31'];
+		$order = [];
+		$this->maintenance->expects($this->once())->method('changeStandingAgenda')
+			->with('m1', 'tpl-weekly', 'secretary')
+			->willReturnCallback(static function () use (&$order): array {
+				$order[] = 'standing';
+				return ['success' => true, 'series' => 's', 'updated' => 1, 'added' => 4, 'message' => 'ok'];
+			});
+		$this->maintenance->expects($this->once())->method('changePattern')
+			->willReturnCallback(static function () use (&$order): array {
+				$order[] = 'pattern';
+				return ['success' => true, 'series' => 's', 'kept' => 1, 'removed' => 2, 'created' => 3, 'message' => 'ok'];
+			});
+
+		$response = $this->controller(uid: 'secretary', params: ['pattern' => $pattern, 'standingAgenda' => 'tpl-weekly'])->update(id: 'm1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(3, $response->getData()['created']);
+		$this->assertSame(['standing', 'pattern'], $order);
+	}//end testAPatternWithAStandingAgendaSavesBoth()
+
+	/**
 	 * The grouped list needs a signed-in user and wraps the groups in `results`.
 	 *
 	 * @return void
