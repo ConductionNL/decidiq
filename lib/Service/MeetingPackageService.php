@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use Closure;
 use OCA\Decidiq\Kernel\Contracts\MeetingPackageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IConfig;
 use OCP\IUserManager;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -79,6 +80,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 * @param MeetingFolderService $meetingFolderService Creates / locates the meeting's Files folder tree
 	 * @param PaperStamper $stamper Stamps a paper for the person who takes the package
 	 * @param IUserManager $userManager Names that person on the stamp
+	 * @param IConfig|null $config Gives overwrite.cli.url, the address the links in the pack open on
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -86,6 +88,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 		private readonly MeetingFolderService $meetingFolderService,
 		private readonly PaperStamper $stamper,
 		private readonly IUserManager $userManager,
+		private readonly ?IConfig $config=null,
 	) {
 	}//end __construct()
 
@@ -351,8 +354,55 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 			}
 		}
 
+		foreach ($this->linkLines(item: $item) as $line) {
+			$lines[] = $line;
+		}
+
 		return $lines;
 	}//end tocLinesForItem()
+
+	/**
+	 * One line per link of an agenda item: its label and its address on the
+	 * instance's overwrite.cli.url. The pack is a members' document, so it
+	 * carries the address; opening it still asks for sign-in and the target's
+	 * own access (agenda-item-links, REQ-AIL-004).
+	 *
+	 * @param array<string, mixed> $item Agenda item payload
+	 *
+	 * @return array<int, string> Markdown lines, possibly none
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 */
+	private function linkLines(array $item): array {
+		$links = ($item['links'] ?? []);
+		if (is_array($links) === false) {
+			return [];
+		}
+
+		$base = '';
+		if ($this->config !== null) {
+			$base = rtrim((string) $this->config->getSystemValue('overwrite.cli.url', ''), '/');
+		}
+
+		$lines = [];
+		foreach ($links as $link) {
+			if (is_array($link) === false || is_string($link['path'] ?? null) === false || str_starts_with($link['path'], '/') === false) {
+				continue;
+			}
+
+			$path = $link['path'];
+
+			$label   = trim((string)($link['label'] ?? ''));
+			$address = $base.$path;
+			if ($label === '') {
+				$label = $address;
+			}
+
+			$lines[] = '    - Link: '.$label.' <'.$address.'>';
+		}
+
+		return $lines;
+	}//end linkLines()
 
 	/**
 	 * Collect the optional meta descriptors (type, estimated duration) shown
