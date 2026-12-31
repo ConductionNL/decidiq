@@ -16,6 +16,17 @@
             "description": "The IANA timezone a meeting series is generated in, for example Europe/Amsterdam. Every meeting of the series starts at the same local time in it all year. Empty for a meeting outside a series."
           }
         }
+      },
+      "GovernanceBody": {
+        "slug": "governance-body",
+        "properties": {
+          "timezone": {
+            "title": "Timezone",
+            "type": "string",
+            "nullable": true,
+            "description": "The IANA timezone this body meets in, for example Europe/Amsterdam. A new meeting series of the body is generated in it; when empty, the series takes the creator's own timezone."
+          }
+        }
       }
     }
   }
