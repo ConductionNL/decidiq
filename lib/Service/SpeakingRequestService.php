@@ -76,7 +76,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ITimeFactory $time,
+		ITimeFactory $time,
 		private readonly ?SpeakingSlots $slots = null,
 		private readonly ?IL10N $l10n = null,
 	) {
