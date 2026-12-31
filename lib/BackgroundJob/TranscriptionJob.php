@@ -86,7 +86,11 @@ class TranscriptionJob extends QueuedJob {
 		}
 
 		try {
-			$this->transcriptionService->process(transcriptId: $transcriptId);
+			$transcript = $this->transcriptionService->process(transcriptId: $transcriptId);
+			$this->logger->info(
+				'Decidiq TranscriptionJob: transcription run finished',
+				['transcriptId' => $transcriptId, 'status' => (string)($transcript['status'] ?? '')]
+			);
 		} catch (Throwable $e) {
 			// Process() already marks the Transcript failed for provider errors;
 			// this catch covers infrastructure faults (e.g. OR briefly down) so
