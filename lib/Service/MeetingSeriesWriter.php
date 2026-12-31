@@ -288,11 +288,16 @@ final class MeetingSeriesWriter {
 	 * @return integer The number of items saved
 	 */
 	private function addMissing(array $run, array $entries, string $meetingId): int {
-		$rows = $run['objectService']->findAll(['filters' => ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $meetingId], 'limit' => 500]);
+		$filters = ['register' => 'decidiq', 'schema' => 'agenda-item', 'meeting' => $meetingId];
+		$rows = $run['objectService']->findAll(['filters' => $filters, 'limit' => 500]);
 		$titles = [];
 		$last = 0;
 		foreach ($rows as $row) {
-			$data = (array)(is_object($row) === true ? $row->jsonSerialize() : $row);
+			$data = (array)$row;
+			if (is_object($row) === true) {
+				$data = (array)$row->jsonSerialize();
+			}
+
 			$titles[] = trim((string)($data['title'] ?? ''));
 			$last = max($last, (int)($data['orderNumber'] ?? 0));
 		}
