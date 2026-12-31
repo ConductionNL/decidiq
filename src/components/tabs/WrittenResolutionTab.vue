@@ -347,15 +347,21 @@ export default {
 			)
 			this.round = latestWrittenRound(rounds)
 			if (!this.round) return
-			const [votes] = await Promise.all([
-				ensureRelationType('vote').fetchCollection('vote', {
-					votingRound: this.round.id,
-					_limit: 500,
-				}),
-				this.loadNames(),
-			])
+			const [votes] = await Promise.all([this.fetchVotes(), this.loadNames()])
 			this.votes = Array.isArray(votes) ? votes : []
 			this.openAnswerPanel()
+		},
+
+		/**
+		 * The votes cast in the current round.
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure
+		 */
+		fetchVotes() {
+			return ensureRelationType('vote').fetchCollection('vote', {
+				votingRound: this.round.id,
+				_limit: 500,
+			})
 		},
 
 		/**
