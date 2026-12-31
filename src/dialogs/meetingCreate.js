@@ -108,3 +108,24 @@ export function buildSeriesRequest(recurrence) {
 	if (!recurrence || !FREQUENCIES.includes(recurrence.frequency)) return null
 	return { pattern: seriesPattern(recurrence), standingAgenda: recurrence.standingAgenda || '' }
 }
+
+/**
+ * Save the meeting unless an earlier try already did, then make its series.
+ *
+ * A series request that fails leaves the meeting saved. Passing that id back as
+ * `savedId` makes the retry send only the series, so no second meeting appears.
+ *
+ * @param {object} steps What to run.
+ * @param {string|null} steps.savedId The meeting an earlier try saved, or null.
+ * @param {Function} steps.saveMeeting Saves the meeting and resolves its id (or a falsy value).
+ * @param {object|null} steps.request The series request, or null for a single meeting.
+ * @param {Function} steps.makeSeries Called with the id and request; resolves true when the series was made.
+ * @return {Promise<{id: string|null, done: boolean}>} The saved id, and whether everything succeeded.
+ * @spec openspec/specs/digital-meetings-and-recurrence/spec.md#req-rms-001
+ */
+export async function saveMeetingThenSeries({ savedId, saveMeeting, request, makeSeries }) {
+	const id = savedId || (await saveMeeting())
+	if (!id) return { id: null, done: false }
+	if (request && !(await makeSeries(id, request))) return { id, done: false }
+	return { id, done: true }
+}

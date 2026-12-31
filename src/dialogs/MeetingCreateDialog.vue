@@ -115,6 +115,7 @@ import {
 	FREQUENCIES,
 	MEETING_MODES,
 	MEETING_TYPES,
+	saveMeetingThenSeries,
 } from './meetingCreate.js'
 
 /**
@@ -152,6 +153,8 @@ export default {
 		return {
 			working: false,
 			error: '',
+			// The meeting saved before a series request failed; a retry makes only the series.
+			savedId: null,
 			bodies: [],
 			agendaTemplates: [],
 			form: emptyForm(),
@@ -243,14 +246,23 @@ export default {
 		 * @spec openspec/specs/digital-meetings-and-recurrence/spec.md#req-rms-001
 		 */
 		async saveAndOpen() {
-			const saved = await ensureRelationType('meeting').saveObject('meeting', buildMeetingPayload(this.form))
-			const id = saved?.id || saved?.['@self']?.id
+			const saveMeeting = async () => {
+				const saved = await ensureRelationType('meeting').saveObject('meeting', buildMeetingPayload(this.form))
+				return saved?.id || saved?.['@self']?.id
+			}
+			const { id, done } = await saveMeetingThenSeries({
+				savedId: this.savedId,
+				saveMeeting,
+				request: buildSeriesRequest(this.recurrence),
+				makeSeries: (meetingId, request) => this.makeSeries(meetingId, request),
+			})
+			this.savedId = id
 			if (!id) {
 				this.error = this.t('decidiq', 'The meeting could not be saved.')
 				return
 			}
-			const request = buildSeriesRequest(this.recurrence)
-			if (request && !(await this.makeSeries(id, request))) return
+			if (!done) return
+			this.savedId = null
 			this.$emit('close')
 			this.$router.push({ name: 'MeetingDetail', params: { id } })
 		},
