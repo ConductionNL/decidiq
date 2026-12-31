@@ -5,11 +5,6 @@
       <code><![CDATA[bool]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Kernel/Contracts/TranscriptionServiceInterface.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string,mixed>]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Mcp/McpArgumentValidator.php">
     <UnusedMethod>
       <code><![CDATA[validateDueDate]]></code>
@@ -92,11 +87,6 @@
       <code><![CDATA[statusOf]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Kernel/Contracts/TranscriptionServiceInterface.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string,mixed>]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Service/AccessibilityOverrideLog.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[bool]]></code>
@@ -105,11 +95,6 @@
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/SpeakingRequestService.php">
-    <UnusedProperty>
-      <code><![CDATA[$time]]></code>
     </UnusedProperty>
   </file>
 </files>
