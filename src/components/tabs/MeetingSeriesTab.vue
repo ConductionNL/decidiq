@@ -239,12 +239,27 @@ export default {
 			}
 		},
 
+		/**
+		 * The agenda template the meeting's type names, offered when the series has none yet.
+		 *
+		 * @return {Promise<string>} The template id, or '' when the type names none.
+		 * @spec openspec/specs/meeting-series/spec.md
+		 */
+		async typeDefaultTemplate() {
+			const ref = this.meeting?.type
+			const typeId = ref && typeof ref === 'object' ? ref.id || ref['@self']?.id : ref
+			if (!typeId) return ''
+			const type = await ensureRelationType('meeting-type').fetchObject('meeting-type', typeId)
+			const template = type?.defaultAgendaTemplate
+			return (template && typeof template === 'object' ? template.id : template) || ''
+		},
+
 		/** @spec openspec/specs/meeting-series/spec.md */
 		async loadAgendaTemplates() {
 			const store = ensureRelationType('agenda-template')
 			const rows = await store.fetchCollection('agenda-template', { _limit: 100 })
 			this.agendaTemplates = rows || []
-			const named = this.meeting?.standingAgenda
+			const named = this.meeting?.standingAgenda || (await this.typeDefaultTemplate())
 			this.standingAgenda =
 				this.agendaTemplateOptions.find((tpl) => tpl.id === named) || null
 		},
