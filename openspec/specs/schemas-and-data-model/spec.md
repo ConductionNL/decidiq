@@ -25,6 +25,8 @@ The system SHALL provide a `decidesk` OpenRegister register defined in `lib/Sett
 - **WHEN** Nextcloud runs the Decidiq repair step (`RepairStep.php`)
 - **THEN** `ConfigurationService::importFromApp('decidesk')` is called and the `decidesk` register appears in OpenRegister
 
+@e2e exclude covered by tests/Unit/Repair/InitializeSettingsTest.php::testRunImportsWhenOpenRegisterAvailable (the repair step loads the register configuration exactly once when OpenRegister is available) and tests/Unit/Repair/InitializeSettingsTest.php::testRunSkipsWhenOpenRegisterUnavailable (it skips the import otherwise) (phpunit)
+
 ---
 
 ### Requirement: REQ-SDM-002 GovernanceBody schema

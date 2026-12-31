@@ -117,6 +117,7 @@ class ProxyDelegationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.5
+	 * @spec openspec/specs/proxy-voting/spec.md#scenario-guest-cannot-grant-a-proxy
 	 */
 	public function testGrantProxyRejectsObserverRole(): void {
 		$this->objectService->method('find')->willReturn(
@@ -246,6 +247,7 @@ class ProxyDelegationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
+	 * @spec openspec/specs/proxy-voting/spec.md#scenario-participant-already-holds-a-proxy-second-delegation-rejected
 	 */
 	public function testGrantProxyRefusedWhenHolderReachedDefaultCap(): void {
 		$this->stubFind(round: $this->roundWithProxies(holder: 'delegate-uuid', grantors: ['grantor-a', 'grantor-b']));

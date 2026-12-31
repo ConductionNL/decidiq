@@ -50,6 +50,8 @@ use Throwable;
  * roster. Idempotent, fails closed.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
+ *
+ * @psalm-api Reached through GovernanceRoleScopeProjectorInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterface {
 

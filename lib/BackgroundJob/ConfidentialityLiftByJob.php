@@ -33,6 +33,8 @@ use Throwable;
  * Runs the lifting sweep once a day.
  *
  * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/tasks.md#task-3
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class ConfidentialityLiftByJob extends TimedJob {
 	/**

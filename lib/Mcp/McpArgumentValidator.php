@@ -34,6 +34,8 @@ namespace OCA\Decidiq\Mcp;
  * validate* method returns null when the arguments are acceptable, or a
  * structured `invalid_arguments` envelope describing the first violation.
  *
+ * @psalm-api Reached through McpMeetingTools and McpActionItemTools, which DecidiqToolProvider dispatches to by tool id.
+ *
  * @spec openspec/specs/mcp-tools/spec.md
  */
 class McpArgumentValidator {

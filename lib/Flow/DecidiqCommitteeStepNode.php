@@ -52,6 +52,8 @@ use UnexpectedValueException;
  * compiled exits route it.
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ *
+ * @psalm-api Reached through ICallFlowNode, so psalm sees no caller of its public methods.
  */
 class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	use HeartbeatFlowNode;

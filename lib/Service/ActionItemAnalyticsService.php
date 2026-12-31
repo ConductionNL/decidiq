@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * UID → Participant UUID resolution, a domain-specific lookup step).
  *
  * @spec openspec/changes/archive/2026-06-10-migrate-engagement-analytics-to-analytics-leaf/tasks.md#task-3.2
+ *
+ * @psalm-api Reached through ActionItemAnalyticsServiceInterface, so psalm sees no caller of its public methods.
  */
 class ActionItemAnalyticsService implements ActionItemAnalyticsServiceInterface {
 	/**

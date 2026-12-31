@@ -42,6 +42,8 @@ use Override;
  * Progress entries on a commitment.
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-002-the-clerk-adds-a-progress-entry
+ *
+ * @psalm-api Reached through CommitmentProgressServiceInterface, so psalm sees no caller of its public methods.
  */
 class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	use TranslatesParameterisedText;

@@ -44,6 +44,8 @@ use OCP\IRequest;
  * Every action but the status belongs to the meeting's chair or secretary.
  *
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class CaseSystemController extends Controller {
 	use TranslatesText;

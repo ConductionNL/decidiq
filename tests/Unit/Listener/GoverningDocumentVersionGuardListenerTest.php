@@ -93,6 +93,13 @@ class GoverningDocumentVersionGuardListenerTest extends TestCase {
 		return new GoverningDocumentVersionGuardListener(new GoverningDocumentConsolidationService($objects), new NullLogger());
 	}//end listener()
 
+	/**
+	 * An amendment without its decision is stopped before it is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-amendment-version-without-enacting-decision-refused
+	 */
 	public function testAnAmendmentWithoutItsDecisionIsStoppedBeforeItIsSaved(): void {
 		$event = new ObjectCreatingEvent($this->entity(['_schemaSlug' => 'governing-document-versie', 'document' => 'doc', 'versionNumber' => 2, 'status' => 'draft']));
 
@@ -153,6 +160,13 @@ class GoverningDocumentVersionGuardListenerTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 	}//end testAnotherSchemaIsLeftAlone()
 
+	/**
+	 * Editing the effective date of a sealed version is stopped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
+	 */
 	public function testEditingTheEffectiveDateOfASealedVersionIsStopped(): void {
 		$sealed = ['document' => 'doc', 'versionNumber' => 1, 'effectiveDate' => '2022-01-01', 'status' => 'in-effect', 'notary' => 'mr. A. de Wit'];
 		$edited = array_merge($sealed, ['effectiveDate' => '2022-02-01']);

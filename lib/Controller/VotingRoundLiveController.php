@@ -44,6 +44,8 @@ use OCP\IUserSession;
  * Read-only views of an open voting round for the voting panel.
  *
  * @spec openspec/specs/voting-system/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class VotingRoundLiveController extends Controller {
 	use TranslatesText;

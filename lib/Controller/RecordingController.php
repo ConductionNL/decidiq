@@ -47,6 +47,8 @@ use RuntimeException;
  * Streams a meeting recording with byte ranges.
  *
  * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class RecordingController extends Controller {
 	use TranslatesText;

@@ -3120,7 +3120,7 @@
 			"decidiq": "no",
 			"built": {
 				"state": "decided-no",
-				"evidence": "Searched src/ for quorum: no live or meeting-page display. Backend only: lib/Service/VotingRoundOpener.php:106 checkQuorum() refuses to open a vote below quorumRequired; lib/Service/QuorumVerificationService.php:71 computeQuorum() has no caller in lib/; Meeting.quorumWith is an x-openregister-calculations declaration and is not in the MeetingDetail data widget include list",
+				"evidence": "Searched src/ for quorum: no live or meeting-page display. Backend only: lib/Service/VotingRoundOpener.php:106 checkQuorum() refuses to open a vote below quorumRequired; the unused computeQuorum() proxy-aware count was removed (ConductionNL/decidiq#3465), so VotingRoundOpener::checkQuorum() through BodyQuorum is the one quorum path; Meeting.quorumWith is an x-openregister-calculations declaration and is not in the MeetingDetail data widget include list",
 				"owner": "ConductionNL/decidiq"
 			},
 			"reachedOn": "nothing reaches it: no page shows quorum status; a vote-open refusal is the only signal",

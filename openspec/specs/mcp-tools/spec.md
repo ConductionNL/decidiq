@@ -302,6 +302,7 @@ a `sourcesTotalCount: <int>` key at the top level of the result so the LLM can m
 the truncation.
 
 #### Scenario: Every success response includes a sources array
+@e2e exclude a tool payload contract, not a page; proven by tests/Unit/Mcp/McpToolsGoldenTest.php (testEverySuccessCarriesItsSources: each of the five tools answers with success for some caller, and every success carries sources whose entries have a type, uuid, url and label) (phpunit)
 - **WHEN** any of the 5 tools returns a success payload
 - **THEN** the payload contains a `sources` key whose value is an array
 - **AND** every element of `sources` has non-empty `type`, `uuid`, `url`, and `label` keys
@@ -388,6 +389,7 @@ A minimal interface stub SHALL be maintained at `tests/Stubs/Mcp/IMcpToolProvide
 for unit-test environments where the full openregister runtime is unavailable.
 
 #### Scenario: Provider resolves interface without composer entry
+@e2e exclude a property of composer.json and the test stubs, not of a page; proven by tests/Unit/Mcp/McpProviderResolutionTest.php (testTheInterfaceNeedsNoComposerEntryAndHasACiStub: composer requires no openregister package and the stub of the interface ships) (phpunit)
 - **WHEN** `composer.json` is inspected
 - **THEN** `require` does NOT need a `openregister/openregister` entry (runtime autoloader handles resolution)
 - **AND** `tests/Stubs/Mcp/IMcpToolProvider.php` exists as a fallback for CI environments

@@ -49,6 +49,8 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 #### Scenario: Amendment version without enacting decision refused
 
 
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAnAmendmentWithoutItsEnactingDecisionIsRefused: the version is refused naming determinedBy) and tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testAnAmendmentWithoutItsDecisionIsStoppedBeforeItIsSaved: the save is stopped before the object is created) (phpunit)
+
 - GIVEN a GoverningDocument with one sealed version
 - WHEN staff attempt to create a second GoverningDocumentVersie without a `vastgesteldDoor` Decision reference
 - THEN the request MUST be rejected with a validation error naming the missing enacting-decision link
@@ -64,6 +66,8 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 #### Scenario: Version numbers are unique per document
 
 
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testADuplicateVersionNumberIsRefused: a second version 2 is refused) (phpunit)
+
 - GIVEN a GoverningDocument whose latest version has versienummer 2
 - WHEN staff attempt to create another version with versienummer 2 for the same document
 - THEN the request MUST be rejected with a uniqueness error
@@ -74,6 +78,8 @@ The system MUST seal a GoverningDocumentVersie when it transitions to `in-werkin
 
 #### Scenario: Editing a sealed version refused
 
+
+@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAFrozenFieldOfASealedVersionCannotChange: each frozen field of an in-effect version is refused naming the sealed state) and tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testEditingTheEffectiveDateOfASealedVersionIsStopped) (phpunit)
 
 - GIVEN a GoverningDocumentVersie in state `in-werking`
 - WHEN any user (including an admin) attempts to change its inwerkingtreding date or replace its consolidated-text document
@@ -103,6 +109,8 @@ The system MUST resolve, for any GoverningDocument and any date X, which Governi
 
 #### Scenario: Resolve the version in force on a historical date
 
+
+@e2e exclude a resolution rule with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAHistoricalDateResolvesTheVersionThenInForce: 2021-06-15 resolves to version 1) (phpunit)
 
 - GIVEN a GoverningDocument with sealed versions 1 (inwerkingtreding 1990-05-01) and 2 (2022-01-01)
 - WHEN the in-force resolution is asked for date 2021-06-15

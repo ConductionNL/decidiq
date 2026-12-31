@@ -55,6 +55,9 @@ The system SHALL provide an edit mode using `CnFormDialog` (schema-driven) when 
 - **THEN** the form is displayed with current meeting values pre-filled
 
 #### Scenario: REQ-MDV-002-S3 — Save form
+
+@e2e exclude not built as written: the app has no `/api/meetings/{id}` PUT or DELETE route: a meeting is saved and deleted through OpenRegister's objects API by the page's own form and row actions, so no PUT `/api/meetings/{id}` call is made; no test can prove the call until it is built
+
 - **GIVEN** the user is in edit mode
 - **WHEN** the user modifies the title and clicks Save
 - **THEN** the system calls PUT `/api/meetings/{id}` and returns to view mode with updated data
@@ -75,16 +78,25 @@ The system SHALL display lifecycle action buttons in the `CnDetailPage` `#header
 @e2e exclude no current e2e test drives a MeetingDetail lifecycle action button (Schedule/Open/Pause/Adjourn/Close/Cancel) and asserts the badge + button-set update; genuine coverage gap from tonight's archival sync, tracked as e2e debt in ConductionNL/decidiq#1277 (writing/verifying a new Playwright test is out of scope for this gate-closing pass).
 
 #### Scenario: REQ-MDV-003-S1 — Draft meeting shows Schedule and Cancel
+
+@e2e exclude the steps a draft offers are proven by tests/Unit/Service/MeetingLifecycleButtonsTest.php (testADraftOffersScheduleAndCancel) (phpunit); the header buttons are drawn by the page, which the vitest environment cannot render
+
 - **GIVEN** a meeting is in "draft" state
 - **WHEN** the detail page renders
 - **THEN** the header shows "Schedule" and "Cancel" action buttons
 
 #### Scenario: REQ-MDV-003-S2 — Opened meeting shows Pause, Adjourn, Close
+
+@e2e exclude the steps an opened meeting offers are proven by tests/Unit/Service/MeetingLifecycleButtonsTest.php (testAnOpenedMeetingOffersPauseAdjournAndClose) (phpunit); the header buttons are drawn by the page, which the vitest environment cannot render
+
 - **GIVEN** a meeting is in "opened" state
 - **WHEN** the detail page renders
 - **THEN** the header shows "Pause", "Adjourn", and "Close" action buttons
 
 #### Scenario: REQ-MDV-003-S3 — Action button triggers lifecycle transition
+
+@e2e exclude not built as written: the call is POST `/api/meetings/{id}/lifecycle` with the action in the body, not `/actions/schedule`; the transition itself is proven by tests/Unit/Service/MeetingTransitionGoldenTest.php and tests/Unit/Service/MeetingServiceTest.php (phpunit); no test clicks the button or reads the badge
+
 - **GIVEN** a meeting is in "draft" state
 - **WHEN** the user clicks "Schedule"
 - **THEN** the system calls POST `/api/meetings/{id}/actions/schedule`
@@ -114,6 +126,9 @@ The system SHALL provide a Delete button (trash icon) on the meeting detail page
 @e2e exclude the confirm-and-delete path is exercised by tests/e2e/workflows/crud-persistence.spec.ts ("Meeting: create persists, appears in list, detail shows values, delete removes it") but that test is tagged to the meeting-management spec; the delete-cancelled path (S2) has no e2e assertion at all — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: REQ-MDV-005-S1 — Delete with confirmation
+
+@e2e exclude not built as written: the app has no `/api/meetings/{id}` PUT or DELETE route: a meeting is saved and deleted through OpenRegister's objects API by the page's own form and row actions, so no DELETE `/api/meetings/{id}` call is made; no test can prove the call until it is built
+
 - **GIVEN** the user is viewing a meeting in "draft" state
 - **WHEN** the user clicks Delete and confirms in the dialog
 - **THEN** the system calls DELETE `/api/meetings/{id}`
@@ -286,6 +301,7 @@ affordance.
 In the simple structure, the meeting page MUST show one primary button for every state but `closed`: the step that moves the meeting on. The button MUST post to the guarded lifecycle endpoint with the action and nothing else. The page MUST NOT decide who may take a step. The header MUST NOT offer a step a governance domain can switch off. The full structure MUST keep the page as the manifest declares it.
 
 #### Scenario: A convened meeting
+@e2e exclude the button, its confirm and its place under More are page configuration read from the manifest overlay; proven by tests/vitest/simpleMeetingPage.spec.js (has one primary button for every state but closed, each a declared action; asks before the steps that cannot be taken back; groups every action under More, in one named group) (vitest)
 - **GIVEN** the simple structure and a meeting whose lifecycle is `scheduled`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Open meeting, and it MUST ask before it opens
@@ -306,6 +322,7 @@ In the simple structure, the meeting page MUST show one primary button for every
 - **AND** the Stage block MUST still be on the page
 
 #### Scenario: A closed meeting
+@e2e exclude the absence of a step and a card is read from the visibility rules and the card resolver; proven by tests/vitest/simpleMeetingPage.spec.js (shows the primary button in its own state; never shows a what-now card without a button that moves the meeting) (vitest)
 - **GIVEN** a meeting whose lifecycle is `closed`
 - **WHEN** somebody opens it
 - **THEN** no step and no what-now card MUST show
@@ -321,6 +338,7 @@ In the simple structure, the meeting page MUST show one primary button for every
 A draft, a convened and an open meeting MUST each have a card with a checklist. Each item MUST read a field of the meeting. A card MUST NOT show in a state without a primary button. The quorum item MUST read the field the server refuses on.
 
 #### Scenario: A convened meeting that is ready
+@e2e exclude the ticks are resolved from the meeting's fields by a pure function; proven by tests/vitest/simpleMeetingPage.spec.js (gives each card a checklist that reads real fields, unticked on an empty meeting: a convened meeting with agenda, convocation and quorum ticks every item) (vitest)
 - **GIVEN** a convened meeting with a published agenda, a sent convocation and a quorum
 - **WHEN** the card is drawn
 - **THEN** all three items MUST be ticked
@@ -336,6 +354,7 @@ A draft, a convened and an open meeting MUST each have a card with a checklist. 
 The page MUST show four steps as a bar: draft, convened, in session and closed, with the current one marked in a word and not by colour alone. The bar MUST NOT move a meeting. A paused or adjourned meeting MUST stay on the third step, and the bar MUST say the break in words.
 
 #### Scenario: A paused meeting
+@e2e exclude the bar is drawn by a pure function over the lifecycle; proven by tests/vitest/simpleMeetingPage.spec.js (draws four steps and keeps a meeting on a break on the third) (vitest)
 - **GIVEN** a meeting whose lifecycle is `paused`
 - **WHEN** the bar is drawn
 - **THEN** Draft and Convened MUST be done, In session current and Closed upcoming
@@ -351,6 +370,7 @@ The step bar MUST ask the server which steps it offers the reader. When the step
 - **AND** pressing Open meeting MUST show the server's refusal, as it does today
 
 #### Scenario: The chair opens a convened meeting
+@e2e exclude the sentence is decided by a pure function over the offered steps; proven by tests/vitest/simpleMeetingPage.spec.js (says who takes the next step from the server answer, and nothing without one: a step offered for the state means no sentence) (vitest)
 - **GIVEN** a convened meeting and its chair
 - **WHEN** the server offers `open`
 - **THEN** the bar MUST NOT show that sentence

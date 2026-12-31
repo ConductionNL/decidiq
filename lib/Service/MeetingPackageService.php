@@ -52,6 +52,8 @@ use Throwable;
  * OpenRegister attachment serialization differs across versions.
  *
  * @spec openspec/specs/agenda-management/spec.md
+ *
+ * @psalm-api Reached through MeetingPackageServiceInterface, so psalm sees no caller of its public methods.
  */
 class MeetingPackageService implements MeetingPackageServiceInterface {
 

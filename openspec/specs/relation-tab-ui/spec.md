@@ -18,11 +18,13 @@ The system SHALL present full-CRUD sidebar tabs for child objects that a parent 
 - **AND** the new motion SHALL appear in the tab's table after a refresh
 
 #### Scenario: Delete a child object refreshes the list
+@e2e exclude the tab's methods are driven directly and the calls are compared with a stored snapshot; proven by tests/vitest/relationCrudTabsGolden.spec.js (deletes a row, and reports a failing delete: the delete call, then a refresh that fetches the collection again; a failed delete does not refresh) (vitest)
 - **GIVEN** a tab listing child objects for a parent
 - **WHEN** the user confirms deletion of a row
 - **THEN** the system SHALL delete that object and re-fetch the relation-scoped collection
 
 #### Scenario: Empty parent issues no fetch on a CRUD list tab
+@e2e exclude the tab's methods are driven directly; proven by tests/vitest/relationCrudTabsGolden.spec.js (reports a failing load, with and without a message, and skips without a parent: an empty objectId records the refresh call and no fetch) (vitest)
 - **GIVEN** a tab whose `objectId` prop is empty
 - **WHEN** the tab initialises
 - **THEN** `refresh()` SHALL return without issuing a fetch
@@ -97,17 +99,26 @@ The system SHALL provide a peer-relation sidebar tab pattern for typed links bet
 
 #### Scenario: Add a typed relation to an existing decision
 
+@e2e exclude genuine gap: no test opens the Related decisions tab, adds a `supersedes` relation and reads it back. tests/vitest/votingAndRelatedRefreshGolden.spec.js drives the tab's refresh only, and the Playwright run has no seeded pair of decisions to link.
+
+
 - **GIVEN** a user with governance-body authority viewing the Related decisions tab on "Programmabegroting 2027"
 - **WHEN** they click "Add relation", search and select the existing decision "Programmabegroting 2026", choose type `supersedes`, and confirm
 - **THEN** the relation is saved on "Programmabegroting 2027" and appears in the tab under the `supersedes` group after refresh
 
 #### Scenario: Incoming relation shown read-only
 
+@e2e exclude partly proven below the page: tests/vitest/votingAndRelatedRefreshGolden.spec.js ("resolves outgoing relations and finds incoming ones") shows an incoming relation is found from the other decision's list. Gap: no test checks that the row has no remove action or that activating it navigates.
+
+
 - **GIVEN** decision B that is superseded by decision A
 - **WHEN** the user opens B's Related decisions tab
 - **THEN** "superseded by A" is listed in the incoming group without a remove action, and activating the row navigates to A
 
 #### Scenario: Server validation surfaced in the dialog
+
+@e2e exclude genuine gap: no test makes the server refuse an add-relation save with a cycle error and checks the dialog stays open with the message. The refused-save path is proven for membership rows (tests/vitest/refusedSavesSurface.spec.js, saveRelationRow), not for this tab.
+
 
 - **GIVEN** the add-relation dialog with a target selection that would create a cycle
 - **WHEN** the user confirms
