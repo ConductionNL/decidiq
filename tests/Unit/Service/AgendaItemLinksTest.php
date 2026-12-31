@@ -124,6 +124,17 @@ final class AgendaItemLinksTest extends TestCase {
 	}//end testTheWebRootIsStrippedAndEnforced()
 
 	/**
+	 * A path that leaves two slashes after the web root is stripped would open
+	 * as a protocol-relative address on another site, so it is refused.
+	 *
+	 * @return void
+	 */
+	public function testTwoSlashesAfterTheWebRootAreRefused(): void {
+		$this->expectException(AgendaItemLinksRefusedException::class);
+		$this->links(webRoot: '/nextcloud')->normalise(links: [['path' => '/nextcloud//www.example.com']]);
+	}//end testTwoSlashesAfterTheWebRootAreRefused()
+
+	/**
 	 * A wildcard trusted domain covers one host label only.
 	 *
 	 * @return void
@@ -151,6 +162,9 @@ final class AgendaItemLinksTest extends TestCase {
 			'own host as user'    => ['https://cloud.example.org@www.example.com/f/1'],
 			'relative path'       => ['apps/deck'],
 			'backslash'           => ['/\\www.example.com'],
+			'dots to two slashes' => ['/.//www.example.com/f/1'],
+			'parent, two slashes' => ['/apps/..//www.example.com'],
+			'own host, slashes'   => ['https://cloud.example.org/.//www.example.com'],
 			'newline'             => ["/f/1\nhttps://www.example.com"],
 			'empty'               => [''],
 			'not a string'        => [42],

@@ -184,6 +184,12 @@ final class AgendaItemLinks {
 			}
 		}
 
+		// A path that starts with two slashes would open as a protocol-relative
+		// address on another site, whatever "." and ".." segments produced it.
+		if (str_starts_with($path, '//') === true) {
+			throw new AgendaItemLinksRefusedException(message: self::MESSAGE_FOREIGN);
+		}
+
 		if (isset($parts['query']) === true) {
 			$path .= '?'.$parts['query'];
 		}
