@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
 	AMENDMENT_WRITTEN_FIELDS,
-	PUBLICATION_FLOW_FIELDS,
 	decisionFormExcludedFields,
+	PUBLICATION_FLOW_FIELDS,
 } from '../../src/dialogs/decisionFormFields.js'
 
 const dialogSource = readFileSync(
