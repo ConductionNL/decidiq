@@ -3653,8 +3653,8 @@
             },
             "put": {
                 "operationId": "meeting-series-update",
-                "summary": "Change the pattern or the standing agenda of a meeting series",
-                "description": "Change the pattern of the series a template meeting belongs to, name its standing agenda, or both. The standing agenda is saved first, so a pattern change that comes with it regenerates with it; every draft or scheduled meeting then gets the standing items it lacks, once. Expects JSON body: { \"pattern\": { \"frequency\": \"daily|weekly|monthly\", \"interval\": 1, \"until\": \"YYYY-MM-DD\", \"exceptions\": [\"YYYY-MM-DD\"] }, \"standingAgenda\": \"<agenda template uuid>\" }; send a pattern, a standing agenda or both. Only the chair or secretary of the meeting's body may change a series. Needs a signed-in Nextcloud user.",
+                "summary": "Change the pattern of a meeting series",
+                "description": "Change the recurrence pattern of the series a template meeting belongs to. Expects JSON body: { \"pattern\": { \"frequency\": \"daily|weekly|monthly\", \"interval\": 1, \"until\": \"YYYY-MM-DD\", \"exceptions\": [\"YYYY-MM-DD\"] } }; a missing or empty pattern is refused with 422. Only the chair or secretary of the meeting's body may change a series. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "meeting"
                 ],
@@ -3679,12 +3679,11 @@
                                     "pattern": {
                                         "type": "object",
                                         "description": "The new recurrence pattern: frequency, interval, until and exceptions."
-                                    },
-                                    "standingAgenda": {
-                                        "type": "string",
-                                        "description": "UUID of the agenda template every meeting of the series starts with."
                                     }
                                 },
+                                "required": [
+                                    "pattern"
+                                ],
                                 "additionalProperties": false
                             }
                         }
