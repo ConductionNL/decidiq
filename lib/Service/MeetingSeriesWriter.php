@@ -327,6 +327,8 @@ final class MeetingSeriesWriter {
 	 * @param array<string, mixed> $instance The stored instance
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/meeting-series/spec.md
 	 */
 	private function instanceId(array $instance): string {
 		return (string)($instance['id'] ?? $instance['@self']['id'] ?? '');
