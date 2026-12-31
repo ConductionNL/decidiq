@@ -385,7 +385,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 */
 	#[Override]
 	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
-		$run = $this->startRun(meetingId: $meetingId, pattern: $pattern, actor: $actor);
+		$run = $this->startRun(request: ['meetingId' => $meetingId, 'pattern' => $pattern, 'actor' => $actor]);
 
 		if (isset($run['failure']) === true) {
 			return $run['failure'];
@@ -404,28 +404,27 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	/**
 	 * Load the template, name the standing agenda the pattern carries and plan the series.
 	 *
-	 * @param string               $meetingId UUID of the template meeting
-	 * @param array<string, mixed> $pattern   Recurrence pattern; `standingAgenda` names the agenda template every meeting starts with
-	 * @param string               $actor     Acting user UID, for the timezone fallback
+	 * @param array{meetingId: string, pattern: array<string, mixed>, actor: string} $request The template meeting, the recurrence
+	 *        pattern (`standingAgenda` names the agenda template every meeting starts with) and the acting user UID
 	 *
 	 * @spec openspec/specs/meeting-series/spec.md
 	 *
 	 * @return array<string, mixed> The planned run, or a run carrying `failure`
 	 */
-	private function startRun(string $meetingId, array $pattern, string $actor): array {
-		$run = $this->loadTemplate(meetingId: $meetingId);
+	private function startRun(array $request): array {
+		$run = $this->loadTemplate(meetingId: $request['meetingId']);
 		if (isset($run['failure']) === true) {
 			return $run;
 		}
 
-		$standing = trim((string)($pattern['standingAgenda'] ?? ''));
+		$standing = trim((string)($request['pattern']['standingAgenda'] ?? ''));
 		if ($standing !== '') {
 			$run['template']['standingAgenda'] = $standing;
 		}
 
-		$run = (new SeriesTimezoneSettler($this->container, $this->logger))->settle(run: $run, actor: $actor);
+		$run = (new SeriesTimezoneSettler($this->container, $this->logger))->settle(run: $run, actor: $request['actor']);
 
-		return $this->planSeries(run: $run, pattern: $pattern);
+		return $this->planSeries(run: $run, pattern: $request['pattern']);
 
 	}//end startRun()
 

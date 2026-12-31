@@ -105,7 +105,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { generateUrl } from '@nextcloud/router'
+import { generateUrl as appUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import {
@@ -264,7 +264,7 @@ export default {
 		 * @spec openspec/specs/meeting-series/spec.md
 		 */
 		async makeSeries(id, request) {
-			const response = await fetch(generateUrl(`/apps/decidiq/api/meetings/${id}/series`), {
+			const response = await fetch(appUrl(`/apps/decidiq/api/meetings/${id}/series`), {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
