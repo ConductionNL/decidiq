@@ -447,11 +447,14 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		async resolvePersonId() {
-			const person = await resolveOrCreatePerson(ensureRelationType('person'), {
-				name: this.name.trim(),
-				email: this.email.trim(),
-				nextcloudUserId: this.selectedAccount?.id || '',
-			})
+			const person = await resolveOrCreatePerson(
+				ensureRelationType('person'),
+				{
+					name: this.name.trim(),
+					email: this.email.trim(),
+					nextcloudUserId: this.selectedAccount?.id || '',
+				},
+			)
 			if (!person?.id) {
 				throw new Error(
 					this.t('decidiq', 'Could not create or match a person.'),

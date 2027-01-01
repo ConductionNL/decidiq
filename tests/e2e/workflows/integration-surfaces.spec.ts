@@ -108,7 +108,12 @@ test.afterAll(async ({ browser }) => {
  * cannot fail. The locator, not the test, was the thing that was broken.
  */
 function handle(page: Page, surface: 'decision' | 'motion' | 'agendaItem') {
-	const widgetId = surface === 'decision' ? 'di-email' : surface === 'motion' ? 'mo-talk' : 'ai-tasks'
+	const widgetId =
+		surface === 'decision'
+			? 'di-email'
+			: surface === 'motion'
+				? 'mo-talk'
+				: 'ai-tasks'
 	return page.getByRole('group', { name: widgetId, exact: true })
 }
 

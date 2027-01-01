@@ -76,9 +76,12 @@ test.afterAll(async ({ browser }) => {
 	const page = await browser.newPage()
 	await cleanupAll(page, ledger)
 	await page.request
-		.delete(`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(member)}?format=json`, {
-			headers: basic(ADMIN_USER, ADMIN_PASS),
-		})
+		.delete(
+			`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(member)}?format=json`,
+			{
+				headers: basic(ADMIN_USER, ADMIN_PASS),
+			},
+		)
 		.catch(() => undefined)
 	await page.close()
 })
