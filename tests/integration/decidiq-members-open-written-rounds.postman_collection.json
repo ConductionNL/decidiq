@@ -1,0 +1,1865 @@
+{
+ "info": {
+  "name": "Decidiq: members open written rounds",
+  "description": "API contract of members-open-written-rounds (decidiq#3649, REQ-WRS-001 and REQ-WRS-007). A body whose governance configuration says writtenRoundOpeners: members lets a member in its electorate put their own draft decision in writing (201): the draft becomes proposed and the decision is marked as being decided in writing. A body with the default refuses the same member (403), and a user outside the electorate is refused (403). The own-answer route tells the member the round is open, that they are in the electorate and have not answered, with the deadline, and tells the outsider they are not in the electorate. Self-contained: setup creates two non-admin users and the objects as the admin, the members draft their own decisions, and teardown deletes everything. SPDX-License-Identifier: EUPL-1.2",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "adminUser",
+   "value": "admin"
+  },
+  {
+   "key": "adminPass",
+   "value": "admin"
+  },
+  {
+   "key": "register",
+   "value": "decidiq"
+  },
+  {
+   "key": "runTag",
+   "value": ""
+  },
+  {
+   "key": "deadline",
+   "value": ""
+  },
+  {
+   "key": "yesterday",
+   "value": ""
+  },
+  {
+   "key": "memberUser",
+   "value": ""
+  },
+  {
+   "key": "memberPass",
+   "value": ""
+  },
+  {
+   "key": "outsiderUser",
+   "value": ""
+  },
+  {
+   "key": "outsiderPass",
+   "value": ""
+  },
+  {
+   "key": "membersBodyId",
+   "value": ""
+  },
+  {
+   "key": "configId",
+   "value": ""
+  },
+  {
+   "key": "presidingBodyId",
+   "value": ""
+  },
+  {
+   "key": "personId",
+   "value": ""
+  },
+  {
+   "key": "membershipId",
+   "value": ""
+  },
+  {
+   "key": "otherMembershipId",
+   "value": ""
+  },
+  {
+   "key": "memberDecisionId",
+   "value": ""
+  },
+  {
+   "key": "presidingDecisionId",
+   "value": ""
+  },
+  {
+   "key": "outsiderDecisionId",
+   "value": ""
+  },
+  {
+   "key": "roundId",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "0. Setup",
+   "item": [
+    {
+     "name": "Run tag",
+     "request": {
+      "method": "GET",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/settings"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const tag = 'mowr' + Date.now().toString(36);",
+         "pm.collectionVariables.set('runTag', tag);",
+         "pm.collectionVariables.set('memberUser', tag + '-member');",
+         "pm.collectionVariables.set('memberPass', 'Pw-' + tag + '-member-1!');",
+         "pm.collectionVariables.set('outsiderUser', tag + '-outsider');",
+         "pm.collectionVariables.set('outsiderPass', 'Pw-' + tag + '-outsider-1!');",
+         "pm.collectionVariables.set('deadline', new Date(Date.now() + 3 * 86400000).toISOString());",
+         "pm.collectionVariables.set('yesterday', new Date(Date.now() - 86400000).toISOString());"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Settings readable', () => pm.expect(pm.response.code).to.eql(200));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Create member user",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/x-www-form-urlencoded"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "userid",
+         "value": "{{memberUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{memberPass}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Setup: member user available', () => {",
+         "    if (pm.response.code === 200) { return; }",
+         "    pm.expect(pm.response.json()?.ocs?.meta?.statuscode, 'already exists is acceptable').to.eql(102);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Create outsider user",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/x-www-form-urlencoded"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "userid",
+         "value": "{{outsiderUser}}"
+        },
+        {
+         "key": "password",
+         "value": "{{outsiderPass}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Setup: outsider user available', () => {",
+         "    if (pm.response.code === 200) { return; }",
+         "    pm.expect(pm.response.json()?.ocs?.meta?.statuscode, 'already exists is acceptable').to.eql(102);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Body whose members open written rounds",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"name\": \"{{runTag}} members open\",\n \"bodyType\": \"association\",\n \"domain\": \"association\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Body: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('membersBodyId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Its configuration: members open",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/body-governance-configuration",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"governanceBody\": \"{{membersBodyId}}\",\n \"writtenRoundOpeners\": \"members\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Configuration: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('configId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Body with the default (presiding only)",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"name\": \"{{runTag}} presiding only\",\n \"bodyType\": \"association\",\n \"domain\": \"association\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Body: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('presidingBodyId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "The member as a person",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/person",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"name\": \"{{runTag}} member\",\n \"nextcloudUserId\": \"{{memberUser}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Person: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('personId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Membership of the members body",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/membership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"person\": \"{{personId}}\",\n \"governanceBody\": \"{{membersBodyId}}\",\n \"role\": \"member\",\n \"startDate\": \"{{yesterday}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Membership: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('membershipId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Membership of the presiding-only body",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/membership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"person\": \"{{personId}}\",\n \"governanceBody\": \"{{presidingBodyId}}\",\n \"role\": \"member\",\n \"startDate\": \"{{yesterday}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Membership: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('otherMembershipId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "The member drafts a decision for the members body",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{memberUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{memberPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"title\": \"{{runTag}} members body\",\n \"text\": \"Adopt the annual plan.\",\n \"decisionType\": \"resolution\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Decision: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('memberDecisionId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "The member drafts a decision for the presiding-only body",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{memberUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{memberPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"title\": \"{{runTag}} presiding body\",\n \"text\": \"Adopt the annual plan.\",\n \"decisionType\": \"resolution\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Decision: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('presidingDecisionId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "The outsider drafts a decision",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{outsiderUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{outsiderPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"title\": \"{{runTag}} outsider\",\n \"text\": \"Adopt the annual plan.\",\n \"decisionType\": \"resolution\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Decision: 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+         "pm.collectionVariables.set('outsiderDecisionId', pm.response.json().id ?? pm.response.json()['@self']?.id);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "1. Who may open",
+   "item": [
+    {
+     "name": "A user outside the electorate is refused: 403",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{outsiderUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{outsiderPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/voting-rounds",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"procedure\": \"written\",\n \"decisionId\": \"{{outsiderDecisionId}}\",\n \"governanceBodyId\": \"{{membersBodyId}}\",\n \"votingDeadline\": \"{{deadline}}\",\n \"writtenRule\": \"unanimous\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('A user outside the electorate is refused: 403', () => pm.expect(pm.response.code).to.eql(403));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "The body keeps the default: a member is refused: 403",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{memberUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{memberPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/voting-rounds",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"procedure\": \"written\",\n \"decisionId\": \"{{presidingDecisionId}}\",\n \"governanceBodyId\": \"{{presidingBodyId}}\",\n \"votingDeadline\": \"{{deadline}}\",\n \"writtenRule\": \"unanimous\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('The body keeps the default: a member is refused: 403', () => pm.expect(pm.response.code).to.eql(403));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Refused: the decision stays a draft with no round",
+     "request": {
+      "method": "GET",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{presidingDecisionId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Still draft, no round open', () => {",
+         "    const d = pm.response.json();",
+         "    pm.expect(d.lifecycle).to.eql('draft');",
+         "    pm.expect(d.writtenRoundState ?? null).to.not.eql('open');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "2. A member opens and reads their own answer",
+   "item": [
+    {
+     "name": "Before the round: the member's own answer reads closed",
+     "request": {
+      "method": "GET",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{memberUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{memberPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{memberDecisionId}}/written-round/own-answer"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('No open round yet', () => {",
+         "    pm.expect(pm.response.code).to.eql(200);",
+         "    pm.expect(pm.response.json().open).to.eql(false);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "A member opens the round where the body allows it: 201",
+     "request": {
+      "method": "POST",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{memberUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{memberPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/voting-rounds",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"procedure\": \"written\",\n \"decisionId\": \"{{memberDecisionId}}\",\n \"governanceBodyId\": \"{{membersBodyId}}\",\n \"votingDeadline\": \"{{deadline}}\",\n \"writtenRule\": \"unanimous\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('A member opens the round where the body allows it: 201', () => pm.expect(pm.response.code).to.eql(201));",
+         "pm.test('A written round on the decision', () => {",
+         "    const r = pm.response.json();",
+         "    pm.expect(r.procedure).to.eql('written');",
+         "    pm.collectionVariables.set('roundId', r.id ?? r['@self']?.id);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Opened: the creator's draft is proposed and marked as in writing",
+     "request": {
+      "method": "GET",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{memberDecisionId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Proposed, round open', () => {",
+         "    const d = pm.response.json();",
+         "    pm.expect(d.lifecycle).to.eql('proposed');",
+         "    pm.expect(d.writtenRoundState).to.eql('open');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "The member reads their own answer state",
+     "request": {
+      "method": "GET",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{memberUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{memberPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{memberDecisionId}}/written-round/own-answer"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Open, in the electorate, not answered yet, with the deadline', () => {",
+         "    pm.expect(pm.response.code).to.eql(200);",
+         "    const s = pm.response.json();",
+         "    pm.expect(s.open).to.eql(true);",
+         "    pm.expect(s.inElectorate).to.eql(true);",
+         "    pm.expect(s.answered).to.eql(false);",
+         "    pm.expect(s.deadline).to.be.a('string');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "The outsider's own answer reads: not in the electorate",
+     "request": {
+      "method": "GET",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{outsiderUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{outsiderPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{memberDecisionId}}/written-round/own-answer"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Not in the electorate', () => {",
+         "    pm.expect(pm.response.code).to.eql(200);",
+         "    pm.expect(pm.response.json().inElectorate).to.eql(false);",
+         "    pm.expect(pm.response.json().answered).to.eql(false);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "9. Teardown",
+   "item": [
+    {
+     "name": "Delete voting-round roundId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/voting-round/{{roundId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('roundId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete decision memberDecisionId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{memberDecisionId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('memberDecisionId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete decision presidingDecisionId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{presidingDecisionId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('presidingDecisionId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete decision outsiderDecisionId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{outsiderDecisionId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('outsiderDecisionId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete membership membershipId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/membership/{{membershipId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('membershipId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete membership otherMembershipId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/membership/{{otherMembershipId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('otherMembershipId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete person personId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/person/{{personId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('personId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete body-governance-configuration configId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/body-governance-configuration/{{configId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('configId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete governance-body membersBodyId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body/{{membersBodyId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('membersBodyId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete governance-body presidingBodyId",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body/{{presidingBodyId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('presidingBodyId')) { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete member user",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{memberUser}}?format=json"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('User removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Delete outsider user",
+     "request": {
+      "method": "DELETE",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{adminUser}}",
+         "type": "string"
+        },
+        {
+         "key": "password",
+         "value": "{{adminPass}}",
+         "type": "string"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{outsiderUser}}?format=json"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('User removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  }
+ ]
+}
