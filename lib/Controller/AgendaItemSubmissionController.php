@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use Closure;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
@@ -147,11 +146,11 @@ class AgendaItemSubmissionController extends Controller {
 	 * Run an agenda change for the signed-in user: 401 when nobody is signed in, 500 without details on a failure.
 	 *
 	 * @param string  $meetingId The meeting.
-	 * @param Closure $action    The change, given the request and answering `{status, body}`.
+	 * @param callable $action   The change, given the request and answering `{status, body}`.
 	 *
 	 * @return JSONResponse
 	 */
-	private function respond(string $meetingId, Closure $action): JSONResponse {
+	private function respond(string $meetingId, callable $action): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['message' => $this->translate(text: 'Authentication required')], Http::STATUS_UNAUTHORIZED);
