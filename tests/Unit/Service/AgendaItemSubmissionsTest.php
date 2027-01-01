@@ -21,6 +21,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Service\AgendaItemSubmissions;
+use OCA\Decidiq\Service\AgendaSubmissionRequest;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -99,7 +100,7 @@ class AgendaItemSubmissionsTest extends TestCase {
 	public function testAMemberAddsAnItemDirectly(): void {
 		$this->objects['config-1'] = ['id' => 'config-1', '@schema' => 'body-governance-configuration', 'governanceBody' => 'body-1', 'agendaSubmission' => 'direct'];
 
-		$result = $this->service()->add(meetingId: 'meeting-1', userId: 'anna', input: ['title' => ' Office lease renewal ', 'submitter' => 'piet', 'status' => 'accepted'], today: $this->today);
+		$result = $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), input: ['title' => ' Office lease renewal ', 'submitter' => 'piet', 'status' => 'accepted']);
 
 		self::assertSame(Http::STATUS_CREATED, $result['status']);
 		self::assertCount(1, $this->saved);
@@ -118,13 +119,32 @@ class AgendaItemSubmissionsTest extends TestCase {
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#scenario-req-bld-008-s2-a-body-that-reviews-proposals-keeps-the-review
 	 */
 	public function testABodyThatReviewsProposalsKeepsTheReview(): void {
-		$result = $this->service()->add(meetingId: 'meeting-1', userId: 'anna', input: ['title' => 'Parking policy'], today: $this->today);
+		$result = $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), input: ['title' => 'Parking policy']);
 
 		self::assertSame(Http::STATUS_CREATED, $result['status']);
 		self::assertSame('proposed', $this->saved[0]['status']);
 		self::assertSame(AgendaItemSubmissions::OFF_AGENDA_ORDER, $this->saved[0]['orderNumber']);
 		self::assertSame('discussion', $this->saved[0]['itemType']);
 	}//end testABodyThatReviewsProposalsKeepsTheReview()
+
+	/**
+	 * An item type the schema lists is kept; any other is refused with 400 before anything is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+	 */
+	public function testOnlyAListedItemTypeIsAccepted(): void {
+		$request = new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today);
+
+		$result = $this->service()->add(request: $request, input: ['title' => 'Budget', 'itemType' => 'decision']);
+		self::assertSame(Http::STATUS_CREATED, $result['status']);
+		self::assertSame('decision', $this->saved[0]['itemType']);
+
+		$refused = $this->service()->add(request: $request, input: ['title' => 'Budget', 'itemType' => 'anything']);
+		self::assertSame(Http::STATUS_BAD_REQUEST, $refused['status']);
+		self::assertCount(1, $this->saved);
+	}//end testOnlyAListedItemTypeIsAccepted()
 
 	/**
 	 * Once the chair opened the meeting, adding is refused with the cut-off message and nothing is stored.
@@ -137,7 +157,7 @@ class AgendaItemSubmissionsTest extends TestCase {
 		foreach (['opened', 'paused', 'adjourned', 'closed', 'cancelled'] as $lifecycle) {
 			$this->objects['meeting-1']['lifecycle'] = $lifecycle;
 
-			$result = $this->service()->add(meetingId: 'meeting-1', userId: 'anna', input: ['title' => 'Late item'], today: $this->today);
+			$result = $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), input: ['title' => 'Late item']);
 
 			self::assertSame(Http::STATUS_FORBIDDEN, $result['status'], $lifecycle);
 			self::assertSame(AgendaItemSubmissions::STARTED_MESSAGE, $result['body']['message'], $lifecycle);
@@ -154,8 +174,8 @@ class AgendaItemSubmissionsTest extends TestCase {
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 	 */
 	public function testTheBodyComesFromTheMeeting(): void {
-		self::assertSame(Http::STATUS_CREATED, $this->service()->add(meetingId: 'meeting-3', userId: 'anna', input: ['title' => 'Budget'], today: $this->today)['status']);
-		self::assertSame(Http::STATUS_FORBIDDEN, $this->service()->add(meetingId: 'meeting-3', userId: 'outsider', input: ['title' => 'Budget'], today: $this->today)['status']);
+		self::assertSame(Http::STATUS_CREATED, $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-3', userId: 'anna', today: $this->today), input: ['title' => 'Budget'])['status']);
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-3', userId: 'outsider', today: $this->today), input: ['title' => 'Budget'])['status']);
 	}//end testTheBodyComesFromTheMeeting()
 
 	/**
@@ -168,7 +188,7 @@ class AgendaItemSubmissionsTest extends TestCase {
 	public function testADraftMeetingIsOpenToMembers(): void {
 		$this->objects['meeting-1']['lifecycle'] = 'draft';
 
-		self::assertSame(Http::STATUS_CREATED, $this->service()->add(meetingId: 'meeting-1', userId: 'anna', input: ['title' => 'Early item'], today: $this->today)['status']);
+		self::assertSame(Http::STATUS_CREATED, $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), input: ['title' => 'Early item'])['status']);
 	}//end testADraftMeetingIsOpenToMembers()
 
 	/**
@@ -180,7 +200,7 @@ class AgendaItemSubmissionsTest extends TestCase {
 	 */
 	public function testSomeoneOutsideTheBodyIsRefused(): void {
 		foreach (['outsider', 'kees'] as $userId) {
-			$result = $this->service()->add(meetingId: 'meeting-1', userId: $userId, input: ['title' => 'Not mine to add'], today: $this->today);
+			$result = $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: $userId, today: $this->today), input: ['title' => 'Not mine to add']);
 
 			self::assertSame(Http::STATUS_FORBIDDEN, $result['status'], $userId);
 		}
@@ -196,8 +216,8 @@ class AgendaItemSubmissionsTest extends TestCase {
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
 	 */
 	public function testAnItemNeedsATitle(): void {
-		self::assertSame(Http::STATUS_BAD_REQUEST, $this->service()->add(meetingId: 'meeting-1', userId: 'anna', input: ['title' => '  '], today: $this->today)['status']);
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->service()->add(meetingId: 'missing', userId: 'anna', input: ['title' => 'x'], today: $this->today)['status']);
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), input: ['title' => '  '])['status']);
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->service()->add(request: new AgendaSubmissionRequest(meetingId: 'missing', userId: 'anna', today: $this->today), input: ['title' => 'x'])['status']);
 		self::assertSame([], $this->saved);
 	}//end testAnItemNeedsATitle()
 
@@ -209,7 +229,7 @@ class AgendaItemSubmissionsTest extends TestCase {
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#scenario-req-bld-008-s5-a-member-withdraws-their-own-item-before-the-meeting
 	 */
 	public function testAMemberWithdrawsTheirOwnItem(): void {
-		$result = $this->service()->withdraw(meetingId: 'meeting-1', itemId: 'item-1', userId: 'anna', today: $this->today);
+		$result = $this->service()->withdraw(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), itemId: 'item-1');
 
 		self::assertSame(Http::STATUS_OK, $result['status']);
 		self::assertSame(['item-1'], $this->deleted);
@@ -224,11 +244,11 @@ class AgendaItemSubmissionsTest extends TestCase {
 	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#scenario-req-bld-008-s5-a-member-withdraws-their-own-item-before-the-meeting
 	 */
 	public function testOnlyTheSubmitterWithdrawsBeforeTheMeetingOpens(): void {
-		self::assertSame(Http::STATUS_FORBIDDEN, $this->service()->withdraw(meetingId: 'meeting-1', itemId: 'item-2', userId: 'anna', today: $this->today)['status']);
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->service()->withdraw(meetingId: 'meeting-2', itemId: 'item-1', userId: 'anna', today: $this->today)['status']);
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->service()->withdraw(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), itemId: 'item-2')['status']);
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->service()->withdraw(request: new AgendaSubmissionRequest(meetingId: 'meeting-2', userId: 'anna', today: $this->today), itemId: 'item-1')['status']);
 
 		$this->objects['meeting-1']['lifecycle'] = 'opened';
-		$result = $this->service()->withdraw(meetingId: 'meeting-1', itemId: 'item-1', userId: 'anna', today: $this->today);
+		$result = $this->service()->withdraw(request: new AgendaSubmissionRequest(meetingId: 'meeting-1', userId: 'anna', today: $this->today), itemId: 'item-1');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $result['status']);
 		self::assertSame(AgendaItemSubmissions::STARTED_MESSAGE, $result['body']['message']);
