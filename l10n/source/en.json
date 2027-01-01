@@ -5568,7 +5568,8 @@
         "Copy": "Copy",
         "Copy the Nextcloud link of {name}": "Copy the Nextcloud link of {name}",
         "Copy the portal link of {name}": "Copy the portal link of {name}",
-        "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself."
+        "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself.",
+        "Answer the written round": "Answer the written round"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

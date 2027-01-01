@@ -207,4 +207,56 @@ final class PortalActions {
 		];
 
 	}//end unsubscribeAction()
+
+	/**
+	 * The member actions for a subject: `answerWrittenRound` for a session signed
+	 * in with the member's own Nextcloud account, none for anyone else.
+	 *
+	 * @param array<string, mixed> $subject The resolved portal subject.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/portal-contribution/spec.md#requirement-declared-actions-only-and-one-member-action-for-written-rounds-req-dkport-006
+	 */
+	public function memberActions(array $subject): array {
+		if (($subject['provider'] ?? '') !== 'nextcloud' || ($subject['subjectRef'] ?? '') === '') {
+			return [];
+		}
+
+		return [$this->answerWrittenRoundAction()];
+	}//end memberActions()
+
+	/**
+	 * The instance-local receiver of the `answerWrittenRound` endpoint action.
+	 *
+	 * @var string
+	 */
+	public const ANSWER_WRITTEN_ROUND_ENDPOINT = '/index.php/apps/decidiq/api/portal/written-rounds/answer';
+
+	/**
+	 * The member action: answer a written round through one's own answer link.
+	 *
+	 * Offered only to a session signed in with the member's own Nextcloud
+	 * account. Portaliq resolves `session.nextcloudUser` from that session and
+	 * signs it into the forward as the `nextcloudUser` claim, so the account
+	 * never comes from the client; decidiq checks the token against it.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/written-round-answer-links/specs/portal-contribution/spec.md#requirement-declared-actions-only-and-one-member-action-for-written-rounds-req-dkport-006
+	 */
+	public function answerWrittenRoundAction(): array {
+		return [
+			'id' => 'answerWrittenRound',
+			'label' => 'Answer the written round',
+			'endpoint' => self::ANSWER_WRITTEN_ROUND_ENDPOINT,
+			'method' => 'POST',
+			'scopeClaim' => 'session.nextcloudUser',
+			'minTrust' => 'low',
+			'fields' => ['roundId', 'token', 'value'],
+			'fieldConfigs' => [
+				'value' => ['label' => 'Your answer', 'required' => true, 'options' => ['for', 'against', 'abstain', 'objection']],
+			],
+		];
+	}//end answerWrittenRoundAction()
 }//end class
