@@ -77,7 +77,7 @@ final class AgendaItemLinksGuardListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		$row = $this->rowOf(event: $event);
-		if ($row === null || ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false)) {
+		if ($row === null) {
 			return;
 		}
 
@@ -88,10 +88,25 @@ final class AgendaItemLinksGuardListener implements IEventListener {
 			return;
 		}
 
-		if ($changes !== []) {
-			$event->setModifiedData(array_merge($event->getModifiedData(), $changes));
-		}
+		$this->applyChanges(event: $event, changes: $changes);
 	}//end handle()
+
+	/**
+	 * Put the normalised fields over the modified data of the save.
+	 *
+	 * @param Event                $event   The event
+	 * @param array<string, mixed> $changes The fields that change
+	 *
+	 * @return void
+	 */
+	private function applyChanges(Event $event, array $changes): void {
+		$isSave = $event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent;
+		if ($changes === [] || $isSave === false) {
+			return;
+		}
+
+		$event->setModifiedData(array_merge($event->getModifiedData(), $changes));
+	}//end applyChanges()
 
 	/**
 	 * The row about to be stored: the entity's payload with the modified data over it.
