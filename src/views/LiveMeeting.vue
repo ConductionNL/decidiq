@@ -126,6 +126,7 @@
 					<AgendaBuilder
 						:meetingId="id"
 						:isChair="true"
+						:governanceBody="meetingBodyId"
 						:lifecycle="meeting.lifecycle || 'opened'"
 						:meetingType="meeting.meetingType || ''"
 						:items="regularItems"
@@ -181,6 +182,14 @@
 						t('decidiq', 'Active: {title}', { title: activeItem.title })
 					}}
 				</h3>
+
+				<!-- The places the item is discussed from (agenda-item-links) -->
+				<AgendaItemPlaceLinks
+					:key="`links-${activeItem.id}`"
+					:item="activeItem"
+					:editable="isChair"
+					:objectStore="objectStore"
+					@saved="refreshItems" />
 
 				<!-- Agenda-item countdown timer (meeting-efficiency) -->
 				<AgendaItemTimer
@@ -297,6 +306,7 @@ import { CnStatusBadge, CnTimelineStages } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AgendaBuilder from '../components/AgendaBuilder.vue'
+import AgendaItemPlaceLinks from '../components/agendaItem/AgendaItemPlaceLinks.vue'
 import AgendaItemTimer from '../components/liveMeeting/AgendaItemTimer.vue'
 import MeetingCostPanel from '../components/liveMeeting/MeetingCostPanel.vue'
 import MeetingScreen from '../components/liveMeeting/MeetingScreen.vue'
@@ -344,6 +354,7 @@ export default {
 		NcLoadingIcon,
 		CnStatusBadge,
 		CnTimelineStages,
+		AgendaItemPlaceLinks,
 		AgendaBuilder,
 		MinutesPanel,
 		AdoptConsentAgendaDialog,
@@ -391,6 +402,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The id of the meeting's governance body, whether stored as an id or an expanded object.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		meetingBodyId() {
+			const body = this.meeting?.governanceBody ?? ''
+			return typeof body === 'object' ? (body.id ?? body.uuid ?? '') : body
+		},
+
 		// Read directly from the shared store cache so the
 		// liveUpdatesPlugin's auto-refetch on `or-object-{uuid}` /
 		// `or-collection-...` events propagates to the rendered UI

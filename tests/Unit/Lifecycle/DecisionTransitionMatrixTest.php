@@ -175,6 +175,18 @@ class DecisionTransitionMatrixTest extends TestCase {
 	}//end testSchemaStatesMatchGuardStatesPlusWithdrawn()
 
 	/**
+	 * Whether a schema edge needs no guard action: a withdraw edge has its own endpoint, and an
+	 * edge a service performs on a close names it in `_performedBy`.
+	 *
+	 * @param array<string, mixed> $transition One edge of the schema lifecycle
+	 *
+	 * @return bool
+	 */
+	private function isOutsideGuardActions(array $transition): bool {
+		return ($transition['to'] ?? '') === 'withdrawn' || ($transition['_performedBy'] ?? '') === 'WrittenRoundCloser';
+	}//end isOutsideGuardActions()
+
+	/**
 	 * Every schema edge that is not a withdraw edge must be reachable through
 	 * the guard's action map: the schema must not silently accept a transition
 	 * no action can perform.
@@ -202,7 +214,7 @@ class DecisionTransitionMatrixTest extends TestCase {
 
 		foreach (($lifecycle['transitions'] ?? []) as $transition) {
 			$to = (string)($transition['to'] ?? '');
-			if ($to === 'withdrawn') {
+			if ($this->isOutsideGuardActions(transition: $transition) === true) {
 				continue;
 			}
 

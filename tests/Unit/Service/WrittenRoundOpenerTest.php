@@ -26,13 +26,18 @@ use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Service\GovernanceScopeGuard;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use OCA\Decidiq\Service\ParticipantResolver;
+use OCA\Decidiq\Service\VoterTokenSecret;
 use OCA\Decidiq\Service\VotingOpenedNotifier;
 use OCA\Decidiq\Service\WrittenElectorateResolver;
+use OCA\Decidiq\Service\WrittenRoundAnswerLinks;
 use OCA\Decidiq\Service\WrittenRoundOpener;
+use OCA\Decidiq\Service\WrittenRoundOpenerGuard;
+use OCA\Decidiq\Service\WrittenRoundOpeners;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -47,7 +52,10 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Decidiq\Service\WrittenRoundStore::class)]
 #[UsesClass(\OCA\Decidiq\Service\WrittenElectorateResolver::class)]
 #[UsesClass(\OCA\Decidiq\Service\GovernanceScopeGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundOpenerGuard::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundOpeners::class)]
 #[UsesClass(\OCA\Decidiq\Service\VotingOpenedNotifier::class)]
+#[UsesClass(\OCA\Decidiq\Service\WrittenRoundAnswerLinks::class)]
 class WrittenRoundOpenerTest extends TestCase {
 
 	/**
@@ -89,9 +97,11 @@ class WrittenRoundOpenerTest extends TestCase {
 	/**
 	 * The opener, with `jan` the only signatory of the board, at 9 March 2026 09:00 UTC.
 	 *
+	 * @param WrittenRoundAnswerLinks|null $answerLinks The answer-link service, or null for none.
+	 *
 	 * @return WrittenRoundOpener
 	 */
-	private function opener(): WrittenRoundOpener {
+	private function opener(?WrittenRoundAnswerLinks $answerLinks=null): WrittenRoundOpener {
 		$objects = $this->world->objectService();
 		$groups  = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
@@ -124,9 +134,13 @@ class WrittenRoundOpenerTest extends TestCase {
 		return new WrittenRoundOpener(
 			store: $store,
 			electorate: new WrittenElectorateResolver(store: $store),
-			scopes: new GovernanceScopeGuard(groupManager: $groups, logger: new NullLogger(), objectService: $objects),
+			guard: new WrittenRoundOpenerGuard(
+				scopes: new GovernanceScopeGuard(groupManager: $groups, logger: new NullLogger(), objectService: $objects),
+				openers: new WrittenRoundOpeners(store: $store),
+			),
 			time: $time,
 			notifier: new VotingOpenedNotifier(container: $container, logger: new NullLogger(), participantResolver: $this->createMock(ParticipantResolver::class)),
+			answerLinks: $answerLinks,
 		);
 	}//end opener()
 
@@ -172,6 +186,31 @@ class WrittenRoundOpenerTest extends TestCase {
 	}//end testTheSecretaryOpensAWrittenRound()
 
 	/**
+	 * Each member's answer-link hash is stored on the round once it has its id (REQ-WRS-008-S1).
+	 *
+	 * @return void
+	 */
+	public function testTheRoundKeepsAnAnswerLinkHashPerMember(): void {
+		$secret = $this->createMock(VoterTokenSecret::class);
+		$secret->method('value')->willReturn('s3cret');
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnArgument(0);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn((new DateTimeImmutable('2026-03-09T09:00:00Z'))->getTimestamp());
+		$links = new WrittenRoundAnswerLinks(secret: $secret, urls: $urls, time: $time);
+
+		$round = $this->opener(answerLinks: $links)->open(params: self::request(), userId: 'jan');
+
+		$this->assertCount(2, $this->world->savesOf('voting-round'));
+		$this->assertSame(['m-janneke', 'm-jan', 'm-mark'], array_column($round['answerLinks'], 'membership'));
+		$this->assertSame(['janneke', 'jan', 'mark'], array_column($round['answerLinks'], 'userId'));
+		$token = $links->token(round: ['id' => (string)$round['id'], 'votingDeadline' => '2026-03-13T17:00:00+01:00'], membership: 'm-mark');
+		$this->assertSame(hash('sha256', $token), $round['answerLinks'][2]['tokenHash']);
+		$this->assertStringNotContainsString($token, json_encode($round));
+		$this->assertSame('m-mark', $links->memberForToken(round: $round, token: $token)['membership']);
+	}//end testTheRoundKeepsAnAnswerLinkHashPerMember()
+
+	/**
 	 * An ordinary member is refused and nothing is stored (second scenario).
 	 *
 	 * @return void
@@ -187,6 +226,117 @@ class WrittenRoundOpenerTest extends TestCase {
 		$this->assertSame([], $this->world->saves);
 		$this->assertSame([], $this->notified);
 	}//end testAMemberOutsideTheSignatoryScopeIsRefused()
+
+	/**
+	 * Where the body lets its members open a round, an ordinary member does, and
+	 * is listed and notified like everyone else: opening is no answer (REQ-WRS-007-S1, S3).
+	 *
+	 * @return void
+	 */
+	public function testAMemberOpensWhereTheBodyAllowsIt(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+
+		$round = $this->opener()->open(params: self::request(), userId: 'mark');
+
+		$this->assertSame(['janneke', 'jan', 'mark'], $round['electorateUserIds']);
+		$this->assertCount(1, $this->world->savesOf('voting-round'));
+		$this->assertContains('mark', array_column($this->notified, 0));
+		$this->assertCount(3, $this->notified);
+	}//end testAMemberOpensWhereTheBodyAllowsIt()
+
+	/**
+	 * With `members`, someone outside the round's electorate is still refused.
+	 *
+	 * @return void
+	 */
+	public function testANonMemberIsRefusedEvenWhereMembersMayOpen(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+
+		$this->expectException(AccessDeniedException::class);
+		$this->opener()->open(params: self::request(), userId: 'stranger');
+	}//end testANonMemberIsRefusedEvenWhereMembersMayOpen()
+
+	/**
+	 * The creator of a draft decision puts it in writing in one step: it moves to proposed (REQ-WRS-007-S4).
+	 *
+	 * @return void
+	 */
+	public function testTheCreatorPutsADraftInWritingInOneStep(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+		$this->world->put('decision', ['id' => 'd-lease', 'title' => 'Sign the office lease', 'lifecycle' => 'draft', '@self' => ['owner' => 'mark']]);
+
+		$round = $this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'mark');
+
+		$this->assertSame('d-lease', $round['decision']);
+		$saved = $this->world->savesOf('decision')[0];
+		$this->assertSame(expected: 'proposed', actual: $saved['lifecycle']);
+		$this->assertSame(expected: 'Mark', actual: $saved['proposer'], message: 'the creator is named as the one who submitted it');
+	}//end testTheCreatorPutsADraftInWritingInOneStep()
+
+	/**
+	 * A draft that already names its proposer keeps that name when it is put in writing.
+	 *
+	 * @return void
+	 */
+	public function testADraftKeepsTheProposerItNames(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+		$this->world->put('decision', ['id' => 'd-lease', 'lifecycle' => 'draft', 'proposer' => 'Marleen', '@self' => ['owner' => 'mark']]);
+
+		$this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'mark');
+
+		$this->assertSame(expected: 'Marleen', actual: $this->world->savesOf('decision')[0]['proposer']);
+	}//end testADraftKeepsTheProposerItNames()
+
+	/**
+	 * An open round marks its decision, so the decision page can say it is being decided in writing.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenRoundMarksTheDecisionAsDecidedInWriting(): void {
+		$this->world->put('decision', ['id' => 'd-lease', 'title' => 'Sign the office lease', 'lifecycle' => 'proposed']);
+
+		$round = $this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'jan');
+
+		$saved = $this->world->savesOf('decision')[0];
+		$this->assertSame('open', $saved['writtenRoundState']);
+		$this->assertSame($round['votingDeadline'], $saved['writtenRoundDeadline']);
+		$this->assertSame('proposed', $saved['lifecycle']);
+	}//end testAnOpenRoundMarksTheDecisionAsDecidedInWriting()
+
+	/**
+	 * REQ-WRS-007-S3: opening a round is not an answer. The opener is in the electorate,
+	 * is notified like the others and no vote is saved for anyone.
+	 *
+	 * @return void
+	 */
+	public function testOpeningARoundIsNotAnAnswerForTheOpener(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+
+		$round = $this->opener()->open(params: self::request(), userId: 'mark');
+
+		$this->assertContains('mark', $round['electorateUserIds']);
+		$this->assertContains('mark', array_column($this->notified, 0));
+		$this->assertSame([], $this->world->savesOf('vote'));
+		$this->assertNull($round['closedAt']);
+	}//end testOpeningARoundIsNotAnAnswerForTheOpener()
+
+	/**
+	 * Someone else's draft cannot be put in writing, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testSomeoneElsesDraftIsRefused(): void {
+		$this->world->put('body-governance-configuration', ['id' => 'c-board', 'governanceBody' => 'board', 'writtenRoundOpeners' => 'members']);
+		$this->world->put('decision', ['id' => 'd-lease', 'lifecycle' => 'draft', '@self' => ['owner' => 'janneke']]);
+
+		try {
+			$this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'mark');
+			$this->fail('A draft of another user must be refused.');
+		} catch (InvalidArgumentException) {
+			$this->assertSame([], $this->world->savesOf('decision'));
+			$this->assertSame([], $this->world->savesOf('voting-round'));
+		}
+	}//end testSomeoneElsesDraftIsRefused()
 
 	/**
 	 * A member without a Nextcloud account blocks the open and is named (third scenario).

@@ -5497,7 +5497,16 @@ OC.L10N.register(
         "Reason for forwarding": "Grund für die Weiterleitung",
         "Forward": "Weiterleiten",
         "The motion could not be forwarded.": "Der Antrag konnte nicht weitergeleitet werden.",
-        "Forwarding": "Weiterleitung"
+        "Forwarding": "Weiterleitung",
+        "Remove item?": "Punkt entfernen?",
+        "Agenda item {n}": "Tagesordnungspunkt {n}",
+        "The other items are renumbered.": "Die übrigen Punkte werden neu nummeriert.",
+        "Add": "Hinzufügen",
+        "Duration (minutes)": "Dauer (Minuten)",
+        "Explanation (optional)": "Erläuterung (optional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Der Punkt kommt als Nummer {n} ans Ende und kann sofort behandelt werden.",
+        "by {name}": "von {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Der Punkt wurde von {name} eingereicht. Die übrigen Punkte werden neu nummeriert."
     },
     "nplurals=2; plural=(n != 1);"
 )

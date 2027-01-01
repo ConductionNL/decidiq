@@ -19,13 +19,7 @@
  * name only the fixture carries.
  *
  * @e2e openspec/specs/governance-body-crud/spec.md#user-opens-a-governance-body-detail-page
- * @e2e openspec/specs/governance-body-crud/spec.md#related-meetings-shown-in-detail
  * @e2e openspec/specs/governance-body-crud/spec.md#related-participants-shown-in-detail
- * @e2e openspec/specs/governance-body-crud/spec.md#integrity-declarations-shown-on-the-body-detail-page
- * @e2e openspec/specs/governance-body-crud/spec.md#shared-body-participation-shown-on-the-body-detail-page
- * @e2e openspec/specs/governance-body-crud/spec.md#a-bodys-own-participations-in-shared-bodies-are-shown
- * @e2e openspec/specs/governance-body-crud/spec.md#no-retirement-schedule-yet
- * @e2e openspec/specs/governance-body-crud/spec.md#no-facet-widget-errors-when-its-register-is-empty-for-this-body
  */
 
 import type {

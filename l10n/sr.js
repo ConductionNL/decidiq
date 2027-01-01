@@ -5481,7 +5481,16 @@ OC.L10N.register(
         "Reason for forwarding": "Разлог прослеђивања",
         "Forward": "Проследи",
         "The motion could not be forwarded.": "Предлог није било могуће проследити.",
-        "Forwarding": "Прослеђивање"
+        "Forwarding": "Прослеђивање",
+        "Remove item?": "Уклонити тачку?",
+        "Agenda item {n}": "Тачка дневног реда {n}",
+        "The other items are renumbered.": "Остале тачке се пренумеришу.",
+        "Add": "Додај",
+        "Duration (minutes)": "Трајање (минути)",
+        "Explanation (optional)": "Објашњење (није обавезно)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Тачка се додаје на дно као број {n} и одмах може да се разматра.",
+        "by {name}": "од {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Тачку је поднео/ла {name}. Остале тачке се пренумеришу."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -184,12 +184,14 @@ those hops reports success.
 
 #### Scenario: A published besluit reaches an anonymous reader carrying its remedy clause
 
+@e2e tests/e2e/decision-walked-process.spec.ts
 - **GIVEN** a decision of a type declaring bezwaar, six weeks, at the college
 - **WHEN** it is published and an anonymous caller reads the publication
 - **THEN** the caller receives the clause naming bezwaar, six weeks and the college
 
 #### Scenario: The register carries the decision-type schema the guard reads
 
+@e2e tests/e2e/decision-walked-process.spec.ts
 - **GIVEN** the decidiq register as the app ships it
 - **WHEN** the schemas the register carries are listed
 - **THEN** `decision-template` is among them, so reading a decision's type does not throw

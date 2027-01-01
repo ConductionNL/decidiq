@@ -53,6 +53,7 @@
 				}}
 			</p>
 			<p
+				v-if="votes !== null"
 				class="decidiq-tab__progress"
 				data-testid="written-resolution-progress">
 				{{ t('decidiq', '{answered} of {total} answered', progress) }}
@@ -111,6 +112,12 @@
 					{{ value ? formatDate(value) : '' }}
 				</template>
 			</CnDataTable>
+
+			<WrittenRoundLinksBlock
+				v-if="round.id"
+				:roundId="String(round.id)"
+				:names="namesByUser"
+				:answerLabel="answerLabel" />
 		</template>
 
 		<WrittenResolutionModal
@@ -127,12 +134,14 @@ import { CnDataTable, CnNoteCard, CnStatusBadge } from '@conduction/nextcloud-vu
 import { getCurrentUser } from '@nextcloud/auth'
 import { NcButton } from '@nextcloud/vue'
 import WrittenResolutionModal from '../../modals/WrittenResolutionModal.vue'
+import WrittenRoundLinksBlock from './WrittenRoundLinksBlock.vue'
 import {
 	answerWrittenRound,
 	canPutInWriting,
 	isOpen,
 	latestWrittenRound,
-	presidingBodyIds,
+	openingBodyIds,
+	opensAnswerPanel,
 	progressOf,
 	recordRows,
 	refId,
@@ -150,6 +159,7 @@ export default {
 		CnStatusBadge,
 		NcButton,
 		WrittenResolutionModal,
+		WrittenRoundLinksBlock,
 	},
 
 	mixins: [objectIdRefresher],
@@ -162,7 +172,8 @@ export default {
 			answerError: '',
 			decision: null,
 			round: null,
-			votes: [],
+			// Null until the round's answers are read, so the tally never shows "0 of N" first.
+			votes: null,
 			names: {},
 			bodyName: '',
 			bodies: [],
@@ -190,7 +201,18 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		rows() {
-			return this.round ? recordRows(this.round, this.votes, this.names) : []
+			return this.round
+				? recordRows(this.round, this.votes || [], this.names)
+				: []
+		},
+
+		/** @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal */
+		namesByUser() {
+			const byUser = {}
+			for (const member of this.round?.electorate || []) {
+				if (member.userId && this.names[member.person]) byUser[member.userId] = this.names[member.person]
+			}
+			return byUser
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page */
@@ -219,7 +241,7 @@ export default {
 		canOpen() {
 			return (
 				this.bodies.length > 0
-				&& canPutInWriting(this.decision)
+				&& canPutInWriting(this.decision, this.uid)
 				&& !this.open
 			)
 		},
@@ -327,14 +349,36 @@ export default {
 			)
 			this.round = latestWrittenRound(rounds)
 			if (!this.round) return
-			const [votes] = await Promise.all([
-				ensureRelationType('vote').fetchCollection('vote', {
-					votingRound: this.round.id,
-					_limit: 500,
-				}),
-				this.loadNames(),
-			])
+			const [votes] = await Promise.all([this.fetchVotes(), this.loadNames()])
 			this.votes = Array.isArray(votes) ? votes : []
+			this.openAnswerPanel()
+		},
+
+		/**
+		 * The votes cast in the current round.
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure
+		 */
+		fetchVotes() {
+			return ensureRelationType('vote').fetchCollection('vote', {
+				votingRound: this.round.id,
+				_limit: 500,
+			})
+		},
+
+		/**
+		 * Bring the answer buttons into view when the page was opened through a member's in-app link.
+		 *
+		 * @spec openspec/changes/written-round-answer-links/specs/written-resolution/spec.md#requirement-req-wrs-008-each-member-gets-a-personal-answer-link-in-nextcloud-and-on-the-portal
+		 */
+		openAnswerPanel() {
+			if (!opensAnswerPanel(this.$route) || !this.canAnswer) return
+			this.$nextTick(() => {
+				const panel = this.$el?.querySelector?.('[data-testid="written-resolution-answers"]')
+				if (!panel) return
+				panel.scrollIntoView?.({ block: 'center' })
+				panel.querySelector('button')?.focus()
+			})
 		},
 
 		/**
@@ -360,13 +404,13 @@ export default {
 		},
 
 		/**
-		 * The bodies the signed-in user presides over, for the open button.
+		 * The bodies the signed-in user presides over, or may open a round for as a member, for the open button.
 		 *
 		 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
 		 */
 		async loadBodies() {
 			this.bodies = []
-			if (!this.uid || !canPutInWriting(this.decision)) return
+			if (!this.uid || !canPutInWriting(this.decision, this.uid)) return
 			const persons = await ensureRelationType('person').fetchCollection(
 				'person',
 				{ nextcloudUserId: this.uid, _limit: 5 },
@@ -380,8 +424,27 @@ export default {
 			).fetchCollection('membership', { person: person.id, _limit: 100 })
 			const today = new Date().toISOString().slice(0, 10)
 			const bodyStore = ensureRelationType('governance-body')
+			const configurationStore = ensureRelationType(
+				'body-governance-configuration',
+			)
+			const openers = {}
+			for (const id of new Set(
+				memberships.map((m) => refId(m.governanceBody)).filter(Boolean),
+			)) {
+				const configurations = await configurationStore
+					.fetchCollection('body-governance-configuration', {
+						governanceBody: id,
+						_limit: 5,
+					})
+					.catch(() => [])
+				openers[id] = (configurations || []).some(
+					(c) => c?.writtenRoundOpeners === 'members',
+				)
+					? 'members'
+					: 'presiding'
+			}
 			const bodies = []
-			for (const id of presidingBodyIds(memberships, today)) {
+			for (const id of openingBodyIds(memberships, { today, openers })) {
 				const body = await bodyStore
 					.fetchObject('governance-body', id)
 					.catch(() => null)

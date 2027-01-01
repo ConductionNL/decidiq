@@ -12,21 +12,16 @@
  * deadline guards, notification dialect, published-predicate data shape) carry
  * `@e2e exclude` in the spec deltas and are covered by Newman + PHPUnit.
  *
- * @e2e openspec/specs/citizen-participation/spec.md#staff-opens-a-consultation
  * @e2e openspec/specs/citizen-participation/spec.md#staff-creates-a-consultation-round
  * @e2e openspec/specs/citizen-participation/spec.md#authenticated-citizen-submits-a-reaction
  * @e2e openspec/specs/citizen-participation/spec.md#submission-rejected-after-deadline
  * @e2e openspec/specs/citizen-participation/spec.md#moderator-approves-a-reaction
  * @e2e openspec/specs/citizen-participation/spec.md#moderator-rejects-a-reaction
- * @e2e openspec/specs/citizen-participation/spec.md#staff-opens-the-submission-phase
  * @e2e openspec/specs/citizen-participation/spec.md#citizen-submits-a-valid-proposal
  * @e2e openspec/specs/citizen-participation/spec.md#oversized-proposal-rejected
  * @e2e openspec/specs/citizen-participation/spec.md#only-validated-proposals-enter-voting
  * @e2e openspec/specs/citizen-participation/spec.md#citizen-votes-on-a-proposal
  * @e2e openspec/specs/citizen-participation/spec.md#duplicate-vote-rejected
- * @e2e openspec/specs/citizen-participation/spec.md#consultation-results-published
- * @e2e openspec/specs/citizen-participation/spec.md#budget-results-published-with-allocation
- * @e2e openspec/specs/citizen-participation/spec.md#opencatalogi-absent-degrades-gracefully
  * @e2e openspec/specs/citizen-participation/spec.md#admin-sets-instance-defaults
  */
 
@@ -69,7 +64,7 @@ async function gotoParticipation(page: Page): Promise<void> {
 /** Open the moderation queue SPA page. */
 async function gotoModerationQueue(page: Page): Promise<void> {
 	await page.goto(`${BASE}/apps/decidiq/moderation-queue`)
-	await page.waitForSelector('[data-testid="moderation-queue-page"]', {
+	await page.waitForSelector('[data-testid="cn-object-row"]', {
 		timeout: 20_000,
 	})
 }
@@ -156,21 +151,15 @@ test.describe('Citizen participation — consultations', () => {
 
 		await gotoModerationQueue(page)
 
-		// The queue rows are rendered by ConsultationReactionsTab, which
-		// ModerationQueuePage mounts un-scoped for the hub-wide queue. Its real
-		// test ids are `consultation-reactions-item` / `-approve` / `-reject`
-		// (src/components/tabs/ConsultationReactionsTab.vue); the
-		// `moderation-queue-*` ids this spec used exist nowhere in the app — the
-		// same component serves the per-consultation "Reactions" tab, so its ids
-		// are named after the component, not after this one page. The modal ids
-		// below (`reaction-approve-modal` etc.) were already correct.
-		const items = page.locator('[data-testid="consultation-reactions-item"]')
+		// The queue is a manifest index page: rows are `cn-object-row`, and the
+		// Approve and Reject row actions are buttons named after their label.
+		const items = page.getByTestId('cn-object-row')
 		await expect(items.first()).toBeVisible({ timeout: 15_000 })
 
 		// Approve the first pending reaction.
 		await items
 			.first()
-			.locator('[data-testid="consultation-reactions-approve"]')
+			.getByRole('button', { name: 'Approve' })
 			.click()
 		await expect(
 			page.locator('[data-testid="reaction-approve-modal"]'),
@@ -180,11 +169,11 @@ test.describe('Citizen participation — consultations', () => {
 
 		// Reject the next pending reaction with a reason.
 		await gotoModerationQueue(page)
-		const remaining = page.locator('[data-testid="consultation-reactions-item"]')
+		const remaining = page.getByTestId('cn-object-row')
 		if ((await remaining.count()) > 0) {
 			await remaining
 				.first()
-				.locator('[data-testid="consultation-reactions-reject"]')
+				.getByRole('button', { name: 'Reject' })
 				.click()
 			await expect(
 				page.locator('[data-testid="reaction-reject-modal"]'),

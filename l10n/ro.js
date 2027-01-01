@@ -5487,7 +5487,16 @@ OC.L10N.register(
         "Reason for forwarding": "Motivul transmiterii",
         "Forward": "Transmite",
         "The motion could not be forwarded.": "Moțiunea nu a putut fi transmisă.",
-        "Forwarding": "Transmitere"
+        "Forwarding": "Transmitere",
+        "Remove item?": "Eliminați punctul?",
+        "Agenda item {n}": "Punctul {n} de pe agendă",
+        "The other items are renumbered.": "Celelalte puncte sunt renumerotate.",
+        "Add": "Adaugă",
+        "Duration (minutes)": "Durată (minute)",
+        "Explanation (optional)": "Explicație (opțional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Punctul este adăugat la final cu numărul {n} și poate fi discutat imediat.",
+        "by {name}": "de {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Punctul a fost propus de {name}. Celelalte puncte sunt renumerotate."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

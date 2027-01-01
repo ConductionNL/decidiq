@@ -1,0 +1,17 @@
+{
+  "change": "live-agenda-chair-rights",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3647,
+  "feature_branch": "feature/3647/live-agenda-chair-rights",
+  "created": "2026-12-31",
+  "tasks": [
+    {"id": 1, "title": "1. Match board DcLiveMeeting (Add item, remove)", "status": "pending"},
+    {"id": 2, "title": "2. Chair-guarded add, edit, remove and proposal routes", "status": "done"},
+    {"id": 3, "title": "3. Fix the reorder route for a non-admin chair", "status": "pending"},
+    {"id": 4, "title": "4. AgendaItem object API update and delete limited to administrators and secretariat", "status": "pending"},
+    {"id": 5, "title": "5. AgendaBuilder calls the guarded routes", "status": "pending"},
+    {"id": 6, "title": "6. PHPUnit, Newman and Playwright as a non-admin chair", "status": "pending"}
+  ]
+}

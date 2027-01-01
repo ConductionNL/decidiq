@@ -13,6 +13,7 @@ Manages the recording, approval, signing, and publication of meeting minutes and
 The system SHALL display a paginated, searchable list of all Minutes objects with columns for title, lifecycle status, version, and approvedAt. Full-text search and filtering by `lifecycle` status SHALL be supported via `CnFilterBar`.
 
 #### Scenario: List loads with default pagination
+@e2e tests/e2e/minutes-list-and-filters.spec.ts
 - **GIVEN** the Minutes index page is opened
 - **WHEN** the page loads
 - **THEN** a list of minutes is displayed with columns: title, lifecycle (`CnStatusBadge`), version, approvedAt
@@ -20,6 +21,7 @@ The system SHALL display a paginated, searchable list of all Minutes objects wit
 - **AND** full-text search and lifecycle filter are available via `CnFilterBar`
 
 #### Scenario: Filter by lifecycle
+@e2e tests/e2e/minutes-list-and-filters.spec.ts
 - **WHEN** the user applies the `lifecycle` filter with value `review`
 - **THEN** only Minutes objects with `lifecycle: review` are displayed
 
@@ -27,6 +29,7 @@ The system SHALL display a paginated, searchable list of all Minutes objects wit
 The system SHALL allow a secretary to create a new Minutes record with `lifecycle: draft` and `version: 1`, linked to a Meeting via OpenRegister relation.
 
 #### Scenario: Successful creation
+@e2e tests/e2e/minutes-create-and-edit.spec.ts
 - **GIVEN** the Minutes index page is open
 - **WHEN** the user clicks "Notulen aanmaken" and submits a form with a title and linked Meeting
 - **THEN** a new Minutes object is created with `lifecycle: draft` and `version: 1`
@@ -36,6 +39,7 @@ The system SHALL allow a secretary to create a new Minutes record with `lifecycl
 The system SHALL allow a secretary to transition draft minutes to `review` state via a "Ter goedkeuring indienen" action. The transition SHALL be recorded in the audit trail.
 
 #### Scenario: Submit for review
+@e2e tests/e2e/minutes-approval-lifecycle.spec.ts
 - **GIVEN** a Minutes object with `lifecycle: draft` is open
 - **WHEN** the user performs the "Ter goedkeuring indienen" lifecycle transition
 - **THEN** `lifecycle` transitions to `review`
@@ -53,6 +57,7 @@ The system SHALL allow a secretary to transition draft minutes to `review` state
 The system SHALL allow a chair or secretary to approve minutes in `review` state. On approval the `approvedAt` timestamp SHALL be set and the approver's display name SHALL be appended to `signedBy`. `version` SHALL increment by 1.
 
 #### Scenario: Approve
+@e2e tests/e2e/minutes-approval-lifecycle.spec.ts
 - **GIVEN** a Minutes object with `lifecycle: review` is open
 - **WHEN** the user performs the "Goedkeuren" lifecycle transition
 - **THEN** `lifecycle` transitions to `approved`
@@ -65,6 +70,7 @@ The system SHALL allow a chair or secretary to approve minutes in `review` state
 The system SHALL allow the chair and secretary to sign approved minutes. The signer's display name SHALL be appended to `signedBy` if not already present. Signing transitions `lifecycle` to `signed`.
 
 #### Scenario: Sign minutes
+@e2e tests/e2e/minutes-approval-lifecycle.spec.ts
 - **GIVEN** a Minutes object with `lifecycle: approved` is open
 - **WHEN** the user performs the "Ondertekenen" lifecycle transition
 - **THEN** `lifecycle` transitions to `signed`
@@ -75,6 +81,7 @@ The system SHALL allow the chair and secretary to sign approved minutes. The sig
 The system SHALL allow a clerk to publish signed minutes, transitioning `lifecycle` to `published`.
 
 #### Scenario: Publish signed minutes
+@e2e tests/e2e/minutes-approval-lifecycle.spec.ts
 - **GIVEN** a Minutes object with `lifecycle: signed` is open
 - **WHEN** the user performs the "Publiceren" lifecycle transition
 - **THEN** `lifecycle` transitions to `published`
@@ -84,6 +91,7 @@ The system SHALL allow a clerk to publish signed minutes, transitioning `lifecyc
 The Minutes detail page SHALL display the lifecycle progression (`draft → review → approved → signed → published`) using `CnTimelineStages`. Only transitions permitted from the current state SHALL be shown as active buttons.
 
 #### Scenario: Correct buttons shown for draft state
+@e2e tests/e2e/minutes-approval-lifecycle.spec.ts
 - **GIVEN** a Minutes object with `lifecycle: draft` is open on the detail page
 - **WHEN** the detail page renders
 - **THEN** only the "Ter goedkeuring indienen" transition button is shown as actionable
@@ -101,6 +109,7 @@ The system SHALL provide full revision history via the `CnAuditTrailTab` in the 
 The system SHALL allow a secretary to edit the `content` field while `lifecycle` is `draft` or `review`. The version number SHALL NOT increment on content edits — only on the `approved` transition.
 
 #### Scenario: Edit content field
+@e2e tests/e2e/minutes-create-and-edit.spec.ts
 - **GIVEN** a Minutes object with `lifecycle: draft` or `lifecycle: review`
 - **WHEN** the user edits the `content` field and saves
 - **THEN** the object is updated with the new content
@@ -217,6 +226,7 @@ The system SHALL display a "Publiceren" button on Decision detail pages where `o
 The system SHALL provide full-text search across Decision objects via `IndexService`, matching against `title`, `text`, and `legalBasis` fields. Results SHALL be displayed in the Decisions index page.
 
 #### Scenario: Full-text search
+@e2e tests/e2e/decisions-list-search-and-filters.spec.ts
 - **GIVEN** the Decisions index page is open
 - **WHEN** the user enters a search term in the search bar
 - **THEN** only Decisions matching the term in title, text, or legalBasis are returned
@@ -225,11 +235,13 @@ The system SHALL provide full-text search across Decision objects via `IndexServ
 The system SHALL support faceted filtering of Decisions by `outcome` (adopted / rejected) and `isPublished` (true / false) via `CnFilterBar` + `CnFacetSidebar`.
 
 #### Scenario: Filter by outcome
+@e2e tests/e2e/decisions-list-search-and-filters.spec.ts
 - **GIVEN** the Decisions index page is open
 - **WHEN** the user applies the `outcome` filter with value `adopted`
 - **THEN** only Decisions with `outcome: adopted` are displayed
 
 #### Scenario: Filter by publication status
+@e2e tests/e2e/decisions-list-search-and-filters.spec.ts
 - **WHEN** the user applies the `isPublished` filter with value `true`
 - **THEN** only published Decisions are displayed
 
@@ -320,6 +332,7 @@ The system SHALL support filtering ActionItems by `taskStatus` and `assignee` vi
 The Dashboard SHALL display a "Notulen ter goedkeuring" KPI card (`CnStatsBlock`) showing the count of Minutes with `lifecycle: review`.
 
 #### Scenario: KPI shows the minutes awaiting approval
+@e2e tests/e2e/dashboard-minutes-awaiting-approval.spec.ts
 - **GIVEN** the Dashboard is open
 - **WHEN** the KPI widgets load
 - **THEN** "Notulen ter goedkeuring" shows the count of Minutes with `lifecycle: review`
@@ -423,6 +436,7 @@ Named routes SHALL be registered in `src/router/index.js` for `Minutes` (`/minut
 The minutes page SHALL draft the minutes from the meeting's agenda, attendance, votes and decisions.
 
 #### Scenario: The secretary starts from a draft
+@e2e tests/e2e/minutes-draft-and-send.spec.ts
 - GIVEN the meeting of 14 October had 27 present and 2 excused and took 4 decisions
 - WHEN the secretary presses Draft from the meeting
 - THEN the minutes list the attendance, each item, its votes and its decisions
@@ -442,6 +456,7 @@ Approved minutes SHALL be sendable to the body members from the minutes page.
 
 #### Scenario: Members receive the minutes
 
+@e2e tests/e2e/minutes-draft-and-send.spec.ts
 
 - GIVEN the minutes of 14 October were approved
 - WHEN the secretary presses Send to members

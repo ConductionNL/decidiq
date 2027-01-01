@@ -254,6 +254,7 @@ enforce its own access server-side, and nothing SHALL depend on the guard for au
 The admin settings SHALL list, per record type, which roles may read, create, change and delete it, and SHALL let the administrator map each role to Nextcloud groups.
 
 #### Scenario: The administrator checks who can edit minutes
+@e2e tests/e2e/role-rights-per-record-type.spec.ts
 - GIVEN the administrator opens Rights per record type
 - WHEN she reads the row for Minutes and maps role griffie to group Griffie
 - THEN the page shows who may change minutes, and members of Griffie can now edit them

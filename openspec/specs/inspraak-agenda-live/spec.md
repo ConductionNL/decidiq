@@ -12,6 +12,7 @@ The internal agenda view SHALL render each `goedgekeurd` inspraak-aanmelding as 
 
 #### Scenario: Chair sees speaking slots on an agenda item
 
+@e2e tests/e2e/inspreekrecht-plenair.spec.ts
 - GIVEN an agenda item with two goedgekeurde inspraak-aanmeldingen (volgorde 1 and 2) and one aangemelde
 - WHEN the chair opens the internal agenda view
 - THEN the item shows two speaking slots in order with sprekerNaam and assigned minutes
@@ -19,6 +20,7 @@ The internal agenda view SHALL render each `goedgekeurd` inspraak-aanmelding as 
 
 #### Scenario: Meeting-level insprekers block
 
+@e2e tests/e2e/inspreekrecht-plenair.spec.ts
 - GIVEN an ALV of a body with `niveau: vergadering` and one goedgekeurde aanmelding
 - WHEN a member with internal access opens the meeting detail
 - THEN the inspreker appears in the meeting-level "Insprekers" block, not on any agenda item
@@ -29,6 +31,7 @@ Public agenda and verslag payloads SHALL project approved insprekers according t
 
 #### Scenario: Count-only public projection
 
+@e2e tests/e2e/inspreekrecht-plenair.spec.ts
 - GIVEN a body whose inspraak-beleid sets publiekeWeergave to `aantal` and an agenda item with three goedgekeurde aanmeldingen
 - WHEN the public agenda payload is built
 - THEN the item carries only an inspreker count of 3
@@ -48,12 +51,14 @@ When a meeting reaches `lifecycle: opened` and an agenda item with `goedgekeurd`
 
 #### Scenario: Queue preloaded when the item opens
 
+@e2e tests/e2e/inspreekrecht-plenair.spec.ts
 - GIVEN an opened meeting whose current agenda item has two goedgekeurde aanmeldingen (volgorde 1: Mw. Jansen, 5 min; volgorde 2: Dhr. De Boer, 3 min)
 - WHEN the chair opens the SpeakingTimePanel for that item
 - THEN the queue starts with the two insprekers in order, labelled as inspreker, with their assigned time limits
 
 #### Scenario: Marking gesproken flows back
 
+@e2e tests/e2e/inspreekrecht-plenair.spec.ts
 - GIVEN Mw. Jansen's preloaded queue entry after she has spoken
 - WHEN the chair marks the entry as gesproken
 - THEN the linked inspraak-aanmelding transitions to `gesproken`
@@ -61,6 +66,7 @@ When a meeting reaches `lifecycle: opened` and an agenda item with `goedgekeurd`
 
 #### Scenario: No-show recorded
 
+@e2e tests/e2e/inspreekrecht-plenair.spec.ts
 - GIVEN a preloaded inspreker entry whose citizen did not appear
 - WHEN the chair marks the entry as niet-verschenen
 - THEN the linked aanmelding transitions to `niet-verschenen` and the queue advances to the next entry per REQ-STM
@@ -71,6 +77,7 @@ The system SHALL provide a griffie overview page listing inspraak-aanmeldingen a
 
 #### Scenario: Pending approvals across meetings
 
+@e2e tests/e2e/inspreekrecht-plenair.spec.ts
 - GIVEN aangemelde registrations on a raadsvergadering next week and an ALV tomorrow
 - WHEN the griffier opens the inspraak overview
 - THEN both appear with the ALV registration first, carrying a deadline warning because its meeting is imminent

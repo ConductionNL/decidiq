@@ -7,7 +7,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
+vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn(), get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
 		path.replace(/\{(\w+)\}/g, (_, key) => params[key]),
@@ -17,8 +17,11 @@ const { default: axios } = await import('@nextcloud/axios')
 const {
 	answerWrittenRound,
 	canPutInWriting,
+	fetchAnswerLinks,
 	latestWrittenRound,
 	openWrittenRound,
+	openingBodyIds,
+	opensAnswerPanel,
 	presidingBodyIds,
 	progressOf,
 	recordRows,
@@ -63,6 +66,10 @@ describe('writtenRound', () => {
 		).toBe(false)
 		expect(canPutInWriting({ lifecycle: 'decided' })).toBe(false)
 		expect(canPutInWriting(null)).toBe(false)
+		const draft = { lifecycle: 'draft', '@self': { owner: 'mark' } }
+		expect(canPutInWriting(draft, 'mark')).toBe(true)
+		expect(canPutInWriting(draft, 'jan')).toBe(false)
+		expect(canPutInWriting(draft)).toBe(false)
 	})
 
 	it('picks the latest written round', () => {
@@ -178,5 +185,71 @@ describe('writtenRound', () => {
 			),
 		).toBe('You are not one of the members this decision was put to.')
 		expect(refusalOf({}, 'fallback')).toBe('fallback')
+	})
+})
+
+describe('openingBodyIds', () => {
+	const memberships = [
+		{ role: 'member', governanceBody: 'club', startDate: '2026-01-01' },
+		{ role: 'chair', governanceBody: 'board', startDate: '2026-01-01' },
+		{
+			role: 'member',
+			governanceBody: 'old',
+			startDate: '2020-01-01',
+			endDate: '2021-01-01',
+		},
+	]
+
+	it('keeps a member out of a body that lets only the presiding open', () => {
+		expect(
+			openingBodyIds(memberships, { today: '2026-03-09', openers: { club: 'presiding' } }),
+		).toEqual(['board'])
+		expect(openingBodyIds(memberships, { today: '2026-03-09', openers: {} })).toEqual(['board'])
+	})
+
+	it('lets an active member open where the body says members', () => {
+		expect(
+			openingBodyIds(memberships, {
+				today: '2026-03-09',
+				openers: { club: 'members', old: 'members' },
+			}).sort(),
+		).toEqual(['board', 'club'])
+	})
+})
+
+describe('answer links (REQ-WRS-008)', () => {
+	beforeEach(() => {
+		axios.get.mockReset()
+	})
+
+	it('reads the opener list from the round', async () => {
+		const list = { roundId: 'r-1', open: true, links: [{ userId: 'mark' }] }
+		axios.get.mockResolvedValue({ data: list })
+
+		await expect(fetchAnswerLinks('r-1')).resolves.toEqual(list)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/decidiq/api/voting-rounds/r-1/answer-links',
+		)
+	})
+
+	it('is null when the server refuses or knows no round', async () => {
+		axios.get.mockRejectedValueOnce({ response: { status: 403 } })
+		await expect(fetchAnswerLinks('r-1')).resolves.toBeNull()
+		axios.get.mockRejectedValueOnce({ response: { status: 404 } })
+		await expect(fetchAnswerLinks('r-404')).resolves.toBeNull()
+	})
+
+	it('passes any other failure on', async () => {
+		const failure = { response: { status: 500 } }
+		axios.get.mockRejectedValueOnce(failure)
+		await expect(fetchAnswerLinks('r-1')).rejects.toBe(failure)
+	})
+
+	it('opens the answer panel only for answer=1', () => {
+		expect(opensAnswerPanel({ query: { answer: '1' } })).toBe(true)
+		expect(opensAnswerPanel({ query: { answer: 1 } })).toBe(true)
+		expect(opensAnswerPanel({ query: { answer: '0' } })).toBe(false)
+		expect(opensAnswerPanel({ query: {} })).toBe(false)
+		expect(opensAnswerPanel(undefined)).toBe(false)
 	})
 })

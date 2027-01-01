@@ -224,6 +224,12 @@
 						)
 					}}
 				</span>
+				<CnPlaceLinks
+					v-if="rowLinks(row).length > 0"
+					class="decidiq-tab__item-links"
+					:data-testid="`agenda-item-links-${row.id}`"
+					:modelValue="rowLinks(row)"
+					:resolveReferences="false" />
 			</template>
 			<template #row-actions="{ row }">
 				<CnRowActions
@@ -291,6 +297,7 @@ import {
 	CnDeleteDialog,
 	CnFormDialog,
 	CnNoteCard,
+	CnPlaceLinks,
 	CnRowActions,
 } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
@@ -345,6 +352,7 @@ import {
 } from '../../utils/closedAgendaPlaceholders.js'
 import { gateRefusal } from '../../utils/documentAccessibility.js'
 import { formalityUrl } from '../../utils/formalities.js'
+import { readRequestHeaders } from '../../utils/requestHeaders.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { acceptedOrThrow, postJson, putJson } from './jsonRequests.js'
 import { ensureRelationType } from './useRelationStore.js'
@@ -428,6 +436,7 @@ export default {
 		CnDeleteDialog,
 		CnFormDialog,
 		CnNoteCard,
+		CnPlaceLinks,
 		CnRowActions,
 		DragVertical,
 		NcButton,
@@ -795,6 +804,18 @@ export default {
 		},
 
 		/**
+		 * The links of an agenda row, shown as plain links under its title so
+		 * a member sees where the item is discussed from.
+		 *
+		 * @param {object} row The agenda row.
+		 * @return {Array<{label: string, path: string, newTab: boolean}>} Its links, none when it has none.
+		 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md
+		 */
+		rowLinks(row) {
+			return Array.isArray(row?.links) ? row.links : []
+		},
+
+		/**
 		 * Fetch the configured agenda-item types, so the Type column can name
 		 * the kind an item actually is.
 		 *
@@ -1039,7 +1060,7 @@ export default {
 					generateUrl(
 						`/apps/decidiq/api/meetings/${this.objectId}/my-roles`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					{ headers: readRequestHeaders() },
 				)
 				if (!response.ok) return
 				this.myRoles = await response.json()

@@ -87,6 +87,8 @@ fi
 COLLECTIONS=(
   "${INTEGRATION_DIR}/decidiq.postman_collection.json"
   "${INTEGRATION_DIR}/decidiq-lifecycle.postman_collection.json"
+  "${INTEGRATION_DIR}/decidiq-member-creates-decision.postman_collection.json"
+  "${INTEGRATION_DIR}/decidiq-members-open-written-rounds.postman_collection.json"
   "${INTEGRATION_DIR}/decidiq-meeting-agenda.postman_collection.json"
   "${INTEGRATION_DIR}/decidiq-minutes.postman_collection.json"
   "${INTEGRATION_DIR}/decidiq-user-settings.postman_collection.json"

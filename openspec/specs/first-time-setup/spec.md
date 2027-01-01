@@ -20,6 +20,7 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 #### Scenario: An unknown dataset is refused
 
+@e2e tests/e2e/spec-coverage/example-set-setup-step.spec.ts
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-example-set`
 - THEN the server answers 400 with `success: false`
@@ -28,6 +29,7 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 #### Scenario: A call without a body keeps working
 
+@e2e tests/e2e/spec-coverage/example-set-setup-step.spec.ts
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-example-set` is called without a body
 - THEN the stored dataset is loaded

@@ -12,8 +12,6 @@ Lets the chair run the agenda live during an open meeting. The chair can add, re
 ### Requirement: REQ-LIV-001 Chair can amend the agenda during an open meeting
 When a Meeting has lifecycle `opened`, the chair SHALL be able to add new AgendaItems, remove items (with confirmation), and reorder items. All amendments SHALL be saved immediately via `ObjectService.saveObject()`. Non-chair participants SHALL see the updated agenda in real-time on page refresh or store poll.
 
-@e2e exclude no test adds, removes or reorders an agenda item from the live meeting view, or checks that a member sees it read-only. AgendaServiceTest::testReorderItemsAssignsSequentialNumbers covers the backend renumbering only: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
-
 #### Scenario: Chair adds an item during the meeting
 - **GIVEN** a Meeting with lifecycle `opened`
 - **WHEN** the chair clicks "Agendapunt toevoegen" in the live agenda view
@@ -25,6 +23,12 @@ When a Meeting has lifecycle `opened`, the chair SHALL be able to add new Agenda
 - **WHEN** the user views the live agenda page
 - **THEN** add, remove, and reorder controls are hidden
 - **AND** the agenda is shown in read-only mode
+
+#### Scenario: Chair reorders the live agenda
+- **GIVEN** a Meeting with lifecycle `opened` and several agenda items
+- **WHEN** the chair moves an item to a new position
+- **THEN** the new order is stored on the items' `orderNumber`
+- **AND** the agenda shows the items in the new order
 
 #### Scenario: Chair removes an item with confirmation
 - **WHEN** the chair clicks the delete icon on an agenda item during an open meeting
@@ -39,21 +43,20 @@ For `discussion` and `decision` type AgendaItems, the chair SHALL be able to adv
 
 #### Scenario: Chair advances BOB phase
 
-@e2e exclude the service step is proven by tests/Unit/Service/AgendaServicePhaseAndOrderTest.php (testAnItemWithoutStatusAdvancesFromBeeldvorming: beeldvorming moves to oordeelsvorming and the log names both phases; testTheDeclaredPhaseWinsOverALegacyStatus: the next phase is written to `phase` alone, since REQ-LIV-010 `status` is no longer written) (phpunit); the Volgende fase button and the highlighted CnTimelineStages stage need the live view on a provisioned instance
-
+@e2e tests/e2e/live-meeting-bob-phase-line.spec.ts
 - **GIVEN** an AgendaItem with `itemType: "discussion"` and `status: "beeldvorming"`
 - **WHEN** the chair clicks "Volgende fase" in the live meeting view
 - **THEN** `AgendaService::advanceBobPhase()` is called, the `status` is updated to `oordeelsvorming`
 - **AND** the `CnTimelineStages` component highlights the new phase
 
 #### Scenario: BOB phase timeline shows current stage visually
+@e2e tests/e2e/live-meeting-bob-phase-line.spec.ts
 - **WHEN** a participant views an AgendaItem with `status: "oordeelsvorming"` during a live meeting
 - **THEN** the `CnTimelineStages` component shows three stages (Beeldvorming, Oordeelsvorming, Besluitvorming) with the second stage highlighted as active
 
 #### Scenario: Informational items do not show BOB phase
 
-@e2e exclude the service refusal is proven by tests/Unit/Service/AgendaServicePhaseAndOrderTest.php (testAnInformationalItemHasNoPhaseToAdvance: an informational item cannot be advanced and nothing is written) (phpunit); that the timeline is not drawn needs the live view on a provisioned instance
-
+@e2e tests/e2e/live-meeting-bob-phases-and-consent.spec.ts
 - **GIVEN** an AgendaItem with `itemType: "informational"`
 - **WHEN** the user views the item during a meeting
 - **THEN** no BOB phase timeline is displayed
@@ -70,6 +73,7 @@ Decision-type AgendaItems tagged with `hamerstuk` SHALL be grouped in a "Hamerst
 
 
 #### Scenario: Hamerstukken appear in dedicated section
+@e2e tests/e2e/live-meeting-bob-phases-and-consent.spec.ts
 - **GIVEN** a Meeting with 3 AgendaItems tagged `hamerstuk` and 4 regular items
 - **WHEN** the chair or secretary opens the live meeting agenda view
 - **THEN** a "Hamerstukken" section appears above the regular agenda items listing the 3 consent items
@@ -80,6 +84,7 @@ Decision-type AgendaItems tagged with `hamerstuk` SHALL be grouped in a "Hamerst
 - **AND** on confirmation, all 3 AgendaItems have `status` set to `completed` via `processHamerstukken()`
 
 #### Scenario: Single item removed from consent agenda before adoption
+@e2e tests/e2e/live-meeting-bob-phases-and-consent.spec.ts
 - **WHEN** the chair clicks "Uit hamerstukken halen" on one consent item before batch adoption
 - **THEN** the `hamerstuk` tag is removed from that AgendaItem
 - **AND** it moves to the regular agenda section for individual debate
@@ -111,6 +116,7 @@ The chair or secretary SHALL be able to mark agenda items as formalities, and th
 
 #### Scenario: The chair adopts the formalities
 
+@e2e tests/e2e/agenda-formalities-hamerstukken.spec.ts
 
 - GIVEN items 3, 4 and 7 are marked as formalities
 - WHEN the chair presses Adopt formalities on the live screen
@@ -121,6 +127,7 @@ The chair or secretary SHALL be able to mark agenda items as formalities, and th
 The chair's choice of current item SHALL be saved on the meeting, and members' live screens and the room screen SHALL follow it.
 
 #### Scenario: Members follow the chair
+@e2e tests/e2e/live-meeting-shared-current-item.spec.ts
 - GIVEN the chair activates item 5 Housing plan
 - WHEN member Anna has the live screen open
 - THEN her screen marks item 5 as current within seconds
@@ -130,6 +137,7 @@ The chair's choice of current item SHALL be saved on the meeting, and members' l
 decidiq SHALL offer a screen page for the room that shows the current item and the state of an open vote.
 
 #### Scenario: The room sees the vote
+@e2e tests/e2e/live-meeting-shared-current-item.spec.ts
 - GIVEN a vote on motion M-12 is open
 - WHEN the screen page is shown in the council chamber
 - THEN it shows the item and that voting is open
@@ -139,6 +147,7 @@ decidiq SHALL offer a screen page for the room that shows the current item and t
 The live screen SHALL let the chair or secretary record a decision on the current item with its text and type.
 
 #### Scenario: The secretary records the decision
+@e2e tests/e2e/live-meeting-shared-current-item.spec.ts
 - GIVEN item 5 is current
 - WHEN the secretary records Adopted with the decision text
 - THEN the decision appears on the meeting and on the item
@@ -148,6 +157,7 @@ The live screen SHALL let the chair or secretary record a decision on the curren
 Speeches and questions logged on the live screen SHALL record the agenda item they belong to.
 
 #### Scenario: Who spoke on which item
+@e2e tests/e2e/live-meeting-shared-current-item.spec.ts
 - GIVEN Anna spoke and Pieter raised a question on item 5
 - WHEN the clerk opens the engagement overview
 - THEN both entries show item 5

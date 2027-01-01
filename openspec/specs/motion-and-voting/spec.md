@@ -417,7 +417,7 @@ All vote-related endpoints (cast, proxy grant/revoke, round open/close) MUST ver
 An open vote's result SHALL be shown per member by name and per faction; a secret vote SHALL show totals only.
 
 #### Scenario: The council sees how factions voted
-@e2e exclude a result-shaping contract, not a page flow; proven by tests/vitest/voteBreakdown.spec.js ("names each voter with their faction and vote", "gives one line per faction with its counts": each member by name and one line per faction with its for, against and abstain counts) (vitest)
+@e2e tests/e2e/voting-results-by-faction-and-member.spec.ts
 - GIVEN an open vote on motion M-12 closed with 20 for and 9 against
 - WHEN member Pieter opens the motion page
 - THEN he sees each member's vote by name and a line per faction with its counts

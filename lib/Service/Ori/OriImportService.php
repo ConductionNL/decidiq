@@ -635,7 +635,7 @@ class OriImportService implements OriImportServiceInterface {
 			$items[] = ['record' => $record, 'item' => $this->mapper->readAgendaItem(record: $record)];
 		}
 
-		foreach (self::parentsFirst(items: $items) as $entry) {
+		foreach ((new OriAgendaOrder())->parentsFirst(items: $items) as $entry) {
 			$this->importAgendaItem(record: $entry['record'], item: $entry['item'], voted: $voted);
 		}
 	}//end importAgendaItems()
@@ -1043,32 +1043,4 @@ class OriImportService implements OriImportServiceInterface {
 
 		return $present;
 	}//end present()
-
-	/**
-	 * Agenda items ordered so a parent comes before its children; an item whose
-	 * parent never appears keeps its place at the end.
-	 *
-	 * @param array<int, array{record: array<string, mixed>, item: array<string, mixed>}> $items The items.
-	 *
-	 * @return array<int, array{record: array<string, mixed>, item: array<string, mixed>}>
-	 */
-	private static function parentsFirst(array $items): array {
-		$ordered = [];
-		$placed = [];
-		$pending = $items;
-		do {
-			$progress = false;
-			foreach ($pending as $index => $entry) {
-				$parent = $entry['item']['parentItem'];
-				if ($parent === null || isset($placed[$parent]) === true) {
-					$ordered[] = $entry;
-					$placed[$entry['record']['slug']] = true;
-					unset($pending[$index]);
-					$progress = true;
-				}
-			}
-		} while ($progress === true && $pending !== []);
-
-		return array_merge($ordered, array_values($pending));
-	}//end parentsFirst()
 }//end class

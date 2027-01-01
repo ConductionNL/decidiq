@@ -2,12 +2,12 @@
   "x-openregister": {
     "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
   },
-  "_comment": "ADR-037 register fragment, change agenda-item-confidential-papers task 1 (REQ-ACP-002). Read rules that keep a non-public agenda item and its papers to the secretariat, the administrators, the members of the meeting's body (a participant row of that body names their account) and the accounts in authorisedReaders. A public item or paper (public not false, so rows written before the field existed too) stays readable as the register baseline allows (signed-in users and the public principal). Create, update and delete repeat the register baseline unchanged: declaring a schema block replaces the baseline for every action. The body and the readers are copied onto the item and its papers on save (AgendaItemConfidentialityListener), so OpenRegister evaluates the rule on the row itself, in the list SQL and the single read alike. Named after its subject and sorted last so its schema versions win the merge. On a paper the member rules also require that it is not under embargo (embargo-geheimhouding task 6, REQ-EMB-005): while embargoActive is true only staff and the members of its embargoAudience group read it, and those still only within the item's audience; the release job's flip of embargoActive opens it to the rest.",
+  "_comment": "ADR-037 register fragment, change agenda-item-confidential-papers task 1 (REQ-ACP-002). Read rules that keep a non-public agenda item and its papers to the secretariat, the administrators, the members of the meeting's body (a participant row of that body names their account) and the accounts in authorisedReaders. A public item or paper (public not false, so rows written before the field existed too) stays readable as the register baseline allows (signed-in users and the public principal). Update and delete on an agenda item repeat the register baseline and add the secretariat (live-agenda-chair-rights, task 4); the chair and secretary of the body amend an item through the guarded agenda routes. On a paper they repeat the register baseline unchanged. Declaring a schema block replaces the baseline for every action. Create on an agenda item is limited to the administrators, the secretariat and the chair and secretary of the body the incoming item names (members-add-agenda-items, REQ-BLD-008), so the builder's sub-items and recurring copies keep working for them: a member adds an item through POST /api/agendas/{meetingId}/items, which checks membership and the meeting's lifecycle before it writes, so the object API cannot bypass the cut-off. The body and the readers are copied onto the item and its papers on save (AgendaItemConfidentialityListener), so OpenRegister evaluates the rule on the row itself, in the list SQL and the single read alike. Named after its subject and sorted last so its schema versions win the merge. On a paper the member rules also require that it is not under embargo (embargo-geheimhouding task 6, REQ-EMB-005): while embargoActive is true only staff and the members of its embargoAudience group read it, and those still only within the item's audience; the release job's flip of embargoActive opens it to the rest.",
   "components": {
     "schemas": {
       "AgendaItem": {
         "slug": "agenda-item",
-        "version": "1.7.0",
+        "version": "1.9.0",
         "properties": {
           "governanceBody": {
             "title": "Governance body",
@@ -90,15 +90,40 @@
             }
           ],
           "create": [
-            "authenticated"
+            "decidiq-administrators",
+            "decidesk-administrators",
+            "decidiq-secretariat",
+            {
+              "group": "authenticated",
+              "match": {
+                "governanceBody": {
+                  "$memberOf": {
+                    "schema": "participant",
+                    "register": "decidiq",
+                    "property": "governanceBody",
+                    "match": "nextcloudUserId",
+                    "where": {
+                      "role": {
+                        "$in": [
+                          "chair",
+                          "secretary"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
           ],
           "update": [
             "decidiq-administrators",
-            "decidesk-administrators"
+            "decidesk-administrators",
+            "decidiq-secretariat"
           ],
           "delete": [
             "decidiq-administrators",
-            "decidesk-administrators"
+            "decidesk-administrators",
+            "decidiq-secretariat"
           ]
         }
       },

@@ -38,20 +38,20 @@ Because `ActionItem.assignee`, `Motion.proposer`, and `Participant` hold partici
 
 With no named lifecycle transition actions on the schemas, status-change rules MUST be expressed via `created` (object first appears in target state) or `scheduled` (filtered on lifecycle/status), and the precise lifecycle-entered form MUST be documented as deferred to `notification-updated-field-change-condition`.
 
-#### Scenario: Motion submitted approximated by created
-@e2e exclude not shipped, so nothing to assert: the Motion schema in `lib/Settings/decidesk_register.json` and its `register.d` fragments carries no `x-openregister-notifications` rule, so no `motionSubmitted` rule exists to use `trigger.type: "created"` (the archived change lists the task as done); a build story has to declare the rule, and its test drops this line
+#### Scenario: A submitted motion is announced by decisionProposed
 
-- **GIVEN** motions enter at lifecycle `submitted` and no `submit` transition action is defined
-- **WHEN** the motionSubmitted rule is declared
-- **THEN** it uses `trigger.type: "created"`
-- **AND** the proposal's Caveats note the lifecycle-entered form is deferred
+- **GIVEN** a motion is a `Decision` object (`decisionType` motion) whose lifecycle starts at `draft` and moves to `proposed` when it is submitted
+- **WHEN** the motion's lifecycle becomes `proposed`
+- **THEN** the `decisionProposed` rule on `Decision` (`trigger.type: "updated"`, lifecycle equals `proposed`) sends the notice to the object's readers and the `decidesk-members` group
+- **AND** no separate `motionSubmitted` rule exists, because a `created` rule would also fire for drafts and for decisions that are not motions
+- @e2e exclude configuration-only scenario: the rule is declared in `lib/Settings/decidesk_register.json` and has no page of its own; covered by tests/Unit/Settings/PushNotificationRulesRegisterTest.php testDecisionProposedAnnouncesASubmittedMotion
 
 ### Requirement: REQ-ACN-001 Every notice decidiq sends can be shown
 
 The app SHALL register a Nextcloud notifier that prepares every notification sent with app `decidiq`: the agenda subjects `agenda_published`, `agenda_revised`, `agenda_revision_started` and `agenda_changed`, the motion subjects, `proxy_granted` and the generic `decidiq_message`. Each SHALL have a translated sentence and a link to the object it is about. The notifier SHALL refuse any other app and any unknown subject with `UnknownNotificationException`.
 
 #### Scenario: A member sees that the agenda changed
-@e2e exclude a notice chain across listener, service and notifier, not a page state; proven by tests/Unit/Listener/AgendaItemChangeListenerTest.php (testCreateAndDeleteReportTheMeeting: adding an item reports its meeting), tests/Unit/Service/AgendaServiceTest.php (testAgendaChangeOnAPublishedMeetingNotifiesAndRecordsAVersion: a published meeting's member gets agenda_changed) and tests/Unit/Notification/NotifierTest.php (testAgendaChangedNamesTheMeetingAndLinksToIt: the bell reads "The agenda of Raadsvergadering 14 oktober changed" and links to the meeting) (phpunit)
+@e2e tests/e2e/agenda-change-notices.spec.ts
 - GIVEN the agenda of the council meeting of 14 October was published and council member Pieter takes part
 - WHEN the griffier adds the item Motie vreemd aan de orde
 - THEN Pieter's notification bell shows "The agenda of Raadsvergadering 14 oktober changed" and clicking it opens that meeting
@@ -103,8 +103,8 @@ The app SHALL send a member at most one agenda change notice per meeting within 
 decidiq SHALL send a notice when a meeting is scheduled and a reminder before it starts, each only to members who left that switch on.
 
 #### Scenario: Pieter is reminded
-@e2e exclude a background job's sends, not a page state; proven by tests/Unit/Service/MeetingReminderServiceTest.php (testPieterIsReminded: 24 hours before, Pieter gets one meeting reminder linking the meeting, Anna who switched it off gets none, and a second run sends nothing) (phpunit)
 
+@e2e tests/e2e/meeting-reminders-before-deadlines.spec.ts
 
 - GIVEN Pieter left Meeting reminder on and a council meeting starts tomorrow at 19:00
 - WHEN the reminder job runs 24 hours before
@@ -115,7 +115,7 @@ decidiq SHALL send a notice when a meeting is scheduled and a reminder before it
 decidiq SHALL remind the members of a body once, 48 hours before a meeting's submission deadline.
 
 #### Scenario: The deadline reminder
-@e2e exclude a background job's sends, not a page state; proven by tests/Unit/Service/MeetingReminderServiceTest.php (testTheDeadlineReminder: once, inside 48 hours of the deadline, naming the deadline and the meeting) (phpunit)
+@e2e tests/e2e/meeting-reminders-before-deadlines.spec.ts
 - GIVEN the submission deadline for motions is Friday 12:00
 - WHEN the reminder job runs on Wednesday after 12:00
 - THEN members get one reminder naming the deadline and the meeting

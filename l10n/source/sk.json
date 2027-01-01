@@ -5572,7 +5572,16 @@
         "Reason for forwarding": "Dôvod postúpenia",
         "Forward": "Postúpiť",
         "The motion could not be forwarded.": "Návrh sa nepodarilo postúpiť.",
-        "Forwarding": "Postúpenie"
+        "Forwarding": "Postúpenie",
+        "Remove item?": "Odstrániť bod?",
+        "Agenda item {n}": "Bod programu {n}",
+        "The other items are renumbered.": "Ostatné body sa prečíslujú.",
+        "Add": "Pridať",
+        "Duration (minutes)": "Trvanie (minúty)",
+        "Explanation (optional)": "Vysvetlenie (nepovinné)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Bod sa pridá na koniec ako číslo {n} a dá sa hneď prerokovať.",
+        "by {name}": "od {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Bod podal(a) {name}. Ostatné body sa prečíslujú."
     },
     "plurals": null
 }

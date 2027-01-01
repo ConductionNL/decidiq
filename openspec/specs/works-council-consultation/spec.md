@@ -12,6 +12,7 @@ The system SHALL define a `ConsultationRequest` schema (slug `consultation-reque
 
 #### Scenario: Ambtelijk secretaris registers an adviesaanvraag
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN an ondernemingsraad governance body and the bestuurder as a Person in the register
 - WHEN the secretaris registers a ConsultationRequest with `type=adviesaanvraag`, `worArticle="art. 25 lid 1 sub d WOR"`, a subject, the bestuurder, the received date, and a requested response date
 - THEN a `consultation-request` object is created in the decidesk register linked to the OR body and the bestuurder
@@ -32,6 +33,7 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 
 #### Scenario: Traject runs the full statutory flow
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 
 - GIVEN a ConsultationRequest in lifecycle `ontvangen`
 - WHEN the OR takes it in behandeling, treats it in an overlegvergadering, formally adopts the advies, and sends it
@@ -40,6 +42,7 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 
 #### Scenario: Achterbanraadpleging is optional
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN a ConsultationRequest in lifecycle `in-behandeling`
 - WHEN the OR skips constituency consultation
 - THEN the direct transition `in-behandeling → overlegvergadering` is accepted
@@ -47,6 +50,7 @@ The `ConsultationRequest` schema SHALL declare its status workflow exclusively v
 
 #### Scenario: Invalid transition rejected declaratively
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 
 - GIVEN a ConsultationRequest in lifecycle `afgerond`
 - WHEN any user attempts to set the lifecycle back to `in-behandeling`
@@ -58,6 +62,7 @@ The optional `achterbanraadpleging` step SHALL be represented by the `achterbanr
 
 #### Scenario: Traject links its achterbanraadpleging
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN a ConsultationRequest in lifecycle `achterbanraadpleging`
 - WHEN the OR links the constituency-consultation raadpleging it started for this traject
 - THEN the detail page shows the linked raadpleging as a navigable reference
@@ -65,6 +70,7 @@ The optional `achterbanraadpleging` step SHALL be represented by the `achterbanr
 
 #### Scenario: Step degrades without the sibling capability
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN a decidiq instance where the constituency-consultation capability is not present
 - WHEN a traject passes through lifecycle `achterbanraadpleging` without a linked raadpleging
 - THEN the transition is accepted and the detail page renders without error, showing an empty raadpleging reference
@@ -75,6 +81,7 @@ A ConsultationRequest SHALL be treatable in OR meetings as an agenda item: the `
 
 #### Scenario: Adviesaanvraag agendized on an overlegvergadering
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN a ConsultationRequest in `in-behandeling` and a scheduled meeting of the ondernemingsraad body
 - WHEN the secretaris links the traject to that meeting and its agenda item
 - THEN the traject detail shows the overlegvergadering as a navigable reference
@@ -82,6 +89,7 @@ A ConsultationRequest SHALL be treatable in OR meetings as an agenda item: the `
 
 #### Scenario: No parallel meeting schema
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN the register is imported on a clean instance
 - WHEN the schemas are listed
 - THEN no works-council-specific meeting or agenda schema exists; the traject references the universal `Meeting` and `AgendaItem` schemas
@@ -92,6 +100,7 @@ The system SHALL generate the formal advies/instemming document from the Consult
 
 #### Scenario: Formal advies document generated with Docudesk present
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN a ConsultationRequest in `vastgesteld` with `responseOutcome=advies-met-voorwaarden` and response text
 - WHEN the secretaris triggers "Generate response document"
 - THEN a markdown document is persisted to the traject's Files folder and a PDF is rendered via Docudesk
@@ -99,6 +108,7 @@ The system SHALL generate the formal advies/instemming document from the Consult
 
 #### Scenario: Honest fallback without Docudesk
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 
 - GIVEN the same traject on an instance without the Docudesk app
 - WHEN the secretaris triggers "Generate response document" with the PDF format
@@ -120,6 +130,7 @@ The `ConsultationRequest` schema SHALL carry bestuurder decision fields: `beslui
 
 #### Scenario: Afwijkend besluit derives the opschortingstermijn
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN an adviesaanvraag traject in `verzonden` with `responseOutcome=negatief-advies`
 - WHEN the secretaris records `besluitOutcome=afwijkend-van-advies` with `besluitDate=2026-09-01`
 - THEN `opschortingTot` derives to 2026-10-01 and the traject transitions to `besluit-ontvangen`
@@ -127,12 +138,14 @@ The `ConsultationRequest` schema SHALL carry bestuurder decision fields: `beslui
 
 #### Scenario: Conform besluit has no opschorting
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN an adviesaanvraag traject with `responseOutcome=positief-advies`
 - WHEN the secretaris records `besluitOutcome=conform-advies`
 - THEN `opschortingTot` remains empty and the traject can close to `afgerond`
 
 #### Scenario: Instemmingsverzoek records refusal without opschorting
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN an instemmingsverzoek traject with `responseOutcome=instemming-geweigerd`
 - WHEN the bestuurder's reaction is recorded as `besluitOutcome=niet-doorgezet`
 - THEN no `opschortingTot` is derived (art. 25 lid 6 applies to adviesaanvragen only)
@@ -171,6 +184,7 @@ The system SHALL provide a WOR-trajecten index page and a ConsultationRequestDet
 
 #### Scenario: Secretaris browses and filters the trajecten
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN registered trajecten of both types across lifecycles
 - WHEN the secretaris opens the WOR-trajecten page and filters on `type=instemmingsverzoek` and lifecycle `in-behandeling`
 - THEN only matching trajecten are listed
@@ -178,6 +192,7 @@ The system SHALL provide a WOR-trajecten index page and a ConsultationRequestDet
 
 #### Scenario: KPIs count the right sets
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN two open trajecten (one past its requested response date), one traject in `verzonden`, and one `afgerond`
 - WHEN the dashboard renders
 - THEN "Open WOR-trajecten" shows 3 (non-terminal) and "Reactie over gevraagde datum" shows 1
@@ -189,6 +204,7 @@ The `GovernanceBody` schema's `bodyType` enum SHALL include the value `works-cou
 
 #### Scenario: Ondernemingsraad is a universal governance body
 
+@e2e tests/e2e/works-council-consultation.spec.ts
 - GIVEN the register is imported on a clean instance
 - WHEN the `GovernanceBody` schema's `bodyType` enum is inspected
 - THEN it includes `works-council` alongside the existing values

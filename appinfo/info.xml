@@ -58,7 +58,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         row (the code fallback keeps them working, but the admin would have
         nothing to edit).
     -->
-    <version>1.3.0-beta.1</version>
+    <version>1.3.0-beta.4</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Decidiq</namespace>
@@ -284,6 +284,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Decidiq\Migration\MigrateEmailLinksToRegistry</step>
             <step>OCA\Decidiq\Migration\MigrateCommentsToTalkLeaf</step>
             <step>OCA\Decidiq\Migration\MigrateActionItemsToDeckLeaf</step>
+            <!--
+                one-place-for-body-members task 5: a body's roles live on its memberships.
+                Before the scopes are projected from them, a participant's body-level role
+                becomes the role of that person's membership of the body (created when
+                missing, strengthened when weaker). Idempotent; never deletes a participant.
+            -->
+            <step>OCA\Decidiq\Migration\MoveParticipantRolesToMemberships</step>
             <step>OCA\Decidiq\Migration\ProjectGovernanceRoleScopes</step>
             <!--
                 Must run AFTER the register sync that adds the English columns, so it
@@ -526,6 +533,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 alone. Idempotent. <post-migration> only: a fresh install has no actions.
             -->
             <step>OCA\Decidiq\Migration\RepairApprovalActionStates</step>
+            <!-- Series made before a series timezone existed: their upcoming meetings move to the local start time. Idempotent. -->
+            <step>OCA\Decidiq\Migration\RepairSeriesTimezones</step>
             <!--
                 Fifth leg of the rename, on the ADMINISTRATORS GROUP. The
                 register's authorization baseline named `decidesk-administrators`

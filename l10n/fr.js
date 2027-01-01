@@ -5487,7 +5487,16 @@ OC.L10N.register(
         "Reason for forwarding": "Motif de la transmission",
         "Forward": "Transmettre",
         "The motion could not be forwarded.": "La motion n'a pas pu être transmise.",
-        "Forwarding": "Transmission"
+        "Forwarding": "Transmission",
+        "Remove item?": "Retirer le point ?",
+        "Agenda item {n}": "Point de l'ordre du jour {n}",
+        "The other items are renumbered.": "Les autres points sont renumérotés.",
+        "Add": "Ajouter",
+        "Duration (minutes)": "Durée (minutes)",
+        "Explanation (optional)": "Explication (facultatif)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Le point est placé en dernier sous le numéro {n} et peut être traité aussitôt.",
+        "by {name}": "par {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Le point a été proposé par {name}. Les autres points sont renumérotés."
     },
     "nplurals=2; plural=(n > 1);"
 )

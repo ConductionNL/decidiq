@@ -205,6 +205,37 @@ class MeetingPackageServiceTest extends TestCase {
 	}//end testBuildTableOfContentsOrdersByItemNumber()
 
 	/**
+	 * REQ-AIL-004: the members' pack lists each link of an item as its label
+	 * and its address on the instance's own address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
+	 */
+	public function testTheTableOfContentsListsAnItemsLinks(): void {
+		$config = $this->createMock(\OCP\IConfig::class);
+		$config->method('getSystemValue')->willReturnMap([['overwrite.cli.url', '', 'https://cloud.example.org/']]);
+		$service = new MeetingPackageService(
+			$this->createMock(ContainerInterface::class),
+			new \Psr\Log\NullLogger(),
+			$this->createMock(MeetingFolderService::class),
+			$this->createMock(\OCA\Decidiq\Service\PaperStamper::class),
+			$this->createMock(\OCP\IUserManager::class),
+			$config
+		);
+
+		$toc = $service->buildTableOfContents(
+			['title' => 'MT weekly'],
+			[['title' => 'Finance', 'links' => [['label' => 'Finance dashboard', 'path' => '/apps/launchpad/board/3', 'newTab' => false], ['label' => '', 'path' => '/f/12'], ['label' => 'Broken', 'path' => 'https://www.example.com/']]]]
+		);
+
+		$this->assertStringContainsString('    - Link: Finance dashboard <https://cloud.example.org/apps/launchpad/board/3>', $toc);
+		$this->assertStringContainsString('    - Link: https://cloud.example.org/f/12 <https://cloud.example.org/f/12>', $toc);
+		$this->assertStringNotContainsString('www.example.com', $toc);
+
+	}//end testTheTableOfContentsListsAnItemsLinks()
+
+	/**
 	 * The TOC degrades gracefully without agenda items.
 	 *
 	 * @return void
