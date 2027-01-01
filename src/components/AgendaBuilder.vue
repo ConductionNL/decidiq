@@ -581,12 +581,6 @@ export default {
 
 	computed: {
 		/**
-		 * The eyebrow of the remove dialog: the item's place on the agenda, as on board DcLiveMeeting.
-		 *
-		 * @return {string} "Agenda item 4", or empty when the item has no order number.
-		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
-		 */
-		/**
 		 * The note of the remove dialog: who submitted the item, when that is a participant, and that the rest is renumbered.
 		 *
 		 * @return {string}
@@ -603,6 +597,12 @@ export default {
 				: this.t('decidiq', 'The other items are renumbered.')
 		},
 
+		/**
+		 * The eyebrow of the remove dialog: the item's place on the agenda, as on board DcLiveMeeting.
+		 *
+		 * @return {string} "Agenda item 4", or empty when the item has no order number.
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
+		 */
 		removeEyebrow() {
 			const n = this.removeTarget?.orderNumber
 			return n ? this.t('decidiq', 'Agenda item {n}', { n }) : ''
