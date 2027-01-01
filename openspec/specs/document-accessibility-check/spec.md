@@ -54,6 +54,7 @@ The system SHALL persist each scan result as an `AccessibilityScanReport` object
 
 #### Scenario: Badge shown in the agenda builder
 
+@e2e tests/e2e/document-accessibility-check.spec.ts
 - GIVEN an AgendaItem with two attachments, one with status `pass` and one with status `fail`
 - WHEN the secretary opens the agenda builder
 - THEN each attachment row shows its accessibility badge (`pass` green, `fail` red)
@@ -61,6 +62,7 @@ The system SHALL persist each scan result as an `AccessibilityScanReport` object
 
 #### Scenario: Unscanned attachment is visibly unscanned
 
+@e2e tests/e2e/document-accessibility-check.spec.ts
 - GIVEN an attachment uploaded while scan-on-upload was disabled
 - WHEN a participant views the Files tab of the agenda item
 - THEN the attachment shows a `not-scanned` badge with an action to scan it now
@@ -73,6 +75,7 @@ When an agenda, meeting, or publication payload referencing document attachments
 
 #### Scenario: Block mode refuses publication of a failing document
 
+@e2e tests/e2e/document-accessibility-check.spec.ts
 - GIVEN enforcement mode `block` and a meeting agenda whose only attachment has status `fail`
 - WHEN the secretary attempts to publish the agenda without an override
 - THEN the publication is refused with a message listing the failing document and its findings

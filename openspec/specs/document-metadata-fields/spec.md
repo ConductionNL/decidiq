@@ -19,6 +19,7 @@ them on a "Document types" page under the settings gear.
 
 #### Scenario: The administrator adds a field without the supplier
 
+@e2e tests/e2e/document-metadata-fields.spec.ts
 - GIVEN the document type "Raadsvoorstel" with the field "Zaaknummer"
 - WHEN an administrator opens it under Document types, adds a field "Status" of type pick from a list with "concept" and "definitief", and saves
 - THEN the type carries both fields and the next details dialog for a raadsvoorstel shows both
@@ -46,12 +47,14 @@ type (only types that apply to that place) and fill in its fields.
 
 #### Scenario: The clerk records the zaaknummer of a raadsvoorstel
 
+@e2e tests/e2e/document-metadata-fields.spec.ts
 - GIVEN the agenda item "Vaststelling omgevingsvisie" with the file "Raadsvoorstel omgevingsvisie.pdf" and no details
 - WHEN the griffier presses "Details" on that file in the Document details widget, picks "Raadsvoorstel", types "Z-2026-00412" as Zaaknummer and saves
 - THEN the widget shows "Raadsvoorstel" and "Z-2026-00412" beside the file
 
 #### Scenario: A type for meetings is not offered on an agenda item
 
+@e2e tests/e2e/document-metadata-fields.spec.ts
 - GIVEN the type "Presentatie" that applies to meetings only
 - WHEN the griffier opens the details dialog for a file on an agenda item
 - THEN "Presentatie" is not among the types offered

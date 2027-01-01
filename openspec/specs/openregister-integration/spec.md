@@ -126,6 +126,7 @@ Backend services (VotingService, WorkflowService) MUST access OpenRegister data 
 An administrator SHALL be able to export every decidiq record and its files in one archive with a description of the format.
 
 #### Scenario: The organisation leaves
+@e2e tests/e2e/platform-full-data-export.spec.ts
 - GIVEN the municipality moves to another supplier
 - WHEN the administrator presses Export all data
 - THEN she receives a link to an archive with every record per type and the meeting files
@@ -138,6 +139,7 @@ An administrator SHALL be able to export every decidiq record and its files in o
 - @e2e exclude Pure backend/data-layer spec — register JSON config, repair step, and OR API access patterns are server-side contracts verified by RegisterJsonTest.php and PHP unit tests. The frontend data-access pattern (useObjectStore) is a library contract with no dedicated decidiq UI form to drive.
 
 #### Scenario: Only administrators export, and only exports download
+@e2e tests/e2e/platform-full-data-export.spec.ts
 - GIVEN a member who is not an administrator
 - WHEN she asks for the export or its download
 - THEN she is refused; and a download name that is not an export answers 404

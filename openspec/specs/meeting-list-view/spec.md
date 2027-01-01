@@ -14,6 +14,7 @@ Provides the meeting list page where users browse meetings in table or card view
 The system SHALL provide a meeting list page at route `/meetings` using `CnIndexPage` with the `useListView` composable. The page SHALL display meetings in both table and card views, togglable via `CnActionsBar`.
 
 #### Scenario: REQ-MLV-001-S1 — Table view displays meeting columns
+@e2e tests/e2e/meetings-list-filters.spec.ts
 - **GIVEN** the user navigates to `/meetings`
 - **WHEN** the page loads in table view
 - **THEN** the table displays the board DcMeetings columns: Date and time (scheduledDate), Body (governance body name, the meeting title under it), Location, Agenda items (count), Status (lifecycle, as a color-coded badge) and Chair; title, meeting type and mode are hidden columns the Columns tab adds back
@@ -30,6 +31,7 @@ The system SHALL provide a meeting list page at route `/meetings` using `CnIndex
 The system SHALL provide a governance body dropdown filter on the meeting list page. Selecting a body SHALL filter the list to show only meetings for that body.
 
 #### Scenario: REQ-MLV-002-S1 — Filter by body
+@e2e tests/e2e/meetings-list-filters.spec.ts
 - **GIVEN** 15 meetings exist: 10 for "Gemeenteraad Delft", 5 for "Waterschap Delfland"
 - **WHEN** the user ticks "Gemeenteraad Delft" under Body in the list's filter panel (governanceBody is facetable)
 - **THEN** only the 10 Gemeenteraad Delft meetings are displayed
@@ -49,6 +51,7 @@ The system SHALL provide date range filters (from/to date pickers) on the meetin
 The system SHALL provide a multi-select lifecycle status filter with options: draft, scheduled, opened, paused, adjourned, closed, cancelled.
 
 #### Scenario: REQ-MLV-004-S1 — Multi-status filter
+@e2e tests/e2e/meetings-list-filters.spec.ts
 - **GIVEN** meetings exist in draft, scheduled, and closed states
 - **WHEN** the user selects "draft" and "scheduled"
 - **THEN** only draft and scheduled meetings are displayed
@@ -67,6 +70,7 @@ The system SHALL provide a debounced title search field via the `searchPlugin` o
 The system SHALL paginate the meeting list using `CnPagination` with configurable page size. Default page size SHALL be 20.
 
 #### Scenario: REQ-MLV-006-S1 — Paginated results
+@e2e tests/e2e/meetings-list-filters.spec.ts
 - **GIVEN** 45 meetings exist
 - **WHEN** the page loads with default page size 20
 - **THEN** page 1 shows 20 meetings
@@ -77,6 +81,7 @@ The system SHALL paginate the meeting list using `CnPagination` with configurabl
 The system SHALL provide an "Add meeting" button in `CnActionsBar` that navigates to `/meetings/new` for the new meeting form.
 
 #### Scenario: REQ-MLV-007-S1 — Navigate to new meeting form
+@e2e tests/e2e/meetings-list-filters.spec.ts
 - **GIVEN** the user is on the meeting list page
 - **WHEN** the user clicks the "Add Meeting" button
 - **THEN** the new meeting form opens as a create dialog over the list (empty title, start date, meeting type, attendance mode)

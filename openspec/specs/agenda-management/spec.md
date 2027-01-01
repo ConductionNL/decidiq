@@ -141,11 +141,13 @@ The system MUST support assembling all agenda item documents into a single meeti
 The app SHALL expose `GET /api/meetings/{meetingId}/my-roles`, answering `chair`, `secretary` and `admin` as booleans for the signed-in caller only. It SHALL read the roles through `ParticipantResolver::hasRole()`, the same resolver `AgendaAuthorizationGuard::requireChairOrAdmin()` uses, so the page shows a control exactly when the server would accept the call behind it.
 
 #### Scenario: A secretary is recognised on the meeting page
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN Sanne is a participant of the council meeting of 14 October with role secretary
 - WHEN her browser calls `GET /api/meetings/{meetingId}/my-roles`
 - THEN the response is 200 with `chair: false`, `secretary: true`, `admin: false`
 
 #### Scenario: Nobody is answered for someone else
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN no signed-in session
 - WHEN the endpoint is called
 - THEN the response is 401 and names no roles
@@ -155,16 +157,19 @@ The app SHALL expose `GET /api/meetings/{meetingId}/my-roles`, answering `chair`
 The agenda widget on the meeting page SHALL let a chair, a secretary or an admin put agenda items in a new order by dragging a row, and SHALL offer Move up and Move down on every row as the keyboard alternative. A parent item SHALL carry its sub-items along. The new order SHALL be saved in one call to `PUT /api/agendas/{meetingId}/reorder`. Users without one of these roles SHALL see no drag handle and no move actions.
 
 #### Scenario: The chair drags an item to the top
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN the chair opens the meeting page of a meeting with items 1 Opening, 2 Minutes, 3 Budget
 - WHEN she drags Budget above Opening
 - THEN the agenda reads 1 Budget, 2 Opening, 3 Minutes after a reload
 
 #### Scenario: A secretary moves an item with the keyboard
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN the secretary focuses the row Minutes
 - WHEN he chooses Move up
 - THEN Minutes becomes item 1 and the order is saved
 
 #### Scenario: A member cannot reorder
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN a council member without the chair or secretary role
 - WHEN he opens the meeting page
 - THEN the agenda shows no drag handle and no Move up or Move down action
@@ -174,6 +179,7 @@ The agenda widget on the meeting page SHALL let a chair, a secretary or an admin
 Each row of the agenda widget SHALL carry an Open action that goes to the agenda item page (`/agenda-items/{id}`), where the item's documents are attached. Clicking the row itself SHALL keep opening the edit form.
 
 #### Scenario: A clerk attaches a paper to one item
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN the clerk sees the agenda of next week's committee meeting
 - WHEN she chooses Open on the row Budget 2027
 - THEN the agenda item page opens with its Documents widget, and a file she adds there is listed on that item only
@@ -183,11 +189,13 @@ Each row of the agenda widget SHALL carry an Open action that goes to the agenda
 The agenda widget header SHALL show an Open live meeting button to a chair, a secretary or an admin, going to `/meetings/{id}/live`. Other users SHALL not see it.
 
 #### Scenario: The chair starts running the meeting
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN the chair opens the meeting page on the evening of the meeting
 - WHEN she chooses Open live meeting
 - THEN the live meeting screen of that meeting opens
 
 #### Scenario: A member does not see the button
+@e2e tests/e2e/meeting-agenda-tools.spec.ts
 - GIVEN a member without the chair or secretary role
 - WHEN he opens the meeting page
 - THEN no Open live meeting button is shown
@@ -213,6 +221,7 @@ When a Word, Excel, PowerPoint or OpenDocument file is added to the files of a d
 When filinq cannot convert a file, the app SHALL keep the original, record the failure with the reason filinq gives, and show it to the secretariat with a Try again action. When filinq is not installed the app SHALL convert nothing and SHALL not report an error on the item.
 
 #### Scenario: A spreadsheet cannot be converted
+@e2e tests/e2e/office-papers-to-pdf.spec.ts
 - GIVEN filinq reports that no backend could convert "Bijlage investeringen.xlsx"
 - WHEN the griffier opens the agenda item
 - THEN she sees the spreadsheet with "Not converted: no backend could convert this file" and a Try again action
@@ -222,6 +231,7 @@ When filinq cannot convert a file, the app SHALL keep the original, record the f
 Where a paper has a PDF rendition, the agenda item page SHALL show the PDF as the paper, and the meeting package SHALL bundle the PDF instead of the original. The secretariat SHALL still be offered the original.
 
 #### Scenario: A member opens the paper
+@e2e tests/e2e/office-papers-to-pdf.spec.ts
 - GIVEN "Programmabegroting 2027.docx" was converted
 - WHEN council member Pieter opens the agenda item
 - THEN he sees one entry, Programmabegroting 2027, that opens the PDF
@@ -237,6 +247,7 @@ Where a paper has a PDF rendition, the agenda item page SHALL show the PDF as th
 The admin settings page SHALL offer a switch for automatic conversion, on by default, and SHALL say when filinq is not installed.
 
 #### Scenario: Conversion is switched off
+@e2e tests/e2e/office-papers-to-pdf.spec.ts
 - GIVEN an administrator turns automatic conversion off
 - WHEN a clerk adds a Word file to an agenda item
 - THEN no PDF is made and the Word file is shown as the paper
@@ -246,6 +257,7 @@ The admin settings page SHALL offer a switch for automatic conversion, on by def
 The griffier SHALL see incoming documents that wait for a meeting and put one on a meeting agenda; the meeting page SHALL show the incoming documents on its agenda.
 
 #### Scenario: putting a letter on the agenda
+@e2e tests/e2e/incoming-documents.spec.ts
 - GIVEN an incoming letter from a resident with no meeting
 - WHEN griffier Anna presses Put on agenda and picks the council meeting of 14 October
 - THEN the letter leaves the waiting list and the meeting shows it under incoming documents

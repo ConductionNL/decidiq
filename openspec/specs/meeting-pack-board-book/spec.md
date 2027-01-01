@@ -17,6 +17,7 @@ The system SHALL let the secretary or chair compile a meeting pack for a Meeting
 
 #### Scenario: Secretary compiles the pack for a published agenda
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting "Raadsvergadering 15 januari 2025" with a published agenda of 5 AgendaItems, three of which have PDF attachments
 - WHEN the secretary clicks "Vergaderbundel samenstellen" on the meeting detail page
 - THEN a single PDF is produced with a cover page, a table of contents with page numbers, the 5 items in `orderNumber` order, and the attachments merged in place
@@ -34,6 +35,7 @@ The system SHALL let the secretary or chair compile a meeting pack for a Meeting
 
 #### Scenario: Compilation blocked for an empty agenda
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting with no AgendaItems
 - WHEN the secretary triggers pack compilation
 - THEN a validation error is shown ("Een vergaderbundel vereist minimaal één agendapunt") and no pack is created
@@ -44,6 +46,7 @@ Attachment merging SHALL be defensive, following the skip-report contract of `Me
 
 #### Scenario: Unparsable PDF attachment is skipped with a placeholder
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN an AgendaItem whose attachment is a PDF the merge engine cannot import
 - WHEN the pack is compiled
 - THEN the compilation completes successfully
@@ -52,6 +55,7 @@ Attachment merging SHALL be defensive, following the skip-report contract of `Me
 
 #### Scenario: Word attachment gets a placeholder page
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN an AgendaItem with a `.docx` attachment
 - WHEN the pack is compiled
 - THEN the pack contains a placeholder page naming the document and referring to the agenda item's Files tab
@@ -63,6 +67,7 @@ Each compilation SHALL create a new `MeetingPack` OpenRegister object (`schema:D
 
 #### Scenario: Recompilation creates version 2 with a change note
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting with an existing MeetingPack version 1
 - WHEN the secretary adds an attachment to an agenda item and recompiles with change note "Bijlage begroting toegevoegd aan punt 3"
 - THEN a MeetingPack object with `version: 2` and that `changeNote` is created
@@ -71,6 +76,7 @@ Each compilation SHALL create a new `MeetingPack` OpenRegister object (`schema:D
 
 #### Scenario: Change note required on recompilation
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting with an existing MeetingPack version 1
 - WHEN the secretary triggers recompilation without entering a change note
 - THEN the compilation is refused with a validation message asking for a change note
@@ -81,12 +87,14 @@ The system SHALL detect when the latest MeetingPack no longer matches the curren
 
 #### Scenario: Agenda change after compilation marks the pack outdated
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting whose latest MeetingPack was compiled from the current agenda
 - WHEN the secretary reorders two agenda items
 - THEN the meeting detail page shows the "Vergaderbundel verouderd" indicator next to the pack section
 
 #### Scenario: Fresh pack shows no outdated indicator
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting whose agenda and attachments have not changed since the latest compilation
 - WHEN a participant opens the meeting detail page
 - THEN the pack section shows the latest version without an outdated indicator
@@ -97,6 +105,7 @@ The `AgendaItem` schema SHALL gain an optional `confidentiality` property (enum:
 
 #### Scenario: Confidential item excluded from the compiled pack
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting with 4 AgendaItems of which item 3 has `confidentiality: confidential` and two attachments
 - WHEN the pack is compiled
 - THEN the pack's table of contents lists all 4 items
@@ -105,6 +114,7 @@ The `AgendaItem` schema SHALL gain an optional `confidentiality` property (enum:
 
 #### Scenario: User without meeting access cannot read the pack
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting readable only by its GovernanceBody participants
 - WHEN a Nextcloud user who is not a participant requests the MeetingPack object or its file
 - THEN access is denied by OpenRegister RBAC (object not found / file not accessible)
@@ -115,6 +125,7 @@ After successful compilation the system SHALL deliver the pack PDF to each activ
 
 #### Scenario: Attendee receives the pack in their own Files
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a compiled pack for a Meeting with attendee "j.jansen"
 - WHEN delivery runs
 - THEN "j.jansen" finds the pack PDF read-only in their own Files
@@ -122,6 +133,7 @@ After successful compilation the system SHALL deliver the pack PDF to each activ
 
 #### Scenario: One failing delivery does not block the others
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting with 5 attendees of which one has no resolvable Nextcloud account
 - WHEN delivery runs
 - THEN the 4 resolvable attendees receive the pack
@@ -133,6 +145,7 @@ The `MeetingPack` schema SHALL declare an `x-openregister-notifications` entry (
 
 #### Scenario: Attendees are notified when a pack is created
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting whose attendees have read access to its MeetingPack objects
 - WHEN a MeetingPack object is created by compilation
 - THEN each user with read access receives a Nextcloud notification naming the meeting and linking to the meeting detail page
@@ -143,6 +156,7 @@ The meeting detail page (`meeting-detail-view`) SHALL show a "Vergaderbundel" `C
 
 #### Scenario: Participant downloads the latest pack from the detail page
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a Meeting with two MeetingPack versions
 - WHEN a participant opens the meeting detail page and clicks the download link of version 2
 - THEN the version 2 PDF downloads
@@ -150,6 +164,7 @@ The meeting detail page (`meeting-detail-view`) SHALL show a "Vergaderbundel" `C
 
 #### Scenario: Secretary sees compile action and skip report
 
+@e2e tests/e2e/meeting-pack-board-book.spec.ts
 - GIVEN a secretary viewing a meeting whose latest compilation skipped one attachment
 - WHEN the detail page renders
 - THEN the Vergaderbundel section shows the "Vergaderbundel samenstellen" action and the skipped attachment listed with its reason

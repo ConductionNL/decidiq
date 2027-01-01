@@ -51,6 +51,7 @@ With no named lifecycle transition actions on the schemas, status-change rules M
 The app SHALL register a Nextcloud notifier that prepares every notification sent with app `decidiq`: the agenda subjects `agenda_published`, `agenda_revised`, `agenda_revision_started` and `agenda_changed`, the motion subjects, `proxy_granted` and the generic `decidiq_message`. Each SHALL have a translated sentence and a link to the object it is about. The notifier SHALL refuse any other app and any unknown subject with `UnknownNotificationException`.
 
 #### Scenario: A member sees that the agenda changed
+@e2e tests/e2e/agenda-change-notices.spec.ts
 - GIVEN the agenda of the council meeting of 14 October was published and council member Pieter takes part
 - WHEN the griffier adds the item Motie vreemd aan de orde
 - THEN Pieter's notification bell shows "The agenda of Raadsvergadering 14 oktober changed" and clicking it opens that meeting
@@ -103,6 +104,7 @@ decidiq SHALL send a notice when a meeting is scheduled and a reminder before it
 
 #### Scenario: Pieter is reminded
 
+@e2e tests/e2e/meeting-reminders-before-deadlines.spec.ts
 
 - GIVEN Pieter left Meeting reminder on and a council meeting starts tomorrow at 19:00
 - WHEN the reminder job runs 24 hours before
@@ -113,6 +115,7 @@ decidiq SHALL send a notice when a meeting is scheduled and a reminder before it
 decidiq SHALL remind the members of a body once, 48 hours before a meeting's submission deadline.
 
 #### Scenario: The deadline reminder
+@e2e tests/e2e/meeting-reminders-before-deadlines.spec.ts
 - GIVEN the submission deadline for motions is Friday 12:00
 - WHEN the reminder job runs on Wednesday after 12:00
 - THEN members get one reminder naming the deadline and the meeting

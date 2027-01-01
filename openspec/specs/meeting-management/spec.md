@@ -225,6 +225,7 @@ When a meeting is created, fields left empty SHALL be filled from its meeting ty
 
 #### Scenario: The clerk plans a committee meeting
 
+@e2e tests/e2e/meeting-rules-from-body-and-type.spec.ts
 - GIVEN meeting type Commissie sets 90 minutes and quorum 5
 - WHEN the clerk creates a meeting of type Commissie without entering either
 - THEN the meeting page shows 90 minutes and quorum 5
@@ -234,6 +235,7 @@ When a meeting is created, fields left empty SHALL be filled from its meeting ty
 Opening a voting round SHALL use the governance body's voting rule and quorum rule, not fixed values.
 
 #### Scenario: A two-thirds vote
+@e2e tests/e2e/meeting-rules-from-body-and-type.spec.ts
 - GIVEN the supervisory board requires a two-thirds majority
 - WHEN the chair opens a voting round on a motion of that board
 - THEN the round shows the two-thirds rule and decides by it
@@ -243,12 +245,14 @@ Opening a voting round SHALL use the governance body's voting rule and quorum ru
 A meeting SHALL be able to point at a parent meeting, making it a session of that evening. A session SHALL have its own agenda, minutes, decisions, votes, transcript and broadcast, as any meeting does. The app SHALL refuse a session of a session, a session scheduled outside its evening's times, and a meeting that is its own parent. A new session SHALL take the evening's body, publicity and mode when those are left empty.
 
 #### Scenario: The griffier splits a committee evening
+@e2e tests/e2e/parallel-sessions.spec.ts
 - GIVEN the meeting "Commissieavond 3 november" from 18:00 to 23:00
 - WHEN the griffier adds the sessions Commissie Ruimte, Commissie Bestuur and Commissie Samenleving at 19:30 in three rooms
 - THEN three meetings exist with that evening as their parent, each with its own empty agenda
 
 #### Scenario: A session outside the evening
 
+@e2e tests/e2e/parallel-sessions.spec.ts
 - GIVEN the same evening
 - WHEN the griffier schedules a session at 23:30
 - THEN the save is refused with a message naming the evening's times
@@ -258,6 +262,7 @@ A meeting SHALL be able to point at a parent meeting, making it a session of tha
 The page of a meeting with sessions SHALL show its sessions next to each other, each with its room, chair, time, lifecycle, first agenda items and live status, linking to the session. A session's page SHALL name its evening and link the sibling sessions.
 
 #### Scenario: One overview of the evening
+@e2e tests/e2e/parallel-sessions.spec.ts
 - GIVEN the three sessions of 3 November
 - WHEN a council member opens the evening's page
 - THEN he sees three columns, one per session, and opens Commissie Bestuur from its column
@@ -268,6 +273,7 @@ The meetings calendar SHALL show an evening once, with its sessions inside it, a
 
 #### Scenario: The calendar on 3 November
 
+@e2e tests/e2e/parallel-sessions.spec.ts
 - GIVEN the evening and its three sessions
 - WHEN the griffier opens the meetings calendar at 3 November
 - THEN one event shows, holding the three sessions
@@ -277,6 +283,7 @@ The meetings calendar SHALL show an evening once, with its sessions inside it, a
 When a session is broadcast, its broadcast SHALL carry the evening's title, and the portal's list of live and recent meetings SHALL show it, so residents find an evening's sessions together.
 
 #### Scenario: A resident looks for tonight's committees
+@e2e tests/e2e/parallel-sessions.spec.ts
 - GIVEN the three sessions are broadcast
 - WHEN a resident opens the portal's live and recent meetings
 - THEN the three broadcasts are listed together under "Commissieavond 3 november"
@@ -385,6 +392,7 @@ The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached thr
 - THEN each row reads Medewerker or Gast, and Gast uitnodigen sits next to Add participant
 
 #### Scenario: The organiser sets up a meeting with guests on one page
+@e2e tests/e2e/meeting-ad-hoc-with-guests.spec.ts
 - GIVEN Anna opens New ad hoc meeting on the meeting index
 - WHEN she fills in the title, date and place, adds agenda point Opening en kennismaking and guest k.ouali@example.org, and chooses Overleg aanmaken
 - THEN a draft meeting without a body is created with that agenda item, the guest is invited, and the meeting page opens

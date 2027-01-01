@@ -132,6 +132,7 @@ The system SHALL show a profile page at `/people/:id` for every person. It SHALL
 
 #### Scenario: A clerk opens a council member's profile
 
+@e2e tests/e2e/member-profile-and-voting-record.spec.ts
 - GIVEN Marie Janssen is a member of Gemeenteraad Amsterdam for D66 and of the D66 group, with a photo and a biography
 - AND she declared an unpaid board seat at a housing foundation as a public outside position
 - WHEN `griffier1` opens `/people/{id}` for Marie Janssen
@@ -141,6 +142,7 @@ The system SHALL show a profile page at `/people/:id` for every person. It SHALL
 
 #### Scenario: A person without a photo
 
+@e2e tests/e2e/member-profile-and-voting-record.spec.ts
 - GIVEN a person with no `image`
 - WHEN their profile opens
 - THEN the page shows their initials in place of a photo and no broken image
@@ -151,6 +153,7 @@ A membership SHALL be able to carry a portfolio: a list of subjects the member h
 
 #### Scenario: An alderman's portfolio
 
+@e2e tests/e2e/member-profile-and-voting-record.spec.ts
 - GIVEN Wieteke Doornbos's membership of the executive board has portfolio "Public order and safety" and "Communication"
 - WHEN a member opens her profile
 - THEN the executive board membership shows both subjects
@@ -162,6 +165,7 @@ The members widget of a body SHALL link each member's name to their profile page
 
 #### Scenario: From the council to a member
 
+@e2e tests/e2e/member-profile-and-voting-record.spec.ts
 - GIVEN the Gemeenteraad Amsterdam page with its "Members" widget
 - WHEN `griffier1` clicks "Marie Janssen"
 - THEN the browser opens `/people/{id}` for Marie Janssen
@@ -172,6 +176,7 @@ The profile page SHALL show the member's votes in closed rounds that were not se
 
 #### Scenario: A member reads a colleague's record
 
+@e2e tests/e2e/member-profile-and-voting-record.spec.ts
 - GIVEN Marie Janssen voted for motion "Groen dak op het stadhuis" on 10 April 2025 in an open round that was adopted
 - AND voted in a secret round on an appointment the same evening
 - WHEN `member1` opens her profile
@@ -180,6 +185,7 @@ The profile page SHALL show the member's votes in closed rounds that were not se
 
 #### Scenario: A person without participants
 
+@e2e tests/e2e/member-profile-and-voting-record.spec.ts
 
 - GIVEN a person whose Nextcloud user id and email match no participant
 - WHEN their profile opens

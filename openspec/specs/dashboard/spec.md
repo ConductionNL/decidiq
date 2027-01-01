@@ -128,6 +128,7 @@ The dashboard MUST include a widget showing decisions awaiting the current user'
 
 #### Scenario: No pending votes in the My pending votes widget
 
+@e2e tests/e2e/dashboard-pending-votes-list.spec.ts
 - GIVEN the user has no decisions pending their vote
 - WHEN the dashboard loads
 - THEN the widget MUST show "No pending votes" with a check mark icon
@@ -191,6 +192,7 @@ The dashboard MUST include a `RunningProcessesWidget` component that shows motio
 
 #### Scenario: Display in-flight motions grouped by lifecycle
 
+@e2e tests/e2e/dashboard-running-and-recent.spec.ts
 - GIVEN the user navigates to the dashboard
 - WHEN the `RunningProcessesWidget` loads
 - THEN it SHALL fetch motions with lifecycle in `[proposed, deliberating, voting]`
@@ -215,6 +217,7 @@ The dashboard MUST include a `MyActionItemsWidget` component showing action item
 
 #### Scenario: Display current user's open action items
 
+@e2e tests/e2e/dashboard-my-work-and-meetings.spec.ts
 - GIVEN the user has 3 action items assigned to them with taskStatus open or in-progress
 - WHEN the `MyActionItemsWidget` loads
 - THEN it SHALL display those action items sorted by dueDate ascending
@@ -223,6 +226,7 @@ The dashboard MUST include a `MyActionItemsWidget` component showing action item
 
 #### Scenario: No action items assigned to user
 
+@e2e tests/e2e/dashboard-my-work-and-meetings.spec.ts
 - GIVEN the user has no action items assigned to them with taskStatus open or in-progress
 - WHEN the widget loads
 - THEN the widget SHALL display an empty state message
@@ -238,6 +242,7 @@ The dashboard MUST include a `RecentDecisionsWidget` component showing the lates
 
 #### Scenario: Display recent decisions with badges
 
+@e2e tests/e2e/dashboard-running-and-recent.spec.ts
 - GIVEN at least one decision exists in the register
 - WHEN the `RecentDecisionsWidget` loads
 - THEN it SHALL display decisions sorted by decisionDate descending, up to 10 entries
@@ -255,6 +260,7 @@ The dashboard MUST include a `GovernanceHealthWidget` component that renders a l
 
 #### Scenario: Render governance health chart from meeting data
 
+@e2e tests/e2e/dashboard-governance-health.spec.ts
 - GIVEN at least two meetings with materialized `quorumPercentage` and `actionItemCompletionRate` fields exist
 - WHEN the `GovernanceHealthWidget` loads
 - THEN it SHALL render a chart with up to 12 recent meetings on the x-axis
@@ -263,6 +269,7 @@ The dashboard MUST include a `GovernanceHealthWidget` component that renders a l
 
 #### Scenario: Insufficient data state
 
+@e2e tests/e2e/spec-coverage/dashboard-governance-health-empty.spec.ts
 - GIVEN fewer than two meetings with materialized governance health fields exist
 - WHEN the widget loads
 - THEN it SHALL display a "Not enough data" placeholder rather than an empty chart
@@ -334,6 +341,7 @@ The dashboard MUST include an `UpcomingMeetingsKpiWidget` component showing the 
 
 #### Scenario: Display count of upcoming scheduled meetings
 
+@e2e tests/e2e/dashboard-meetings-and-overdue-kpi.spec.ts
 - GIVEN 3 meetings exist with lifecycle=scheduled and scheduledDate in the future
 - WHEN the `UpcomingMeetingsKpiWidget` loads
 - THEN it SHALL display a `CnStatsBlock` with count 3
@@ -349,6 +357,7 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 
 #### Scenario: Count open voting rounds pending user's vote
 
+@e2e tests/e2e/dashboard-pending-votes-kpi.spec.ts
 - GIVEN 2 voting-rounds with lifecycle=open exist and the current user has voted in 1 of them
 - WHEN the `PendingVotesKpiWidget` loads
 - THEN it SHALL display count 1
@@ -356,12 +365,14 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 
 #### Scenario: No pending votes in the KPI widget
 
+@e2e tests/e2e/dashboard-pending-votes-kpi.spec.ts
 - GIVEN the current user has voted in all open voting-rounds (or none exist)
 - WHEN the widget loads
 - THEN count SHALL be 0 and variant SHALL be "default"
 
 #### Scenario: User without participant record sees zero
 
+@e2e tests/e2e/dashboard-pending-votes-kpi.spec.ts
 - GIVEN open voting-rounds exist
 - AND no participant record has `nextcloudUserId` matching the current user
 - WHEN the `PendingVotesKpiWidget` loads
@@ -378,6 +389,7 @@ The dashboard MUST include an `OverdueActionsKpiWidget` component showing the co
 
 #### Scenario: Count overdue action items
 
+@e2e tests/e2e/dashboard-meetings-and-overdue-kpi.spec.ts
 - GIVEN 2 action items have dueDate < now and taskStatus=open
 - WHEN the `OverdueActionsKpiWidget` loads
 - THEN it SHALL display count 2
@@ -385,6 +397,7 @@ The dashboard MUST include an `OverdueActionsKpiWidget` component showing the co
 
 #### Scenario: No overdue action items
 
+@e2e tests/e2e/dashboard-meetings-and-overdue-kpi.spec.ts
 - GIVEN no action items are overdue
 - WHEN the widget loads
 - THEN count SHALL be 0 and variant SHALL be "default"
@@ -400,6 +413,7 @@ The dashboard MUST include an `UpcomingMeetingsListWidget` component listing upc
 
 #### Scenario: List upcoming meetings with 24h highlight
 
+@e2e tests/e2e/dashboard-my-work-and-meetings.spec.ts
 - GIVEN 3 meetings are scheduled in the future, one within the next 24 hours
 - WHEN the `UpcomingMeetingsListWidget` loads
 - THEN all 3 SHALL be listed sorted by scheduledDate ascending
@@ -408,6 +422,7 @@ The dashboard MUST include an `UpcomingMeetingsListWidget` component listing upc
 
 #### Scenario: Navigate to meeting detail on click
 
+@e2e tests/e2e/dashboard-my-work-and-meetings.spec.ts
 - GIVEN at least one upcoming meeting is listed
 - WHEN the user clicks the meeting entry
 - THEN the app SHALL navigate to the meeting detail view for that meeting
@@ -423,6 +438,7 @@ The dashboard MUST include a `PendingVotesListWidget` component listing decision
 
 #### Scenario: List decisions pending the user's vote with urgency
 
+@e2e tests/e2e/dashboard-pending-votes-list.spec.ts
 
 - GIVEN 2 voting-rounds are open and the user has not voted in either
 - AND one has a deadline within 24 hours
@@ -433,12 +449,14 @@ The dashboard MUST include a `PendingVotesListWidget` component listing decision
 
 #### Scenario: Empty state when no votes pending
 
+@e2e tests/e2e/dashboard-pending-votes-list.spec.ts
 - GIVEN the user has voted in all open voting-rounds or none exist, OR no participant record matches the current user
 - WHEN the widget loads
 - THEN the widget SHALL display "No pending votes" with a checkmark icon
 
 #### Scenario: Navigate to voting interface on click
 
+@e2e tests/e2e/dashboard-pending-votes-list.spec.ts
 - GIVEN at least one pending vote is listed
 - WHEN the user clicks the entry
 - THEN the app SHALL navigate to the voting interface for that decision
@@ -454,12 +472,14 @@ The dashboard MUST include an `ActiveDecisionsKpiWidget` component showing the c
 
 #### Scenario: Count undecided decisions
 
+@e2e tests/e2e/dashboard-active-decisions-kpi.spec.ts
 - GIVEN 3 decisions exist of which 1 has outcome "adopted" and 2 have no outcome
 - WHEN the `ActiveDecisionsKpiWidget` loads
 - THEN it SHALL display a `CnStatsBlock` with count 2
 
 #### Scenario: Navigate to decisions view on click
 
+@e2e tests/e2e/dashboard-active-decisions-kpi.spec.ts
 - GIVEN the widget is rendered
 - WHEN the user clicks the card
 - THEN the app SHALL navigate to the Decisions view
@@ -512,6 +532,7 @@ Every number the simple dashboard adds MUST be a plain-equality filter on stored
 In the simple structure the proposals list and the decisions list MUST show five views in front, each with a count, and keep every other view behind the overflow. Urgent decisions MUST be a view on both. No view of the full structure may be dropped.
 
 #### Scenario: The views of the proposals list
+@e2e tests/e2e/spec-coverage/simple-dashboard-numbers-and-views.spec.ts
 - **GIVEN** the simple structure
 - **WHEN** the proposals list is built
 - **THEN** its first five views MUST be All proposals, Draft, Proposed, Deliberating and Voting

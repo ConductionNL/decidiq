@@ -31,11 +31,13 @@ The system SHALL auto-populate meeting attendees from the governance body's acti
 The system SHALL allow authorized users to add an attendee to an existing meeting. The attendee SHALL be specified by Person reference and role. A CalDAV ATTENDEE entry SHALL be added to the VEVENT.
 
 #### Scenario: REQ-MAT-002-S1 — Add a guest attendee
+@e2e tests/e2e/meeting-attendees-add-guest-observer.spec.ts
 - **GIVEN** a meeting exists for Gemeenteraad Delft
 - **WHEN** the user adds a person with role "guest" and name "Ir. P. de Vries"
 - **THEN** the VEVENT gains an ATTENDEE entry with ROLE=NON-PARTICIPANT and CN="Ir. P. de Vries"
 
 #### Scenario: REQ-MAT-002-S2 — Add an observer
+@e2e tests/e2e/meeting-attendees-add-guest-observer.spec.ts
 - **GIVEN** a meeting exists
 - **WHEN** the user adds a person with role "observer"
 - **THEN** the VEVENT gains an ATTENDEE entry with ROLE=NON-PARTICIPANT and PARTSTAT=TENTATIVE
@@ -45,6 +47,7 @@ The system SHALL allow authorized users to add an attendee to an existing meetin
 The system SHALL allow authorized users to remove an attendee from a meeting. The corresponding CalDAV ATTENDEE entry SHALL be removed from the VEVENT.
 
 #### Scenario: REQ-MAT-003-S1 — Remove an attendee
+@e2e tests/e2e/meeting-attendees-mark-and-remove.spec.ts
 - **GIVEN** a meeting has 39 attendees
 - **WHEN** the user removes attendee "J. van den Berg"
 - **THEN** the VEVENT ATTENDEE list contains 38 entries
@@ -64,12 +67,14 @@ The system SHALL allow tracking of attendance status for each meeting attendee. 
 | excused | TENTATIVE |
 
 #### Scenario: REQ-MAT-004-S1 — Mark attendee as present
+@e2e tests/e2e/meeting-attendees-mark-and-remove.spec.ts
 - **GIVEN** a meeting is in "opened" state with attendee "M. Jansen"
 - **WHEN** the chair marks M. Jansen as present
 - **THEN** the ATTENDEE PARTSTAT is updated to ACCEPTED
 - **AND** the meeting's participants list shows M. Jansen as Present
 
 #### Scenario: REQ-MAT-004-S2 — Mark attendee with proxy
+@e2e tests/e2e/meeting-attendees-mark-and-remove.spec.ts
 - **GIVEN** attendee "K. Bakker" cannot attend but has delegated their vote
 - **WHEN** the chair marks K. Bakker as proxy
 - **THEN** the ATTENDEE PARTSTAT is updated to DELEGATED
@@ -110,6 +115,7 @@ The meeting's Participants widget SHALL record for each participant whether they
 
 #### Scenario: The clerk records apologies
 
+@e2e tests/e2e/meeting-attendance-per-meeting.spec.ts
 
 - GIVEN council member Anna sent apologies for the meeting of 14 October
 - WHEN the clerk marks her as excused on that meeting
@@ -121,6 +127,7 @@ The live meeting page SHALL show a "Seats" panel listing the meeting's seats wit
 
 #### Scenario: A committee member leaves and her substitute takes the seat
 
+@e2e tests/e2e/workflows/substitute-mandate-swap.spec.ts
 - GIVEN meeting "Auditcommissie 4 maart" where Mr Bos (VVD) holds seat 3 and Mrs De Wit (VVD) attends as an observer
 - AND `griffier1` is secretary of the meeting
 - WHEN `griffier1` opens `/meetings/{id}/live`, clicks "Swap with substitute" on seat 3, picks Mrs De Wit, enters "Mr Bos left for another appointment" and confirms
@@ -191,6 +198,7 @@ The chair or secretary SHALL be able to end an active substitution. Ending it SH
 
 #### Scenario: Mr Bos returns
 
+@e2e tests/e2e/workflows/substitute-mandate-swap.spec.ts
 - GIVEN the active substitution of seat 3
 - WHEN `griffier1` clicks "End substitution" on seat 3 at 21:40
 - THEN the substitution has `endedAt` 21:40

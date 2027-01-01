@@ -395,12 +395,14 @@ flags for: `meetingCreated`, `votingOpened`, `decisionPublished`, `taskAssigned`
 `deliveryMethod: in-app`.
 
 #### Scenario: User saves notification preferences
+@e2e tests/e2e/notification-preferences-defaults-and-email-only.spec.ts
 - **GIVEN** a user opens the Notification Preferences section in settings
 - **WHEN** they disable `meetingCreated` and set `deliveryMethod` to `email` and save
 - **THEN** the updated NotificationPreference is persisted
 - **THEN** subsequent meeting-created events do not produce in-app notifications for this user
 
 #### Scenario: Default preferences created on first access
+@e2e tests/e2e/notification-preferences-defaults-and-email-only.spec.ts
 - **GIVEN** a Person with no NotificationPreference object
 - **WHEN** the settings page loads the notification section
 - **THEN** the section shows, and the API serves, a NotificationPreference with all flags true and `deliveryMethod: in-app`; the object is stored on the person's first save

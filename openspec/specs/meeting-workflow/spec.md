@@ -128,6 +128,7 @@ The system SHALL record every lifecycle transition in the audit trail with: user
 The meeting page SHALL show the stage transitions the caller may take and SHALL apply them through the guarded lifecycle; the create form SHALL NOT set the stage directly.
 
 #### Scenario: The chair opens the meeting
+@e2e tests/e2e/meeting-stage-buttons-and-cost.spec.ts
 - GIVEN a scheduled council meeting
 - WHEN its chair presses Open meeting on the meeting page
 - THEN the page shows the stage opened and a member sees no stage buttons
@@ -137,6 +138,7 @@ The meeting page SHALL show the stage transitions the caller may take and SHALL 
 Closing a meeting through the stage buttons SHALL record the meeting's cost in attendee time, shown on the meeting and in the body's efficiency widget.
 
 #### Scenario: The cost appears after closing
+@e2e tests/e2e/meeting-stage-buttons-and-cost.spec.ts
 - GIVEN an opened meeting with 10 attendees ran 2 hours and the body has an hourly rate
 - WHEN the chair closes the meeting
 - THEN the Outcome widget shows the meeting cost
