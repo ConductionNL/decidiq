@@ -228,8 +228,8 @@
 					v-if="rowLinks(row).length > 0"
 					class="decidiq-tab__item-links"
 					:data-testid="`agenda-item-links-${row.id}`"
-					:model-value="rowLinks(row)"
-					:resolve-references="false" />
+					:modelValue="rowLinks(row)"
+					:resolveReferences="false" />
 			</template>
 			<template #row-actions="{ row }">
 				<CnRowActions

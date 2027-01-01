@@ -19,18 +19,12 @@ const FILE = path.resolve(__dirname, '../../src/views/LiveMeeting.vue')
 // Every import of the view gets an inert double: these tests read only the
 // links computed property and the save method.
 function inert() {
-	const fn = function () {
-		return proxy
-	}
-	const proxy = new Proxy(fn, {
-		get: (_t, key) =>
-			key === 'default'
-				? proxy
-				: key === Symbol.toPrimitive
-					? () => ''
-					: proxy,
+	const box = {}
+	box.value = new Proxy(function () {}, {
+		get: (_t, key) => (key === Symbol.toPrimitive ? () => '' : box.value),
+		apply: () => box.value,
 	})
-	return proxy
+	return box.value
 }
 const MODULES = Object.fromEntries(
 	[

@@ -23,7 +23,7 @@
 				{{ error }}
 			</CnNoteCard>
 			<CnPlaceLinks
-				:model-value="links"
+				:modelValue="links"
 				:editable="!saving"
 				:max="maxLinks"
 				@update:modelValue="save" />

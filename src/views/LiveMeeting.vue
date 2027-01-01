@@ -188,7 +188,7 @@
 					v-if="isChair || activeItemLinks.length > 0"
 					:key="'links-' + activeItem.id"
 					data-testid="meeting-live-item-links"
-					:model-value="activeItemLinks"
+					:modelValue="activeItemLinks"
 					:editable="isChair && !savingLinks"
 					:max="20"
 					@update:modelValue="saveActiveItemLinks" />

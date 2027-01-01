@@ -19,13 +19,12 @@ const FILE = path.resolve(
 )
 
 function inert() {
-	const fn = function () {
-		return proxy
-	}
-	const proxy = new Proxy(fn, {
-		get: (_t, key) => (key === Symbol.toPrimitive ? () => '' : proxy),
+	const box = {}
+	box.value = new Proxy(function () {}, {
+		get: (_t, key) => (key === Symbol.toPrimitive ? () => '' : box.value),
+		apply: () => box.value,
 	})
-	return proxy
+	return box.value
 }
 const SOURCE = readFileSync(FILE, 'utf8')
 const MODULES = Object.fromEntries(
@@ -57,7 +56,7 @@ describe('MeetingAgendaTab item links', () => {
 
 	it('shows them as plain links under the title, without a preview per row', () => {
 		expect(SOURCE).toMatch(
-			/<CnPlaceLinks[\s\S]*?:model-value="rowLinks\(row\)"[\s\S]*?:resolve-references="false"/,
+			/<CnPlaceLinks[\s\S]*?:modelValue="rowLinks\(row\)"[\s\S]*?:resolveReferences="false"/,
 		)
 	})
 })
@@ -91,7 +90,7 @@ describe('MinutesPanel item links', () => {
 
 	it('shows them under the item heading as plain links', () => {
 		expect(source).toMatch(
-			/<CnPlaceLinks[\s\S]*?:model-value="itemLinks\(item\)"[\s\S]*?:resolve-references="false"/,
+			/<CnPlaceLinks[\s\S]*?:modelValue="itemLinks\(item\)"[\s\S]*?:resolveReferences="false"/,
 		)
 	})
 })
