@@ -1,0 +1,43 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, change written-round-answer-links (REQ-WRS-008). A written round keeps, per member, a hash of that member's portal answer token, so the portal link can be checked server-side without the token itself ever being stored.",
+  "components": {
+    "schemas": {
+      "VotingRound": {
+        "slug": "voting-round",
+        "version": "0.9.0",
+        "properties": {
+          "answerLinks": {
+            "title": "Answer links",
+            "type": "array",
+            "description": "Per member of a written round, the hash of that member's personal portal answer token.",
+            "x-notes": "Written once when the round opens, for every member with a Nextcloud account. Only the SHA-256 hash of each token is kept: the token is derived again from the app secret when it is mailed or shown to the opener, and never stored or logged. Empty for a round in a meeting.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "membership": {
+                  "title": "Membership",
+                  "description": "The membership the link answers for.",
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "userId": {
+                  "title": "Nextcloud user",
+                  "description": "The member's Nextcloud user id, the only account the link answers for.",
+                  "type": "string"
+                },
+                "tokenHash": {
+                  "title": "Token hash",
+                  "description": "The SHA-256 hash of the member's portal answer token.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
