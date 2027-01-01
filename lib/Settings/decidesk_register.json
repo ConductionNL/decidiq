@@ -6308,6 +6308,13 @@
               "lifecycle": {"in": ["reported", "public", "internal"]}
             },
             "condition": "(reviewedAt IS NULL AND declaredAt IS NULL) OR reviewedAt < NOW - 8760h OR (reviewedAt IS NULL AND declaredAt < NOW - 8760h)"
+          },
+          {
+            "key": "pending-votes",
+            "title": "Pending votes",
+            "type": "metric",
+            "schema": "voting-round",
+            "condition": "openedAt IS NOT NULL AND closedAt IS NULL AND NOT EXISTS vote(votingRound = id AND participant.nextcloudUserId = ME)"
           }
         ],
         "formats": [
