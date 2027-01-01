@@ -7984,7 +7984,7 @@ OC.L10N.register(
         "You answered: {@source.answerLabel}": "Je antwoord: {@source.answerLabel}",
         "Then: the round closes on {writtenRoundDeadline|datetime}": "Daarna: de ronde sluit op {writtenRoundDeadline|datetime}",
         "Then: the vote": "Daarna: de stemming",
-        "Answer the written round": "De schriftelijke ronde beantwoorden",
+        "Answer the written round": "Beantwoord de schriftelijke ronde",
         "Every member answers for, against or abstain": "Elk lid antwoordt voor, tegen of onthouding",
         "Voting is open.": "De stemming is geopend.",
         "What now? Bring it to a meeting": "Wat nu? Breng het naar een vergadering",
