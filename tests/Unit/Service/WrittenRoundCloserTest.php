@@ -199,6 +199,7 @@ class WrittenRoundCloserTest extends TestCase {
 		$decision = $this->world->rows['decision']['d-1'];
 		$this->assertSame('decided', $decision['lifecycle']);
 		$this->assertSame($expected, $decision['outcome']);
+		$this->assertSame('closed', $decision['writtenRoundState']);
 	}//end testAClosedRoundDecidesFromEitherStartingState()
 
 	/**

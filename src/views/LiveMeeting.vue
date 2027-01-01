@@ -183,6 +183,14 @@
 					}}
 				</h3>
 
+				<!-- The places the item is discussed from (agenda-item-links) -->
+				<AgendaItemPlaceLinks
+					:key="`links-${activeItem.id}`"
+					:item="activeItem"
+					:editable="isChair"
+					:objectStore="objectStore"
+					@saved="refreshItems" />
+
 				<!-- Agenda-item countdown timer (meeting-efficiency) -->
 				<AgendaItemTimer
 					:key="activeItem.id"
@@ -298,6 +306,7 @@ import { CnStatusBadge, CnTimelineStages } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AgendaBuilder from '../components/AgendaBuilder.vue'
+import AgendaItemPlaceLinks from '../components/agendaItem/AgendaItemPlaceLinks.vue'
 import AgendaItemTimer from '../components/liveMeeting/AgendaItemTimer.vue'
 import MeetingCostPanel from '../components/liveMeeting/MeetingCostPanel.vue'
 import MeetingScreen from '../components/liveMeeting/MeetingScreen.vue'
@@ -345,6 +354,7 @@ export default {
 		NcLoadingIcon,
 		CnStatusBadge,
 		CnTimelineStages,
+		AgendaItemPlaceLinks,
 		AgendaBuilder,
 		MinutesPanel,
 		AdoptConsentAgendaDialog,

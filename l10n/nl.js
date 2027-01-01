@@ -7980,9 +7980,15 @@ OC.L10N.register(
         "Then: publish": "Daarna: publiceren",
         "Then: record the decision": "Daarna: het besluit vastleggen",
         "Then: the debate": "Daarna: het debat",
+        "Then: the round closes at its deadline": "Daarna: de ronde sluit op de einddatum",
+        "You answered: {@source.answerLabel}": "Je antwoord: {@source.answerLabel}",
+        "Then: the round closes on {writtenRoundDeadline|datetime}": "Daarna: de ronde sluit op {writtenRoundDeadline|datetime}",
         "Then: the vote": "Daarna: de stemming",
+        "Answer the written round": "Beantwoord de schriftelijke ronde",
+        "Every member answers for, against or abstain": "Elk lid antwoordt voor, tegen of onthouding",
         "Voting is open.": "De stemming is geopend.",
         "What now? Bring it to a meeting": "Wat nu? Breng het naar een vergadering",
+        "What now? It is being decided in writing": "Wat nu? Het wordt schriftelijk besloten",
         "What now? Close the vote": "Wat nu? Sluit de stemming",
         "What now? Finish the motion": "Wat nu? Maak de motie af",
         "What now? Finish the proposal": "Wat nu? Maak het voorstel af",
@@ -10007,6 +10013,7 @@ OC.L10N.register(
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
         "Forwarding": "Doorzending",
         "File type not allowed": "Bestandstype niet toegestaan",
+        "Who opens a written round": "Wie een schriftelijke ronde opent",
         "Pick the person's account so they can chair, sign and answer written rounds.": "Kies het account van de persoon, zodat die kan voorzitten, ondertekenen en schriftelijke rondes kan beantwoorden.",
         "Link account": "Account koppelen",
         "Choose the Nextcloud account of {name}.": "Kies het Nextcloud-account van {name}.",
@@ -10042,7 +10049,9 @@ OC.L10N.register(
         "The item was submitted by {name}. The other items are renumbered.": "Het punt is ingediend door {name}. De overige punten worden hernummerd.",
         "Could not load the links": "De links konden niet worden geladen",
         "The links were not saved.": "De links zijn niet opgeslagen.",
-        "Links": "Links"
+        "Links": "Links",
+        "Links of {title}": "Links bij {title}",
+        "The links could not be saved.": "De links konden niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )
