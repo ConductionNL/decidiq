@@ -5597,7 +5597,9 @@
         "Explanation (optional)": "Explanation (optional)",
         "The item goes to the bottom as number {n} and can be taken up at once.": "The item goes to the bottom as number {n} and can be taken up at once.",
         "by {name}": "by {name}",
-        "The item was submitted by {name}. The other items are renumbered.": "The item was submitted by {name}. The other items are renumbered."
+        "The item was submitted by {name}. The other items are renumbered.": "The item was submitted by {name}. The other items are renumbered.",
+        "Links of {title}": "Links of {title}",
+        "The links could not be saved.": "The links could not be saved."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

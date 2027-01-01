@@ -9922,7 +9922,9 @@ OC.L10N.register(
         "Explanation (optional)": "Toelichting (niet verplicht)",
         "The item goes to the bottom as number {n} and can be taken up at once.": "Het punt komt onderaan als nummer {n} en is meteen aan de orde te stellen.",
         "by {name}": "door {name}",
-        "The item was submitted by {name}. The other items are renumbered.": "Het punt is ingediend door {name}. De overige punten worden hernummerd."
+        "The item was submitted by {name}. The other items are renumbered.": "Het punt is ingediend door {name}. De overige punten worden hernummerd.",
+        "Links of {title}": "Links bij {title}",
+        "The links could not be saved.": "De links konden niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )
