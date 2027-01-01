@@ -106,11 +106,12 @@ class LiveAgendaItemEditor {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the item is not on this meeting.
+	 * @throws InvalidArgumentException When the meeting is not in session, or the item is not on this meeting.
 	 *
 	 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
 	 */
 	public function remove(string $meetingId, string $itemId): void {
+		$this->requireInSession(meetingId: $meetingId);
 		$this->requireOnMeeting(meetingId: $meetingId, itemId: $itemId);
 
 		$this->objectService->deleteObject(
@@ -121,6 +122,27 @@ class LiveAgendaItemEditor {
 
 		$this->agenda->reorderItems($meetingId, $this->remainingInOrder(meetingId: $meetingId, removedId: $itemId));
 	}//end remove()
+
+	/**
+	 * Refuse unless the meeting is in session ('opened'): the chair removes items during the meeting.
+	 *
+	 * @param string $meetingId UUID of the Meeting
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the meeting is missing or not in session.
+	 */
+	private function requireInSession(string $meetingId): void {
+		$entity  = $this->objectService->find(id: $meetingId, options: (new RegisterOptions())->find(schema: 'meeting'));
+		$meeting = [];
+		if ($entity !== null) {
+			$meeting = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		}
+
+		if (($meeting['lifecycle'] ?? null) !== 'opened') {
+			throw new InvalidArgumentException('Agenda items can only be removed while the meeting is in session.');
+		}
+	}//end requireInSession()
 
 	/**
 	 * Refuse an item that is not on the meeting the route names.

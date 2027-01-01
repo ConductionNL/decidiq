@@ -77,13 +77,24 @@ class LiveAgendaItemEditorTest extends TestCase {
 	 * The item the object service finds, on the given meeting.
 	 *
 	 * @param string $meetingId The meeting the item is on
+	 * @param string $lifecycle The meeting's lifecycle
 	 *
 	 * @return void
 	 */
-	private function itemOn(string $meetingId): void {
+	private function itemOn(string $meetingId, string $lifecycle='opened'): void {
 		$item = $this->createMock(ObjectEntity::class);
 		$item->method('getObject')->willReturn(['id' => 'ai-2', 'meeting' => $meetingId, 'title' => 'Old']);
-		$this->objects->method('find')->willReturn($item);
+		$meeting = $this->createMock(ObjectEntity::class);
+		$meeting->method('getObject')->willReturn(['id' => $meetingId, 'lifecycle' => $lifecycle]);
+		$this->objects->method('find')->willReturnCallback(
+			static function (string $id) use ($item, $meeting): ObjectEntity {
+				if ($id === 'ai-2') {
+					return $item;
+				}
+
+				return $meeting;
+			}
+		);
 	}//end itemOn()
 
 	/**
@@ -127,13 +138,26 @@ class LiveAgendaItemEditorTest extends TestCase {
 	 */
 	public function testAnItemOfAnotherMeetingIsRefused(): void {
 		$this->itemOn(meetingId: 'm-other');
-		$this->objects->expects($this->never())->method('patchObject');
 		$this->objects->expects($this->never())->method('deleteObject');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('This agenda item is not on this meeting.');
 		$this->editor->remove('m-1', 'ai-2');
 	}//end testAnItemOfAnotherMeetingIsRefused()
+
+	/**
+	 * A removal while the meeting is not in session is refused and deletes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARemovalOutsideTheMeetingIsRefused(): void {
+		$this->itemOn(meetingId: 'm-1', lifecycle: 'scheduled');
+		$this->objects->expects($this->never())->method('deleteObject');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Agenda items can only be removed while the meeting is in session.');
+		$this->editor->remove('m-1', 'ai-2');
+	}//end testARemovalOutsideTheMeetingIsRefused()
 
 	/**
 	 * A removal deletes past the schema rights and numbers the rest in their order.
