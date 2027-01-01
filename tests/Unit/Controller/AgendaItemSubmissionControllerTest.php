@@ -124,13 +124,40 @@ class AgendaItemSubmissionControllerTest extends TestCase {
 
 		$live = $this->createMock(LiveAgendaItemController::class);
 		$live->expects($this->once())->method('create')->with('meeting-1')->willReturn(new JSONResponse(['success' => true], 201));
-		$live->expects($this->once())->method('destroy')->with('meeting-1', 'item-9')->willReturn(new JSONResponse(['message' => 'no'], Http::STATUS_FORBIDDEN));
+		$live->expects($this->once())->method('destroy')->with('meeting-1', 'item-9')->willReturn(new JSONResponse(['success' => true], 200));
 
 		$controller = $this->controller(submissions: $submissions, userId: 'chair', inSession: true, live: $live);
 
 		$this->assertSame(201, $controller->create(meetingId: 'meeting-1')->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->destroy(meetingId: 'meeting-1', itemId: 'item-9')->getStatus());
+		$this->assertSame(200, $controller->destroy(meetingId: 'meeting-1', itemId: 'item-9')->getStatus());
 	}//end testAMeetingInSessionGoesToTheChairsRoute()
+
+	/**
+	 * A member of a meeting in session is refused by the chair's route, and then gets the member route's own
+	 * refusal, which says the meeting has started, not the chair's "role required" wording.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+	 */
+	public function testAMemberInSessionGetsTheMeetingStartedRefusal(): void {
+		$refusal = ['status' => Http::STATUS_FORBIDDEN, 'body' => ['message' => AgendaItemSubmissions::STARTED_MESSAGE]];
+		$submissions = $this->createMock(AgendaItemSubmissions::class);
+		$submissions->expects($this->once())->method('add')->willReturn($refusal);
+		$submissions->expects($this->once())->method('withdraw')->willReturn($refusal);
+
+		$denied = new JSONResponse(['message' => 'Chair or secretary role required for this meeting'], Http::STATUS_FORBIDDEN);
+		$live = $this->createMock(LiveAgendaItemController::class);
+		$live->expects($this->once())->method('create')->willReturn($denied);
+		$live->expects($this->once())->method('destroy')->willReturn($denied);
+
+		$controller = $this->controller(submissions: $submissions, userId: 'member', inSession: true, live: $live);
+
+		$added = $controller->create(meetingId: 'meeting-1');
+		self::assertSame(Http::STATUS_FORBIDDEN, $added->getStatus());
+		self::assertSame(['message' => AgendaItemSubmissions::STARTED_MESSAGE], $added->getData());
+		self::assertSame(['message' => AgendaItemSubmissions::STARTED_MESSAGE], $controller->destroy(meetingId: 'meeting-1', itemId: 'item-9')->getData());
+	}//end testAMemberInSessionGetsTheMeetingStartedRefusal()
 
 	/**
 	 * A meeting not in session, or one whose state cannot be read, keeps the member submission.
