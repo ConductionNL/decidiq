@@ -77,10 +77,13 @@ class MoveParticipantRolesToMemberships implements IRepairStep {
 			$counts = $this->migration->run();
 			$output->info(
 				sprintf(
-					'Body roles moved to memberships: %d updated, %d created, %d participants without a matching person.',
+					'Body roles moved to memberships: %d updated, %d created, %d participants without a matching person, '
+					. '%d matching more than one person, %d memberships without a body.',
 					$counts['updated'],
 					$counts['created'],
-					$counts['unmatched']
+					$counts['unmatched'],
+					$counts['ambiguous'],
+					$counts['bodyless']
 				)
 			);
 		} catch (Throwable $e) {
