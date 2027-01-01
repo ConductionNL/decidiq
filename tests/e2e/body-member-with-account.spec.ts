@@ -22,6 +22,8 @@ const tag = `e2e-${ledger.runId}`
 const idOf = (o: Record<string, any>) => o.id ?? o['@self']?.id
 const ADMIN_USER = process.env.NEXTCLOUD_USER || 'admin'
 const ADMIN_PASS = process.env.NEXTCLOUD_PASS || 'admin'
+// The account search leaves out the signed-in user, so the chair is a user of its own.
+const CHAIR = `${tag}-chair`.slice(0, 60)
 
 /**
  * Basic-auth headers for an OCS call.
@@ -38,9 +40,34 @@ function basic(user: string, pass: string): Record<string, string> {
 	}
 }
 
+test.beforeAll(async ({ browser }) => {
+	const page = await browser.newPage()
+	const created = await page.request.post(
+		`${BASE}/ocs/v2.php/cloud/users?format=json`,
+		{
+			headers: basic(ADMIN_USER, ADMIN_PASS),
+			data: {
+				userid: CHAIR,
+				password: `Dq-${ledger.runId}-Pw1!x`,
+				displayName: CHAIR,
+			},
+		},
+	)
+	expect(created.ok(), await created.text()).toBe(true)
+	await page.close()
+})
+
 test.afterAll(async ({ browser }) => {
 	const page = await browser.newPage()
 	await cleanupAll(page, ledger)
+	await page.request
+		.delete(
+			`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(CHAIR)}?format=json`,
+			{
+				headers: basic(ADMIN_USER, ADMIN_PASS),
+			},
+		)
+		.catch(() => undefined)
 	await page.close()
 })
 
@@ -53,24 +80,25 @@ test('the secretary adds a chair with their Nextcloud account', async ({ page })
 	})
 
 	await page.goto(`${BASE}/index.php/apps/decidiq/governance-bodies/${idOf(body)}`)
+	await page.getByRole('tab', { name: 'Members' }).click()
 	await page.getByTestId('body-members-add').click()
 	const dialog = page.getByTestId('member-add-dialog')
-	await dialog.getByTestId('member-add-account').locator('input').fill(ADMIN_USER)
-	await page
-		.getByRole('option', { name: new RegExp(ADMIN_USER, 'i') })
-		.first()
-		.click()
+	await dialog.getByTestId('member-add-account').locator('input').fill(CHAIR)
+	await page.locator('.vs__dropdown-option', { hasText: CHAIR }).first().click()
 	await expect(
-		dialog.getByTestId('member-add-name').locator('input'),
+		dialog.getByRole('textbox', { name: 'Name', exact: true }),
 	).not.toHaveValue('')
 	await dialog.getByTestId('member-add-role').locator('input').click()
-	await page.getByRole('option', { name: 'Chair', exact: true }).click()
+	await page
+		.locator('.vs__dropdown-menu')
+		.getByText('Chair', { exact: true })
+		.click()
 	await dialog.getByTestId('member-add-submit').click()
 	await expect(dialog).toBeHidden()
 
 	const row = page
 		.getByTestId('body-members-tab')
-		.getByRole('row', { name: new RegExp(ADMIN_USER) })
+		.getByRole('row', { name: new RegExp(CHAIR) })
 	await expect(row).toBeVisible()
 
 	// One membership, role chair, whose person carries the account.
@@ -94,7 +122,7 @@ test('the secretary adds a chair with their Nextcloud account', async ({ page })
 		`${BASE}/index.php/apps/openregister/api/objects/decidiq/person/${rows[0].person}`,
 		{ headers: basic(ADMIN_USER, ADMIN_PASS) },
 	)
-	expect((await person.json()).nextcloudUserId).toBe(ADMIN_USER)
+	expect((await person.json()).nextcloudUserId).toBe(CHAIR)
 
 	// The member is recognised as chair: they are in the body's chair scope group.
 	await expect
@@ -105,5 +133,5 @@ test('the secretary adds a chair with their Nextcloud account', async ({ page })
 			)
 			return group.ok() ? ((await group.json()).ocs?.data?.users ?? []) : []
 		})
-		.toContain(ADMIN_USER)
+		.toContain(CHAIR)
 })
