@@ -49,6 +49,7 @@ let calls
 function panel(answer) {
 	const component = loadSfcScript(FILE, {
 		'@conduction/nextcloud-vue': { CnDetailCard: {}, CnStatusBadge: {} },
+		'@nextcloud/dialogs': { showError: () => {}, showSuccess: () => {} },
 		'@nextcloud/router': { generateUrl: (u) => `/nc${u}` },
 		'@nextcloud/vue': { NcButton: {}, NcSelect: {}, NcTextField: {} },
 		'../dialogs/RecordVotesDialog.vue': { default: {} },

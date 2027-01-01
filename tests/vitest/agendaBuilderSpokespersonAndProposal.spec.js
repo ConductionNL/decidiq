@@ -59,6 +59,9 @@ const component = loadSfcScript(
 	},
 )
 
+// What the builders emitted, in order; LiveMeeting listens with @itemUpdated.
+const emitted = []
+
 /**
  * The builder of one meeting.
  *
@@ -66,7 +69,7 @@ const component = loadSfcScript(
  */
 function builder() {
 	const vm = instanceOf(component, { meetingId: 'meeting-7' })
-	vm.$emit = () => {}
+	vm.$emit = (name, payload) => emitted.push([name, payload])
 	return vm
 }
 
@@ -79,7 +82,9 @@ describe('agenda-builder: spokesperson and proposals', () => {
 			relations: { meeting: [{ id: 'meeting-7' }] },
 		}
 
+		emitted.length = 0
 		await builder().assignSpokesperson(item, { id: 'participant-anna' })
+		expect(emitted).toEqual([['itemUpdated', 'item-3']])
 
 		expect(saves).toHaveLength(1)
 		expect(saves[0].schema).toBe('agenda-item')
@@ -104,7 +109,9 @@ describe('agenda-builder: spokesperson and proposals', () => {
 			},
 		}
 
+		emitted.length = 0
 		await builder().removeSpokesperson(item)
+		expect(emitted).toEqual([['itemUpdated', 'item-3']])
 
 		expect(saves[0].object.relations).toEqual({
 			meeting: [{ id: 'meeting-7' }],
@@ -121,10 +128,12 @@ describe('agenda-builder: spokesperson and proposals', () => {
 			requestToken: 'token',
 		}
 
+		emitted.length = 0
 		await builder().submitProposal({
 			title: 'Parkeren Oude Haven',
 			description: 'Graag bespreken',
 		})
+		expect(emitted).toEqual([['itemUpdated', null]])
 
 		expect(saves).toHaveLength(0)
 		expect(posts).toHaveLength(1)
@@ -182,5 +191,35 @@ describe('agenda-builder: spokesperson and proposals', () => {
 		expect(vm.bodyFields()).toEqual({})
 		vm.governanceBody = 'body-3'
 		expect(vm.bodyFields()).toEqual({ governanceBody: 'body-3' })
+	})
+})
+
+describe('agenda-builder: the changes the live meeting refreshes on', () => {
+	it('scenario: a new sub-item makes the live meeting reload the agenda', async () => {
+		saves.length = 0
+		emitted.length = 0
+		const vm = builder()
+		vm.localItems = [{ id: 'item-1', orderNumber: 2 }]
+		vm.addSubItemDialog = { open: true, parent: { id: 'item-1' } }
+
+		await vm.createSubItem({ title: 'Toelichting', itemType: 'discussion', estimatedDuration: 5 })
+
+		expect(saves[0].object.parentItem).toBe('item-1')
+		expect(saves[0].object.orderNumber).toBe(3)
+		expect(emitted).toEqual([['itemUpdated', null]])
+	})
+
+	it('scenario: added recurring items make the live meeting reload the agenda', async () => {
+		saves.length = 0
+		emitted.length = 0
+		const vm = builder()
+		vm.localItems = []
+		vm.recurringItems = [{ id: 'rec-1', title: 'Opening', itemType: 'opening', estimatedDuration: 2 }]
+
+		await vm.addSelectedRecurring(['rec-1', 'unknown'])
+
+		expect(saves).toHaveLength(1)
+		expect(saves[0].object.isRecurring).toBe(true)
+		expect(emitted).toEqual([['itemUpdated', null]])
 	})
 })
