@@ -9887,7 +9887,10 @@ OC.L10N.register(
         "The motion could not be forwarded.": "De motie kon niet worden doorgestuurd.",
         "Forwarding": "Doorzending",
         "File type not allowed": "Bestandstype niet toegestaan",
-        "Pick the person's account so they can chair, sign and answer written rounds.": "Kies het account van de persoon, zodat die kan voorzitten, ondertekenen en schriftelijke rondes kan beantwoorden."
+        "Pick the person's account so they can chair, sign and answer written rounds.": "Kies het account van de persoon, zodat die kan voorzitten, ondertekenen en schriftelijke rondes kan beantwoorden.",
+        "Link account": "Account koppelen",
+        "Choose the Nextcloud account of {name}.": "Kies het Nextcloud-account van {name}.",
+        "The account could not be linked.": "Het account kon niet worden gekoppeld."
     },
     "nplurals=2; plural=(n != 1);"
 )

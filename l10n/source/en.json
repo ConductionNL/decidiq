@@ -5560,7 +5560,10 @@
         "The motion could not be forwarded.": "The motion could not be forwarded.",
         "Forwarding": "Forwarding",
         "File type not allowed": "File type not allowed",
-        "Pick the person's account so they can chair, sign and answer written rounds.": "Pick the person's account so they can chair, sign and answer written rounds."
+        "Pick the person's account so they can chair, sign and answer written rounds.": "Pick the person's account so they can chair, sign and answer written rounds.",
+        "Link account": "Link account",
+        "Choose the Nextcloud account of {name}.": "Choose the Nextcloud account of {name}.",
+        "The account could not be linked.": "The account could not be linked."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
