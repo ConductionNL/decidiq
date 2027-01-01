@@ -18,10 +18,12 @@ The app SHALL display all GovernanceBody objects in a paginated, searchable list
 @e2e exclude basic list rendering is exercised by tests/e2e/spec-coverage/governance-body.spec.ts ("governance bodies list renders with Add GovernanceBody button" — asserts the "Showing N of N" indicator), but that test is tagged to the admin-settings spec and does not assert the specific columns (bodyType/domain/termEnd) or drive the bodyType filter/pagination controls this spec's scenarios name — no e2e file carries an @e2e tag for these exact scenario ids. The list manifest contract (index page at /governance-bodies, columns name, bodyType, domain, termEnd, lens filters only over declared bodyType values) is proven by tests/vitest/governanceBodyListManifest.spec.js (vitest).
 
 #### Scenario: User views governance body list
+@e2e tests/e2e/governance-body-list-and-create.spec.ts
 - **WHEN** the user navigates to `/governance-bodies`
 - **THEN** a list of GovernanceBody objects is shown with columns for name, bodyType, domain, and termEnd
 
 #### Scenario: User filters by body type
+@e2e tests/e2e/governance-body-list-and-create.spec.ts
 - **WHEN** the user applies a filter on the `bodyType` field via `CnFilterBar`
 - **THEN** only GovernanceBody objects matching the selected bodyType are shown
 
@@ -35,14 +37,17 @@ The app SHALL allow users to create a new GovernanceBody object via a schema-dri
 @e2e exclude the create dialog opening + required-field validation (Create button disabled until name/domain/bodyType are filled) is exercised by tests/e2e/spec-coverage/governance-body.spec.ts ("Create GovernanceBody dialog opens with name, bodyType and domain required fields"), but that test cancels rather than submits and is tagged to the admin-settings spec — the actual save-and-persist path (`governance-body-is-saved-successfully`) has no e2e assertion at all; no e2e file carries an @e2e tag for these exact scenario ids.
 
 #### Scenario: User opens create dialog
+@e2e tests/e2e/governance-body-list-and-create.spec.ts
 - **WHEN** the user clicks the add button on the governance bodies list
 - **THEN** a `CnFormDialog` opens with fields for name, bodyType, domain, votingDefault, quorumRule, termStart, and termEnd
 
 #### Scenario: Governance body is saved successfully
+@e2e tests/e2e/governance-body-list-and-create.spec.ts
 - **WHEN** the user fills in all required fields (name, bodyType, domain) and clicks save
 - **THEN** the GovernanceBody is persisted via `ObjectService.saveObject()` and appears in the list
 
 #### Scenario: Validation prevents save without required fields
+@e2e tests/e2e/governance-body-list-and-create.spec.ts
 - **WHEN** the user submits the form with `name` or `bodyType` empty
 - **THEN** the form shows a validation error and the object is not saved
 

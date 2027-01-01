@@ -31,6 +31,7 @@ An `ExternalIdentifier` MUST bind one decidiq object (`localObjectType`, `localO
 When a sync finds the same field changed in decidiq and in the provider since the binding's `lastSyncedAt`, decidiq MUST keep one open `SyncConflict` for that binding and field, with both values, who changed each and when. Nothing is merged automatically (design D2). The griffie resolves the conflict by keeping the decidiq value, taking the external value or entering a merged value; the choice, who made it and when are recorded on the conflict and the binding's `lastSyncedAt` moves to the resolution time. Sending the chosen value back to the provider is integriq's.
 
 #### Scenario: Simultaneous meeting location edit
+@e2e tests/e2e/sync-conflicts.spec.ts
 - **GIVEN** a meeting with `lastSyncedAt: 10:00`
 - **GIVEN** at 10:30, a griffier changes location to "Burgerzaal" in NOTUBIZ
 - **GIVEN** at 10:35, a decidiq user changes location to "Raadszaal" in decidiq
@@ -38,16 +39,19 @@ When a sync finds the same field changed in decidiq and in the provider since th
 - **THEN** a SyncConflict MUST exist with `status: open`, field `location`, local value "Raadszaal", external value "Burgerzaal", and who changed each and when
 
 #### Scenario: The same conflict reported twice
+@e2e tests/e2e/sync-conflicts.spec.ts
 - **GIVEN** an open SyncConflict for the meeting's `location`
 - **WHEN** the next sync reports `location` again with external value "Trouwzaal"
 - **THEN** the open conflict MUST show "Trouwzaal" as the external value and no second open conflict exists for that field
 
 #### Scenario: Manual conflict resolution
+@e2e tests/e2e/sync-conflicts.spec.ts
 - **GIVEN** a SyncConflict with `status: open`
 - **WHEN** a griffier opens it and chooses Take external value
 - **THEN** the meeting's location MUST be "Burgerzaal", the conflict MUST read `status: resolved-external` with `resolvedBy` and `resolvedAt`, and it can not be resolved again
 
 #### Scenario: Merged resolution needs a value
+@e2e tests/e2e/sync-conflicts.spec.ts
 - **GIVEN** a SyncConflict with `status: open`
 - **WHEN** a griffier chooses Merge without entering a value
 - **THEN** the resolution MUST be refused and the conflict stays open

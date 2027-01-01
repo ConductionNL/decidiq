@@ -23,8 +23,6 @@
  * creates its own faction with `parentBody` set to the parent's real UUID,
  * asserts it renders, and deletes it in a `finally` block.
  *
- * @e2e openspec/specs/governance-body-crud/spec.md#factions-shown-on-a-bodys-detail-page
- * @e2e openspec/specs/governance-bodies/spec.md#a-faction-references-its-parent-council-via-parentbody
  */
 
 import type { APIRequestContext, Page, PlaywrightWorkerArgs } from '@playwright/test'
@@ -76,8 +74,6 @@ async function findGovernanceBodyId(
 	return match ? (match.id ?? match['@self']?.id ?? null) : null
 }
 
-// @e2e openspec/specs/governance-body-crud/spec.md#factions-shown-on-a-bodys-detail-page
-// @e2e openspec/specs/governance-bodies/spec.md#a-faction-references-its-parent-council-via-parentbody
 test("GovernanceBodyDetail: factions facet lists a faction created with the parent's real UUID", async ({
 	page,
 	playwright,

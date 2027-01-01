@@ -31,7 +31,6 @@ async function openItem(page) {
 	await openRow(page, 'Vaststelling omgevingsvisie')
 }
 
-// @e2e case-system-exchange::the-griffier-links-a-raadsvoorstel-to-its-case
 test('the griffier links a raadsvoorstel to its case', async ({ page }) => {
 	await openItem(page)
 	const tab = page.getByTestId('agenda-item-case')

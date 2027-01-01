@@ -121,6 +121,7 @@ All COI note additions and removals SHALL be captured in the OpenRegister built-
 A member SHALL be able to declare a conflict of interest on an agenda item or motion from its page, and the page SHALL list active declarations.
 
 #### Scenario: A member declares a conflict
+@e2e tests/e2e/bodies-conflict-of-interest-recusal.spec.ts
 - GIVEN council member Anna owns land in the plan area of motion M-12
 - WHEN she opens the motion page and declares a conflict with that reason
 - THEN the motion page lists her declaration
@@ -130,7 +131,7 @@ A member SHALL be able to declare a conflict of interest on an agenda item or mo
 The vote path SHALL refuse a ballot from a member with an active recusal on the motion or its agenda item, and SHALL leave her out of the eligible count.
 
 #### Scenario: Anna cannot vote
-@e2e exclude A guard on the casting path and the round opener, not a screen; proven by tests/Unit/Service/RecusalGuardTest.php (testCastingRefusesARecusedMemberAndWritesNoBallot: the refusal naming the declaration; testARecusedMemberIsNamedAmongTheEligibleVoters) and tests/Unit/Service/VotingRoundRecusalTest.php (testARecusedMemberMovesFromEligibleToExcluded: one eligible voter fewer) (phpunit)
+@e2e tests/e2e/bodies-conflict-of-interest-recusal.spec.ts
 - GIVEN Anna has an active recusal on motion M-12
 - WHEN she tries to cast a vote in the open round on M-12
 - THEN the vote is refused with a message naming her declaration and the round shows one eligible voter fewer

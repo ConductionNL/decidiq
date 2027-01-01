@@ -4,21 +4,11 @@
  *
  * Gate-19 e2e coverage — motion-amendment spec
  *
- * @e2e openspec/specs/motion-amendment/spec.md#submit-a-motion-with-co-signers
- * @e2e openspec/specs/motion-amendment/spec.md#reject-motion-below-minimum-co-signer-threshold
- * @e2e openspec/specs/motion-amendment/spec.md#submit-a-motion-during-a-live-meeting
- * @e2e openspec/specs/motion-amendment/spec.md#submit-an-amendment-to-a-pending-motion
- * @e2e openspec/specs/motion-amendment/spec.md#view-the-amendment-diff-against-the-parent-motion
- * @e2e openspec/specs/motion-amendment/spec.md#submit-multiple-amendments-to-the-same-motion
- * @e2e openspec/specs/motion-amendment/spec.md#vote-on-amendments-before-the-main-motion
- * @e2e openspec/specs/motion-amendment/spec.md#chair-sets-amendment-voting-order
- * @e2e openspec/specs/motion-amendment/spec.md#withdraw-a-motion-before-voting
  */
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 
-// @e2e openspec/specs/motion-amendment/spec.md#submit-a-motion-with-co-signers
 test('motions list renders with Add Motion button', async ({ page }) => {
 	await page.goto(`${BASE}/apps/decidiq/motions`)
 	await page.waitForSelector('[data-testid="app-root"]', { timeout: 15_000 })
@@ -27,8 +17,6 @@ test('motions list renders with Add Motion button', async ({ page }) => {
 	await expect(page.getByTestId('cn-cta-primary')).toBeVisible()
 })
 
-// @e2e openspec/specs/motion-amendment/spec.md#submit-a-motion-with-co-signers
-// @e2e openspec/specs/motion-amendment/spec.md#reject-motion-below-minimum-co-signer-threshold
 test('Add Motion dialog opens with co-signers and lifecycle fields', async ({
 	page,
 }) => {
@@ -82,7 +70,6 @@ test('Add Motion dialog opens with co-signers and lifecycle fields', async ({
 	await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 5_000 })
 })
 
-// @e2e openspec/specs/motion-amendment/spec.md#submit-a-motion-during-a-live-meeting
 // Live meeting motion submission is accessible via the LiveMeeting view.
 // Verify the live meeting view loads for an existing meeting.
 test('motions list shows existing motions', async ({ page }) => {
@@ -128,8 +115,6 @@ test('motions list shows existing motions', async ({ page }) => {
 	).toBe(false)
 })
 
-// @e2e openspec/specs/motion-amendment/spec.md#submit-an-amendment-to-a-pending-motion
-// @e2e openspec/specs/motion-amendment/spec.md#submit-multiple-amendments-to-the-same-motion
 // Amendments are added via the MotionAmendmentsTab on a motion detail page.
 test('motion detail route renders with amendments tab accessible', async ({
 	page,
@@ -161,7 +146,6 @@ test('motion detail route renders with amendments tab accessible', async ({
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/motion-amendment/spec.md#view-the-amendment-diff-against-the-parent-motion
 // The visual diff lives in the AmendmentDiffTab on an amendment detail page.
 // Verify the amendment detail route mounts (the diff tab renders the word-level
 // additions-in-green / removals-in-red view, falling back to amendment text).
@@ -191,8 +175,6 @@ test('amendment detail route renders for the diff view', async ({ page }) => {
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/motion-amendment/spec.md#vote-on-amendments-before-the-main-motion
-// @e2e openspec/specs/motion-amendment/spec.md#chair-sets-amendment-voting-order
 // Out-of-order amendment-round rejection and submission-deadline rejection are
 // server-enforced (VotingService::openVotingRound / SubmissionDeadlineListener)
 // and contract-tested in Newman + PHPUnit. The chair-facing voting-order UI is
@@ -219,7 +201,6 @@ test('live meeting view shows motions context for in-meeting motion submission',
 	await expect(page.locator('[data-testid="meeting-live"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/motion-amendment/spec.md#withdraw-a-motion-before-voting
 // Lifecycle transitions on motions are driven from the motion detail sidebar/actions.
 // Verified via motion detail rendering.
 test('motions page title is correct', async ({ page }) => {

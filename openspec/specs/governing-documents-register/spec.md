@@ -20,6 +20,7 @@ The system MUST provide a `GoverningDocument` OpenRegister schema (Schema.org `D
 
 #### Scenario: Citeertitel and governing body are required
 
+@e2e tests/e2e/governing-documents-register.spec.ts
 
 - GIVEN a staff user creating a GoverningDocument
 - WHEN they submit without a citeertitel or without a governingBody reference
@@ -48,8 +49,7 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 
 #### Scenario: Amendment version without enacting decision refused
 
-
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAnAmendmentWithoutItsEnactingDecisionIsRefused: the version is refused naming determinedBy) and tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testAnAmendmentWithoutItsDecisionIsStoppedBeforeItIsSaved: the save is stopped before the object is created) (phpunit)
+@e2e tests/e2e/governing-documents-register.spec.ts
 
 - GIVEN a GoverningDocument with one sealed version
 - WHEN staff attempt to create a second GoverningDocumentVersie without a `vastgesteldDoor` Decision reference
@@ -58,6 +58,7 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 
 #### Scenario: Constitutive first version may omit the decision link
 
+@e2e tests/e2e/governing-documents-register.spec.ts
 
 - GIVEN a new GoverningDocument "Splitsingsakte VvE Parkstaete" with no versions
 - WHEN staff create version 1 without `vastgesteldDoor` but with aktedatum 2005-06-01 and notaris "mr. B. Jansen"
@@ -65,8 +66,7 @@ The system MUST provide a `GoverningDocumentVersie` OpenRegister schema (Akoma N
 
 #### Scenario: Version numbers are unique per document
 
-
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testADuplicateVersionNumberIsRefused: a second version 2 is refused) (phpunit)
+@e2e tests/e2e/governing-documents-register.spec.ts
 
 - GIVEN a GoverningDocument whose latest version has versienummer 2
 - WHEN staff attempt to create another version with versienummer 2 for the same document
@@ -78,8 +78,7 @@ The system MUST seal a GoverningDocumentVersie when it transitions to `in-werkin
 
 #### Scenario: Editing a sealed version refused
 
-
-@e2e exclude a save guard with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAFrozenFieldOfASealedVersionCannotChange: each frozen field of an in-effect version is refused naming the sealed state) and tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php (testEditingTheEffectiveDateOfASealedVersionIsStopped) (phpunit)
+@e2e tests/e2e/governing-documents-register.spec.ts
 
 - GIVEN a GoverningDocumentVersie in state `in-werking`
 - WHEN any user (including an admin) attempts to change its inwerkingtreding date or replace its consolidated-text document
@@ -109,8 +108,7 @@ The system MUST resolve, for any GoverningDocument and any date X, which Governi
 
 #### Scenario: Resolve the version in force on a historical date
 
-
-@e2e exclude a resolution rule with no screen of its own; proven by tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php (testAHistoricalDateResolvesTheVersionThenInForce: 2021-06-15 resolves to version 1) (phpunit)
+@e2e tests/e2e/governing-documents-register.spec.ts
 
 - GIVEN a GoverningDocument with sealed versions 1 (inwerkingtreding 1990-05-01) and 2 (2022-01-01)
 - WHEN the in-force resolution is asked for date 2021-06-15
@@ -138,6 +136,7 @@ The system MUST define one simple, canonical governing-document reference shape 
 
 #### Scenario: A decision cites a statuten article
 
+@e2e tests/e2e/governing-documents-register.spec.ts
 - GIVEN a Decision "Besluit spoedprocedure inkoop" and the GoverningDocument "Statuten Vereniging van Nederlandse Gemeenten"
 - WHEN a secretary adds a citation with document = the statuten, artikel = "art. 14 lid 3"
 - THEN the Decision stores the `{document, artikel}` entry in `citesGoverningDocuments`
@@ -163,6 +162,7 @@ The system MUST provide an internal governing-documents list page (filterable by
 
 #### Scenario: Browse and filter the register
 
+@e2e tests/e2e/governing-documents-register.spec.ts
 - GIVEN eight governing documents of mixed types and states
 - WHEN a staff user filters the list on type `statuten` and status `geldend`
 - THEN only matching documents MUST be listed with citeertitel, type, governing body, and current-version inwerkingtreding
@@ -181,6 +181,7 @@ Governing documents and their versions MUST be internal by default: readable by 
 
 #### Scenario: Vereniging publishes its statuten
 
+@e2e tests/e2e/governing-documents-register.spec.ts
 - GIVEN the GoverningDocument "Statuten Vereniging van Nederlandse Gemeenten" in state `geldend` with a sealed current version and `isPublic=true`
 - WHEN an anonymous visitor requests the public governing-document view
 - THEN the citeertitel, type, current inwerkingtreding, and consolidated text MUST be accessible
@@ -188,6 +189,7 @@ Governing documents and their versions MUST be internal by default: readable by 
 
 #### Scenario: Internal document stays internal
 
+@e2e tests/e2e/governing-documents-register.spec.ts
 - GIVEN a GoverningDocument "Directiestatuut ACME B.V." with `isPublic=false`
 - WHEN an anonymous visitor attempts to read it
 - THEN access MUST be denied by the OR RBAC surface and no metadata is disclosed

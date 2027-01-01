@@ -13,11 +13,13 @@ Lets active participants cast and change their vote (for, against, or abstain) i
 The app SHALL allow any active Participant to cast a vote (for, against, or abstain) in an open VotingRound. Each Participant may cast exactly one vote per VotingRound. Duplicate submissions overwrite the previous vote.
 
 #### Scenario: Participant casts a vote
+@e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** an open VotingRound with `votingMethod: "for-against-abstain"`
 - **WHEN** an active Participant clicks "Voor", "Tegen", or "Onthouding"
 - **THEN** `VotingService::castVote()` creates a Vote object with `value`, `castAt` = now, `isProxy: false`, linked to the VotingRound and the Participant via OpenRegister relations
 
 #### Scenario: Participant changes their vote before the round closes
+@e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** a Participant who has already voted "Tegen" in an open VotingRound
 - **WHEN** the Participant clicks "Voor" before the round is closed
 - **THEN** `VotingService::castVote()` finds the existing Vote for that Participant and updates `value` to "for" and `castAt` to now
@@ -57,6 +59,7 @@ The app SHALL accept votes cast by replying to the voting notification email wit
 The app SHALL provide a show-of-hands recording interface when `VotingRound.votingMethod = "show-of-hands"`. The chair enters the counted totals for for/against/abstain manually. Individual Vote objects are NOT created for show-of-hands rounds.
 
 #### Scenario: Chair records show-of-hands result
+@e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** an open VotingRound with `votingMethod: "show-of-hands"`
 - **WHEN** the chair enters `voor: 18`, `tegen: 5`, `onthouding: 2` and clicks "Resultaat opslaan"
 - **THEN** `VotingRound.votesFor = 18`, `votesAgainst = 5`, `votesAbstain = 2` are saved via `ObjectService.saveObject()` and no individual Vote objects are created
@@ -67,11 +70,13 @@ The app SHALL provide a show-of-hands recording interface when `VotingRound.voti
 The app SHALL display a real-time vote tally (number of for/against/abstain/not-yet-voted) to users with role `chair` or `secretary` while a VotingRound is open. Other Participants see only the count of votes cast (not the breakdown) until the round closes.
 
 #### Scenario: Chair sees partial results during voting
+@e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** an open VotingRound with 10 votes cast (7 for, 2 against, 1 abstain) out of 32 Participants
 - **WHEN** the chair views the VotingRoundPanel
 - **THEN** the panel shows "Uitgebracht: 10 / 32 — Voor: 7, Tegen: 2, Onthouding: 1" refreshed every 5 seconds
 
 #### Scenario: Member sees count only during voting
+@e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** the same open VotingRound
 - **WHEN** a Participant with role `member` views the panel
 - **THEN** the panel shows "Uitgebracht: 10 / 32" without the for/against/abstain breakdown
@@ -82,11 +87,13 @@ The app SHALL display a real-time vote tally (number of for/against/abstain/not-
 The vote casting interface SHALL meet WCAG 2.1 AA: all vote buttons are keyboard-navigable, labelled with ARIA, and the selected vote option is confirmed via a visible text label — not colour alone.
 
 #### Scenario: Keyboard user casts a vote
+@e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** a user navigating by keyboard
 - **WHEN** the user tabs to the vote casting panel and presses Enter on "Voor"
 - **THEN** the vote is submitted and a visible confirmation message "Uw stem 'Voor' is geregistreerd" is displayed without requiring mouse interaction
 
 #### Scenario: Colour-blind user can identify their selected vote
+@e2e tests/e2e/vote-casting.spec.ts
 - **GIVEN** a vote casting panel showing Voor / Tegen / Onthouding buttons
 - **WHEN** the user has selected "Tegen"
 - **THEN** the selected state is indicated by both colour AND a visible text marker (e.g., "✓ geselecteerd") so colour alone is not the only indicator
@@ -109,6 +116,7 @@ The system SHALL offer `roll-call` as a voting method when a round is opened. On
 
 #### Scenario: The chair opens a roll call
 
+@e2e tests/e2e/vote-casting.spec.ts
 - GIVEN `chair1` chairs meeting "Raad 12 maart" and motion "Parkeerbeleid binnenstad" is in lifecycle `deliberating`
 - WHEN `chair1` opens a round on the motion page and picks "Roll call, recorded by name"
 - THEN the round is stored with `votingMethod: roll-call`
@@ -121,8 +129,7 @@ The system SHALL expose `POST /api/voting-rounds/{id}/named-votes` to the chair 
 
 #### Scenario: The griffier enters a paper roll call
 
-@e2e exclude A server-side write with no screen of its own in this check. `RecordedVoteWriterTest::testTheGriffierEntersAPaperRollCall` (phpunit) records a vote per named participant with `entryMode: recorded` and the secretary as `recordedBy`. The motion's Votes widget listing them is not driven there.
-
+@e2e tests/e2e/vote-casting.spec.ts
 - GIVEN a closed paper vote in meeting M where Doornbos and Bakker voted for and Yilmaz against
 - AND `griffier1` is the secretary of M
 - WHEN `griffier1` opens "Record votes by name" on the open `roll-call` round, sets the three choices and saves
@@ -131,6 +138,7 @@ The system SHALL expose `POST /api/voting-rounds/{id}/named-votes` to the chair 
 
 #### Scenario: A whole party at once
 
+@e2e tests/e2e/vote-casting.spec.ts
 - GIVEN the entry sheet lists five members of party "GroenLinks" and four of party "VVD"
 - WHEN `griffier1` sets party "GroenLinks" to for and saves
 - THEN each of the five GroenLinks members has a vote `for`
@@ -138,8 +146,7 @@ The system SHALL expose `POST /api/voting-rounds/{id}/named-votes` to the chair 
 
 #### Scenario: A correction does not double count
 
-@e2e exclude A server-side write with no screen of its own in this check. `RecordedVoteWriterTest::testACorrectionDoesNotDoubleCount` (phpunit) posts the list again with a changed choice and sees one vote for that participant.
-
+@e2e tests/e2e/vote-casting.spec.ts
 - GIVEN Yilmaz was recorded as `against`
 - WHEN `griffier1` posts the list again with Yilmaz as `abstain`
 - THEN the round holds one vote for Yilmaz, with value `abstain`
@@ -188,6 +195,7 @@ Closing a `roll-call` round SHALL compute `votesFor`, `votesAgainst`, `votesAbst
 
 #### Scenario: The recorded votes decide the motion
 
+@e2e tests/e2e/vote-casting.spec.ts
 - GIVEN a `roll-call` round with 2 recorded `for` and 1 recorded `against` under a simple majority
 - WHEN `chair1` closes the round
 - THEN the round shows 2 for, 1 against, 0 abstain and result `adopted`
@@ -199,8 +207,7 @@ Closing a `show-of-hands` round SHALL keep the `votesFor`, `votesAgainst` and `v
 
 #### Scenario: Totals survive the close
 
-@e2e exclude a server-side tally with no screen of its own; proven by tests/Unit/Service/VotingRoundShowOfHandsCloseTest.php (testTotalsSurviveTheClose: 14 for, 9 against and 2 abstain are kept and the result is adopted, not invalid) (phpunit)
-
+@e2e tests/e2e/vote-casting.spec.ts
 - GIVEN a show-of-hands round where `chair1` saved 14 for, 9 against and 2 abstain
 - WHEN `chair1` closes the round
 - THEN the round still shows 14 for, 9 against and 2 abstain

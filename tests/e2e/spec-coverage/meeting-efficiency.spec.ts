@@ -40,11 +40,6 @@
  *
  * @e2e openspec/specs/meeting-efficiency/spec.md#pause-timer-during-procedural-interruption
  * @e2e openspec/specs/meeting-efficiency/spec.md#skip-timer-for-informational-items
- * @e2e openspec/specs/meeting-efficiency/spec.md#manage-speaker-queue
- * @e2e openspec/specs/meeting-efficiency/spec.md#display-running-meeting-cost
- * @e2e openspec/specs/meeting-efficiency/spec.md#view-meeting-duration-trends
- * @e2e openspec/specs/meeting-efficiency/spec.md#compare-allocated-vs-actual-time-per-item-type
- * @e2e openspec/specs/meeting-efficiency/spec.md#show-cost-per-agenda-item-in-analytics
  */
 
 import type { Page } from '@playwright/test'
@@ -187,7 +182,6 @@ test.afterAll(async ({ browser }) => {
 	await page.close()
 })
 
-// @e2e openspec/specs/meeting-efficiency/spec.md#display-running-meeting-cost
 test('LiveMeeting: cost panel toggles its running figure', async ({ page }) => {
 	await openSeededLiveMeeting(page)
 	const panel = page.getByTestId('meeting-cost-panel')
@@ -222,7 +216,6 @@ test('LiveMeeting: agenda-item timer renders for the active item', async ({
 	await expect(clock.or(noAlloc).first()).toBeVisible({ timeout: 10_000 })
 })
 
-// @e2e openspec/specs/meeting-efficiency/spec.md#manage-speaker-queue
 test('LiveMeeting: speaker queue panel renders with an empty state', async ({
 	page,
 }) => {
@@ -240,9 +233,6 @@ test('LiveMeeting: speaker queue panel renders with an empty state', async ({
 	await expect(empty.or(list).first()).toBeVisible({ timeout: 10_000 })
 })
 
-// @e2e openspec/specs/meeting-efficiency/spec.md#view-meeting-duration-trends
-// @e2e openspec/specs/meeting-efficiency/spec.md#compare-allocated-vs-actual-time-per-item-type
-// @e2e openspec/specs/meeting-efficiency/spec.md#show-cost-per-agenda-item-in-analytics
 test('GovernanceBody: Efficiency tab shows the analytics surface', async ({
 	page,
 }) => {

@@ -234,6 +234,7 @@ The system SHALL allow users to link Nextcloud Files nodes (files or folders) to
 - **THEN** an OpenRegister relation of type `document` SHALL be created between the Meeting and the Nextcloud Files node
 
 #### Scenario: Linked files displayed on detail page
+@e2e tests/e2e/p4-integration/meeting-linked-files.spec.ts
 - **WHEN** a user opens a Meeting detail page
 - **THEN** all linked Nextcloud Files SHALL be listed with filename, file size, and a download link
 
@@ -279,6 +280,7 @@ The system SHALL display a "Launch video call" button on Meeting detail pages wh
 **OCP interfaces used:** `OCP\IAppManager` (capability check), Nextcloud Talk OCS API `POST /ocs/v2.php/apps/spreed/api/v4/room`
 
 #### Scenario: Launch video call creates Talk room
+@e2e tests/e2e/p4-integration/talk-video-call.spec.ts
 - **GIVEN** a Meeting with `meetingMode = "digital"` and no existing Talk room
 - **WHEN** the user clicks "Launch video call"
 - **THEN** a Nextcloud Talk room SHALL be created named after the Meeting title
@@ -286,6 +288,7 @@ The system SHALL display a "Launch video call" button on Meeting detail pages wh
 - **THEN** the user's browser SHALL open the Talk deep-link URL
 
 #### Scenario: Subsequent launch reuses existing room
+@e2e tests/e2e/p4-integration/talk-video-call.spec.ts
 - **WHEN** the user clicks "Launch video call" on a Meeting that already has a Talk room token
 - **THEN** no new Talk room SHALL be created
 - **THEN** the browser SHALL open the existing Talk room URL
@@ -301,6 +304,7 @@ The system SHALL display a "Launch video call" button on Meeting detail pages wh
 The system SHALL configure Talk room participants based on the meeting's ATTENDEEs (derived from Person/Membership relations). Talk room access SHALL be restricted to the listed participants when `Meeting.lifecycle` is `scheduled` or `opened`.
 
 #### Scenario: Participants granted Talk room access
+@e2e tests/e2e/p4-integration/talk-video-call.spec.ts
 - **WHEN** a Talk room is created for a meeting with 5 linked Membership participants
 - **THEN** the 5 participants SHALL be added as Talk room members
 - **THEN** uninvited Nextcloud users SHALL NOT be able to join the room directly

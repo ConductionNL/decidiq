@@ -43,11 +43,13 @@ The GovernanceBody entity SHALL include a `workflowTemplate` property (string, o
 The GovernanceBody detail page SHALL include a "Meetings" tab listing the body's meetings, newest first by `scheduledDate`, with the columns meeting title, type, date and status. The section is a manifest `object-list` widget over the `meeting` schema filtered on `governanceBody`, so meetings of other bodies never appear, and a row opens that meeting's detail page.
 
 #### Scenario: REQ-GBD-002-S1 — Meetings listed on body detail page
+@e2e tests/e2e/governance-body-meetings-section.spec.ts
 - **GIVEN** GovernanceBody "Gemeenteraad Delft" has meetings in April and March, and another body has a meeting in May
 - **WHEN** the user views the GovernanceBody detail page
 - **THEN** the "Meetings" tab lists the April and March meetings, April first, and not the other body's meeting
 
 #### Scenario: REQ-GBD-002-S2 — Navigate to meeting from body
+@e2e tests/e2e/governance-body-meetings-section.spec.ts
 - **GIVEN** the "Meetings" tab displays meeting "Vergadering april 2026"
 - **WHEN** the user clicks the meeting row
 - **THEN** the router navigates to `/meetings/{meetingId}`
@@ -197,6 +199,7 @@ faction membership.
 The Members widget SHALL write a start date when a member is added and SHALL list past members with their start and end dates on request.
 
 #### Scenario: The clerk sees who left the council
+@e2e tests/e2e/bodies-membership-terms-contacts-and-factions.spec.ts
 - GIVEN council member Anna was removed from the council on 1 June
 - WHEN the clerk turns on Past members on the council page
 - THEN Anna is listed with her start date and 1 June as end date
@@ -206,6 +209,7 @@ The Members widget SHALL write a start date when a member is added and SHALL lis
 The body page SHALL show and edit contact details (email, phone, address) for each member and for the body itself, stored as ContactDetail records.
 
 #### Scenario: The clerk adds a phone number
+@e2e tests/e2e/bodies-membership-terms-contacts-and-factions.spec.ts
 - GIVEN council member Pieter has only an email address
 - WHEN the clerk opens Contact details on his row and adds 06 12345678 as phone
 - THEN the members table shows his phone number after a reload
@@ -215,6 +219,7 @@ The body page SHALL show and edit contact details (email, phone, address) for ea
 A membership SHALL reference its faction body, and a faction page SHALL offer the faction a shared Collectives workspace.
 
 #### Scenario: A faction gets its workspace
+@e2e tests/e2e/bodies-membership-terms-contacts-and-factions.spec.ts
 - GIVEN the council has a faction Groen with three members
 - WHEN a member of Groen opens the faction page
 - THEN the page shows the faction workspace widget and the three members
@@ -358,6 +363,7 @@ The "Composition" widget SHALL show a matrix of the body's current members again
 
 #### Scenario: The board sees its gaps
 
+@e2e tests/e2e/bodies-board-composition-skills-and-diversity.spec.ts
 - GIVEN the seeded board with Finance and audit held by Janneke (expert, confirmed), Legal by Jan (experienced, confirmed), Water management by Mark (expert, unconfirmed) and nobody holding IT and cybersecurity
 - WHEN any board member opens the "Composition" widget
 - THEN "IT and cybersecurity" and "Water management" are marked "Gap"
@@ -369,6 +375,7 @@ The "Composition" widget SHALL show the current members by gender, age band, nat
 
 #### Scenario: A gender target is met
 
+@e2e tests/e2e/bodies-board-composition-skills-and-diversity.spec.ts
 - GIVEN the board has three current members, one recorded as female and two as male, and a target of at least 0.33 female
 - WHEN a board member opens the "Composition" widget
 - THEN the gender figures show female 1 (33%), male 2 (67%), not recorded 0
@@ -376,6 +383,7 @@ The "Composition" widget SHALL show the current members by gender, age band, nat
 
 #### Scenario: Missing data is counted, not guessed
 
+@e2e tests/e2e/bodies-board-composition-skills-and-diversity.spec.ts
 - GIVEN one member has no birth date recorded
 - WHEN the widget shows age bands
 - THEN that member is counted under "not recorded" and in no age band
