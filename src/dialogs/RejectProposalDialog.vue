@@ -41,8 +41,8 @@
 </template>
 
 <script>
-import { NcButton, NcTextArea } from '@nextcloud/vue'
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'RejectProposalDialog',
