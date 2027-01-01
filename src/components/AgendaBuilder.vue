@@ -118,7 +118,7 @@
 								})
 							"
 							variant="error"
-							@click="rejectProposal(proposal)">
+							@click="rejectTarget = proposal">
 							{{ t('decidiq', 'Reject') }}
 						</NcButton>
 					</div>
@@ -416,6 +416,13 @@
 			@submit="submitProposal"
 			@close="showProposeDialog = false" />
 
+		<!-- The chair says why a proposal is rejected -->
+		<RejectProposalDialog
+			v-if="rejectTarget"
+			:title="rejectTarget.title"
+			@submit="confirmReject"
+			@close="rejectTarget = null" />
+
 		<!-- The chair removes an item of the meeting in session, after confirming -->
 		<CnDeleteDialog
 			v-if="removeTarget"
@@ -452,6 +459,7 @@ import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcUserBubble } from '@nextcloud/vue'
 import AddSubItemDialog from '../dialogs/AddSubItemDialog.vue'
 import ProposeAgendaItemDialog from '../dialogs/ProposeAgendaItemDialog.vue'
+import RejectProposalDialog from '../dialogs/RejectProposalDialog.vue'
 import RecurringItemsDialog from '../dialogs/RecurringItemsDialog.vue'
 import SpokespersonDialog from '../dialogs/SpokespersonDialog.vue'
 import {
@@ -489,6 +497,7 @@ export default {
 		NcUserBubble,
 		ProposeAgendaItemDialog,
 		RecurringItemsDialog,
+		RejectProposalDialog,
 		SpokespersonDialog,
 	},
 
@@ -529,6 +538,7 @@ export default {
 			showRecurringDialog: false,
 			showProposeDialog: false,
 			removeTarget: null,
+			rejectTarget: null,
 			submitError: '',
 			recurringItems: [],
 			spokespersonDialog: { open: false, item: null },
@@ -944,6 +954,19 @@ export default {
 		 */
 		async rejectProposal(item, reason = '') {
 			await this.decideProposal(item, 'reject', reason)
+		},
+
+		/**
+		 * Reject the proposal the chair picked, with the reason given.
+		 *
+		 * @param {string} reason Why it is rejected
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/live-agenda-chair-rights/specs/agenda-live-management/spec.md#requirement-req-liv-005-the-chairs-agenda-rights-come-from-the-body-role-not-from-ownership-or-admin
+		 */
+		async confirmReject(reason) {
+			const item = this.rejectTarget
+			this.rejectTarget = null
+			await this.rejectProposal(item, reason.trim())
 		},
 
 		/**
