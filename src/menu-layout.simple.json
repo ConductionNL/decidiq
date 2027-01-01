@@ -776,6 +776,9 @@
 							"stages": {
 								"proposed": {
 									"title": "What now? It is being decided in writing",
+									"source": {
+										"url": "/apps/decidiq/api/decisions/@objectId/written-round/own-answer"
+									},
 									"after": [
 										"Then: the round closes on {writtenRoundDeadline|datetime}",
 										"Then: the round closes at its deadline"
@@ -783,8 +786,11 @@
 									"checklist": [
 										{
 											"label": "Answer the written round",
-											"hint": "Every member answers for, against or abstain",
-											"done": false
+											"hint": [
+												"You answered: {@source.answer}",
+												"Every member answers for, against or abstain"
+											],
+											"doneField": "@source.answered"
 										}
 									]
 								}

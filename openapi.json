@@ -8064,6 +8064,45 @@
                 }
             }
         },
+        "/decisions/{id}/written-round/own-answer": {
+            "get": {
+                "operationId": "written-round-own-answer-show",
+                "summary": "The member's own answer on a decision's open written round",
+                "description": "Whether the decision has an open written round, whether the signed-in user is in its electorate, their latest answer and the round's deadline (REQ-WRS-007-S5). Only the caller's own answer is read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "written-round-links"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The decision UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/voting-rounds/{id}/answer-links": {
             "get": {
                 "operationId": "written-round-links-index",
