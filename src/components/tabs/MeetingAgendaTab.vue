@@ -4,6 +4,12 @@
 <!--
  Sidebar tab: agenda items for a Meeting.
 
+ A member who is not chair, secretary or admin adds an item with the
+ member dialog through the guarded POST /api/agendas/{id}/items until the
+ meeting opens, sees "Agenda closed" after that, withdraws their own item
+ before the opening, and sees a proposal as "Proposed, waiting for the
+ chair" without a number (REQ-BLD-008, board DcMeeting).
+
  Posture: full CRUD. Meetings own their agenda items; this tab lists
  them by `meeting === parent.id` in tree order (sub-items nested under
  their parent via the additive `parentItem` field), and lets
@@ -27,7 +33,7 @@
 			</h3>
 			<div class="decidiq-tab__header-actions">
 				<NcButton
-					v-if="canManage"
+					v-if="canManage || memberAddClosed"
 					data-testid="agenda-open-live"
 					@click="openLive">
 					<template #icon>
@@ -86,7 +92,8 @@
 					variant="primary"
 					data-testid="agenda-add-item"
 					:aria-label="t('decidiq', 'Add agenda item')"
-					@click="openCreate">
+					:disabled="memberAddClosed"
+					@click="openAdd">
 					<template #icon>
 						<Plus :size="20" />
 					</template>
@@ -100,6 +107,24 @@
 			type="error"
 			:title="t('decidiq', 'Could not load agenda items')">
 			{{ error }}
+		</CnNoteCard>
+
+		<CnNoteCard
+			v-if="memberAddClosed"
+			type="info"
+			data-testid="agenda-closed"
+			:title="t('decidiq', 'Agenda closed: the meeting has opened')">
+			{{
+				t('decidiq', 'The meeting has started; ask the chair to add the item')
+			}}
+		</CnNoteCard>
+
+		<CnNoteCard
+			v-if="memberError"
+			type="error"
+			data-testid="agenda-member-error"
+			:title="t('decidiq', 'The agenda was not changed')">
+			{{ memberError }}
 		</CnNoteCard>
 
 		<CnNoteCard
@@ -185,8 +210,8 @@
 			rowKey="id"
 			:emptyText="t('decidiq', 'No agenda items yet for this meeting.')"
 			:loadingText="t('decidiq', 'Loading agenda…')"
-			@rowClick="openEdit">
-			<template #column-orderNumber="{ row, value }">
+			@rowClick="onRowClick">
+			<template #column-orderNumber="{ row }">
 				<span
 					class="decidiq-tab__order"
 					:class="{
@@ -203,13 +228,19 @@
 						v-if="canManage && !isClosedPlaceholder(row)"
 						:size="16"
 						class="decidiq-tab__drag-handle" />
-					{{ value }}
+					{{ shownOrderNumber(row) }}
 				</span>
 			</template>
 			<template #column-titleDisplay="{ row, value }">
 				<span @dragover.prevent @drop.prevent="onDrop(row)">{{
 					value
 				}}</span>
+				<span
+					v-if="isProposed(row)"
+					class="decidiq-tab__proposed-badge"
+					:data-testid="`agenda-proposed-${row.id}`">
+					{{ t('decidiq', 'Proposed, waiting for the chair') }}
+				</span>
 				<span
 					v-if="annotationCount(row.id) > 0"
 					class="decidiq-tab__annotation-badge"
@@ -280,6 +311,12 @@
 			@submit="addCopies"
 			@close="copyOpen = false" />
 
+		<ProposeAgendaItemDialog
+			v-if="memberAddOpen"
+			member
+			@submit="submitMemberItem"
+			@close="memberAddOpen = false" />
+
 		<CnDeleteDialog
 			v-if="deleteTarget"
 			ref="deleteDialog"
@@ -300,6 +337,7 @@ import {
 	CnPlaceLinks,
 	CnRowActions,
 } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
@@ -312,8 +350,10 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Presentation from 'vue-material-design-icons/Presentation.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
+import Undo from 'vue-material-design-icons/Undo.vue'
 import AccessibilityGateDialog from '../../dialogs/AccessibilityGateDialog.vue'
 import AgendaCopyDialog from '../../dialogs/AgendaCopyDialog.vue'
+import ProposeAgendaItemDialog from '../../dialogs/ProposeAgendaItemDialog.vue'
 import AgendaItemTypeFields from '../AgendaItemTypeFields.vue'
 import {
 	buildAgendaTree,
@@ -338,6 +378,15 @@ import {
 	missingRequiredTypeFields,
 	typeFieldInputs,
 } from '../../utils/agendaItemTypeFields.js'
+import {
+	agendaOpenToMembers,
+	isProposed,
+	mayWithdraw,
+	memberItemBody,
+	onAgenda,
+	shownOrderNumber,
+	withProposalsLast,
+} from '../../utils/agendaProposals.js'
 import {
 	exportAgendaPath,
 	isAgendaPublished,
@@ -442,6 +491,7 @@ export default {
 		NcButton,
 		Plus,
 		Presentation,
+		ProposeAgendaItemDialog,
 	},
 
 	props: {
@@ -494,6 +544,9 @@ export default {
 			copySourceId: '',
 			copySourceItems: [],
 			savingTemplate: false,
+			// A member's add through the guarded route (REQ-BLD-008).
+			memberAddOpen: false,
+			memberError: '',
 		}
 	},
 
@@ -582,6 +635,30 @@ export default {
 			return canManageAgenda(this.myRoles)
 		},
 
+		/**
+		 * Whether adding is closed to this caller: a member, once the meeting has opened.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		memberAddClosed() {
+			return (
+				!this.canManage
+				&& this.meeting !== null
+				&& !agendaOpenToMembers(this.meeting.lifecycle)
+			)
+		},
+
+		/**
+		 * The signed-in user, to offer Withdraw on their own items.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		currentUserId() {
+			return getCurrentUser()?.uid || ''
+		},
+
 		/** @spec openspec/specs/agenda-management/spec.md */
 		missingStatutory() {
 			return missingStatutoryItems(this.meeting?.meetingType || '', this.rows)
@@ -636,14 +713,25 @@ export default {
 					handler: (row) => this.setFormality(row, false),
 				},
 				{
+					label: this.t('decidiq', 'Withdraw'),
+					icon: Undo,
+					visible: (row) =>
+						!this.canManage
+						&& mayWithdraw(row, this.currentUserId, this.meeting?.lifecycle),
+
+					handler: (row) => this.withdrawItem(row),
+				},
+				{
 					label: this.t('decidiq', 'Edit'),
 					icon: Pencil,
+					visible: () => this.canManage,
 					handler: (row) => this.openEdit(row),
 				},
 				{
 					label: this.t('decidiq', 'Delete'),
 					icon: TrashCanOutline,
 					destructive: true,
+					visible: () => this.canManage,
 					handler: (row) => {
 						this.deleteTarget = { ...row }
 					},
@@ -692,7 +780,7 @@ export default {
 				])
 				this.rawRows = agendaRows(
 					withClosedPlaceholders(
-						items,
+						withProposalsLast(items),
 						closedItems,
 						this.t('decidiq', 'Closed item'),
 					),
@@ -778,7 +866,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-005-a-non-public-item-stays-out-of-the-pack-and-the-public-site
 		 */
 		orderableRows() {
-			return this.rawRows.filter((row) => !isClosedPlaceholder(row))
+			return onAgenda(this.rawRows).filter((row) => !isClosedPlaceholder(row))
 		},
 
 		/**
@@ -945,7 +1033,7 @@ export default {
 		 */
 		async addCopies(choice) {
 			const meetingId = String(this.objectId)
-			const startAt = nextOrderNumber(this.rawRows)
+			const startAt = nextOrderNumber(onAgenda(this.rawRows))
 			const items =
 				choice.source === 'template'
 					? itemsFromTemplate(choice.template, meetingId, startAt)
@@ -991,7 +1079,7 @@ export default {
 				await saveOrThrow(
 					ensureRelationType('agenda-template'),
 					'agenda-template',
-					templateFromItems(name, this.rawRows),
+					templateFromItems(name, onAgenda(this.rawRows)),
 				)
 				this.copyNotice = this.t(
 					'decidiq',
@@ -1258,6 +1346,104 @@ export default {
 			}
 		},
 
+		/**
+		 * @param {?object} row An agenda row.
+		 * @return {boolean} Whether it is a proposal waiting for the chair.
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		isProposed(row) {
+			return isProposed(row)
+		},
+
+		/**
+		 * @param {?object} row An agenda row.
+		 * @return {number|string} The number it shows: none for a proposal.
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		shownOrderNumber(row) {
+			return shownOrderNumber(row)
+		},
+
+		/**
+		 * A row opens the edit form for the chair, secretary or admin and the item page for everyone else.
+		 *
+		 * @param {object} row The agenda row.
+		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-amp-003-every-agenda-row-opens-its-item-page
+		 */
+		onRowClick(row) {
+			if (isClosedPlaceholder(row)) return
+			if (this.canManage) {
+				this.openEdit(row)
+				return
+			}
+			this.openItem(row)
+		},
+
+		/**
+		 * "Add agenda item": the chair, secretary or admin gets the full form, a member the member dialog that adds
+		 * through the guarded route.
+		 *
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		openAdd() {
+			if (this.canManage) {
+				this.openCreate()
+				return
+			}
+			this.memberError = ''
+			this.memberAddOpen = true
+		},
+
+		/**
+		 * Add a member's item through `POST /api/agendas/{id}/items`, which checks the membership and the
+		 * meeting's lifecycle and decides whether the item is proposed.
+		 *
+		 * @param {object} payload What the member dialog submitted.
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		async submitMemberItem(payload) {
+			this.memberAddOpen = false
+			this.memberError = ''
+			try {
+				await acceptedOrThrow(
+					await postJson(
+						`/apps/decidiq/api/agendas/${this.objectId}/items`,
+						memberItemBody(payload),
+					),
+				)
+				await this.refresh()
+			} catch (e) {
+				this.memberError =
+					e?.message
+					|| this.t('decidiq', 'The agenda item could not be added.')
+			}
+		},
+
+		/**
+		 * Withdraw the member's own item through the guarded route, which renumbers the rest.
+		 *
+		 * @param {object} row The agenda row.
+		 * @spec openspec/changes/members-add-agenda-items/specs/agenda-builder/spec.md#requirement-req-bld-008-members-add-agenda-items-until-the-meeting-opens
+		 */
+		async withdrawItem(row) {
+			this.memberError = ''
+			try {
+				await acceptedOrThrow(
+					await fetch(
+						generateUrl(
+							`/apps/decidiq/api/agendas/${this.objectId}/items/${row.id}`,
+						),
+						{ method: 'DELETE', headers: readRequestHeaders() },
+					),
+				)
+				await this.refresh()
+			} catch (e) {
+				this.memberError =
+					e?.message
+					|| this.t('decidiq', 'The agenda item could not be withdrawn.')
+			}
+		},
+
 		/** @spec openspec/specs/relation-tab-ui/spec.md */
 		async openCreate() {
 			const store = ensureRelationType('agenda-item')
@@ -1379,6 +1565,16 @@ export default {
 	border-radius: var(--border-radius-pill);
 	background: var(--color-primary-element-light);
 	color: var(--color-primary-element-light-text, var(--color-main-text));
+	font-size: var(--font-size-small, 13px);
+	white-space: nowrap;
+}
+
+.decidiq-tab__proposed-badge {
+	margin-inline-start: var(--default-grid-baseline);
+	padding: 0 var(--default-grid-baseline);
+	border-radius: var(--border-radius-pill);
+	background: var(--color-warning);
+	color: var(--color-warning-text, var(--color-main-text));
 	font-size: var(--font-size-small, 13px);
 	white-space: nowrap;
 }

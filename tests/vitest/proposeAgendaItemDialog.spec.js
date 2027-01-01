@@ -70,6 +70,19 @@ describe('agenda-live-management: the add dialog of the live agenda', () => {
 		})
 	})
 
+	it('scenario: a member adding before the opening sends a duration but no type (REQ-BLD-008)', () => {
+		const vm = instanceOf(component, { member: true })
+		vm.title = 'Thuiswerkvergoeding 2027'
+		vm.description = 'Voorstel uit de mail'
+		vm.estimatedDuration = '15'
+
+		expect(vm.payload()).toEqual({
+			title: 'Thuiswerkvergoeding 2027',
+			description: 'Voorstel uit de mail',
+			estimatedDuration: 15,
+		})
+	})
+
 	it('scenario: the type choice shows the translated labels', () => {
 		const options = component.computed.typeOptions.call({})
 		expect(options).toEqual([

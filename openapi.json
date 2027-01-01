@@ -826,6 +826,10 @@
                                             "discussion",
                                             "decision"
                                         ]
+                                    },
+                                    "estimatedDuration": {
+                                        "type": "number",
+                                        "description": "Minutes; a positive number is stored rounded up to whole minutes, anything else is left out."
                                     }
                                 }
                             }
