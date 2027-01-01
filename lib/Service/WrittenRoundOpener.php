@@ -69,6 +69,7 @@ class WrittenRoundOpener {
 	 * @param ITimeFactory              $time       The clock.
 	 * @param VotingOpenedNotifier      $notifier   Tells the electorate the round opened.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param WrittenRoundOpeners|null $openers Reads the body's writtenRoundOpeners setting; null keeps the presiding roles only
 	 */
 	public function __construct(
 		private readonly WrittenRoundStore $store,
@@ -77,6 +78,7 @@ class WrittenRoundOpener {
 		private readonly ITimeFactory $time,
 		private readonly VotingOpenedNotifier $notifier,
 		private readonly ?IL10N $l10n=null,
+		private readonly ?WrittenRoundOpeners $openers=null,
 	) {
 	}//end __construct()
 
@@ -97,10 +99,17 @@ class WrittenRoundOpener {
 		$now     = $this->now();
 		$request = $this->request(params: $params, now: $now);
 
-		$this->assertSignatory(userId: $userId, bodyId: $request['body']);
+		$presiding = $this->scopes->isInBodyScope(userId: $userId, bodyId: $request['body'], scope: 'signatory');
+		$members   = ($this->openers?->of(bodyId: $request['body']) === WrittenRoundOpeners::MEMBERS);
+		if ($presiding === false && $members === false) {
+			$this->refuseOpener();
+		}
 
 		$decision = $this->decision(decisionId: $request['decision']);
 		$snapshot = $this->reachableElectorate(bodyId: $request['body'], day: $now);
+		if ($presiding === false && in_array($userId, array_column($snapshot['electorate'], 'userId'), true) === false) {
+			$this->refuseOpener();
+		}
 
 		$round = [
 			'procedure' => 'written',
@@ -129,22 +138,19 @@ class WrittenRoundOpener {
 	}//end open()
 
 	/**
-	 * Refuse a user who is not the chair, vice-chair or secretary of the body.
+	 * Refuse a user the body does not let open a written round (REQ-WRS-001, REQ-WRS-007).
 	 *
-	 * @param string $userId The acting user.
-	 * @param string $bodyId The governance body.
+	 * @return never
 	 *
-	 * @return void
+	 * @throws AccessDeniedException Always.
 	 *
-	 * @throws AccessDeniedException When the user is not a signatory of the body.
+	 * @spec openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md
 	 */
-	private function assertSignatory(string $userId, string $bodyId): void {
-		if ($this->scopes->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: 'signatory') === false) {
-			throw new AccessDeniedException(
-				message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
-			);
-		}
-	}//end assertSignatory()
+	private function refuseOpener(): never {
+		throw new AccessDeniedException(
+			message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
+		);
+	}//end refuseOpener()
 
 	/**
 	 * The body's electorate on a day, refusing one with unreachable members or none at all.
