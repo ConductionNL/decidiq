@@ -14,6 +14,12 @@
 <template>
 	<div class="decidiq-tab decidiq-tab--template-links" data-testid="agenda-template-links-tab">
 		<NcLoadingIcon v-if="loading" :size="32" />
+		<CnNoteCard
+			v-else-if="error && !template"
+			type="error"
+			data-testid="agenda-template-links-load-error">
+			{{ error }}
+		</CnNoteCard>
 
 		<template v-else-if="template">
 			<CnNoteCard
@@ -38,13 +44,6 @@
 					@update:modelValue="(links) => save(index, links)" />
 			</section>
 		</template>
-
-		<CnNoteCard
-			v-else-if="error"
-			type="error"
-			data-testid="agenda-template-links-load-error">
-			{{ error }}
-		</CnNoteCard>
 	</div>
 </template>
 
