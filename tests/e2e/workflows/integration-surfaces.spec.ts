@@ -26,21 +26,15 @@
  * never registered, so "resolution fell through and the page rendered
  * NOTHING", which no shell-level assertion would have caught).
  *
- * THE TWO KINDS OF PAGE ARE NOT INTERCHANGEABLE, AND THAT IS THE POINT
- * -------------------------------------------------------------------
- * `/motions/:id/integrations` is a manifest page of `type: "custom"`: the
- * renderer resolves `component` through src/registry.js and mounts
- * MotionIntegrations.vue, so the assertion is that component's own root and
- * copy. `/decisions/:id/integrations` and `/agenda-items/:id/integrations` are
- * `type: "detail"` pages with a declarative body — the renderer builds them
- * from `config.widgets` + `config.layout` and never resolves `component` at
- * all. Both of those used to name a `.vue` that could not render and did not;
- * the files are gone and these tests assert the widgets the manifest declares,
- * which is the surface a user actually gets.
- *
- * The motion page's back control is exercised rather than merely located: a
- * button that is visible but wired to a route name that does not resolve is a
- * defect a visibility assertion cannot see.
+ * ALL THREE PAGES ARE DECLARATIVE
+ * -------------------------------
+ * `/motions/:id/integrations`, `/decisions/:id/integrations` and
+ * `/agenda-items/:id/integrations` are `type: "detail"` pages with a
+ * declarative body: the renderer builds them from `config.widgets` +
+ * `config.layout` and never resolves `component` at all. The motion page used
+ * to be a `type: "custom"` stub (MotionIntegrations.vue); the stub and the two
+ * other `.vue` files that could not render are gone, and these tests assert the
+ * widgets the manifest declares, which is the surface a user actually gets.
  *
  * NO SPEC ANCHORS HERE, DELIBERATELY. These three routes have no Scenario in
  * openspec/specs — I wrote two anchors for slugs that sounded right, and they
@@ -81,7 +75,7 @@ import {
  * that page as covered on the strength of my prose, not of the test below it.
  */
 const MANIFEST_PAGES = {
-	MotionIntegrations: { type: 'custom', component: 'MotionIntegrations' },
+	MotionIntegrations: { type: 'detail', component: undefined },
 	DecisionIntegrations: { type: 'detail', component: undefined },
 	AgendaItemIntegrations: { type: 'detail', component: undefined },
 } as const
@@ -102,8 +96,7 @@ test.afterAll(async ({ browser }) => {
  * Locate the handle unique to each integrations surface, so a test can prove
  * it landed on ITS page and not on a sibling.
  *
- * The motion page is `type: "custom"` and its handle is the component's own
- * root testid. The other two are `type: "detail"`: CnDetailPage lays their
+ * All three are `type: "detail"`: CnDetailPage lays their
  * body out as a grid of widgets, each rendered as a `role="group"` named by
  * the widget id the manifest declares — `di-*` for the decision page, `ai-*`
  * for the agenda item, and never shared between them.
@@ -115,8 +108,7 @@ test.afterAll(async ({ browser }) => {
  * cannot fail. The locator, not the test, was the thing that was broken.
  */
 function handle(page: Page, surface: 'decision' | 'motion' | 'agendaItem') {
-	if (surface === 'motion') return page.getByTestId('motion-integrations')
-	const widgetId = surface === 'decision' ? 'di-email' : 'ai-tasks'
+	const widgetId = surface === 'decision' ? 'di-email' : surface === 'motion' ? 'mo-talk' : 'ai-tasks'
 	return page.getByRole('group', { name: widgetId, exact: true })
 }
 
@@ -214,7 +206,7 @@ test.describe('per-object integration surfaces', () => {
 		}
 	})
 
-	test('motion integrations surface renders its own body and returns to the motion', async ({
+	test('motion integrations surface renders its declared widget body', async ({
 		page,
 	}) => {
 		// ADR-005: a motion is a Decision carrying decisionType 'motion'; there
@@ -231,21 +223,10 @@ test.describe('per-object integration surfaces', () => {
 
 		await openIntegrations(page, 'motions', id)
 		await expectOnlyThisSurface(page, 'motion')
-		// Copy only MotionIntegrations.vue renders. This is the page
-		// src/registry.js records as having once rendered NOTHING because the
-		// manifest named a component the registry never registered, so a
-		// distinguishing assertion is the whole point of the test.
-		await expect(page.getByTestId('motion-integrations')).toContainText(
-			/Discussion tab is provided by the Talk integration leaf/i,
+		// Body copy only the MOTION page's manifest entry declares.
+		await expect(page.getByRole('main')).toContainText(
+			/The Discussion \(Talk\) appears on the page itself/i,
 		)
-
-		// Exercise the control, do not merely find it: it pushes a NAMED route,
-		// and a name that no longer resolves is invisible to a visibility check.
-		await page.getByTestId('motion-integrations-back').click()
-		await expect(page).toHaveURL(new RegExp(`/motions/${id}$`), {
-			timeout: 20_000,
-		})
-		await expect(page.getByTestId('motion-integrations')).toHaveCount(0)
 	})
 
 	test('agenda-item integrations surface renders its declared widget body', async ({

@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\WrittenRoundCloser;
 use OCA\Decidiq\Service\WrittenRoundStore;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -164,6 +165,41 @@ class WrittenRoundCloserTest extends TestCase {
 		$this->assertSame('adopted', $this->world->rows['voting-round']['r-1']['result']);
 		$this->assertSame('2026-03-10T08:45:00+00:00', $this->world->rows['decision']['d-1']['decisionDate']);
 	}//end testAThresholdMetAtTheDeadlineAdopts()
+
+	/**
+	 * Starting state and expected outcome for each way a round can close.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function closes(): array {
+		return [
+			'adopted from proposed' => ['proposed', 'adopted'],
+			'adopted from deliberating' => ['deliberating', 'adopted'],
+			'rejected from proposed' => ['proposed', 'rejected'],
+			'rejected from deliberating' => ['deliberating', 'rejected'],
+		];
+	}//end closes()
+
+	/**
+	 * A closed round decides its decision with the round's outcome, from either state a round may open from.
+	 * Two answers for meet the simple-majority threshold; silence at the deadline rejects.
+	 *
+	 * @param string $from     The decision's lifecycle when the round closes.
+	 * @param string $expected The outcome the close must record.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('closes')]
+	public function testAClosedRoundDecidesFromEitherStartingState(string $from, string $expected): void {
+		$this->world->put('decision', ['id' => 'd-1', 'lifecycle' => $from]);
+		$round = array_merge($this->round(), ($expected === 'adopted') ? ['writtenRule' => 'threshold', 'voteThreshold' => 'simple-majority'] : []);
+
+		$this->assertTrue($this->closer()->closeAtDeadline(round: $round, now: new DateTimeImmutable('2026-03-14T00:00:00Z')));
+
+		$decision = $this->world->rows['decision']['d-1'];
+		$this->assertSame('decided', $decision['lifecycle']);
+		$this->assertSame($expected, $decision['outcome']);
+	}//end testAClosedRoundDecidesFromEitherStartingState()
 
 	/**
 	 * An in-meeting round with a deadline is never closed as written.

@@ -43,7 +43,7 @@ An entitled member SHALL be able to answer an open written round with for, again
 
 #### Scenario: A member agrees
 
-@e2e tests/e2e/workflows/written-resolution.spec.ts 'the three members answer for and the round is adopted at once' (Playwright: each member answers from the decision page); the stored vote also in tests/Unit/Service/WrittenVoteCastTest.php (testAnEntitledMemberAnswers) (phpunit) and the answered count in tests/vitest/writtenRound.spec.js 'lists every member with their answer or none, and the progress' (vitest)
+@e2e tests/e2e/workflows/written-resolution.spec.ts 'the three members answer for and the round is adopted at once' (Playwright: each member answers from the decision page) and 'the tally is right on the first load after one member answered' (Playwright: a second member's first render already shows "1 of 3"); the stored vote also in tests/Unit/Service/WrittenVoteCastTest.php (testAnEntitledMemberAnswers) (phpunit) and the answered count in tests/vitest/writtenRound.spec.js 'lists every member with their answer or none, and the progress' (vitest)
 
 - GIVEN an open written round on "Appoint the external auditor for 2026" with Janneke de Bruin in its electorate
 - WHEN Janneke opens the decision from her notification and answers for
@@ -87,7 +87,7 @@ A written round SHALL count its result against every entitled member, not agains
 
 ### Requirement: REQ-WRS-004 The round closes as soon as its outcome is known, and at the latest at its deadline
 
-The system SHALL close a written round when every entitled member has answered, when the outcome can no longer change, when an objection arrives, or when the deadline passes, whichever comes first, and SHALL record which of these as `closedReason`. Silence at the deadline SHALL count as not agreeing. On close the decision SHALL move to lifecycle `decided` with the round's outcome; on `adopted` its `decisionDate` SHALL be the time of the last answer. When the decision has an active vote stage for the same body, that stage SHALL be decided with the same outcome.
+The system SHALL close a written round when every entitled member has answered, when the outcome can no longer change, when an objection arrives, or when the deadline passes, whichever comes first, and SHALL record which of these as `closedReason`. Silence at the deadline SHALL count as not agreeing. On close the decision SHALL move to lifecycle `decided` with the round's outcome, from `proposed` or `deliberating`, the two states a written round may be opened from, with the outcome `adopted` or `rejected` in the same save; on `adopted` its `decisionDate` SHALL be the time of the last answer. When the decision has an active vote stage for the same body, that stage SHALL be decided with the same outcome.
 
 #### Scenario: Everyone agrees before the deadline
 
@@ -97,6 +97,15 @@ The system SHALL close a written round when every entitled member has answered, 
 - WHEN Mark answers for on Wednesday at 10:12
 - THEN the round closes at once with result `adopted` and close reason `all-answered`
 - AND the decision is `decided` with outcome `adopted` and decision date Wednesday 10:12
+
+#### Scenario: A round closing decides a decision in either starting state
+
+@e2e exclude the server-side lifecycle write; proven by tests/Unit/Service/WrittenRoundCloserTest.php (testAClosedRoundDecidesFromEitherStartingState) and tests/Unit/Settings/DecisionWrittenCloseLifecycleTest.php (phpunit)
+
+- GIVEN a decision in lifecycle `proposed` or `deliberating` with an open written round
+- WHEN the round closes `adopted` or `rejected`
+- THEN the decision's lifecycle is `decided` and its outcome is the round's result
+- AND the register's Decision lifecycle allows both moves, so no "No transition allows moving" error is logged
 
 #### Scenario: The first refusal settles a unanimous round
 
