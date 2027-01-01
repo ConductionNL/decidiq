@@ -177,20 +177,30 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 			return;
 		}
 
+		foreach ($this->bodiesOfPerson(personId: $personId) as $bodyId) {
+			$this->reconcileBody(bodyId: $bodyId);
+		}
+	}//end reconcileForPerson()
+
+	/**
+	 * The bodies a person is a member of; none when the memberships cannot be
+	 * read, so a failed read leaves every scope unchanged.
+	 *
+	 * @param string $personId Person UUID
+	 *
+	 * @return array<int, string> Body UUIDs
+	 */
+	private function bodiesOfPerson(string $personId): array {
 		try {
-			$bodies = $this->roster->bodiesOf(personId: $personId);
+			return $this->roster->bodiesOf(personId: $personId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'GovernanceRoleScopeProjector::reconcileForPerson could not read memberships; scopes left unchanged',
 				['exception' => $e->getMessage(), 'personId' => $personId]
 			);
-			return;
+			return [];
 		}
-
-		foreach ($bodies as $bodyId) {
-			$this->reconcileBody(bodyId: $bodyId);
-		}
-	}//end reconcileForPerson()
+	}//end bodiesOfPerson()
 
 	/**
 	 * Remove both scope groups of a body that no longer exists.
