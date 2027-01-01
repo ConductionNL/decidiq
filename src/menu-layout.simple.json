@@ -766,6 +766,28 @@
 					}
 				},
 				"nextStep": {
+					"variants": [
+						{
+							"when": {
+								"field": "writtenRoundState",
+								"op": "eq",
+								"value": "open"
+							},
+							"stages": {
+								"proposed": {
+									"title": "What now? It is being decided in writing",
+									"after": "Then: the round closes at its deadline",
+									"checklist": [
+										{
+											"label": "Answer the written round",
+											"hint": "Every member answers for, against or abstain",
+											"done": false
+										}
+									]
+								}
+							}
+						}
+					],
 					"stages": {
 						"draft": {
 							"title": "What now? Finish the proposal",

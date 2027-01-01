@@ -235,6 +235,21 @@ class WrittenRoundOpenerTest extends TestCase {
 	}//end testTheCreatorPutsADraftInWritingInOneStep()
 
 	/**
+	 * An open round marks its decision, so the decision page can say it is being decided in writing.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenRoundMarksTheDecisionAsDecidedInWriting(): void {
+		$this->world->put('decision', ['id' => 'd-lease', 'title' => 'Sign the office lease', 'lifecycle' => 'proposed']);
+
+		$this->opener()->open(params: self::request(['decisionId' => 'd-lease']), userId: 'jan');
+
+		$saved = $this->world->savesOf('decision')[0];
+		$this->assertSame('open', $saved['writtenRoundState']);
+		$this->assertSame('proposed', $saved['lifecycle']);
+	}//end testAnOpenRoundMarksTheDecisionAsDecidedInWriting()
+
+	/**
 	 * Someone else's draft cannot be put in writing, and nothing is saved.
 	 *
 	 * @return void

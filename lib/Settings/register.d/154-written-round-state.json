@@ -1,0 +1,21 @@
+{
+  "_note": "members-open-written-rounds (decidiq#3649): a decision carries whether it is being decided in writing, so its page can say so instead of 'Bring it to a meeting'. WrittenRoundOpener sets it to open when a round opens; WrittenRoundCloser sets it to closed when the round closes.",
+  "_spec": "openspec/changes/members-open-written-rounds/specs/written-resolution/spec.md",
+  "components": {
+    "schemas": {
+      "Decision": {
+        "properties": {
+          "writtenRoundState": {
+            "title": "Written round",
+            "type": "string",
+            "description": "Whether the decision is being decided in writing: open while a written round runs, closed once it has closed. Empty when no written round was opened.",
+            "enum": [
+              "open",
+              "closed"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

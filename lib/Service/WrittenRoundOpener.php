@@ -138,9 +138,12 @@ class WrittenRoundOpener {
 			$round['decisionStage'] = $stageId;
 		}
 
+		$marked = [...$decision, 'writtenRoundState' => 'open'];
 		if ((string)($decision['lifecycle'] ?? '') === self::DRAFT) {
-			$this->store->save(schema: 'decision', object: ([...$decision, 'lifecycle' => 'proposed']));
+			$marked['lifecycle'] = 'proposed';
 		}
+
+		$this->store->save(schema: 'decision', object: $marked);
 
 		$saved = $this->store->save(schema: 'voting-round', object: $round);
 		$this->notifier->announceWritten(round: $saved, decisionId: (string)$decision['id'], decisionTitle: (string)($decision['title'] ?? ''));
