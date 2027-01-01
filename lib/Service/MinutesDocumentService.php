@@ -36,6 +36,7 @@ use OCA\Decidiq\Support\FilinqPdf;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCA\Decidiq\Support\TranslatesParameterisedText;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCP\IConfig;
 use OCP\IL10N;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -92,6 +93,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 * @param MeetingFolderService $folderService Meeting Files folder writer
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param IConfig|null $config Gives overwrite.cli.url, the address the links of an agenda item open on
 	 */
 	public function __construct(
 		private readonly FilinqPdf $filinqPdf,
@@ -100,6 +102,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		private readonly MeetingFolderService $folderService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?IL10N $l10n=null,
+		private readonly ?IConfig $config=null,
 	) {
 		$this->reader = new MinutesRecordReader(objectService: $objectService, logger: $logger);
 	}//end __construct()
@@ -381,7 +384,16 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 			return '';
 		}
 
-		$block = "\n### " . $this->resolveAgendaItemTitle(agendaItemId: (string)($entry['agendaItem'] ?? '')) . "\n";
+		$item  = $this->resolveAgendaItem(agendaItemId: (string)($entry['agendaItem'] ?? ''));
+		$block = "\n### " . $item['title'] . "\n";
+		$links = AgendaItemLinkLines::lines(
+			item: $item['item'],
+			base: (string)($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''),
+			prefix: '- Link: '
+		);
+		if ($links !== []) {
+			$block .= "\n" . implode("\n", $links) . "\n";
+		}
 		if ($notes !== '') {
 			$block .= "\n" . $notes . "\n";
 		}
@@ -394,19 +406,24 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	}//end renderItemNote()
 
 	/**
-	 * Resolve an agenda item's display title (fail-soft to the UUID).
+	 * Resolve an agenda item's display title and payload (fail-soft to the UUID and no payload).
+	 *
+	 * The payload carries the item's links, which the minutes document lists for members
+	 * (agenda-item-links, REQ-AIL-004).
 	 *
 	 * @param string $agendaItemId UUID of the agenda item
 	 *
-	 * @return string Agenda item title or the UUID when unresolvable
+	 * @return array{title: string, item: array<string, mixed>} The title (the UUID when unresolvable) and the payload
+	 *
+	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
-	private function resolveAgendaItemTitle(string $agendaItemId): string {
+	private function resolveAgendaItem(string $agendaItemId): array {
 		if ($agendaItemId === '') {
-			return 'Agendapunt';
+			return ['title' => 'Agendapunt', 'item' => []];
 		}
 
 		try {
-			return $this->lookupAgendaItemTitle(agendaItemId: $agendaItemId);
+			return $this->lookupAgendaItem(agendaItemId: $agendaItemId);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: agenda item title lookup failed for document generation',
@@ -414,25 +431,25 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 			);
 		}
 
-		return $agendaItemId;
-	}//end resolveAgendaItemTitle()
+		return ['title' => $agendaItemId, 'item' => []];
+	}//end resolveAgendaItem()
 
 	/**
-	 * The title, or else the name, of an agenda item; its UUID when it has neither or is missing.
+	 * The title, or else the name, of an agenda item with its payload; its UUID and no payload when it is missing.
 	 *
 	 * @param string $agendaItemId UUID of the agenda item
 	 *
-	 * @return string
+	 * @return array{title: string, item: array<string, mixed>}
 	 */
-	private function lookupAgendaItemTitle(string $agendaItemId): string {
+	private function lookupAgendaItem(string $agendaItemId): array {
 		$entity = $this->objectService->find(id: $agendaItemId, options: (new RegisterOptions())->find(schema: 'agenda-item'));
 		if ($entity === null) {
-			return $agendaItemId;
+			return ['title' => $agendaItemId, 'item' => []];
 		}
 
 		$item = $entity->getObject();
-		return (string)($item['title'] ?? ($item['name'] ?? $agendaItemId));
-	}//end lookupAgendaItemTitle()
+		return ['title' => (string)($item['title'] ?? ($item['name'] ?? $agendaItemId)), 'item' => $item];
+	}//end lookupAgendaItem()
 
 	/**
 	 * Try to render a PDF via Docudesk; return null when Docudesk is absent

@@ -382,34 +382,12 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 * @spec openspec/changes/agenda-item-links/specs/agenda-item-links/spec.md#requirement-req-ail-004-links-show-wherever-members-follow-the-agenda
 	 */
 	private function linkLines(array $item): array {
-		$base  = rtrim((string) ($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''), '/');
-		$lines = [];
-		foreach ((array) ($item['links'] ?? []) as $link) {
-			if (is_array($link) === true && is_string($link['path'] ?? null) === true && str_starts_with($link['path'], '/') === true) {
-				$lines[] = $this->linkLine(link: $link, base: $base);
-			}
-		}
-
-		return $lines;
+		return AgendaItemLinkLines::lines(
+			item: $item,
+			base: (string) ($this->config?->getSystemValue('overwrite.cli.url', '') ?? ''),
+			prefix: '    - Link: '
+		);
 	}//end linkLines()
-
-	/**
-	 * The table-of-contents line for one link: its label (its address when it has none) and its address.
-	 *
-	 * @param array<string, mixed> $link One link of an agenda item, with a path that starts with a slash
-	 * @param string               $base The address of this Nextcloud, without a trailing slash
-	 *
-	 * @return string
-	 */
-	private function linkLine(array $link, string $base): string {
-		$address = $base.$link['path'];
-		$label   = trim((string)($link['label'] ?? ''));
-		if ($label === '') {
-			$label = $address;
-		}
-
-		return '    - Link: '.$label.' <'.$address.'>';
-	}//end linkLine()
 
 	/**
 	 * Collect the optional meta descriptors (type, estimated duration) shown
