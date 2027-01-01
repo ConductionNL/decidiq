@@ -192,3 +192,33 @@ describe('agenda-builder: spokesperson and proposals', () => {
 		expect(vm.bodyFields()).toEqual({ governanceBody: 'body-3' })
 	})
 })
+
+describe('agenda-builder: the changes the live meeting refreshes on', () => {
+	it('scenario: a new sub-item makes the live meeting reload the agenda', async () => {
+		saves.length = 0
+		emitted.length = 0
+		const vm = builder()
+		vm.localItems = [{ id: 'item-1', orderNumber: 2 }]
+		vm.addSubItemDialog = { open: true, parent: { id: 'item-1' } }
+
+		await vm.createSubItem({ title: 'Toelichting', itemType: 'discussion', estimatedDuration: 5 })
+
+		expect(saves[0].object.parentItem).toBe('item-1')
+		expect(saves[0].object.orderNumber).toBe(3)
+		expect(emitted).toEqual([['itemUpdated', null]])
+	})
+
+	it('scenario: added recurring items make the live meeting reload the agenda', async () => {
+		saves.length = 0
+		emitted.length = 0
+		const vm = builder()
+		vm.localItems = []
+		vm.recurringItems = [{ id: 'rec-1', title: 'Opening', itemType: 'opening', estimatedDuration: 2 }]
+
+		await vm.addSelectedRecurring(['rec-1', 'unknown'])
+
+		expect(saves).toHaveLength(1)
+		expect(saves[0].object.isRecurring).toBe(true)
+		expect(emitted).toEqual([['itemUpdated', null]])
+	})
+})
