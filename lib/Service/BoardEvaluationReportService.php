@@ -47,6 +47,8 @@ use Throwable;
  * Generates + persists the board-evaluation report document.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
+ *
+ * @psalm-api Reached through BoardEvaluationReportServiceInterface, so psalm sees no caller of its public methods.
  */
 class BoardEvaluationReportService implements BoardEvaluationReportServiceInterface {
 	/**

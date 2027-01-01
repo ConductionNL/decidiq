@@ -45,6 +45,8 @@ use Throwable;
  * First-time setup wizard endpoints.
  *
  * @spec exclude First-time-setup action dispatch; ADR-042 contract, no per-app behavioural spec.
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class SetupController extends Controller {
 	/**

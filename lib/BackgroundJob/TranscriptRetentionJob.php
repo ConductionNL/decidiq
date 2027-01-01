@@ -50,6 +50,8 @@ use Throwable;
  * transcripts).
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class TranscriptRetentionJob extends TimedJob {
 

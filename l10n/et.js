@@ -5463,6 +5463,12 @@ OC.L10N.register(
         "Public base URL": "Avalik baas-URL",
         "Leave empty to use the address set in Nextcloud.": "Jäta tühjaks, et kasutada Nextcloudis määratud aadressi.",
         "Video call: %s": "Videokõne: %s",
+        "Schema": "Skeem",
+        "Object id": "Objekti ID",
+        "Identifier of the related object.": "Seotud objekti identifikaator.",
+        "Slug of the register the related object lives in.": "Registri slug, milles seotud objekt asub.",
+        "Slug of the schema the related object is stored under.": "Skeemi slug, mille all seotud objekt on salvestatud.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Kasutusest kõrvaldatud kirje identifikaator, millest see kirje kopeeriti. Selle määrab ainult ümbernimetamise migratsioon (MigrateMemberOnboarding), mis loeb selle tagasi, et kopeerida iga kirje kõige rohkem üks kord; algandmetes ja inimese loodud kirjetes see puudub.",
         "Cancel meeting": "Tühista koosolek",
         "The meeting is cancelled.": "Koosolek on tühistatud.",
         "Absolute majority (more than half of all members)": "Absoluutne enamus (üle poole kõigist liikmetest)",
@@ -5481,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Edastamise põhjus",
         "Forward": "Edasta",
         "The motion could not be forwarded.": "Ettepanekut ei õnnestunud edastada.",
-        "Forwarding": "Edastamine"
+        "Forwarding": "Edastamine",
+        "Remove item?": "Kas eemaldada punkt?",
+        "Agenda item {n}": "Päevakorra punkt {n}",
+        "The other items are renumbered.": "Ülejäänud punktid nummerdatakse ümber."
     },
     "nplurals=2; plural=(n != 1);"
 )

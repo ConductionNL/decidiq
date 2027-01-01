@@ -141,6 +141,20 @@ class VotingRoundWriter {
 	}//end withoutRecused()
 
 	/**
+	 * The participants among `$participantIds` that are recused on the round's matter (REQ-COIR-002).
+	 *
+	 * @param array{type: string, id: string} $subject        The voted motion or amendment
+	 * @param array<int, string>              $participantIds The Participant ids to check
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-002-a-recused-member-cannot-vote-on-the-matter
+	 */
+	public function recusedOf(array $subject, array $participantIds): array {
+		return $this->votingGroups->recusedOf(subject: $subject, participantIds: $participantIds);
+	}//end recusedOf()
+
+	/**
 	 * The participants and left-out members of the round's voting group, or null when it names none.
 	 *
 	 * @param VotingRoundRequest $request          The request.

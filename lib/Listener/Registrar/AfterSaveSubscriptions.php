@@ -75,12 +75,12 @@ final class AfterSaveSubscriptions {
 		[
 			'event'    => ObjectCreatedEvent::class,
 			'listener' => GovernanceRoleProjectionListener::class,
-			'schemas'  => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
+			'schemas'  => GovernanceRoleProjectionListener::WRITE_SCHEMAS,
 		],
 		[
 			'event'    => ObjectUpdatedEvent::class,
 			'listener' => GovernanceRoleProjectionListener::class,
-			'schemas'  => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
+			'schemas'  => GovernanceRoleProjectionListener::WRITE_SCHEMAS,
 		],
 		[
 			'event'    => ObjectDeletedEvent::class,

@@ -303,7 +303,10 @@ class SeedProfileServiceTest extends TestCase {
 		//     and is what it does today.
 		// Either way, whatever the script names must exist in the controller.
 		$script     = (string)file_get_contents(dirname(__DIR__, 3) . '/tests/e2e/ci-seed.sh');
-		$controller = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupController.php');
+		// The controller names its config key through SetupStatusReport::PROFILE_KEY,
+		// so the key is read from the controller together with that report.
+		$controller = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupController.php')
+			. (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/SetupStatusReport.php');
 
 		$this->assertMatchesRegularExpression(
 			'#api/setup/(action/|config)#',
@@ -344,10 +347,19 @@ class SeedProfileServiceTest extends TestCase {
 			$sent = array_unique($keys[1]);
 			$this->assertNotEmpty($sent, 'the setup/config payload carries no key');
 
+			// The controller may read the key through its PROFILE_KEY constant,
+			// which points at SetupStatusReport::PROFILE_KEY; that key is read
+			// even though its literal is not in the controller's source.
+			$readThroughConstant = [];
+			if (str_contains($controller, 'PROFILE_KEY = SetupStatusReport::PROFILE_KEY') === true
+				&& str_contains($controller, 'getParam(self::PROFILE_KEY)') === true
+			) {
+				$readThroughConstant[] = \OCA\Decidiq\Controller\SetupStatusReport::PROFILE_KEY;
+			}
+
 			foreach ($sent as $key) {
-				$this->assertStringContainsString(
-					"'" . $key . "'",
-					$controller,
+				$this->assertTrue(
+					str_contains($controller, "'" . $key . "'") === true || in_array($key, $readThroughConstant, true) === true,
 					'ci-seed.sh posts setup config key "' . $key . '", which SetupController does not read'
 				);
 			}

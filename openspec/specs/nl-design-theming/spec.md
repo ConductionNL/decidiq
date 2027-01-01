@@ -15,6 +15,7 @@ Every component in Decidiq SHALL reference only Nextcloud CSS variables (e.g. `v
 #### Scenario: Colour audit passes
 - **WHEN** a CSS linting rule scans all `*.vue` and `*.css` files
 - **THEN** no hardcoded colour values or `--nldesign-*` references are found outside `nl-design.css`
+@e2e exclude not met today: a scan of the `<style>` blocks of src/**/*.vue and *.css finds hex colours in about 50 places (MeetingCalendarView, MeetingSessionsTab, the dashboard widgets, dashboardListWidget.css and others) and a `--nldesign-` property in src/integrations/CnDecisionsTab.vue, so a test that asserts the scenario would fail; it waits for those styles to move to Nextcloud variables
 
 ---
 
@@ -34,4 +35,4 @@ All UI elements SHALL remain readable and correctly themed when the Nextcloud us
 #### Scenario: Dark mode active
 - **WHEN** a user enables dark mode in Nextcloud personal settings
 - **THEN** all Decidiq pages adapt their background and text colours without custom JavaScript
-- **Proof:** `tests/vitest/colourRuleNlDesignTheming.spec.js` asserts that no style carries a literal colour, so every colour comes from a Nextcloud variable that dark mode switches; the switch itself is Nextcloud's and not re-tested here
+@e2e exclude covered by tests/vitest/colourRuleNlDesignTheming.spec.js (vitest): no style carries a literal colour, so every colour comes from a Nextcloud variable that dark mode switches; the switch itself is Nextcloud's, and no test renders a page in dark mode

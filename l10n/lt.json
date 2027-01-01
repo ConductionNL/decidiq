@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "„Decidiq“ įvyko valdymo įvykis (sprendimas, susirinkimas, balsavimas arba rezoliucija)",
         "Aangenomen": "Priimta",
+        "Abstain": "Susilaikyti",
         "Accept": "Priimti",
         "Add action item": "Pridėti veiksmo punktą",
         "Adopted": "Priimta",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegavimas neapima balsavimo teisių. Balsavimui reikalingas oficialus įgaliojimas (volmacht).",
         "Email": "El. paštas",
         "Enter a valid email address.": "Įveskite galiojančią el. pašto adresą.",
+        "Failed to load the meeting.": "Nepavyko įkelti susirinkimo.",
         "For": "Už",
         "Guest": "Svečias",
         "Location": "Vieta",
@@ -238,6 +240,7 @@
         "Broadcast": "Transliacija",
         "Time": "Laikas",
         "Incoming document": "Gautas dokumentas",
+        "Only the chair or the secretary of this meeting can take the next step.": "Kitą žingsnį gali atlikti tik šio susirinkimo pirmininkas arba sekretorius.",
         "Review": "Peržiūrėti",
         "Council and participation": "Taryba ir dalyvavimas",
         "My consultation reactions": "Mano reakcijos į konsultacijas",

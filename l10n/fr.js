@@ -5463,6 +5463,12 @@ OC.L10N.register(
         "Public base URL": "URL de base publique",
         "Leave empty to use the address set in Nextcloud.": "Laissez vide pour utiliser l’adresse définie dans Nextcloud.",
         "Video call: %s": "Appel vidéo : %s",
+        "Schema": "Schéma",
+        "Object id": "ID de l'objet",
+        "Identifier of the related object.": "Identifiant de l'objet lié.",
+        "Slug of the register the related object lives in.": "Slug du registre dans lequel se trouve l'objet lié.",
+        "Slug of the schema the related object is stored under.": "Slug du schéma sous lequel l'objet lié est enregistré.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "L'identifiant de l'enregistrement retiré dont celui-ci a été copié. Défini uniquement par la migration de renommage (MigrateMemberOnboarding), qui le relit pour copier chaque enregistrement au plus une fois ; absent des données initiales et de tout ce qu'une personne a créé.",
         "Cancel meeting": "Annuler la réunion",
         "The meeting is cancelled.": "La réunion est annulée.",
         "Absolute majority (more than half of all members)": "Majorité absolue (plus de la moitié de tous les membres)",
@@ -5481,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Motif de la transmission",
         "Forward": "Transmettre",
         "The motion could not be forwarded.": "La motion n'a pas pu être transmise.",
-        "Forwarding": "Transmission"
+        "Forwarding": "Transmission",
+        "Remove item?": "Retirer le point ?",
+        "Agenda item {n}": "Point de l'ordre du jour {n}",
+        "The other items are renumbered.": "Les autres points sont renumérotés."
     },
     "nplurals=2; plural=(n > 1);"
 )

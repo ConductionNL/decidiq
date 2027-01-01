@@ -39,6 +39,8 @@ use Throwable;
  * OpenRegister ObjectService and renders them into a structured Dutch text template.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
+ *
+ * @psalm-api Reached through MinutesGenerationServiceInterface, so psalm sees no caller of its public methods.
  */
 class MinutesGenerationService implements MinutesGenerationServiceInterface {
 

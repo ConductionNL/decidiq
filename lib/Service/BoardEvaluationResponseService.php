@@ -45,6 +45,8 @@ use Throwable;
  * Anonymous response collection + completion tracking for a BoardEvaluation.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+ *
+ * @psalm-api Reached through BoardEvaluationResponseServiceInterface, so psalm sees no caller of its public methods.
  */
 class BoardEvaluationResponseService implements BoardEvaluationResponseServiceInterface {
 	use TranslatesText;

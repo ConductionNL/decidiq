@@ -38,6 +38,7 @@ Seed data declared in a `lib/Settings/register.d/*.json` fragment SHALL survive 
 merge and reach OpenRegister's importer, so a fragment is a first-class place to declare seeds.
 
 #### Scenario: Fragment seed data is merged, not dropped
+@e2e exclude a merge of register configuration with no screen; proven by tests/Unit/Service/RegisterFragmentMergeTest.php (testFragmentSeedObjectsSurviveTheMerge: a fragment's seed objects reach the merged config next to the base's) (phpunit). That the objects then plant is the importer's, not covered here.
 - GIVEN `register.d/43-process-config-v1.json` declares `x-openregister.seedData.objects`
 - WHEN `SettingsService::loadConfiguration()` merges fragments onto the base config
 - THEN the merged config passed to `importFromApp()` still contains the fragment's seed objects

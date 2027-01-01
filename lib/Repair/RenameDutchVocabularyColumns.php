@@ -71,6 +71,8 @@ use Throwable;
  * Rename decidiq's Dutch vocabulary columns to their English equivalents.
  *
  * @spec openspec/specs/agenda-publication/spec.md
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class RenameDutchVocabularyColumns implements IRepairStep {
 	/**

@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "En styringsbegivenhet (beslutning, møte, avstemning eller resolusjon) skjedde i Decidiq",
         "Aangenomen": "Vedtatt",
+        "Abstain": "Avhold",
         "Accept": "Godta",
         "Add action item": "Legg til oppgavepunkt",
         "Adopted": "Vedtatt",
@@ -25,6 +26,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Delegering inkluderer ikke stemmerett. En formell fullmakt (volmacht) er nødvendig for å stemme.",
         "Email": "E-post",
         "Enter a valid email address.": "Skriv inn en gyldig e-postadresse.",
+        "Failed to load the meeting.": "Kunne ikke laste møtet.",
         "Guest": "Gjest",
         "Location": "Sted",
         "Meeting": "Møte",
@@ -231,6 +233,7 @@
         "Broadcast": "Sending",
         "Time": "Tid",
         "Incoming document": "Innkommende dokument",
+        "Only the chair or the secretary of this meeting can take the next step.": "Bare lederen eller sekretæren for dette møtet kan ta neste steg.",
         "Review": "Gjennomgå",
         "Council and participation": "Kommunestyre og medvirkning",
         "My consultation reactions": "Mine høringsreaksjoner",

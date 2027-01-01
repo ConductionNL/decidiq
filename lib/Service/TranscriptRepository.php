@@ -45,6 +45,8 @@ use RuntimeException;
  * MissingObjectException, never as a silent empty result.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * @psalm-api Reached through TranscriptRepositoryInterface, so psalm sees no caller of its public methods.
  */
 class TranscriptRepository implements TranscriptRepositoryInterface {
 	/**

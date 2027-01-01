@@ -35,6 +35,8 @@ use Override;
  * (computed by x-openregister-calculations).
  *
  * @spec openspec/changes/archive/2026-05-11-quorum-guard-rewrite/tasks.md#task-1
+ *
+ * @psalm-api Reached through MeetingTransitionGuardInterface, so psalm sees no caller of its public methods.
  */
 class MeetingTransitionGuard implements MeetingTransitionGuardInterface {
 	/**

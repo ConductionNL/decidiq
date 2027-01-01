@@ -54,6 +54,8 @@ use Throwable;
  * Invites a guest from outside to an ad hoc meeting.
  *
  * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
+ *
+ * @psalm-api Reached through GuestInvitationServiceInterface, so psalm sees no caller of its public methods.
  */
 class GuestInvitationService implements GuestInvitationServiceInterface {
 

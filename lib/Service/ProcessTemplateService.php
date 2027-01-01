@@ -48,6 +48,8 @@ use RuntimeException;
  * Service for process-template management and template-driven policy resolution.
  *
  * @spec openspec/specs/process-configuration/spec.md
+ *
+ * @psalm-api Reached through ProcessTemplateServiceInterface, so psalm sees no caller of its public methods.
  */
 class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	use TranslatesText;

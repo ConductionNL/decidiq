@@ -52,6 +52,8 @@ use OCP\IUserSession;
  * change state, so they keep Nextcloud's CSRF check.
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class MemberPathwayController extends Controller {
 	use TranslatesText;

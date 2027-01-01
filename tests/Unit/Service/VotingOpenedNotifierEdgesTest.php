@@ -24,6 +24,7 @@ use OCA\Decidiq\Service\ActivityPublisherService;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\VotingOpenedNotifier;
+use OCA\Decidiq\Service\WrittenRoundLinkSender;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -88,9 +89,11 @@ class VotingOpenedNotifierEdgesTest extends TestCase {
 	/**
 	 * Build the notifier under test.
 	 *
+	 * @param WrittenRoundLinkSender|null $linkSender The answer-link sender, or null for none.
+	 *
 	 * @return VotingOpenedNotifier
 	 */
-	private function notifier(): VotingOpenedNotifier {
+	private function notifier(?WrittenRoundLinkSender $linkSender=null): VotingOpenedNotifier {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): mixed {
@@ -111,6 +114,7 @@ class VotingOpenedNotifierEdgesTest extends TestCase {
 			container: $container,
 			logger: $this->logger,
 			participantResolver: $participantResolver,
+			linkSender: $linkSender,
 		);
 
 	}//end notifier()
@@ -260,4 +264,38 @@ class VotingOpenedNotifierEdgesTest extends TestCase {
 		);
 
 	}//end testWrongPreferenceServiceTypeNotifiesNobody()
+	/**
+	 * A round with answer links sends each member their own links instead of the shared notice (REQ-WRS-008-S2).
+	 *
+	 * @return void
+	 */
+	public function testARoundWithAnswerLinksSendsEachMemberTheirOwnLinks(): void {
+		$round = ['id' => 'r-1', 'electorateUserIds' => ['jan', 'mark'], 'votingDeadline' => '2026-03-13T17:00:00+01:00', 'answerLinks' => [['membership' => 'm-jan']]];
+		$sender = $this->createMock(WrittenRoundLinkSender::class);
+		$sender->expects($this->once())->method('send')->with(
+			$round,
+			$this->callback(
+				static fn (array $notice): bool => $notice['title'] === 'A decision is waiting for your answer: Auditor'
+					&& str_starts_with($notice['message'], 'Answer before ')
+			)
+		)->willReturn(2);
+		$this->preferences->expects($this->never())->method('dispatch');
+
+		$this->assertSame(2, $this->notifier(linkSender: $sender)->announceWritten(round: $round, decisionId: 'd-1', decisionTitle: 'Auditor'));
+	}//end testARoundWithAnswerLinksSendsEachMemberTheirOwnLinks()
+
+	/**
+	 * A round without answer links keeps the shared notice, even with a sender present.
+	 *
+	 * @return void
+	 */
+	public function testARoundWithoutAnswerLinksKeepsTheSharedNotice(): void {
+		$calls  = $this->captureDispatches();
+		$sender = $this->createMock(WrittenRoundLinkSender::class);
+		$sender->expects($this->never())->method('send');
+
+		$this->notifier(linkSender: $sender)->announceWritten(round: ['id' => 'r-1', 'electorateUserIds' => ['jan']], decisionId: 'd-1', decisionTitle: 'Auditor');
+
+		$this->assertSame(['jan'], array_column($calls->getArrayCopy(), 'personId'));
+	}//end testARoundWithoutAnswerLinksKeepsTheSharedNotice()
 }//end class

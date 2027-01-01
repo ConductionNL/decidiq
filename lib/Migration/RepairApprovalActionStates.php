@@ -50,6 +50,8 @@ use Throwable;
  * Backfills the terminal state onto stored approval actions that record an act. Idempotent.
  *
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+ *
+ * @psalm-api Reached through IRepairStep, so psalm sees no caller of its public methods.
  */
 class RepairApprovalActionStates implements IRepairStep {
 

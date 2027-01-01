@@ -53,6 +53,8 @@ use OCP\IRequest;
  * endpoint.
  *
  * @spec openspec/specs/citizen-participation/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class ParticipationController extends Controller {
 	use HttpStatuses;

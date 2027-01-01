@@ -37,6 +37,8 @@ use Throwable;
  * Collect signed copies of records out for signature.
  *
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
+ *
+ * @psalm-api Nextcloud builds this background job from its job list.
  */
 class SignedCopyCollectorJob extends TimedJob {
 	private const INTERVAL_SECONDS = 900;

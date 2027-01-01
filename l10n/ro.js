@@ -5463,6 +5463,12 @@ OC.L10N.register(
         "Public base URL": "URL de bază public",
         "Leave empty to use the address set in Nextcloud.": "Lăsați gol pentru a folosi adresa setată în Nextcloud.",
         "Video call: %s": "Apel video: %s",
+        "Schema": "Schemă",
+        "Object id": "ID obiect",
+        "Identifier of the related object.": "Identificatorul obiectului asociat.",
+        "Slug of the register the related object lives in.": "Slug-ul registrului în care se află obiectul asociat.",
+        "Slug of the schema the related object is stored under.": "Slug-ul schemei sub care este stocat obiectul asociat.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Identificatorul înregistrării retrase din care a fost copiată aceasta. Este setat doar de migrarea de redenumire (MigrateMemberOnboarding), care îl citește din nou pentru a copia fiecare înregistrare cel mult o dată; lipsește din datele inițiale și din tot ce a creat o persoană.",
         "Cancel meeting": "Anulează ședința",
         "The meeting is cancelled.": "Ședința este anulată.",
         "Absolute majority (more than half of all members)": "Majoritate absolută (mai mult de jumătate din toți membrii)",
@@ -5481,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Motivul transmiterii",
         "Forward": "Transmite",
         "The motion could not be forwarded.": "Moțiunea nu a putut fi transmisă.",
-        "Forwarding": "Transmitere"
+        "Forwarding": "Transmitere",
+        "Remove item?": "Eliminați punctul?",
+        "Agenda item {n}": "Punctul {n} de pe agendă",
+        "The other items are renumbered.": "Celelalte puncte sunt renumerotate."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

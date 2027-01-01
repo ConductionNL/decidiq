@@ -6,10 +6,10 @@
  planned period has ended while they are still planned or postponed and
  nothing realised them (REQ-LTA-010).
 
- OpenRegister's aggregation endpoint takes scalar-equality filters only and
- has no relative "today" token, so a declarative stat cannot make this cut.
- The widget fetches the open items and applies the period-last-day rule
- client-side (design D6 fallback), the same way OverdueActionsKpiWidget does.
+ The meeting-kpis report template cannot make this cut yet: a period such as
+ 2026-Q3 has no stored last day (see the meeting-kpis-on-engine design). The
+ widget fetches the open items and applies the period-last-day rule
+ client-side (design D6 fallback).
  Clicking it opens the long-term agenda filtered to the open states.
 -->
 <template>

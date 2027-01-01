@@ -39,6 +39,8 @@ use OCP\IRequest;
  * message that was rejected. Both belong to the meeting's chair or secretary.
  *
  * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md#requirement-req-rcsl-006-a-message-that-cannot-be-applied-is-kept-and-can-be-applied-again
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class RoomSystemController extends Controller {
 	use TranslatesText;

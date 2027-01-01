@@ -2,6 +2,7 @@
     "translations": {
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Събитие в управлението (решение, заседание, гласуване или резолюция) се е случило в Decidiq",
         "Aangenomen": "Прието",
+        "Abstain": "Въздържане",
         "Accept": "Приемане",
         "Add action item": "Добавяне на действие",
         "Adopted": "Прието",
@@ -26,6 +27,7 @@
         "Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.": "Делегирането не включва право на гласуване. За гласуване е необходимо официално пълномощие (volmacht).",
         "Email": "Имейл",
         "Enter a valid email address.": "Въведете валиден имейл адрес.",
+        "Failed to load the meeting.": "Неуспешно зареждане на заседанието.",
         "For": "За",
         "Guest": "Гост",
         "Location": "Местоположение",
@@ -239,6 +241,7 @@
         "Broadcast": "Излъчване",
         "Time": "Час",
         "Incoming document": "Входящ документ",
+        "Only the chair or the secretary of this meeting can take the next step.": "Само председателят или секретарят на това заседание може да предприеме следващата стъпка.",
         "Review": "Преглед",
         "Council and participation": "Съвет и участие",
         "My consultation reactions": "Моите реакции към консултации",

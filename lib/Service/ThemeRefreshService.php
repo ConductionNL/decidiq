@@ -42,6 +42,8 @@ use Throwable;
  * Republishes active public themes whose timeline changed.
  *
  * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
+ *
+ * @psalm-api Reached through ThemeRefreshServiceInterface, so psalm sees no caller of its public methods.
  */
 class ThemeRefreshService implements ThemeRefreshServiceInterface {
 	/**

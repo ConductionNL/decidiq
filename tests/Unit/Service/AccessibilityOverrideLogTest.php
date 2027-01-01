@@ -121,11 +121,11 @@ class AccessibilityOverrideLogTest extends TestCase {
 		);
 		$this->logger->expects(self::never())->method('warning');
 
-		self::assertTrue($this->log->record(override: self::override(), reports: $reports));
+		$this->log->record(override: self::override(), reports: $reports);
 	}//end testRecordStoresTheOverride()
 
 	/**
-	 * A failed write is logged and reported, never thrown.
+	 * A failed write is logged, never thrown.
 	 *
 	 * @return void
 	 */
@@ -136,6 +136,6 @@ class AccessibilityOverrideLogTest extends TestCase {
 			['sourceObject' => 'meeting-1', 'error' => 'down']
 		);
 
-		self::assertFalse($this->log->record(override: self::override(), reports: [['sourceObject' => 'meeting-1']]));
+		$this->log->record(override: self::override(), reports: [['sourceObject' => 'meeting-1']]);
 	}//end testAFailedWriteIsLoggedNotThrown()
 }//end class

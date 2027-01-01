@@ -41,20 +41,38 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Reconciles a body's OR RBAC scopes on Participant/Membership writes.
+ * Reconciles a body's OR RBAC scopes on Membership and Person writes.
  *
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class GovernanceRoleProjectionListener implements IEventListener {
 
 	/**
-	 * Schema slugs whose writes change a body's signatory roster.
+	 * Schema slugs whose writes change a body's signatory roster. A body's
+	 * roles live on its memberships; a participant is one meeting's attendee
+	 * and no longer decides who chairs a body.
 	 *
 	 * @var string[]
 	 */
-	public const ROSTER_SCHEMAS = ['participant', 'membership'];
+	public const ROSTER_SCHEMAS = ['membership'];
+
+	/**
+	 * Schema slug of a person, whose Nextcloud account decides who joins the
+	 * scopes of every body they are a member of.
+	 */
+	public const SCHEMA_PERSON = 'person';
+
+	/**
+	 * Schema slugs whose create or update the listener handles: the roster,
+	 * and a person, whose linked account changes the scopes.
+	 *
+	 * @var string[]
+	 */
+	public const WRITE_SCHEMAS = ['membership', self::SCHEMA_PERSON];
 
 	/**
 	 * Schema slug of a governance body, whose deletion ends its scopes.
@@ -67,7 +85,7 @@ class GovernanceRoleProjectionListener implements IEventListener {
 	 *
 	 * @var string[]
 	 */
-	public const DELETE_SCHEMAS = ['participant', 'membership', self::SCHEMA_BODY];
+	public const DELETE_SCHEMAS = ['membership', self::SCHEMA_PERSON, self::SCHEMA_BODY];
 
 	/**
 	 * Constructor.
@@ -140,17 +158,34 @@ class GovernanceRoleProjectionListener implements IEventListener {
 			return;
 		}
 
-		$row = $this->extractRow(entity: $entity);
+		$row  = $this->extractRow(entity: $entity);
 		$slug = $this->schemaResolver->schemaSlug(entity: $entity, row: $row);
 		if ($slug === self::SCHEMA_BODY && $event instanceof ObjectDeletedEvent) {
 			$this->projector->removeBody(bodyId: $this->schemaResolver->readValue(entity: $entity, getter: 'getUuid'));
 			return;
 		}
 
-		if (in_array($slug, self::ROSTER_SCHEMAS, true) === true) {
-			$this->projector->reconcileFromMemberRow($row);
-		}
+		$this->projectWrite(slug: $slug, entity: $entity);
 	}//end project()
+
+	/**
+	 * Reconcile the scopes for a written roster row or person; anything else is left alone.
+	 *
+	 * @param string $slug   The written object's schema slug
+	 * @param object $entity The written OR object entity
+	 *
+	 * @return void
+	 */
+	private function projectWrite(string $slug, object $entity): void {
+		if (in_array($slug, self::ROSTER_SCHEMAS, true) === true) {
+			$this->projector->reconcileFromMemberRow($this->extractRow(entity: $entity));
+			return;
+		}
+
+		if ($slug === self::SCHEMA_PERSON) {
+			$this->projector->reconcileForPerson(personId: $this->schemaResolver->readValue(entity: $entity, getter: 'getUuid'));
+		}
+	}//end projectWrite()
 
 	/**
 	 * Extract the serialised payload row from an OR object entity.

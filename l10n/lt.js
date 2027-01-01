@@ -5463,6 +5463,12 @@ OC.L10N.register(
         "Public base URL": "Viešasis bazinis URL",
         "Leave empty to use the address set in Nextcloud.": "Palikite tuščią, kad būtų naudojamas „Nextcloud“ nustatytas adresas.",
         "Video call: %s": "Vaizdo skambutis: %s",
+        "Schema": "Schema",
+        "Object id": "Objekto ID",
+        "Identifier of the related object.": "Susijusio objekto identifikatorius.",
+        "Slug of the register the related object lives in.": "Registro, kuriame yra susijęs objektas, slug.",
+        "Slug of the schema the related object is stored under.": "Schemos, pagal kurią saugomas susijęs objektas, slug.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Panaikinto įrašo, iš kurio nukopijuotas šis, identifikatorius. Jį nustato tik pervadinimo migracija (MigrateMemberOnboarding), kuri jį nuskaito, kad kiekvieną įrašą nukopijuotų ne daugiau kaip kartą; jo nėra pradiniuose duomenyse ir tame, ką sukūrė žmogus.",
         "Cancel meeting": "Atšaukti posėdį",
         "The meeting is cancelled.": "Posėdis atšauktas.",
         "Absolute majority (more than half of all members)": "Absoliuti dauguma (daugiau nei pusė visų narių)",
@@ -5481,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Perdavimo priežastis",
         "Forward": "Perduoti",
         "The motion could not be forwarded.": "Pasiūlymo perduoti nepavyko.",
-        "Forwarding": "Perdavimas"
+        "Forwarding": "Perdavimas",
+        "Remove item?": "Pašalinti punktą?",
+        "Agenda item {n}": "Darbotvarkės punktas {n}",
+        "The other items are renumbered.": "Kiti punktai pernumeruojami."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

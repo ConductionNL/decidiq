@@ -5463,6 +5463,12 @@ OC.L10N.register(
         "Public base URL": "Bun-URL poiblí",
         "Leave empty to use the address set in Nextcloud.": "Fág folamh é chun an seoladh atá socraithe in Nextcloud a úsáid.",
         "Video call: %s": "Glao físe: %s",
+        "Schema": "Scéimre",
+        "Object id": "Aitheantas an ruda",
+        "Identifier of the related object.": "Aitheantóir an ruda ghaolmhair.",
+        "Slug of the register the related object lives in.": "Slug na clárlainne ina bhfuil an rud gaolmhar.",
+        "Slug of the schema the related object is stored under.": "Slug na scéimre faoina stóráiltear an rud gaolmhar.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Aitheantóir an taifid scortha ar cóipeáladh an ceann seo uaidh. Ní shocraíonn ach an t-imirce athainmnithe (MigrateMemberOnboarding) é, agus léann sí ar ais é chun gach taifead a chóipeáil uair amháin ar a mhéad; níl sé ann i sonraí tosaigh ná in aon rud a chruthaigh duine.",
         "Cancel meeting": "Cealaigh an cruinniú",
         "The meeting is cancelled.": "Tá an cruinniú cealaithe.",
         "Absolute majority (more than half of all members)": "Tromlach iomlán (níos mó ná leath de na comhaltaí go léir)",
@@ -5481,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "Cúis leis an gcur ar aghaidh",
         "Forward": "Cuir ar aghaidh",
         "The motion could not be forwarded.": "Níorbh fhéidir an rún a chur ar aghaidh.",
-        "Forwarding": "Cur ar aghaidh"
+        "Forwarding": "Cur ar aghaidh",
+        "Remove item?": "An mír a bhaint?",
+        "Agenda item {n}": "Mír chlár oibre {n}",
+        "The other items are renumbered.": "Athuimhreofar na míreanna eile."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

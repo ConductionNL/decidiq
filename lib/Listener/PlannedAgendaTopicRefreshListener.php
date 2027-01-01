@@ -49,6 +49,8 @@ use Throwable;
  * Re-saves a track's topic so OpenRegister materialises its track counts.
  *
  * @implements IEventListener<Event>
+ *
+ * @psalm-api Reached through IEventListener, so psalm sees no caller of its public methods.
  */
 class PlannedAgendaTopicRefreshListener implements IEventListener {
 

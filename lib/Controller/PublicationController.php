@@ -46,6 +46,8 @@ use Throwable;
  * the targeted governance object. Unauthenticated => 401, unauthorised => 403.
  *
  * @spec openspec/specs/public-publication/spec.md
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class PublicationController extends Controller {
 	use TranslatesText;

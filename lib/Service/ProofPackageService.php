@@ -49,6 +49,8 @@ use Throwable;
  * package never fabricates evidence.
  *
  * @spec openspec/specs/resolution-minutes/spec.md
+ *
+ * @psalm-api Reached through ProofPackageServiceInterface, so psalm sees no caller of its public methods.
  */
 class ProofPackageService implements ProofPackageServiceInterface {
 	use TranslatesParameterisedText;

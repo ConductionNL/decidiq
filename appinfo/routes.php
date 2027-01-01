@@ -210,6 +210,11 @@ $extra = [
         // Recurring series generation + document package assembly
         // (meeting-agenda-gaps-v1). @spec openspec/specs/meeting-management/spec.md
         ['name' => 'meeting#createSeries',    'url' => '/api/meetings/{id}/series',  'verb' => 'POST'],
+        // Change the pattern, cancel the whole series, list meetings by series (meeting-series REQ-MSR-003..005).
+        // @spec openspec/changes/meeting-series-edit-group-delete/specs/meeting-series/spec.md
+        ['name' => 'meetingSeries#update',  'url' => '/api/meetings/{id}/series', 'verb' => 'PUT'],
+        ['name' => 'meetingSeries#destroy', 'url' => '/api/meetings/{id}/series', 'verb' => 'DELETE'],
+        ['name' => 'meetingSeries#index',   'url' => '/api/meeting-series',       'verb' => 'GET'],
         ['name' => 'meeting#assemblePackage', 'url' => '/api/meetings/{id}/package', 'verb' => 'POST'],
         // Meeting pack (board book): compile is chair/secretary gated, status is for the meeting's participants.
         ['name' => 'boardBook#compile', 'url' => '/api/meetings/{id}/board-book', 'verb' => 'POST'],
@@ -275,8 +280,15 @@ $extra = [
         ['name' => 'agenda#advanceBobPhase',     'url' => '/api/agenda-items/{id}/bob-phase',      'verb' => 'PUT'],
         ['name' => 'agenda#processHamerstukken', 'url' => '/api/agendas/{meetingId}/hamerstukken', 'verb' => 'POST'],
         ['name' => 'agenda#reorder',             'url' => '/api/agendas/{meetingId}/reorder',      'verb' => 'PUT'],
+        // A member adds an item, or withdraws their own, until the meeting opens (members-add-agenda-items, REQ-BLD-008).
+        ['name' => 'agendaItemSubmission#create',  'url' => '/api/agendas/{meetingId}/items',          'verb' => 'POST'],
+        ['name' => 'agendaItemSubmission#destroy', 'url' => '/api/agendas/{meetingId}/items/{itemId}', 'verb' => 'DELETE'],
         // Mark an agenda item as a formality (agenda-formalities-hamerstukken, age-07).
         ['name' => 'agenda#formality',           'url' => '/api/agendas/{meetingId}/items/{itemId}/formality', 'verb' => 'PUT'],
+        // The chair or secretary adds, edits or removes any item of the meeting (live-agenda-chair-rights, REQ-LIV-005).
+        // Adding and removing share the member routes above, which hand a meeting in session to liveAgendaItem#create and #destroy.
+        ['name' => 'liveAgendaItem#update',  'url' => '/api/agendas/{meetingId}/items/{itemId}', 'verb' => 'PATCH'],
+        ['name' => 'liveAgendaItem#proposal', 'url' => '/api/agendas/{meetingId}/items/{itemId}/proposal', 'verb' => 'PUT'],
         // The chair's current agenda item on the live meeting (live-meeting-shared-current-item, liv-01).
         ['name' => 'agenda#currentItem',         'url' => '/api/agendas/{meetingId}/current-item', 'verb' => 'PUT'],
         // The clerk adds a progress entry to a commitment (followup-public-progress, fol-06).
@@ -308,6 +320,10 @@ $extra = [
         ['name' => 'voting#tally',       'url' => '/api/voting-rounds/{id}/tally',  'verb' => 'POST'],
         // Running count of an open round for the voting panel (vot-14, #1375).
         ['name' => 'votingRoundLive#liveTally', 'url' => '/api/voting-rounds/{id}/live-tally', 'verb' => 'GET'],
+        // The opener's per-member answer links of a written round (written-round-answer-links, REQ-WRS-008).
+        ['name' => 'writtenRoundLinks#index', 'url' => '/api/voting-rounds/{id}/answer-links', 'verb' => 'GET'],
+        // Portal answerWrittenRound: portaliq forwards it with a signed X-Portal-Subject assertion (REQ-DKPORT-007).
+        ['name' => 'writtenRoundPortal#answer', 'url' => '/api/portal/written-rounds/answer', 'verb' => 'POST'],
         // voting-named-paper-vote-entry: the chair or secretary records a roll call by name.
         // Its own path: recorded-votes is the paper-vote entry of any public round (paperVote#record).
         ['name' => 'namedVotes#record', 'url' => '/api/voting-rounds/{id}/named-votes',    'verb' => 'POST'],
@@ -342,6 +358,8 @@ $extra = [
         ['name' => 'votingBehaviour#getStats', 'url' => '/api/voting-behaviour/{participantId}', 'verb' => 'GET'],
 
         // Projection public-state routes — @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+        ['name' => 'projection#page', 'url' => '/projection/{id}', 'verb' => 'GET'],
+        ['name' => 'projectionPublish#publish', 'url' => '/api/voting-rounds/{id}/projection', 'verb' => 'POST'],
         ['name' => 'projection#publicState', 'url' => '/api/voting-rounds/{id}/public-state', 'verb' => 'GET'],
 
         // Motion forwarding routes — @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-3

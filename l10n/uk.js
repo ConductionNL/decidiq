@@ -5457,6 +5457,12 @@ OC.L10N.register(
         "Public base URL": "Публічна базова URL-адреса",
         "Leave empty to use the address set in Nextcloud.": "Залиште порожнім, щоб використовувати адресу, задану в Nextcloud.",
         "Video call: %s": "Відеодзвінок: %s",
+        "Schema": "Схема",
+        "Object id": "Ідентифікатор об'єкта",
+        "Identifier of the related object.": "Ідентифікатор пов'язаного об'єкта.",
+        "Slug of the register the related object lives in.": "Slug реєстру, у якому міститься пов'язаний об'єкт.",
+        "Slug of the schema the related object is stored under.": "Slug схеми, за якою зберігається пов'язаний об'єкт.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Ідентифікатор виведеного з ужитку запису, з якого скопійовано цей. Задається лише міграцією перейменування (MigrateMemberOnboarding), яка зчитує його, щоб копіювати кожен запис не більше одного разу; відсутній у початкових даних і в усьому, що створила людина.",
         "Cancel meeting": "Скасувати засідання",
         "The meeting is cancelled.": "Засідання скасовано.",
         "Absolute majority (more than half of all members)": "Абсолютна більшість (понад половину всіх членів)",
@@ -5475,7 +5481,10 @@ OC.L10N.register(
         "Reason for forwarding": "Причина передачі",
         "Forward": "Передати",
         "The motion could not be forwarded.": "Не вдалося передати пропозицію.",
-        "Forwarding": "Передача"
+        "Forwarding": "Передача",
+        "Remove item?": "Вилучити пункт?",
+        "Agenda item {n}": "Пункт порядку денного {n}",
+        "The other items are renumbered.": "Решту пунктів буде перенумеровано."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

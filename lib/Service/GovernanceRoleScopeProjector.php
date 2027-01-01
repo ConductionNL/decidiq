@@ -5,10 +5,14 @@
  *
  * Projects each GovernanceBody's signatory roster into OpenRegister RBAC scopes
  * — the OR/Nextcloud-native scope primitive is a group, so the projector
- * maintains two per-body Nextcloud groups from the body's Participant roster:
+ * maintains two per-body Nextcloud groups from the body's active memberships
+ * (the person's `nextcloudUserId` is the account that joins the group):
  *
- *   - `decidesk:body:{bodyId}:chair`      — members whose role is chair/chairman
- *   - `decidesk:body:{bodyId}:signatory`  — chair/chairman/vice-chairman/secretary
+ *   - `decidesk:body:{bodyId}:chair`      — members whose role is chair
+ *   - `decidesk:body:{bodyId}:signatory`  — chair, vice-chair and secretary
+ *
+ * The legacy participant roles `chairman` and `vice-chairman` are read as
+ * `chair` and `vice-chair`, so a membership written with them still counts.
  *
  * This makes "who may sign / advance this body's objects" an OR-owned,
  * OR-queryable, OR-enforceable fact rather than a runtime graph walk. The
@@ -50,6 +54,8 @@ use Throwable;
  * roster. Idempotent, fails closed.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
+ *
+ * @psalm-api Reached through GovernanceRoleScopeProjectorInterface, so psalm sees no caller of its public methods.
  */
 class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterface {
 
@@ -58,22 +64,21 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 	 *
 	 * @var string[]
 	 */
-	private const CHAIR_ROLES = ['chair', 'chairman'];
+	private const CHAIR_ROLES = ['chair'];
 
 	/**
 	 * Roles that grant signatory scope membership (superset of chair).
 	 *
 	 * @var string[]
 	 */
-	private const SIGNATORY_ROLES = ['chair', 'chairman', 'vice-chairman', 'secretary'];
+	private const SIGNATORY_ROLES = ['chair', 'vice-chair', 'secretary'];
 
 	/**
-	 * Keys under which a member row may carry its GovernanceBody relation,
-	 * checked in this order (relations map first, then the direct property).
+	 * Reads a body's memberships and their persons' accounts.
 	 *
-	 * @var string[]
+	 * @var BodyRosterReader
 	 */
-	private const BODY_RELATION_KEYS = ['governanceBody', 'GovernanceBody'];
+	private readonly BodyRosterReader $roster;
 
 	/**
 	 * Constructor.
@@ -83,6 +88,7 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 	 * @param LoggerInterface $logger Diagnostic logger
 	 * @param GovernanceScopeGuard $scopeGuard Owner of the canonical scope-group naming
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param BodyRosterReader|null  $roster        Reads a body's memberships; built over the object service when not given
 	 */
 	public function __construct(
 		private readonly IGroupManager $groupManager,
@@ -90,14 +96,16 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 		private readonly LoggerInterface $logger,
 		private readonly GovernanceScopeGuard $scopeGuard,
 		private readonly ObjectServiceInterface $objectService,
+		?BodyRosterReader $roster=null,
 	) {
+		$this->roster = ($roster ?? new BodyRosterReader(objectService: $objectService));
 	}//end __construct()
 
 	/**
 	 * Reconcile both scope groups for a single body to its current roster.
 	 *
 	 * Idempotent: computes the desired chair/signatory member sets from the
-	 * body's Participants and makes the group membership match exactly (adds
+	 * body's active memberships and makes the group membership match exactly (adds
 	 * missing, removes stale). A second run is a no-op. On any failure it logs
 	 * and leaves the scopes unchanged (deny-biased) — never over-grants.
 	 *
@@ -148,11 +156,51 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 	 */
 	#[Override]
 	public function reconcileFromMemberRow(array $row): void {
-		$bodyId = $this->extractBodyId(row: $row);
+		$bodyId = $this->roster->bodyIdOf(row: $row);
 		if ($bodyId !== null) {
 			$this->reconcileBody(bodyId: $bodyId);
 		}
 	}//end reconcileFromMemberRow()
+
+	/**
+	 * Reconcile every body the person is a member of.
+	 *
+	 * @param string $personId Person UUID
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-place-for-body-members/specs/governance-bodies/spec.md#requirement-req-gbd-014-a-bodys-roles-and-its-electorate-come-from-its-memberships
+	 */
+	#[Override]
+	public function reconcileForPerson(string $personId): void {
+		if ($personId === '') {
+			return;
+		}
+
+		foreach ($this->bodiesOfPerson(personId: $personId) as $bodyId) {
+			$this->reconcileBody(bodyId: $bodyId);
+		}
+	}//end reconcileForPerson()
+
+	/**
+	 * The bodies a person is a member of; none when the memberships cannot be
+	 * read, so a failed read leaves every scope unchanged.
+	 *
+	 * @param string $personId Person UUID
+	 *
+	 * @return array<int, string> Body UUIDs
+	 */
+	private function bodiesOfPerson(string $personId): array {
+		try {
+			return $this->roster->bodiesOf(personId: $personId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'GovernanceRoleScopeProjector::reconcileForPerson could not read memberships; scopes left unchanged',
+				['exception' => $e->getMessage(), 'personId' => $personId]
+			);
+			return [];
+		}
+	}//end bodiesOfPerson()
 
 	/**
 	 * Remove both scope groups of a body that no longer exists.
@@ -225,59 +273,13 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 	 * @return array{0: string[], 1: string[]} [chairUids, signatoryUids]
 	 */
 	private function desiredMembers(string $bodyId): array {
-		$memberRoles = $this->bodyMemberRoles(bodyId: $bodyId);
+		$memberRoles = $this->roster->memberRoles(bodyId: $bodyId, roles: self::SIGNATORY_ROLES);
 
 		return [
 			$this->uidsHolding(memberRoles: $memberRoles, roles: self::CHAIR_ROLES),
 			$this->uidsHolding(memberRoles: $memberRoles, roles: self::SIGNATORY_ROLES),
 		];
 	}//end desiredMembers()
-
-	/**
-	 * Every signatory-role participant of the body with an account, as uid and role, in roster order.
-	 *
-	 * @param string $bodyId GovernanceBody UUID
-	 *
-	 * @return list<array{uid: string, role: string}>
-	 *
-	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
-	 */
-	private function bodyMemberRoles(string $bodyId): array {
-		$memberRoles = [];
-		foreach ($this->signatoryParticipants() as $participantEntity) {
-			$participant = $participantEntity->jsonSerialize();
-			if ($this->extractBodyId(row: $participant) !== $bodyId) {
-				continue;
-			}
-
-			$uid = (string)($participant['nextcloudUserId'] ?? '');
-			if ($uid !== '') {
-				$memberRoles[] = ['uid' => $uid, 'role' => (string)($participant['role'] ?? '')];
-			}
-		}
-
-		return $memberRoles;
-	}//end bodyMemberRoles()
-
-	/**
-	 * Read every participant holding a signatory role, across bodies.
-	 *
-	 * @return iterable<mixed> Participant entities
-	 *
-	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
-	 */
-	private function signatoryParticipants(): iterable {
-		$this->objectService->setRegister('decidiq');
-		$this->objectService->setSchema('participant');
-		return $this->objectService->findAll(
-			[
-				'filters' => [
-					'role' => self::SIGNATORY_ROLES,
-					'_limit' => 9999,
-				],
-			]
-		);
-	}//end signatoryParticipants()
 
 	/**
 	 * The distinct uids holding one of the roles, in first-seen order.
@@ -403,84 +405,4 @@ class GovernanceRoleScopeProjector implements GovernanceRoleScopeProjectorInterf
 		}
 	}//end removeScope()
 
-	/**
-	 * Extract the GovernanceBody UUID from a serialised member row (relations
-	 * map or a direct governanceBody property).
-	 *
-	 * @param array<string, mixed> $row Serialised object
-	 *
-	 * @return string|null
-	 */
-	private function extractBodyId(array $row): ?string {
-		$sources = [
-			$this->relationsOf(row: $row),
-			$row,
-		];
-
-		foreach ($sources as $source) {
-			$bodyId = $this->bodyIdIn(source: $source);
-			if ($bodyId !== null) {
-				return $bodyId;
-			}
-		}
-
-		return null;
-	}//end extractBodyId()
-
-	/**
-	 * A row's relations map, or [] when it carries none.
-	 *
-	 * @param array<string, mixed> $row Participant or member object
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
-	 */
-	private function relationsOf(array $row): array {
-		$relations = ($row['relations'] ?? []);
-		if (is_array($relations) === false) {
-			$relations = [];
-		}
-
-		return $relations;
-	}//end relationsOf()
-
-	/**
-	 * The first governance-body reference among one source's relation keys.
-	 *
-	 * @param array<string, mixed> $source The relations map or the row itself
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
-	 */
-	private function bodyIdIn(array $source): ?string {
-		foreach (self::BODY_RELATION_KEYS as $key) {
-			$bodyId = $this->relationToId(value: ($source[$key] ?? null));
-			if ($bodyId !== null) {
-				return $bodyId;
-			}
-		}
-
-		return null;
-	}//end bodyIdIn()
-
-	/**
-	 * Reduce a relation value (uuid string, `{id: ...}` map, or list) to a UUID.
-	 *
-	 * @param mixed $value Raw relation value
-	 *
-	 * @return string|null The UUID, or null when the value carries none
-	 */
-	private function relationToId(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value[0] ?? null));
-		}
-
-		if (is_string($value) === true && $value !== '') {
-			return $value;
-		}
-
-		return null;
-	}//end relationToId()
 }//end class

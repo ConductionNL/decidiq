@@ -1,0 +1,13 @@
+{
+  "change": "recused-without-presets",
+  "project": "decidiq",
+  "repo": "ConductionNL/decidiq",
+  "base_branch": "main",
+  "tracking_issue": 3473,
+  "feature_branch": "feature/3473/recused-without-presets",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 Subtract the recused members where the electorate falls back to the body's member count", "status": "done"},
+    {"id": 2, "title": "1.2 A unit test for the no-preset path", "status": "done"}
+  ]
+}

@@ -29,6 +29,18 @@ async function gotoDashboard(page) {
 	await page.waitForSelector('[data-testid="app-root"]', { timeout: 15_000 })
 }
 
+/**
+ * A KPI card the meeting-kpis report template feeds: a stats-block widget in the
+ * dashboard grid cell with this layout id (manifest dashboard layout).
+ *
+ * @param page The Playwright page.
+ * @param layoutId The layout item id: 1 active decisions, 2 upcoming meetings, 4 overdue actions.
+ * @return The stats-block locator inside that grid cell.
+ */
+function engineKpi(page, layoutId: string) {
+	return page.locator(`[gs-id="${layoutId}"]`).locator('[data-testid^="cn-stats-block"]').first()
+}
+
 // @e2e openspec/specs/dashboard/spec.md#default-grid-layout-on-first-load
 test('v2 grid renders the KPI row, list widgets and governance-health chart', async ({
 	page,
@@ -36,10 +48,10 @@ test('v2 grid renders the KPI row, list widgets and governance-health chart', as
 	await gotoDashboard(page)
 
 	// Row 1 — four KPI cards (gridY=0, each gridWidth=3).
-	await expect(page.locator('[data-testid="active-decisions-kpi"]')).toBeVisible()
-	await expect(page.locator('[data-testid="upcoming-meetings-kpi"]')).toBeVisible()
+	await expect(engineKpi(page, '1')).toBeVisible()
+	await expect(engineKpi(page, '2')).toBeVisible()
 	await expect(page.locator('[data-testid="pending-votes-kpi"]')).toBeVisible()
-	await expect(page.locator('[data-testid="overdue-actions-kpi"]')).toBeVisible()
+	await expect(engineKpi(page, '4')).toBeVisible()
 
 	// Rows 2–4 — list / process widgets.
 	await expect(
@@ -50,7 +62,7 @@ test('v2 grid renders the KPI row, list widgets and governance-health chart', as
 	await expect(page.locator('[data-testid="my-action-items"]')).toBeVisible()
 	await expect(page.locator('[data-testid="recent-decisions"]')).toBeVisible()
 
-	// Row 5 — minutes-in-review stats-block (English title) + governance-health chart.
+	// Row 5 — minutes-in-review stats-block (English title); governance-health is not in the default layout.
 	//
 	// 🔴 MATCH THE WIDGET, NOT THE PHRASE. "Minutes awaiting approval" is rendered
 	// TWICE on this dashboard — once as the widget's own heading
@@ -72,23 +84,26 @@ test('v2 grid renders the KPI row, list widgets and governance-health chart', as
 	await expect(
 		page.locator('#cn-widget-wrapper-title-minutes-in-review'),
 	).toBeVisible()
-	await expect(page.locator('[data-testid="governance-health"]')).toBeVisible()
+	// The default layout follows board DcDashboard: the governance-health chart
+	// and the incoming-documents list are declared widgets a reader can add, but
+	// they are not drawn on first load.
+	await expect(page.locator('[data-testid="governance-health"]')).toHaveCount(0)
+	await expect(page.locator('[data-testid="incoming-documents"]')).toHaveCount(0)
 })
 
 // @e2e openspec/specs/dashboard/spec.md#display-active-decisions-count
-test('active-decisions KPI widget renders via its manifest slot', async ({
+test('active-decisions KPI card renders from the report template', async ({
 	page,
 }) => {
 	await gotoDashboard(page)
-	// ActiveDecisionsKpiWidget is wired through slots["widget-active-decisions"];
-	// it counts decisions whose outcome is null client-side.
-	await expect(page.locator('[data-testid="active-decisions-kpi"]')).toBeVisible()
+	// The count is section 0 of the meeting-kpis report template, rendered by the engine.
+	await expect(engineKpi(page, '1')).toBeVisible()
 })
 
 // @e2e openspec/specs/dashboard/spec.md#display-upcoming-meetings-kpi
 test('upcoming-meetings KPI widget renders at gridX=3', async ({ page }) => {
 	await gotoDashboard(page)
-	await expect(page.locator('[data-testid="upcoming-meetings-kpi"]')).toBeVisible()
+	await expect(engineKpi(page, '2')).toBeVisible()
 })
 
 // @e2e openspec/specs/dashboard/spec.md#display-pending-votes-kpi
@@ -100,7 +115,7 @@ test('pending-votes KPI widget renders at gridX=6', async ({ page }) => {
 // @e2e openspec/specs/dashboard/spec.md#display-overdue-actions-kpi
 test('overdue-actions KPI widget renders at gridX=9', async ({ page }) => {
 	await gotoDashboard(page)
-	await expect(page.locator('[data-testid="overdue-actions-kpi"]')).toBeVisible()
+	await expect(engineKpi(page, '4')).toBeVisible()
 })
 
 // @e2e openspec/specs/dashboard/spec.md#empty-state-for-new-installation
@@ -113,6 +128,6 @@ test('dashboard exposes the DashboardEmptyState welcome content for a fresh inst
 	// are asserted here; on a seeded instance the grid is shown instead, so the
 	// assertion tolerates either the empty-state testid or the populated grid.
 	const emptyState = page.locator('[data-testid="dashboard-empty-state"]')
-	const grid = page.locator('[data-testid="active-decisions-kpi"]')
+	const grid = engineKpi(page, '1')
 	await expect(emptyState.or(grid).first()).toBeVisible()
 })

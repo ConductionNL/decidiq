@@ -5463,6 +5463,12 @@ OC.L10N.register(
         "Public base URL": "Genel temel URL",
         "Leave empty to use the address set in Nextcloud.": "Nextcloud’da ayarlanan adresi kullanmak için boş bırakın.",
         "Video call: %s": "Görüntülü görüşme: %s",
+        "Schema": "Şema",
+        "Object id": "Nesne kimliği",
+        "Identifier of the related object.": "İlişkili nesnenin tanımlayıcısı.",
+        "Slug of the register the related object lives in.": "İlişkili nesnenin bulunduğu kaydın slug değeri.",
+        "Slug of the schema the related object is stored under.": "İlişkili nesnenin altında saklandığı şemanın slug değeri.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Bu kaydın kopyalandığı kullanımdan kaldırılmış kaydın tanımlayıcısı. Yalnızca yeniden adlandırma geçişi (MigrateMemberOnboarding) tarafından ayarlanır; geçiş her kaydı en fazla bir kez kopyalamak için onu geri okur. Başlangıç verilerinde ve bir kişinin oluşturduğu hiçbir şeyde bulunmaz.",
         "Cancel meeting": "Toplantıyı iptal et",
         "The meeting is cancelled.": "Toplantı iptal edildi.",
         "Absolute majority (more than half of all members)": "Salt çoğunluk (tüm üyelerin yarısından fazlası)",
@@ -5481,7 +5487,10 @@ OC.L10N.register(
         "Reason for forwarding": "İletme gerekçesi",
         "Forward": "İlet",
         "The motion could not be forwarded.": "Önerge iletilemedi.",
-        "Forwarding": "İletme"
+        "Forwarding": "İletme",
+        "Remove item?": "Madde kaldırılsın mı?",
+        "Agenda item {n}": "Gündem maddesi {n}",
+        "The other items are renumbered.": "Diğer maddeler yeniden numaralandırılır."
     },
     "nplurals=1; plural=0;"
 )

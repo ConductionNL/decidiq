@@ -49,6 +49,8 @@ use Throwable;
  * URL and response envelope live in this dedicated controller.
  *
  * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+ *
+ * @psalm-api Called by Nextcloud's router, so psalm sees no caller of its public methods.
  */
 class OriController extends CorsJsonController {
 	use HttpStatuses;

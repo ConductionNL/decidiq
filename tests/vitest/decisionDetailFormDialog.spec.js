@@ -10,7 +10,7 @@
  * `form-dialog` slot. CnDetailPage had no such slot, so every detail page
  * that renders the Decision schema kept showing an EMPTY required picker in
  * its built-in Edit dialog. nextcloud-vue#944 added the slot with the same
- * name and the same scope; these tests hold the four decidiq surfaces that
+ * name and the same scope; these tests hold the five decidiq surfaces that
  * needed it to the wiring, and hold the wiring itself to the two things that
  * make it work: the schema copy carries the vocabulary, and the save result
  * gets back to the dialog that submitted it.
@@ -84,6 +84,7 @@ describe('the decision detail pages wire the form-dialog slot', () => {
 			'DecisionDetail',
 			'DecisionIntegrations',
 			'MotionDetail',
+			'MotionIntegrations',
 		])
 	})
 

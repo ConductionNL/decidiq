@@ -5457,6 +5457,12 @@ OC.L10N.register(
         "Public base URL": "Јавни основни URL",
         "Leave empty to use the address set in Nextcloud.": "Оставите празно да бисте користили адресу подешену у Nextcloud-у.",
         "Video call: %s": "Видео позив: %s",
+        "Schema": "Шема",
+        "Object id": "ИД објекта",
+        "Identifier of the related object.": "Идентификатор повезаног објекта.",
+        "Slug of the register the related object lives in.": "Slug регистра у којем се налази повезани објекат.",
+        "Slug of the schema the related object is stored under.": "Slug шеме под којом је повезани објекат сачуван.",
+        "The identifier of the retired record this one was copied from. Set only by the rename migration (MigrateMemberOnboarding), which reads it back to copy each record at most once; absent on seeds and on anything a person created.": "Идентификатор повученог записа из којег је овај копиран. Поставља га само миграција преименовања (MigrateMemberOnboarding), која га поново чита да би сваки запис копирала највише једном; нема га у почетним подацима ни у ономе што је направила особа.",
         "Cancel meeting": "Откажи седницу",
         "The meeting is cancelled.": "Седница је отказана.",
         "Absolute majority (more than half of all members)": "Апсолутна већина (више од половине свих чланова)",
@@ -5475,7 +5481,10 @@ OC.L10N.register(
         "Reason for forwarding": "Разлог прослеђивања",
         "Forward": "Проследи",
         "The motion could not be forwarded.": "Предлог није било могуће проследити.",
-        "Forwarding": "Прослеђивање"
+        "Forwarding": "Прослеђивање",
+        "Remove item?": "Уклонити тачку?",
+        "Agenda item {n}": "Тачка дневног реда {n}",
+        "The other items are renumbered.": "Остале тачке се пренумеришу."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
