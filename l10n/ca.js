@@ -5481,7 +5481,16 @@ OC.L10N.register(
         "Reason for forwarding": "Motiu de la tramesa",
         "Forward": "Trametre",
         "The motion could not be forwarded.": "No s'ha pogut trametre la moció.",
-        "Forwarding": "Tramesa"
+        "Forwarding": "Tramesa",
+        "Remove item?": "Voleu suprimir el punt?",
+        "Agenda item {n}": "Punt de l'ordre del dia {n}",
+        "The other items are renumbered.": "Els altres punts es tornen a numerar.",
+        "Add": "Afegeix",
+        "Duration (minutes)": "Durada (minuts)",
+        "Explanation (optional)": "Explicació (opcional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "El punt es col·loca al final com a número {n} i es pot tractar de seguida.",
+        "by {name}": "de {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "El punt l'ha presentat {name}. Els altres punts es tornen a numerar."
     },
     "nplurals=2; plural=(n != 1);"
 )

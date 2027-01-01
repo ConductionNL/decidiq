@@ -364,6 +364,7 @@ The page MUST show four steps as a bar: draft, convened, in session and closed, 
 The step bar MUST ask the server which steps it offers the reader. When the step the primary button takes is not among them, the bar MUST say that only the chair or the secretary can take the next step. Without an answer the bar MUST say nothing about roles.
 
 #### Scenario: A member opens a convened meeting
+@e2e tests/e2e/spec-coverage/simple-meeting-page-stages.spec.ts
 - **GIVEN** a convened meeting and a member who is not its chair or secretary
 - **WHEN** the server offers that member no step
 - **THEN** the bar MUST say that only the chair or the secretary can take the next step

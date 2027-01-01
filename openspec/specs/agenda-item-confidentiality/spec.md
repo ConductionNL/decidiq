@@ -14,6 +14,7 @@ AgendaItem and DigitalDocument SHALL carry a `public` field that defaults to tru
 
 #### Scenario: the griffier closes an item
 
+@e2e tests/e2e/confidential-agenda-item.spec.ts
 - GIVEN agenda item 7 "Verlichting fietspaden 2027" is public
 - WHEN the griffier sets Openbaar to Nee through Bewerken
 - THEN Kerngegevens shows "Openbaar: Nee"
@@ -25,6 +26,7 @@ OpenRegister read rules MUST allow a non-public agenda item and its papers to be
 
 #### Scenario: a member of the body reads the paper
 
+@e2e tests/e2e/confidential-agenda-item-readers.spec.ts
 - GIVEN item 7 of the Gemeenteraad meeting is not public
 - AND Sanne Mulder is a member of the Gemeenteraad
 - WHEN Sanne opens the paper "Kostenraming verlichting"
@@ -32,6 +34,7 @@ OpenRegister read rules MUST allow a non-public agenda item and its papers to be
 
 #### Scenario: a user outside the body cannot
 
+@e2e tests/e2e/confidential-agenda-item-readers.spec.ts
 - GIVEN item 7 is not public
 - AND Pieter is a member of the Rekenkamer only
 - WHEN Pieter requests the paper through the API
@@ -39,6 +42,7 @@ OpenRegister read rules MUST allow a non-public agenda item and its papers to be
 
 #### Scenario: the griffier adds a reader
 
+@e2e tests/e2e/confidential-agenda-item-readers.spec.ts
 - GIVEN item 7 is not public
 - WHEN the griffier adds the external accountant to Lezers toevoegen
 - THEN the accountant can open the item's papers
@@ -49,8 +53,8 @@ OpenRegister read rules MUST allow a non-public agenda item and its papers to be
 When an agenda item is or becomes non-public, the system MUST set `public` to false on every paper attached to it. A paper added to a non-public item MUST be saved as not public.
 
 #### Scenario: a paper added later
-@e2e exclude the paper is saved closed by a pre-save listener, not by a page; covered by tests/Unit/Listener/AgendaItemConfidentialityListenerTest.php::testAPaperAddedToANonPublicItemIsSavedClosed (phpunit)
 
+@e2e tests/e2e/confidential-agenda-item.spec.ts
 - GIVEN item 7 is not public
 - WHEN the griffier adds the paper "Advies Fietsersbond"
 - THEN that paper is saved with Openbaar Nee
@@ -60,15 +64,15 @@ When an agenda item is or becomes non-public, the system MUST set `public` to fa
 When a ConfidentialityRestriction with scope item on an agenda item reaches the state imposed, the system MUST set that item's `public` to false. Lifting the restriction MUST NOT set it back to true.
 
 #### Scenario: geheimhouding imposed by the college
-@e2e exclude the item is closed by a listener when the restriction is imposed; the Kerngegevens line is drawn from that field; covered by tests/Unit/Listener/AgendaItemConfidentialityListenerTest.php::testAnImposedRestrictionClosesTheItemAndItsPapers (phpunit)
 
+@e2e tests/e2e/confidential-agenda-item.spec.ts
 - GIVEN item 9 is public
 - WHEN a restriction on item 9 with ground "Gemeentewet art. 87" is imposed
 - THEN item 9 shows "Openbaar: Nee"
 
 #### Scenario: lifting leaves the choice to the griffier
-@e2e exclude lifting writes nothing, which a browser cannot tell from a lift that did nothing; covered by tests/Unit/Listener/AgendaItemConfidentialityListenerTest.php::testLiftingOrOtherScopesChangeNothing (phpunit)
 
+@e2e tests/e2e/confidential-agenda-item.spec.ts
 - GIVEN item 9 was closed by a restriction
 - WHEN the restriction is lifted
 - THEN item 9 still shows "Openbaar: Nee" until the griffier changes it
@@ -79,6 +83,7 @@ The meeting pack MUST leave out the papers of a non-public item and list it as "
 
 #### Scenario: assembling the pack
 
+@e2e tests/e2e/confidential-agenda-item.spec.ts
 - GIVEN a meeting with items 6, 7 and 8, of which 7 is not public
 - WHEN the griffier assembles the meeting pack
 - THEN the pack holds the papers of items 6 and 8
@@ -86,6 +91,7 @@ The meeting pack MUST leave out the papers of a non-public item and list it as "
 
 #### Scenario: a reader who may not read the item sees its place
 
+@e2e tests/e2e/closed-agenda-item-place.spec.ts
 - GIVEN item 7 of a meeting is not public and Pieter is not a member of the meeting's body
 - WHEN Pieter opens the agenda of the meeting
 - THEN the agenda shows "Besloten punt" with number 7 where the item sits
@@ -97,6 +103,7 @@ Each read of a paper of a non-public item MUST be recorded in OpenRegister's aud
 
 #### Scenario: the griffie checks who read the paper
 
+@e2e tests/e2e/closed-paper-read-log.spec.ts
 - GIVEN Sanne opened "Kostenraming verlichting" on 10 October at 21.04
 - WHEN the griffier opens the history of item 7
 - THEN an entry shows Sanne Mulder, the paper and 10 October 21.04

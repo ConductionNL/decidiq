@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(OriExportMapper::class)]
 #[UsesClass(OriImportService::class)]
 #[UsesClass(OriImportReport::class)]
+#[UsesClass(\OCA\Decidiq\Service\Ori\OriAgendaOrder::class)]
 #[UsesClass(OriRecordRefusal::class)]
 final class OriExportMapperTest extends TestCase {
 

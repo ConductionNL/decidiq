@@ -5487,7 +5487,16 @@ OC.L10N.register(
         "Reason for forwarding": "Ástæða fyrir áframsendingu",
         "Forward": "Senda áfram",
         "The motion could not be forwarded.": "Ekki tókst að senda tillöguna áfram.",
-        "Forwarding": "Áframsending"
+        "Forwarding": "Áframsending",
+        "Remove item?": "Fjarlægja lið?",
+        "Agenda item {n}": "Dagskrárliður {n}",
+        "The other items are renumbered.": "Hinir liðirnir eru endurnúmeraðir.",
+        "Add": "Bæta við",
+        "Duration (minutes)": "Lengd (mínútur)",
+        "Explanation (optional)": "Skýring (valkvætt)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Liðurinn fer neðst sem númer {n} og má taka hann fyrir strax.",
+        "by {name}": "frá {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "{name} lagði liðinn fram. Hinir liðirnir eru endurnúmeraðir."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -78,6 +78,51 @@ describe('agenda-live-management: the chair amends the agenda', () => {
 		}
 	})
 
+	it("scenario: the remove dialog names the item's place on the agenda", () => {
+		const vm = builder({ isChair: true, lifecycle: 'opened' })
+		vm.t = (_app, text, vars = {}) =>
+			text.replace(/{(\w+)}/g, (_m, key) => vars[key])
+		const eyebrow = (target) => {
+			vm.removeTarget = target
+			return component.computed.removeEyebrow.call(vm)
+		}
+
+		expect(eyebrow({ id: 'item-4', title: 'Rondvraag', orderNumber: 4 })).toBe(
+			'Agenda item 4',
+		)
+		expect(eyebrow({ id: 'item-4', title: 'Rondvraag' })).toBe('')
+		expect(eyebrow(null)).toBe('')
+	})
+
+	it('scenario: the live agenda names who submitted an item', () => {
+		const vm = builder({
+			isChair: true,
+			lifecycle: 'opened',
+			participants: [
+				{ nextcloudUserId: 'marleen', displayName: 'Marleen' },
+				{ nextcloudUserId: 'ruben', displayName: 'Ruben' },
+			],
+		})
+		vm.t = (_app, text, vars = {}) =>
+			text.replace(/{(\w+)}/g, (_m, key) => vars[key])
+		const byMarleen = { id: 'item-4', '@self': { owner: 'marleen' } }
+		const byOutsider = { id: 'item-5', '@self': { owner: 'someone-else' } }
+
+		expect(vm.submitterOf(byMarleen)).toBe('Marleen')
+		expect(vm.submitterOf(byOutsider)).toBe('')
+		expect(vm.submitterOf({ id: 'item-6' })).toBe('')
+		expect(vm.submitterOf(null)).toBe('')
+
+		vm.removeTarget = byMarleen
+		expect(component.computed.removeDescription.call(vm)).toBe(
+			'The item was submitted by Marleen. The other items are renumbered.',
+		)
+		vm.removeTarget = byOutsider
+		expect(component.computed.removeDescription.call(vm)).toBe(
+			'The other items are renumbered.',
+		)
+	})
+
 	it('scenario: the chair removes an item with confirmation, through the guarded route', async () => {
 		deletes.length = 0
 		axiosAnswer.error = null

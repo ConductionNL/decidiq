@@ -17,6 +17,7 @@ The app SHALL store every AI summary or comparison as a `PaperSummary` object ca
 - THEN he sees no summary
 
 #### Scenario: A clerk sees every summary
+@e2e tests/e2e/paper-summaries.spec.ts
 - GIVEN the same draft summary
 - WHEN the griffier opens the agenda item
 - THEN she sees the draft with Edit, Show to members and Hide
@@ -26,7 +27,7 @@ The app SHALL store every AI summary or comparison as a `PaperSummary` object ca
 On the agenda item page, a member of the secretariat SHALL be able to ask for a summary of a paper attached to that item, or for the main differences between it and a second paper. The app SHALL schedule a Nextcloud TaskProcessing task and record the request. When no TaskProcessing provider is installed the actions SHALL not be shown and the endpoint SHALL answer 503.
 
 #### Scenario: The griffier asks for a summary
-@e2e exclude the request the page sends, not the page; the test proves the task scheduled and the summary saved with status requested, which the widget lists; covered by tests/Unit/Service/PaperSummaryServiceTest.php::testTheGriffierAsksForASummary (phpunit)
+@e2e tests/e2e/paper-summaries.spec.ts
 - GIVEN the agenda item Begroting 2027 has the paper Programmabegroting 2027 attached
 - WHEN the griffier chooses Summarise on that paper
 - THEN a summary with status requested appears in the widget
@@ -38,7 +39,7 @@ On the agenda item page, a member of the secretariat SHALL be able to ask for a 
 - THEN a comparison with status requested appears, naming both papers
 
 #### Scenario: No AI provider installed
-@e2e exclude covered in part: with no provider the availability says so and a request answers 503; the widget's wording is not drawn in a browser; covered by tests/Unit/Service/PaperSummaryServiceTest.php::testWithoutAProviderTheRequestAnswers503 (phpunit)
+@e2e tests/e2e/paper-summaries.spec.ts
 - GIVEN an installation without any TaskProcessing provider
 - WHEN the griffier opens the agenda item
 - THEN no Summarise or Compare with action is shown and the widget says no AI provider is installed
@@ -75,6 +76,7 @@ When the TaskProcessing task succeeds the app SHALL write its output into the su
 A member of the secretariat SHALL be able to edit a draft's text and then show it to members or hide it. A shown summary SHALL be labelled as AI-generated with the name of the clerk who checked it and the date. A shown summary SHALL be hideable again.
 
 #### Scenario: The griffier corrects and shows a summary
+@e2e tests/e2e/paper-summaries.spec.ts
 - GIVEN a draft summary that says the budget closes with a surplus of 2 million
 - WHEN the griffier corrects it to 1.2 million and chooses Show to members
 - THEN council members read the corrected text, labelled "AI-generated summary, checked by" the griffier with the date

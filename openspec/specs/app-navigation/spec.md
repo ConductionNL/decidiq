@@ -20,6 +20,7 @@ Defines the app shell layout, navigation menu, and routing. App.vue renders load
 `App.vue` SHALL use `NcContent` as the root layout element and SHALL render one of three states: (1) loading — `NcLoadingIcon` while settings are fetched; (2) no-OpenRegister — `NcEmptyContent` if `openRegisters` is false; (3) ready — `MainMenu` + `NcAppContent` + `router-view` with optional `CnIndexSidebar`.
 
 #### Scenario: Settings load successfully with OpenRegister
+@e2e tests/e2e/app-navigation.spec.ts
 - **WHEN** `initializeStores()` completes and `openRegisters` is `true`
 - **THEN** the full app layout with MainMenu and router-view is rendered
 
@@ -56,6 +57,7 @@ gear foldout (ADR-079 Decision 2), not a nav row.
 
 #### Scenario: Exactly six primary top-level items are rendered
 
+@e2e tests/e2e/app-navigation.spec.ts
 - WHEN the app is in the ready state
 - THEN the main menu shows exactly six primary (non-footer, non-settings)
   items: Dashboard, Meetings, Decisions, Tasks & Commitments, Organisation,
@@ -64,6 +66,7 @@ gear foldout (ADR-079 Decision 2), not a nav row.
 
 #### Scenario: Organisation item is present and routes to GovernanceBodies
 
+@e2e tests/e2e/app-navigation.spec.ts
 - WHEN the app is in the ready state
 - THEN an Organisation navigation item is visible
 - AND clicking it navigates to the `GovernanceBodies` route
@@ -72,6 +75,7 @@ gear foldout (ADR-079 Decision 2), not a nav row.
 
 #### Scenario: Registers is a route-less expandable group
 
+@e2e tests/e2e/app-navigation.spec.ts
 - WHEN the app is in the ready state
 - THEN a Registers navigation item is visible with no `route`/`href`/`action`
   of its own
@@ -80,6 +84,7 @@ gear foldout (ADR-079 Decision 2), not a nav row.
 
 #### Scenario: Active route is highlighted
 
+@e2e tests/e2e/app-navigation.spec.ts
 - WHEN the user is on the `/meetings` route
 - THEN the Meetings navigation item is marked as active
 
@@ -106,14 +111,17 @@ Required named routes (non-exhaustive; demotion does not remove routes):
 - `Settings` → `/settings`
 
 #### Scenario: Unknown route redirects to dashboard
+@e2e tests/e2e/app-navigation.spec.ts
 - WHEN a user navigates to an undefined path (e.g. `/unknown`)
 - THEN the router redirects to `/`
 
 #### Scenario: Demoted surface remains reachable by deep link
+@e2e tests/e2e/app-navigation-deep-links.spec.ts
 - WHEN a user navigates directly to `/minutes`, `/workspaces`, or `/engagement`
 - THEN the corresponding page renders even though the item is not in the top menu
 
 #### Scenario: Detail route receives entity ID as prop
+@e2e tests/e2e/app-navigation.spec.ts
 - WHEN the router matches `/meetings/abc-123`
 - THEN the MeetingDetail component receives `entityId = 'abc-123'` as a prop
 
@@ -134,10 +142,12 @@ Required named routes (non-exhaustive; demotion does not remove routes):
 The Settings page SHALL render in order: `CnVersionInfoCard` (first, always), `CnRegisterMapping`, then one `CnSettingsSection` per configurable feature area. A "Re-import register" button SHALL call `POST /api/settings/load`.
 
 #### Scenario: Version card is always first
+@e2e tests/e2e/app-navigation.spec.ts
 - **WHEN** the settings page is rendered
 - **THEN** `CnVersionInfoCard` is the first visible element on the page
 
 #### Scenario: Re-import button triggers register reload
+@e2e tests/e2e/app-navigation.spec.ts
 - **WHEN** the user clicks the "Re-import register" button
 - **THEN** a POST request is sent to `/apps/decidiq/api/settings/load` and a success notification is shown
 
@@ -154,6 +164,7 @@ structure SHALL NOT branch per mode — only the displayed label SHALL change.
 
 #### Scenario: Bodies item relabels by mode
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN `organisatie_modus` is `gov`
 - WHEN the navigation renders the Bodies item
 - THEN its label stays "Bodies" (one concept, one label: REQ-CTM-010)
@@ -162,12 +173,14 @@ structure SHALL NOT branch per mode — only the displayed label SHALL change.
 
 #### Scenario: Unmapped label falls back to canonical
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN a menu item whose canonical label has no entry in the active mode's map
 - WHEN the navigation renders that item
 - THEN the canonical label is passed to `t('decidiq', …)` unchanged
 
 #### Scenario: Default mode keeps governance labels
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN no `organisatie_modus` is configured
 - WHEN the navigation renders
 - THEN the default mode `gov` applies and existing Dutch governance labels are shown
@@ -184,6 +197,7 @@ top-level menu item SHALL be removed or reordered by this change.
 
 #### Scenario: Top navigation no longer shows a standalone Motions item
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN the decidiq app is in the ready state
 - WHEN the top-level navigation renders from the manifest `menu`
 - THEN no menu item whose route is `Motions` is shown
@@ -211,18 +225,21 @@ established by `ia-six-item-nav`.
 
 #### Scenario: The Motions deep link still renders after the menu item is retired
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN the standalone Motions menu item has been removed
 - WHEN a user navigates directly to `/motions`
 - THEN the Motions index page renders, filtered to `decisionType = motion`
 
 #### Scenario: Motion detail deep link still resolves
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN a motion with id `abc-123`
 - WHEN a user navigates directly to `/motions/abc-123`
 - THEN the `MotionDetail` page renders for that motion
 
 #### Scenario: Motions-index actions still navigate
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN the user is on the retained `/motions` index page
 - WHEN the user triggers the row `view` action
 - THEN the app navigates to the `MotionDetail` route for that row
@@ -243,6 +260,7 @@ ADR-005).
 
 #### Scenario: A Motions filtered view is reachable from Decisions
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN the user is on the `Decisions` surface
 - WHEN the user selects the Motions filtered view (`decisionType = motion`)
 - THEN the app shows Decisions filtered to `decisionType = motion`; the retained Motions page (`/motions`) shows the same list by address
@@ -295,6 +313,7 @@ position in the rendered menu changes.
 
 #### Scenario: A fragment leaf renders as a child of its target group
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN `src/menu-layout.json#relocations` maps `MondelingeVragen` to
   `Meetings`
 - WHEN the merged menu is built
@@ -304,6 +323,7 @@ position in the rendered menu changes.
 
 #### Scenario: A relocated leaf's page stays routable
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN any id listed as a relocation source
 - WHEN a user navigates directly to that entry's page route
 - THEN the page renders identically to before the relocation
@@ -348,6 +368,7 @@ surface (ADR-004 Rule 4, "Beheer is operator-only"). The list SHALL be:
 
 #### Scenario: A listed entry renders inside the settings gear, not the primary nav
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN `Termijnregelingen` is listed in
   `menu-layout.json#settingsSection`
 - WHEN the merged menu is built
@@ -358,6 +379,7 @@ surface (ADR-004 Rule 4, "Beheer is operator-only"). The list SHALL be:
 
 #### Scenario: A lifted entry's page stays routable
 
+@e2e tests/e2e/app-navigation.spec.ts
 - GIVEN any id listed in `settingsSection`
 - WHEN a user navigates directly to that entry's page route
 - THEN the page renders identically to before the lift
@@ -378,6 +400,7 @@ label: "Personal settings" (Nextcloud, `/settings/user`), "Preferences"
 
 #### Scenario: No two gear entries share a label
 
+@e2e tests/e2e/app-navigation.spec.ts
 - WHEN the settings gear foldout is opened
 - THEN no two entries carry the same label
 - AND the entry labelled "Preferences" navigates to `/user-settings`
@@ -518,6 +541,7 @@ In the simple structure the main menu MUST be flat and MUST show, in this order:
 
 #### Scenario: Somebody opens decidiq on a new instance
 
+@e2e tests/e2e/simple-structure-menu.spec.ts
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** somebody opens decidiq
 - **THEN** the main menu MUST show the two captions and the eight entries, in that order
@@ -543,6 +567,7 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 
 #### Scenario: A list that left the menu is one link away
 
+@e2e tests/e2e/simple-structure-menu.spec.ts
 - **GIVEN** the simple structure
 - **WHEN** somebody opens Proposals
 - **THEN** the page MUST offer links to Consultations, Works-council consultations, Public consultations and Urgent decisions
@@ -550,6 +575,7 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 
 #### Scenario: Meetings and bodies link to what was nested under them
 
+@e2e tests/e2e/spec-coverage/simple-menu-nested-links.spec.ts
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** Meetings MUST link to Long-term agenda and P&C cycles
@@ -557,6 +583,7 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 
 #### Scenario: The links exist in the simple structure only
 
+@e2e tests/e2e/menu-structure-setting-and-brand.spec.ts
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** Motions, Meetings and Governance bodies MUST have no header links
@@ -567,6 +594,7 @@ decidiq MUST show the simple structure unless the app setting `menu_structure` h
 
 #### Scenario: An administrator brings the full menu back
 
+@e2e tests/e2e/menu-structure-setting-and-brand.spec.ts
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
@@ -574,12 +602,14 @@ decidiq MUST show the simple structure unless the app setting `menu_structure` h
 
 #### Scenario: A stored value that is not a structure
 
+@e2e tests/e2e/menu-structure-setting-and-brand.spec.ts
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens decidiq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
 
+@e2e tests/e2e/menu-structure-setting-and-brand.spec.ts
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
@@ -601,12 +631,14 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 
 #### Scenario: Registers opens a page with a tile for each register
 
+@e2e tests/e2e/simple-structure-menu.spec.ts
 - **GIVEN** the simple structure
 - **WHEN** somebody chooses Registers
 - **THEN** the page at `/registers` MUST open
 - **AND** it MUST show a tile for each of the eleven registers
 
 #### Scenario: A tile counts the list it opens
+@e2e tests/e2e/spec-coverage/simple-registers-tile-counts.spec.ts
 - **GIVEN** the Registers page
 - **WHEN** its tiles are read
 - **THEN** each tile MUST count the schema of the list it opens, with no filter
@@ -617,6 +649,7 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The brand block names the instance
 
+@e2e tests/e2e/menu-structure-setting-and-brand.spec.ts
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
@@ -624,12 +657,14 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The instance has no theming answer
 
+@e2e tests/e2e/menu-structure-setting-and-brand.spec.ts
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
 
+@e2e tests/e2e/menu-structure-setting-and-brand.spec.ts
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem
@@ -641,6 +676,7 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 In the simple structure, the menu entry My actions MUST open the work list board DcMyActions draws (page MyActions): proposals waiting for review, decisions up for a vote, and the action items assigned to the reader. The action items card MUST find them by the `assignee` field, with the reader filled in when the list is fetched. The list of every action item MUST stay one link away: the card's All action items link opens the action item list, which opens on the reader's own items and lists every item under the view Everyone. A view's count MUST ask the same question as its list. The full structure MUST keep the list as the manifest declares it.
 
 #### Scenario: A member opens My actions
+@e2e tests/e2e/spec-coverage/simple-my-actions-own-items.spec.ts
 - **GIVEN** the simple structure and action items assigned to several people
 - **WHEN** a member opens My actions
 - **THEN** the Action items card MUST show the items whose assignee is that member

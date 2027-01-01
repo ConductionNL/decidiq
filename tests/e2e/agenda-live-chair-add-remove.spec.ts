@@ -166,6 +166,7 @@ async function storedOrder(page: Page): Promise<Record<string, number>> {
 // @e2e agenda-live-management::req-liv-001-chair-can-amend-the-agenda-during-an-open-meeting
 // @e2e agenda-live-management::chair-adds-an-item-during-the-meeting
 // @e2e agenda-live-management::chair-removes-an-item-with-confirmation
+// @e2e agenda-live-management::the-live-agenda-names-who-submitted-an-item
 test('a chair who is not an admin adds an item to the opened meeting and removes another after confirming', async ({
 	browser,
 }) => {
@@ -175,16 +176,33 @@ test('a chair who is not an admin adds an item to the opened meeting and removes
 	await page.getByTestId('add-agenda-item').click()
 	const dialog = page.getByTestId('propose-item-dialog')
 	await dialog.getByLabel('Title').fill(`${tag}-Parking`)
-	await dialog.getByRole('button', { name: 'Add agenda item' }).click()
+	await expect(dialog.getByTestId('add-item-placement')).toContainText(
+		'as number 4',
+	)
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click()
 	await expect(page.getByText(`${tag}-Parking`).first()).toBeVisible()
 	await expect
 		.poll(async () => (await storedOrder(page)).Parking)
 		.toBe(titles.length + 1)
 
+	// The chair added Parking, so its row names the chair; the fixture's items
+	// are the admin's, who is no participant, so they name nobody.
+	const row = (title: string) =>
+		page.getByRole('listitem').filter({ hasText: `${tag}-${title}` })
+	await expect(
+		row('Parking').first().getByTestId('agenda-item-submitter'),
+	).toHaveText(`by ${tag}-chair`)
+	await expect(
+		row('Any other business').first().getByTestId('agenda-item-submitter'),
+	).toHaveCount(0)
+
 	await page
 		.getByRole('button', { name: `Remove ${tag}-Any other business` })
 		.click()
-	await page.getByRole('button', { name: 'Delete', exact: true }).click()
+	const confirm = page.getByRole('dialog', { name: 'Remove item?' })
+	await expect(confirm.getByText('Agenda item 2')).toBeVisible()
+	await expect(confirm.getByText('The other items are renumbered.')).toBeVisible()
+	await confirm.getByRole('button', { name: 'Remove', exact: true }).click()
 	await expect(page.getByText(`${tag}-Any other business`)).toHaveCount(0)
 	await expect
 		.poll(() => storedOrder(page))

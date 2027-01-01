@@ -15,6 +15,7 @@ The app SHALL offer a "Reports" entry in the navigation footer that opens `/repo
 
 #### Scenario: The griffier opens the voting report from the footer
 
+@e2e tests/e2e/reports-voting-and-attendance.spec.ts
 - GIVEN a signed-in griffier
 - WHEN she clicks Reports in the navigation footer and then the Voting card
 - THEN the voting report opens at `/reports/voting`
@@ -26,6 +27,7 @@ The voting report SHALL show, over every voting round in the register: the numbe
 
 #### Scenario: Rounds and votes are counted
 
+@e2e tests/e2e/reports-voting-and-attendance.spec.ts
 - GIVEN three closed voting rounds, two adopted and one tied, with eleven votes cast
 - WHEN the griffier opens the voting report
 - THEN "Rounds held" shows 3, "Rounds adopted" 2 and "Rounds tied" 1
@@ -45,6 +47,7 @@ The meetings and attendance report SHALL show the number of scheduled and of clo
 
 #### Scenario: Absences are counted across meetings
 
+@e2e tests/e2e/reports-voting-and-attendance.spec.ts
 - GIVEN two closed meetings, with one member recorded absent at each
 - WHEN the griffier opens the meetings and attendance report
 - THEN "Recorded absences" shows 2

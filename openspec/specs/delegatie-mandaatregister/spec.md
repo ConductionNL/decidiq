@@ -68,6 +68,7 @@ A `Bevoegdheidstoedeling` MAY reference its parent toedeling via `parentToedelin
 
 #### Scenario: Ondermandaat under a permitting parent
 
+@e2e tests/e2e/delegatie-mandaatregister.spec.ts
 - GIVEN a van-kracht mandaat to the gemeentesecretaris with `ondermandaatToegestaan: true`
 - WHEN staff create an ondermandaat with `parentToedeling` set to it, delegatarisFunctie "afdelingshoofd Samenleving", and financieelPlafond 5000
 - THEN the ondermandaat is created and its detail page shows depth 1 with the parent chain to the hoofdmandaat
@@ -96,6 +97,7 @@ The system MUST provide a Bevoegdheidstoedelingen index page and detail page as 
 
 #### Scenario: Who may decide what on a given date
 
+@e2e tests/e2e/delegatie-mandaatregister.spec.ts
 - GIVEN toedelingen with geldigVanaf/geldigTot windows around 2026-06-01, of which one is `ingetrokken`
 - WHEN a staff user sets the "geldig op" filter to 2026-06-01
 - THEN exactly the `van-kracht` toedelingen whose validity window covers that date are listed
@@ -141,6 +143,7 @@ The existing `Decision` schema MUST gain a nullable `bevoegdheidsgrondslag` prop
 
 #### Scenario: Decision records the mandate it was taken under
 
+@e2e tests/e2e/delegatie-mandaatregister.spec.ts
 - GIVEN a van-kracht mandaat "afdoening subsidieaanvragen" and a Decision taken by the gemandateerde
 - WHEN staff set the Decision's bevoegdheidsgrondslag to that toedeling
 - THEN the Decision detail shows the toedeling as "genomen krachtens" linking to its detail page
@@ -179,18 +182,21 @@ Expiry reminders MUST be declared exclusively via the canonical `x-openregister-
 The `BevoegdheidstoedelingDetail` page MUST render a `delegation-chain` widget showing: the ancestor chain walked up via `parentAllocation` (the current toedeling's parent, grandparent, and so on to the root grant) as a breadcrumb, and the direct-child ondermandaten walked down (toedelingen whose `parentAllocation` points at the current object) as a list — plus the source `decision` link and resolved delegans/delegataris display. The chain walk MUST terminate safely on a cycle (defensive — the underlying data model forbids cycles, but the widget MUST NOT infinite-loop if one is ever present) and MUST NOT re-fetch the same object twice within one render.
 
 #### Scenario: Third-level ondermandaat shows its full ancestor breadcrumb
+@e2e tests/e2e/delegation-chain-widget.spec.ts
 - GIVEN a root `bevoegdheidstoedeling` A, a level-2 toedeling B with `parentAllocation` = A, and a level-3 toedeling C with `parentAllocation` = B
 - WHEN the user opens `BevoegdheidstoedelingDetail` for C
 - THEN the chain widget's breadcrumb shows A → B → C in that order
 
 
 #### Scenario: A toedeling with sub-mandates lists them
+@e2e tests/e2e/delegation-chain-widget.spec.ts
 - GIVEN a `bevoegdheidstoedeling` with two other toedelingen whose `parentAllocation` points at it
 - WHEN the user opens its detail page
 - THEN the chain widget lists both child ondermandaten with links to their own detail pages
 
 
 #### Scenario: A root toedeling with no parent and no children renders a minimal chain
+@e2e tests/e2e/delegation-chain-widget.spec.ts
 - GIVEN a `bevoegdheidstoedeling` with no `parentAllocation` and no toedelingen referencing it as parent
 - WHEN the user opens its detail page
 - THEN the chain widget renders just that toedeling with no ancestor breadcrumb and no child list, not an error or an empty grid gap
@@ -260,18 +266,21 @@ The delegations index MUST let staff import a mandate matrix, one row per delega
 
 #### Scenario: The template carries the schema's columns
 
+@e2e tests/e2e/delegatie-mandaatregister-import.spec.ts
 - GIVEN the delegations index
 - WHEN staff open Import
 - THEN the dialog offers the empty template for `authority-delegation`
 
 #### Scenario: A matrix with its own column names is mapped
 
+@e2e tests/e2e/delegatie-mandaatregister-import.spec.ts
 - GIVEN a CSV whose columns are named by the organisation, not by the schema
 - WHEN it is chosen in the import dialog
 - THEN each column can be mapped to a field of `authority-delegation` or left out
 
 #### Scenario: Checking first saves nothing
 
+@e2e tests/e2e/delegatie-mandaatregister-import.spec.ts
 - GIVEN a mapped matrix with one row that lacks its granting decision
 - WHEN staff choose to check the file first
 - THEN the refused row is named and no delegation is created

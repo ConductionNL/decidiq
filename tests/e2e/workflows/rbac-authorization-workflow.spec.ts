@@ -51,8 +51,6 @@
  * canonical spec with the reason above, rather than counted as covered by a
  * test that never executes.
  *
- * @e2e openspec/specs/authorization-via-or-rbac/spec.md#a-non-admin-is-denied-on-every-previously-admin-gated-surface
- * @e2e openspec/specs/authorization-via-or-rbac/spec.md#an-admin-is-allowed
  */
 
 import { expect, test } from '@playwright/test'

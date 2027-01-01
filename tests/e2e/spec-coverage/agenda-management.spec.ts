@@ -8,9 +8,7 @@
  * @e2e openspec/specs/agenda-management/spec.md#create-an-informational-agenda-item-with-documents
  * @e2e openspec/specs/agenda-management/spec.md#submit-a-member-proposal-for-the-agenda
  * @e2e openspec/specs/agenda-management/spec.md#reorder-agenda-items-via-drag-and-drop
- * @e2e openspec/specs/agenda-management/spec.md#enforce-legally-required-alv-agenda-items
  * @e2e openspec/specs/agenda-management/spec.md#group-agenda-items-with-sub-items
- * @e2e openspec/specs/agenda-management/spec.md#calculate-total-agenda-duration
  * @e2e openspec/specs/agenda-management/spec.md#track-time-during-meeting-conduct
  * @e2e openspec/specs/agenda-management/spec.md#assemble-meeting-package-from-agenda-documents
  */
@@ -111,8 +109,6 @@ test('meeting detail sidebar has Agenda tab', async ({ page }) => {
 	await expect(page.locator('[data-testid="app-root"]')).toBeVisible()
 })
 
-// @e2e openspec/specs/agenda-management/spec.md#enforce-legally-required-alv-agenda-items
-// @e2e openspec/specs/agenda-management/spec.md#calculate-total-agenda-duration
 // @e2e openspec/specs/agenda-management/spec.md#track-time-during-meeting-conduct
 // These scenarios are enforced in the LiveMeeting view and agenda builder component.
 // Verify via the live meeting view rendering for an existing meeting.
@@ -174,7 +170,6 @@ function objectId(body: any): string | null {
 	return body?.id ?? body?.['@self']?.id ?? null
 }
 
-// @e2e openspec/specs/agenda-management/spec.md#enforce-legally-required-alv-agenda-items
 test('general assembly agenda warns about missing statutory ALV items', async ({
 	page,
 	playwright,

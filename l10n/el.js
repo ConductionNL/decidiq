@@ -5487,7 +5487,16 @@ OC.L10N.register(
         "Reason for forwarding": "Λόγος διαβίβασης",
         "Forward": "Διαβίβαση",
         "The motion could not be forwarded.": "Δεν ήταν δυνατή η διαβίβαση της πρότασης.",
-        "Forwarding": "Διαβίβαση"
+        "Forwarding": "Διαβίβαση",
+        "Remove item?": "Αφαίρεση θέματος;",
+        "Agenda item {n}": "Θέμα ημερήσιας διάταξης {n}",
+        "The other items are renumbered.": "Τα υπόλοιπα θέματα αριθμούνται ξανά.",
+        "Add": "Προσθήκη",
+        "Duration (minutes)": "Διάρκεια (λεπτά)",
+        "Explanation (optional)": "Επεξήγηση (προαιρετικά)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Το θέμα μπαίνει στο τέλος ως αριθμός {n} και μπορεί να συζητηθεί αμέσως.",
+        "by {name}": "από {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Το θέμα υποβλήθηκε από {name}. Τα υπόλοιπα θέματα αριθμούνται ξανά."
     },
     "nplurals=2; plural=(n != 1);"
 )

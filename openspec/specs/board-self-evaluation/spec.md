@@ -11,6 +11,7 @@ SHALL reference an `EvaluationTemplate` and SHALL store `invitedMemberCount` and
 The entity SHALL be stored as an OpenRegister object (no app-owned table).
 
 #### Scenario: A body opens an evaluation cycle
+@e2e tests/e2e/workflows/board-evaluation-workflow.spec.ts
 - **GIVEN** a GovernanceBody and a selected EvaluationTemplate
 - **WHEN** a chair or secretary creates a `BoardEvaluation` for cycle "2026" and opens it
 - **THEN** a `BoardEvaluation` object exists related to that body with `lifecycle: open` and
@@ -98,11 +99,13 @@ opts in, reuse the existing publication stack and `publicatiedatum` window. Raw 
 be published — only the aggregate summary.
 
 #### Scenario: Results render via the Analytics leaf
+@e2e tests/e2e/workflows/board-evaluation-workflow.spec.ts
 - **GIVEN** a closed evaluation with a materialised `scoreSummary`
 - **WHEN** the results dashboard is viewed on the GovernanceBody detail
 - **THEN** the scores and cycle trend are rendered by the Analytics leaf.
 
 #### Scenario: Publishing exposes only the aggregate
+@e2e tests/e2e/workflows/board-evaluation-workflow.spec.ts
 - **GIVEN** a body that opts to publish its effectiveness summary
 - **WHEN** the summary is published through the existing publication path
 - **THEN** only the aggregate score/summary enters the public window
@@ -123,6 +126,7 @@ rather than an app-local authorization service.
 @e2e exclude structural claim about the register (one schema, no parallel per-domain entity), not a distinct runtime flow — proven by construction (RegisterJsonTest asserts the schema count/names) and exercised implicitly since the e2e board-evaluation-workflow spec runs the same create/respond/close flow against a `bodyType: council` GovernanceBody as any other body, through the identical BoardEvaluation schema.
 
 #### Scenario: Lifecycle gating is OR RBAC, not app-local
+@e2e tests/e2e/workflows/board-evaluation-workflow.spec.ts
 - **GIVEN** a user who is not the body's chair or secretary
 - **WHEN** they attempt to open or close an evaluation cycle
 - **THEN** OpenRegister RBAC denies the write

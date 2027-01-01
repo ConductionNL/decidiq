@@ -598,12 +598,13 @@ class RegisterAuthorizationTest extends TestCase {
 			// through POST /api/agendas/{meetingId}/items, which checks membership and the
 			// meeting's lifecycle first, so `create` is the staff plus the chair and
 			// secretary of the body the incoming item names (the builder's sub-items and
-			// recurring copies). Update and delete restate the baseline.
+			// recurring copies). Update and delete restate the baseline and add the
+			// secretariat on purpose (live-agenda-chair-rights, task 4).
 			if ($name === 'AgendaItem') {
 				$chairOrSecretary = ['group' => 'authenticated', 'match' => ['governanceBody' => ['$memberOf' => ['schema' => 'participant', 'register' => 'decidiq', 'property' => 'governanceBody', 'match' => 'nextcloudUserId', 'where' => ['role' => ['$in' => ['chair', 'secretary']]]]]]];
 				$this->assertSame(['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $chairOrSecretary], $block['create'] ?? null, $where.' keeps `create` to staff and the chair and secretary of the body.');
 				foreach (['update', 'delete'] as $action) {
-					$this->assertSame($baseline[$action], $block[$action] ?? null, sprintf('%s must restate `%s` as the register row grants it.', $where, $action));
+					$this->assertSame([...$baseline[$action], 'decidiq-secretariat'], $block[$action] ?? null, sprintf('%s must restate `%s` as the register row grants it, plus the secretariat.', $where, $action));
 				}
 
 				continue;

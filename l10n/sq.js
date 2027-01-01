@@ -5487,7 +5487,16 @@ OC.L10N.register(
         "Reason for forwarding": "Arsyeja e përcjelljes",
         "Forward": "Përcill",
         "The motion could not be forwarded.": "Mocioni nuk mund të përcillej.",
-        "Forwarding": "Përcjellja"
+        "Forwarding": "Përcjellja",
+        "Remove item?": "Të hiqet pika?",
+        "Agenda item {n}": "Pika {n} e rendit të ditës",
+        "The other items are renumbered.": "Pikat e tjera rinumërohen.",
+        "Add": "Shto",
+        "Duration (minutes)": "Kohëzgjatja (minuta)",
+        "Explanation (optional)": "Shpjegim (opsional)",
+        "The item goes to the bottom as number {n} and can be taken up at once.": "Pika shtohet në fund si numri {n} dhe mund të shqyrtohet menjëherë.",
+        "by {name}": "nga {name}",
+        "The item was submitted by {name}. The other items are renumbered.": "Pikën e paraqiti {name}. Pikat e tjera rinumërohen."
     },
     "nplurals=2; plural=(n != 1);"
 )
