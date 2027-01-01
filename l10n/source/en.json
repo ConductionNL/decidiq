@@ -5588,6 +5588,7 @@
         "Copy the Nextcloud link of {name}": "Copy the Nextcloud link of {name}",
         "Copy the portal link of {name}": "Copy the portal link of {name}",
         "The link could not be copied. Select it and copy it yourself.": "The link could not be copied. Select it and copy it yourself.",
+        "Answer the written round": "Answer the written round",
         "No account": "No account",
         "Members without a Nextcloud account do not count in written rounds until their account is linked.": "Members without a Nextcloud account do not count in written rounds until their account is linked.",
         "Remove item?": "Remove item?",
@@ -5662,7 +5663,9 @@
         "Save standing agenda": "Save standing agenda",
         "The standing agenda was not saved.": "The standing agenda was not saved.",
         "Remove standing agenda": "Remove standing agenda",
-        "The agenda templates could not be loaded.": "The agenda templates could not be loaded."
+        "The agenda templates could not be loaded.": "The agenda templates could not be loaded.",
+        "Could not load the template": "Could not load the template",
+        "This template has no agenda items yet.": "This template has no agenda items yet."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
