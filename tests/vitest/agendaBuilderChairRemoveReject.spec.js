@@ -14,6 +14,29 @@ import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 globalThis.t = (_app, text) => text
 
+const dialogStubs = Object.fromEntries(
+	[
+		'AddSubItemDialog',
+		'AgendaItemRemoveDialog',
+		'ProposeAgendaItemDialog',
+		'RecurringItemsDialog',
+		'RejectProposalDialog',
+		'SpokespersonDialog',
+	].map((name) => [`../dialogs/${name}.vue`, { default: {} }]),
+)
+
+const serviceStubs = {
+	'../services/agendaRules.js': {
+		buildAgendaTree: (items) => items,
+		flattenTree: (tree) => tree,
+		missingStatutoryItems: () => [],
+	},
+	'../services/recurringAgendaItems.js': { fetchRecurringAgendaItems: async () => [] },
+	'../store/store.js': { useObjectStore: () => ({}) },
+	'../utils/saveOrThrow.js': { saveOrThrow: async (_s, _t, o) => o },
+	'../utils/statusLabels.js': { itemTypeLabel: (type) => type },
+}
+
 const deleted = []
 let failure = null
 const component = loadSfcScript(
@@ -33,23 +56,8 @@ const component = loadSfcScript(
 			},
 		},
 		'@nextcloud/vue': { NcButton: {}, NcNoteCard: {}, NcUserBubble: {} },
-		'../dialogs/AddSubItemDialog.vue': { default: {} },
-		'../dialogs/AgendaItemRemoveDialog.vue': { default: {} },
-		'../dialogs/ProposeAgendaItemDialog.vue': { default: {} },
-		'../dialogs/RecurringItemsDialog.vue': { default: {} },
-		'../dialogs/RejectProposalDialog.vue': { default: {} },
-		'../dialogs/SpokespersonDialog.vue': { default: {} },
-		'../services/agendaRules.js': {
-			buildAgendaTree: (items) => items,
-			flattenTree: (tree) => tree,
-			missingStatutoryItems: () => [],
-		},
-		'../services/recurringAgendaItems.js': {
-			fetchRecurringAgendaItems: async () => [],
-		},
-		'../store/store.js': { useObjectStore: () => ({}) },
-		'../utils/saveOrThrow.js': { saveOrThrow: async (_s, _t, o) => o },
-		'../utils/statusLabels.js': { itemTypeLabel: (type) => type },
+		...dialogStubs,
+		...serviceStubs,
 	},
 )
 
