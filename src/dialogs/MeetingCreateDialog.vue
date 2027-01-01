@@ -212,6 +212,16 @@ export default {
 		},
 	},
 
+	watch: {
+		// A saved meeting only matches the form it came from: after an edit the retry saves the meeting again.
+		form: {
+			deep: true,
+			handler() {
+				this.savedId = null
+			},
+		},
+	},
+
 	/** @spec openspec/specs/digital-meetings-and-recurrence/spec.md#req-rms-001 */
 	async mounted() {
 		try {

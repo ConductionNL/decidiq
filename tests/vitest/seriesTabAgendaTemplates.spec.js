@@ -64,3 +64,14 @@ describe('the series tab and removing the standing agenda', () => {
 		}
 	})
 })
+
+describe('the new meeting dialog after a failed series request', () => {
+	const dialog = source('src/dialogs/MeetingCreateDialog.vue')
+
+	it('forgets the saved meeting when the meeting form changes, and only then', () => {
+		expect(dialog).toMatch(
+			/watch: \{[\s\S]*?form: \{\s+deep: true,\s+handler\(\) \{\s+this\.savedId = null\s+\},\s+\},\s+\},/,
+		)
+		expect(dialog).not.toMatch(/recurrence: \{\s+deep: true/)
+	})
+})
