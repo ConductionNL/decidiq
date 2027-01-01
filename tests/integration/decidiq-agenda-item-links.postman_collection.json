@@ -1,0 +1,635 @@
+{
+    "info": {
+        "_postman_id": "d3c1d100-0000-4000-9000-202701010660",
+        "name": "Decidiq agenda item links",
+        "description": "agenda-item-links (ConductionNL/decidiq#3660): the refusals REQ-AIL-002-S2 and S3 and the limit REQ-AIL-001-S3, through OpenRegister's object API. Seeds a body and a scheduled meeting as the administrator. SPDX-License-Identifier: EUPL-1.2",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8080"
+        },
+        {
+            "key": "adminUser",
+            "value": "admin"
+        },
+        {
+            "key": "adminPass",
+            "value": "admin"
+        },
+        {
+            "key": "foreignMessage",
+            "value": "Only links to places in this Nextcloud can be added."
+        },
+        {
+            "key": "bodyId",
+            "value": ""
+        },
+        {
+            "key": "meetingId",
+            "value": ""
+        },
+        {
+            "key": "itemId",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "Create the body",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"name\": \"Newman links body\", \"bodyType\": \"operational\", \"domain\": \"newman\"}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('body created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                            "pm.collectionVariables.set('bodyId', pm.response.json().id || pm.response.json()['@self'].id);"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "Create the meeting",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Newman links Monday\", \"meetingType\": \"regular\", \"scheduledDate\": \"2027-06-07T11:00:00+02:00\", \"meetingMode\": \"in-person\", \"lifecycle\": \"scheduled\", \"governanceBody\": \"{{bodyId}}\"}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('meeting created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                            "pm.collectionVariables.set('meetingId', pm.response.json().id || pm.response.json()['@self'].id);"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "A link to a place in this Nextcloud is stored as its path (REQ-AIL-001-S1, REQ-AIL-002-S1)",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Incidents\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"links\": [{\"label\": \"Incidents dashboard\", \"path\": \"{{baseUrl}}/apps/dashboard/?board=incidents\"}]}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('item created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                            "const j = pm.response.json(); pm.collectionVariables.set('itemId', j.id || j['@self'].id);",
+                            "const link = (j.links || [])[0] || {};",
+                            "pm.test('the label is kept', () => pm.expect(link.label).to.equal('Incidents dashboard'));",
+                            "pm.test('the stored target is a path without scheme and host', () => { pm.expect(link.path).to.match(/^\\//); pm.expect(link.path).to.include('/apps/dashboard/?board=incidents'); pm.expect(link.path).to.not.include('://'); });"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "An address of another site is refused through the object API (REQ-AIL-002-S2, S3)",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Other site\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"links\": [{\"label\": \"Website\", \"path\": \"https://example.org/dashboard\"}]}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "A javascript address is refused through the object API (REQ-AIL-002-S3)",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Script link\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"links\": [{\"label\": \"Script\", \"path\": \"javascript:alert(1)\"}]}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "A protocol-relative address is refused (REQ-AIL-002-S2)",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Protocol relative\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"links\": [{\"label\": \"Other\", \"path\": \"//example.org/apps/dashboard/\"}]}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "Updating the item with a link to another site is refused (REQ-AIL-002-S3)",
+            "request": {
+                "method": "PUT",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item/{{itemId}}",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Incidents\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"links\": [{\"label\": \"Website\", \"path\": \"https://example.org/dashboard\"}]}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the refusal carries the message', () => pm.expect(pm.response.text()).to.include(pm.variables.get('foreignMessage') || pm.collectionVariables.get('foreignMessage')));"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "The item is unchanged after the refused update (REQ-AIL-002-S3)",
+            "request": {
+                "method": "GET",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item/{{itemId}}"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('the item is read back', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json(); const links = j.links || (j['@self'] && j['@self'].links) || [];",
+                            "pm.test('the item keeps its 1 link(s)', () => pm.expect(links.length).to.equal(1));"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "More than 20 links are refused (REQ-AIL-001-S3)",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Too many\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"links\": [{\"label\": \"Link 0\", \"path\": \"/apps/dashboard/?n=0\"}, {\"label\": \"Link 1\", \"path\": \"/apps/dashboard/?n=1\"}, {\"label\": \"Link 2\", \"path\": \"/apps/dashboard/?n=2\"}, {\"label\": \"Link 3\", \"path\": \"/apps/dashboard/?n=3\"}, {\"label\": \"Link 4\", \"path\": \"/apps/dashboard/?n=4\"}, {\"label\": \"Link 5\", \"path\": \"/apps/dashboard/?n=5\"}, {\"label\": \"Link 6\", \"path\": \"/apps/dashboard/?n=6\"}, {\"label\": \"Link 7\", \"path\": \"/apps/dashboard/?n=7\"}, {\"label\": \"Link 8\", \"path\": \"/apps/dashboard/?n=8\"}, {\"label\": \"Link 9\", \"path\": \"/apps/dashboard/?n=9\"}, {\"label\": \"Link 10\", \"path\": \"/apps/dashboard/?n=10\"}, {\"label\": \"Link 11\", \"path\": \"/apps/dashboard/?n=11\"}, {\"label\": \"Link 12\", \"path\": \"/apps/dashboard/?n=12\"}, {\"label\": \"Link 13\", \"path\": \"/apps/dashboard/?n=13\"}, {\"label\": \"Link 14\", \"path\": \"/apps/dashboard/?n=14\"}, {\"label\": \"Link 15\", \"path\": \"/apps/dashboard/?n=15\"}, {\"label\": \"Link 16\", \"path\": \"/apps/dashboard/?n=16\"}, {\"label\": \"Link 17\", \"path\": \"/apps/dashboard/?n=17\"}, {\"label\": \"Link 18\", \"path\": \"/apps/dashboard/?n=18\"}, {\"label\": \"Link 19\", \"path\": \"/apps/dashboard/?n=19\"}, {\"label\": \"Link 20\", \"path\": \"/apps/dashboard/?n=20\"}]}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('the save is refused', () => pm.expect([400, 403, 422]).to.include(pm.response.code));",
+                            "pm.test('the refusal names the limit', () => pm.expect(pm.response.text()).to.include('An agenda item can have at most 20 links'));"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        },
+        {
+            "name": "20 links are accepted (REQ-AIL-001-S3)",
+            "request": {
+                "method": "POST",
+                "auth": {
+                    "type": "basic",
+                    "basic": [
+                        {
+                            "key": "username",
+                            "value": "{{adminUser}}",
+                            "type": "string"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{adminPass}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "OCS-APIRequest",
+                        "value": "true"
+                    }
+                ],
+                "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"title\": \"Twenty\", \"itemType\": \"discussion\", \"orderNumber\": 1, \"meeting\": \"{{meetingId}}\", \"links\": [{\"label\": \"Link 0\", \"path\": \"/apps/dashboard/?n=0\"}, {\"label\": \"Link 1\", \"path\": \"/apps/dashboard/?n=1\"}, {\"label\": \"Link 2\", \"path\": \"/apps/dashboard/?n=2\"}, {\"label\": \"Link 3\", \"path\": \"/apps/dashboard/?n=3\"}, {\"label\": \"Link 4\", \"path\": \"/apps/dashboard/?n=4\"}, {\"label\": \"Link 5\", \"path\": \"/apps/dashboard/?n=5\"}, {\"label\": \"Link 6\", \"path\": \"/apps/dashboard/?n=6\"}, {\"label\": \"Link 7\", \"path\": \"/apps/dashboard/?n=7\"}, {\"label\": \"Link 8\", \"path\": \"/apps/dashboard/?n=8\"}, {\"label\": \"Link 9\", \"path\": \"/apps/dashboard/?n=9\"}, {\"label\": \"Link 10\", \"path\": \"/apps/dashboard/?n=10\"}, {\"label\": \"Link 11\", \"path\": \"/apps/dashboard/?n=11\"}, {\"label\": \"Link 12\", \"path\": \"/apps/dashboard/?n=12\"}, {\"label\": \"Link 13\", \"path\": \"/apps/dashboard/?n=13\"}, {\"label\": \"Link 14\", \"path\": \"/apps/dashboard/?n=14\"}, {\"label\": \"Link 15\", \"path\": \"/apps/dashboard/?n=15\"}, {\"label\": \"Link 16\", \"path\": \"/apps/dashboard/?n=16\"}, {\"label\": \"Link 17\", \"path\": \"/apps/dashboard/?n=17\"}, {\"label\": \"Link 18\", \"path\": \"/apps/dashboard/?n=18\"}, {\"label\": \"Link 19\", \"path\": \"/apps/dashboard/?n=19\"}]}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('item created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                            "pm.test('all 20 links are kept', () => pm.expect((pm.response.json().links || []).length).to.equal(20));"
+                        ]
+                    }
+                }
+            ],
+            "protocolProfileBehavior": {
+                "disableCookies": true
+            }
+        }
+    ]
+}
